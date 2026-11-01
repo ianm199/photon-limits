@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Builds the certifier in the pinned nix shell (a no-op when current), then runs it.
+set -euo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+nix develop "$here" -c cargo build --release --quiet --manifest-path "$here/Cargo.toml" >&2
+exec "$here/target/release/certify" "$@"
