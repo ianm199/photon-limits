@@ -1,0 +1,234 @@
+<title>Photonic Bounds Frontier</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: one reading column with wide figures and tables; a size axis is the spine of the page. */
+:root {
+  --bg: #f4f5f7; --surface: #ffffff; --fg: #16191e; --muted: #5a6370; --rule: #d6dbe1;
+  --accent: #0e7068; --warn: #9a5b00; --bad: #b3213a; --ok: #1d7a3e;
+  --chip-bg: #e9ecf0; --link: #0b5f8a; --focus: #0b5f8a;
+  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", "IBM Plex Sans", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0d1014; --surface: #141920; --fg: #e3e8ee; --muted: #9aa4af; --rule: #28303a;
+  --accent: #4fd1c5; --warn: #f0b45a; --bad: #ff7a8c; --ok: #6fd28f;
+  --chip-bg: #1a2029; --link: #8ccaf0; --focus: #8ccaf0; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0d1014; --surface: #141920; --fg: #e3e8ee; --muted: #9aa4af; --rule: #28303a;
+  --accent: #4fd1c5; --warn: #f0b45a; --bad: #ff7a8c; --ok: #6fd28f;
+  --chip-bg: #1a2029; --link: #8ccaf0; --focus: #8ccaf0; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 16.5px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 64px; }
+.page { max-width: 1040px; margin: 0 auto; display: grid; gap: 40px; }
+.col > * { max-width: 70ch; }
+.col > .wide { max-width: none; }
+h1, h2, h3 { font-family: var(--f-display); line-height: 1.2; text-wrap: balance; margin: 0; }
+h1 { font-size: 2.1rem; font-weight: 600; }
+h2 { font-size: 1.45rem; font-weight: 600; margin-bottom: 10px; }
+h3 { font-size: 1.1rem; font-weight: 600; }
+p { margin: 0 0 12px; }
+a { color: var(--link); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.eyebrow { font-family: var(--f-mono); font-size: 12.5px; letter-spacing: .06em; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
+.lede { font-size: 1.12rem; color: var(--fg); }
+.muted { color: var(--muted); }
+.mono { font-family: var(--f-mono); font-size: .92em; }
+.tbl { overflow-x: auto; border-top: 2px solid var(--fg); }
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; font-variant-numeric: tabular-nums; min-width: 760px; }
+th { text-align: left; font-family: var(--f-display); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+td .sub { display: block; color: var(--muted); font-size: 13px; }
+.chip { display: inline-block; font-family: var(--f-mono); font-size: 12px; padding: 1px 8px; border-radius: 3px; background: var(--chip-bg); white-space: nowrap; }
+.chip.ok { color: var(--ok); } .chip.warn { color: var(--warn); } .chip.bad { color: var(--bad); } .chip.open { color: var(--muted); }
+.odds { font-family: var(--f-mono); font-weight: 500; }
+.fig { background: #0b1117; border: 1px solid #1f2a35; border-radius: 4px; overflow: hidden; }
+.fig-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 12px; border-bottom: 1px solid #1f2a35; }
+.fig-label { font-family: var(--f-mono); font-size: 12.5px; color: #a3b2c0; }
+.fig-expand { font: 500 12.5px var(--f-mono); color: #dfe7ee; background: #141d26; border: 1px solid #3b4856; border-radius: 3px; padding: 5px 10px; cursor: pointer; }
+.fig-expand:hover { border-color: #2dd4bf; }
+.fig-scroll { overflow-x: auto; }
+.fig svg { display: block; width: 100%; min-width: 680px; height: auto; }
+.fig figcaption { padding: 10px 14px 14px; font-size: 14px; color: #c3ccd5; border-top: 1px solid #1f2a35; }
+.fig.is-open { position: fixed; inset: 0; z-index: 999; margin: 0; overflow: auto; background: rgba(6,9,12,.97); display: flex; flex-direction: column; align-items: center; border: 0; }
+.fig.is-open .fig-bar, .fig.is-open figcaption { width: min(1500px, 94vw); }
+.fig.is-open .fig-scroll { overflow: visible; }
+.fig.is-open svg { width: min(1500px, 94vw); min-width: 0; max-width: none; }
+body.lb-open { overflow: hidden; }
+.grid2 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 4px; padding: 16px 18px; min-width: 0; }
+.card p:last-child { margin-bottom: 0; }
+.big { font-family: var(--f-display); font-size: 1.7rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+ul.tight { margin: 0; padding-left: 20px; }
+ul.tight li { margin-bottom: 6px; }
+footer { border-top: 2px solid var(--fg); padding-top: 14px; color: var(--muted); font-size: 14px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<div class="page">
+  <header class="col">
+    <div class="eyebrow">Photonic performance bounds · status 2026-11-02</div>
+    <h1>Photonic bounds frontier</h1>
+    <p class="lede">A performance bound is a proven ceiling on what any device design can achieve. Tight bounds come from semidefinite programs, and their cost grows so fast that every published tight 2D bound stops below about 60,000 unknowns. We are testing whether GPU low-rank solvers from operations research, checked by an independent certifier, move that limit.</p>
+    <p class="muted">Live numbers are on the <a href="https://claude.ai/artifact/AtMNknLcZfgnqdsrA5xmM9">results dashboard</a>. The physics background is in the <a href="https://claude.ai/artifact/8uKEc7fHxy98MXazg9ufcd">computational photonics primer</a>.</p>
+  </header>
+
+  <section class="col">
+    <h2>The size frontier</h2>
+    <p>Problem size is the axis that matters. Interior-point solvers cost roughly n<sup>3.5</sup> to n<sup>4</sup>, so each 10× in size costs about 3,000× in time. The chart places every published tight bound and our own runs on one size axis.</p>
+    <figure class="fig wide" id="fig-size">
+      <div class="fig-bar"><span class="fig-label">Figure 1 · Largest tight bounds by problem size</span><button type="button" class="fig-expand" aria-expanded="false" aria-controls="fig-size">⛶ expand</button></div>
+      <div class="fig-scroll">
+        <svg viewBox="0 0 900 370" role="img" aria-label="Log-scale size axis with published bound sizes and our certified and target sizes">
+          <rect x="0" y="0" width="900" height="370" fill="#0b1117"/>
+          <rect x="646" y="40" width="214" height="270" fill="#12232a"/>
+          <text x="652" y="56" fill="#5eead4" font-family="IBM Plex Mono, monospace" font-size="11">beyond published tight 2D bounds</text>
+          <g stroke="#1c2630" stroke-width="1">
+            <line x1="170" y1="40" x2="170" y2="310"/><line x1="342.5" y1="40" x2="342.5" y2="310"/><line x1="515" y1="40" x2="515" y2="310"/><line x1="687.5" y1="40" x2="687.5" y2="310"/><line x1="860" y1="40" x2="860" y2="310"/>
+          </g>
+          <g fill="#a3b2c0" font-family="IBM Plex Mono, monospace" font-size="12" text-anchor="middle">
+            <text x="170" y="328">100</text><text x="342.5" y="328">1,000</text><text x="515" y="328">10,000</text><text x="687.5" y="328">100,000</text><text x="860" y="328">1,000,000</text>
+          </g>
+          <text x="515" y="350" fill="#a3b2c0" font-family="IBM Plex Sans, sans-serif" font-size="12.5" text-anchor="middle">SDP size n (unknowns, log scale)</text>
+          <g font-family="IBM Plex Sans, sans-serif" font-size="13" fill="#d2dbe3">
+            <text x="12" y="84">Stanford 2022</text>
+            <text x="12" y="124">DTU 2024</text>
+            <text x="12" y="164">Yale 2025</text>
+            <text x="12" y="204">Princeton 2025</text>
+            <text x="12" y="250" fill="#5eead4" font-weight="600">Ours, certified</text>
+            <text x="12" y="292" fill="#5eead4" font-weight="600">Ours, targets</text>
+          </g>
+          <line x1="12" y1="226" x2="860" y2="226" stroke="#3b4856" stroke-dasharray="3 4"/>
+          <g fill="#7d8b99">
+            <circle cx="325.9" cy="80" r="6"/><circle cx="388.5" cy="120" r="6"/><circle cx="502" cy="160" r="6"/><circle cx="646.2" cy="200" r="6"/>
+          </g>
+          <g font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#c9d4de">
+            <text x="336" y="84">801 · SCS · 0.981 (loose)</text>
+            <text x="398" y="124">1,849 design vars · MOSEK</text>
+            <text x="512" y="164">8,400 · interior point · ~10⁴ s</text>
+            <text x="560" y="222" text-anchor="middle">57,600 · in-house dual ascent</text>
+          </g>
+          <circle cx="325.9" cy="246" r="7" fill="#2dd4bf"/>
+          <text x="338" y="250" fill="#5eead4" font-family="IBM Plex Mono, monospace" font-size="11.5">801 · L4 GPU · 361 s · certified</text>
+          <g fill="none" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="4 3">
+            <circle cx="429.6" cy="288" r="6.5"/><circle cx="490.4" cy="288" r="6.5"/><circle cx="594.2" cy="288" r="6.5"/><circle cx="722.7" cy="288" r="6.5"/><circle cx="787.6" cy="288" r="6.5"/>
+          </g>
+          <g font-family="IBM Plex Mono, monospace" font-size="11" fill="#5eead4" text-anchor="middle">
+            <text x="429.6" y="272">G5a</text><text x="490.4" y="306">G5a</text><text x="594.2" y="272">G5b</text><text x="722.7" y="306">100 λ²</text><text x="787.6" y="272">3D slab</text>
+          </g>
+        </svg>
+      </div>
+      <figcaption><b>Grey</b> dots are the largest published tight bounds; units are as each paper reports them, so the DTU point counts design variables. <b>Teal</b> is ours: filled is certified today, dashed is a target. The shaded band is the region the May 2026 tutorial calls out of reach for tight 2D bounds. Princeton's 2025 3D work reaches 64 λ³ volumes with a different constraint set and is left off this axis. Each target is a section in the table below.</figcaption>
+    </figure>
+  </section>
+
+  <section class="col">
+    <h2>What each group has claimed</h2>
+    <p>Five groups compute these bounds. All of them solve on CPUs. None of them reports using the GPU low-rank solvers that operations research released in 2024–2026.</p>
+    <div class="tbl wide">
+      <table>
+        <thead><tr><th>Group and paper</th><th>Method</th><th>Largest tight case</th><th>What they say is open</th><th>Our check</th></tr></thead>
+        <tbody>
+          <tr><td>Stanford (Angeris, Diamandis, Vučković, Boyd)<span class="sub"><a href="https://arxiv.org/abs/2204.05243">arXiv 2204.05243</a>, 2022; <a href="https://arxiv.org/abs/2011.08002">2011.08002</a>, 2021</span></td>
+            <td>Shor SDP, solved with SCS (CPU, first order)</td>
+            <td>Mode converter, 60×96 grid, 801 variables. Bound 0.981 against best design 0.966</td>
+            <td>Off-the-shelf solvers handle about 10³ field variables. Standard benchmarks for bounds</td>
+            <td><span class="chip warn">reproduced, corrected</span><span class="sub">Converged value is 0.979039; SCS at default tolerance stops early. A possible factor-of-2 in the code gives 0.978645. Awaiting expert review.</span></td></tr>
+          <tr><td>DTU (Dalklint, Christiansen, Sigmund)<span class="sub"><a href="https://arxiv.org/abs/2410.20375">arXiv 2410.20375</a>, 2024</span></td>
+            <td>SDP bound with MOSEK in CVX</td>
+            <td>Mode converter, 1,849 design variables. Bounding took longer than optimizing</td>
+            <td>"We are limited to small problem sizes." Names SketchyCGAL-type solvers as future work</td>
+            <td><span class="chip open">not reproduced</span></td></tr>
+          <tr><td>Yale (Miller group; Gertler et al.)<span class="sub"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11706238/">Science Advances 2025</a></span></td>
+            <td>Sparse clique decomposition plus interior point</td>
+            <td>8,400×8,400 operator in slightly over 10,000 s</td>
+            <td>Solution rank is not bounded by a small constant for 2D square regions</td>
+            <td><span class="chip open">not reproduced</span><span class="sub">Their timing anchors our n<sup>3.5</sup> extrapolation.</span></td></tr>
+          <tr><td>Princeton (Chao, Amaolo, Molesky, Rodriguez)<span class="sub"><a href="https://arxiv.org/abs/2504.10469">arXiv 2504.10469</a>, 2025; <a href="https://arxiv.org/abs/2510.01128">2510.01128</a></span></td>
+            <td>In-house dual ascent, code not public</td>
+            <td>57,600 unknowns in 2D; LDOS at Im χ = 1e-4; 3D volumes up to 64 λ³ in later work</td>
+            <td>Design regions of 100 λ² in 2D and λ³ in 3D need further work</td>
+            <td><span class="chip ok">anchor reproduced</span><span class="sub">Their figure reads 1.67 ± 0.03 at L = 0.5λ; we certify 1.6026 to 1.7142 depending on source placement, which the paper does not pin down.</span></td></tr>
+          <tr><td>Yale and UT Austin (Miller, Monticone) tutorial<span class="sub"><a href="https://arxiv.org/abs/2605.24738">arXiv 2605.24738</a>, May 2026</span></td>
+            <td>Survey of 140 pages</td>
+            <td>n/a</td>
+            <td>"First, scale: SDP relaxations remain expensive." Points to Burer–Monteiro methods. The word "GPU" does not appear</td>
+            <td><span class="chip ok">verified in text</span></td></tr>
+          <tr><td>Operations research (cuLoRADS: Han, Lin, Liu, Chen, Deng, Ge, Ye; cuHALLaR)<span class="sub"><a href="https://arxiv.org/abs/2407.15049">arXiv 2407.15049</a>; <a href="https://arxiv.org/abs/2505.13719">2505.13719</a></span></td>
+            <td>Low-rank Burer–Monteiro factorization on GPU</td>
+            <td>MaxCut with 10⁷×10⁷ matrices in under a minute on one H100</td>
+            <td>Tested only on generic problems: MaxCut, matrix completion, phase retrieval</td>
+            <td><span class="chip ok">runs on photonic bounds</span><span class="sub">Needs tolerance 1e-10 and a 1000× dual rescale; at default settings it prints "solved" with a 0.99 gap.</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="col">
+    <h2>Where we are</h2>
+    <p>Every number here passed an independent fp64 certifier written in Rust. It accepts any solver's output and either proves the bound or refuses it. A wrong solver answer can loosen a bound but cannot fake one.</p>
+    <div class="grid2 wide">
+      <div class="card"><div class="eyebrow">Stanford bound on GPU</div><div class="big">0.978666</div><p>Certified in 361 s on one NVIDIA L4, a $0.80 per hour cloud GPU. The CPU interior-point reference took 19 minutes for 0.978645.</p></div>
+      <div class="card"><div class="eyebrow">GPU plus Rust polish</div><div class="big">0.9786458</div><p>The tightest certified value so far: 8.8e-7 above the CPU reference, after 24 s of polish on a GPU dual.</p></div>
+      <div class="card"><div class="eyebrow">Low-loss certification</div><div class="big">22×</div><p>Growth in certification cost as material loss falls 1000×. Radiation keeps the problem certifiable at Im χ = 1e-4.</p></div>
+      <div class="card"><div class="eyebrow">Matrix-free operator</div><div class="big">5e-15</div><p>Agreement between our FFT Green's-function operator and the dense matrix. It removes the input file that limits cuLoRADS.</p></div>
+    </div>
+    <p style="margin-top:14px">Also established: the certifier rejects 166 planted bad duals, every instance rebuilds byte-identically, and a weighted repair direction we hoped would cut certification cost did not help. Cloud spend so far is under $2.</p>
+  </section>
+
+  <section class="col">
+    <h2>Where we are trying to take it</h2>
+    <p>Each target is a claim a bounds group could check. Odds are our own estimates as of 2026-11-02.</p>
+    <div class="tbl wide">
+      <table>
+        <thead><tr><th>Target</th><th>Size</th><th>What would prove it</th><th>Status</th><th>Odds</th></tr></thead>
+        <tbody>
+          <tr><td>G5a: Stanford problem beyond its published size</td><td class="mono">n ≈ 3,200 and 7,200</td><td>Certified bound at 4× and 9× the design area, stable under 2× grid refinement, above every known design</td><td><span class="chip warn">running</span></td><td class="odds">70%</td></tr>
+          <tr><td>G4: low-loss LDOS bounds certified on GPU</td><td class="mono">n = 801</td><td>GPU plus polish within 1e-3 of the CPU reference at Im χ = 1e-1 through 1e-4</td><td><span class="chip warn">GPU runs tonight</span></td><td class="odds">70%</td></tr>
+          <tr><td>G5b: head-to-head with Princeton on their problem</td><td class="mono">n up to ≈ 28,800</td><td>Certified bounds at matched design sizes against their published values and run times</td><td><span class="chip warn">queued</span></td><td class="odds">≈50%</td></tr>
+          <tr><td>Short write-up experts find useful</td><td class="mono">—</td><td>Certified GPU bounds, a reproducibility check of a published bound, open instances and the certifier</td><td><span class="chip open">needs expert review</span></td><td class="odds">55%</td></tr>
+          <tr><td>2D design region of 100 λ²</td><td class="mono">≈ 160,000</td><td>About 3× past the largest published tight 2D bound, certified with a sparse field-form certificate</td><td><span class="chip open">design done</span></td><td class="odds">35%</td></tr>
+          <tr><td>Thin 3D slab, about 6×6×1 µm of silicon</td><td class="mono">≈ 380,000</td><td>A certified 3D bound at the footprint of a real compact component</td><td><span class="chip open">not started</span></td><td class="odds">15%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="col">
+    <h2>What could stop us</h2>
+    <ul class="tight">
+      <li><b>Iteration growth.</b> cuLoRADS needed 1.3 million inner iterations at 801 variables. If that count grows quickly with size, the GPU advantage shrinks. G5a measures it.</li>
+      <li><b>Solving and certifying in different forms.</b> The fast solver works with the dense Green's-function form. The cheap certificate needs the sparse field form. Mapping a dual from one to the other is untested; we put it at about 50%.</li>
+      <li><b>Rank growth.</b> Yale found solution rank grows for 2D square regions, which erodes the low-rank advantage.</li>
+      <li><b>Princeton may be closer than it looks.</b> Their dual method is already first order and reaches 57,600 unknowns. Their run times are not public yet; G5b pulls whatever they report.</li>
+      <li><b>Physics judgment.</b> A certified bound can still answer the wrong question. Every new problem type is anchored to a published value first, and setups go to a physicist before any claim.</li>
+    </ul>
+  </section>
+
+  <footer>Sources: the papers linked above, the project's run ledger and certifier output in <span class="mono">~/research-notes/2026-11-photonics-agents/bounds</span>, and the deep-research report of 2026-11-01. Figure 1 positions are computed from the reported sizes on a log scale.</footer>
+</div>
+
+<script>
+document.querySelectorAll('.fig-expand').forEach((btn) => {
+  const fig = document.getElementById(btn.getAttribute('aria-controls'));
+  btn.addEventListener('click', () => {
+    const open = !fig.classList.contains('is-open');
+    fig.classList.toggle('is-open', open);
+    document.body.classList.toggle('lb-open', open);
+    btn.setAttribute('aria-expanded', String(open));
+    btn.textContent = open ? '✕ close' : '⛶ expand';
+  });
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  document.querySelectorAll('.fig.is-open').forEach((fig) => {
+    fig.classList.remove('is-open');
+    document.body.classList.remove('lb-open');
+    const btn = fig.querySelector('.fig-expand');
+    if (btn) { btn.setAttribute('aria-expanded', 'false'); btn.textContent = '⛶ expand'; }
+  });
+});
+</script>

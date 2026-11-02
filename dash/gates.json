@@ -54,6 +54,12 @@
     "result": "Scaling, resolution and sandwich checks"
   },
   {
+    "gate": "G5b",
+    "question": "Head-to-head with Princeton on their LDOS family",
+    "status": "running",
+    "result": "Pull their reported sizes and times; scale our LDOS problems to L = 1, 2, 3 lambda; compare certified bound, time and cost"
+  },
+  {
     "gate": "G5",
     "question": "Size and rank sweep to 100 lambda^2",
     "status": "pending",
