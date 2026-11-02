@@ -155,6 +155,7 @@ table.odds th, table.odds td { text-align: left; padding: 9px 10px; border-botto
 table.odds th { font: 500 12px var(--f-mono); color: var(--muted); }
 table.odds td.num, table.odds th.num { text-align: right; white-space: nowrap; font-family: var(--f-mono); color: var(--accent-soft); }
 .picks { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)) !important; }
+h4.sub { font-family: var(--f-body); font-size: 16px; font-weight: 600; margin: 8px 0 0; }
 </style>
 
 <div class="page">
@@ -599,7 +600,7 @@ end</code></pre>
       <div class="beat">
         <div class="col">
           <h2>How useful is this, honestly?</h2>
-          <p>Short version: it goes straight at the problem the field itself calls the biggest, and it is already changing a published answer. It is a solid, checkable step in a small field with a good chance of becoming a paper, not a breakthrough.</p>
+          <p>Short version: it goes straight at the problem the field itself calls the biggest, and it is already changing a published answer. It is a solid, checkable step in a small field with a good chance of becoming a paper, not a breakthrough. The piece most likely to outlast the numbers is the checker, explained below.</p>
         </div>
       </div>
 
@@ -635,6 +636,67 @@ end</code></pre>
           <div class="ucard"><em>Checking published work</em><b>2 of 2</b><p>Both published bounds re-derived here had problems: a loose solve plus a coding bug in Stanford's, and a plotted point below what's provable in Princeton's. A tool that catches this before publication is useful to every group in the field.</p></div>
           <div class="ucard"><em>Tightest bounds, bigger</em><b>14,401</b><p>The one-constraint-per-pixel version, proven past the largest published case of its kind (8,400), in 19.5 minutes on one GPU.</p></div>
           <div class="ucard"><em>Why solvers got stuck</em><b>A mechanism</b><p>The tutorial pointed to fast first-order solvers for scale. They stall on these problems because the answer sits in an extremely flat valley. A GPU interior-point method doesn't stall. That tells other groups where not to spend a year.</p></div>
+        </div>
+      </div>
+
+      <div class="beat" id="checker">
+        <div class="col">
+          <h3>The checker, explained</h3>
+          <p>Every bound here comes in two steps, done by two separate programs.</p>
+          <ul class="plain">
+            <li><b>The solver searches.</b> It runs hours of heavy math on a GPU to find a certificate: a list of numbers, roughly one per pixel, that implies the ceiling. It is fast, complicated, and not trusted.</li>
+            <li><b>The checker proves.</b> It takes the problem and any proposed certificate and either proves the ceiling holds or refuses. It is short, careful, and runs on an ordinary CPU.</li>
+          </ul>
+          <p>It's the difference between solving a Sudoku and checking a filled-in one. Checking is far cheaper, and it doesn't care who did the solving.</p>
+        </div>
+        <figure class="fig" id="fig-checker">
+          <div class="fig-bar"><span class="fig-label">Who does what</span></div>
+          <div style="overflow-x:auto">
+            <svg viewBox="0 0 900 250" role="img" aria-label="Diagram: any solver produces a certificate; the checker either proves the bound or refuses; a second, independently written checker cross-checks." style="display:block;width:100%;min-width:600px;height:auto">
+              <defs><marker id="ck-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2dd4bf"/></marker></defs>
+              <rect x="0" y="0" width="900" height="250" fill="#0e161d"/>
+              <g font-family="IBM Plex Sans, sans-serif">
+                <rect x="20" y="30" width="230" height="70" rx="5" fill="#18212b" stroke="#4a5866" stroke-width="1.5"/>
+                <text x="135" y="58" text-anchor="middle" fill="#e6ebf0" font-weight="600" font-size="15">Any solver</text>
+                <text x="135" y="80" text-anchor="middle" fill="#9aaab8" font-size="12.5">ours, CSDP, cuLoRADS, Princeton's code</text>
+                <rect x="335" y="30" width="230" height="70" rx="5" fill="#0f2a27" stroke="#2dd4bf" stroke-width="1.8"/>
+                <text x="450" y="58" text-anchor="middle" fill="#e6ebf0" font-weight="600" font-size="15">Checker</text>
+                <text x="450" y="80" text-anchor="middle" fill="#9aaab8" font-size="12.5">every rounding error accounted for</text>
+                <rect x="650" y="16" width="230" height="44" rx="5" fill="#0f2a27" stroke="#2dd4bf" stroke-width="1.5"/>
+                <text x="765" y="44" text-anchor="middle" fill="#5eead4" font-weight="600" font-size="14">Proven ceiling</text>
+                <rect x="650" y="72" width="230" height="44" rx="5" fill="#2a1418" stroke="#ff8a9b" stroke-width="1.5"/>
+                <text x="765" y="100" text-anchor="middle" fill="#ff8a9b" font-weight="600" font-size="14">Refused</text>
+                <rect x="335" y="160" width="230" height="64" rx="5" fill="#0f2a27" stroke="#2dd4bf" stroke-width="1.5" stroke-dasharray="6 4"/>
+                <text x="450" y="186" text-anchor="middle" fill="#e6ebf0" font-weight="600" font-size="14">Second checker</text>
+                <text x="450" y="207" text-anchor="middle" fill="#9aaab8" font-size="12">written separately, in another language</text>
+              </g>
+              <g stroke="#2dd4bf" stroke-width="1.6" fill="none" marker-end="url(#ck-ar)">
+                <path d="M250 65 H333"/><path d="M565 55 H648"/><path d="M565 80 L648 94"/><path d="M450 100 V158"/>
+              </g>
+              <g font-family="IBM Plex Mono, monospace" font-size="11">
+                <rect x="252" y="38" width="80" height="19" rx="9.5" fill="#0f2a27" stroke="#2dd4bf"/><text x="292" y="51.5" text-anchor="middle" fill="#5eead4" font-size="10.5">certificate</text>
+                <rect x="462" y="120" width="96" height="19" rx="9.5" fill="#0f2a27" stroke="#2dd4bf"/><text x="510" y="133.5" text-anchor="middle" fill="#5eead4">must agree</text>
+              </g>
+            </svg>
+          </div>
+          <figcaption>The solver can be anything, even someone else's code. Nothing reaches a result unless the checker proves it. A buggy solver can waste time; it can't produce a false ceiling.</figcaption>
+        </figure>
+        <div class="col">
+          <h4 class="sub">How it proves a ceiling</h4>
+          <p>The certificate is valid exactly when a certain large matrix built from it has no negative "directions" (in math terms, it is positive semidefinite). The checker factors that matrix and then bounds every rounding error the computer could have made along the way, so the conclusion holds for the exact math, not just the floating-point approximation. If the margin isn't big enough to cover the worst-case rounding, it refuses.</p>
+          <h4 class="sub">Why trust the checker itself</h4>
+          <ul class="plain">
+            <li>A second checker, written from scratch in a different language without looking at the first, agrees on all 257 certificates both could load.</li>
+            <li>It refuses deliberately planted bad certificates: 378 of them across its test suites, none accepted.</li>
+            <li>An independent audit found two edge cases in how it read input files. Both were fixed with a failing test first, and no reported number changed.</li>
+          </ul>
+          <h4 class="sub">Why it may be the most valuable piece</h4>
+          <ul class="plain">
+            <li><b>It already caught real problems</b> in both published bounds it was pointed at.</li>
+            <li><b>It's cheap at the frontier.</b> Proving a bound at 78,400 pixels takes about 30 seconds and 4.5 GB in its sparse mode. Finding that bound takes hours on big GPUs.</li>
+            <li><b>It works with anyone's solver.</b> Any group could run its results through it before publishing.</li>
+            <li><b>The idea isn't new; the reach is.</b> Rigorous checking of these problems has existed since the mid-2000s (a tool called VSDP). What's new is checking at frontier sizes, in the forms photonics uses, with an independent second implementation and every number checked automatically.</li>
+          </ul>
         </div>
       </div>
 
