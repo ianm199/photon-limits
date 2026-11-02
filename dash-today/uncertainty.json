@@ -1,18 +1,138 @@
 [
- {"id":"u1","group":"resolved","question":"Can certificates avoid the R penalty?","odds":null,"outcome":"yes","decided_by":"Strict feasibility worked on Nov 2"},
- {"id":"u2","group":"resolved","question":"Is our GPU solver faster than CPU solvers?","odds":null,"outcome":"yes","decided_by":"55 s against 19 min on the 400-pixel problem"},
- {"id":"u3","group":"resolved","question":"Does the published Stanford bound hold up?","odds":null,"outcome":"no","decided_by":"It was a loose solve: 0.981 becomes 0.979"},
- {"id":"u4","group":"resolved","question":"Is the 400-pixel bound grid-converged?","odds":null,"outcome":"no","decided_by":"It drops 0.004 at 2× resolution"},
- {"id":"u5","group":"resolved","question":"Can cuLoRADS carry the large runs?","odds":null,"outcome":"no","decided_by":"3 h on 1λ gave only a loose answer"},
- {"id":"u6","group":"resolved","question":"Does dual recovery certify small LDOS problems R-free?","odds":null,"outcome":"yes","decided_by":"Both 0.5λ losses, tighter than CSDP"},
- {"id":"t1","group":"today","question":"Does dual recovery match the known answer from a converged run?","odds":0.85,"outcome":"open","decided_by":"Step 1"},
- {"id":"t2","group":"today","question":"Does it rescue the stalled 1λ emitter?","odds":0.55,"outcome":"open","decided_by":"Step 1"},
- {"id":"t3","group":"today","question":"Does the 4×-area mode converter certify above 0.9812?","odds":0.85,"outcome":"open","decided_by":"Step 6"},
- {"id":"t4","group":"today","question":"Would a faster GPU give 5× or more per step?","odds":0.35,"outcome":"open","decided_by":"Steps 4 and 5"},
- {"id":"l1","group":"later","question":"Do we certify Princeton's problem at 2λ and 3λ?","odds":0.8,"outcome":"open","decided_by":"Step 7"},
- {"id":"l2","group":"later","question":"Do we beat their run time?","odds":0.6,"outcome":"open","decided_by":"Step 7"},
- {"id":"l3","group":"later","question":"Do we certify a bound past Princeton's size?","odds":0.75,"outcome":"open","decided_by":"Step 8"},
- {"id":"l4","group":"later","question":"Do experts find a write-up useful?","odds":0.7,"outcome":"open","decided_by":"Expert review"},
- {"id":"l5","group":"later","question":"Can we certify a 100 λ² 2D region?","odds":0.5,"outcome":"open","decided_by":"After step 8"},
- {"id":"l6","group":"later","question":"Can we certify a thin 3D slab?","odds":0.3,"outcome":"open","decided_by":"Not started"}
+  {
+    "id": "u1",
+    "group": "resolved",
+    "question": "Can certificates avoid the R penalty?",
+    "odds": null,
+    "outcome": "yes",
+    "decided_by": "Strict feasibility worked on Nov 2"
+  },
+  {
+    "id": "u2",
+    "group": "resolved",
+    "question": "Is our GPU solver faster than CPU solvers?",
+    "odds": null,
+    "outcome": "yes",
+    "decided_by": "55 s against 19 min on the 400-pixel problem"
+  },
+  {
+    "id": "u3",
+    "group": "resolved",
+    "question": "Does the published Stanford bound hold up?",
+    "odds": null,
+    "outcome": "no",
+    "decided_by": "It was a loose solve: 0.981 becomes 0.979"
+  },
+  {
+    "id": "u4",
+    "group": "resolved",
+    "question": "Is the 400-pixel bound grid-converged?",
+    "odds": null,
+    "outcome": "no",
+    "decided_by": "It drops 0.004 at 2× resolution"
+  },
+  {
+    "id": "u5",
+    "group": "resolved",
+    "question": "Can cuLoRADS carry the large runs?",
+    "odds": null,
+    "outcome": "no",
+    "decided_by": "3 h on 1λ gave only a loose answer"
+  },
+  {
+    "id": "u6",
+    "group": "resolved",
+    "question": "Does dual recovery certify small LDOS problems R-free?",
+    "odds": null,
+    "outcome": "yes",
+    "decided_by": "Both 0.5λ losses, tighter than CSDP"
+  },
+  {
+    "id": "t1",
+    "group": "resolved",
+    "question": "Does dual recovery match the known answer from a converged run?",
+    "odds": 0.85,
+    "outcome": "yes",
+    "decided_by": "0.97864463, within 1e-6 of CSDP"
+  },
+  {
+    "id": "t2",
+    "group": "resolved",
+    "question": "Does it rescue the stalled 1λ emitter?",
+    "odds": 0.55,
+    "outcome": "no",
+    "decided_by": "Its primal never reaches the optimum, so recovery can't help"
+  },
+  {
+    "id": "t3",
+    "group": "today",
+    "question": "Does the 4×-area mode converter certify above 0.9812?",
+    "odds": 0.9,
+    "outcome": "open",
+    "decided_by": "Step 6"
+  },
+  {
+    "id": "t4",
+    "group": "today",
+    "question": "Would a faster GPU give 5× or more per step?",
+    "odds": 0.35,
+    "outcome": "open",
+    "decided_by": "Steps 4 and 5"
+  },
+  {
+    "id": "l1",
+    "group": "later",
+    "question": "Do we certify Princeton's problem at 2λ and 3λ?",
+    "odds": 0.8,
+    "outcome": "open",
+    "decided_by": "Step 7"
+  },
+  {
+    "id": "l2",
+    "group": "later",
+    "question": "Do we beat their run time?",
+    "odds": 0.6,
+    "outcome": "open",
+    "decided_by": "Step 7"
+  },
+  {
+    "id": "l3",
+    "group": "later",
+    "question": "Do we certify a bound past Princeton's size?",
+    "odds": 0.75,
+    "outcome": "open",
+    "decided_by": "Step 8"
+  },
+  {
+    "id": "l4",
+    "group": "later",
+    "question": "Do experts find a write-up useful?",
+    "odds": 0.7,
+    "outcome": "open",
+    "decided_by": "Expert review"
+  },
+  {
+    "id": "l5",
+    "group": "later",
+    "question": "Can we certify a 100 λ² 2D region?",
+    "odds": 0.5,
+    "outcome": "open",
+    "decided_by": "After step 8"
+  },
+  {
+    "id": "l6",
+    "group": "later",
+    "question": "Can we certify a thin 3D slab?",
+    "odds": 0.3,
+    "outcome": "open",
+    "decided_by": "Not started"
+  },
+  {
+    "id": "t5",
+    "group": "today",
+    "question": "Can we make the 1λ emitter primal converge?",
+    "odds": 0.7,
+    "outcome": "open",
+    "decided_by": "Research agent: Princeton's method, dual-only solvers, preconditioning"
+  }
 ]

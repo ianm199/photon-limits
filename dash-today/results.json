@@ -1,11 +1,112 @@
 [
- {"id":"g1-paper","problem":"Mode converter","size_px":400,"setting":"Stanford, published","bound":0.981,"method":"Paper (SCS at 1e-4)","status":"published","compare":"Loose: their own SDP solved to convergence gives 0.979039","date":"2022"},
- {"id":"g1-fixed","problem":"Mode converter","size_px":400,"setting":"Stanford, factor-of-2 fix","bound":0.978645,"method":"CSDP, independent certifier","status":"pending review","compare":"Best design 0.9659","date":"2026-11-01"},
- {"id":"g1-rust","problem":"Mode converter","size_px":400,"setting":"Stanford, factor-of-2 fix","bound":0.9786475,"method":"Our Rust GPU solver, 55 s","status":"certified","compare":"cuLoRADS 361 s, CPU interior point 19 min","date":"2026-11-02"},
- {"id":"g1-phase","problem":"Mode converter","size_px":400,"setting":"Plus per-pixel phase constraint","bound":0.9770677,"method":"New constraint, certified","status":"pending review","compare":"Closes 12% of the gap to the best design","date":"2026-11-02"},
- {"id":"g5a-res2","problem":"Mode converter","size_px":1600,"setting":"Same square, 2x resolution","bound":0.974795,"method":"Rust solver, strict, R-free","status":"certified","compare":"0.004 below 400 px: the published grid is not converged","date":"2026-11-02"},
- {"id":"g5a-side2","problem":"Mode converter","size_px":1560,"setting":"Square side doubled","bound":null,"method":"Rust solver: primal ≈ 0.998, dual stalled","status":"uncertified","compare":"A binary design reaches 0.9812","date":"2026-11-02"},
- {"id":"ldos-2","problem":"LDOS emitter","size_px":400,"setting":"0.5λ, Im χ = 1e-2","bound":1.6465743,"method":"Dual recovery, R-free","status":"certified","compare":"CSDP 1.646817; best design 1.6237","date":"2026-11-02"},
- {"id":"ldos-4","problem":"LDOS emitter","size_px":400,"setting":"0.5λ, Im χ = 1e-4 (low loss)","bound":1.6530915,"method":"Dual recovery, R-free","status":"certified","compare":"CSDP 1.653806, cuLoRADS 1.654020; best design 1.6298","date":"2026-11-02"},
- {"id":"ldos-l1","problem":"LDOS emitter","size_px":1600,"setting":"1λ, Im χ = 1e-2","bound":null,"method":"cuLoRADS 3 h: raw 1.885, gap 2e-3","status":"uncertified","compare":"Dual recovery rerun in progress","date":"2026-11-02"}
+  {
+    "id": "g1-paper",
+    "problem": "Mode converter",
+    "size_px": 400,
+    "setting": "Stanford, published",
+    "bound": 0.981,
+    "method": "Paper (SCS at 1e-4)",
+    "status": "published",
+    "compare": "Loose: their own SDP solved to convergence gives 0.979039",
+    "date": "2022"
+  },
+  {
+    "id": "g1-fixed",
+    "problem": "Mode converter",
+    "size_px": 400,
+    "setting": "Stanford, factor-of-2 fix",
+    "bound": 0.978645,
+    "method": "CSDP, independent certifier",
+    "status": "pending review",
+    "compare": "Best design 0.9659",
+    "date": "2026-11-01"
+  },
+  {
+    "id": "g1-rust",
+    "problem": "Mode converter",
+    "size_px": 400,
+    "setting": "Stanford, factor-of-2 fix",
+    "bound": 0.9786475,
+    "method": "Our Rust GPU solver, 55 s",
+    "status": "certified",
+    "compare": "cuLoRADS 361 s, CPU interior point 19 min",
+    "date": "2026-11-02"
+  },
+  {
+    "id": "g1-phase",
+    "problem": "Mode converter",
+    "size_px": 400,
+    "setting": "Plus per-pixel phase constraint",
+    "bound": 0.9770677,
+    "method": "New constraint, certified",
+    "status": "pending review",
+    "compare": "Closes 12% of the gap to the best design",
+    "date": "2026-11-02"
+  },
+  {
+    "id": "g5a-res2",
+    "problem": "Mode converter",
+    "size_px": 1600,
+    "setting": "Same square, 2x resolution",
+    "bound": 0.974795,
+    "method": "Rust solver, strict, R-free",
+    "status": "certified",
+    "compare": "0.004 below 400 px: the published grid is not converged",
+    "date": "2026-11-02"
+  },
+  {
+    "id": "g5a-side2",
+    "problem": "Mode converter",
+    "size_px": 1560,
+    "setting": "Square side doubled",
+    "bound": null,
+    "method": "Rust solver: primal ≈ 0.998, dual stalled",
+    "status": "uncertified",
+    "compare": "A binary design reaches 0.9812",
+    "date": "2026-11-02"
+  },
+  {
+    "id": "ldos-2",
+    "problem": "LDOS emitter",
+    "size_px": 400,
+    "setting": "0.5λ, Im χ = 1e-2",
+    "bound": 1.6465743,
+    "method": "Dual recovery, R-free",
+    "status": "certified",
+    "compare": "CSDP 1.646817; best design 1.6237",
+    "date": "2026-11-02"
+  },
+  {
+    "id": "ldos-4",
+    "problem": "LDOS emitter",
+    "size_px": 400,
+    "setting": "0.5λ, Im χ = 1e-4 (low loss)",
+    "bound": 1.6530915,
+    "method": "Dual recovery, R-free",
+    "status": "certified",
+    "compare": "CSDP 1.653806, cuLoRADS 1.654020; best design 1.6298",
+    "date": "2026-11-02"
+  },
+  {
+    "id": "ldos-l1",
+    "problem": "LDOS emitter",
+    "size_px": 1600,
+    "setting": "1λ, Im χ = 1e-2",
+    "bound": null,
+    "method": "Rust solver: primal feasible but not optimal",
+    "status": "uncertified",
+    "compare": "cuLoRADS 3 h raw 1.885; route research under way",
+    "date": "2026-11-02"
+  },
+  {
+    "id": "g1-recover",
+    "problem": "Mode converter",
+    "size_px": 400,
+    "setting": "Stanford, factor-of-2 fix",
+    "bound": 0.97864463,
+    "method": "Dual recovery from a converged factor, R-free",
+    "status": "certified",
+    "compare": "3.7e-7 below CSDP 0.978645",
+    "date": "2026-11-02"
+  }
 ]

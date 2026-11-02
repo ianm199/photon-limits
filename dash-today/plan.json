@@ -1,10 +1,58 @@
 [
- {"step":"s1","status":"running","owner":"Solver session","predicted":"15 min, then 40 min","result":"Rerun started after the crash. Desktop already showed R-free certificates at 0.5λ."},
- {"step":"s2","status":"next","owner":"Solver session","predicted":"after s1","result":""},
- {"step":"s3","status":"running","owner":"Background agent","predicted":"smoke test ≤ $1","result":"Key saved, $80 loaded, smoke pod booting."},
- {"step":"s4","status":"waiting","owner":"Coordinator","predicted":"10 min per GPU, about $1.50","result":""},
- {"step":"s5","status":"next","owner":"Solver session","predicted":"under 30 min","result":""},
- {"step":"s6","status":"waiting","owner":"Solver session","predicted":"about 45 outer iterations","result":""},
- {"step":"s7","status":"waiting","owner":"Solver + builder","predicted":"set from the n = 801 template","result":""},
- {"step":"s8","status":"waiting","owner":"Solver + certifier","predicted":"certifier about 1.1 h on a 768 GB pod","result":""}
+  {
+    "step": "s1",
+    "status": "done",
+    "owner": "Solver session",
+    "predicted": "15 min, then 40 min",
+    "result": "Pass: 400-pixel mode converter certifies 0.97864463 R-free, within 1e-6 of CSDP. The 1λ emitter failed for a different reason: its primal never reaches the optimum."
+  },
+  {
+    "step": "s2",
+    "status": "running",
+    "owner": "Solver session",
+    "predicted": "after s1",
+    "result": "Checkpoints already certify on the pod as they land. A kill rule based on certified progress replaces the iteration-5 rule."
+  },
+  {
+    "step": "s3",
+    "status": "running",
+    "owner": "Background agent",
+    "predicted": "smoke test ≤ $1",
+    "result": "Key saved, $80 loaded, smoke pod booting."
+  },
+  {
+    "step": "s4",
+    "status": "waiting",
+    "owner": "Coordinator",
+    "predicted": "10 min per GPU, about $1.50",
+    "result": ""
+  },
+  {
+    "step": "s5",
+    "status": "next",
+    "owner": "Solver session",
+    "predicted": "under 30 min",
+    "result": ""
+  },
+  {
+    "step": "s6",
+    "status": "running",
+    "owner": "Solver session",
+    "predicted": "about 45 outer iterations",
+    "result": "Cold run with factor checkpoints started."
+  },
+  {
+    "step": "s7",
+    "status": "waiting",
+    "owner": "Solver + builder",
+    "predicted": "set from the n = 801 template",
+    "result": "Blocked on 1λ: the primal does not converge. A research agent is on it."
+  },
+  {
+    "step": "s8",
+    "status": "waiting",
+    "owner": "Solver + certifier",
+    "predicted": "certifier about 1.1 h on a 768 GB pod",
+    "result": ""
+  }
 ]

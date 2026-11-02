@@ -1,9 +1,74 @@
 [
- {"id":"e1","time":"2026-11-02T09:22Z","track":"G5a","event":"Cold 1,560 px solve ended","result":"Primal converged near 0.998; dual stalled; no certificate","usd":2.92},
- {"id":"e2","time":"2026-11-02T09:42Z","track":"Solver","event":"Dual recovery built","result":"0.5λ, Im χ = 1e-2 certifies 1.6465743 R-free","usd":0},
- {"id":"e3","time":"2026-11-02T09:47Z","track":"Solver","event":"Dual recovery, low loss","result":"0.5λ, Im χ = 1e-4 certifies 1.6530915 R-free","usd":0},
- {"id":"e4","time":"2026-11-02T10:00Z","track":"cuLoRADS","event":"1λ reference hit its 3 h limit","result":"Raw 1.885, gap 2e-3, uncertified; cuLoRADS demoted","usd":5.88},
- {"id":"e5","time":"2026-11-02T11:00Z","track":"Ops","event":"Desktop crash","result":"Dual-recovery pod tests lost with the pod's disk","usd":2.61},
- {"id":"e6","time":"2026-11-02T14:50Z","track":"Ops","event":"Recovery","result":"SSO renewed, orphaned pods billed, no pods left running","usd":0},
- {"id":"e7","time":"2026-11-02T15:30Z","track":"RunPod","event":"Account ready","result":"API key saved, $80 loaded, backend in progress","usd":0}
+  {
+    "id": "e1",
+    "time": "2026-11-02T09:22Z",
+    "track": "G5a",
+    "event": "Cold 1,560 px solve ended",
+    "result": "Primal converged near 0.998; dual stalled; no certificate",
+    "usd": 2.92
+  },
+  {
+    "id": "e2",
+    "time": "2026-11-02T09:42Z",
+    "track": "Solver",
+    "event": "Dual recovery built",
+    "result": "0.5λ, Im χ = 1e-2 certifies 1.6465743 R-free",
+    "usd": 0
+  },
+  {
+    "id": "e3",
+    "time": "2026-11-02T09:47Z",
+    "track": "Solver",
+    "event": "Dual recovery, low loss",
+    "result": "0.5λ, Im χ = 1e-4 certifies 1.6530915 R-free",
+    "usd": 0
+  },
+  {
+    "id": "e4",
+    "time": "2026-11-02T10:00Z",
+    "track": "cuLoRADS",
+    "event": "1λ reference hit its 3 h limit",
+    "result": "Raw 1.885, gap 2e-3, uncertified; cuLoRADS demoted",
+    "usd": 5.88
+  },
+  {
+    "id": "e5",
+    "time": "2026-11-02T11:00Z",
+    "track": "Ops",
+    "event": "Desktop crash",
+    "result": "Dual-recovery pod tests lost with the pod's disk",
+    "usd": 2.61
+  },
+  {
+    "id": "e6",
+    "time": "2026-11-02T14:50Z",
+    "track": "Ops",
+    "event": "Recovery",
+    "result": "SSO renewed, orphaned pods billed, no pods left running",
+    "usd": 0
+  },
+  {
+    "id": "e7",
+    "time": "2026-11-02T15:30Z",
+    "track": "RunPod",
+    "event": "Account ready",
+    "result": "API key saved, $80 loaded, backend in progress",
+    "usd": 0
+  },
+  {
+    "id": "e8",
+    "time": "2026-11-02T15:55Z",
+    "track": "Solver",
+    "event": "Dual recovery go/no-go",
+    "result": "Pass: 0.97864463 R-free on the mode converter; 1λ emitter primal not optimal",
+    "usd": 0.63
+  },
+  {
+    "id": "e9",
+    "time": "2026-11-02T16:10Z",
+    "track": "Plan",
+    "event": "Next steps launched",
+    "result": "1,560 px cold run with checkpoints; research agent on the 1λ blocker",
+    "usd": 0
+  }
 ]
