@@ -1,0 +1,369 @@
+<meta name="dash-one-writer">
+<style>
+  .bp { display: grid; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); font-variant-numeric: tabular-nums; max-width: 72rem; margin-inline: auto; }
+  .bp-head h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
+  .bp-head p { margin: var(--cds-gap-xs) 0 0; color: var(--color-fg-muted); max-width: 68ch; }
+  .bp h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+  .bp-sec { display: grid; gap: var(--cds-gap-md); }
+  .bp-sec > p { margin: 0; color: var(--color-fg-muted); max-width: 72ch; }
+  .bp-kpis { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+  .bp-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+  .bp-kpi { display: grid; gap: var(--cds-gap-xs); align-content: start; }
+  .bp-kpi .lbl { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .bp-kpi .big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); }
+  .bp-kpi .sub { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .bp-steps { display: grid; gap: var(--cds-gap-sm); list-style: none; margin: 0; padding: 0; counter-reset: st; }
+  .bp-step { display: grid; grid-template-columns: 2rem 1fr; gap: var(--cds-gap-sm) var(--cds-gap-md); counter-increment: st; }
+  .bp-step::before { content: counter(st); font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-heading); color: var(--color-fg-muted); grid-row: span 2; }
+  .bp-step-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--cds-gap-xs) var(--cds-gap-sm); }
+  .bp-step h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0; }
+  .bp-step-body { display: grid; gap: var(--cds-gap-xs); min-width: 0; }
+  .bp-step-body p { margin: 0; max-width: 72ch; }
+  .bp-meta { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .bp-meta b { font-weight: var(--cds-font-weight-medium); color: var(--color-fg); }
+  .bp-chip { font-size: var(--cds-font-size-caption); padding: 0.05rem 0.5rem; border-radius: 999px; border: 1px solid var(--color-border-line); color: var(--color-fg-muted); white-space: nowrap; }
+  .bp-chip[data-state="done"] { color: var(--color-ok); border-color: currentColor; }
+  .bp-chip[data-state="running"] { color: var(--color-warn); border-color: currentColor; }
+  .bp-chip[data-state="failed"] { color: var(--color-bad); border-color: currentColor; }
+  .bp-result { font-size: var(--cds-font-size-caption); }
+  .bp-tw { overflow-x: auto; }
+  .bp table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); }
+  .bp th { text-align: left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+  .bp td { padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+  .bp td.num, .bp th.num { text-align: right; white-space: nowrap; }
+  .bp td.st[data-state="certified"] { color: var(--color-ok); }
+  .bp td.st[data-state="pending review"] { color: var(--color-warn); }
+  .bp td.st[data-state="uncertified"] { color: var(--color-bad); }
+  .bp-bars { min-height: 16rem; }
+  .bp-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; max-width: 72ch; }
+  .bp-two { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+  .bp-two p { margin: 0; }
+  [data-dash-source-state=empty] { color: transparent; }
+  [data-dash-source-state=refreshing] { opacity: .5; transition: opacity var(--cds-dur-slow); }
+</style>
+
+<div class="bp">
+  <header class="bp-head" id="top">
+    <h1>Bounds push plan</h1>
+    <p>Today decides two things. Can dual recovery certify problems that stalled, which opens the path past Princeton's size? And is faster GPU hardware worth paying for? Every bound on this page is an upper limit on what any design can achieve, proven by our independent certifier.</p>
+  </header>
+
+  <section class="bp-kpis" aria-label="Headline figures">
+    <div class="bp-card bp-kpi">
+      <span class="lbl">Plan steps done</span>
+      <span class="big"><span data-draw="kpi" data-source="kpis" data-field="steps_done" data-row="0">—</span> of <span data-draw="kpi" data-source="kpis" data-field="steps_total" data-row="0">—</span></span>
+      <span class="sub"><span data-draw="kpi" data-source="kpis" data-field="steps_running" data-row="0">—</span> running now</span>
+    </div>
+    <div class="bp-card bp-kpi">
+      <span class="lbl">Certified results</span>
+      <span class="big" data-draw="kpi" data-source="kpis" data-field="certified" data-row="0">—</span>
+      <span class="sub">plus <span data-draw="kpi" data-source="kpis" data-field="pending" data-row="0">—</span> awaiting expert review</span>
+    </div>
+    <div class="bp-card bp-kpi">
+      <span class="lbl">Largest certified problem</span>
+      <span class="big"><span data-draw="kpi" data-source="kpis" data-field="largest_px" data-row="0">—</span> px</span>
+      <span class="sub">Princeton's largest: 57,600 unknowns</span>
+    </div>
+    <div class="bp-card bp-kpi">
+      <span class="lbl">Cloud spend</span>
+      <span class="big" data-draw="kpi-usd" data-source="kpis" data-field="spend_usd" data-row="0">—</span>
+      <span class="sub">of the $200 cap, AWS and RunPod together</span>
+    </div>
+  </section>
+
+  <section class="bp-sec" id="plan">
+    <h2>Today's plan</h2>
+    <p>Steps run in this order because each one depends on the one before. Steps 3 to 5 run alongside 1 and 2. Every run gets a time limit about twice its prediction, and a run that falls behind the small-problem trajectory early gets stopped.</p>
+    <ol class="bp-steps">
+      <li class="bp-card bp-step">
+        <div class="bp-step-top"><h3>Prove dual recovery works</h3><span class="bp-chip" data-draw="step-status" data-source="plan" data-where="step=s1" data-field="status">—</span></div>
+        <div class="bp-step-body">
+          <p>Our solver's primal side converges, but its dual side stalls, and only the dual gives a certificate. Dual recovery computes the dual straight from the converged primal in under a second. Two tests decide it: the 400-pixel mode converter has to land within 1e-6 of the known answer, and the 1λ emitter, which stalled every way we tried, has to certify.</p>
+          <p class="bp-meta"><b>Pass:</b> mode converter within 1e-6 of 0.978645. <b>Who:</b> <span data-draw="step-text" data-source="plan" data-where="step=s1" data-field="owner">—</span>. <b>Time:</b> <span data-draw="step-text" data-source="plan" data-where="step=s1" data-field="predicted">—</span>.</p>
+          <p class="bp-result" data-draw="step-text" data-source="plan" data-where="step=s1" data-field="result">—</p>
+        </div>
+      </li>
+      <li class="bp-card bp-step">
+        <div class="bp-step-top"><h3>Certify at every checkpoint</h3><span class="bp-chip" data-draw="step-status" data-source="plan" data-where="step=s2" data-field="status">—</span></div>
+        <div class="bp-step-body">
+          <p>Build dual recovery into the solver loop, so every saved checkpoint becomes a certified bound. A long run then shows a rising curve of proven bounds instead of one answer at the end. Iteration counts stay flat as problems grow, so the small run's trace is a template for the big one. A big run that falls behind the template by iteration 5 gets killed.</p>
+          <p class="bp-meta"><b>Pass:</b> a run streams certified bounds at least once a minute. <b>Who:</b> <span data-draw="step-text" data-source="plan" data-where="step=s2" data-field="owner">—</span>. <b>Time:</b> <span data-draw="step-text" data-source="plan" data-where="step=s2" data-field="predicted">—</span>.</p>
+          <p class="bp-result" data-draw="step-text" data-source="plan" data-where="step=s2" data-field="result">—</p>
+        </div>
+      </li>
+      <li class="bp-card bp-step">
+        <div class="bp-step-top"><h3>Set up RunPod</h3><span class="bp-chip" data-draw="step-status" data-source="plan" data-where="step=s3" data-field="status">—</span></div>
+        <div class="bp-step-body">
+          <p>Launch RunPod GPUs with the same safety rules as AWS pods: a shutdown timer that survives a desktop crash, one ledger line per pod, and the $200 cap check before every launch.</p>
+          <p class="bp-meta"><b>Pass:</b> a smoke pod boots, reaches the GPU, deletes itself on time, and bills the ledger. <b>Who:</b> <span data-draw="step-text" data-source="plan" data-where="step=s3" data-field="owner">—</span>. <b>Time:</b> <span data-draw="step-text" data-source="plan" data-where="step=s3" data-field="predicted">—</span>.</p>
+          <p class="bp-result" data-draw="step-text" data-source="plan" data-where="step=s3" data-field="result">—</p>
+        </div>
+      </li>
+      <li class="bp-card bp-step">
+        <div class="bp-step-top"><h3>Benchmark A100 and H100</h3><span class="bp-chip" data-draw="step-status" data-source="plan" data-where="step=s4" data-field="status">—</span></div>
+        <div class="bp-step-body">
+          <p>Time one solver step at n = 3201 on each GPU and fill in the hardware table below. That settles whether these cards are worth their price for our solver.</p>
+          <p class="bp-meta"><b>Pass:</b> step time measured on both. <b>Who:</b> <span data-draw="step-text" data-source="plan" data-where="step=s4" data-field="owner">—</span>. <b>Time:</b> <span data-draw="step-text" data-source="plan" data-where="step=s4" data-field="predicted">—</span>.</p>
+          <p class="bp-result" data-draw="step-text" data-source="plan" data-where="step=s4" data-field="result">—</p>
+        </div>
+      </li>
+      <li class="bp-card bp-step">
+        <div class="bp-step-top"><h3>Profile one solver step</h3><span class="bp-chip" data-draw="step-status" data-source="plan" data-where="step=s5" data-field="status">—</span></div>
+        <div class="bp-step-body">
+          <p>At n = 3201 each of our solver's steps costs about 8× what one of cuLoRADS's does on the same GPU. We still win overall because we need fewer steps. A profile shows where that time goes, and whether faster hardware or faster code is the bigger lever.</p>
+          <p class="bp-meta"><b>Pass:</b> one profile that splits step time into math, memory and waiting. <b>Who:</b> <span data-draw="step-text" data-source="plan" data-where="step=s5" data-field="owner">—</span>. <b>Time:</b> <span data-draw="step-text" data-source="plan" data-where="step=s5" data-field="predicted">—</span>.</p>
+          <p class="bp-result" data-draw="step-text" data-source="plan" data-where="step=s5" data-field="result">—</p>
+        </div>
+      </li>
+      <li class="bp-card bp-step">
+        <div class="bp-step-top"><h3>Certify the bigger mode converter</h3><span class="bp-chip" data-draw="step-status" data-source="plan" data-where="step=s6" data-field="status">—</span></div>
+        <div class="bp-step-body">
+          <p>With the square's side doubled, a fabricable design already reaches 0.9812, above the original square's certified ceiling. The bigger square's own bound is the missing piece. Its last run converged the primal and stalled the dual, which is exactly what dual recovery fixes.</p>
+          <p class="bp-meta"><b>Pass:</b> a certified bound for the 1,560-pixel square, above 0.9812. <b>Who:</b> <span data-draw="step-text" data-source="plan" data-where="step=s6" data-field="owner">—</span>. <b>Time:</b> <span data-draw="step-text" data-source="plan" data-where="step=s6" data-field="predicted">—</span>.</p>
+          <p class="bp-result" data-draw="step-text" data-source="plan" data-where="step=s6" data-field="result">—</p>
+        </div>
+      </li>
+      <li class="bp-card bp-step">
+        <div class="bp-step-top"><h3>Match Princeton at 2λ and 3λ</h3><span class="bp-chip" data-draw="step-status" data-source="plan" data-where="step=s7" data-field="status">—</span></div>
+        <div class="bp-step-body">
+          <p>Certify the LDOS emitter at the sizes Princeton published, using their setup. This is the head-to-head: the same problem, our certified bound and our wall time against theirs.</p>
+          <p class="bp-meta"><b>Pass:</b> certified at 2λ and 3λ, consistent with their numbers. <b>Who:</b> <span data-draw="step-text" data-source="plan" data-where="step=s7" data-field="owner">—</span>. <b>Time:</b> <span data-draw="step-text" data-source="plan" data-where="step=s7" data-field="predicted">—</span>.</p>
+          <p class="bp-result" data-draw="step-text" data-source="plan" data-where="step=s7" data-field="result">—</p>
+        </div>
+      </li>
+      <li class="bp-card bp-step">
+        <div class="bp-step-top"><h3>Go past the frontier: 6.5λ and 7λ</h3><span class="bp-chip" data-draw="step-status" data-source="plan" data-where="step=s8" data-field="status">—</span></div>
+        <div class="bp-step-body">
+          <p>Solve the emitter at 67,600 and 78,400 pixels, past Princeton's largest case, and prove it on a 768 GB CPU machine with the dense certifier. This is the first result nobody has published.</p>
+          <p class="bp-meta"><b>Pass:</b> a certified bound at 6.5λ or 7λ that holds up on a coarser grid. <b>Who:</b> <span data-draw="step-text" data-source="plan" data-where="step=s8" data-field="owner">—</span>. <b>Time:</b> <span data-draw="step-text" data-source="plan" data-where="step=s8" data-field="predicted">—</span>.</p>
+          <p class="bp-result" data-draw="step-text" data-source="plan" data-where="step=s8" data-field="result">—</p>
+        </div>
+      </li>
+    </ol>
+    <p class="bp-note">cuLoRADS is now a cross-check only: small sizes, a 15-minute limit, output that shows progress. It's a closed binary that can't take our warm starts, its last 3-hour run gave only a loose answer, and its input files grow with the square of the problem size.</p>
+  </section>
+
+  <section class="bp-sec" id="results">
+    <h2>What we've proven so far</h2>
+    <p>Each bound is the most any design could possibly achieve on that problem. Lower is tighter and more useful, as long as it stays above the best real design. Results marked for review rest on a physics question we've sent to an expert.</p>
+    <div class="bp-card bp-tw">
+      <table data-source="results" data-row-key="id">
+        <thead><tr>
+          <th data-field="problem">Problem</th>
+          <th data-field="size_px" class="num">Pixels</th>
+          <th data-field="setting">Setting</th>
+          <th data-field="bound" class="num">Bound</th>
+          <th data-field="method">How</th>
+          <th data-field="status">Status</th>
+          <th data-field="compare">Compared with</th>
+        </tr></thead>
+        <tbody data-draw="results"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="bp-sec" id="hardware">
+    <h2>Where speed could come from</h2>
+    <p>Our solver does its math in double precision. The L4 and L40S we've used run double precision at 1/64 of their normal speed, while the A100 and H100 run it at full rate. On paper that is a 10× or bigger gain per dollar. The step times we measured so far argue for caution: the L40S has 3× the L4's double-precision speed but ran our solver only about 1.2× faster. That points at the code, so the profile in step 5 comes first.</p>
+    <div class="bp-card bp-tw">
+      <table data-source="hardware" data-row-key="option">
+        <thead><tr>
+          <th data-field="option">GPU and provider</th>
+          <th data-field="usd_hr" class="num">$ per hour</th>
+          <th data-field="fp64_tflops" class="num">fp64 TFLOPS</th>
+          <th data-source="hw_value" data-field="tflops_per_usd" class="num">TFLOPS per $/h</th>
+          <th data-field="ms_per_step" class="num">Measured ms per step, n = 3201</th>
+          <th data-field="note">Note</th>
+        </tr></thead>
+        <tbody data-draw="hardware"></tbody>
+      </table>
+    </div>
+    <p class="bp-note">fp64 figures are NVIDIA's peak tensor-core numbers. The two measured step times come from different runs, so the comparison is rough. The benchmark fills in the rest.</p>
+  </section>
+
+  <section class="bp-two">
+    <div class="bp-sec" id="spend">
+      <h2>Spend by track</h2>
+      <p class="bp-note">Every pod's cost, from the ledger. RunPod spend counts against the same $200 cap.</p>
+      <div class="bp-card bp-bars" data-draw="spend" data-source="spend"></div>
+    </div>
+    <div class="bp-sec" id="log">
+      <h2>Today's log</h2>
+      <p class="bp-note">Times in UTC. New results land here as they come in.</p>
+      <div class="bp-card bp-tw">
+        <table data-source="log" data-row-key="id">
+          <thead><tr>
+            <th data-field="time">Time</th>
+            <th data-field="track">Track</th>
+            <th data-field="event">What happened</th>
+            <th data-field="result">Result</th>
+            <th data-field="usd" class="num">Cost</th>
+          </tr></thead>
+          <tbody data-draw="log"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  dash.calc('kpis', {
+    title: 'Headline figures',
+    description: 'Counts plan steps by status, certified and pending results, the largest certified size, and total spend.',
+    inputs: ['plan', 'results', 'spend'],
+    fn: (plan, results, spend) => [{
+      steps_done: plan.filter((s) => s.status === 'done').length,
+      steps_total: plan.length,
+      steps_running: plan.filter((s) => s.status === 'running').length,
+      certified: results.filter((r) => r.status === 'certified').length,
+      pending: results.filter((r) => r.status === 'pending review').length,
+      largest_px: Math.max(...results.filter((r) => r.status === 'certified').map((r) => Number(r.size_px))),
+      spend_usd: spend.reduce((a, s) => a + Number(s.usd), 0),
+    }],
+  });
+
+  dash.calc('hw_value', {
+    title: 'Double precision per dollar',
+    description: 'Peak fp64 TFLOPS divided by the hourly price.',
+    inputs: ['hardware'],
+    fn: (hardware) => hardware.map((h) => ({option: h.option, tflops_per_usd: Number(h.fp64_tflops) / Number(h.usd_hr)})),
+  });
+
+  const fmtBound = d3.format('.8~g');
+  const fmtUsd = d3.format('$,.2f');
+  const where = (el) => new URLSearchParams(el.dataset.where || '');
+  const rowFor = (id, el) => {
+    const d = dash.data(id);
+    if (d.status !== 'ok') return null;
+    const w = where(el);
+    return d.data.find((r) => [...w].every(([k, v]) => String(r[k]) === v)) || null;
+  };
+
+  dash.draw('kpi', (el) => {
+    const d = dash.data('kpis');
+    const v = d.status === 'ok' && d.data[0] ? d.data[0][el.dataset.field] : null;
+    el.textContent = v == null || Number.isNaN(v) || !Number.isFinite(v) ? '—' : d3.format(',')(v);
+  });
+
+  dash.draw('kpi-usd', (el) => {
+    const d = dash.data('kpis');
+    const v = d.status === 'ok' && d.data[0] ? d.data[0].spend_usd : null;
+    el.textContent = v == null ? '—' : fmtUsd(v);
+  });
+
+  dash.draw('step-status', (el) => {
+    const r = rowFor('plan', el);
+    el.textContent = r ? r.status : '—';
+    el.dataset.state = r ? r.status : '';
+  });
+
+  dash.draw('step-text', (el) => {
+    const r = rowFor('plan', el);
+    const v = r ? r[el.dataset.field] : '';
+    el.textContent = v ? String(v) : '—';
+  });
+
+  dash.draw('results', (tb) => {
+    const d = dash.data('results');
+    tb.replaceChildren();
+    if (d.status !== 'ok') return;
+    for (const r of d.data) {
+      const tr = document.createElement('tr');
+      tr.dataset.key = r.id;
+      const cells = [
+        [r.problem, ''],
+        [r.size_px == null ? '' : d3.format(',')(Number(r.size_px)), 'num'],
+        [r.setting, ''],
+        [r.bound == null || r.bound === '' ? 'not yet' : fmtBound(Number(r.bound)), 'num'],
+        [r.method, ''],
+        [r.status, 'st'],
+        [r.compare, ''],
+      ];
+      for (const [text, cls] of cells) {
+        const td = document.createElement('td');
+        td.textContent = text ?? '';
+        if (cls) td.className = cls;
+        if (cls === 'st') td.dataset.state = r.status;
+        tr.appendChild(td);
+      }
+      tb.appendChild(tr);
+    }
+  });
+
+  dash.draw('hardware', (tb) => {
+    const d = dash.data('hardware');
+    const v = dash.data('hw_value');
+    tb.replaceChildren();
+    if (d.status !== 'ok') return;
+    const per = new Map(v.status === 'ok' ? v.data.map((x) => [x.option, x.tflops_per_usd]) : []);
+    for (const h of d.data) {
+      const tr = document.createElement('tr');
+      tr.dataset.key = h.option;
+      const cells = [
+        [h.option, ''],
+        [d3.format('$.2f')(Number(h.usd_hr)), 'num'],
+        [d3.format('~g')(Number(h.fp64_tflops)), 'num'],
+        [per.has(h.option) ? d3.format('.1f')(per.get(h.option)) : '', 'num'],
+        [h.ms_per_step == null || h.ms_per_step === '' ? 'not yet' : d3.format('.1f')(Number(h.ms_per_step)), 'num'],
+        [h.note || '', ''],
+      ];
+      for (const [text, cls] of cells) {
+        const td = document.createElement('td');
+        td.textContent = text;
+        if (cls) td.className = cls;
+        tr.appendChild(td);
+      }
+      tb.appendChild(tr);
+    }
+  });
+
+  dash.draw('log', (tb) => {
+    const d = dash.data('log');
+    tb.replaceChildren();
+    if (d.status !== 'ok') return;
+    const rows = [...d.data].sort((a, b) => String(b.time).localeCompare(String(a.time)));
+    for (const e of rows) {
+      const tr = document.createElement('tr');
+      tr.dataset.key = e.id;
+      const t = new Date(String(e.time).replace(/Z$/, ':00Z'));
+      const cells = [
+        [Number.isNaN(t.getTime()) ? String(e.time) : d3.utcFormat('%b %-d %H:%M')(t), ''],
+        [e.track, ''],
+        [e.event, ''],
+        [e.result, ''],
+        [Number(e.usd) ? fmtUsd(Number(e.usd)) : '', 'num'],
+      ];
+      for (const [text, cls] of cells) {
+        const td = document.createElement('td');
+        td.textContent = text ?? '';
+        if (cls) td.className = cls;
+        tr.appendChild(td);
+      }
+      tb.appendChild(tr);
+    }
+  });
+
+  dash.draw('spend', (el) => {
+    const d = dash.data('spend');
+    el.replaceChildren();
+    if (d.status !== 'ok') { el.textContent = '—'; return; }
+    const rows = [...d.data].map((r) => ({...r, usd: Number(r.usd)})).sort((a, b) => b.usd - a.usd);
+    const W = Math.max(280, el.clientWidth - 2);
+    const barH = 22, gap = 10, top = 4;
+    const H = top + rows.length * (barH + gap);
+    const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img');
+    const probe = svg.append('text').attr('font-size', 12).style('font-family', 'var(--font-anthropic-sans)');
+    const labelW = d3.max(rows, (r) => { probe.text(r.track); return probe.node().getComputedTextLength(); }) + 12;
+    probe.text('$00.00');
+    const valW = probe.node().getComputedTextLength() + 10;
+    probe.remove();
+    const x = d3.scaleLinear([0, d3.max(rows, (r) => r.usd) || 1], [0, Math.max(40, W - labelW - valW)]);
+    const g = svg.selectAll('g').data(rows).join('g').attr('transform', (_, i) => `translate(0,${top + i * (barH + gap)})`);
+    g.append('text').attr('x', labelW - 12).attr('y', barH / 2).attr('dy', '0.35em').attr('text-anchor', 'end')
+      .attr('font-size', 12).style('font-family', 'var(--font-anthropic-sans)').style('fill', 'var(--color-fg)').text((r) => r.track);
+    g.append('rect').attr('x', labelW).attr('width', (r) => Math.max(r.usd > 0 ? 2 : 0, x(r.usd))).attr('height', barH).attr('rx', 3)
+      .style('fill', (r) => r.provider === 'RunPod' ? dash.colors[1] : dash.colors[0]);
+    g.append('text').attr('x', (r) => labelW + x(r.usd) + 6).attr('y', barH / 2).attr('dy', '0.35em')
+      .attr('font-size', 12).style('font-family', 'var(--font-anthropic-sans)').style('fill', 'var(--color-fg-muted)').text((r) => fmtUsd(r.usd));
+  });
+</script>

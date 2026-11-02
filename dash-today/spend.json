@@ -1,0 +1,11 @@
+[
+ {"track":"Rust solver and frontier (G6a)","provider":"AWS","usd":14.03},
+ {"track":"Stanford scaling (G5a)","provider":"AWS","usd":12.22},
+ {"track":"Setup and first GPU runs (G2)","provider":"AWS","usd":2.49},
+ {"track":"GPU type test (G3)","provider":"AWS","usd":2.25},
+ {"track":"Problem builder","provider":"AWS","usd":2.12},
+ {"track":"LDOS head-to-head (G5b)","provider":"AWS","usd":1.64},
+ {"track":"R research","provider":"AWS","usd":0.94},
+ {"track":"Benchmark harness","provider":"AWS","usd":0.81},
+ {"track":"RunPod GPUs","provider":"RunPod","usd":0}
+]

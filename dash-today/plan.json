@@ -1,0 +1,10 @@
+[
+ {"step":"s1","status":"running","owner":"Solver session","predicted":"15 min, then 40 min","result":"Rerun started after the crash. Desktop already showed R-free certificates at 0.5λ."},
+ {"step":"s2","status":"next","owner":"Solver session","predicted":"after s1","result":""},
+ {"step":"s3","status":"running","owner":"Background agent","predicted":"smoke test ≤ $1","result":"Key saved, $80 loaded, smoke pod booting."},
+ {"step":"s4","status":"waiting","owner":"Coordinator","predicted":"10 min per GPU, about $1.50","result":""},
+ {"step":"s5","status":"next","owner":"Solver session","predicted":"under 30 min","result":""},
+ {"step":"s6","status":"waiting","owner":"Solver session","predicted":"about 45 outer iterations","result":""},
+ {"step":"s7","status":"waiting","owner":"Solver + builder","predicted":"set from the n = 801 template","result":""},
+ {"step":"s8","status":"waiting","owner":"Solver + certifier","predicted":"certifier about 1.1 h on a 768 GB pod","result":""}
+]
