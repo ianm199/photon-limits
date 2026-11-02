@@ -31,14 +31,14 @@ case "${1:-}" in
       command -v cargo >/dev/null || { curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal >/dev/null; }
       . "$HOME/.cargo/env"
       (cd certifier && cargo build --release -q) && (cd solver-rs && cargo build --release -q)
-      sha256sum /workspace/in/polish-in/*.dat-s; ls -la certifier/target/release/certify solver-rs/target/release/solver-solve'
+      sha256sum /workspace/in/*.dat-s; ls -la certifier/target/release/certify solver-rs/target/release/solver-solve'
     ;;
   start)
     "$POD" ssh "set -e; cd /workspace; for spec in scs:y-scs-eps1e-4.txt culorads:y-culorads-runA.npy self:y-solver-rs-best.txt cold:; do
         tag=\${spec%%:*}; y=\${spec#*:}; run=runs/${STAMP}-${TYPE}-${INST}-solver-rs-polish-\$tag
-        warm=; [ -n \"\$y\" ] && warm=\"--warm-y in/polish-in/\$y\"
+        warm=; [ -n \"\$y\" ] && warm=\"--warm-y in/\$y\"
         mkdir -p \$run
-        nohup timeout 3000 src/solver-rs/target/release/solver-solve --sdpa in/polish-in/${INST}.dat-s --meta in/polish-in/${INST}.json \
+        nohup timeout 3000 src/solver-rs/target/release/solver-solve --sdpa in/${INST}.dat-s --meta in/${INST}.json \
           --out \$run --row-scaling --max-outer 400 --target-bound 0.97875 --patience 40 \
           --certifier src/certifier/target/release/certify --certify-every 10 \$warm > \$run/stdout.txt 2> \$run/stderr.txt < /dev/null &
       done; sleep 2; pgrep -c solver-solve"

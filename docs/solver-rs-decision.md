@@ -12,7 +12,8 @@ Make solver-rs first class. Build it in two stages.
    (cuLoRADS, SCS, solver-rs) and warm-starts an f64 end game from it. It
    stops on the certified bound, not on DIMACS residuals.
    `certification-cost.md` asks whether this tool alone captures most of the
-   value. For G2–G4, yes. Confidence 0.65.
+   value. For G2–G4, yes. Confidence 0.75 after the G1 polish experiment:
+   polishing SCS's dual reached the G2 line in 16 s.
 2. **The matrix-free GPU solver second, for G5/G6.** This is where a full
    custom solver is required. Confidence 0.7. At 100 λ² no SDPA file can
    exist (about 2.6e11 nonzeros), and cuLoRADS reads only files.
@@ -31,18 +32,43 @@ Evidence for stage 1:
 - So the missing piece for every first-order solver on this instance is the
   f64 dual end game. That end game is the polish tool.
 
+## Polish experiment on G1 (2026-11-02, c8a.xlarge CPU pod, $0.02)
+
+Four solver-rs runs on `g1-modeconv-60x96`, f64 with row scaling. Each
+stopped at the G2 line or after 40 outer iterations without a better
+predicted bound. The best iterate of each run was re-certified on the
+desktop with the same certifier source and matched the pod's result to
+1 ulp. Runs: `runs/20261102T012928Z-c8a.xlarge-*-solver-rs-polish-*`.
+
+| Start | Starting certificate | Best certified | Rel. to CSDP 0.978645 | Solver s to best |
+|---|---:|---:|---:|---:|
+| SCS eps 1e-4 dual | 1.054 | **0.978686** (G2 line reached) | 4.2e-5 | 16 |
+| cuLoRADS run A dual | 83,849 | 0.979174 | 5.4e-4 | 112 |
+| solver-rs best dual (desktop) | 0.979700 | 0.979086 | 4.5e-4 | 19 |
+| cold start | — | 0.979317 | 6.9e-4 | 73 |
+
+- Polishing a near-optimal dual works. The SCS dual is close in both
+  objective and structure, and the polish drove δ to 2.9e-10 in 16 outer
+  iterations.
+- From a poor or cold start, the first-order end game plateaus at δ ≈ 2e-8.
+  At R = 2300 that adds about 5e-4. That is still 3 orders of magnitude
+  better than cuLoRADS alone (83,849 → 0.97917), but it misses the G2 line.
+- So "GPU solver + polish + certifier" passes G2 when the GPU dual is close,
+  as SCS's is. A cuLoRADS dual with `--phase2Tol 1e-8` is the case still
+  untested.
+- The weighted identity direction (`g1-weighted-identity.md`) would make the
+  plateau harmless. At R_ε ≈ 12, δ = 2e-8 costs about 2.4e-7. All four runs
+  would then pass the line.
+
 What would change my mind:
 
-- **Polish on existing duals.** If the polish tool, started from SCS's eps
-  1e-4 G1 dual, does not reach the G2 line (≤ 0.97875 certified), then the
-  first-order end game is not enough. A second-order end game would be
-  needed: Newton-CG inside the ALM, or an interior point method with a Krylov
-  solver. SCS's dual certifies 1.054 today
-  (`runs/20261102T000121Z-cpu-g1-modeconv-60x96-scs-eps1e-4/y.txt`). This
-  experiment runs well over 2 minutes, so it belongs on a Sandbox CPU pod.
-- **cuLoRADS with tight tolerance.** If cuLoRADS with `--phase2Tol 1e-8`
-  reaches the G2 line on its own, stage 1 shrinks to a convenience. Then
-  matrix-free scale is the only reason for solver-rs.
+- **Polish from a good GPU dual.** If a cuLoRADS dual with `--phase2Tol 1e-8`
+  polishes only to the 5e-4 plateau, as run A did, and the weighted R_X comes
+  out large, then the end game needs second-order steps: Newton-CG inside the
+  ALM, or an interior point method with a Krylov solver.
+- **cuLoRADS with tight tolerance alone.** If cuLoRADS with
+  `--phase2Tol 1e-8` reaches the G2 line on its own, stage 1 shrinks to a
+  convenience. Then matrix-free scale is the only reason for solver-rs.
 
 ## What was built
 
