@@ -167,8 +167,8 @@ relative. Each failed re-check multiplies the margin by 16, at most 4 times.
 
 The output is JSON with sorted keys, two-space indent and floats in shortest
 round-trip form. Repeated runs on the same inputs, with the same binary on the
-same machine, give byte-identical output. faer runs single-threaded, since
-the crate is built without rayon. A different CPU may select different SIMD
+same machine, give byte-identical output. faer runs single-threaded: the crate enables rayon for the dense-ldos mode,
+but the file mode sets faer's global parallelism to Par::Seq. A different CPU may select different SIMD
 kernels in faer and print a different, equally valid, number.
 
 Key fields:
@@ -192,6 +192,205 @@ Key fields:
 - `method`, `rigor` and `status`.
 
 Exit codes are 0 for certified, 2 for refused, and 64 for a usage error.
+
+## dense-ldos mode
+
+```
+certify dense-ldos --spec S.json --g G.bin --y Y [--out R.json] [--threads N]
+```
+
+This mode certifies the dense LDOS family (G4 and G6a) without an SDPA file.
+At 7λ that file would be about 1 TB. The certifier instead reads the problem
+spec and the Green's matrix, and it assembles F(y) itself as an (N+1) × (N+1)
+complex Hermitian matrix, where N is the number of pixels. It shares no code
+with builder/ or the solvers. It implements the formulas below. Their source
+is builder/ldos.py and docs/g4-ldos-anchor.md, read as a specification.
+
+### Inputs
+
+`G.bin` is G0 restricted to the design pixels: raw little-endian complex128,
+N × N, row-major, entry (r, c) at byte 16(rN + c). Its sha256 must equal the
+spec's `g_sha256`. The pixel order is whatever order G, E and g share. The
+builder uses k = i·L + j.
+
+`S.json`:
+
+```json
+{
+  "format": "dense-ldos-v1",
+  "n_px": 400,
+  "g_sha256": "<hex>",
+  "chi": {"re": 5.0, "im": 0.0001},
+  "incident_field": {"re": [...N], "im": [...N]},
+  "source_coupling": {"re": [...N], "im": [...N]},
+  "rho_vac": 0.6602479580359494,
+  "normalization": {"w_re": -0.0491801..., "w_im": 0.998789..., "kappa": 260},
+  "sense": {"scale": 0.9154555816666179, "offset": 1},
+  "identity_direction_index": 801
+}
+```
+
+- `incident_field` is E_i on the pixels and `source_coupling` is
+  g_c = G0[source, c].
+- The normalization weights are w_re = sin θ and w_im = cos θ for the
+  rotated normalization of build_g4.py. The spec carries the binary64
+  weights, so the instance does not depend on a cos/sin implementation.
+- Every spec number denotes the binary64 value nearest its decimal text.
+  G.bin holds binary64 values. The instance is defined by those values.
+  `sense` is read exactly, as in the file mode.
+- `identity_direction_index` is optional. If present, it must equal 2N + 1.
+- Extra keys are ignored.
+
+`Y` is the same dual vector the SDPA files take (text, .npy or .mat), m = 2N + 1.
+
+### The instance
+
+Write w = (P, s) for P in C^N and s the normalization coordinate. Put
+K = [[χ⁻¹ I − G, −E], [0, 0]], with K_j its row j and zeros elsewhere, and
+Herm(M) = (M + Mᴴ)/2. In the order of the G4 SDPA files:
+
+- F_{2j−1} = Herm(K_j) and F_{2j} = Herm(−i K_j). These are the real and
+  imaginary parts of conj(P_j)(P_j/χ − (G P)_j − E_j s). The source is
+  ldos.sdp_data and 2504.10469 App. A.
+- F_m = −Σ_j (w_im F_{2j} + w_re F_{2j−1}) + κ e_s e_sᵀ is the identity
+  direction. The source is build_g4.best_direction.
+- F_0 = Herm(K_o)/ρ_vac with K_o[s, c] = −g_c/2, the objective. The source
+  is ldos.sdp_data. The physical bound is scale · c·y + offset.
+- c = (0, …, 0, κ). The problem is to minimize c·y subject to
+  F(y) = Σ y_i F_i − F_0 ⪰ 0.
+
+With a_r = y_{2r+1} − y_m w_re, b_r = y_{2r+2} − y_m w_im, γ_r = a_r − i b_r
+and φ = −1/(4ρ_vac), the lower triangle of F(y) is:
+
+| entry | value |
+|---|---|
+| (r, r), r < N | a_r Re(χ⁻¹ − G_rr) + b_r Im(χ⁻¹ − G_rr) |
+| (r, c), r > c | −(γ_r G_rc + conj(γ_c G_cr))/2 |
+| (s, c) | −conj(γ_c E_c)/2 − φ g_c |
+| (s, s) | y_m κ |
+
+`tests/dense_g4_extract.rs` rebuilds every F_0 … F_801 of the five G4 SDPA
+files from this table. The pixel matrices match bit for bit. F_0 matches to
+2e-19, and F_ν matches to 1.7e-18 on entries up to 260. The builder rounded
+χ⁻¹ − G_jj and summed F_ν in its own order.
+
+### Complex PSD equals PSD of the SDPA embedding, and the multipliers map one to one
+
+The SDPA files use real coordinates x = (Re P, Im P, s) and, for each
+Hermitian H_i above, the real symmetric matrix R(H_i). R(H) is the
+2(N+1) embedding [[Re H, −Im H], [Im H, Re H]] with the row and column of
+Im s removed. The facts below make the two forms equivalent.
+
+1. **The map is linear and injective.** R(H) keeps Re H whole. It also
+   keeps Im H, except for its row and column s. Hermitian symmetry restores
+   Im H[s, c] = −Im H[c, s] from the kept column, and Im H[s, s] = 0. So
+   R(Σ y_i H_i − H_0) = Σ y_i R(H_i) − R(H_0) for one and the same y. The
+   multiplier of each file constraint is the multiplier of the matching
+   Hermitian form, with the same index and the same scalar.
+2. **PSD is preserved both ways.** xᵀ R(H) x = wᴴ H w for every w whose s is
+   real. If H ⪰ 0, then R(H) ⪰ 0. Conversely, take any w. Write
+   s = |s| e^{iφ} and put w' = e^{−iφ} w. Then w' has a real s, and
+   wᴴ H w = w'ᴴ H w' = x'ᵀ R(H) x' ≥ 0. So R(H) ⪰ 0 implies H ⪰ 0.
+3. **The smallest eigenvalues are equal.** The full embedding of H has
+   every eigenvalue of H twice. R(H) is that embedding minus one row and
+   column. By Cauchy interlacing, λ_min(R(H)) lies between the first and
+   second eigenvalues of the embedding. Both equal λ_min(H). So δ, d and
+   the Weyl correction are the same numbers in either form.
+
+### Guarantee
+
+When `status` is `certified`, let y' be y with y_m replaced by
+`y_nu_corrected`. Then F(y'), defined exactly by the binary64 inputs above,
+is positive semidefinite in exact arithmetic. So p* ≤ c·y', and
+`certified_objective` is c·y' rounded up. The proof has the file mode's two
+parts. Weyl gives λ_min(F(y) + t F_ν) ≥ l + t d, exactly. Then F(y') is
+re-verified directly. When λ_min(F(y)) is already proven ≥ 0, the
+correction is 0 and `certified_objective` equals `raw_objective` = c·y.
+
+Each λ_min bound uses the file mode's argument, adapted to the complex form.
+
+- **Assembly.** Each entry is computed in binary64 in a fixed order. Its
+  error bound covers every rounding and underflow, starting from the binary64
+  inputs. a_r, b_r, χ⁻¹ and φ are computed quantities with their own bounds.
+  The terms are listed in `dense_assemble.rs`. Each bound is gamma_bound(k),
+  which is 2ku. The norm bound is the Frobenius norm of the entry bounds,
+  padded and doubled as in `SymNormAcc`.
+- **Witness.** faer's dense complex LLT of fl(A~ − sI) is factored in place,
+  with `Par::rayon`. faer is not trusted.
+- **Residual.** D = L Lᴴ − H~ is recomputed in `dense_bound.rs` with H~
+  regenerated entry by entry from G. The code uses tiles and a fixed
+  summation tree: blocks of 64 terms with two additions per complex term,
+  32 blocks per group, then groups in order. Each product passes through at
+  most DEPTH = 2·64 + 32 + ⌈n/2048⌉ + 2 roundings. DEPTH is 163 at n = 401
+  and 201 at n = 78,401. For any summation tree, each real part then errs by
+  at most γ_DEPTH (|h_ij| + Σ_k |l_ik||l_jk|) (Higham, eq. 4.4). By
+  Cauchy–Schwarz, Σ_k |l_ik||l_jk| ≤ r_i r_j, where r_i is the norm of row
+  i. So ‖fl(D) − D‖₂ ≤ 2γ_DEPTH (‖H~‖_F + ‖L‖_F²), plus underflow.
+  `slack_parts.residual_rounding` in the output is this term.
+- **Bound.** λ_min(A) ≥ s − ‖A~ − A‖ − (shift rounding) − (‖fl D‖_F + rounding).
+  It is evaluated in exact rationals and rounded down.
+
+The trusted base adds `par.rs`, `dense_input.rs`, `dense_assemble.rs`,
+`dense_bound.rs::{residual, bound_at}` and `dense_certify.rs::run`.
+
+### Shift and estimate
+
+- **n ≤ 2048 (complex).** The estimate is faer's dense eigensolver. The gap
+  is scale·2^-40, growing 4× per failure, and the margin is the file mode's.
+  This is the path the G4 conformance uses.
+- **n > 2048.** One factor at s0 = −scale·2^-20 drives a block Krylov
+  estimate on (L Lᴴ)⁻¹: 8 vectors per block, up to 24 blocks, full
+  reorthogonalization. The witness shift starts at est − scale·2^-48. The
+  start is widened to 4× the estimate's last change, and the gap grows 8×
+  per failure. If the walk fails, up to 4 bisection steps run between the
+  best success and the lowest failure.
+- **Direct re-check of F(y') for n > 2048.** One witness at half the proven
+  Weyl bound. No estimate is needed.
+
+The default margin is the file mode's: τ = boost · (8 · slack + 2^-30 · max|F|).
+`--margin tight` uses τ = boost · (4 · slack + 2^-52 · max|F|). The direct
+re-check of F(y') still has to pass, so tight is equally sound. At R ≥ 1e7
+the 2^-30 term dominates the correction, and G6a needs `--margin tight`.
+See docs/g6a-dense-certifier.md.
+
+### Output
+
+The output has the file mode's keys. `inputs` holds `spec_sha256`,
+`g_sha256` and `y_sha256`. The mode adds `mode`, `n_px` and `complex_size`.
+Each block adds `slack_parts` and `d_slack_parts`: the shift, the gap, the
+assembly, shift-rounding and residual terms, and `factorizations`.
+
+The output is deterministic, and it is the same for every thread count.
+faer's LLT gives the same bits for Par::Seq and 2–16 threads
+(tests/faer_determinism.rs, n = 2000 and 6000). The certifier's own sums
+are reduced in task order. The test checks byte-identical JSON at 1, 3 and
+8 threads.
+
+### Memory and time
+
+Memory is G plus one n × n work matrix: 2 × 16 n² bytes. That is 0.5 GB at
+4k, 21 GB at 4λ and 197 GB at 7λ. For timings, see
+docs/g6a-dense-certifier.md.
+
+### Tests
+
+- `tests/dense_tests.rs`. Synthetic instances whose optimum is known
+  exactly (tests/synth/mod.rs). Every value is dyadic, so binary64 is exact,
+  and check_exact confirms it in rationals. Coverage:
+  - known answers on the eigensolver path and the Krylov path;
+  - 60 planted bad duals, each certifying at or above the exact optimum or
+    refusing (57 certified, 3 refused);
+  - agreement with the file mode on the SDPA embedding of the same exact
+    instance (1.2e-9 relative);
+  - zero correction for a strictly feasible dual;
+  - refusals: wrong length, NaN, hash mismatch, non-finite G, wrong G size,
+    indefinite F_ν, bad format;
+  - determinism across runs and thread counts, and text against .npy.
+- `tests/dense_g4_extract.rs` (ignored). Writes G.bin and the spec from a G4
+  SDPA file and checks every F_i.
+- `tests/dense_experiments.rs` (ignored). Experiments E1–E4.
+- `examples/dense_synth.rs`. Writes synthetic G.bin, spec and y files of
+  any size.
 
 ## sandwich
 

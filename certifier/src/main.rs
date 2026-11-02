@@ -2,12 +2,14 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use certify::certify::certify;
+use certify::dense_certify::{DenseOptions, Margin, certify_dense};
 use certify::sandwich::sandwich;
 use certify::to_canonical_json;
 
 const USAGE: &str = "usage:
   certify --sdpa X.dat-s --meta X.json --y Y [--out R.json]
   certify sandwich --result R.json --fom VALUE [--tolerance T]
+  certify dense-ldos --spec S.json --g G.bin --y Y [--out R.json] [--threads N] [--margin file|tight]
 
 exit codes: 0 certified / consistent, 2 refused, 3 sandwich violation, 64 usage";
 
@@ -66,6 +68,43 @@ fn main() -> ExitCode {
         return ExitCode::from(3);
     }
 
+    if args.first().map(String::as_str) == Some("dense-ldos") {
+        let rest = &args[1..];
+        if !known(
+            rest,
+            &["--spec", "--g", "--y", "--out", "--threads", "--margin"],
+        ) {
+            return usage();
+        }
+        let (Some(spec), Some(g), Some(y)) =
+            (take(rest, "--spec"), take(rest, "--g"), take(rest, "--y"))
+        else {
+            return usage();
+        };
+        let mut opts = DenseOptions {
+            verbose: true,
+            ..DenseOptions::default()
+        };
+        match take(rest, "--margin").as_deref() {
+            None | Some("file") => {}
+            Some("tight") => opts.margin = Margin::Tight,
+            Some(_) => return usage(),
+        }
+        if let Some(t) = take(rest, "--threads") {
+            match t.parse::<usize>() {
+                Ok(k) if k >= 1 => opts.threads = k,
+                _ => return usage(),
+            }
+        }
+        let out = certify_dense(
+            &PathBuf::from(spec),
+            &PathBuf::from(g),
+            &PathBuf::from(y),
+            &opts,
+        );
+        return emit(&out, take(rest, "--out"));
+    }
+
     if !known(&args, &["--sdpa", "--meta", "--y", "--out"]) {
         return usage();
     }
@@ -81,8 +120,12 @@ fn main() -> ExitCode {
         &PathBuf::from(meta),
         &PathBuf::from(y),
     );
+    emit(&out, take(&args, "--out"))
+}
+
+fn emit(out: &certify::certify::Outcome, path: Option<String>) -> ExitCode {
     let text = to_canonical_json(&out.json);
-    if let Some(path) = take(&args, "--out")
+    if let Some(path) = path
         && let Err(e) = std::fs::write(&path, &text)
     {
         eprintln!("cannot write {path}: {}", e.kind());

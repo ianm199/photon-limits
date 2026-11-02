@@ -3,9 +3,14 @@
 pub mod assemble;
 pub mod bound;
 pub mod certify;
+pub mod dense_assemble;
+pub mod dense_bound;
+pub mod dense_certify;
+pub mod dense_input;
 pub mod error;
 pub mod exact;
 pub mod inputs;
+pub mod par;
 pub mod sandwich;
 pub mod sdpa;
 

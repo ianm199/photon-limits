@@ -1,0 +1,6 @@
+[     0.01 s, rss 0.0 GB] read inputs: n_px = 400, complex size 401
+[     0.01 s, rss 0.0 GB] allocated work matrix
+[     0.04 s, rss 0.0 GB] F_nu: lambda_min estimate 2.311519e-4, proven >= 2.311516e-4
+[     0.07 s, rss 0.0 GB] F(y): lambda_min estimate -2.194403e-12, proven >= -2.878791e-12
+[     0.10 s, rss 0.0 GB] F(y') attempt 1: proven >= Some(1.437771773971673e-8)
+[     0.10 s, rss 0.0 GB] done; peak rss 0.0 GB

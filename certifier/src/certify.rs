@@ -18,13 +18,18 @@ use crate::sdpa::{BlockIdx, Instance, VarIdx, parse};
 #[derive(Clone, Debug)]
 pub struct RawObjective(pub BigRational);
 
-/// c^T y' for a y' proven feasible. Only `certify` constructs it.
+/// c^T y' for a y' proven feasible. Only `certify` and `certify_dense`
+/// construct it.
 #[derive(Clone, Debug)]
 pub struct CertifiedObjective {
     exact: BigRational,
 }
 
 impl CertifiedObjective {
+    /// For the dense mode, which proves feasibility of y' by the same argument.
+    pub(crate) fn proven(exact: BigRational) -> Self {
+        Self { exact }
+    }
     pub fn exact(&self) -> &BigRational {
         &self.exact
     }
@@ -64,6 +69,11 @@ const SOURCES: &[(&str, &str)] = &[
     ("src/bound.rs", include_str!("bound.rs")),
     ("src/certify.rs", include_str!("certify.rs")),
     ("src/sandwich.rs", include_str!("sandwich.rs")),
+    ("src/par.rs", include_str!("par.rs")),
+    ("src/dense_input.rs", include_str!("dense_input.rs")),
+    ("src/dense_assemble.rs", include_str!("dense_assemble.rs")),
+    ("src/dense_bound.rs", include_str!("dense_bound.rs")),
+    ("src/dense_certify.rs", include_str!("dense_certify.rs")),
 ];
 
 /// sha256 over the certifier's own source files and lockfile.
@@ -78,15 +88,15 @@ pub fn source_sha256() -> String {
     hex(&h.finalize())
 }
 
-fn hex(b: &[u8]) -> String {
+pub(crate) fn hex(b: &[u8]) -> String {
     b.iter().map(|x| format!("{x:02x}")).collect()
 }
 
-fn sha256_hex(b: &[u8]) -> String {
+pub(crate) fn sha256_hex(b: &[u8]) -> String {
     hex(&Sha256::digest(b))
 }
 
-fn read(path: &Path, what: &'static str) -> Result<Vec<u8>, CertError> {
+pub(crate) fn read(path: &Path, what: &'static str) -> Result<Vec<u8>, CertError> {
     std::fs::read(path).map_err(|e| CertError::Io {
         what,
         msg: e.kind().to_string(),
@@ -108,6 +118,7 @@ pub const RIGOR: &str = "rigorous: IEEE 754 binary64 round-to-nearest; every bou
 exact residual computation and exact rational arithmetic (see README.md, Guarantee)";
 
 pub fn certify(sdpa: &Path, meta: &Path, y: &Path) -> Outcome {
+    faer::set_global_parallelism(faer::Par::Seq);
     let mut rep = Map::new();
     rep.insert(
         "certifier".into(),

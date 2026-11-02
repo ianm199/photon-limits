@@ -84,6 +84,11 @@ fn feasible_dual_needs_no_correction() {
             .pointer("/correction/applied")
             .and_then(|v| v.as_bool());
         assert_eq!(applied, Some(false), "{}", c.name);
+        assert_eq!(
+            o.json["certified_objective"], o.json["raw_objective"],
+            "{}",
+            c.name
+        );
         assert_gt!(certified_value(&o).unwrap_or_default(), c.opt.clone());
     }
 }
