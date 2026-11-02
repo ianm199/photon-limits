@@ -1,0 +1,42 @@
+{
+  "label": "g4-g4-ldos-L0p5-imchi4-tol1e-10",
+  "solver": "culorads",
+  "instance": "g4-ldos-L0p5-imchi4.dat-s",
+  "instance_sha256": "1590ba5d5aa3c2047d84f323a1cda9ccb9128e781c52994ed71fd6e94534d558",
+  "gpu": "L4",
+  "driver": "595.112.07",
+  "cuda_driver_api": "13.2",
+  "command": "/workspace/cuLoRADS-1.1.0-linux-x86_64/bin/cuLoRADS --filePath /workspace/in/g4-ldos-L0p5-imchi4.dat-s --outputPath /workspace/runs/20261102T035050Z-L4-g4-ldos-L0p5-imchi4-culorads --timeSecLimit 2400 --juliaWarmStart false --phase2Tol 1e-10",
+  "time_limit_s": 2400.0,
+  "start": "2026-11-02T03:50:50Z",
+  "end": "2026-11-02T04:31:00Z",
+  "wall_seconds": 2409.257,
+  "exit_code": 0
+}
+--- stdout tail
+│       @ CUDA_Runtime_Discovery /opt/cuLoRADS/buildroot/.julia-depot/packages/CUDA_Runtime_Discovery/lzVIr/src/CUDA_Runtime_Discovery.jl:555
+└ @ CUDA_Runtime_Discovery /opt/cuLoRADS/buildroot/.julia-depot/packages/CUDA_Runtime_Discovery/lzVIr/src/CUDA_Runtime_Discovery.jl:579
+├──────┬─────────┬─────────────┬─────────────┬─────────────┬─────────────┬─────────────┬──────────┬──────────┤
+│ Iter │ In Iter │ P Obj       │ D Obj       │ P Infea 1   │ P Infea Inf │ PD Gap      │ Rho      │ Time     │
+├──────┼─────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼──────────┼──────────┤
+├──────┴─────────┴─────────────┴─────────────┴─────────────┴─────────────┴─────────────┴──────────┴──────────┤
+│ Time Limit ⌛                                                                                              │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+➔ Elapsed ✅ (2396.67 seconds)
+
+➔ Evaluating Dual Infeasibility ✅ (0.35 seconds) 
+
+@ Solution Information
+    ┌────────────────────────────────┬───────────────┐
+  ↳ │ Name                           │ Value         │
+    ├────────────────────────────────┼───────────────┤
+    │ primal objective value         │ -7.127831e-01 │
+    │ dual objective value           │ -7.227257e-01 │
+    │ primal infeasibility (DIMACS)  │ 7.949118e-07  │
+    │ dual infeasibility (DIMACS)    │ 1.398226e-05  │
+    │ primal dual gap (DIMACS)       │ 4.082378e-03  │
+    └────────────────────────────────┴───────────────┘
+
+➔ Problem Solved ✅ (2396.67 seconds)
+
+RUN_DIR=/workspace/runs/20261102T035050Z-L4-g4-ldos-L0p5-imchi4-culorads

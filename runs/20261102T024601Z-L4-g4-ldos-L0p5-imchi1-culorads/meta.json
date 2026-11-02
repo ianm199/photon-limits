@@ -1,0 +1,15 @@
+{
+  "label": "g4-g4-ldos-L0p5-imchi1-tol1e-10",
+  "solver": "culorads",
+  "instance": "g4-ldos-L0p5-imchi1.dat-s",
+  "instance_sha256": "11482224840cb686f56e0067748071f8f5fbc74c049c352541397dd3e13577a3",
+  "gpu": "L4",
+  "driver": "595.112.07",
+  "cuda_driver_api": "13.2",
+  "command": "/workspace/cuLoRADS-1.1.0-linux-x86_64/bin/cuLoRADS --filePath /workspace/in/g4-ldos-L0p5-imchi1.dat-s --outputPath /workspace/runs/20261102T024601Z-L4-g4-ldos-L0p5-imchi1-culorads --timeSecLimit 2400 --juliaWarmStart false --phase2Tol 1e-10",
+  "time_limit_s": 2400.0,
+  "start": "2026-11-02T02:46:02Z",
+  "end": "2026-11-02T03:04:25Z",
+  "wall_seconds": 1103.63,
+  "exit_code": 0
+}
