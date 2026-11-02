@@ -1,0 +1,5 @@
+{"wall": 30, "last": "[     9.26 s, rss 6.4 GB] factor at s = 2.259371362e-6: failed"}
+{"wall": 60, "last": "[    58.27 s, rss 6.4 GB] factor at s = 7.042840139e-11: ok"}
+{"wall": 90, "last": "[    76.61 s, rss 6.4 GB] factor at s = 3.001452348e-10: failed"}
+{"wall": 120, "last": "[   108.25 s, rss 6.4 GB] done; peak rss 6.4 GB"}
+{"wall": 120, "exit": 0}

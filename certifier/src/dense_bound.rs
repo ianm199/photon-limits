@@ -11,16 +11,17 @@
 //! Only the lower triangle of the buffer is read as L; anything above the
 //! diagonal is ignored.
 //!
-//! The residual is computed in tiles with a fixed summation tree: products
-//! are summed in blocks of KB terms (two additions per complex term), blocks
-//! are summed in groups of GB, groups are summed in order, and the result is
-//! subtracted from h~_ij. Every product passes through at most
-//! DEPTH = 2 KB + GB + ceil(n / (KB GB)) + 2 roundings, so each real part has
-//! error at most gamma_DEPTH (|h~_ij| + sum_k |l_ik| |l_jk|) plus underflow
-//! (Higham, Accuracy and Stability of Numerical Algorithms, 2nd ed., eq. 4.4,
-//! for any summation tree). By Cauchy-Schwarz sum_k |l_ik||l_jk| <= r_i r_j
-//! with r_i the norm of row i of L, so the error matrix has 2-norm at most
-//! 2 gamma_DEPTH (||H~||_F + ||L||_F^2) plus underflow.
+//! The residual is computed in tiles, in compensated arithmetic: every
+//! product is rounded once and added by TwoSum, so the only roundings that
+//! scale with the products are the products' own, u |l_ik| |l_jk| each. The
+//! rounding error of the computed residual is then at most
+//! 2 u (1 + eta) rho(|L| |L|^T) plus terms of the size of the residual
+//! itself (see `residual`), with rho bounded by Collatz-Wielandt
+//! (`abs_gram_rho`).
+//!
+//! The shift is found by bisection on Cholesky success: the bound is the
+//! highest shift that factored minus the error terms, so the proof slack is
+//! the bisection tolerance plus those terms.
 
 use faer::dyn_stack::{MemBuffer, MemStack};
 use faer::linalg::cholesky::llt::factor::{
@@ -35,15 +36,13 @@ use num_rational::BigRational;
 use crate::dense_assemble::{AsmInfo, Coefs, fill, frob_bound, shift_err};
 use crate::dense_input::{DenseSpec, Green};
 use crate::error::CertError;
-use crate::exact::{MIN_NORMAL, TINY, gamma_bound, rat, round_down};
+use crate::exact::{MIN_NORMAL, TINY, U, gamma_bound, rat, round_down};
 use crate::par::par_map;
 
 /// Output tile edge of the residual computation.
 const TB: usize = 128;
 /// Terms per register-accumulated block.
 const KB: usize = 64;
-/// Blocks per group.
-const GB: usize = 32;
 const MR: usize = 8;
 const NR: usize = 4;
 
@@ -51,6 +50,9 @@ const NR: usize = 4;
 /// lambda_min estimate, as in the file mode; larger ones use inverse subspace
 /// iteration on a Cholesky factor.
 pub const EIG_MAX: usize = 2048;
+
+/// Bisection steps on the shift, at most, after the bracket is found.
+const BISECT_MAX: usize = 48;
 
 pub const METHOD_EIG: &str =
     "dense complex: faer eigvalsh estimate + faer LLT witness + verified residual";
@@ -191,20 +193,37 @@ fn pack(
     }
 }
 
-/// c = sum_k a_k conj(b_k) over one packed block, two additions per term in
-/// increasing k.
+/// Error-free sum a + b = s + e (Knuth's TwoSum). Exact in binary64 with
+/// round to nearest, including in the subnormal range.
 #[inline(always)]
+fn two_sum(a: f64, b: f64) -> (f64, f64) {
+    let s = a + b;
+    let bb = s - a;
+    (s, (a - (s - bb)) + (b - bb))
+}
+
+/// Block sums of a_k conj(b_k) over one packed block, in compensated form:
+/// each real product is rounded once and added to the running sum by
+/// TwoSum, whose error goes to a separate plain accumulator. On return
+/// (sr + er, si + ei) is the block's sum of the rounded products, up to the
+/// rounding of the error accumulators.
+#[inline(always)]
+#[allow(clippy::too_many_arguments)]
 fn kernel(
     kb: usize,
     ar: &[f64],
     ai: &[f64],
     br: &[f64],
     bi: &[f64],
-    cr: &mut [[f64; MR]; NR],
-    ci: &mut [[f64; MR]; NR],
+    sr: &mut [[f64; MR]; NR],
+    si: &mut [[f64; MR]; NR],
+    er: &mut [[f64; MR]; NR],
+    ei: &mut [[f64; MR]; NR],
 ) {
-    *cr = [[0.0; MR]; NR];
-    *ci = [[0.0; MR]; NR];
+    *sr = [[0.0; MR]; NR];
+    *si = [[0.0; MR]; NR];
+    *er = [[0.0; MR]; NR];
+    *ei = [[0.0; MR]; NR];
     for k in 0..kb {
         let mut xr = [0.0f64; MR];
         let mut xi = [0.0f64; MR];
@@ -213,24 +232,40 @@ fn kernel(
         for jj in 0..NR {
             let yr = br[k * NR + jj];
             let yi = bi[k * NR + jj];
-            let (rr, ri) = (&mut cr[jj], &mut ci[jj]);
+            let (s_r, s_i) = (&mut sr[jj], &mut si[jj]);
+            let (e_r, e_i) = (&mut er[jj], &mut ei[jj]);
             for ii in 0..MR {
-                rr[ii] += xr[ii] * yr;
-                rr[ii] += xi[ii] * yi;
-                ri[ii] += xi[ii] * yr;
-                ri[ii] -= xr[ii] * yi;
+                let (s, e) = two_sum(s_r[ii], xr[ii] * yr);
+                let (s, e2) = two_sum(s, xi[ii] * yi);
+                s_r[ii] = s;
+                e_r[ii] += e + e2;
+                let (t, f) = two_sum(s_i[ii], xi[ii] * yr);
+                let (t, f2) = two_sum(t, -(xr[ii] * yi));
+                s_i[ii] = t;
+                e_i[ii] += f + f2;
             }
         }
     }
 }
 
-/// Summation depth of the residual for dimension n (see the module comment).
-fn depth(n: usize) -> usize {
-    2 * KB + GB + n.div_ceil(KB * GB) + 2
-}
-
 /// Computes the residual of the witness in `l` against H~ = fl(A~ - s I)
-/// recomputed from G.
+/// recomputed from G, in compensated arithmetic, with a rigorous bound on
+/// the 2-norm of its rounding error.
+///
+/// Each real part of (L L^H)_ij is a sum of 2K real products. Each product
+/// is rounded once, which costs at most u |x_k y_k|, and the real-part pairs
+/// satisfy |xr yr| + |xi yi| <= |x| |y|, so the products cost at most
+/// u B_ij per real part, B = |L| |L|^T. Every addition of a product, a block
+/// or a group into its running sum is a TwoSum, so the leading sums plus the
+/// exact TwoSum errors equal the sum of the rounded products exactly; the
+/// errors (each at most u times a partial sum, so at most u (1 + u) B_ij
+/// each, at most m = 4K + 4 of them) are summed plainly, which costs at
+/// most gamma_m m u (1 + u) B_ij. The entry is then a = fl(h - S),
+/// r = fl(a - E), at most u (|a| + |r|) (1 + u) more. Per complex entry the
+/// error is at most 2 u (1 + eta) B_ij + 2 u (|a|_1 + |r|_1) (1 + u) plus
+/// underflow in the products, with eta = 2u + gamma_m m u. So
+/// ||fl(D) - D||_2 <= 2 u (1 + eta) rho(B) + ||(2 u (|a|_1 + |r|_1))_ij||_F
+/// + underflow, with rho(B) bounded by `abs_gram_rho`.
 pub fn residual(ctx: &Ctx, co: &Coefs, s: f64, l: &[c64]) -> Result<Residual, CertError> {
     let n = ctx.n();
     let nb = n.div_ceil(TB);
@@ -244,24 +279,25 @@ pub fn residual(ctx: &Ctx, co: &Coefs, s: f64, l: &[c64]) -> Result<Residual, Ce
     let parts = par_map(
         tiles.len(),
         ctx.threads,
-        |t| -> Result<(f64, f64, f64, f64), CertError> {
+        |t| -> Result<(f64, f64, f64, f64, f64), CertError> {
             let (ib, jb) = tiles[t];
             let (i0, i1) = (ib * TB, ((ib + 1) * TB).min(n));
             let (j0, j1) = (jb * TB, ((jb + 1) * TB).min(n));
             let (mi, mj) = (i1 - i0, j1 - j0);
-            let si = mi.div_ceil(MR);
+            let si_ = mi.div_ceil(MR);
             let sj = mj.div_ceil(NR);
-            let (pi, pj) = (si * MR, sj * NR);
-            let mut tot_re = vec![0.0f64; pi * pj];
-            let mut tot_im = vec![0.0f64; pi * pj];
-            let mut grp_re = vec![0.0f64; pi * pj];
-            let mut grp_im = vec![0.0f64; pi * pj];
+            let (pi, pj) = (si_ * MR, sj * NR);
+            let mut s_re = vec![0.0f64; pi * pj];
+            let mut s_im = vec![0.0f64; pi * pj];
+            let mut e_re = vec![0.0f64; pi * pj];
+            let mut e_im = vec![0.0f64; pi * pj];
             let (mut are, mut aim, mut bre, mut bim) =
                 (Vec::new(), Vec::new(), Vec::new(), Vec::new());
             let mut cr = [[0.0f64; MR]; NR];
             let mut ci = [[0.0f64; MR]; NR];
+            let mut cer = [[0.0f64; MR]; NR];
+            let mut cei = [[0.0f64; MR]; NR];
             let kend = j1;
-            let mut blocks_in_group = 0usize;
             let mut k0 = 0;
             while k0 < kend {
                 let k1 = (k0 + KB).min(kend);
@@ -270,7 +306,7 @@ pub fn residual(ctx: &Ctx, co: &Coefs, s: f64, l: &[c64]) -> Result<Residual, Ce
                 pack(l, n, j0, j1, k0, k1, NR, &mut bre, &mut bim);
                 for sb in 0..sj {
                     let bo = sb * kb * NR;
-                    for sa in 0..si {
+                    for sa in 0..si_ {
                         let ao = sa * kb * MR;
                         kernel(
                             kb,
@@ -280,34 +316,27 @@ pub fn residual(ctx: &Ctx, co: &Coefs, s: f64, l: &[c64]) -> Result<Residual, Ce
                             &bim[bo..bo + kb * NR],
                             &mut cr,
                             &mut ci,
+                            &mut cer,
+                            &mut cei,
                         );
                         for jj in 0..NR {
                             let col = sb * NR + jj;
                             for ii in 0..MR {
                                 let p = col * pi + sa * MR + ii;
-                                grp_re[p] += cr[jj][ii];
-                                grp_im[p] += ci[jj][ii];
+                                let (a, e) = two_sum(s_re[p], cr[jj][ii]);
+                                s_re[p] = a;
+                                e_re[p] += e + cer[jj][ii];
+                                let (b, f) = two_sum(s_im[p], ci[jj][ii]);
+                                s_im[p] = b;
+                                e_im[p] += f + cei[jj][ii];
                             }
                         }
                     }
                 }
-                blocks_in_group += 1;
-                if blocks_in_group == GB {
-                    for p in 0..pi * pj {
-                        tot_re[p] += grp_re[p];
-                        tot_im[p] += grp_im[p];
-                        grp_re[p] = 0.0;
-                        grp_im[p] = 0.0;
-                    }
-                    blocks_in_group = 0;
-                }
                 k0 = k1;
             }
-            for p in 0..pi * pj {
-                tot_re[p] += grp_re[p];
-                tot_im[p] += grp_im[p];
-            }
-            let (mut sd, mut terms, mut sh, mut mhd) = (0.0f64, 0.0f64, 0.0f64, 0.0f64);
+            let (mut sd, mut terms, mut sh, mut mhd, mut fin) =
+                (0.0f64, 0.0f64, 0.0f64, 0.0f64, 0.0f64);
             for c in j0..j1 {
                 for r in i0.max(c)..i1 {
                     let e = co.entry(ctx.spec, ctx.g, r, c);
@@ -317,13 +346,21 @@ pub fn residual(ctx: &Ctx, co: &Coefs, s: f64, l: &[c64]) -> Result<Residual, Ce
                         (e.re, e.im)
                     };
                     let p = (c - j0) * pi + (r - i0);
-                    let dr = hr - tot_re[p];
-                    let di = if r == c { 0.0 } else { hi - tot_im[p] };
-                    if !(dr.is_finite() && di.is_finite()) {
+                    let ar = hr - s_re[p];
+                    let dr = ar - e_re[p];
+                    let (ai, di) = if r == c {
+                        (0.0, 0.0)
+                    } else {
+                        let ai = hi - s_im[p];
+                        (ai, ai - e_im[p])
+                    };
+                    if !(dr.is_finite() && di.is_finite() && ar.is_finite() && ai.is_finite()) {
                         return Err(CertError::Numerical("non-finite residual".into()));
                     }
                     let w = if r == c { 1.0 } else { 2.0 };
                     sd += w * (dr * dr + di * di);
+                    let f = 2.0 * U * (ar.abs() + ai.abs() + dr.abs() + di.abs()) * (1.0 + U);
+                    fin += w * f * f;
                     sh += w * (hr * hr + hi * hi);
                     terms += w;
                     if r == c {
@@ -331,42 +368,34 @@ pub fn residual(ctx: &Ctx, co: &Coefs, s: f64, l: &[c64]) -> Result<Residual, Ce
                     }
                 }
             }
-            Ok((sd, terms, sh, mhd))
+            Ok((sd, terms, sh, mhd, fin))
         },
     );
-    let (mut sd, mut terms, mut sh, mut mhd) = (0.0f64, 0.0f64, 0.0f64, 0.0f64);
+    let (mut sd, mut terms, mut mhd, mut fin) = (0.0f64, 0.0f64, 0.0f64, 0.0f64);
     for p in parts {
-        let (a, b, c, d) = p?;
+        let (a, b, _c, d, e) = p?;
         sd += a;
         terms += b;
-        sh += c;
         mhd = mhd.max(d);
+        fin += e;
     }
-    // ||L||_F^2 over the lower triangle: column sums in order, then summed.
-    let cols = par_map(n, ctx.threads, |j| {
-        let col = &l[j * n..(j + 1) * n];
-        let mut s2 = 0.0f64;
-        for x in &col[j..] {
-            s2 += x.re * x.re + x.im * x.im;
-        }
-        s2
-    });
-    let mut lf2 = 0.0f64;
-    for c in cols {
-        lf2 += c;
-    }
-    let count = (n * (n + 1) / 2) as f64;
-    let lf2_up = lf2 * (1.0 + gamma_bound(2 * n + 4)?) + 2.0 * count * MIN_NORMAL;
-    let gam = gamma_bound(depth(n))?;
+    let computed = frob_bound(sd, terms)?;
+    let m = 4 * n + 4;
+    let eta = 2.0 * U + gamma_bound(m)? * (m as f64) * U * (1.0 + U);
+    let rho_b = abs_gram_rho(l, n, ctx.threads)?;
+    let under = (n as f64) * (4.0 * n as f64) * TINY;
     let e_round =
-        2.0 * gam * (frob_bound(sh, terms)? + lf2_up) + (n as f64) * (4.0 * n as f64) * TINY;
-    let d_norm = frob_bound(sd, terms)? + e_round;
+        (2.0 * U * (1.0 + eta) * rho_b + frob_bound(fin, terms)? + under) * (1.0 + 8.0 * U);
+    ctx.log(&format!(
+        "residual: computed {computed:.3e}, rounding {e_round:.3e} (rho(|L||L|^T) <= {rho_b:.3e})"
+    ));
+    let d_norm = computed + e_round;
     if !d_norm.is_finite() {
         return Err(CertError::Numerical("non-finite residual bound".into()));
     }
     Ok(Residual {
         d_norm,
-        computed: frob_bound(sd, terms)?,
+        computed,
         rounding: e_round,
         max_hdiag: mhd,
     })
@@ -502,51 +531,70 @@ pub fn lambda_min_lower(ctx: &Ctx, co: &Coefs, buf: &mut [c64]) -> Result<DenseB
     if change.is_finite() {
         gap = gap.max(4.0 * change);
     }
-    // Shifts that factored (lo) and the lowest that did not (hi). First walk
-    // down from the estimate with the gap growing 8x per failure; a first-try
-    // success is the witness. After failures, bisect (lo, hi) up to 4 times.
+    // Bracket the Cholesky threshold: lo factors, hi does not. Walk down
+    // from the estimate (gap growing 8x per failure) until a shift factors;
+    // if the first one did, walk up from it instead until one fails. Then
+    // bisect until hi - lo is below 2^-10 of the shifts' size, or below
+    // scale 2^-56. The estimate only chooses where to start; every shift is
+    // tested by a factorization, and only lo's witness enters the proof.
     let mut lo = s0;
     let mut hi = f64::INFINITY;
     let mut holds = Some(lo);
-    let mut bisections = 0;
-    for step in 0..24 {
-        let s = if !hi.is_finite() || (lo == s0 && est - gap > lo) {
-            est - gap
-        } else if bisections < 4 && hi - lo > 1e-4 * hi.abs().max(lo.abs()) {
-            bisections += 1;
-            lo + (hi - lo) / 2.0
-        } else {
-            break;
-        };
-        if s <= lo || s >= hi {
-            if lo == s0 && hi.is_finite() && bisections < 4 {
-                // The walk passed s0: bisect between s0 and the lowest failure.
-                gap = f64::INFINITY;
-                continue;
-            }
-            break;
-        }
-        tries += 1;
+    let mut attempt = |s: f64,
+                       lo: &mut f64,
+                       hi: &mut f64,
+                       holds: &mut Option<f64>,
+                       asm0: &mut AsmInfo,
+                       tries: &mut u32|
+     -> Result<bool, CertError> {
+        *tries += 1;
         let (asm_s, ok) = assemble_factor(ctx, co, s, buf)?;
         ctx.log(&format!(
-            "factor at s = {s:.6e}: {}",
+            "factor at s = {s:.9e}: {}",
             if ok { "ok" } else { "failed" }
         ));
         if ok {
-            if step == 0
-                && let Ok((lb, parts)) = bound_at(ctx, co, s, &asm_s, buf)
-            {
-                ctx.log("residual done");
-                return finish(lb, parts, est, scale, METHOD_ITER, tries);
-            }
-            lo = s;
-            asm0 = asm_s;
-            holds = Some(s);
+            *lo = s;
+            *asm0 = asm_s;
+            *holds = Some(s);
         } else {
-            hi = hi.min(s);
-            holds = None;
-            gap *= 8.0;
+            *hi = hi.min(s);
+            *holds = None;
         }
+        Ok(ok)
+    };
+    for _ in 0..24 {
+        let s = est - gap;
+        if s <= lo || !s.is_finite() {
+            break;
+        }
+        if attempt(s, &mut lo, &mut hi, &mut holds, &mut asm0, &mut tries)? {
+            break;
+        }
+        gap *= 8.0;
+    }
+    if !hi.is_finite() {
+        let mut up = gap
+            .max(lo.abs() * (2.0f64).powi(-10))
+            .max(scale * (2.0f64).powi(-56));
+        for _ in 0..24 {
+            let s = lo + up;
+            if !s.is_finite() || !attempt(s, &mut lo, &mut hi, &mut holds, &mut asm0, &mut tries)? {
+                break;
+            }
+            up *= 8.0;
+        }
+    }
+    for _ in 0..BISECT_MAX {
+        let tol = (lo.abs().max(hi.abs()) * (2.0f64).powi(-10)).max(scale * (2.0f64).powi(-56));
+        if !hi.is_finite() || hi - lo <= tol {
+            break;
+        }
+        let mid = lo + (hi - lo) / 2.0;
+        if !(mid > lo && mid < hi) {
+            break;
+        }
+        attempt(mid, &mut lo, &mut hi, &mut holds, &mut asm0, &mut tries)?;
     }
     if holds != Some(lo) {
         tries += 1;
@@ -672,5 +720,84 @@ fn estimate_iterative(ctx: &Ctx, buf: &[c64], s0: f64, scale: f64) -> (f64, f64)
         (est, change)
     } else {
         (s0, f64::INFINITY)
+    }
+}
+
+/// Upper bound on |l_ij|: the computed modulus, raised by 4u for the
+/// roundings of the squares, the sum and the square root.
+#[inline]
+fn modulus_up(z: c64) -> f64 {
+    (z.re * z.re + z.im * z.im).sqrt() * (1.0 + 4.0 * U)
+}
+
+/// Rigorous upper bound on rho(|L| |L|^T) for the lower triangle of `l`
+/// (column major, n x n). By Collatz-Wielandt, rho(B) <= max_i (B w)_i / w_i
+/// for any positive w; w comes from power iteration and is not trusted.
+/// B w = |L| (|L|^T w) is computed as two passes of nonnegative sums, each
+/// raised by 1 + gamma_bound(n + 2) for its roundings (products included),
+/// plus 2^-1022 per term for underflow. Rows are processed in fixed chunks,
+/// so the result does not depend on the thread count.
+pub fn abs_gram_rho(l: &[c64], n: usize, threads: usize) -> Result<f64, CertError> {
+    if n == 0 {
+        return Ok(0.0);
+    }
+    const CHUNK: usize = 256;
+    let n_chunks = n.div_ceil(CHUNK);
+    // v = |L|^T w: v_j = sum_{i >= j} |l_ij| w_i (column j).
+    let lt_mul = |w: &[f64]| -> Vec<f64> {
+        let parts = par_map(n_chunks, threads, |c| {
+            let (j0, j1) = (c * CHUNK, ((c + 1) * CHUNK).min(n));
+            (j0..j1)
+                .map(|j| {
+                    let col = &l[j * n..(j + 1) * n];
+                    let mut s = 0.0f64;
+                    for i in j..n {
+                        s += modulus_up(col[i]) * w[i];
+                    }
+                    s
+                })
+                .collect::<Vec<f64>>()
+        });
+        parts.into_iter().flatten().collect()
+    };
+    // u = |L| v: u_i = sum_{j <= i} |l_ij| v_j, rows in chunks.
+    let l_mul = |v: &[f64]| -> Vec<f64> {
+        let parts = par_map(n_chunks, threads, |c| {
+            let (i0, i1) = (c * CHUNK, ((c + 1) * CHUNK).min(n));
+            let mut u = vec![0.0f64; i1 - i0];
+            for j in 0..i1 {
+                let col = &l[j * n..(j + 1) * n];
+                let vj = v[j];
+                for i in i0.max(j)..i1 {
+                    u[i - i0] += modulus_up(col[i]) * vj;
+                }
+            }
+            u
+        });
+        parts.into_iter().flatten().collect()
+    };
+    let mut w = vec![1.0f64; n];
+    for _ in 0..16 {
+        let u = l_mul(&lt_mul(&w));
+        let mx = u.iter().fold(0.0f64, |m, &x| m.max(x));
+        if mx.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater) || !mx.is_finite() {
+            break;
+        }
+        for (wi, ui) in w.iter_mut().zip(&u) {
+            *wi = (ui / mx).max(1e-6);
+        }
+    }
+    let g = 1.0 + gamma_bound(n + 2)?;
+    let pad = n as f64 * MIN_NORMAL;
+    let v: Vec<f64> = lt_mul(&w).into_iter().map(|x| x * g + pad).collect();
+    let u: Vec<f64> = l_mul(&v).into_iter().map(|x| x * g + pad).collect();
+    let mut b = 0.0f64;
+    for i in 0..n {
+        b = b.max(u[i] / w[i] * (1.0 + 4.0 * U));
+    }
+    if b.is_finite() {
+        Ok(b)
+    } else {
+        Err(CertError::Numerical("non-finite |L||L|^T bound".into()))
     }
 }

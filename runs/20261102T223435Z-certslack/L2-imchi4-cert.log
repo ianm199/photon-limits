@@ -1,0 +1,30 @@
+[     0.47 s, rss 0.7 GB] read inputs: n_px = 6400, complex size 6401
+[     0.55 s, rss 1.2 GB] allocated work matrix
+[     1.39 s, rss 1.2 GB] factor at s0 = -7.600e-2: ok
+[     2.44 s, rss 1.3 GB] block Krylov estimate after 48 vectors
+[     2.45 s, rss 1.3 GB] inverse iteration estimate lambda_min = 2.287085e-6
+[     3.05 s, rss 1.3 GB] factor at s = 2.286802103e-6: ok
+[     3.66 s, rss 1.3 GB] factor at s = 2.289035309e-6: failed
+[    11.39 s, rss 1.3 GB] residual: computed 1.719e-11, rounding 1.770e-11 (rho(|L||L|^T) <= 7.970e4)
+[    11.39 s, rss 1.3 GB] F_nu: lambda_min estimate 2.287085e-6, proven >= 2.286714e-6
+[    12.09 s, rss 1.3 GB] factor at s0 = -2.280e-4: ok
+[    16.63 s, rss 1.3 GB] block Krylov estimate after 192 vectors
+[    16.63 s, rss 1.3 GB] inverse iteration estimate lambda_min = 1.239159e-8
+[    16.71 s, rss 1.3 GB] factor at s = 1.069958782e-8: failed
+[    17.38 s, rss 1.3 GB] factor at s = -1.144460167e-9: ok
+[    17.49 s, rss 1.3 GB] factor at s = 4.777563826e-9: failed
+[    17.88 s, rss 1.3 GB] factor at s = 1.816551829e-9: failed
+[    18.49 s, rss 1.3 GB] factor at s = 3.360458309e-10: ok
+[    19.11 s, rss 1.3 GB] factor at s = 1.076298830e-9: ok
+[    19.74 s, rss 1.3 GB] factor at s = 1.446425330e-9: ok
+[    20.14 s, rss 1.3 GB] factor at s = 1.631488579e-9: failed
+[    20.59 s, rss 1.3 GB] factor at s = 1.538956954e-9: failed
+[    21.23 s, rss 1.3 GB] factor at s = 1.492691142e-9: ok
+[    21.77 s, rss 1.3 GB] factor at s = 1.515824048e-9: failed
+[    22.36 s, rss 1.3 GB] factor at s = 1.504257595e-9: failed
+[    23.01 s, rss 1.3 GB] factor at s = 1.498474369e-9: ok
+[    23.65 s, rss 1.3 GB] factor at s = 1.501365982e-9: failed
+[    24.30 s, rss 1.3 GB] factor at s = 1.499920175e-9: ok
+[    31.44 s, rss 1.3 GB] residual: computed 1.663e-14, rounding 5.310e-14 (rho(|L||L|^T) <= 2.391e2)
+[    31.44 s, rss 1.3 GB] F(y): lambda_min estimate 1.501366e-9, proven >= 1.499691e-9
+[    31.45 s, rss 1.3 GB] done; peak rss 1.3 GB

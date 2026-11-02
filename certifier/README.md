@@ -400,15 +400,25 @@ Each λ_min bound uses the file mode's argument, adapted to the complex form.
 - **Witness.** faer's dense complex LLT of fl(A~ − sI) is factored in place,
   with `Par::rayon`. faer is not trusted.
 - **Residual.** D = L Lᴴ − H~ is recomputed in `dense_bound.rs` with H~
-  regenerated entry by entry from G. The code uses tiles and a fixed
-  summation tree: blocks of 64 terms with two additions per complex term,
-  32 blocks per group, then groups in order. Each product passes through at
-  most DEPTH = 2·64 + 32 + ⌈n/2048⌉ + 2 roundings. DEPTH is 163 at n = 401
-  and 201 at n = 78,401. For any summation tree, each real part then errs by
-  at most γ_DEPTH (|h_ij| + Σ_k |l_ik||l_jk|) (Higham, eq. 4.4). By
-  Cauchy–Schwarz, Σ_k |l_ik||l_jk| ≤ r_i r_j, where r_i is the norm of row
-  i. So ‖fl(D) − D‖₂ ≤ 2γ_DEPTH (‖H~‖_F + ‖L‖_F²), plus underflow.
-  `slack_parts.residual_rounding` in the output is this term.
+  regenerated entry by entry from G, in tiles of 64-term blocks, in
+  compensated arithmetic. Each real product is rounded once and added to
+  its running sum by TwoSum, whose exact error goes to a separate
+  accumulator; blocks merge into the tile's sums by TwoSum as well. The
+  leading sums plus the TwoSum errors equal the sum of the rounded products
+  exactly. So per complex entry the computed residual errs by at most
+  2u(1 + η) B_ij, B = |L||L|ᵀ (the products' own roundings, since
+  |x_r y_r| + |x_i y_i| ≤ |x||y|), plus 2u(|a|₁ + |r|₁) for the final
+  a = fl(h − S), r = fl(a − E), plus underflow, with
+  η = 2u + γ_m m u, m = 4n + 4 (the plain sum of the TwoSum errors). The
+  2-norm of a matrix is at most the spectral radius of any entrywise bound,
+  so ‖fl(D) − D‖₂ ≤ 2u(1 + η) ρ(B) + ‖(2u(|a|₁ + |r|₁))_ij‖_F + underflow.
+  ρ(B) is bounded by Collatz–Wielandt, ρ(B) ≤ max_i (Bw)_i / w_i for any
+  positive w (from power iteration, untrusted), with B w = |L|(|L|ᵀ w)
+  summed in floating point and raised by 1 + γ_bound(n + 2) per pass.
+  `slack_parts.residual_rounding` in the output is this term. At 2λ it is
+  5.3e-14, against 5.3e-11 for the earlier a priori bound
+  2γ_DEPTH (‖H~‖_F + ‖L‖_F²); the compensated residual costs about 3× the
+  time.
 - **Bound.** λ_min(A) ≥ s − ‖A~ − A‖ − (shift rounding) − (‖fl D‖_F + rounding).
   It is evaluated in exact rationals and rounded down.
 
@@ -422,10 +432,15 @@ The trusted base adds `par.rs`, `dense_input.rs`, `dense_assemble.rs`,
   This is the path the G4 conformance uses.
 - **n > 2048.** One factor at s0 = −scale·2^-20 drives a block Krylov
   estimate on (L Lᴴ)⁻¹: 8 vectors per block, up to 24 blocks, full
-  reorthogonalization. The witness shift starts at est − scale·2^-48. The
-  start is widened to 4× the estimate's last change, and the gap grows 8×
-  per failure. If the walk fails, up to 4 bisection steps run between the
-  best success and the lowest failure.
+  reorthogonalization. The estimate only picks where to start. The
+  certifier brackets the Cholesky threshold: it walks down from
+  est − max(scale·2^-48, 4 × the estimate's last change), the gap growing 8×
+  per failure, until a shift factors; if the first one factors, it walks up
+  instead (step max(gap, |s|·2^-10), growing 8×) until one fails. It then
+  bisects until the bracket is below 2^-10 of the shifts or scale·2^-56,
+  at most 48 steps. The proof is taken at the highest shift that factored,
+  so the slack is the bisection tolerance plus the error terms: about
+  2e-12 at 2λ, where the Krylov walk alone left 4e-10 to 8e-9.
 - **Direct re-check of F(y') for n > 2048.** One witness at half the proven
   Weyl bound. No estimate is needed.
 

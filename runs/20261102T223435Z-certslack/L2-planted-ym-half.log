@@ -1,0 +1,30 @@
+[     0.53 s, rss 0.7 GB] read inputs: n_px = 6400, complex size 6401
+[     0.65 s, rss 1.2 GB] allocated work matrix
+[     1.42 s, rss 1.2 GB] factor at s0 = -7.600e-2: ok
+[     2.57 s, rss 1.3 GB] block Krylov estimate after 48 vectors
+[     2.57 s, rss 1.3 GB] inverse iteration estimate lambda_min = 2.287085e-6
+[     3.21 s, rss 1.3 GB] factor at s = 2.286802103e-6: ok
+[     3.85 s, rss 1.3 GB] factor at s = 2.289035309e-6: failed
+[    11.75 s, rss 1.3 GB] residual: computed 1.719e-11, rounding 1.770e-11 (rho(|L||L|^T) <= 7.970e4)
+[    11.75 s, rss 1.3 GB] F_nu: lambda_min estimate 2.287085e-6, proven >= 2.286714e-6
+[    12.45 s, rss 1.3 GB] factor at s0 = -1.140e-4: ok
+[    17.22 s, rss 1.3 GB] block Krylov estimate after 192 vectors
+[    17.22 s, rss 1.3 GB] inverse iteration estimate lambda_min = 4.599447e-9
+[    17.33 s, rss 1.3 GB] factor at s = -2.793355147e-10: failed
+[    18.00 s, rss 1.3 GB] factor at s = -3.443081559e-8: ok
+[    18.67 s, rss 1.3 GB] factor at s = -1.735507555e-8: failed
+[    19.34 s, rss 1.3 GB] factor at s = -2.589294557e-8: ok
+[    19.96 s, rss 1.3 GB] factor at s = -2.162401056e-8: failed
+[    20.67 s, rss 1.3 GB] factor at s = -2.375847807e-8: failed
+[    21.34 s, rss 1.3 GB] factor at s = -2.482571182e-8: ok
+[    21.99 s, rss 1.3 GB] factor at s = -2.429209494e-8: failed
+[    22.69 s, rss 1.3 GB] factor at s = -2.455890338e-8: ok
+[    23.38 s, rss 1.3 GB] factor at s = -2.442549916e-8: ok
+[    24.04 s, rss 1.3 GB] factor at s = -2.435879705e-8: ok
+[    24.71 s, rss 1.3 GB] factor at s = -2.432544600e-8: ok
+[    25.39 s, rss 1.3 GB] factor at s = -2.430877047e-8: ok
+[    32.52 s, rss 1.3 GB] residual: computed 9.964e-16, rounding 2.655e-14 (rho(|L||L|^T) <= 1.196e2)
+[    32.52 s, rss 1.3 GB] F(y): lambda_min estimate -2.429209e-8, proven >= -2.430888e-8
+[    39.74 s, rss 1.3 GB] residual: computed 1.867e-12, rounding 1.077e-12 (rho(|L||L|^T) <= 4.852e3)
+[    39.74 s, rss 1.3 GB] F(y') attempt 1: proven >= Some(5.5727447305920316e-8)
+[    39.74 s, rss 1.3 GB] done; peak rss 1.3 GB

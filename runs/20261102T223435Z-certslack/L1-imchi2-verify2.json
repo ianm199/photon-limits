@@ -1,0 +1,38 @@
+{
+  "block_sizes": [
+    3201
+  ],
+  "blocks": [
+    {
+      "assembly_err": 6.8267688241561954e-15,
+      "est": 9.999999365582509e-11,
+      "kind": "sdp",
+      "lower_bound": 9.994862207023492e-11,
+      "n": 3201,
+      "remainder": 0.0,
+      "residual_F": 5.822377231637321e-16,
+      "shift": 9.995637187218322e-11,
+      "shift_err": 3.407954009818449e-16,
+      "slices": 4,
+      "sum2_err": 8.981055268715343e-29,
+      "w": 20
+    }
+  ],
+  "c_nu": 1100.0,
+  "certified_objective": 3.069610133667811,
+  "certified_physical_bound": 3.8100939958391926,
+  "correction": {
+    "applied": false
+  },
+  "lambda_min_lower": 9.994862207023492e-11,
+  "m": 3201,
+  "nu": 3201,
+  "parse_s": 10.37,
+  "raw_objective": 3.069610133667811,
+  "sdpa": "instances/g5b-ldos-L1-imchi2.dat-s",
+  "sha256": "04f4a466dbc268dfe8051b9862326969a527bb3ffad532ee64d53d520ca320f9",
+  "status": "certified",
+  "wall_s": 36.94,
+  "y": "runs/20261102T163626Z-c8a.16xlarge-l1route-L1-imchi2-eps1e-10-ipm/y_last.npy",
+  "y_nu": 0.002790554666970737
+}
