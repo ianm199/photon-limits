@@ -63,7 +63,7 @@
     "gate": "G6a",
     "question": "Certified LDOS bound past Princeton (6.5 and 7 lambda)",
     "status": "running",
-    "result": "Retargeted to Im chi 1e-2: at 1e-4, R reaches ~1.5e11 at 7 lambda (non-radiating patterns), beyond fp64 proof. Rust matrix-free solve plus dense in-memory certifier"
+    "result": "Dense in-memory certifier built: reproduces all 9 G4 certificates, ~50 min projected at 7 lambda, provable margin ~1e-13. Target Im chi 1e-2; waiting on the first dense 1-2 lambda dual from the Rust solver. Low loss via strictly feasible duals under test"
   },
   {
     "gate": "G5",

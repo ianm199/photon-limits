@@ -38,7 +38,16 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--focus); outline
 .muted { color: var(--muted); }
 .mono { font-family: var(--f-mono); font-size: .92em; }
 .tbl { overflow-x: auto; border-top: 2px solid var(--fg); }
-table { width: 100%; border-collapse: collapse; font-size: 14.5px; font-variant-numeric: tabular-nums; min-width: 760px; }
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) {
+  .tbl table, .tbl tbody, .tbl tr, .tbl td { display: block; width: 100%; }
+  .tbl thead { display: none; }
+  .tbl tr { border-bottom: 1px solid var(--rule); padding: 10px 0; }
+  .tbl td { border: 0; padding: 3px 0; }
+  .tbl td::before { content: attr(data-label); display: block; font-family: var(--f-mono); font-size: 11.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  h1 { font-size: 1.7rem; }
+  .fig-label { font-size: 11.5px; }
+}
 th { text-align: left; font-family: var(--f-display); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
 td { padding: 9px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
 td .sub { display: block; color: var(--muted); font-size: 13px; }
@@ -51,12 +60,12 @@ td .sub { display: block; color: var(--muted); font-size: 13px; }
 .fig-expand { font: 500 12.5px var(--f-mono); color: #dfe7ee; background: #141d26; border: 1px solid #3b4856; border-radius: 3px; padding: 5px 10px; cursor: pointer; }
 .fig-expand:hover { border-color: #2dd4bf; }
 .fig-scroll { overflow-x: auto; }
-.fig svg { display: block; width: 100%; min-width: 680px; height: auto; }
+.fig svg { display: block; width: 100%; height: auto; }
 .fig figcaption { padding: 10px 14px 14px; font-size: 14px; color: #c3ccd5; border-top: 1px solid #1f2a35; }
 .fig.is-open { position: fixed; inset: 0; z-index: 999; margin: 0; overflow: auto; background: rgba(6,9,12,.97); display: flex; flex-direction: column; align-items: center; border: 0; }
 .fig.is-open .fig-bar, .fig.is-open figcaption { width: min(1500px, 94vw); }
-.fig.is-open .fig-scroll { overflow: visible; }
-.fig.is-open svg { width: min(1500px, 94vw); min-width: 0; max-width: none; }
+.fig.is-open .fig-scroll { overflow: auto; width: 100%; }
+.fig.is-open svg { width: min(1500px, max(900px, 94vw)); max-width: none; margin-inline: auto; }
 body.lb-open { overflow: hidden; }
 .chip-stage { position: relative; height: clamp(260px, 52vw, 440px); }
 .fig.is-open .chip-stage { width: min(1500px, 94vw); height: 78vh; }
@@ -87,6 +96,39 @@ footer { border-top: 2px solid var(--fg); padding-top: 14px; color: var(--muted)
     <p class="lede">A performance bound is a proven ceiling on what any device design can achieve. Tight bounds come from semidefinite programs, and their cost grows so fast that every published tight 2D bound stops below about 60,000 unknowns. We are testing whether GPU low-rank solvers from operations research, checked by an independent certifier, move that limit.</p>
     <p class="muted">Live numbers are on the <a href="https://claude.ai/artifact/AtMNknLcZfgnqdsrA5xmM9">results dashboard</a>. The physics background is in the <a href="https://claude.ai/artifact/8uKEc7fHxy98MXazg9ufcd">computational photonics primer</a>.</p>
   </header>
+
+  <section class="col" id="progress">
+    <h2>Progress and direction</h2>
+    <p class="muted">Updated 2026-11-02, about 36 hours after the project started. Cloud spend so far is about $6 of a $200 cap.</p>
+    <div class="grid2 wide">
+      <div class="card">
+        <div class="eyebrow">Done</div>
+        <ul class="tight">
+          <li><b>A pipeline that proves its numbers.</b> An independent Rust certifier turns any solver's output into a proof or a refusal. It rejected all 166 planted bad duals and gives byte-identical results run to run.</li>
+          <li><b>Reproduced a published bound and found problems in it.</b> The Stanford paper's 0.981 is a loose solve; the converged value is 0.9790. A suspected factor-of-2 coding error moves it to 0.9786. Awaiting expert review.</li>
+          <li><b>GPU solvers work on these problems.</b> cuLoRADS certifies the Stanford bound in 361 s on a $0.80/h GPU. Our own Rust GPU solver certifies a tighter value in 55 s on the same card.</li>
+          <li><b>Princeton's LDOS problem, reproduced and certified at low loss.</b> Consistent with their published bound at 0.5λ, and certified on GPU across four loss levels (G4).</li>
+          <li><b>Caught our own error.</b> An independent field simulation found an overstated scale in our LDOS numbers before anything was shared; every value was corrected.</li>
+          <li><b>A certifier that reaches frontier size.</b> A new in-memory mode projects to about 50 minutes for a 78,400-pixel bound and reproduces every earlier certificate exactly.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="eyebrow">Learned</div>
+        <ul class="tight">
+          <li><b>Certification cost is the real obstacle, not speed.</b> At low loss, non-radiating field patterns make the repair cost R explode, to about 1e11 at 7λ. A strictly feasible dual avoids R entirely; that workaround is being tested now.</li>
+          <li><b>GPU solvers need care.</b> cuLoRADS reports "solved" at default settings when it has not converged, and returns duals scaled 1000×. Tight tolerances plus the certifier catch both.</li>
+          <li><b>Formulation choices decide feasibility.</b> One problem form made every solver fail; the Green's-function form works. Each new problem now has to pass the certifier's check before any solve.</li>
+        </ul>
+        <div class="eyebrow" style="margin-top:14px">Direction</div>
+        <ul class="tight">
+          <li><b>Now:</b> the Stanford problem beyond its published size (G5a), a head-to-head with Princeton on their own problem (G5b), and which GPU type is fastest (G3).</li>
+          <li><b>Tonight's push:</b> a certified LDOS bound past Princeton's 57,600 unknowns, at moderate loss (G6a).</li>
+          <li><b>Next:</b> low-loss bounds at frontier size through strictly feasible certificates, then a scaling curve that shows how far the method reaches.</li>
+          <li><b>Then:</b> a short write-up after a physicist's review: certified GPU bounds, the reproducibility findings, open problem files and the certifier.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
 
   <section class="col">
     <h2>The size frontier</h2>
@@ -327,7 +369,7 @@ footer { border-top: 2px solid var(--fg); padding-top: 14px; color: var(--muted)
       <div class="card"><div class="eyebrow">Stanford bound, our Rust GPU solver</div><div class="big">55 s</div><p>Certifies 0.9786475 on one NVIDIA L4, a $0.80 per hour cloud GPU. cuLoRADS takes 361 s on the same GPU for 0.978666; the CPU interior-point reference takes 19 minutes for 0.978645.</p></div>
       <div class="card"><div class="eyebrow">GPU plus Rust polish</div><div class="big">0.9786458</div><p>The tightest certified value so far: 8.8e-7 above the CPU reference, after 24 s of polish on a GPU dual.</p></div>
       <div class="card"><div class="eyebrow">Low-loss certification</div><div class="big">22×</div><p>Growth in certification cost as material loss falls 1000×. Radiation keeps the problem certifiable at Im χ = 1e-4.</p></div>
-      <div class="card"><div class="eyebrow">Matrix-free operator</div><div class="big">5e-15</div><p>Agreement between our FFT Green's-function operator and the dense matrix. It removes the input file that limits cuLoRADS.</p></div>
+      <div class="card"><div class="eyebrow">Frontier-size certificate</div><div class="big">≈ 50 min</div><p>Projected time to certify a 7λ bound (78,400 pixels) with our new in-memory certifier on one 768 GB machine. It reproduces every existing certificate exactly and can prove margins near 1e-13.</p></div>
     </div>
     <p style="margin-top:14px">Also established: the certifier rejects 166 planted bad duals, every instance rebuilds byte-identically, and a weighted repair direction we hoped would cut certification cost did not help. Cloud spend so far is under $2.</p>
   </section>
@@ -342,7 +384,7 @@ footer { border-top: 2px solid var(--fg); padding-top: 14px; color: var(--muted)
           <tr><td>G5a: Stanford problem beyond its published size</td><td class="mono">n ≈ 3,200 and 7,200</td><td>Certified bound at 4× and 9× the design area, stable under 2× grid refinement, above every known design</td><td><span class="chip warn">running</span></td><td class="odds">70%</td></tr>
           <tr><td>G4: low-loss LDOS bounds certified on GPU</td><td class="mono">n = 801</td><td>GPU within 1e-3 of the CPU reference at Im χ = 1e-1 through 1e-4</td><td><span class="chip ok">passed</span></td><td class="odds">done</td></tr>
           <tr><td>G5b: head-to-head with Princeton on their problem</td><td class="mono">n up to ≈ 28,800</td><td>Certified bounds at matched design sizes against their published values and run times</td><td><span class="chip warn">rebuilding</span></td><td class="odds">≈50%</td></tr>
-          <tr><td>G6a: LDOS bound past Princeton's size, at Im χ = 1e-2</td><td class="mono">67,600 and 78,400 pixels</td><td>Matrix-free GPU solve plus a dense in-memory certificate; validated against file-based certificates at small sizes first</td><td><span class="chip warn">running</span></td><td class="odds">≈20% tonight</td></tr>
+          <tr><td>G6a: LDOS bound past Princeton's size, at Im χ = 1e-2</td><td class="mono">67,600 and 78,400 pixels</td><td>Matrix-free GPU solve plus a dense in-memory certificate; validated against file-based certificates at small sizes first</td><td><span class="chip warn">running</span></td><td class="odds">≈30% tonight</td></tr>
           <tr><td>Short write-up experts find useful</td><td class="mono">—</td><td>Certified GPU bounds, a reproducibility check of a published bound, open instances and the certifier</td><td><span class="chip open">needs expert review</span></td><td class="odds">55%</td></tr>
           <tr><td>2D design region of 100 λ²</td><td class="mono">≈ 160,000</td><td>About 3× past the largest published tight 2D bound, certified with a sparse field-form certificate</td><td><span class="chip open">design done</span></td><td class="odds">35%</td></tr>
           <tr><td>Thin 3D slab, about 6×6×1 µm of silicon</td><td class="mono">≈ 380,000</td><td>A certified 3D bound at the footprint of a real compact component</td><td><span class="chip open">not started</span></td><td class="odds">15%</td></tr>
@@ -356,7 +398,7 @@ footer { border-top: 2px solid var(--fg); padding-top: 14px; color: var(--muted)
     <ul class="tight">
       <li><b>Iteration growth.</b> cuLoRADS needed 1.3 million inner iterations at 801 variables. If that count grows quickly with size, the GPU advantage shrinks. G5a measures it.</li>
       <li><b>Solving and certifying in different forms.</b> The fast solver works with the dense Green's-function form. The cheap certificate needs the sparse field form. Mapping a dual from one to the other is untested; we put it at about 50%.</li>
-      <li><b>Certification cost at low loss.</b> Non-radiating polarization patterns are penalized only by material absorption, so R grows like |χ|²/Im χ. At Im χ = 1e-4, R reaches about 1.5e11 at 7λ, and a 1e-3 certificate would need the dual feasible to about 7e-15, beyond what 64-bit arithmetic can prove. G6a therefore targets Im χ = 1e-2, where R is about 4e7. Certifying low-loss bounds at frontier size needs new relaxation constraints that control non-radiating content; that is open research.</li>
+      <li><b>Certification cost at low loss.</b> Non-radiating polarization patterns are penalized only by material absorption, so R grows like |χ|²/Im χ. At Im χ = 1e-4, R reaches about 1.5e11 at 7λ, and a 1e-3 certificate would need the dual feasible to about 7e-15, beyond what 64-bit arithmetic can prove. G6a therefore targets Im χ = 1e-2, where R is about 4e7. Two workarounds are being tested. One is strictly feasible duals: the new certifier can prove margins near 1e-13, so a dual nudged slightly inside the feasible region certifies with no repair and R never enters. The other is new relaxation constraints that control non-radiating content.</li>
       <li><b>Rank growth.</b> Yale found solution rank grows for 2D square regions, which erodes the low-rank advantage.</li>
       <li><b>Princeton may be closer than it looks.</b> Their dual method is already first order and reaches 57,600 unknowns. Their run times are not public yet; G5b pulls whatever they report.</li>
       <li><b>Physics judgment.</b> A certified bound can still answer the wrong question. Every new problem type is anchored to a published value first, and setups go to a physicist before any claim.</li>
@@ -616,6 +658,12 @@ footer { border-top: 2px solid var(--fg); padding-top: 14px; color: var(--muted)
 })();
 </script>
 <script>
+document.querySelectorAll('.tbl table').forEach((t) => {
+  const heads = Array.from(t.querySelectorAll('thead th')).map((th) => th.textContent.trim());
+  t.querySelectorAll('tbody tr').forEach((tr) => {
+    Array.from(tr.children).forEach((td, i) => td.setAttribute('data-label', heads[i] || ''));
+  });
+});
 document.querySelectorAll('.fig-expand').forEach((btn) => {
   const fig = document.getElementById(btn.getAttribute('aria-controls'));
   btn.addEventListener('click', () => {
