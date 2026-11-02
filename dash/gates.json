@@ -1,0 +1,13 @@
+[
+ {"gate": "G0", "question": "CPU pipeline trustworthy", "status": "pass", "result": "Three CPU solvers match known answers to 2e-8; rebuilt files byte-identical; certifier passes 166 planted bad duals"},
+ {"gate": "G1", "question": "Reproduce the Stanford mode-converter bound", "status": "pass", "result": "Paper's 0.981 is a loose SCS solve; converged 0.979039; corrected constraint certifies 0.978645"},
+ {"gate": "G2a", "question": "GPU solvers run on an L4", "status": "pass", "result": "cuLoRADS and cuHALLaR both run; library-path fix; signs pinned"},
+ {"gate": "G2", "question": "Stanford bound on GPU, certified", "status": "pass", "result": "cuLoRADS --phase2Tol 1e-10 certifies 0.978666 in 361 s on an L4"},
+ {"gate": "Polish", "question": "Rust polish rescues a loose dual", "status": "pass", "result": "SCS eps 1e-4 dual: 1.054 certified before, 0.978686 after 16 s of polish"},
+ {"gate": "Weighted repair", "question": "Cut certification cost R", "status": "fail", "result": "R stays 2300: the relaxation allows large excitation scale (alpha^2 about 1770)"},
+ {"gate": "G3", "question": "Second GPU type", "status": "deferred", "result": "Folded into later runs; L4 used under 700 MB"},
+ {"gate": "G4", "question": "Low-loss LDOS sweep certifies", "status": "running", "result": "Building anchor and loss-sweep instances"},
+ {"gate": "G5a", "question": "Stanford problem at 1,600 and 3,600 pixels", "status": "running", "result": "Scaling, resolution and sandwich checks"},
+ {"gate": "G5", "question": "Size and rank sweep to 100 lambda^2", "status": "pending", "result": "Needs the matrix-free Rust GPU solver and a sparse certifier"},
+ {"gate": "G6", "question": "Benchmark bound table, 100 lambda^2, 3D probe", "status": "pending", "result": "Needs formulation sign-off"}
+]

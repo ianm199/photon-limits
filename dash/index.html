@@ -1,0 +1,276 @@
+<meta name="dash-one-writer">
+<style>
+  .pb { display: grid; gap: var(--cds-gap-lg); font-family: var(--font-anthropic-sans); font-variant-numeric: tabular-nums; }
+  .pb-head h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+  .pb-head p { margin: var(--cds-gap-xs) 0 0; color: var(--color-fg-muted); max-width: 70ch; }
+  .pb .pb-take b { color: var(--color-fg); font-weight: 600; }
+  .pb-kpis { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+  .pb-kpi { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md) var(--cds-pad-lg); }
+  .pb-kpi .lbl { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .pb-kpi .num { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); line-height: 1.2; margin-top: var(--cds-gap-xs); }
+  .pb-kpi .sub { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: var(--cds-gap-xs); }
+  .pb-grid { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); }
+  .pb-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+  .pb-card h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+  .pb-card .note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: var(--cds-gap-xs) 0 var(--cds-gap-md); }
+  .pb-chart { position: relative; min-height: 300px; }
+  .pb-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); border-radius: var(--cds-radius); box-shadow: var(--cds-shadow-popover); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); max-width: 18rem; }
+  .pb-tip .k { color: var(--cds-text-secondary); }
+  .pb-scroll { max-height: 26rem; overflow: auto; }
+  .pb table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); }
+  .pb th { text-align: left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); position: sticky; top: 0; background: var(--color-panel); }
+  .pb td { padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+  .pb td.n, .pb th.n { text-align: right; }
+  .pb .st { display: inline-block; padding: 0 var(--cds-pad-xs); border-radius: var(--cds-radius); border: 1px solid var(--color-border-line); }
+  .pb .st-pass { color: var(--color-ok); }
+  .pb .st-fail { color: var(--color-bad); }
+  .pb .st-running { color: var(--color-warn); }
+  .pb .st-pending, .pb .st-deferred { color: var(--color-fg-muted); }
+  [data-dash-source-state=empty] { color: transparent; }
+  [data-dash-source-state=refreshing] { opacity: .5; transition: opacity var(--cds-dur-slow); }
+</style>
+
+<div class="pb">
+  <header class="pb-head">
+    <h1>Photonic bounds lab</h1>
+    <p class="pb-take">Certified performance bounds for photonic design problems, computed with GPU solvers and checked by an independent fp64 certifier. Best certified Stanford mode-converter bound on a GPU: <b data-draw="g1-gpu" data-source="g1_compare" data-field="gpu" data-row="0">—</b>, against <b data-draw="g1-cpu" data-source="g1_compare" data-field="cpu" data-row="0">—</b> from the CPU reference.</p>
+  </header>
+
+  <section class="pb-kpis" aria-label="Headline figures">
+    <div class="pb-kpi">
+      <div class="lbl">Cloud spend so far</div>
+      <div class="num" data-draw="spend-usd" data-source="spend" data-field="usd" data-row="0">—</div>
+      <div class="sub">of a $200 cap, over <span data-draw="spend-sessions" data-source="spend" data-field="sessions" data-row="0">—</span> pod sessions</div>
+    </div>
+    <div class="pb-kpi">
+      <div class="lbl">Gates passed</div>
+      <div class="num" data-draw="gates-passed" data-source="gate_counts" data-field="passed" data-row="0">—</div>
+      <div class="sub">of <span data-draw="gates-total" data-source="gate_counts" data-field="total" data-row="0">—</span> gates and experiments</div>
+    </div>
+    <div class="pb-kpi">
+      <div class="lbl">Certified solves</div>
+      <div class="num" data-draw="cert-count" data-source="run_counts" data-field="certified" data-row="0">—</div>
+      <div class="sub">of <span data-draw="run-count" data-source="run_counts" data-field="runs" data-row="0">—</span> logged solver runs</div>
+    </div>
+    <div class="pb-kpi">
+      <div class="lbl">Fastest certified GPU solve, Stanford problem</div>
+      <div class="num" data-draw="g1-gpu-s" data-source="g1_compare" data-field="gpu_seconds" data-row="0">—</div>
+      <div class="sub">seconds on one NVIDIA L4</div>
+    </div>
+  </section>
+
+  <div class="pb-grid">
+    <section class="pb-card" id="stanford">
+      <h2>Stanford mode-converter bound, every way we computed it</h2>
+      <p class="note">Mode-conversion purity on the 60×96 grid. Certified values are proven by the certifier. No design can score above a certified bound; the best known design sits below.</p>
+      <div class="pb-chart" data-draw="ladder" data-source="g1_ladder"></div>
+    </section>
+
+    <section class="pb-card" id="gates">
+      <h2>Gates</h2>
+      <p class="note">Each gate is the cheapest run that settles one question, in dependency order.</p>
+      <div class="pb-scroll">
+        <table data-source="gates" data-row-key="gate">
+          <thead><tr><th data-field="gate">Gate</th><th data-field="question">Question</th><th data-field="status">Status</th><th data-field="result">Result</th></tr></thead>
+          <tbody data-draw="gates-rows" data-source="gates"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section class="pb-card" id="best">
+    <h2>Best certified bound per problem</h2>
+    <p class="note">Lowest certified value for each problem instance, split by where it was solved. Lower is tighter.</p>
+    <div class="pb-scroll">
+      <table data-source="best_by_instance" data-row-key="instance">
+        <thead><tr><th data-field="instance">Problem instance</th><th class="n" data-field="best_cpu">Best on CPU</th><th class="n" data-field="best_gpu">Best on GPU</th><th class="n" data-field="gpu_seconds">GPU seconds</th><th class="n" data-field="runs">Runs</th></tr></thead>
+        <tbody data-draw="best-rows" data-source="best_by_instance"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="pb-card" id="runs">
+    <h2>All solver runs</h2>
+    <p class="note">Every logged solve, newest first. A blank certified bound means the certifier refused it or it was not run.</p>
+    <div class="pb-scroll">
+      <table data-source="runs" data-row-key="id">
+        <thead><tr><th data-field="time">Time (UTC)</th><th data-field="instance">Instance</th><th data-field="solver">Solver</th><th data-field="hardware">Hardware</th><th data-field="status">Status</th><th class="n" data-field="certified_bound">Certified bound</th><th class="n" data-field="gpu_seconds">GPU s</th></tr></thead>
+        <tbody data-draw="runs-rows" data-source="runs"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="pb-card" id="pods">
+    <h2>Cloud pod sessions</h2>
+    <p class="note">Every short-lived Sandbox AWS instance, with its cost. Each one terminates itself after a timer.</p>
+    <div class="pb-scroll">
+      <table data-source="pods" data-row-key="instance_id">
+        <thead><tr><th data-field="instance_id">Instance</th><th data-field="slot">Slot</th><th data-field="instance_type">Type</th><th data-field="launched">Launched (UTC)</th><th class="n" data-field="hours">Hours</th><th class="n" data-field="usd">USD</th></tr></thead>
+        <tbody data-draw="pod-rows" data-source="pods"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+  dash.calc('spend', {
+    inputs: ['pods'],
+    title: 'Cloud spend total',
+    description: 'Sum of every pod session\'s cost and the number of sessions.',
+    fn: (pods) => [{ usd: d3.sum(pods, (p) => Number(p.usd)), sessions: pods.length }],
+  });
+  dash.calc('gate_counts', {
+    inputs: ['gates'],
+    title: 'Gates passed',
+    description: 'Gates and experiments whose status is pass, out of all listed.',
+    fn: (gates) => [{ passed: gates.filter((g) => g.status === 'pass').length, total: gates.length }],
+  });
+  dash.calc('run_counts', {
+    inputs: ['runs'],
+    title: 'Certified solver runs',
+    description: 'Runs with a certified bound, out of all logged runs.',
+    fn: (runs) => [{ certified: runs.filter((r) => r.certified_bound !== null && r.certified_bound !== '').length, runs: runs.length }],
+  });
+  dash.calc('g1_compare', {
+    inputs: ['runs'],
+    title: 'Stanford bound, GPU against CPU',
+    description: 'Lowest certified bound on g1-modeconv-60x96 from GPU runs and from CPU runs, and the GPU solve time of the best GPU run.',
+    fn: (runs) => {
+      const g1 = runs.filter((r) => r.instance === 'g1-modeconv-60x96' && r.certified_bound !== null);
+      const gpu = g1.filter((r) => /GPU/.test(r.hardware)).sort((a, b) => a.certified_bound - b.certified_bound)[0];
+      const cpu = g1.filter((r) => !/GPU/.test(r.hardware)).sort((a, b) => a.certified_bound - b.certified_bound)[0];
+      return [{ gpu: gpu ? gpu.certified_bound : null, cpu: cpu ? cpu.certified_bound : null, gpu_seconds: gpu ? gpu.gpu_seconds : null }];
+    },
+  });
+  dash.calc('best_by_instance', {
+    inputs: ['runs'],
+    title: 'Best certified bound per instance',
+    description: 'For each instance, the lowest certified bound from CPU runs and from GPU runs, the GPU time of the best GPU run, and the run count.',
+    fn: (runs) => d3.groups(runs, (r) => r.instance).map(([instance, rs]) => {
+      const c = rs.filter((r) => r.certified_bound !== null);
+      const gpu = c.filter((r) => /GPU/.test(r.hardware)).sort((a, b) => a.certified_bound - b.certified_bound)[0];
+      const cpu = c.filter((r) => !/GPU/.test(r.hardware)).sort((a, b) => a.certified_bound - b.certified_bound)[0];
+      return { instance, best_cpu: cpu ? cpu.certified_bound : null, best_gpu: gpu ? gpu.certified_bound : null, gpu_seconds: gpu ? gpu.gpu_seconds : null, runs: rs.length };
+    }),
+  });
+
+  const fmtBound = (v) => (v === null || v === undefined || v === '' ? '' : Number(v).toFixed(6));
+  const fmtSec = (v) => (v === null || v === undefined || v === '' ? '' : d3.format(',.0f')(Number(v)));
+  const fmtTime = (t) => (t ? String(t).replace('T', ' ').slice(0, 16) : '');
+  const one = (id, field, fmt) => (el) => {
+    const d = dash.data(id);
+    const v = d.status === 'ok' && d.data[0] ? d.data[0][field] : null;
+    el.textContent = v === null || v === undefined ? '—' : fmt(v);
+  };
+
+  dash.draw('g1-gpu', one('g1_compare', 'gpu', fmtBound));
+  dash.draw('g1-cpu', one('g1_compare', 'cpu', fmtBound));
+  dash.draw('g1-gpu-s', one('g1_compare', 'gpu_seconds', fmtSec));
+  dash.draw('spend-usd', one('spend', 'usd', d3.format('$,.2f')));
+  dash.draw('spend-sessions', one('spend', 'sessions', d3.format(',')));
+  dash.draw('gates-passed', one('gate_counts', 'passed', d3.format(',')));
+  dash.draw('gates-total', one('gate_counts', 'total', d3.format(',')));
+  dash.draw('cert-count', one('run_counts', 'certified', d3.format(',')));
+  dash.draw('run-count', one('run_counts', 'runs', d3.format(',')));
+
+  const fillRows = (tbody, rows, key, cells) => {
+    tbody.replaceChildren(...rows.map((r) => {
+      const tr = document.createElement('tr');
+      tr.dataset.key = String(r[key]);
+      for (const [text, cls] of cells(r)) {
+        const td = document.createElement('td');
+        if (cls) td.className = cls;
+        td.textContent = text;
+        tr.append(td);
+      }
+      return tr;
+    }));
+  };
+
+  dash.draw('gates-rows', (tbody) => {
+    const d = dash.data('gates');
+    if (d.status !== 'ok') { tbody.replaceChildren(); return; }
+    tbody.replaceChildren(...d.data.map((g) => {
+      const tr = document.createElement('tr');
+      tr.dataset.key = g.gate;
+      const st = document.createElement('span');
+      st.className = 'st st-' + g.status;
+      st.textContent = g.status;
+      const cells = [g.gate, g.question, st, g.result].map((v) => {
+        const td = document.createElement('td');
+        if (typeof v === 'string') td.textContent = v; else td.append(v);
+        return td;
+      });
+      tr.append(...cells);
+      return tr;
+    }));
+  });
+
+  dash.draw('best-rows', (tbody) => {
+    const d = dash.data('best_by_instance');
+    if (d.status !== 'ok') { tbody.replaceChildren(); return; }
+    fillRows(tbody, d.data, 'instance', (r) => [[r.instance], [fmtBound(r.best_cpu), 'n'], [fmtBound(r.best_gpu), 'n'], [fmtSec(r.gpu_seconds), 'n'], [String(r.runs), 'n']]);
+  });
+
+  dash.draw('runs-rows', (tbody) => {
+    const d = dash.data('runs');
+    if (d.status !== 'ok') { tbody.replaceChildren(); return; }
+    const rows = d.data.slice().sort((a, b) => String(b.time).localeCompare(String(a.time)));
+    fillRows(tbody, rows, 'id', (r) => [[fmtTime(r.time)], [r.instance], [r.solver], [r.hardware], [r.status], [fmtBound(r.certified_bound), 'n'], [fmtSec(r.gpu_seconds), 'n']]);
+  });
+
+  dash.draw('pod-rows', (tbody) => {
+    const d = dash.data('pods');
+    if (d.status !== 'ok') { tbody.replaceChildren(); return; }
+    fillRows(tbody, d.data, 'instance_id', (r) => [[r.instance_id], [r.slot], [r.instance_type], [fmtTime(r.launched)], [d3.format('.2f')(Number(r.hours)), 'n'], [d3.format('$,.2f')(Number(r.usd)), 'n']]);
+  });
+
+  dash.draw('ladder', (el) => {
+    const d = dash.data('g1_ladder');
+    el.replaceChildren();
+    if (d.status !== 'ok') return;
+    const rows = d.data.map((r) => ({ ...r, value: Number(r.value) })).sort((a, b) => a.step - b.step);
+    const W = Math.max(280, el.clientWidth);
+    const rowH = 40, top = 6, bottom = 30, padR = 64;
+    const H = top + rows.length * rowH + bottom;
+    const [lo, hi] = d3.extent(rows, (r) => r.value);
+    const span = hi - lo;
+    const x = d3.scaleLinear([lo - span * 0.04, hi + span * 0.04], [8, W - padR]);
+    const color = (k) => (k === 'certified' ? dash.colors[0] : k === 'design' ? dash.colors[1] : 'var(--cds-chart-muted)');
+    const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Stanford bound values on one axis');
+    const ticks = x.ticks(Math.max(2, Math.floor(W / 110)));
+    svg.append('g').selectAll('line').data(ticks).join('line')
+      .attr('x1', (t) => x(t)).attr('x2', (t) => x(t)).attr('y1', top).attr('y2', H - bottom)
+      .style('stroke', 'var(--cds-chart-grid)');
+    svg.append('g').selectAll('text').data(ticks).join('text')
+      .attr('x', (t) => x(t)).attr('y', H - bottom + 18).attr('text-anchor', 'middle')
+      .style('fill', 'var(--color-fg-muted)').style('font-size', 'var(--cds-font-size-caption)')
+      .text((t) => d3.format('.3f')(t));
+    const design = rows.find((r) => r.kind === 'design');
+    if (design) {
+      svg.append('line').attr('x1', x(design.value)).attr('x2', x(design.value)).attr('y1', top).attr('y2', H - bottom)
+        .style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '4 3');
+    }
+    const g = svg.append('g').selectAll('g').data(rows).join('g').attr('transform', (r, i) => `translate(0,${top + i * rowH})`);
+    g.append('text').attr('x', 8).attr('y', 13).style('fill', 'var(--color-fg)').style('font-size', 'var(--cds-font-size-caption)').text((r) => r.label);
+    g.append('line').attr('x1', 8).attr('x2', W - padR).attr('y1', 27).attr('y2', 27).style('stroke', 'var(--cds-chart-axis)').style('opacity', 0.35);
+    g.append('circle').attr('cx', (r) => x(r.value)).attr('cy', 27).attr('r', 5.5).style('fill', (r) => color(r.kind));
+    g.append('text').attr('x', W - padR + 8).attr('y', 31).style('fill', 'var(--color-fg)').style('font-size', 'var(--cds-font-size-caption)').text((r) => r.value.toFixed(6));
+    const tip = document.createElement('div');
+    tip.className = 'pb-tip';
+    tip.hidden = true;
+    el.append(tip);
+    g.on('pointerenter', (ev, r) => {
+      const k = document.createElement('div');
+      k.className = 'k';
+      k.textContent = r.kind;
+      const v = document.createElement('div');
+      v.textContent = r.value.toFixed(6) + ' · ' + r.source;
+      tip.replaceChildren(k, v);
+      tip.hidden = false;
+      const left = Math.min(Math.max(0, x(r.value) - 90), Math.max(0, el.clientWidth - 260));
+      tip.style.left = left + 'px';
+      tip.style.top = (top + rows.indexOf(r) * rowH + 36) + 'px';
+    }).on('pointerleave', () => { tip.hidden = true; });
+  });
+</script>
