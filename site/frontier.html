@@ -115,7 +115,7 @@ footer { border-top: 2px solid var(--fg); padding-top: 14px; color: var(--muted)
       <div class="card">
         <div class="eyebrow">Learned</div>
         <ul class="tight">
-          <li><b>Certification cost is the real obstacle, not speed.</b> At low loss, non-radiating field patterns make the repair cost R explode, to about 1e11 at 7λ. A strictly feasible dual avoids R entirely; that workaround is being tested now.</li>
+          <li><b>Certification cost was the real obstacle, and strict feasibility gets around it.</b> At low loss, non-radiating field patterns make the repair cost R explode, to about 1e11 at 7λ. Our solver now returns duals strictly inside the feasible region, which certify with no repair: on the Im χ = 1e-2 LDOS problem it certifies 1.6466198 with zero correction, tighter than the CPU reference's repaired 1.646817. The low-loss and larger-size tests are running.</li>
           <li><b>GPU solvers need care.</b> cuLoRADS reports "solved" at default settings when it has not converged, and returns duals scaled 1000×. Tight tolerances plus the certifier catch both.</li>
           <li><b>Formulation choices decide feasibility.</b> One problem form made every solver fail; the Green's-function form works. Each new problem now has to pass the certifier's check before any solve.</li>
         </ul>
