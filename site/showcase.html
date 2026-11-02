@@ -212,7 +212,7 @@ h4.sub { font-family: var(--f-body); font-size: 16px; font-weight: 600; margin: 
       <div class="fig-bar"><span class="fig-label">Drag the slider: how big can the problem get?</span><button type="button" class="fig-expand" aria-expanded="false">⛶ expand</button></div>
       <div class="stage" id="toy-stage">
         <canvas id="toy-canvas" role="img" aria-label="A light emitter beside a square design region drawn as its pixel grid, with wave rings spreading from the emitter. The square grows with the slider. Dashed outlines mark 0.8 wavelengths, where most tight bounds stop, and 6 wavelengths, where Princeton's shortcut stops."></canvas>
-        <div class="tag3d t-warm" data-at="emitter">Light source</div>
+        <div class="tag3d t-warm" data-at="emitter" id="toy-em-tag">Light source</div>
         <div class="tag3d t-acc" data-at="square" id="toy-sq-tag">Design square · 1λ</div>
         <div class="tag3d t-dim" data-at="few">Most tight bounds stop here · ~1,000 px</div>
         <div class="tag3d t-dim" data-at="pr">Princeton's shortcut stops here · 57,600 px</div>
@@ -227,7 +227,7 @@ h4.sub { font-family: var(--f-body); font-size: 16px; font-weight: 600; margin: 
           <div><span>One GPU</span><b class="teal" id="toy-gpu">seconds (measured)</b></div>
         </div>
       </div>
-      <figcaption>A tiny light source sits next to a square of silicon pixels. The slider grows the square from half a wavelength to 7 wavelengths across. The readouts show the proven ceiling on how much faster any pattern in that square could make the source emit, and how long the proof takes on a normal CPU against one data-center GPU. The markers show where published work stops.</figcaption>
+      <figcaption>A tiny light source sits next to a square of silicon pixels. The source pulses faster and its waves glow brighter in proportion to the proven speed-up for that square, so you can see the ceiling grow: about 1.6× at half a wavelength, 3.8× at one, 20.7× at three. The slider grows the square from half a wavelength to 7 wavelengths across. The readouts show the proven ceiling on how much faster any pattern in that square could make the source emit, and how long the proof takes on a normal CPU against one data-center GPU. The markers show where published work stops.</figcaption>
     </figure>
       </div>
 
@@ -1052,13 +1052,16 @@ window.figResizers = window.figResizers || [];
     if (!S) return;
     const LAM = 1.6;
     const Ls = [0.5, 1, 2, 3, 4, 7];
+    // Proven emission speed-up ceilings at Im chi 1e-2. A bigger square can do at least as well as a smaller one, so 4 and 7 wavelengths are at least 20.69.
+    const CEIL = [1.65, 3.81, 12.69, 20.69, null, null];
+    let pulseRate = 0.4;
     const waveMat = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-      uniforms: { t: { value: 0.6 }, src: { value: new THREE.Vector2(0, 0) }, cPos: { value: new THREE.Color() }, cNeg: { value: new THREE.Color() } },
+      uniforms: { t: { value: 0.6 }, amp: { value: 0.5 }, src: { value: new THREE.Vector2(0, 0) }, cPos: { value: new THREE.Color() }, cNeg: { value: new THREE.Color() } },
       vertexShader: 'varying vec2 vP; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vP = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }',
-      fragmentShader: 'varying vec2 vP; uniform float t; uniform vec2 src; uniform vec3 cPos; uniform vec3 cNeg;' +
+      fragmentShader: 'varying vec2 vP; uniform float t; uniform float amp; uniform vec2 src; uniform vec3 cPos; uniform vec3 cNeg;' +
         'void main(){ float r = length(vP - src); float k = 6.2831853 / ' + LAM.toFixed(2) + ';' +
-        ' float f = cos(k * r - t * 2.4) * 0.9 / sqrt(r + 0.3) * exp(-r * 0.035);' +
+        ' float f = amp * cos(k * r - t * 2.4) * 0.9 / sqrt(r + 0.3) * exp(-r * 0.035);' +
         ' vec3 c = f > 0.0 ? cPos : cNeg;' +
         ' float a = clamp(abs(f), 0.0, 1.0) * 0.55; gl_FragColor = vec4(c * a, a); }',
     });
@@ -1121,6 +1124,11 @@ window.figResizers = window.figResizers || [];
       S.anchors.emitter = new THREE.Vector3(ex, 0.45, 0);
       S.anchors.square = new THREE.Vector3(0, 0.1, h);
       document.getElementById('toy-sq-tag').textContent = 'Design square · ' + L + 'λ';
+      const c = CEIL[idx];
+      const shown = c == null ? 20.69 : c;
+      waveMat.uniforms.amp.value = 0.25 + 0.75 * Math.sqrt(shown / 20.69);
+      pulseRate = 0.32 * shown;
+      document.getElementById('toy-em-tag').textContent = c == null ? 'Light source · at least 20.7× faster (proving now)' : 'Light source · up to ' + c.toFixed(2) + '× faster';
       S.controls.target.set(-0.1 * LAM, 0, 0);
       camGoal = 2.6 + 1.75 * s;
       if (!camDist || reduce) camDist = camGoal;
@@ -1142,7 +1150,7 @@ window.figResizers = window.figResizers || [];
     S.onFrame((t, dt) => {
       const tt = reduce ? 0.6 : t;
       waveMat.uniforms.t.value = tt;
-      halo.scale.setScalar(1 + 0.15 * Math.sin(tt * 2.4));
+      halo.scale.setScalar(1 + 0.35 * Math.max(0, Math.sin(tt * Math.PI * 2 * pulseRate)));
       if (Math.abs(camGoal - camDist) > 1e-3) {
         camDist += (camGoal - camDist) * Math.min(1, dt * 4);
         dir.copy(S.camera.position).sub(S.controls.target).normalize();
