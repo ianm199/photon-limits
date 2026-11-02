@@ -1,33 +1,48 @@
 # solver-rs: make it first class?
 
-2026-11-01. CPU spike, no cloud spend. Design in `solver-design.md`. Full
+2026-11-01, updated 2026-11-02 with the main session's G1 and G2 results.
+This was a CPU spike with no cloud spend. Design in `solver-design.md`. Full
 tables in `solver-rs-conformance.md`. Runs in `solver-rs/runs/`.
 
 ## Recommendation
 
-Make solver-rs first class as the solver for G4–G6. Keep cuLoRADS as the
-G2/G3 baseline.
+Make solver-rs first class. Build it in two stages.
 
-- Confidence 0.7 that a custom solver is required for G5/G6. The reason is
-  structural. G1's SDPA file is 45 MB for 400 pixels, and its size grows with
-  the square of the pixel count. At 100 λ² no SDPA file can exist, so some
-  solver must take a matrix-free Maxwell operator. cuLoRADS takes only files.
-- Confidence 0.55 that solver-rs beats cuLoRADS on G4, the loss sweep. The
-  evidence is a CPU comparison with LoRADS, which is cuLoRADS's algorithm. It
-  is not a GPU measurement.
+1. **A polish-and-certify tool first, for G2–G4.** It takes any solver's y
+   (cuLoRADS, SCS, solver-rs) and warm-starts an f64 end game from it. It
+   stops on the certified bound, not on DIMACS residuals.
+   `certification-cost.md` asks whether this tool alone captures most of the
+   value. For G2–G4, yes. Confidence 0.65.
+2. **The matrix-free GPU solver second, for G5/G6.** This is where a full
+   custom solver is required. Confidence 0.7. At 100 λ² no SDPA file can
+   exist (about 2.6e11 nonzeros), and cuLoRADS reads only files.
+
+Evidence for stage 1:
+
+- cuLoRADS with defaults fails G1 on the L4. It reports "solved" after 551 s
+  and 2.76M inner iterations. Its y has cᵀy = 83,838 and λ_min(F(y)) =
+  −3.9e-3, so it certifies only to 83,849. Evidence:
+  `runs/20261102T003035Z-L4-g1-modeconv-60x96-culorads/`.
+- solver-rs on one CPU thread certifies 0.97970 on the same instance in
+  145 s.
+- CSDP certifies 0.978645 in 19 min. solver-rs is 1.06e-3 above that. The
+  gap is the identity-direction cost R·δ, with R = 2300 and δ stalling
+  between 4.5e-7 and 1.3e-6. The G2 pass line needs δ ≤ 4e-8.
+- So the missing piece for every first-order solver on this instance is the
+  f64 dual end game. That end game is the polish tool.
 
 What would change my mind:
 
-- If cuLoRADS on the L4 pod certifies the G4 sweep down to loss 1e-4 with
-  default settings, solver-rs buys nothing before G5. Then I would defer it
-  until G5. LoRADS on CPU fails the same kind of sweep at loss 1e-2 (see
-  Conformance), so this is the cheapest falsifier. It costs one pod session.
-- If solver-rs needs more than 10× the inner iterations at loss 1e-4 as at
-  1e-1 on a G1-sized low-loss instance, even after preconditioning, the
-  first-order method is wrong for the low-loss end. Then the end game needs
-  a second-order method: Newton-CG inside the ALM, or an interior point
-  method with a Krylov solver. On the 30×30 fixture the ratio is already 64×
-  without preconditioning.
+- **Polish on existing duals.** If the polish tool, started from SCS's eps
+  1e-4 G1 dual, does not reach the G2 line (≤ 0.97875 certified), then the
+  first-order end game is not enough. A second-order end game would be
+  needed: Newton-CG inside the ALM, or an interior point method with a Krylov
+  solver. SCS's dual certifies 1.054 today
+  (`runs/20261102T000121Z-cpu-g1-modeconv-60x96-scs-eps1e-4/y.txt`). This
+  experiment runs well over 2 minutes, so it belongs on a Sandbox CPU pod.
+- **cuLoRADS with tight tolerance.** If cuLoRADS with `--phase2Tol 1e-8`
+  reaches the G2 line on its own, stage 1 shrinks to a convenience. Then
+  matrix-free scale is the only reason for solver-rs.
 
 ## What was built
 
@@ -53,32 +68,55 @@ What would change my mind:
 Summary of `solver-rs-conformance.md`, which covers 16 instances. CSDP's y
 goes through the same certifier as ours.
 
-| Case | solver-rs f64 certified, rel. to reference | CSDP certified, rel. | LoRADS (not certified) |
+| Case | solver-rs f64 certified, rel. to reference | CSDP certified, rel. | LoRADS / cuLoRADS (not certified unless stated) |
 |---|---:|---:|---|
-| G0, 4 instances | ≤ 1.5e-8 to the known answer | ≤ 1.9e-9 | 3 of 4; diverges to NaN on the LP-only instance |
-| maxcut 50/100/200, phase 50/100/200 | ≤ 2.6e-7 to CSDP | reference | 5 of 6; phase-50 times out at 60 s on the first run |
-| rankdef-30 (dependent rows) | 1.4e-8 | reference | ok |
-| badscale-30, row scaling on | 5e-8 | reference | dual objective −1.7e8 |
+| G0, 4 instances | ≤ 1.5e-8 to the known answer | ≤ 1.9e-9 | LoRADS: 3 of 4; diverges to NaN on the LP-only instance |
+| maxcut 50/100/200, phase 50/100/200 | ≤ 2.6e-7 to CSDP | reference | LoRADS: 6 of 6 in the final run; phase-50 timed out once |
+| rankdef-30 (dependent rows) | 1.4e-8 | reference | LoRADS: ok |
+| badscale-30, row scaling on | 5e-8 | reference | LoRADS: dual objective −1.7e8 |
 | badscale-30, row scaling off | stalls; bound 5.3e11 | | |
-| lowloss δ = 1e-1 / 1e-2 / 1e-3 / 1e-4 | 9e-8 / 2e-9 / 9.4e-6 / 9.4e-5 to the known answer | 9e-8 / 9.4e-7 / 9.4e-6 / 9.4e-5 | fails at every δ (dual objective about −1e8) |
-| G1 mode converter | best certified **0.97970** (f64), 0.98058 (f32) | not run (45 MB instance) | no result after 18.7 min on 16 BLAS threads; stopped by hand |
+| lowloss δ = 1e-1 / 1e-2 / 1e-3 / 1e-4 | 9e-8 / 2e-9 / 9.4e-6 / 9.4e-5 to the known answer | 9e-8 / 9.4e-7 / 9.4e-6 / 9.4e-5 | LoRADS: fails at every δ (dual objective about −1e8) |
+| G1 `g1-modeconv-60x96` | **0.97970** (f64, 145 s); 0.98058 (f32) | 0.978645 (19 min) | cuLoRADS L4 defaults: certified 83,849 after 551 s. LoRADS CPU: no result in 18.7 min |
 
-LoRADS wall times are not comparable with the others. It linked a multithreaded BLAS and used up to 16 cores, while solver-rs and the CSDP runs here used one. So the tables compare LoRADS on outcome only.
+- Determinism held throughout. Two deterministic f64 runs produced
+  byte-identical `trace.jsonl`, `certify.jsonl` and `summary.json` on all 16
+  instances.
+- LoRADS wall times are not comparable with the others. It linked a
+  multithreaded BLAS and used up to 16 cores. solver-rs and CSDP used one.
+- The G1 CPU runs here ran on Ian's desktop before the rule that moves long
+  solves to Sandbox CPU pods. Further G1-sized experiments go to a pod.
 
-Determinism held throughout. Two deterministic f64 runs produced
-byte-identical `trace.jsonl`, `certify.jsonl` and `summary.json` on all 16
-instances.
+## Certified-bound stopping rule
 
-The G1 number is a certified upper bound on mode-conversion purity for this
-relaxation. Stanford's paper reports 0.981. The builder's exploratory CSDP
-solve, without the trace constraint, got 0.978642. That solve was not
-certified.
+Every outer iteration, the solver already has cᵀy and λ_min of each block of
+F(y). Since F_ν = I on both G1 blocks, the certifier's result is predictable:
+cᵀy + R·max(0, −min_b λ_min). On the 18 G1 certification points this
+prediction sat 5e-7 to 1e-6 below the certified bound, every time. The
+difference is the certifier's proof slack.
 
-- The bound took 160 outer and about 13,600 inner iterations. That was 145 s
-  of single-threaded CPU solver time.
-- The certifier's shift along the identity direction added 0.00104 to the
-  final certificate. That is R·t with R = 2300 and t = 4.5e-7. Evidence:
-  `solver-rs/runs/g1/f64-scaled/cert_best.json`.
+So the solver can stop when the predicted certified bound reaches the target,
+then confirm with one certifier call. This is option 4 of
+`certification-cost.md`, and it needs no new data. The same prediction
+explains why G1's anytime bound oscillates between 0.9797 and 0.9817: δ moves
+between 4.5e-7 and 1.3e-6, and R = 2300 multiplies it. The running best is
+the anytime certified bound.
+
+## Polish-and-certify tool design
+
+- **Input:** SDPA file, metadata and any y. An optional primal factor is
+  used when the solver provides one.
+- **Warm start:** λ₀ = −y. The primal guess comes from complementary
+  slackness: V₀ spans the eigenvectors of F(y) with the smallest eigenvalues.
+- **End game:** f64 ALM iterations from solver-rs, with the residual-balanced
+  ρ rule, plus eigenvector rank steps.
+- **Stop:** when the predicted certified bound reaches the target, or when
+  it stops improving over K outer iterations. Then the certifier runs, and
+  the running-best y is kept.
+- **Output:** y, certificate and trace, in the same run-directory format as
+  solver-rs.
+
+This is mostly a front end on code that exists. The warm-start path and the
+stop rule are new.
 
 ## Per-iteration cost profile (CPU, single thread)
 
@@ -101,8 +139,7 @@ product G·V. On small sparse problems, L-BFGS vector work and the dense
 eigensolve dominate. Both are cheap on a GPU.
 
 The dense GEMM path for dense blocks cut the G1 outer product 4× and S·V
-2.5×. Evidence: `solver-rs/runs/bench-g1.jsonl`, against the sparse path
-measured before it.
+2.5×. Evidence: `solver-rs/runs/bench-g1.jsonl`.
 
 ## Complex-native saving
 
@@ -121,8 +158,10 @@ at a lower rank: 15 against 21 on phase-200. The certified bounds agree to
 
 G1 does not benefit. The builder relaxes θ separately for the real and
 imaginary coordinates and adds the Charnes–Cooper scale α, so the block has
-odd size 801 and no Hermitian structure. The complex path matters for
-formulations that keep θ complex. That is a builder choice, listed below.
+odd size 801 and no Hermitian structure. The complex form
+|2yᵢ − zᵢ|² ≤ |zᵢ|² from question 3 of `g1-formulation-questions.md` would
+give the block Hermitian structure and tighten the bound. That is the case
+where complex-native pays.
 
 ## f32 against f64: effect on the certified bound
 
@@ -135,10 +174,10 @@ formulations that keep θ complex. That is a builder choice, listed below.
 | G1 | 0.98058 against 0.97970: +9e-4 |
 
 f32 is safe because the certifier holds the guarantee. But it is not free.
-On well-conditioned problems it costs nothing measurable. Near lossless it
-costs the bound. The GPU design must therefore run f32 iterations until they
-stall, then switch to f64 iterations for the end game. The trace already
-detects the stall: `inner_stalled` and `line_search_cap_hit`.
+On G1, f32 alone cannot reach the G2 line. The GPU design must therefore run
+f32 iterations until they stall, then switch to f64 iterations for the end
+game, which is the polish tool. The trace already detects the stall:
+`inner_stalled` and `line_search_cap_hit`.
 
 ## Trace findings on the planted cases
 
@@ -157,83 +196,77 @@ detects the stall: `inner_stalled` and `line_search_cap_hit`.
   at 2e-3, and every inner solve hit its cap. The cause was my ρ rule: it
   grew ρ whenever primal infeasibility failed to halve, even after it was
   below tolerance. Residual balancing fixed it. ρ now grows only while
-  pinf > tol, and shrinks toward ρ₀ when the dual side lags. The trace made
-  this a five-minute diagnosis.
+  pinf > tol, and shrinks toward ρ₀ when the dual side lags. cuLoRADS's
+  G1 failure looks similar from its log (ρ at its 5e3 cap, 2.76M inner
+  iterations), but without its source I cannot confirm the cause.
 
 ## GPU port projection
 
-These are estimates, not measurements. The L4 offers about 30 TFLOPS in
-FP32, about 0.47 TFLOPS in FP64 (1/64 rate) and 300 GB/s of bandwidth.
+Calibration: cuLoRADS averaged 0.2 ms per inner iteration on G1 in f64 on
+the L4 (551 s for 2.76M inner iterations). My flop- and byte-count projection
+for solver-rs's kernels was about 0.4 ms in f64. solver-rs measures 7.6 ms
+per inner iteration on one CPU thread. So the GPU speedup to expect is
+20–40× per inner iteration on G1.
 
-- One G1 inner iteration moves about 45 MB: 𝒜 twice, plus the dense S.
-- In f64 it is compute-bound: 166 MFLOP at 0.47 TFLOPS is about 0.4 ms,
-  against 7.6 ms measured on CPU.
-- In f32 it is bandwidth- and launch-bound, at about 0.1 ms.
-- A G1 solve takes about 15k inner iterations: projected 6 s in f64 and
-  1.5 s in f32, against 145 s on CPU.
+- **f64 on the L4** is compute-bound (about 0.47 TFLOPS).
+- **f32** is bandwidth- and launch-bound, at about 0.1 ms per inner
+  iteration.
 - **cudarc** (cuSPARSE SpMV/SpMM, cuBLAS GEMM, NVRTC for the outer product)
   is the path. It supports f32 and f64 in one codebase, so the f32 → f64
   switch is a type change.
-- **wgpu** has no f64. The measurements above show f32-only iteration fails
-  near lossless. wgpu would need double-float emulation for the end game.
-  Not worth it.
+- **wgpu** has no f64. f32 alone does not reach the G2 line on G1. wgpu
+  would need double-float emulation for the end game. Not worth it.
 
 What solver-rs buys over cuLoRADS:
 
-- **G4 (loss sweep):** warm starts across loss values. cuLoRADS reads files,
-  so every sweep point starts from scratch. It also gets a stop rule in
-  certified terms (stop when the running-best certified gap reaches the
-  target), and a trace that shows where a sweep point stalls. LoRADS fails
-  every low-loss fixture on CPU. solver-rs f64 certifies all four.
+- **G2/G3:** the polish tool turns any GPU dual into a certified bound near
+  the CSDP value. solver-rs also answers G3 (is the GPU FP64-bound?) by
+  construction, because it can switch precision. cuLoRADS cannot.
+- **G4 (loss sweep):** warm starts across loss values (cuLoRADS reads files,
+  so every point starts cold), the certified-bound stop rule, and a trace
+  that shows where a point stalls. LoRADS fails every low-loss fixture on
+  CPU. solver-rs f64 certifies all four.
 - **G5 (size and rank sweep to 100 λ²):** the matrix-free operator. At G1's
   pixel density (3600 per λ²), 100 λ² means about 360k pixels and n ≈ 720k.
-  A dense Green's function would need about 2.6e11 nonzeros, so no SDPA file
-  can exist. The Pataki rank is about 1200, so V takes 3.5 GB in f32. That
-  fits an L4.
+  No SDPA file can exist. The Pataki rank is about 1200, so V takes 3.5 GB in
+  f32. That fits an L4.
 - **G6 (benchmark table and 3D probe):** the same operator argument, plus
-  native complex for formulations that keep θ complex. That saves about 2×
-  time and memory at matched rank.
-- **G3 (is the GPU FP64-bound?):** solver-rs answers it by construction.
-  cuLoRADS cannot switch precision.
+  native complex if the builder adopts the complex θ constraint.
 
 ## Ranked risks
 
 1. **The certificate floor from the trace bound R.** The certified bound
-   minus cᵀy equals R·t. On G1 that is 0.00104 with R = 2300. On the
-   low-loss fixtures R ∝ 1/δ, so the dual accuracy needed grows as loss
-   shrinks. Every solver hits this; CSDP hits it identically on lowloss-4.
-   Mitigations: a tighter physics R from the builder, or a solver-side dual
-   repair that moves y along cheaper PSD directions than I.
-2. **First-order stall near lossless.** Measured: inner iterations grow 64×
-   from δ = 1e-1 to 1e-4, f32 fails at δ ≤ 1e-3, and G1 inner solves hit
-   their cap for stretches. The 40% prior is partly realized. f64 still
-   converges at these sizes, and f32 alone does not. Mitigations: a change
-   of variables from the known operator (the fixture's B^{-1/2} is the toy
-   version), a second-order end game, and the f32 → f64 switch.
-3. **Fragile ALM heuristics.** The first ρ rule broke G1. Expect more such
-   failures on G4–G6 instances. The trace is the mitigation, and it has
-   already paid for itself once.
+   minus cᵀy equals R·δ. On G1 that is 0.00104 at R = 2300. On the low-loss
+   fixtures R ∝ 1/δ_loss, so the dual accuracy needed grows as loss shrinks.
+   Every solver hits this; CSDP hits it identically on lowloss-4. A tighter
+   physical R (question 6 of `g1-formulation-questions.md`) cuts it in
+   proportion, and so does the polish tool.
+2. **First-order stall near lossless and in the dual end game.** Measured:
+   inner iterations grow 64× from δ = 1e-1 to 1e-4, f32 fails at δ ≤ 1e-3,
+   and on G1 δ stalls near 5e-7 when 4e-8 is needed. The 40% prior is partly
+   realized. If the polish experiment fails, the end game needs second-order
+   steps.
+3. **Fragile ALM heuristics.** My first ρ rule broke G1, and cuLoRADS's
+   defaults fail G1 too. Expect more such failures on G4–G6 instances. The
+   trace is the mitigation, and it has already paid for itself once.
 4. **Rank at the Pataki cap.** G1 sits at rank 41, which is the cap. At
    G5 a rank near 1200 drives memory.
-5. **Reference fidelity.** LoRADS with defaults fails 6 of the 16 instances
-   in the final run: LP-only, all four low-loss and badscale. phase-50 also
-   timed out in an earlier run. CSDP
-   plus the certifier is the trustworthy reference. LoRADS conformance is
-   weakest exactly where G4 lives.
+5. **Reference fidelity.** LoRADS and cuLoRADS with defaults fail exactly
+   the hard cases: LP-only, low-loss, badly scaled and G1. CSDP plus the
+   certifier is the trustworthy reference.
 
 ## Decisions for Ian
 
-1. **Matrix-free inputs from the builder.** G5+ needs an operator
+1. **The polish experiment.** It runs on a Sandbox CPU pod for under an hour
+   (cents against the cap): polish SCS's and cuLoRADS's G1 duals and see
+   whether they reach the G2 line. Should this session run it, or the main
+   session, which owns the pods?
+2. **Matrix-free inputs from the builder.** G5+ needs an operator
    description (G, b, design mask, R) alongside SDPA. The builder belongs to
    another agent.
-2. **Ledger.** solver-rs runs live in `solver-rs/runs/` and are not in
-   `ledger.jsonl` or `bounds/runs/`, because this task was scoped to
-   `solver-rs/` and `docs/`. Do you want CPU solver-rs runs ledgered?
-3. **Metadata mismatch.** The builder's G0 JSON carries `sha256`, and the
-   certifier requires `sdpa_sha256`. G1's JSON has both. solver-rs writes an
-   adapter file per run. Fix it in the builder?
-4. **Complex θ.** G1 relaxes Re and Im of θ separately, which blocks the
-   complex-native path. Keeping θ complex is tighter physics, and it is the
-   case where complex-native pays. Worth a builder variant?
-5. **G1 gate.** solver-rs certifies 0.97970 on G1. Does that count toward
-   G1 alongside the builder's CPU reference, or stay a solver-rs data point?
+3. **Ledger.** solver-rs runs live in `solver-rs/runs/` and are not in
+   `ledger.jsonl`, because this task was scoped to `solver-rs/` and `docs/`.
+   Should CPU solver-rs runs be ledgered?
+4. **Complex θ.** Adopting question 3 of `g1-formulation-questions.md`
+   tightens the bound and makes complex-native pay. Should the builder make
+   it a variant?
