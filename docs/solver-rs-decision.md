@@ -43,20 +43,24 @@ iterates were re-certified on the desktop and matched the pods' results to
 - Polishing the 1e-8 cuLoRADS dual gives the tightest certified G1 bound so
   far: 0.9786458, 8.8e-7 above CSDP. That beats cuLoRADS's own best
   (0.978666) and takes 24 s on one CPU core.
-- The outcome is bimodal. From a good start the polish drives δ to about
-  1e-11. Otherwise it lands on a plateau near 0.97917–0.97932, where δ ≈ 2e-8.
-  The 1e-10 dual fell onto that plateau, which made it worse than its input.
+- The "plateau" near 0.97917–0.97932 in the runs above was mostly a stopping
+  artifact. Those runs used residual tolerance 1e-6 and stopped on
+  "converged" while δ ≈ 2e-8. Rerun at tolerance 1e-9 (c8a.4xlarge,
+  `solver-rs-matrix-free.md`), a cold f64 run certifies **0.9786467** (1.8e-6
+  above CSDP) in 171 s on one core. The polish of the 1e-8 cuLoRADS dual
+  certifies 0.9786461. Bound and polish runs should use tolerance 1e-9.
 - Fix shipped: the warm-start dual is now iteration 0 of the best-iterate
   tracking. A polish can no longer return a worse predicted bound than it was
   given (test `polish_keeps_a_good_input`).
-- The plateau is the open algorithmic problem. A second-order end game is the
-  likely fix: Newton-CG inside the ALM, or an interior point method with a
-  Krylov solver.
 
-What would change my mind on first class: if the matrix-free Green's operator
-(next task) cannot reproduce the file-based G1 bound, or its per-iteration
-cost at 6,400 pixels is not far below the SDPA operator's, then the
-matrix-free argument weakens to "file size only".
+The matrix-free Green's operator (`solver-rs-matrix-free.md`) reproduces the
+file-based G1 bound: 0.9786470 cold, against 0.9786467 from the file. Its
+operator agrees with the SDPA file to 1e-15. But its per-iteration cost is
+60–350× a stored dense G_design at 400–6,400 pixels, because every apply
+re-solves the waveguide background. So the matrix-free case for solver-rs now
+rests on the field formulation (`sparse-certificate.md`), not on the Green's
+form. Below about 20k pixels, dense G_design on a GPU is the efficient
+operator.
 ## What was built
 
 - `solver-rs` is a Rust crate: Burer–Monteiro augmented Lagrangian, L-BFGS
