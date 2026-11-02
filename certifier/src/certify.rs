@@ -74,6 +74,9 @@ const SOURCES: &[(&str, &str)] = &[
     ("src/dense_assemble.rs", include_str!("dense_assemble.rs")),
     ("src/dense_bound.rs", include_str!("dense_bound.rs")),
     ("src/dense_certify.rs", include_str!("dense_certify.rs")),
+    ("src/sparse_input.rs", include_str!("sparse_input.rs")),
+    ("src/sparse_bound.rs", include_str!("sparse_bound.rs")),
+    ("src/sparse_certify.rs", include_str!("sparse_certify.rs")),
 ];
 
 /// sha256 over the certifier's own source files and lockfile.

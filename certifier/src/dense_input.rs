@@ -67,7 +67,7 @@ fn bad(msg: impl Into<String>) -> CertError {
     CertError::Meta(msg.into())
 }
 
-fn number_text(v: &Value, what: &str) -> Result<String, CertError> {
+pub(crate) fn number_text(v: &Value, what: &str) -> Result<String, CertError> {
     match v {
         Value::Number(n) => Ok(n.to_string()),
         Value::String(s) => Ok(s.trim().to_owned()),
@@ -75,13 +75,13 @@ fn number_text(v: &Value, what: &str) -> Result<String, CertError> {
     }
 }
 
-fn float(v: Option<&Value>, what: &str) -> Result<f64, CertError> {
+pub(crate) fn float(v: Option<&Value>, what: &str) -> Result<f64, CertError> {
     let v = v.ok_or_else(|| bad(format!("{what} is required")))?;
     let t = number_text(v, what)?;
     parse_f64_strict(&t).ok_or_else(|| bad(format!("{what} '{t}' is not a finite decimal")))
 }
 
-fn exact(v: Option<&Value>, what: &str) -> Result<(BigRational, String), CertError> {
+pub(crate) fn exact(v: Option<&Value>, what: &str) -> Result<(BigRational, String), CertError> {
     let v = v.ok_or_else(|| bad(format!("{what} is required")))?;
     let t = number_text(v, what)?;
     if parse_f64_strict(&t).is_none() {
@@ -92,13 +92,21 @@ fn exact(v: Option<&Value>, what: &str) -> Result<(BigRational, String), CertErr
     Ok((q, t))
 }
 
-fn object<'a>(o: &'a Map<String, Value>, key: &str) -> Result<&'a Map<String, Value>, CertError> {
+pub(crate) fn object<'a>(
+    o: &'a Map<String, Value>,
+    key: &str,
+) -> Result<&'a Map<String, Value>, CertError> {
     o.get(key)
         .and_then(Value::as_object)
         .ok_or_else(|| bad(format!("{key} object is required")))
 }
 
-fn array(o: &Map<String, Value>, key: &str, what: &str, n: usize) -> Result<Vec<f64>, CertError> {
+pub(crate) fn array(
+    o: &Map<String, Value>,
+    key: &str,
+    what: &str,
+    n: usize,
+) -> Result<Vec<f64>, CertError> {
     let a = o
         .get(key)
         .and_then(Value::as_array)
@@ -115,7 +123,7 @@ fn array(o: &Map<String, Value>, key: &str, what: &str, n: usize) -> Result<Vec<
         .collect()
 }
 
-fn cvec(o: &Map<String, Value>, key: &str, n: usize) -> Result<CVec, CertError> {
+pub(crate) fn cvec(o: &Map<String, Value>, key: &str, n: usize) -> Result<CVec, CertError> {
     let c = object(o, key)?;
     Ok(CVec {
         re: array(c, "re", key, n)?,

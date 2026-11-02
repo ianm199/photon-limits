@@ -476,6 +476,216 @@ docs/g6a-dense-certifier.md.
 - `examples/dense_synth.rs`. Writes synthetic G.bin, spec and y files of
   any size.
 
+## sparse-ldos mode
+
+```
+certify sparse-ldos --spec S.json --y Y [--out R.json] [--threads N] [--verbose 1]
+```
+
+This mode certifies the LDOS family in the field form of
+docs/sparse-certificate.md, with no Green's matrix. The variable is
+z = (u, P, s): the scattered field u on every grid point, the polarization P
+on the design pixels and the normalization s. The physics is the sparse
+linear equality L z = 0 with L = [M, -omega^2 Pi, 0], where M is the PML
+Helmholtz operator on the grid and Pi places the pixels on the grid. On
+null(L), u = omega^2 M^-1 Pi P, so (G P)_j = u at pixel j and g . P = u at
+the source. The pixel and normalization constraints and the objective are
+then local:
+
+- (P_j, P_j): a_j Re chi^-1 + b_j Im chi^-1;
+- (P_j, u at pixel j): -gamma_j / 2;
+- (s, P_j): -conj(gamma_j E_j) / 2;
+- (s, u at the source): -phi = 1/(4 rho_vac) for F(y);
+- (s, s): y_m kappa,
+
+with a_j, b_j, gamma_j and phi as in dense-ldos. On null(L) this quadratic
+form equals the dense-ldos form at G = omega^2 (M^-1)[design, design]. So the
+dual vector is the dense-ldos one, m = 2N + 1, and a feasible y bounds the
+same relaxation, built on M instead of on a rounded G.
+
+### Inputs
+
+`S.json` is the dense-ldos spec without G, plus the grid:
+
+```json
+{
+  "format": "sparse-ldos-v1",
+  "grid": {
+    "nx": 108, "ny": 100, "inv_h2": 1600.0, "omega_sq": 39.47841760435743,
+    "inv_s_x_int":  {"re": [...nx], "im": [...nx]},
+    "inv_s_x_half": {"re": [...nx], "im": [...nx]},
+    "inv_s_y_int":  {"re": [...ny], "im": [...ny]},
+    "inv_s_y_half": {"re": [...ny], "im": [...ny]}
+  },
+  "design": {"x0": 48, "y0": 40, "lx": 20, "ly": 20},
+  "source": {"ix": 40, "iy": 50},
+  "chi": {"re": 5.0, "im": 0.01},
+  "incident_field": {"re": [...N], "im": [...N]},
+  "rho_vac": 0.6602479580359494,
+  "normalization": {"w_re": 0.0, "w_im": 1.0, "kappa": 1100.0},
+  "sense": {"scale": 0.9154555816666179, "offset": 1},
+  "identity_direction_index": 801
+}
+```
+
+- Grid point (ix, iy) has flat index ix * ny + iy. Design pixel
+  k = i * ly + j sits at (x0 + i, y0 + j). The source must lie outside the
+  design square.
+- The `inv_s_*` arrays are 1/s of the stretched-coordinate PML at integer
+  points i and half points i + 1/2. The certifier reads them as data.
+  `certifier/scripts/make_sparse_spec.py` writes them (order 3, R = 1e-8)
+  from a dense spec and its grid description.
+- M is defined as the binary64 values the certifier computes from these
+  numbers, in this order, per axis with p_i = 1/s(i) and q_i = 1/s(i + 1/2):
+  c+_i = p_i q_i, c-_i = p_i q_{i-1} (c-_0 = 0); off-diagonals
+  -(c+-_i inv_h2); diagonal ((c+_x + c-_x) + (c+_y + c-_y)) inv_h2 - omega_sq.
+  Complex products are (ac - bd, ad + bc). This is the backward difference
+  of a forward difference, with f_n = 0 and no q_{-1} term. Every value in
+  the instance is binary64, as in dense-ldos.
+- The other fields mean what they mean in dense-ldos. `rho_vac` must be
+  positive and 4 rho_vac finite.
+
+### Guarantee
+
+When `status` is `certified`, let y' be y with y_m replaced by
+`y_nu_corrected`. Then F(y'), the field-form matrix above, is positive
+definite on null(L), in exact arithmetic on the binary64 instance. Every X
+feasible for the field-form SDP (X >= 0, L X = 0, the pixel and
+normalization constraints) is supported on null(L), so
+tr(F_0 X) = c . y' - tr(F(y') X) <= c . y'. `certified_objective` is
+c . y' = kappa y'_m, computed exactly and rounded up, and the physical bound
+is rounded and printed as in the other modes. Row nu is the normalization, a
+constraint of the instance, so `r_dependence` reports `"constraint"` and the
+bound has no trace bound R in it.
+
+### How positivity on null(L) is proven
+
+The certifier proves it from an inertia count, not from F + nu L^H L, whose
+condition number is the square of the problem's and out of reach in
+binary64 at these margins.
+
+1. **The saddle-point matrix.** Let K = [[F + beta (E^H L + L^H E), L^H],
+   [L, 0]], with E the selection z -> u and beta a power of two. K is
+   T^H [[F, L^H], [L, 0]] T with T = [[I, 0], [beta E, I]], so it has that
+   matrix's inertia, which is In(Z^H F Z) + (r, r, m_c - r) for Z a basis of
+   null(L), r = rank L and m_c = rows of L. So if K has at least n positive
+   eigenvalues (n = dim z), Z^H F Z is positive definite. The beta term
+   puts 2 beta Re(l M_kk) on the diagonal of u_k, which the unpivoted
+   factorization needs.
+2. **Scaling.** L is scaled by a power of two l so its rows sum to at most
+   1, and K by a power-of-two diagonal congruence S K S (equilibration).
+   Both are exact and keep the inertia.
+3. **Assembly.** K~ is assembled in binary64 with a bound on every entry's
+   error: dense-ldos's error model for the F entries, gamma bounds for the
+   sums with the beta and L terms (L itself is exact). ||K~ - K||_2 is
+   bounded by `SymNormAcc`.
+4. **Witness.** faer's unpivoted supernodal LDL^H of fl(K~ - sigma I),
+   single-threaded, in a node ordering: AMD on the grid graph, with each
+   grid point's u_k, then P_j, then lambda_k consecutive, and s last. So
+   lambda_k's zero diagonal has received u_k's update before it is a pivot.
+   faer is not trusted.
+5. **Inertia.** X D X^H, with X the unit lower factor and D the real part of
+   faer's diagonal, has the inertia of D (Sylvester). The certifier counts
+   the negative entries of D. If there are at most m_c, then X D X^H has at
+   least n nonnegative eigenvalues.
+6. **Residual.** R = X D X^H - P H~ P^T, H~ = fl(K~ - sigma I), is
+   recomputed entry by entry over the filled pattern in double-double:
+   q = d_k conj(x_jk) exactly by TwoProduct, the leading products of x_ik
+   with q exactly by TwoProduct and summed by TwoSum, and all error terms
+   and the products with q's low parts summed plainly. The rounding bound
+   per entry is 2u|R~_ij| plus terms of order u^2 (see
+   `sparse_bound.rs::residual_bound`). ||R||_2 is bounded by the smaller of
+   `SymNormAcc` and a Collatz-Wielandt bound on rho(|R~| + error), with
+   weights from power iteration (any positive weights are valid).
+7. **Weyl.** lambda_i(K) >= lambda_i(X D X^H) + sigma - ||K - sigma I -
+   X D X^H||. When the assembly error, the shift rounding and the residual
+   bound sum below sigma, K has at least n positive eigenvalues.
+
+**Shift and weight.** For each beta in 1/16, 1/4, 1/64, 1, 1/256, the
+certifier tries sigma = scale 2^(-20 - 2j) downward until the negative
+pivots number at most m_c, bisects 5 times toward the last sigma that had
+more, and computes the residual there. The backward error of the unpivoted
+factorization depends on beta, unpredictably, by up to 100x; the first
+beta that proves wins. Inertia counts cost one factorization each; only the
+final sigma pays for a residual.
+
+**Correction.** If no proof succeeds at y, y_m is raised by
+t = 2^-30 max(|y_m|, 1/kappa) 16^i until a proof at y' succeeds, then t is
+bisected 6 times in log scale toward the last failure. Every certified y' is
+proven directly; the search only picks where to look.
+
+The trusted base adds `sparse_input.rs`, `sparse_bound.rs::{assemble,
+equilibrate, residual_bound, spectral_bound, shifted, attempt}` and
+`sparse_certify.rs::run`.
+
+### Output
+
+The file mode's keys, with `inputs.spec_sha256` and `inputs.y_sha256`,
+`mode`, `n_px`, `grid`, `shift` and `proof_error_bound` (the bound that had
+to sit below `shift`), and `proof` (and `corrected_proof` after a
+correction): the saddle size, the factor's nonzeros, the assembly error, the
+L scaling, and every (beta, sigma) tried with its negative-pivot count and
+error bound. The output is deterministic and independent of `--threads`,
+which parallelizes only the residual: faer factors single-threaded, and the
+residual's entries each have a fixed summation order.
+
+### Conformance and cost
+
+On the four instances certified by the dense IPM duals
+(runs/20261102T200000Z-desktop-sparse-cert), sparse-ldos certifies the
+dense-ldos value bit for bit, with no correction, at the first beta:
+
+| Instance | Certified (sparse = dense) | sigma | proof error | saddle size | factor nnz | wall, 8 threads |
+|---|---:|---:|---:|---:|---:|---:|
+| 0.5λ, Im χ 1e-2 | 1.6465721695572666 | 5.2e-10 | 1.4e-12 | 22,001 | 1.1M | 0.6 s |
+| 1λ, Im χ 1e-2 | 3.810093995839194 | 1.5e-9 | 1.1e-11 | 32,321 | 1.8M | 1.0 s |
+| 1λ, Im χ 1e-4 | 4.5733051352065193 | 4.6e-10 | 1.4e-11 | 32,321 | 1.8M | 1.0 s |
+| 2λ, Im χ 1e-2 | 12.693390764531515 | 1.5e-8 | 1.1e-9 | 60,161 | 3.9M | 2.0 s |
+
+One proof attempt (one factorization and one residual, 8 residual threads,
+desktop under load), from `examples/sparse_timing.rs` on timing instances
+of the same family (`certifier/scripts/make_synth_sparse_spec.py`):
+
+| L | saddle size | factor nnz | factor | residual | peak RSS |
+|---|---:|---:|---:|---:|---:|
+| 0.5λ | 22,001 | 1.1M | 0.04 s | 0.23 s | 0.21 GB |
+| 1λ | 32,321 | 1.8M | 0.07 s | 0.40 s | 0.31 GB |
+| 2λ | 60,161 | 3.9M | 0.14 s | 0.94 s | 0.60 GB |
+| 3λ | 97,601 | 6.8M | 0.25 s | 1.65 s | 1.04 GB |
+| 4λ | 144,641 | 11.1M | 0.44 s | 3.3 s | 1.70 GB |
+| 5λ | 201,281 | 16.4M | 0.76 s | 6.0 s | 2.48 GB |
+| 7λ | 343,361 | 30.6M | 1.3 s | 12.0 s | 4.49 GB |
+| 10λ (100 λ²) | 628,481 | 62.7M | 2.4 s | 29 s | 8.99 GB |
+
+The fit over 2λ to 5λ (factor nnz ~ n^1.19, factor time ~ n^1.44, residual
+~ n^1.53, memory ~ n^1.17) predicted 31M, 1.7 s, 14 s and 4.6 GB at 7λ and
+64M, 3.9 s, 34 s and 9.4 GB at 10λ; the measurements above confirm it. A
+full proof takes about a dozen factorizations (inertia counts) and one
+residual, so about 30 s at 7λ and 1.5 min at 100 λ² on one desktop.
+
+What can still fail at 7λ is the margin, not the cost: the proof error
+grows with the dual's size (1.4e-12 at 0.5λ, 1.1e-9 at 2λ, against shifts
+of 5e-10 and 1.5e-8), so the dual must stay strictly feasible by more than
+the proof error, as for dense-ldos. Only a real 7λ dual will show it.
+
+### Tests
+
+- `tests/sparse_tests.rs`. A 34 × 34 grid with a 4 × 4 design square; the
+  test builds the sparse spec and, from the same operator by sparse LU, the
+  dense-ldos spec and G.
+  - Agreement: on strictly feasible duals both modes certify the same
+    objective and physical bound, with no correction.
+  - Planted bad duals: y_m scaled by 0.5, 0.1, 1e-3, 0 and -1, 24 random
+    perturbations at 1e-15 to 1, and the negated dual. A dual that
+    dense-ldos estimates infeasible never certifies unchanged, and every
+    sparse certificate's y' is proven by dense-ldos with no correction.
+  - Determinism across thread counts, and refusals: format, design outside
+    the grid, source inside the design, 4 rho_vac overflow, rho_vac <= 0,
+    short PML and field arrays, a wrong identity direction, an operator
+    overflow, short and non-finite y.
+  - (ignored) The 0.5λ instance's operator reproduces the G4 Green's
+    matrix in instances/dense to 1e-13.
+
 ## sandwich
 
 ```

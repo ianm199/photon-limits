@@ -13,6 +13,9 @@ pub mod inputs;
 pub mod par;
 pub mod sandwich;
 pub mod sdpa;
+pub mod sparse_bound;
+pub mod sparse_certify;
+pub mod sparse_input;
 
 /// Serializes a report deterministically: keys sorted (serde_json's map is a
 /// BTreeMap), floats in shortest round-trip form, two-space indent, trailing

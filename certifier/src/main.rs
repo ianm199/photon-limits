@@ -4,12 +4,14 @@ use std::process::ExitCode;
 use certify::certify::{FileOptions, certify_with};
 use certify::dense_certify::{DenseOptions, Margin, certify_dense};
 use certify::sandwich::sandwich;
+use certify::sparse_certify::{SparseOptions, certify_sparse};
 use certify::to_canonical_json;
 
 const USAGE: &str = "usage:
   certify --sdpa X.dat-s --meta X.json --y Y [--out R.json] [--trace-dual Z]
   certify sandwich --result R.json --fom VALUE [--tolerance T]
   certify dense-ldos --spec S.json --g G.bin --y Y [--out R.json] [--threads N] [--margin file|tight]
+  certify sparse-ldos --spec S.json --y Y [--out R.json] [--threads N] [--verbose 1]
 
 exit codes: 0 certified / consistent, 2 refused, 3 sandwich violation, 64 usage";
 
@@ -66,6 +68,30 @@ fn main() -> ExitCode {
                 .unwrap_or("")
         );
         return ExitCode::from(3);
+    }
+
+    if args.first().map(String::as_str) == Some("sparse-ldos") {
+        let rest = &args[1..];
+        if !known(rest, &["--spec", "--y", "--out", "--threads", "--verbose"]) {
+            return usage();
+        }
+        let (Some(spec), Some(y)) = (take(rest, "--spec"), take(rest, "--y")) else {
+            return usage();
+        };
+        let mut opts = SparseOptions::default();
+        if let Some(t) = take(rest, "--threads") {
+            match t.parse::<usize>() {
+                Ok(k) if k >= 1 => opts.threads = k,
+                _ => return usage(),
+            }
+        }
+        match take(rest, "--verbose").as_deref() {
+            None | Some("0") => {}
+            Some("1") => opts.verbose = true,
+            Some(_) => return usage(),
+        }
+        let out = certify_sparse(&PathBuf::from(spec), &PathBuf::from(y), &opts);
+        return emit(&out, take(rest, "--out"));
     }
 
     if args.first().map(String::as_str) == Some("dense-ldos") {
