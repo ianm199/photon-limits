@@ -21,7 +21,7 @@
     "gate": "G2",
     "question": "Stanford bound on GPU, certified",
     "status": "pass",
-    "result": "cuLoRADS --phase2Tol 1e-10 certifies 0.978666 in 361 s on an L4"
+    "result": "cuLoRADS 0.978666 in 361 s on an L4; our Rust GPU solver 0.9786475 in 55 s on the same L4"
   },
   {
     "gate": "Polish",
@@ -44,8 +44,8 @@
   {
     "gate": "G4",
     "question": "Low-loss LDOS sweep certifies",
-    "status": "running",
-    "result": "CPU side done (corrected 11-02): certified 1.5952, 1.6468, 1.6531, 1.6538 across Im chi 1e-1 to 1e-4; anchor consistent with Princeton (their looser bound 1.663 sits 0.6% above). An FDFD check caught an overstated eta scale. GPU sweep running."
+    "status": "pass",
+    "result": "cuLoRADS on an L4 certifies all four loss levels within 1e-3 of CPU (1.595153, 1.646832, 1.653138, 1.654020 vs 1.595152 to 1.653806), no polish needed; 18-25 min each"
   },
   {
     "gate": "G5a",
