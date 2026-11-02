@@ -227,3 +227,70 @@ assembly for normal-range values, the residual bounds, the Weyl step, the
 direct re-check, the strict path (LP entries that are exactly zero are
 handled exactly), the SDPA mirroring and duplicate checks, or the dense-ldos
 entry formulas, which match the README table.
+
+## Follow-up: LDOS at 1λ against Princeton Fig. 2a
+
+Question: we certify 4.5733051 at 1λ, Im χ 1e-4, but Fig. 2a of arXiv
+2504.10469 seems to read about 4.4. A GCD value should sit at or above our
+pixel-level SDP, so something does not match.
+
+**Verdict: our 4.5733 is right for the setup the paper states. Princeton's
+own public code gives 4.5955 for that setup. The 1λ point in their figure,
+about 4.37, sits below their own code's pixel-level dual, so the mismatch is
+in the figure, not in our instance.** Confidence 0.85. Falsifier: a stated
+1λ setting (L, d, χ, grid, normalization) under which dolphindes gives about
+4.37. None of the conventions we could check moves the value that far.
+
+- **Their setup matches ours.** The paper (main text, Fig. 2 caption and
+  methods) states a 2D TM point source, d = 0.2λ from an L × L region, χ =
+  5 + 1e-4 i, λ/40, and η = LDOS over vacuum LDOS. The dolphindes notebooks
+  (examples/limits/LDOS_gcd.ipynb, examples/verlan/LDOS_verlan_part1.ipynb,
+  git 759ef85) fill in the rest. The PML and the vacuum gap are each 0.5λ (20
+  cells). The source sits at pixel cx. The design starts Dx = int(d/dl) = 8
+  pixel steps later. The source row is Ny//2, which is design row L/2. J is
+  1/dl² at one pixel. η is the total LDOS over the vacuum LDOS on the same
+  grid. L is the full side. Every one of these equals our builder's
+  convention. The only difference is the PML target reflection: e^-30 for
+  dolphindes against 1e-8 for us.
+- **Our 1λ instance matches my FDFD.** G, E_inc, g_src, ρ_vac and the scale
+  of instances/dense/ldos-L1 agree with audit/ldos_forward.py to 1.5e-14. η
+  of test designs from a full solve agrees with the file data to 5e-15.
+  Script: audit/ldos_L1_check.py.
+- **The PML difference does not matter.** I rebuilt the 1λ, Im χ 1e-4
+  instance from my FDFD with dolphindes' PML (ln R = -30) and solved it with
+  ipm/ldos_ipm.py. The dual gives η = 4.573307 and the primal 4.573286, equal
+  to the certified 4.5733051 within 2e-6. (runs/20261102T185000Z-c8a.8xlarge-audit-l1-princeton)
+- **Their code and our SDP agree at 0.5λ.** dolphindes' Newton iterative
+  splitting to pixel level (audit/dolphindes_pixel_dual.py, the notebook
+  recipe) gives the following:
+  - Their notebook case (χ = 4 + 1e-4 i, L = 0.5λ, d = 0.1λ): LDOS
+    1.5328753. The notebook prints 1.5328761. That is η 1.94569, against
+    1.944885 from our IPM on my FDFD build of the same case
+    (audit/princeton-nb). Theirs is 0.04% above ours, as it must be.
+  - The Fig. 2a setup at 0.5λ: η 1.655647, against our certified 1.6530915
+    (0.15% above).
+- **At 1λ their code gives 4.5955.** The pixel-level dual of dolphindes for
+  χ = 5 + 1e-4 i, d = 0.2λ, L = 1λ is η = 4.595511. That is 0.5% above our
+  4.5733, which is again the right side: their Newton stop is looser, and our
+  IPM primal (4.573286) pins the SDP value from below.
+- **Our reading of the figure is not off.** I calibrated the axes from the
+  tick marks: 10^0 at y = 1485.5, 420 px per decade, and 303 px per λ. The
+  dashed curve is a polyline with vertices at L = 1, 1.25, 1.5 and 2. Line
+  fits on both sides of the L = 1 vertex give 4.35 to 4.39. The 0.5λ value is
+  about 1.68. η = 4.57 would sit 8 px above the drawn vertex, against a
+  reading error of about 2 px. Files: audit/fig2a_measure.py,
+  audit/fig2a_trace.py and audit/fig2a_readout.txt.
+- **What could make the figure low.** GCD can only reach values at or
+  above the pixel dual, provided every evaluated multiplier keeps Z(φ)
+  positive semidefinite. The paper reports no such check. At Im χ 1e-4 and
+  1λ, Z is nearly singular (tr X* about 1.2e6), so an evaluation at a
+  slightly indefinite Z would report a value that is too low. A different
+  unstated setting for that point (a different d or χ, or another grid)
+  would also explain it. We cannot tell these apart from the paper.
+- **Earlier statements to correct.** docs/l1-ldos-route.md calls the gap
+  "1.7σ" against 4.4 ± 0.1 and suspects geometry or figure reading. Neither
+  is the cause. The geometry matches, and the figure reads 4.37 ± 0.03.
+  docs/g4-ldos-anchor.md's 0.5λ anchor (1.663 to 1.67) stands, and so does
+  its 0.6% agreement.
+
+Spend: c8a.8xlarge, slot audit, 34 min, $0.98.

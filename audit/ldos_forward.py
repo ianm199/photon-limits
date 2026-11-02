@@ -31,13 +31,14 @@ import scipy.sparse as sp
 import scipy.sparse.linalg as spla
 
 W = 2 * math.pi
+LN_R = math.log(1e-8)  # PML target reflection; dolphindes uses -30
 
 
 def pml_profile(n, npml, h, half):
     """s(x) = 1 + i sigma(x) / w, sigma graded as (depth/thickness)^3."""
     pos = np.arange(n) + (0.5 if half else 0.0)
     thick = npml * h
-    smax = -(3 + 1) * math.log(1e-8) / (2 * thick)
+    smax = -(3 + 1) * LN_R / (2 * thick)
     depth = np.maximum(npml - pos, 0) + np.maximum(pos - (n - 1 - npml), 0)
     depth = np.clip(depth / npml, 0, 1)
     return 1 + 1j * smax * depth ** 3 / W

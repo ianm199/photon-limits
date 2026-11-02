@@ -1,0 +1,5 @@
+      [end of output]
+  
+  note: This error originates from a subprocess, and is likely not a problem with pip.
+  ERROR: Failed building wheel for scikit-sparse
+ERROR: Could not build wheels for scikit-sparse, which is required to install pyproject.toml-based projects
