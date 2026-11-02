@@ -73,11 +73,11 @@
   },
   {
     "id": "t4",
-    "group": "today",
+    "group": "resolved",
     "question": "Would a faster GPU give 5× or more per step?",
     "odds": 0.35,
-    "outcome": "open",
-    "decided_by": "Steps 4 and 5"
+    "outcome": "no",
+    "decided_by": "A100 and H100 ran 1.9× slower than the L40S; the code is the bottleneck"
   },
   {
     "id": "l1",
@@ -134,5 +134,13 @@
     "odds": 0.7,
     "outcome": "open",
     "decided_by": "Research agent: Princeton's method, dual-only solvers, preconditioning"
+  },
+  {
+    "id": "t6",
+    "group": "today",
+    "question": "Does splitting the dense row cut step time 10×?",
+    "odds": 0.8,
+    "outcome": "open",
+    "decided_by": "Solver session, micro-benchmark then L40S rerun"
   }
 ]

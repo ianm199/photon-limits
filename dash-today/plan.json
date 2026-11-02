@@ -22,17 +22,17 @@
   },
   {
     "step": "s4",
-    "status": "next",
+    "status": "done",
     "owner": "Coordinator",
     "predicted": "10 min per GPU, about $1.50",
-    "result": ""
+    "result": "L40S 37.7 ms per step, A100 71.0, H100 69.1. Faster GPUs are slower on today's code."
   },
   {
     "step": "s5",
-    "status": "next",
+    "status": "done",
     "owner": "Solver session",
     "predicted": "under 30 min",
-    "result": ""
+    "result": "One kernel takes 99% of GPU time: a dense constraint row runs on a single warp while the rest of the GPU idles. Fix sent to the solver session."
   },
   {
     "step": "s6",

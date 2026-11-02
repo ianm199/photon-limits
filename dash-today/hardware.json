@@ -1,10 +1,58 @@
 [
- {"option":"L4 · AWS g6.xlarge","usd_hr":0.80,"fp64_tflops":0.47,"ms_per_step":56.5,"note":"What we used first"},
- {"option":"L40S · AWS g6e.xlarge","usd_hr":1.86,"fp64_tflops":1.43,"ms_per_step":45.8,"note":"us-east-2 only"},
- {"option":"L40S · RunPod","usd_hr":1.09,"fp64_tflops":1.43,"ms_per_step":null,"note":""},
- {"option":"A100 80 GB · RunPod","usd_hr":1.79,"fp64_tflops":19.5,"ms_per_step":null,"note":"AWS sells it only as an 8-GPU box"},
- {"option":"H100 PCIe · RunPod","usd_hr":2.89,"fp64_tflops":51,"ms_per_step":null,"note":""},
- {"option":"H100 SXM · RunPod","usd_hr":3.99,"fp64_tflops":67,"ms_per_step":null,"note":"Stock low"},
- {"option":"H100 SXM · AWS p5.4xlarge","usd_hr":6.88,"fp64_tflops":67,"ms_per_step":null,"note":"Quota in place; price inferred; untested"},
- {"option":"H200 141 GB · RunPod","usd_hr":5.29,"fp64_tflops":67,"ms_per_step":null,"note":"Fits the 98 GB 7λ matrix"}
+  {
+    "option": "L4 · AWS g6.xlarge",
+    "usd_hr": 0.80,
+    "fp64_tflops": 0.47,
+    "ms_per_step": 56.5,
+    "note": "What we used first"
+  },
+  {
+    "option": "L40S · AWS g6e.xlarge",
+    "usd_hr": 1.86,
+    "fp64_tflops": 1.43,
+    "ms_per_step": 45.8,
+    "note": "us-east-2 only"
+  },
+  {
+    "option": "L40S · RunPod",
+    "usd_hr": 1.09,
+    "fp64_tflops": 1.43,
+    "ms_per_step": 37.7,
+    "note": "Fastest of the three: highest clock, L2 holds the vector"
+  },
+  {
+    "option": "A100 80 GB SXM · RunPod",
+    "usd_hr": 1.79,
+    "fp64_tflops": 19.5,
+    "ms_per_step": 71.0,
+    "note": "1.9× slower than the L40S on our current code"
+  },
+  {
+    "option": "H100 PCIe · RunPod",
+    "usd_hr": 2.89,
+    "fp64_tflops": 51,
+    "ms_per_step": null,
+    "note": ""
+  },
+  {
+    "option": "H100 SXM · RunPod",
+    "usd_hr": 3.99,
+    "fp64_tflops": 67,
+    "ms_per_step": 69.1,
+    "note": "1.8× slower than the L40S on our current code"
+  },
+  {
+    "option": "H100 SXM · AWS p5.4xlarge",
+    "usd_hr": 6.88,
+    "fp64_tflops": 67,
+    "ms_per_step": null,
+    "note": "Quota in place; price inferred; untested"
+  },
+  {
+    "option": "H200 141 GB · RunPod",
+    "usd_hr": 5.29,
+    "fp64_tflops": 67,
+    "ms_per_step": null,
+    "note": "Fits the 98 GB 7λ matrix"
+  }
 ]

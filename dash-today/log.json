@@ -78,5 +78,13 @@
     "event": "Pod backend ready",
     "result": "Smoke pods self-deleted on time; H100 SXM listed at $3.99/h, stock low",
     "usd": 0.11
+  },
+  {
+    "id": "e11",
+    "time": "2026-11-02T17:05Z",
+    "track": "RunPod",
+    "event": "GPU benchmark and H100 profile",
+    "result": "L40S fastest; one SpMV kernel on one warp takes 99% of GPU time",
+    "usd": 1.86
   }
 ]
