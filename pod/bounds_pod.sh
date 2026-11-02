@@ -16,7 +16,7 @@
 # Everything carries Project=photonics-bounds and Slot=<slot>. State lives in pod/.secrets (gitignored).
 # BOUNDS_POD_SLOT=<name> (default "default") picks an independent pod: its own state file (pod.env for default,
 # pod-<slot>.env otherwise), SSH key, Name tag photonics-bounds-<slot>, key pair and security group. `down` only
-# touches its own slot; `status` lists every slot. At most MAX_PODS (default 4) pods may be live at once.
+# touches its own slot; `status` lists every slot. At most MAX_PODS (default 6) pods may be live at once.
 # `up` refuses when ledger.jsonl total, plus the full TTL cost of every other live slot, plus this pod's TTL cost
 # would pass CAP_USD (default 200).
 # TIME_LIMIT (seconds, default 600) bounds each `solve`. DISK_GB defaults to 100.
@@ -33,7 +33,7 @@ else
   STATE="$STATE_DIR/pod-$SLOT.env"; KEY="$STATE_DIR/pod_key-$SLOT"; KNOWN_HOSTS="$STATE_DIR/known_hosts-$SLOT"
 fi
 RUN_ERR="$STATE_DIR/run-$SLOT.err"
-MAX_PODS="${MAX_PODS:-4}"
+MAX_PODS="${MAX_PODS:-6}"
 LEDGER="$ROOT/ledger.jsonl"
 RUNS="$ROOT/runs"
 PRICES="$HERE/prices.json"
