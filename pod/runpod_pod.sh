@@ -22,6 +22,7 @@
 # that Runpod injects. `up` probes that key and deletes the pod itself when the timer is not armed.
 # TTL_KEY_MODE=account passes the account key to the pod as TTL_API_KEY instead.
 # IMAGE defaults to runpod/base with CUDA 13.2 devel (nvcc, NVRTC, cuBLAS, cuFFT) and sshd.
+# pod/watch.sh prints one status line per live run on every pod, every 60 s (`watch.sh --once` for a snapshot).
 # DISK_GB defaults to 100. CUDA_VERSIONS (comma list, off by default; the API accepts 13.0 and below) filters hosts by driver.
 set -euo pipefail
 

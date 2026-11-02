@@ -20,6 +20,7 @@
 # `up` refuses when ledger.jsonl total, plus the full TTL cost of every other live slot, plus this pod's TTL cost
 # would pass CAP_USD (default 200).
 # TIME_LIMIT (seconds, default 600) bounds each `solve`. DISK_GB defaults to 100.
+# pod/watch.sh prints one status line per live run on every pod, every 60 s (`watch.sh --once` for a snapshot).
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
