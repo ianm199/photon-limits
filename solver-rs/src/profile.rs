@@ -23,9 +23,13 @@ pub enum Kernel {
     LineSearch,
     /// λ_min of S.
     Eig,
+    /// Matrix-free Green's-function applies (FFT convolutions and background solves).
+    Green,
+    /// Host-device copies.
+    Transfer,
 }
 
-pub const N_KERNELS: usize = 8;
+pub const N_KERNELS: usize = 10;
 
 impl Kernel {
     pub const ALL: [Kernel; N_KERNELS] = [
@@ -37,6 +41,8 @@ impl Kernel {
         Kernel::Vector,
         Kernel::LineSearch,
         Kernel::Eig,
+        Kernel::Green,
+        Kernel::Transfer,
     ];
 
     pub fn name(self) -> &'static str {
@@ -49,6 +55,8 @@ impl Kernel {
             Kernel::Vector => "vector",
             Kernel::LineSearch => "line_search",
             Kernel::Eig => "eig",
+            Kernel::Green => "green",
+            Kernel::Transfer => "transfer",
         }
     }
 

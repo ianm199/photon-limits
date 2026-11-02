@@ -10,12 +10,18 @@ name = "solver"
 
 [dependencies]
 faer = { version = "0.24.4", default-features = false, features = ["std", "linalg"] }
+rustfft = "6"
+cudarc = { version = "0.19.10", optional = true, default-features = false, features = ["std", "driver", "cublas", "cufft", "nvrtc", "dynamic-loading", "cuda-13020"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1.0.154"
 sha2 = "0.11.1"
 thiserror = "2.0.21"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "env-filter", "std"] }
+
+[features]
+# f32 device operator (CUDA via cudarc: NVRTC kernels, cuBLAS, cuFFT). Needs an NVIDIA driver at run time.
+gpu = ["dep:cudarc"]
 
 [dev-dependencies]
 assertables = "10.1.0"
@@ -28,3 +34,7 @@ opt-level = 3
 
 [profile.dev.package."*"]
 opt-level = 3
+
+[[bin]]
+name = "solver-bench-gpu"
+required-features = ["gpu"]

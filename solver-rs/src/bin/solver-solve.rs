@@ -29,6 +29,10 @@ const USAGE: &str = "usage: solver-solve --sdpa X.dat-s --meta X.json [options]
   --warm-y PATH          warm-start from an SDPA y (text or .npy), e.g. another solver's dual
   --target-bound X       stop once the predicted certified bound reaches X
   --patience N           stop after N outer iterations without a better predicted bound
+  --green DIR            use the matrix-free Green's operator from DIR (scripts/export_green.py);
+                         --sdpa and --meta still name the instance for the certifier
+  --threads N            worker threads for the Green applies (default 1)
+  --gpu                  f32 iterations on the CUDA device (build with --features gpu)
 exit codes: 0 converged or target reached, 1 otherwise, 2 error, 64 usage";
 
 struct Args {
@@ -41,6 +45,9 @@ struct Args {
     certifier: Option<PathBuf>,
     every: Option<usize>,
     warm_y: Option<PathBuf>,
+    green: Option<PathBuf>,
+    threads: usize,
+    gpu: bool,
     opts: Options,
 }
 
@@ -55,6 +62,9 @@ fn parse_args(raw: &[String]) -> Result<Args, String> {
         certifier: None,
         every: None,
         warm_y: None,
+        green: None,
+        threads: 1,
+        gpu: false,
         opts: Options::default(),
     };
     let mut it = raw.iter();
@@ -94,6 +104,9 @@ fn parse_args(raw: &[String]) -> Result<Args, String> {
             "--certifier" => a.certifier = Some(val()?.into()),
             "--certify-every" => a.every = Some(num(flag, val()?)?),
             "--warm-y" => a.warm_y = Some(val()?.into()),
+            "--green" => a.green = Some(val()?.into()),
+            "--threads" => a.threads = num(flag, val()?)?,
+            "--gpu" => a.gpu = true,
             "--target-bound" => a.opts.target_bound = Some(num(flag, val()?)?),
             "--patience" => a.opts.patience = Some(num(flag, val()?)?),
             f => return Err(format!("unknown flag {f}")),
@@ -107,6 +120,15 @@ fn parse_args(raw: &[String]) -> Result<Args, String> {
     }
     if a.every == Some(0) {
         return Err("--certify-every must be positive".into());
+    }
+    if a.gpu && (a.green.is_some() || a.complex) {
+        return Err("--gpu runs the SDPA operator on the real embedding; drop --green and --complex-native".into());
+    }
+    if a.gpu {
+        a.f32 = true;
+    }
+    if a.green.is_some() && (a.f32 || a.complex) {
+        return Err("--green runs in f64 on the real embedding; drop --precision f32 and --complex-native".into());
     }
     Ok(a)
 }
@@ -133,6 +155,31 @@ fn utc_stamp() -> String {
 fn run<T: Real>(a: &Args, model: &model::Model, writer: &mut RunWriter) -> Result<Solution, SolverError> {
     let op = SparseOperator::<T>::new(model, a.row_scaling)?;
     alm::solve::<T, _>(&op, &a.opts, writer)
+}
+
+#[cfg(feature = "gpu")]
+fn run_gpu(a: &Args, model: &model::Model, writer: &mut RunWriter) -> Result<Solution, SolverError> {
+    let dev = solver::gpu::Device::new(0)?;
+    eprintln!("gpu: {}", dev.name);
+    let op = solver::gpu::GpuOperator::new(model, a.row_scaling, dev)?;
+    alm::solve::<f32, _>(&op, &a.opts, writer)
+}
+
+#[cfg(not(feature = "gpu"))]
+fn run_gpu(_: &Args, _: &model::Model, _: &mut RunWriter) -> Result<Solution, SolverError> {
+    Err(SolverError::Options("this binary was built without --features gpu".into()))
+}
+
+fn run_green(a: &Args, dir: &std::path::Path, m_file: usize, writer: &mut RunWriter) -> Result<Solution, SolverError> {
+    let data = solver::green::GreenData::load(dir)?;
+    let mut g = solver::green::GreenOp::new(data)?;
+    g.threads = a.threads.max(1);
+    let op = solver::green_op::GreenSdp::new(g, a.row_scaling, 1600)?;
+    let m = solver::operator::SdpOperator::<f64>::layout(&op).m;
+    if m != m_file {
+        return Err(SolverError::Options(format!("Green operator has m = {m}, the SDPA file m = {m_file}")));
+    }
+    alm::solve::<f64, _>(&op, &a.opts, writer)
 }
 
 fn main() -> ExitCode {
@@ -216,11 +263,18 @@ fn main_inner(mut a: Args) -> Result<bool, SolverError> {
         "sense": a.opts.sense,
         "expected": meta.expected,
         "solver": format!("solver-rs {}", env!("CARGO_PKG_VERSION")),
+        "operator": if a.green.is_some() { "green-matrix-free" } else if a.gpu { "sdpa-gpu-f32" } else { "sdpa-sparse" },
+        "green_dir": a.green.as_ref().map(|p| p.display().to_string()),
+        "threads": a.threads,
     });
     let cpath = dir.join("config.json");
     std::fs::write(&cpath, format!("{config:#}\n")).map_err(|e| SolverError::io(&cpath, e))?;
 
-    let sol = if a.f32 {
+    let sol = if let Some(gdir) = a.green.clone() {
+        run_green(&a, &gdir, problem.m, &mut writer)?
+    } else if a.gpu {
+        run_gpu(&a, &model, &mut writer)?
+    } else if a.f32 {
         run::<f32>(&a, &model, &mut writer)?
     } else {
         run::<f64>(&a, &model, &mut writer)?

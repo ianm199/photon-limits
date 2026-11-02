@@ -63,12 +63,12 @@ pub trait SdpOperator<T: Real> {
 }
 
 #[derive(Clone, Debug)]
-struct Csr<T> {
-    ptr: Vec<usize>,
-    idx: Vec<u32>,
-    re: Vec<T>,
+pub(crate) struct Csr<T> {
+    pub(crate) ptr: Vec<usize>,
+    pub(crate) idx: Vec<u32>,
+    pub(crate) re: Vec<T>,
     /// Empty for the real space.
-    im: Vec<T>,
+    pub(crate) im: Vec<T>,
 }
 
 impl<T> Csr<T> {
@@ -126,10 +126,10 @@ pub struct SparseOperator<T> {
     scaling: Scaling,
     touching: Vec<usize>,
     pub(crate) blocks: Vec<BlockData>,
-    a_real: Csr<T>,
-    a_herm: Csr<T>,
-    at_real: Csr<T>,
-    at_herm: Csr<T>,
+    pub(crate) a_real: Csr<T>,
+    pub(crate) a_herm: Csr<T>,
+    pub(crate) at_real: Csr<T>,
+    pub(crate) at_herm: Csr<T>,
     pub(crate) at_real64: Csr64,
     pub(crate) at_herm64: Csr64,
     scratch: RefCell<Scratch<T>>,

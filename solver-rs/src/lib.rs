@@ -1,13 +1,22 @@
 //! Low-rank Burer–Monteiro augmented-Lagrangian SDP solver for photonic
 //! bounds. The algorithm and interfaces are described in
 //! `../docs/solver-design.md`.
+//!
+//! `unsafe` appears only in the feature-gated `gpu` module, where cudarc's
+//! kernel launches and cuBLAS calls require it.
+
+#![deny(unsafe_code)]
 
 pub mod alm;
 pub mod certify;
 pub mod dualio;
 pub mod eig;
 pub mod error;
+#[cfg(feature = "gpu")]
+pub mod gpu;
 pub mod factors;
+pub mod green;
+pub mod green_op;
 pub mod layout;
 pub mod lbfgs;
 pub mod linesearch;

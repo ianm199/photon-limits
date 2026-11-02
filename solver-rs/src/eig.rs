@@ -248,3 +248,71 @@ pub(crate) fn smallest_eigvecs<T: Real>(
         }),
     }
 }
+
+/// Smallest eigenpair of a symmetric operator given only y = A x, by Lanczos
+/// with full reorthogonalization from a fixed-seed start vector. Stops early
+/// when the Ritz residual falls below `tol`·(1 + |θ|).
+pub fn lanczos_matvec(
+    dim: usize,
+    steps: usize,
+    tol: f64,
+    seed: u64,
+    mut matvec: impl FnMut(&[f64], &mut [f64]) -> Result<(), SolverError>,
+) -> Result<EigPair, SolverError> {
+    let steps = steps.min(dim).max(1);
+    let mut rng = Rng::new(seed);
+    let mut v: Vec<f64> = (0..dim).map(|_| rng.normal()).collect();
+    let nv = dot(&v, &v).sqrt();
+    v.iter_mut().for_each(|x| *x /= nv);
+    let mut q: Vec<Vec<f64>> = Vec::with_capacity(steps);
+    let (mut alpha, mut beta) = (Vec::with_capacity(steps), Vec::with_capacity(steps));
+    let mut w = vec![0.0; dim];
+    let mut ritz: Option<(f64, Vec<f64>)> = None;
+    for step in 0..steps {
+        matvec(&v, &mut w)?;
+        let a = dot(&w, &v);
+        alpha.push(a);
+        q.push(v.clone());
+        for qj in &q {
+            let c = dot(&w, qj);
+            w.iter_mut().zip(qj).for_each(|(wi, qi)| *wi -= c * qi);
+        }
+        let bn = dot(&w, &w).sqrt();
+        // Ritz pair of the current tridiagonal every 10 steps and at the end.
+        let last = step + 1 == steps || bn < 1e-13 * (1.0 + a.abs());
+        if last || (step + 1) % 10 == 0 {
+            let k = alpha.len();
+            let mut t = Mat::<f64>::zeros(k, k);
+            for i in 0..k {
+                t[(i, i)] = alpha[i];
+                if i + 1 < k {
+                    t[(i, i + 1)] = beta[i];
+                    t[(i + 1, i)] = beta[i];
+                }
+            }
+            let e = t.self_adjoint_eigen(Side::Lower).map_err(|e| SolverError::Eig { block: 1, msg: format!("{e:?}") })?;
+            let theta = e.S().column_vector()[0];
+            let s_last = e.U()[(k - 1, 0)];
+            let res = (bn * s_last).abs();
+            let s: Vec<f64> = e.U().col(0).iter().copied().collect();
+            ritz = Some((theta, s));
+            if last || res <= tol * (1.0 + theta.abs()) {
+                break;
+            }
+        }
+        beta.push(bn);
+        v = w.iter().map(|x| x / bn).collect();
+    }
+    let (value, s) = ritz.ok_or_else(|| SolverError::Eig { block: 1, msg: "no Lanczos step ran".into() })?;
+    let mut x = vec![0.0; dim];
+    for (j, qj) in q.iter().enumerate().take(s.len()) {
+        x.iter_mut().zip(qj).for_each(|(xi, qi)| *xi += s[j] * qi);
+    }
+    let nx = dot(&x, &x).sqrt();
+    if nx > 0.0 {
+        x.iter_mut().for_each(|xi| *xi /= nx);
+    }
+    matvec(&x, &mut w)?;
+    let residual = w.iter().zip(&x).map(|(a, b)| (a - value * b).powi(2)).sum::<f64>().sqrt();
+    Ok(EigPair { value, vector: x, residual, method: "lanczos-matvec" })
+}

@@ -6,3 +6,5 @@ runs/**/duals/
 runs/**/lorads/log.txt
 # CSDP solution files hold the full primal and dual matrices.
 runs/**/csdp/csdp.sol
+fixtures/green/n120/
+fixtures/green/n240/
