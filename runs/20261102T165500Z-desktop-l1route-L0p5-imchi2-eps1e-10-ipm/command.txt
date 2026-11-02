@@ -1,0 +1,1 @@
+OPENBLAS_NUM_THREADS=1 pod/py.sh ipm/ldos_ipm.py --spec ipm/specs/ldos-L0p5-imchi2.json --g instances/dense/g4-ldos-L0p5-imchi4.G.c128 --out <dir> --max-iter 150 --x0 1000 --s0 1000 --eps 1e-10 (tol 1e-9, ptol 1e-8 defaults); desktop under load 40-70

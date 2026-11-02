@@ -1,0 +1,13 @@
+{
+ "spec": "in/ldos-L2-imchi2-k.json",
+ "results": [
+  {
+   "start": 0,
+   "eta_continuous": 8.49827761891557,
+   "eta_binary": 1.1852768204341622,
+   "nit": 200,
+   "seconds": 467.4
+  }
+ ],
+ "best_binary": 1.1852768204341622
+}

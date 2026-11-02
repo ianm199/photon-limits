@@ -1,0 +1,27 @@
+{
+ "spec": "in/ldos-L1-imchi4.json",
+ "results": [
+  {
+   "start": 0,
+   "eta_continuous": 3.7715846609868504,
+   "eta_binary": 3.7502044145117366,
+   "nit": 400,
+   "seconds": 32.0
+  },
+  {
+   "start": 1,
+   "eta_continuous": 3.779625016366041,
+   "eta_binary": 3.375746962605402,
+   "nit": 400,
+   "seconds": 31.9
+  },
+  {
+   "start": 2,
+   "eta_continuous": 3.7781679126557504,
+   "eta_binary": 3.7466606312060122,
+   "nit": 400,
+   "seconds": 32.1
+  }
+ ],
+ "best_binary": 3.7502044145117366
+}

@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/workspace/src/ipm/ldos_ipm.py", line 289, in <module>
+    main()
+  File "/workspace/src/ipm/ldos_ipm.py", line 273, in main
+    X, y, S, hist = solve(pr, max_iter=args.max_iter, tol=args.tol, x0=args.x0, s0=args.s0,
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/src/ipm/ldos_ipm.py", line 170, in solve
+    Xc = np.linalg.cholesky(X)
+         ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py", line 887, in cholesky
+    r = gufunc(a, signature=signature)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py", line 147, in _raise_linalgerror_nonposdef
+    raise LinAlgError("Matrix is not positive definite")
+numpy.linalg.LinAlgError: Matrix is not positive definite

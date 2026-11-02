@@ -1,0 +1,30 @@
+{
+ "sdpa": "/workspace/in/g1-modeconv-60x96.dat-s",
+ "n": 801,
+ "m": 801,
+ "n_lp": 800,
+ "rank2": 800,
+ "dense": 1,
+ "eps": 1e-10,
+ "fix_zero": [
+  802
+ ],
+ "read_s": 1.2,
+ "iters": 131,
+ "wall_s": 83.5,
+ "final": {
+  "it": 130,
+  "pobj": 0.9786440489598065,
+  "dobj": 0.9786440513471255,
+  "pinf": 4.739613809831288e-12,
+  "dinf": 1.4696844877661881e-16,
+  "gap": 8.07266295393148e-10,
+  "mu": 1.4853693897281433e-12,
+  "wall": 82.3,
+  "stop": "converged"
+ },
+ "dual_raw": 0.9786440513471255,
+ "primal_unshifted": 0.9786440486554168,
+ "trace_X": 3.043897689511702,
+ "y_sha256": "223a0b4baa8b1f024fcf7e59a6747497cd8a21fc95febdf2e157797aa9eecbd0"
+}

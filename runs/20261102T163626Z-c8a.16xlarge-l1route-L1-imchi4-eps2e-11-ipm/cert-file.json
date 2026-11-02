@@ -1,0 +1,52 @@
+{
+  "block_sizes": [
+    3201
+  ],
+  "blocks": [
+    {
+      "block": 1,
+      "d_lower_bound": 1.8438521660291313e-6,
+      "lambda_min_estimate": 1.183156474590037e-10,
+      "lambda_min_lower_bound": 4.694832217039902e-12,
+      "method": "sparse: faer AMD + supernodal LLT bisection + verified residual",
+      "proof_slack": 1.136208152419638e-10,
+      "size": 3201
+    }
+  ],
+  "c_nu": 15000.0,
+  "certified_objective": 3.903304896547252,
+  "certified_physical_bound": 4.5733051352065175,
+  "certifier": {
+    "name": "certify",
+    "source_sha256": "dd2c250887f39c92870f233ef1a86310a67a2182b4af7f3e9db74b702d22cbdb",
+    "version": "0.1.0"
+  },
+  "correction": {
+    "applied": false,
+    "attempts": 0,
+    "objective_increase": 0.0,
+    "t": 0.0,
+    "y_nu_corrected": 0.00026022032643648345,
+    "y_nu_raw": 0.00026022032643648345
+  },
+  "d": 1.8438521660291313e-6,
+  "delta": 0.0,
+  "identity_direction_index": 3201,
+  "inputs": {
+    "meta_sha256": "f38e29f0223e6e8ada278aa5beaa4c7fe5eb6acc0cfcda94161d6b110594389d",
+    "sdpa_sha256": "6fea05d02ec3e73a391938f8b629ce4165957392bf156e727aeeec42a9fef528",
+    "y_sha256": "7a9294807a6e96086b753d23f5753ee68241de81c7e78b9b3136e1edddba4b89"
+  },
+  "lambda_min_estimate": 1.183156474590037e-10,
+  "lambda_min_lower_bound": 4.694832217039902e-12,
+  "m": 3201,
+  "method": "lambda_min lower bounds from Cholesky witnesses with recomputed residuals; correction y' = y + t e_nu with t from Weyl's inequality; F(y') re-verified directly",
+  "physical_bound_direction": "upper",
+  "raw_objective": 3.903304896547252,
+  "rigor": "rigorous: IEEE 754 binary64 round-to-nearest; every bound is checked by an exact residual computation and exact rational arithmetic (see README.md, Guarantee)",
+  "sense": {
+    "offset": "1.0",
+    "scale": "0.9154563196862631"
+  },
+  "status": "certified"
+}
