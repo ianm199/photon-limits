@@ -197,7 +197,7 @@ fn run(raw: &[String]) -> Result<bool, SolverError> {
         };
         let mut c = vec![0.0; m];
         c[m - 1] = kappa;
-        let ropts = RecoverOptions { max_iter: num("--recover-iters")?.unwrap_or(5000.0) as usize, tol: 1e-12 };
+        let ropts = RecoverOptions { max_iter: num("--recover-iters")?.unwrap_or(5000.0) as usize, tol: 1e-12, shift: 0.0 };
         let (y, mut report) = recover_report(&op, &v, &y0, &c, m - 1, o.sense, &ropts)?;
         let y_sha = write_npy(&out.join("y_recovered.npy"), &y)?;
         let rec = match &cert {

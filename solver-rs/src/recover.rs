@@ -16,6 +16,9 @@ pub struct RecoverOptions {
     pub max_iter: usize,
     /// Stop when ‖Bᵀr‖ ≤ tol·‖Bᵀr₀‖.
     pub tol: f64,
+    /// Target (C − shift·I)V instead of CV (solver units), so the recovered
+    /// S(λ) equals shift·I on range(V).
+    pub shift: f64,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -54,10 +57,12 @@ pub fn recover_dual<O: SdpOperator<f64>>(
     let mut q = vec![0.0; m + 1];
     let mut cv = v.zeros_like();
     s_times_v(op, 1.0, &vec![0.0; m], v, &mut cv, prof);
+    cv.axpy(-opts.shift, v);
     let cv_norm = cv.norm().max(f64::MIN_POSITIVE);
-    // r = S(λ)V = CV − Bλ; the least-squares target is Bλ ≈ CV.
+    // r = S(λ)V − shift·V; the least-squares target is Bλ ≈ (C − shift·I)V.
     let mut r = v.zeros_like();
     s_times_v(op, 1.0, &lambda, v, &mut r, prof);
+    r.axpy(-opts.shift, v);
     let residual0 = r.norm() / cv_norm;
     let mut s = vec![0.0; m];
     bt(op, v, &r, &mut q, &mut s, prof);
@@ -89,6 +94,7 @@ pub fn recover_dual<O: SdpOperator<f64>>(
         iters += 1;
     }
     s_times_v(op, 1.0, &lambda, v, &mut r, prof);
+    r.axpy(-opts.shift, v);
     let stats = RecoverStats { iters, residual0, residual: r.norm() / cv_norm, normal_rel: (gamma / gamma0).sqrt() };
     (lambda, stats)
 }
