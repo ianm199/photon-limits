@@ -19,6 +19,8 @@ use crate::types::BlockIdx;
 
 pub const DENSE_MAX: usize = 1024;
 const LANCZOS_STEPS: usize = 300;
+/// Lanczos stops once the Ritz residual is below EIG_TOL·‖S‖_F.
+const EIG_TOL: f64 = 1e-13;
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct EigPair {
@@ -30,6 +32,8 @@ pub struct EigPair {
     /// ‖S x − λ x‖₂ for the returned pair.
     pub residual: f64,
     pub method: &'static str,
+    /// Iterations of an iterative method (0 for direct ones).
+    pub iters: usize,
 }
 
 pub(crate) fn min_eig<T: Real>(
@@ -56,7 +60,7 @@ pub(crate) fn min_eig<T: Real>(
             }
             let mut vector = vec![0.0; n];
             vector[best] = 1.0;
-            Ok(EigPair { value: diag[best], vector, residual: 0.0, method: "lp-diagonal" })
+            Ok(EigPair { value: diag[best], vector, residual: 0.0, method: "lp-diagonal", iters: 0 })
         }),
         BlockKind::Sym if n <= DENSE_MAX => prof.run(Kernel::Eig, 9 * (n as u64).pow(3), || {
             let mut m = Mat::<f64>::zeros(n, n);
@@ -70,7 +74,7 @@ pub(crate) fn min_eig<T: Real>(
             let value = e.S().column_vector()[0];
             let vector: Vec<f64> = e.U().col(0).iter().copied().collect();
             let residual = residual_of(bd, &sre, &sim, &vector, value);
-            Ok(EigPair { value, vector, residual, method: "dense-faer" })
+            Ok(EigPair { value, vector, residual, method: "dense-faer", iters: 0 })
         }),
         BlockKind::Herm if n <= DENSE_MAX => prof.run(Kernel::Eig, 36 * (n as u64).pow(3), || {
             let mut m = Mat::<c64>::zeros(n, n);
@@ -88,14 +92,50 @@ pub(crate) fn min_eig<T: Real>(
                 vector.push(z.im);
             }
             let residual = residual_of(bd, &sre, &sim, &vector, value);
-            Ok(EigPair { value, vector, residual, method: "dense-faer" })
+            Ok(EigPair { value, vector, residual, method: "dense-faer", iters: 0 })
         }),
         _ => {
-            let dim = if bd.kind == BlockKind::Herm { 2 * n } else { n };
+            let herm = bd.kind == BlockKind::Herm;
+            let dim = if herm { 2 * n } else { n };
+            let warm = op.eig_warm.lock().map(|g| g[b.get()].clone()).unwrap_or_default();
+            let threads = op.eig_threads.max(1);
+            // Dense when the pattern covers a quarter of the upper triangle.
+            let dense = 4 * bd.pat_rows.len() >= n * (n + 1) / 2;
+            let frob = bd
+                .pat_rows
+                .iter()
+                .zip(&bd.pat_cols)
+                .enumerate()
+                .map(|(p, (r, c))| (if r == c { 1.0 } else { 2.0 }) * (sre[p] * sre[p] + if herm { sim[p] * sim[p] } else { 0.0 }))
+                .sum::<f64>()
+                .sqrt()
+                * if herm { std::f64::consts::SQRT_2 } else { 1.0 };
+            let t0 = std::time::Instant::now();
             let steps = LANCZOS_STEPS.min(dim);
-            let per = if bd.kind == BlockKind::Herm { 8 } else { 2 };
-            let flops = steps as u64 * (per * nnz + 4 * (steps as u64) * dim as u64);
-            prof.run(Kernel::Eig, flops, || lanczos(bd, &sre, &sim, dim, steps, b))
+            let seed = 0x5eed_0000 + b.get() as u64;
+            let mut e = if dense {
+                let s = dense_real(bd, &sre, &sim, dim);
+                let mut x = Mat::<f64>::zeros(dim, 1);
+                lanczos_matvec(dim, steps, EIG_TOL * frob, seed, warm.as_deref(), |xin, yout| {
+                    x.col_as_slice_mut(0).copy_from_slice(xin);
+                    yout.copy_from_slice(dense_apply(&s, &x, threads).col_as_slice(0));
+                    Ok(())
+                })?
+            } else {
+                lanczos_matvec(dim, steps, EIG_TOL * frob, seed, warm.as_deref(), |xin, yout| {
+                    matvec(bd, &sre, &sim, xin, yout);
+                    Ok(())
+                })?
+            };
+            e.method = if dense { "lanczos-dense" } else { "lanczos" };
+            let per = if dense { 2 * (dim * dim) as u64 } else if herm { 8 * nnz } else { 2 * nnz };
+            prof.calls[Kernel::Eig as usize] += 1;
+            prof.nanos[Kernel::Eig as usize] += t0.elapsed().as_nanos() as u64;
+            prof.flops[Kernel::Eig as usize] += (e.iters as u64 + 1) * (per + 4 * (e.iters as u64) * dim as u64);
+            if let Ok(mut g) = op.eig_warm.lock() {
+                g[b.get()] = Some(e.vector.clone());
+            }
+            Ok(e)
         }
     }
 }
@@ -187,7 +227,7 @@ fn lanczos(
         x.iter_mut().for_each(|xi| *xi /= nx);
     }
     let residual = residual_of(bd, sre, sim, &x, value);
-    Ok(EigPair { value, vector: x, residual, method: "lanczos" })
+    Ok(EigPair { value, vector: x, residual, method: "lanczos", iters: 0 })
 }
 
 fn dot(a: &[f64], b: &[f64]) -> f64 {
@@ -257,11 +297,20 @@ pub fn lanczos_matvec(
     steps: usize,
     tol: f64,
     seed: u64,
+    start: Option<&[f64]>,
     mut matvec: impl FnMut(&[f64], &mut [f64]) -> Result<(), SolverError>,
 ) -> Result<EigPair, SolverError> {
     let steps = steps.min(dim).max(1);
     let mut rng = Rng::new(seed);
-    let mut v: Vec<f64> = (0..dim).map(|_| rng.normal()).collect();
+    // A warm start keeps a small random component so the Krylov space is
+    // never confined to an invariant subspace.
+    let mut v: Vec<f64> = match start {
+        Some(s) if s.len() == dim && dot(s, s) > 0.0 => {
+            let ns = dot(s, s).sqrt();
+            s.iter().map(|x| x / ns + 1e-6 * rng.normal() / (dim as f64).sqrt()).collect()
+        }
+        _ => (0..dim).map(|_| rng.normal()).collect(),
+    };
     let nv = dot(&v, &v).sqrt();
     v.iter_mut().for_each(|x| *x /= nv);
     let mut q: Vec<Vec<f64>> = Vec::with_capacity(steps);
@@ -314,5 +363,81 @@ pub fn lanczos_matvec(
     }
     matvec(&x, &mut w)?;
     let residual = w.iter().zip(&x).map(|(a, b)| (a - value * b).powi(2)).sum::<f64>().sqrt();
-    Ok(EigPair { value, vector: x, residual, method: "lanczos-matvec" })
+    Ok(EigPair { value, vector: x, residual, method: "lanczos-matvec", iters: alpha.len() })
+}
+
+/// Row-tile width of the threaded dense products. Fixed, so results do not
+/// depend on the thread count.
+const ROW_TILE: usize = 256;
+
+/// Y = S·X for a dense symmetric S, row tiles spread across `threads`.
+pub fn dense_apply(s: &Mat<f64>, x: &Mat<f64>, threads: usize) -> Mat<f64> {
+    let n = s.nrows();
+    let starts: Vec<usize> = (0..n).step_by(ROW_TILE).collect();
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let parts: Vec<(usize, Mat<f64>)> = std::thread::scope(|sc| {
+        let hs: Vec<_> = (0..threads.clamp(1, starts.len().max(1)))
+            .map(|_| {
+                let (starts, next) = (&starts, &next);
+                sc.spawn(move || {
+                    let mut mine = Vec::new();
+                    loop {
+                        let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                        let Some(&r0) = starts.get(i) else { break };
+                        let h = ROW_TILE.min(n - r0);
+                        let mut o = Mat::<f64>::zeros(h, x.ncols());
+                        faer::linalg::matmul::matmul(o.as_mut(), faer::Accum::Replace, s.as_ref().subrows(r0, h), x.as_ref(), 1.0, faer::Par::Seq);
+                        mine.push((r0, o));
+                    }
+                    mine
+                })
+            })
+            .collect();
+        hs.into_iter().flat_map(|h| h.join().unwrap_or_default()).collect()
+    });
+    let mut y = Mat::<f64>::zeros(n, x.ncols());
+    for (r0, o) in parts {
+        y.as_mut().subrows_mut(r0, o.nrows()).copy_from(o.as_ref());
+    }
+    y
+}
+
+/// Block b of S as a dense real matrix: Sym as is, Herm as the real-linear
+/// map on interleaved (re, im) coordinates.
+fn dense_real(bd: &crate::operator::BlockData, sre: &[f64], sim: &[f64], dim: usize) -> Mat<f64> {
+    let mut m = Mat::<f64>::zeros(dim, dim);
+    let herm = bd.kind == BlockKind::Herm;
+    for (p, (&r, &c)) in bd.pat_rows.iter().zip(&bd.pat_cols).enumerate() {
+        let (r, c) = (r as usize, c as usize);
+        if herm {
+            let (sr, si) = (sre[p], sim[p]);
+            m[(2 * r, 2 * c)] = sr;
+            m[(2 * r, 2 * c + 1)] = -si;
+            m[(2 * r + 1, 2 * c)] = si;
+            m[(2 * r + 1, 2 * c + 1)] = sr;
+            m[(2 * c, 2 * r)] = sr;
+            m[(2 * c, 2 * r + 1)] = si;
+            m[(2 * c + 1, 2 * r)] = -si;
+            m[(2 * c + 1, 2 * r + 1)] = sr;
+        } else {
+            m[(r, c)] = sre[p];
+            m[(c, r)] = sre[p];
+        }
+    }
+    m
+}
+
+/// Smallest eigenvalue of block b of S(w) from a full dense eigendecomposition,
+/// at any size (reference for tests and benchmarks).
+pub fn min_eig_dense<T: Real>(op: &SparseOperator<T>, w: &[f64], b: BlockIdx) -> Result<f64, SolverError> {
+    Ok(dense_smallest(op, w, b)?)
+}
+
+fn dense_smallest<T: Real>(op: &SparseOperator<T>, w: &[f64], b: BlockIdx) -> Result<f64, SolverError> {
+    let bd = &op.blocks[b.get()];
+    let dim = if bd.kind == BlockKind::Herm { 2 * bd.n } else { bd.n };
+    let (sre, sim) = op.block_s_f64(w, b);
+    let m = dense_real(bd, &sre, &sim, dim);
+    let e = m.self_adjoint_eigen(Side::Lower).map_err(|e| SolverError::Eig { block: b.get() + 1, msg: format!("{e:?}") })?;
+    Ok(e.S().column_vector()[0])
 }

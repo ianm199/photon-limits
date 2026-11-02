@@ -26,7 +26,7 @@ const USAGE: &str = "usage: solver-ldos --l-cells N --theta T --kappa K --out DI
   --instance-json F     read theta, kappa and chi from a G4/G5b instance JSON instead
   --sdpa X --meta Y     certify against this SDPA file (G4/G5b sizes)
   --certifier PATH --certify-every N
-  --tol T --max-outer N --max-inner N --rho0 R --rho-factor F --lbfgs-mem K --patience N --target-bound X
+  --tol T --max-outer N --max-inner N --rho0 R --rho-factor F --lbfgs-mem K --fixed-inner --patience N --target-bound X
   --warm-y PATH --trace-inner N --diverge-stop --safe-multipliers --timed --time-limit S
   --tile N              G column tile for the sparse solves (default 256)
   --green dense|lu      G as a stored dense matrix or through the sparse LU of M
@@ -108,6 +108,7 @@ fn run(raw: &[String]) -> Result<bool, SolverError> {
     o.time_limit = num("--time-limit")?;
     o.diverge_stop = has("--diverge-stop");
     o.safe_multipliers = has("--safe-multipliers");
+    o.adaptive_inner = !has("--fixed-inner");
     o.precgd = has("--precgd");
     if let Some(x) = num("--precgd-eta")? {
         o.precgd_eta = x;
@@ -165,7 +166,7 @@ fn run(raw: &[String]) -> Result<bool, SolverError> {
         _ => None,
     };
     let config = json!({"solver": "solver-ldos", "l_cells": l_cells, "chi_im": chi_im, "theta": theta, "kappa": kappa,
-        "precgd": o.precgd, "precgd_eta": o.precgd_eta, "tol": o.tol, "rho0": o.rho0, "rho_factor": o.rho_factor, "lbfgs_mem": o.lbfgs_mem, "max_inner": o.max_inner, "max_outer": o.max_outer, "patience": o.patience, "target_bound": o.target_bound,
+        "adaptive_inner": o.adaptive_inner, "precgd": o.precgd, "precgd_eta": o.precgd_eta, "tol": o.tol, "rho0": o.rho0, "rho_factor": o.rho_factor, "lbfgs_mem": o.lbfgs_mem, "max_inner": o.max_inner, "max_outer": o.max_outer, "patience": o.patience, "target_bound": o.target_bound,
         "green_build_s": build_s, "operator_setup_s": setup_s, "deterministic": o.deterministic,
         "strict_eps": op.strict_eps, "threads": threads, "green_mode": if dense { "dense" } else { "lu" }, "precision": "f64", "complex_native": false, "row_scaling": true, "instance": format!("ldos-L{l_cells}cells-imchi{chi_im:e}")});
     std::fs::write(out.join("config.json"), format!("{config:#}\n")).map_err(|e| SolverError::io(out.join("config.json"), e))?;

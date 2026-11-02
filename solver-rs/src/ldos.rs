@@ -40,6 +40,8 @@ pub struct LdosSdp {
     /// Solve with C − εI (file units) in place of C, so a converged dual has
     /// F(y) ⪰ εI on the original problem and certifies with no correction.
     pub strict_eps: f64,
+    /// Lanczos start vector: the previous λ_min call's Ritz vector.
+    eig_warm: RefCell<Option<Vec<f64>>>,
 }
 
 fn czero() -> c64 {
@@ -64,6 +66,7 @@ impl LdosSdp {
             lanczos_steps: 300,
             threads: threads.max(1),
             strict_eps: 0.0,
+            eig_warm: RefCell::new(None),
         };
         let (norms, c_norm) = op.row_norms();
         let mut b_file = vec![0.0; m];
@@ -377,7 +380,8 @@ impl SdpOperator<f64> for LdosSdp {
         let mut x = Factors::<f64>::zeros(&self.layout, &[1]);
         let mut y = x.zeros_like();
         let mut sub = Profile::default();
-        let e = eig::lanczos_matvec(n, self.lanczos_steps, 1e-10, 0x5eed, |xin, yout| {
+        let warm = self.eig_warm.borrow().clone();
+        let e = eig::lanczos_matvec(n, self.lanczos_steps, 1e-10, 0x5eed, warm.as_deref(), |xin, yout| {
             x.block_mut(b).copy_from_slice(xin);
             self.apply_s(w, &x, &mut y, &mut sub);
             yout.copy_from_slice(y.block(b));
@@ -386,6 +390,7 @@ impl SdpOperator<f64> for LdosSdp {
         prof.calls[Kernel::Eig as usize] += 1;
         prof.flops[Kernel::Green as usize] += sub.flops[Kernel::Green as usize];
         prof.nanos[Kernel::Eig as usize] += sub.nanos.iter().sum::<u64>();
+        *self.eig_warm.borrow_mut() = Some(e.vector.clone());
         Ok(e)
     }
 

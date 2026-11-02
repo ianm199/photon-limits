@@ -457,13 +457,13 @@ impl SdpOperator<f64> for GreenSdp {
                 .ok_or_else(|| SolverError::Eig { block: 2, msg: "empty LP block".into() })?;
             let mut vector = vec![0.0; n];
             vector[i] = 1.0;
-            return Ok(EigPair { value: v, vector, residual: 0.0, method: "lp-diagonal" });
+            return Ok(EigPair { value: v, vector, residual: 0.0, method: "lp-diagonal", iters: 0 });
         }
         let layout = Layout { m: self.layout.m, blocks: self.layout.blocks.clone() };
         let mut x = Factors::<f64>::zeros(&layout, &[1, 1]);
         let mut y = x.zeros_like();
         let mut sub = Profile::default();
-        let e = eig::lanczos_matvec(n, self.lanczos_steps, 1e-10, 0x5eed, |xin, yout| {
+        let e = eig::lanczos_matvec(n, self.lanczos_steps, 1e-10, 0x5eed, None, |xin, yout| {
             x.block_mut(BlockIdx::new(0)).copy_from_slice(xin);
             self.try_apply_s(w, &x, &mut y, &mut sub)?;
             yout.copy_from_slice(y.block(BlockIdx::new(0)));

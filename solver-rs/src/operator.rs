@@ -133,6 +133,10 @@ pub struct SparseOperator<T> {
     pub(crate) at_real64: Csr64,
     pub(crate) at_herm64: Csr64,
     scratch: RefCell<Scratch<T>>,
+    /// Lanczos start vector per block: the previous λ_min call's Ritz vector.
+    pub(crate) eig_warm: std::sync::Mutex<Vec<Option<Vec<f64>>>>,
+    /// Threads for the λ_min products; results do not depend on it.
+    pub eig_threads: usize,
 }
 
 #[derive(Clone, Debug)]
@@ -147,6 +151,13 @@ impl<T: Real> SparseOperator<T> {
     /// Builds the operator. With `row_scaling`, each row is divided by its
     /// Frobenius norm and C by its own. An all-zero constraint row with
     /// bᵢ ≠ 0 is infeasible and refused.
+    /// Forgets the λ_min warm starts.
+    pub fn reset_eig_warm(&self) {
+        if let Ok(mut g) = self.eig_warm.lock() {
+            g.iter_mut().for_each(|v| *v = None);
+        }
+    }
+
     pub fn new(model: &Model, row_scaling: bool) -> Result<Self, SolverError> {
         Self::with_dense_min_n(model, row_scaling, DENSE_MIN_N)
     }
@@ -302,6 +313,8 @@ impl<T: Real> SparseOperator<T> {
             at_real64,
             at_herm64,
             scratch: RefCell::new(scratch),
+            eig_warm: std::sync::Mutex::new(vec![None; nb]),
+            eig_threads: std::thread::available_parallelism().map_or(1, |n| n.get()).min(16),
         })
     }
 

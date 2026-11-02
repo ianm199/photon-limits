@@ -36,6 +36,7 @@ const USAGE: &str = "usage: solver-solve --sdpa X.dat-s --meta X.json [options]
   --trace-inner N        write inner.jsonl every N inner iterations
   --diverge-stop         stop when primal infeasibility exceeds 1000× its best value
   --fit-init-scale       scale the random cold start per block to fit A(VVᴴ) ≈ b
+  --fixed-inner          keep the inner cap at --max-inner (default: double it, up to 8x, after a capped inner solve)
   --precgd               precondition the inner gradient by (VᵀV + ηI)⁻¹, η = precgd-eta · residual
   --precgd-eta X         default 1
   --gpu                  run the operator on the CUDA device in the chosen --precision (build with --features gpu)
@@ -117,6 +118,7 @@ fn parse_args(raw: &[String]) -> Result<Args, String> {
             "--trace-inner" => a.opts.trace_inner = Some(num(flag, val()?)?),
             "--diverge-stop" => a.opts.diverge_stop = true,
             "--fit-init-scale" => a.opts.fit_init_scale = true,
+            "--fixed-inner" => a.opts.adaptive_inner = false,
             "--precgd" => a.opts.precgd = true,
             "--precgd-eta" => a.opts.precgd_eta = num(flag, val()?)?,
             "--target-bound" => a.opts.target_bound = Some(num(flag, val()?)?),
@@ -276,6 +278,7 @@ fn main_inner(mut a: Args) -> Result<bool, SolverError> {
         "trace_inner": a.opts.trace_inner,
         "diverge_stop": a.opts.diverge_stop,
         "fit_init_scale": a.opts.fit_init_scale,
+        "adaptive_inner": a.opts.adaptive_inner,
         "precgd": a.opts.precgd,
         "precgd_eta": a.opts.precgd_eta,
         "seed": a.opts.seed,

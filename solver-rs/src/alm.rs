@@ -38,6 +38,9 @@ pub struct Options {
     pub tol: f64,
     pub max_outer: usize,
     pub max_inner: usize,
+    /// Double the inner iteration cap, up to 8 × max_inner, after each inner
+    /// solve that hits it without converging.
+    pub adaptive_inner: bool,
     pub lbfgs_mem: usize,
     /// Initial ρ; default 1/Σn.
     pub rho0: Option<f64>,
@@ -90,6 +93,7 @@ impl Default for Options {
             tol: 1e-6,
             max_outer: 300,
             max_inner: 500,
+            adaptive_inner: true,
             lbfgs_mem: 10,
             rho0: None,
             rho_factor: 2.0,
@@ -253,6 +257,7 @@ fn inner_solve<T: Real, O: SdpOperator<T>>(
     tol: f64,
     c_norm: f64,
     opts: &Options,
+    max_inner: usize,
     work: &mut Work<T>,
     prof: &mut Profile,
     outer: usize,
@@ -277,7 +282,7 @@ fn inner_solve<T: Real, O: SdpOperator<T>>(
         lbfgs_pairs: 0,
         lbfgs_bytes: 0,
     };
-    for it in 0..opts.max_inner {
+    for it in 0..max_inner {
         let gn = prof.run(Kernel::Vector, 2 * n, || g.norm());
         res.grad_rel = gn / (1.0 + c_norm);
         if !res.grad_rel.is_finite() {
@@ -450,6 +455,7 @@ pub fn solve<T: Real, O: SdpOperator<T>>(
     let start = Instant::now();
     let mut elapsed_ns: u64 = 0;
     let mut pinf_prev = f64::INFINITY;
+    let mut inner_cap = opts.max_inner;
     let mut pinf_best = f64::INFINITY;
     let mut last: Option<IterRecord> = None;
     let mut y = vec![0.0; m];
@@ -497,9 +503,12 @@ pub fn solve<T: Real, O: SdpOperator<T>>(
         let mut rounds = 0;
         loop {
             let inner = inner_solve(
-                op, &mut v, &lambda, rho.get(), &b, &mut ax, inner_tol, c_norm_solver, opts, &mut work, &mut prof, k, obs,
+                op, &mut v, &lambda, rho.get(), &b, &mut ax, inner_tol, c_norm_solver, opts, inner_cap, &mut work, &mut prof, k, obs,
             )?;
             inner_iters += inner.iters;
+            if opts.adaptive_inner && !inner.converged && !inner.stalled && inner.iters >= inner_cap {
+                inner_cap = (2 * inner_cap).min(8 * opts.max_inner);
+            }
             steps.merge(&inner.steps);
             lbfgs_bytes = lbfgs_bytes.max(inner.lbfgs_bytes);
             lbfgs_pairs = inner.lbfgs_pairs;
@@ -604,6 +613,7 @@ pub fn solve<T: Real, O: SdpOperator<T>>(
                 lambda_min: sc.obj * e.value / layout.blocks[bi].mult,
                 eig_residual: sc.obj * e.residual / layout.blocks[bi].mult,
                 method: e.method,
+                eig_iters: e.iters,
             })
             .collect();
         let lam_min = blocks.iter().map(|b| b.lambda_min).fold(f64::INFINITY, f64::min);
@@ -653,6 +663,7 @@ pub fn solve<T: Real, O: SdpOperator<T>>(
             precision: T::NAME,
             deterministic: opts.deterministic,
             inner_iters,
+            inner_cap,
             inner_converged: converged,
             inner_stalled: stalled,
             line_search_cap_hit: cap_hit,

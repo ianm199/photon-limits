@@ -70,6 +70,7 @@ pub struct BlockDual {
     pub lambda_min: f64,
     pub eig_residual: f64,
     pub method: &'static str,
+    pub eig_iters: usize,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -86,6 +87,8 @@ pub struct IterRecord {
     pub precision: &'static str,
     pub deterministic: bool,
     pub inner_iters: usize,
+    /// Inner iteration cap in force after this outer iteration.
+    pub inner_cap: usize,
     pub inner_converged: bool,
     pub inner_stalled: bool,
     /// The line search found no positive curvature; the run stops as stalled.

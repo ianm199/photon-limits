@@ -62,7 +62,7 @@ fn run(dir: &PathBuf, rank: usize, reps: usize, threads: usize, lanczos: usize, 
     let mut x = Factors::<f64>::zeros(&layout, &[1, 1]);
     let mut y = x.zeros_like();
     let mut sub = Profile::default();
-    let e = eig::lanczos_matvec(n, lanczos, 0.0, 7, |xin, yout| {
+    let e = eig::lanczos_matvec(n, lanczos, 0.0, 7, None, |xin, yout| {
         x.block_mut(BlockIdx::new(0)).copy_from_slice(xin);
         op.apply_s(&w, &x, &mut y, &mut sub);
         yout.copy_from_slice(y.block(BlockIdx::new(0)));
