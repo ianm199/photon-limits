@@ -1,0 +1,6 @@
+xfer 1 s
+lbfgs 7 s
+spmv 2 s
+gemm 16 s
+fft 2 s
+zgemm 3 s
