@@ -1,0 +1,23 @@
+{
+ "spec": "/workspace/in/ldos-L2-imchi2-k.json",
+ "device": "gpu",
+ "N": 6400,
+ "eps": 1e-08,
+ "iters": 76,
+ "wall_s": 145.9,
+ "final": {
+  "it": 75,
+  "pobj": 12.773293083167038,
+  "dobj": 12.773294405738865,
+  "pinf": 4.448363394795942e-07,
+  "dinf": 8.785395653499835e-16,
+  "gap": 4.9820784943885325e-08,
+  "mu": 2.0666036827801767e-10,
+  "wall": 137.75,
+  "stop": "dual_converged"
+ },
+ "eta_dual_raw": 12.693390764751182,
+ "eta_primal": 12.63944894344315,
+ "trace_X": 5892211.3599163,
+ "y_sha256": "c10dfd5ceb1e08d7c8416aa8e1af94ec20573ee0e0ad1fa65342908c5570e3da"
+}

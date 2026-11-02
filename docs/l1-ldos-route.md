@@ -18,7 +18,7 @@ correction (R never enters).
 | LDOS 2λ, Im χ 1e-4 | **219.87253** | 204.84873 | 100 | 149 s, H100 SXM | |
 | LDOS 3λ, Im χ 1e-2 | **20.694913** | 20.586207 | 100 | 20 min, H100 SXM | |
 | LDOS 3λ, Im χ 1e-4 | not certified (dual converged at η 699.75 raw; certifier slack 2.4e-9 > ε 3e-10) | | 121 | 19 min, H100 SXM | |
-| LDOS 4λ, Im χ 1e-2 | L4_RESULT | | | | |
+| LDOS 4λ, Im χ 1e-2 | **27.601784** | 27.288633 | 95 | 2.16 h, H200 (`--lowmem`, 83 s per iteration) | |
 | G1 mode converter, 400 px | **0.97864405135** | 0.97864405000 | 117 | 75 s, c8a.8xlarge, 5 threads | 0.9659 |
 | G1 mode converter, 1560 px, placeholder trace bound R = 1e4 | 0.99841370 (not a bound: R is a placeholder and binds) | 0.99840367 | 90 | 257 s, c8a.8xlarge, 30 threads | 0.98121 |
 | G1 mode converter, 1560 px, no trace constraint | none: the IPM stalls, no strictly feasible dual | | 150 | 497 s | |
@@ -221,6 +221,14 @@ was re-gated at 1λ and 2λ the same way.
 | 1λ, Im χ 1e-4 | 4.5733051352065 | 4.5733051357483 | 4 s |
 | 2λ, Im χ 1e-2 | 12.693390764532 | 12.693390765300 | 105 s |
 
+**4λ, Im χ 1e-2.** G (sha256 b20bd852…f7e, κ 7,345) was built on an H200 pod in
+504 s. With `--lowmem` the run held about 140 GB. The dual became feasible at
+iteration 71 and converged at 95 (7,768 s, 83 s per iteration). It certifies
+**27.601784** R-free (λ_min ≥ 1.35e-8, ε 2e-8, certifier 6.8 min and 21 GB on
+the pod CPU). The primal with ε removed is 27.288633, so the relaxation lies
+in [27.2886, 27.6018]. Pod cost $15.33 (2.9 h including setup and a stopped
+managed-memory attempt).
+
 **3λ, Im χ 1e-2.** `builder/ldos_g.py --L-cells 120` built G on the pod in
 194 s (sha256 ae819eac…64f4, spot check 1.4e-14). The κ rule gives 5,084 at
 Im χ 1e-2 and 184,682 at 1e-4. The dual certifies **20.694913** R-free
@@ -295,6 +303,83 @@ Fixes still open, with expected gains:
 - **Warm starts from a smaller L do not help an IPM** beyond setting that
   scale: the central path of one instance is not near another's.
 
+## Waste audit
+
+Run on a Runpod H100 NVL (slot ipm-waste; H100 SXM was out of stock), Im χ
+1e-2, ε 1e-8. Every variant's dual certifies to the reference value within
+the certifier margin (12.6933908 at 2λ).
+
+**Start point (iteration count).**
+
+| Start | 2λ iterations | 2λ wall | 3λ iterations |
+|---|---:|---:|---:|
+| X₀ = S₀ = 1000·I (today) | 76 | 146 s | 100 (H100 SXM) |
+| SDPT3 infeaspt (ξ = 6,401, η = 80 from ‖b‖, ‖A_k‖, ‖C‖) | 74 | 130 s | |
+| Centering floor σ ≥ 0.3 after a step below 0.2 | 69 | 112 s | 97 (26 min on the NVL) |
+| Dual-feasible S₀ = c·F_ν − C, c = 2, 100, 1e4 | stalls at 7 | | |
+| Dual-feasible and centered, X₀ = s·S₀⁻¹ | stalls at 4 | | |
+
+- No start variant cuts the count by more than 10%. The crawl phase
+  (iterations 20–60 at steps 0.03–0.1) is not a scaling artifact. Starts
+  near the identity direction F_ν stall at once, because F_ν spans
+  eigenvalues from 2.6e-4 to κ ≈ 3,000, so S₀ is badly conditioned.
+- A warm start from the solved smaller L (option b) only fixes the scale,
+  and the scale already matches: tr X*/n is about 900 at 2λ and 830 at 3λ,
+  against today's 1000. Embedding a smaller-L primal into the larger grid
+  would not be centered, and IPMs lose more than they gain from off-path
+  starts. Not tried.
+
+**G is block Toeplitz to 1e-6.** Over every pair of pixels with the same
+displacement, G departs from the value of the most central pair by at most:
+
+| L / λ | max dev / max\|G\| | max dev / \|g(displacement)\| | edge pixels (4 cells) | interior |
+|---:|---:|---:|---:|---:|
+| 1 | 1.05e-6 | 7.1e-6 | 1.05e-6 | 1.02e-6 |
+| 2 | 9.0e-7 | 9.0e-6 | 9.0e-7 | 8.9e-7 |
+| 3 | 8.1e-7 | 9.5e-6 | 8.1e-7 | 7.9e-7 |
+
+Edge and interior deviations are the same. The departure comes from PML
+reflections over the whole region, not from the region's edges.
+(`ipm/toeplitz_check.py`)
+
+**FFT products.** `ipm/fft_bench.py` applies the 2D block-Toeplitz kernel by
+batched zero-padded FFTs:
+
+| L / λ | ZGEMM G·X | FFT G·X | Speedup | Relative error |
+|---:|---:|---:|---:|---:|
+| 2 | 0.075 s | 0.012 s | 6.1× | 2.4e-6 |
+| 3 | 0.97 s | 0.083 s | 11.7× | 2.6e-6 |
+
+The four Schur products (K X, K W, (K X) Kᴴ, (K W) Kᴴ) and the two X·dS
+products all have K on one side. dS = Herm(D K) + t e_s e_sᵀ, and G is
+symmetric by reciprocity. FFT can replace those 6 of the 14 GEMMs, which
+cuts about 40% of an iteration. The error (2.6e-6) enters only the Newton
+system. A(X), A*(y) and the residuals stay exact. The certifier always
+uses the exact G. So the certificate is unaffected and at worst the
+Newton steps get slightly less accurate. That has not yet been tested
+inside the IPM.
+
+**Housekeeping, measured or estimated per iteration.**
+
+- HERK for W = Si^H Si: half of one GEMM, about 3–4%.
+- `--lowmem` recomputes the X and S Cholesky factors twice: four potrf,
+  about 1.3 GEMM-equivalents, about 9%. Recompute only when memory forces
+  it.
+- Host round trips for the Schur factor at 4λ: 21 GB from device to host and
+  two host potrs per iteration, about 3–5 s of the 83 s.
+- 4λ runs at 83 s per iteration against 53 s predicted from 3λ. The items
+  above explain about 10 s. The rest needs a 4λ profile.
+
+**New dense estimates** with the FFT products and the housekeeping fixes,
+about 0.55× of today's iteration (3λ: about 5.2 s on one H100), and
+iteration counts unchanged:
+
+| L / λ | Hardware | Seconds per iteration | Iterations | Wall | Cost |
+|---:|---|---:|---:|---:|---:|
+| 5 | 2 × H200 | about 80 | about 125 | about 2.8 h | about $30 |
+| 6.5 | 8 × H200 | about 96 | 100–130 | 2.7–3.5 h | $115–150 |
+| 7 | 8 × H200 | about 150 | 100–130 | 4.2–5.4 h | $180–230 |
+
 ## 7λ design: the dense route
 
 Ian chose dense first for 6.5λ and 7λ. A separate agent builds the sparse
@@ -341,13 +426,13 @@ therefore needs one node with eight GPUs and distributed dense algebra
 **Flops and iterations.** One iteration is about 14 ZGEMM-equivalents plus
 three Cholesky factorizations: about 115n³ real flops, 5.5e16 at 7λ.
 Measured: 9.4 s per iteration at 3λ on one H100 (about 46 TFLOPS sustained).
-Iterations grew 62 (0.5λ), 85 (1λ), 70 (2λ), 100 (3λ), and 4λ is running.
+Iterations grew 62 (0.5λ), 85 (1λ), 70 (2λ), 100 (3λ), 95 (4λ).
 The projections assume 130 iterations (or 80 with a better start) and 70%
 parallel efficiency on 8 GPUs.
 
 | L / λ | Hardware | Seconds per iteration | Iterations | Wall time | Cost |
 |---:|---|---:|---:|---:|---:|
-| 4 | 1 × H200 | about 60 (measured 88–121 with `--lowmem` host round trips) | about 120 | 2–4 h | $11–21 |
+| 4 | 1 × H200 | 83 (measured, `--lowmem`) | 95 (measured) | 2.2 h (measured) | $15 (measured, with setup) |
 | 5 | 2 × H200 | about 140 | about 125 | about 5 h | about $53 |
 | 6.5 | 8 × H200 | about 175 | 80–130 | 4–6.3 h | $165–270 |
 | 7 | 8 × H200 | about 270 | 80–130 | 6–9.7 h | $250–410 |
@@ -371,7 +456,7 @@ on a second machine reproduced sha256 ae819eac…) or use instances/dense.
 | 2λ, Im χ 1e-2 | ipm/specs/ldos-L2-imchi2-k.json | runs/20261102T163626Z-c8a.16xlarge-l1route-L2-imchi2-eps1e-8-ipm/y.npy | 12.693390765 |
 | 2λ, Im χ 1e-4 | ipm/specs/ldos-L2-imchi4-k.json | runs/20261102T201500Z-H100SXM-l1route-L2-imchi4-eps1.5e-9-x1e5-ipm-gpu/y.npy | 219.87253 |
 | 3λ, Im χ 1e-2 | ipm/specs/ldos-L3-imchi2-k.json | runs/20261102T190104Z-H100SXM-l1route-L3-imchi2-eps1e-8-ipm-gpu/y.npy | 20.694913 |
-| 4λ, Im χ 1e-2 | ipm/specs/ldos-L4-imchi2-k.json | L4_Y | L4_RESULT |
+| 4λ, Im χ 1e-2 | ipm/specs/ldos-L4-imchi2-k.json | runs/20261102T205800Z-H200-l1route-L4-imchi2-eps2e-8-ipm-gpu/y.npy | 27.601784 |
 
 ## Falsifiers and confidence
 

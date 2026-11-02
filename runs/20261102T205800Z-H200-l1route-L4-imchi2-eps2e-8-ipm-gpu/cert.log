@@ -1,0 +1,42 @@
+[    13.41 s, rss 9.8 GB] read inputs: n_px = 25600, complex size 25601
+[    17.44 s, rss 19.5 GB] allocated work matrix
+[    39.76 s, rss 19.7 GB] factor at s0 = -7.004e-3: ok
+[    42.01 s, rss 19.9 GB] block Krylov estimate after 64 vectors
+[    42.02 s, rss 19.9 GB] inverse iteration estimate lambda_min = 2.399677e-4
+[    61.82 s, rss 19.9 GB] factor at s = 2.399677e-4: ok
+[   157.84 s, rss 19.9 GB] residual done
+[   157.84 s, rss 19.9 GB] F_nu: lambda_min estimate 2.399677e-4, proven >= 2.399659e-4
+[   178.93 s, rss 19.9 GB] factor at s0 = -2.771e-5: ok
+[   185.75 s, rss 20.1 GB] block Krylov estimate after 192 vectors
+[   185.76 s, rss 20.0 GB] inverse iteration estimate lambda_min = 5.295254e-8
+[   205.87 s, rss 20.0 GB] factor at s = 2.552933e-8: failed
+[   224.77 s, rss 20.0 GB] factor at s = -1.664331e-7: ok
+[   244.50 s, rss 20.0 GB] factor at s = -7.045190e-8: ok
+[   263.34 s, rss 20.0 GB] factor at s = -2.246128e-8: ok
+[   282.46 s, rss 20.0 GB] factor at s = 1.534025e-9: ok
+[   301.66 s, rss 20.0 GB] factor at s = 1.353168e-8: ok
+[   407.81 s, rss 20.0 GB] F(y): lambda_min estimate 2.552933e-8, proven >= 1.352482e-8
+[   407.81 s, rss 20.0 GB] done; peak rss 20.0 GB
+	Command being timed: "src/certifier/target/release/certify dense-ldos --spec in/ldos-L4-imchi2-k.json --g in/dense/ldos-L4.G.c128 --threads 96 --y runs/20261102T205800Z-H200-l1route-L4-imchi2-eps2e-8-ipm-gpu/y.npy"
+	User time (seconds): 8835.58
+	System time (seconds): 153.20
+	Percent of CPU this job got: 2197%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 6:49.06
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 20996676
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 40811389
+	Voluntary context switches: 862590
+	Involuntary context switches: 266206
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 128
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

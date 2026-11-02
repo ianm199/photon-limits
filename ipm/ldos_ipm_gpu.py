@@ -226,14 +226,60 @@ def chol_or_none(be, A):
         return None
 
 
+def start_point(pr, mode, x0, s0, nz, dualfeas_mult=2.0):
+    """X0, S0, y0 for the infeasible-start IPM.
+    'scaled': X0 = x0 I, S0 = s0 I, y0 = 0.
+    'sdpt3':  X0 = xi I, S0 = eta I with SDPT3's infeaspt rule from |b_k|, ||A_k||_F, ||C||_F.
+    'dualfeas': X0 = x0 I; y0 = c * (identity direction F_nu), with c doubled until
+                S0 = A*(y0) - C is positive definite, then doubled once more."""
+    be, xp, n, N = pr.be, pr.be.xp, pr.n, pr.N
+    y = xp.zeros(pr.m)
+    if mode == "sdpt3":
+        qn = xp.sqrt(xp.sum(xp.abs(pr.K) ** 2, axis=1))       # ||q_k||, A_k = Herm(alpha e_k q_k^H)
+        normA = xp.concatenate([qn / np.sqrt(2), qn / np.sqrt(2), xp.ones(1)])
+        normC = float(xp.sqrt(2 * xp.sum(xp.abs(pr.f) ** 2) + n * pr.eps ** 2))
+        b = pr.b
+        xi = max(10.0, np.sqrt(n), n * float(xp.max((1 + xp.abs(b)) / (1 + normA))))
+        eta = max(10.0, np.sqrt(n), float(xp.max(normA)), normC)
+        return xi * xp.eye(n, dtype=xp.complex128), eta * xp.eye(n, dtype=xp.complex128), y, dict(xi=xi, eta=eta)
+    X = x0 * xp.eye(n, dtype=xp.complex128)
+    if mode == "scaled":
+        return X, s0 * xp.eye(n, dtype=xp.complex128), y, {}
+    assert mode == "dualfeas"
+    dirn = xp.zeros(pr.m)
+    dirn[:N] = -nz["w_re"]
+    dirn[N:2 * N] = -nz["w_im"]
+    dirn[2 * N] = nz["kappa"]
+    c = 1.0
+    for _ in range(80):
+        S = pr.At(c * dirn)
+        pr.sub_C(S)
+        if chol_or_none(be, S) is not None:
+            break
+        c *= 2
+    c *= dualfeas_mult
+    S = pr.At(c * dirn)
+    pr.sub_C(S)
+    # centered start: X0 = s S0^-1 with tr X0 = n x0, so X0 S0 = s I
+    Lc = be.chol(S)
+    Li = be.tri(Lc, xp.eye(n, dtype=xp.complex128))
+    X = Li.conj().T @ Li
+    del Lc, Li
+    sc = n * x0 / float(xp.real(xp.trace(X)))
+    X *= sc
+    herm_(X)
+    return X, S, c * dirn, dict(c=c, centered_mu=sc)
+
+
 def solve(pr, max_iter=150, tol=1e-9, ptol=1e-8, dstall=0.0, x0=1.0, s0=1.0, tau=0.95,
-          log=None, time_limit=None, on_iter=None, lowmem=False):
+          log=None, time_limit=None, on_iter=None, lowmem=False, start="scaled", nz=None,
+          sigma_floor=0.0, dualfeas_mult=2.0):
     be = pr.be
     xp = be.xp
     n, m = pr.n, pr.m
-    X = x0 * xp.eye(n, dtype=xp.complex128)
-    S = s0 * xp.eye(n, dtype=xp.complex128)
-    y = xp.zeros(m)
+    X, S, y, sinfo = start_point(pr, start, x0, s0, nz, dualfeas_mult)
+    if log:
+        print(json.dumps(dict(start=start, **sinfo)), file=log, flush=True)
     t0 = time.time()
     hist, stall = [], 0
     Sc_next = Xc_next = None
@@ -361,6 +407,8 @@ def solve(pr, max_iter=150, tol=1e-9, ptol=1e-8, dstall=0.0, x0=1.0, s0=1.0, tau
         mu_aff = float(xp.real(xp.vdot(X, S) + ad * xp.vdot(X, dSa) + ap * xp.vdot(dXa, S)
                                + ap * ad * xp.vdot(dXa, dSa))) / n
         sigma = min(1.0, (mu_aff / mu) ** 3)
+        if sigma_floor and len(hist) > 1 and min(hist[-2].get("ap", 1), hist[-2].get("ad", 1)) < 0.2:
+            sigma = max(sigma, sigma_floor)
         corr = dXa @ dSa
         del dXa, dSa, dya
         Hc = herm_(corr @ W)
@@ -425,8 +473,15 @@ def main(argv=None):
     ap.add_argument("--s0", type=float, default=1000.0)
     ap.add_argument("--time-limit", type=float)
     ap.add_argument("--managed", action="store_true", help="CUDA managed memory (oversubscribe HBM)")
+    ap.add_argument("--start", choices=["scaled", "sdpt3", "dualfeas"], default="scaled")
+    ap.add_argument("--dualfeas-mult", type=float, default=2.0,
+                    help="multiple of the smallest feasible c for the dual-feasible start")
+    ap.add_argument("--sigma-floor", type=float, default=0.0,
+                    help="centering floor after an iteration whose step was below 0.2")
     ap.add_argument("--lowmem", action="store_true",
                     help="recompute the Cholesky factors of X and S where needed instead of keeping them")
+    ap.add_argument("--keep-from", type=int, default=0,
+                    help="also save every dual iterate from this iteration on as y_itNNN.npy (NNN = trace record)")
     a = ap.parse_args(argv)
     os.makedirs(a.out, exist_ok=True)
     be = Backend(a.device)
@@ -442,11 +497,16 @@ def main(argv=None):
     nz = spec["normalization"]
 
     def save_y(it, y):
-        np.save(os.path.join(a.out, "y_last.npy"), sdpa_y(be.asnumpy(y), N, nz["kappa"], nz["w_re"], nz["w_im"]))
+        ys = sdpa_y(be.asnumpy(y), N, nz["kappa"], nz["w_re"], nz["w_im"])
+        np.save(os.path.join(a.out, "y_last.npy"), ys)
+        if a.keep_from and it + 1 >= a.keep_from:
+            np.save(os.path.join(a.out, f"y_it{it + 1:03d}.npy"), ys)
 
     with open(os.path.join(a.out, "trace.jsonl"), "w") as log:
         X, y, hist = solve(pr, max_iter=a.max_iter, tol=a.tol, ptol=a.ptol, dstall=a.dstall, x0=a.x0, s0=a.s0,
-                           log=log, time_limit=a.time_limit, on_iter=save_y, lowmem=a.lowmem)
+                           log=log, time_limit=a.time_limit, on_iter=save_y, lowmem=a.lowmem,
+                           start=a.start, nz=spec["normalization"], sigma_floor=a.sigma_floor,
+                           dualfeas_mult=a.dualfeas_mult)
     yh = be.asnumpy(y)
     ys = sdpa_y(yh, N, nz["kappa"], nz["w_re"], nz["w_im"])
     np.save(os.path.join(a.out, "y.npy"), ys)
