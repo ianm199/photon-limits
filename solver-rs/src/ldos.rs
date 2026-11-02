@@ -13,8 +13,7 @@
 
 use std::cell::RefCell;
 
-use faer::linalg::matmul::matmul;
-use faer::{Accum, Mat, MatRef, Par, c64};
+use faer::{Mat, c64};
 
 use crate::eig::{self, EigPair};
 use crate::error::SolverError;
@@ -38,6 +37,9 @@ pub struct LdosSdp {
     /// Threads for the dense G products. Each thread takes fixed 16-column
     /// chunks, so results do not depend on the thread count.
     pub threads: usize,
+    /// Solve with C − εI (file units) in place of C, so a converged dual has
+    /// F(y) ⪰ εI on the original problem and certifies with no correction.
+    pub strict_eps: f64,
 }
 
 fn czero() -> c64 {
@@ -61,6 +63,7 @@ impl LdosSdp {
             cache: RefCell::new(Vec::new()),
             lanczos_steps: 300,
             threads: threads.max(1),
+            strict_eps: 0.0,
         };
         let (norms, c_norm) = op.row_norms();
         let mut b_file = vec![0.0; m];
@@ -318,7 +321,8 @@ impl SdpOperator<f64> for LdosSdp {
                 }
                 obj += 0.5 * (su[k] * (-0.5 * gzv).re + sv[k] * (-0.5 * gzu).re);
             }
-            out[0] = -(obj / self.green.rho_vac) / sc.obj;
+            let uv: f64 = u.block(b0).iter().zip(v.unwrap_or(u).block(b0)).map(|(a, b)| a * b).sum();
+            out[0] = (-(obj / self.green.rho_vac) - self.strict_eps * uv) / sc.obj;
         });
     }
 
@@ -358,6 +362,12 @@ impl SdpOperator<f64> for LdosSdp {
                     ob[(n + j) * r + k] = gzj.im;
                 }
                 ob[2 * n * r + k] = gs;
+            }
+            if self.strict_eps != 0.0 {
+                let e = -w[0] * self.strict_eps / sc.obj;
+                for (o, x) in ob.iter_mut().zip(v.block(b0)) {
+                    *o += e * x;
+                }
             }
         });
     }

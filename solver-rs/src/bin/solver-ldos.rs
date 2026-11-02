@@ -31,7 +31,8 @@ const USAGE: &str = "usage: solver-ldos --l-cells N --theta T --kappa K --out DI
   --tile N              G column tile for the sparse solves (default 256)
   --green dense|lu      G as a stored dense matrix or through the sparse LU of M
                         (default dense up to 80 cells, about 6,400 pixels)
-  --threads N           threads for the G products (default 1)";
+  --threads N           threads for the G products (default 1)
+  --strict-eps E        solve with C − εI, so F(y) ⪰ εI on the original problem (file units)";
 
 fn npy(path: &Path, y: &[f64]) -> Result<String, SolverError> {
     let mut header = format!("{{'descr': '<f8', 'fortran_order': False, 'shape': ({},), }}", y.len());
@@ -132,7 +133,8 @@ fn run(raw: &[String]) -> Result<bool, SolverError> {
     let chi = c64::new(5.0, chi_im);
     let t1 = std::time::Instant::now();
     let threads = num("--threads")?.unwrap_or(1.0) as usize;
-    let op = LdosSdp::new(green, chi, theta, kappa, true, threads)?;
+    let mut op = LdosSdp::new(green, chi, theta, kappa, true, threads)?;
+    op.strict_eps = num("--strict-eps")?.unwrap_or(0.0);
     let setup_s = t1.elapsed().as_secs_f64();
     let m = op.layout().m;
     o.sense = Sense { scale, offset: 1.0 };
@@ -165,7 +167,7 @@ fn run(raw: &[String]) -> Result<bool, SolverError> {
     let config = json!({"solver": "solver-ldos", "l_cells": l_cells, "chi_im": chi_im, "theta": theta, "kappa": kappa,
         "precgd": o.precgd, "precgd_eta": o.precgd_eta, "tol": o.tol, "rho0": o.rho0, "rho_factor": o.rho_factor, "lbfgs_mem": o.lbfgs_mem, "max_inner": o.max_inner, "max_outer": o.max_outer, "patience": o.patience, "target_bound": o.target_bound,
         "green_build_s": build_s, "operator_setup_s": setup_s, "deterministic": o.deterministic,
-        "threads": threads, "green_mode": if dense { "dense" } else { "lu" }, "precision": "f64", "complex_native": false, "row_scaling": true, "instance": format!("ldos-L{l_cells}cells-imchi{chi_im:e}")});
+        "strict_eps": op.strict_eps, "threads": threads, "green_mode": if dense { "dense" } else { "lu" }, "precision": "f64", "complex_native": false, "row_scaling": true, "instance": format!("ldos-L{l_cells}cells-imchi{chi_im:e}")});
     std::fs::write(out.join("config.json"), format!("{config:#}\n")).map_err(|e| SolverError::io(out.join("config.json"), e))?;
     let mut writer = RunWriter::new(&out, cert, o.deterministic)?;
     let sol = alm::solve::<f64, _>(&op, &o, &mut writer)?;

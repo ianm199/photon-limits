@@ -41,7 +41,9 @@ mkdir -p $P
     script+="
 wait
 echo done > runs/${STAMP}-ldos-DONE"
-    printf '%s\n' "$script" | "$POD" ssh "cd /workspace && cat > ldos-${STAMP}.sh && nohup bash ldos-${STAMP}.sh > ldos-${STAMP}.log 2>&1 < /dev/null & sleep 2; ls /workspace/runs"
+    printf '%s\n' "$script" > "/tmp/ldos-${STAMP}.sh"
+    "$POD" push "/tmp/ldos-${STAMP}.sh"
+    "$POD" ssh "cd /workspace && nohup bash in/ldos-${STAMP}.sh > ldos-${STAMP}.log 2>&1 < /dev/null & sleep 5; ls /workspace/runs"
     ;;
   check)
     "$POD" ssh "cd /workspace/runs; for d in *-ldos-*-solver-rs; do echo \"== \$d\"; [ -f \$d/summary.json ] && jq -c '{status,outer_iters,best_certified}' \$d/summary.json; [ -f \$d/trace.jsonl ] && tail -1 \$d/trace.jsonl | jq -c '{iter,inner_iters,rank,rho,pinf,dinf,predicted_certified}'; [ -f \$d/certify.jsonl ] && jq -sc 'map([.iter,.certified_bound])' \$d/certify.jsonl; tail -1 \$d/stderr.txt; done; ls *ldos-DONE 2>/dev/null; uptime"
