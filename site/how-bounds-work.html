@@ -1,0 +1,1058 @@
+<title>How the Bounds Work</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: one reading column; every figure is a dark instrument panel that can expand to fill the screen. */
+:root {
+  --bg: #0d1014; --surface: #141920; --fg: #e3e8ee; --muted: #9aa4af; --rule: #28303a;
+  --accent: #4fd1c5; --warn: #f0b45a; --bad: #ff7a8c; --ok: #6fd28f;
+  --chip-bg: #1a2029; --link: #8ccaf0; --focus: #8ccaf0;
+  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", "IBM Plex Sans", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) {
+  --bg: #f4f5f7; --surface: #ffffff; --fg: #16191e; --muted: #5a6370; --rule: #d6dbe1;
+  --accent: #0e7068; --warn: #9a5b00; --bad: #b3213a; --ok: #1d7a3e;
+  --chip-bg: #e9ecf0; --link: #0b5f8a; --focus: #0b5f8a; color-scheme: light; } }
+:root[data-theme="light"] {
+  --bg: #f4f5f7; --surface: #ffffff; --fg: #16191e; --muted: #5a6370; --rule: #d6dbe1;
+  --accent: #0e7068; --warn: #9a5b00; --bad: #b3213a; --ok: #1d7a3e;
+  --chip-bg: #e9ecf0; --link: #0b5f8a; --focus: #0b5f8a; color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 16.5px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 64px; }
+.page { max-width: 1040px; margin: 0 auto; display: grid; gap: 44px; }
+.col { min-width: 0; }
+.col > * { max-width: 70ch; }
+.col > .wide { max-width: none; }
+h1, h2, h3 { font-family: var(--f-display); line-height: 1.2; text-wrap: balance; margin: 0; }
+h1 { font-size: 2.1rem; font-weight: 600; }
+h2 { font-size: 1.45rem; font-weight: 600; margin-bottom: 10px; }
+h3 { font-size: 1.1rem; font-weight: 600; }
+p { margin: 0 0 12px; }
+a { color: var(--link); }
+a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.eyebrow { font-family: var(--f-mono); font-size: 12.5px; letter-spacing: .06em; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
+.lede { font-size: 1.12rem; }
+.muted { color: var(--muted); }
+.mono { font-family: var(--f-mono); font-size: .92em; }
+.secnum { font-family: var(--f-mono); color: var(--accent); font-size: .8em; margin-right: 8px; }
+.fig { background: #0b1117; border: 1px solid #1f2a35; border-radius: 4px; overflow: hidden; margin: 18px 0; }
+.fig-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 12px; border-bottom: 1px solid #1f2a35; }
+.fig-label { font-family: var(--f-mono); font-size: 12.5px; color: #a3b2c0; min-width: 0; }
+.fig-expand { font: 500 12.5px var(--f-mono); color: #dfe7ee; background: #141d26; border: 1px solid #3b4856; border-radius: 3px; padding: 5px 10px; cursor: pointer; white-space: nowrap; }
+.fig-expand:hover { border-color: #2dd4bf; }
+.fig-scroll { overflow-x: auto; }
+.fig svg { display: block; width: 100%; height: auto; }
+.fig-scroll svg { min-width: 640px; }
+.fig figcaption { padding: 10px 14px 14px; font-size: 14px; color: #c3ccd5; border-top: 1px solid #1f2a35; }
+.fig figcaption b { color: #e3e8ee; }
+.fig.is-open { position: fixed; inset: 0; z-index: 999; margin: 0; overflow: auto; background: rgba(6,9,12,.97); display: flex; flex-direction: column; align-items: center; border: 0; border-radius: 0;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.fig.is-open .fig-bar, .fig.is-open figcaption, .fig.is-open .ctl { width: min(1500px, 94vw); }
+.fig.is-open .fig-scroll { overflow: auto; width: 100%; }
+.fig.is-open svg { width: min(1500px, max(900px, 94vw)); max-width: none; margin-inline: auto; }
+body.lb-open { overflow: hidden; }
+.stage { position: relative; height: clamp(280px, 54vw, 460px); }
+.stage.tall { height: clamp(380px, 62vw, 520px); }
+.fig.is-open .stage { width: min(1500px, 94vw); height: 72vh; flex: none; }
+.stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.tag3d { position: absolute; transform: translate(-50%, -100%); font: 500 11.5px var(--f-mono); color: #dfe7ee; background: rgba(11, 17, 23, 0.84); border: 1px solid #3b4856; border-radius: 3px; padding: 2px 7px; white-space: nowrap; pointer-events: none; }
+.tag3d.t-teal { color: #5eead4; border-color: #1f6f66; }
+.tag3d.t-amber { color: #f6c97a; border-color: #6b5326; }
+.fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #c3ccd5; padding: 20px; text-align: center; margin: 0; }
+.ctl { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; padding: 10px 14px; border-top: 1px solid #1f2a35; font: 500 12.5px var(--f-mono); color: #c3ccd5; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid #3b4856; border-radius: 3px; overflow: hidden; }
+.seg button, .btn { font: inherit; color: #c3ccd5; background: #141d26; border: 0; padding: 6px 11px; cursor: pointer; }
+.btn { border: 1px solid #3b4856; border-radius: 3px; }
+.btn:hover, .seg button:hover { color: #e3e8ee; }
+.seg button + button { border-left: 1px solid #3b4856; }
+.seg button[aria-pressed="true"] { background: #0f2a27; color: #5eead4; }
+.read { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.read b { color: #5eead4; font-weight: 500; }
+.read b.amber { color: #f6c97a; }
+.read b.grey { color: #dfe7ee; }
+.slider { display: flex; align-items: center; gap: 10px; flex: 1 1 260px; min-width: 0; }
+.slider input { flex: 1; min-width: 0; accent-color: #2dd4bf; }
+.slider output { color: #5eead4; min-width: 3.5em; }
+.readgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 8px 18px; width: 100%; }
+.readgrid div { min-width: 0; }
+.readgrid span { display: block; color: #8b98a6; font-size: 11.5px; letter-spacing: .04em; text-transform: uppercase; }
+.readgrid b { color: #e3e8ee; font-weight: 500; font-variant-numeric: tabular-nums; }
+.readgrid b.teal { color: #5eead4; }
+.callout { border-left: 3px solid var(--accent); padding: 4px 0 4px 14px; }
+.qa { border-top: 1px solid var(--rule); padding: 10px 0; }
+.qa:last-child { border-bottom: 1px solid var(--rule); }
+.qa summary { cursor: pointer; font-weight: 500; list-style: none; display: flex; gap: 10px; }
+.qa summary::-webkit-details-marker { display: none; }
+.qa summary::before { content: "+"; font-family: var(--f-mono); color: var(--accent); width: 1ch; flex: none; }
+.qa[open] summary::before { content: "−"; }
+.qa .ans { padding: 8px 0 2px 22px; color: var(--fg); }
+.qa .ans p:last-child { margin-bottom: 0; }
+footer { border-top: 2px solid var(--fg); padding-top: 14px; color: var(--muted); font-size: 14px; }
+@media (max-width: 640px) { h1 { font-size: 1.7rem; } .fig-label { font-size: 11.5px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<div class="page">
+  <header class="col">
+    <div class="eyebrow">Photonic performance bounds · status the evening of 2026-11-02</div>
+    <h1>How the Bounds Work</h1>
+    <p class="lede">This page explains the photonic-bounds project as it stands tonight. Each section has a picture you can drag or adjust. The numbers come from the project's run log, design notes and certifier output. The 3D shapes are cartoons of the ideas, and each caption says which parts are real data.</p>
+  </header>
+
+  <!-- 1 -->
+  <section class="col" id="s-bound">
+    <h2><span class="secnum">1</span>What a bound is</h2>
+    <p>A designer controls a small square of material, and each pixel in it is silicon or glass. In the Stanford mode converter the square has 400 pixels, so there are 2<sup>400</sup> possible devices. An optimizer searches that space and returns one good design. The best design found converts 96.59% of the incoming light into the wanted output.</p>
+    <p>A bound answers a different question. It proves that no design in the square can beat some number. For the mode converter that number is 0.97865. So any design anyone will ever find can gain at most about 1.3 percentage points over the one we have.</p>
+    <p>Picture every possible design as a spot on a landscape, with height equal to performance. An optimizer climbs to a high spot. A bound is a ceiling held over the whole landscape, proven to sit above every peak, including peaks nobody has found.</p>
+
+    <figure class="fig wide" id="fig-land">
+      <div class="fig-bar"><span class="fig-label">Figure 1 · The design landscape and its ceiling (drag to rotate)</span><button type="button" class="fig-expand" aria-expanded="false" aria-controls="fig-land">⛶ expand</button></div>
+      <div class="stage" id="land-stage">
+        <canvas id="land-canvas" aria-label="3D terrain of design performance with a marked highest peak, a translucent ceiling plane above every peak, and an optional smooth dome covering the terrain"></canvas>
+        <div class="tag3d" data-at="peak">Best design found · 0.9659</div>
+        <div class="tag3d t-teal" data-at="ceil" id="land-ceil-tag">Certified ceiling · 0.97865</div>
+        <p class="fallback" id="land-fallback" hidden>This browser could not start 3D rendering. The idea: a terrain of designs, a marked highest peak at 0.9659, and a flat ceiling at 0.97865 above every peak.</p>
+      </div>
+      <div class="ctl">
+        <div class="seg" role="group" aria-label="View">
+          <button type="button" id="land-real" aria-pressed="true">Real designs</button>
+          <button type="button" id="land-relax" aria-pressed="false">Relaxed problem</button>
+        </div>
+        <div class="read"><span>Best design <b class="grey">0.9659</b></span><span>Ceiling <b>0.97865</b></span><span>Headroom <b>≤ 1.27 points</b></span></div>
+      </div>
+      <figcaption id="land-caption"><b>Real designs</b> shows a terrain whose height is a design's score; the white marker is the best design found. The teal plane is the certified ceiling. <b>Relaxed problem</b> adds a smooth dome that covers the whole terrain. Its top is easy to find and prove, and its height sets the ceiling (text below). The terrain is a cartoon: the real space has 400 yes-or-no dimensions. Only the two heights, 0.9659 and 0.97865, are real numbers from the Stanford mode converter.</figcaption>
+    </figure>
+
+    <p>Nobody can check 2<sup>400</sup> designs, so the project solves an easier problem whose answer is guaranteed to be at least as high. It loosens each yes-or-no pixel choice into a smooth problem that contains every real design and more. Every real design is still inside it, so its top sits at or above the best real design. It is also convex, shaped like a single dome with no false summits, so its top can be found reliably. This loosened problem is called a <b>relaxation</b>.</p>
+    <p>The relaxation used here is a <b>semidefinite program</b>, or SDP. Its unknown is a large matrix that records how the fields at every pair of pixels relate. Its main constraint is that this matrix is positive semidefinite, which means it has no negative eigenvalues. The relaxed problem's top is the SDP's optimum.</p>
+    <p>The proof comes from the matching problem on the other side, called the dual. The dual's unknown is a vector y with one multiplier per constraint. Any y that makes a certain matrix F(y) positive semidefinite proves that the optimum is at most c·y, a weighted sum of the multipliers. That y is the <b>certificate</b>. Checking a certificate is much easier than finding one, and section 3 is built on that difference.</p>
+  </section>
+
+  <!-- 2 -->
+  <section class="col" id="s-size">
+    <h2><span class="secnum">2</span>Sizes in wavelengths</h2>
+    <p>Problem size is measured in wavelengths of light, written λ. The project's main problem family comes from a 2025 Princeton paper. A tiny light source, such as a quantum dot, sits just outside a square of side L. The structure in the square should make the source emit as fast as possible. The physicists' name for that emission rate is the local density of states, or LDOS. The score η is the speed-up over empty space, so η = 3 means three times faster.</p>
+    <p>The grid has 40 pixels per wavelength. A square of side L wavelengths therefore holds 40L × 40L pixels. The SDP matrix has one row and column per pixel plus one more for normalization, so its side n is 1,600L² + 1.</p>
+
+    <figure class="fig wide" id="fig-size">
+      <div class="fig-bar"><span class="fig-label">Figure 2 · The design square at each size (drag to rotate)</span><button type="button" class="fig-expand" aria-expanded="false" aria-controls="fig-size">⛶ expand</button></div>
+      <div class="stage" id="size-stage">
+        <canvas id="size-canvas" aria-label="3D view of a light emitter beside a square design region drawn as a pixel grid, with circular waves spreading from the emitter; the square grows with the slider"></canvas>
+        <div class="tag3d t-amber" data-at="emitter">Emitter</div>
+        <div class="tag3d t-teal" data-at="square" id="size-sq-tag">Design square · 1λ</div>
+        <div class="tag3d" data-at="princeton">6λ · 57,600 px</div>
+        <p class="fallback" id="size-fallback" hidden>This browser could not start 3D rendering. The slider and readouts below still work.</p>
+      </div>
+      <div class="ctl">
+        <label class="slider" for="size-L">Side L <input type="range" id="size-L" min="0" max="5" step="1" value="1" aria-describedby="size-L-out"><output id="size-L-out" for="size-L">1λ</output></label>
+        <div class="readgrid">
+          <div><span>Pixels</span><b id="size-px">40 × 40 = 1,600</b></div>
+          <div><span>Matrix side n</span><b id="size-n">1,601</b></div>
+          <div><span>One dense matrix (16·n² bytes)</span><b id="size-mem">41 MB</b></div>
+          <div><span>Certified ceiling, Im χ = 1e-2</span><b class="teal" id="size-ceil">3.81</b></div>
+          <div><span>Against Princeton's 57,600</span><b id="size-pr">3% of it</b></div>
+        </div>
+      </div>
+      <figcaption>The grid lines are the real pixel grid at λ/40, so the square gets denser as it grows. The rings are the emitted wave, drawn at a fixed wavelength. The dashed grey square is 6λ wide. It holds 240 × 240 = 57,600 pixels on this grid, the same count as Princeton's largest 2D bound. Ceilings are certified values at material loss Im χ = 1e-2 (section 6). 4λ is running on an H200 tonight; 7λ is the target.</figcaption>
+    </figure>
+
+    <p>Two growth rules carry most of this project. The pixel count grows with L². A dense n × n matrix has n² entries, and n itself grows with L², so dense memory grows with L⁴. Going from 3λ to 7λ multiplies the pixel count by about 5.4 and dense memory by about 30.</p>
+    <p>Physical size also makes the math harder on its own. Inside a box, sources can be arranged so that their waves cancel everywhere outside the box. Such a pattern sends no light out, so the score barely notices it. Only absorption in the material, written Im χ, gives it any cost. A larger box has room for many more of these non-radiating patterns. Each one is a direction in which the problem is almost flat, and section 4 shows why flat directions stall some solvers.</p>
+    <p>The project tested this directly. The low-rank solver stalled on a 1λ problem built on a coarse λ/20 grid in the same way it stalled on the λ/40 grid. A quarter of the pixels did not help, because the box was the same physical size.</p>
+  </section>
+
+  <!-- 3 -->
+  <section class="col" id="s-roles">
+    <h2><span class="secnum">3</span>Who does what: solver, certificate, certifier</h2>
+    <p>The project splits the work into programs that do not trust each other. The builder turns the physics into an instance file and records its sha256 hash. The solver reads the instance and returns a certificate y. The certifier reads the same instance and the certificate, then either proves a bound or refuses.</p>
+
+    <figure class="fig wide" id="fig-roles">
+      <div class="fig-bar"><span class="fig-label">Figure 3 · The pipeline from physics to reported bound</span><button type="button" class="fig-expand" aria-expanded="false" aria-controls="fig-roles">⛶ expand</button></div>
+      <div class="fig-scroll">
+        <svg viewBox="0 0 900 668" role="img" aria-label="Pipeline diagram. Builder feeds three solvers: low-rank solvers, dashed because they stall past 1 wavelength; the interior-point solver on GPU; and a sparse solver still being built. The interior-point solver sends certificate y to the certifier band, which runs on CPU and is trusted. A sparse certifier mode feeds the band. Planted bad certificates must be refused. verify2 re-proves the same y. The certifier outputs the reported bound.">
+          <defs>
+            <marker id="ah-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7d8b99"/></marker>
+            <marker id="ah-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2dd4bf"/></marker>
+          </defs>
+          <rect x="0" y="0" width="900" height="668" fill="#0b1117"/>
+
+          <!-- edges -->
+          <g fill="none" stroke-width="1.8">
+            <path d="M335 48 H22 V326" stroke="#7d8b99" marker-end="url(#ah-g)"/>
+            <path d="M450 76 V104" stroke="#7d8b99"/>
+            <path d="M450 104 V136" stroke="#7d8b99" marker-end="url(#ah-g)"/>
+            <path d="M450 104 H155 V136" stroke="#7d8b99" stroke-dasharray="6 4" marker-end="url(#ah-g)"/>
+            <path d="M450 104 H745 V136" stroke="#2dd4bf" stroke-dasharray="6 4" marker-end="url(#ah-t)"/>
+            <path d="M155 198 V326" stroke="#7d8b99" stroke-dasharray="6 4" marker-end="url(#ah-g)"/>
+            <path d="M450 198 V326" stroke="#2dd4bf" stroke-width="2.4" marker-end="url(#ah-t)"/>
+            <path d="M745 198 V232" stroke="#2dd4bf" stroke-dasharray="6 4" marker-end="url(#ah-t)"/>
+            <path d="M745 294 V326" stroke="#2dd4bf" marker-end="url(#ah-t)"/>
+            <path d="M165 450 V412" stroke="#7d8b99" marker-end="url(#ah-g)"/>
+            <path d="M735 408 V446" stroke="#2dd4bf" marker-end="url(#ah-t)"/>
+            <path d="M450 408 V546" stroke="#7d8b99" stroke-width="2.4" marker-end="url(#ah-g)"/>
+          </g>
+
+          <!-- builder -->
+          <rect x="335" y="20" width="230" height="56" rx="4" fill="#18212b" stroke="#4a5866" stroke-width="1.5"/>
+          <text x="450" y="44" fill="#e3e8ee" font-family="IBM Plex Sans, sans-serif" font-size="15" font-weight="600" text-anchor="middle">Builder</text>
+          <text x="450" y="64" fill="#a3b2c0" font-family="IBM Plex Mono, monospace" font-size="11.5" text-anchor="middle">physics → instance + sha256</text>
+
+          <!-- row 2 -->
+          <rect x="40" y="140" width="230" height="58" rx="4" fill="#141a21" stroke="#5d6b79" stroke-width="1.5" stroke-dasharray="6 4"/>
+          <text x="155" y="165" fill="#c9d4de" font-family="IBM Plex Sans, sans-serif" font-size="15" font-weight="600" text-anchor="middle">Low-rank solvers</text>
+          <text x="155" y="185" fill="#a3b2c0" font-family="IBM Plex Mono, monospace" font-size="11.5" text-anchor="middle">GPU · stall past 1λ</text>
+
+          <rect x="335" y="140" width="230" height="58" rx="4" fill="#0f2a27" stroke="#2dd4bf" stroke-width="1.8"/>
+          <text x="450" y="165" fill="#e3e8ee" font-family="IBM Plex Sans, sans-serif" font-size="15" font-weight="600" text-anchor="middle">Interior-point solver</text>
+          <text x="450" y="185" fill="#8fe9dc" font-family="IBM Plex Mono, monospace" font-size="11.5" text-anchor="middle">GPU · untrusted · fast</text>
+
+          <rect x="630" y="140" width="230" height="58" rx="4" fill="#0d1e1d" stroke="#2dd4bf" stroke-width="1.5" stroke-dasharray="6 4"/>
+          <text x="745" y="165" fill="#e3e8ee" font-family="IBM Plex Sans, sans-serif" font-size="15" font-weight="600" text-anchor="middle">Sparse solver</text>
+          <text x="745" y="185" fill="#8fe9dc" font-family="IBM Plex Mono, monospace" font-size="11.5" text-anchor="middle">being built</text>
+
+          <!-- sparse certifier mode -->
+          <rect x="630" y="236" width="230" height="58" rx="4" fill="#0f2a27" stroke="#2dd4bf" stroke-width="1.8"/>
+          <text x="745" y="261" fill="#e3e8ee" font-family="IBM Plex Sans, sans-serif" font-size="15" font-weight="600" text-anchor="middle">Sparse certifier mode</text>
+          <text x="745" y="281" fill="#8fe9dc" font-family="IBM Plex Mono, monospace" font-size="11.5" text-anchor="middle">no G matrix · 30 s at 7λ</text>
+          <circle cx="856" cy="240" r="11" fill="#f0b45a"/>
+          <text x="856" y="245" fill="#0b1117" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="700" text-anchor="middle">?</text>
+
+          <!-- certifier band -->
+          <rect x="12" y="330" width="876" height="78" rx="4" fill="#18212b" stroke="#4a5866" stroke-width="1.8"/>
+          <text x="40" y="363" fill="#e3e8ee" font-family="IBM Plex Sans, sans-serif" font-size="17" font-weight="600">Certifier</text>
+          <text x="40" y="389" fill="#a3b2c0" font-family="IBM Plex Mono, monospace" font-size="12">CPU · trusted · exact rounding bounds</text>
+          <text x="864" y="363" fill="#c9d4de" font-family="IBM Plex Sans, sans-serif" font-size="13.5" text-anchor="end">proves F(y) ⪰ 0, or refuses</text>
+          <text x="864" y="389" fill="#a3b2c0" font-family="IBM Plex Mono, monospace" font-size="12" text-anchor="end">file · dense-ldos · sparse-ldos modes</text>
+
+          <!-- row 4 -->
+          <rect x="40" y="450" width="250" height="58" rx="4" fill="#18212b" stroke="#4a5866" stroke-width="1.5"/>
+          <text x="165" y="475" fill="#e3e8ee" font-family="IBM Plex Sans, sans-serif" font-size="15" font-weight="600" text-anchor="middle">Planted bad certificates</text>
+          <text x="165" y="495" fill="#a3b2c0" font-family="IBM Plex Mono, monospace" font-size="11.5" text-anchor="middle">378 tried · none passed</text>
+
+          <rect x="610" y="450" width="250" height="58" rx="4" fill="#0f2a27" stroke="#2dd4bf" stroke-width="1.8"/>
+          <text x="735" y="475" fill="#e3e8ee" font-family="IBM Plex Sans, sans-serif" font-size="15" font-weight="600" text-anchor="middle">verify2</text>
+          <text x="735" y="495" fill="#8fe9dc" font-family="IBM Plex Mono, monospace" font-size="11.5" text-anchor="middle">second certifier · Python</text>
+
+          <!-- reported -->
+          <rect x="335" y="550" width="230" height="58" rx="4" fill="#18212b" stroke="#4a5866" stroke-width="1.5"/>
+          <text x="450" y="575" fill="#e3e8ee" font-family="IBM Plex Sans, sans-serif" font-size="15" font-weight="600" text-anchor="middle">Reported bound</text>
+          <text x="450" y="595" fill="#a3b2c0" font-family="IBM Plex Mono, monospace" font-size="11.5" text-anchor="middle">certified numbers only</text>
+
+          <!-- pills -->
+          <g font-family="IBM Plex Mono, monospace" font-size="11.5" text-anchor="middle">
+            <rect x="85" y="39" width="190" height="19" rx="9.5" fill="#0f1a22" stroke="#4a5866"/><text x="180" y="52.5" fill="#c9d4de">same instance, read again</text>
+            <rect x="414" y="95" width="72" height="19" rx="9.5" fill="#0f1a22" stroke="#4a5866"/><text x="450" y="108.5" fill="#c9d4de">instance</text>
+            <rect x="90" y="253" width="130" height="19" rx="9.5" fill="#0f1a22" stroke="#4a5866"/><text x="155" y="266.5" fill="#a3b2c0">y · loose past 1λ</text>
+            <rect x="397" y="253" width="106" height="19" rx="9.5" fill="#0f2a27" stroke="#2dd4bf"/><text x="450" y="266.5" fill="#5eead4">certificate y</text>
+            <rect x="700" y="206" width="90" height="19" rx="9.5" fill="#0d1e1d" stroke="#2dd4bf"/><text x="745" y="219.5" fill="#5eead4">y · not yet</text>
+            <rect x="120" y="420" width="90" height="19" rx="9.5" fill="#0f1a22" stroke="#4a5866"/><text x="165" y="433.5" fill="#c9d4de">must refuse</text>
+            <rect x="668" y="418" width="134" height="19" rx="9.5" fill="#0f2a27" stroke="#2dd4bf"/><text x="735" y="431.5" fill="#5eead4">same y, re-proved</text>
+            <rect x="390" y="470" width="120" height="19" rx="9.5" fill="#0f1a22" stroke="#4a5866"/><text x="450" y="483.5" fill="#c9d4de">certified bound</text>
+          </g>
+
+          <!-- legend -->
+          <g font-family="IBM Plex Sans, sans-serif" font-size="12.5" fill="#c3ccd5">
+            <rect x="40" y="630" width="26" height="16" rx="3" fill="#18212b" stroke="#4a5866"/><text x="74" y="643">earlier pieces</text>
+            <rect x="200" y="630" width="26" height="16" rx="3" fill="#0f2a27" stroke="#2dd4bf"/><text x="234" y="643">added today</text>
+            <line x1="350" y1="638" x2="390" y2="638" stroke="#a3b2c0" stroke-width="1.8" stroke-dasharray="6 4"/><text x="398" y="643">stalled, or not live yet</text>
+            <circle cx="590" cy="638" r="9" fill="#f0b45a"/><text x="590" y="642.5" fill="#0b1117" font-weight="700" text-anchor="middle">?</text><text x="606" y="643">open question</text>
+          </g>
+        </svg>
+      </div>
+      <figcaption>The <b>interior-point solver</b> is the solver of record (section 4). The <b>low-rank solvers</b>, the project's solver-rs and cuLoRADS, still produce valid certificates, but past 1λ those certificates are far too loose to use. The <b>certifier</b> reads the instance itself, so a solver cannot hand it a different problem. The <b>sparse certifier mode</b> already certifies the dense interior-point results bit for bit; the dashed path into it waits on the <b>sparse solver</b> (section 5). The question mark is its open risk: whether a real 7λ certificate clears the proof error. <b>verify2</b> and the <b>planted bad certificates</b> test the certifier from two sides (text below).</figcaption>
+    </figure>
+
+    <p>A solver bug can only waste time. The certifier proves F(y) positive semidefinite with its own arithmetic and its own rounding-error bounds. If y falls short, the certifier either adds a correction that raises the bound or refuses. Either way, the reported number is still a true ceiling. On the first GPU run, cuLoRADS printed "Problem Solved" at default settings while its own gap measure read 0.99. The certifier turned that output into a bound of 83.85 on a problem whose answer is 0.9786. The number was true and useless, which is the worst a solver bug can do.</p>
+    <p>The certifier is tested from two sides. First, planted bad certificates must never certify below the known optimum. That held for all 378 tried: 166 in the SDPA file mode, 60 in the dense mode, 114 through the command line and 38 in the sparse mode. Second, a separate program, verify2, was written from scratch in Python with an exact residual calculation. It agrees with the certifier on all 257 certificates it could load.</p>
+    <p>The solver runs on a GPU. The interior-point method spends about three quarters of its GPU time in large complex matrix multiplications, the work GPUs do best. At 2λ an H100 finished in 105 seconds; a CPU pod took 28 minutes for the same certified value.</p>
+    <p>The certifier stays on the CPU, for four reasons:</p>
+    <ul>
+      <li>Its proof assumes IEEE double-precision arithmetic with round-to-nearest and no fused multiply-add, plus exact rational arithmetic for the final sums. A small Rust program on a CPU guarantees both, and that keeps the trusted code small.</li>
+      <li>It runs once per bound, while the solver runs a hundred iterations, so its speed matters less.</li>
+      <li>At frontier size the proof is limited by accuracy. The low-precision tricks that make GPUs fast do not help there.</li>
+      <li>The cost is acceptable. The dense certifier projects to about 50 minutes for a 7λ bound on one 768 GB CPU machine. The sparse mode needs about 30 seconds on a desktop.</li>
+    </ul>
+  </section>
+
+  <!-- 4 -->
+  <section class="col" id="s-valley">
+    <h2><span class="secnum">4</span>Why the first solvers stalled, and why the interior-point method doesn't</h2>
+    <p>The first solvers were low-rank methods: the project's own solver-rs and cuLoRADS, a 2024 GPU solver from operations research. Both store the SDP matrix as a thin factor and walk downhill using the slope. Both converged on the 400-pixel mode converter and on the 0.5λ LDOS problem. At 1λ and above, both crawled.</p>
+    <p>The cause is the shape of the problem near its optimum. At the optimum you can measure the curvature in every direction. The project divided the smallest nonzero curvature by the largest:</p>
+    <ul>
+      <li>2.8e-6 on the 400-pixel mode converter and 3.7e-6 at 0.5λ, where the low-rank solver converged;</li>
+      <li>1.1e-7 at 1λ;</li>
+      <li>about 1e-10 at 2λ;</li>
+      <li>4.9e-11 on the 1,560-pixel mode converter, where 2,130 of 3,121 directions were flatter than 1e-8.</li>
+    </ul>
+    <p>The nearly flat directions are the non-radiating patterns from section 2. A larger box has more of them, and they get flatter.</p>
+
+    <figure class="fig wide" id="fig-valley">
+      <div class="fig-bar"><span class="fig-label">Figure 4 · A long, curved, nearly flat valley (drag to rotate)</span><button type="button" class="fig-expand" aria-expanded="false" aria-controls="fig-valley">⛶ expand</button></div>
+      <div class="stage tall" id="valley-stage">
+        <canvas id="valley-canvas" aria-label="3D surface with a long curved valley. Two balls start at the same point. The gradient ball bounces across the valley and then creeps along its floor. The Newton ball jumps along the valley to the bottom in about twenty steps."></canvas>
+        <div class="tag3d" data-at="start">Start</div>
+        <div class="tag3d t-teal" data-at="goal">Bottom of the valley</div>
+        <p class="fallback" id="valley-fallback" hidden>This browser could not start 3D rendering. The idea: on a curved, nearly flat valley, slope-only steps take about 9,600 steps here; Newton steps take about 20.</p>
+      </div>
+      <div class="ctl">
+        <button type="button" class="btn" id="valley-gd">Gradient steps</button>
+        <button type="button" class="btn" id="valley-nt">Newton steps</button>
+        <button type="button" class="btn" id="valley-reset">Reset</button>
+        <div class="read"><span>Gradient <b class="amber" id="valley-gd-count">0 steps</b></span><span>Newton <b id="valley-nt-count">0 steps</b></span></div>
+      </div>
+      <figcaption>The surface is the Rosenbrock function, a standard test with a curved valley whose floor is nearly flat. Height is drawn on a log scale so the floor stays visible. The <b>amber</b> ball takes gradient steps of fixed size, as the low-rank solvers' inner loop does: it bounces between the walls, then creeps along the floor and needs about 9,600 steps to get within 0.02 of the bottom. The <b>teal</b> ball takes Newton steps with a line search, as the interior-point method does, and arrives in about 20. The real problems have hundreds of thousands of directions and far flatter floors, but the step counts behave the same way.</figcaption>
+    </figure>
+
+    <p>A gradient step sees only the local slope. In a valley with steep walls and a nearly flat floor, the slope points mostly across the valley. So each step bounces from wall to wall and gains very little along the floor. At 1λ the low-rank solver's inner gradient stopped improving after about 1,000 steps and bounced between 0.4 and 300 for the remaining 3,000. cuLoRADS crept from 0.31 to 1.89 in three hours toward an optimum of 3.81.</p>
+    <p>Speed per step doesn't fix this. A faster GPU or a better kernel shortens each step, and the solver still needs the same thousands of steps. The project did speed up the step: a fix to one overloaded row of the constraint matrix made each low-rank step about five times faster on the GPU. The stall is about how many steps it takes, and at 1λ more steps bought nothing.</p>
+    <p>An interior-point method takes Newton steps. A Newton step uses the curvature as well as the slope, so it can move a long way along the valley floor in one step. Computing the step means solving a large linear system with a direct Cholesky factorization. Flat directions then cost digits of accuracy, and the step count stays about the same. The structured interior-point method converged in 62 to 117 iterations on every case so far, from 400 pixels to 14,400.</p>
+    <p>The method is fast enough because of a structure in this problem. Each pixel constraint touches one row and one column of the matrix. So the linear system for each Newton step can be built from four large matrix multiplications. One iteration costs about a dozen n³ operations. CSDP, a general-purpose solver, needed about 8 minutes per iteration at 1λ. The structured method needs 0.17 seconds per iteration there on an H100.</p>
+  </section>
+
+  <!-- 5 -->
+  <section class="col" id="s-sparse">
+    <h2><span class="secnum">5</span>Dense versus sparse</h2>
+    <p>The interior-point method stores dense matrices, with every entry of an n × n complex matrix at 16 bytes each. At 7λ one such matrix is about 98 GB. The solver holds 10 to 13 of them at once, about 1.0 to 1.3 TB, which takes a node with eight GPUs. Its work per iteration grows as n³, so one 7λ iteration costs about 160 times as much as one 3λ iteration.</p>
+    <p>The sparse form keeps the field at every grid point as an unknown. The physics becomes a short local equation at each point, linking it to its neighbors. The matrix gets bigger, with 343,361 rows at 7λ, and almost all of it is zero.</p>
+
+    <figure class="fig wide" id="fig-sparse">
+      <div class="fig-bar"><span class="fig-label">Figure 5 · What each form has to store</span><button type="button" class="fig-expand" aria-expanded="false" aria-controls="fig-sparse">⛶ expand</button></div>
+      <div class="stage tall" id="mat-stage">
+        <canvas id="mat-canvas" aria-label="Two matrix pictures side by side: a fully filled dense matrix and a sparse matrix whose few nonzero bands hug the diagonal, above a log-scale bar chart of memory against GPU memory sizes"></canvas>
+      </div>
+      <div class="ctl">
+        <label class="slider" for="mat-L">Side L <input type="range" id="mat-L" min="0" max="7" step="1" value="6"><output id="mat-L-out" for="mat-L">7λ</output></label>
+        <div class="readgrid">
+          <div><span>Dense matrix side n</span><b id="mat-n">78,401</b></div>
+          <div><span>Dense work per iteration vs 3λ</span><b id="mat-work">161×</b></div>
+          <div><span>Dense solver per iteration</span><b id="mat-iter">about 270 s on 8 × H200 (projected)</b></div>
+          <div><span>Sparse rows · factor nonzeros</span><b class="teal" id="mat-sp">343,361 · 30.6M</b></div>
+          <div><span>Sparse proof attempt (measured)</span><b class="teal" id="mat-att">13.3 s · 4.49 GB</b></div>
+        </div>
+      </div>
+      <figcaption><b>Left:</b> the dense matrix stores every entry. <b>Right:</b> the sparse matrix stores only a few bands near the diagonal (each grid point and its neighbors) plus one dense row and column for the normalization, drawn at the edge. The band pattern is drawn for a simple grid stencil and is illustrative. <b>Bars:</b> dense memory is 16·n² bytes per matrix and 10 to 13 matrices for the solver. Sparse memory is the certifier's measured peak for one proof attempt. Dense seconds per iteration are measured up to 4λ and projected at 5λ and 7λ. Sparse times are measured on one desktop with 8 threads.</figcaption>
+    </figure>
+
+    <p>The certifier's sparse mode already runs. It certified the four dense interior-point results at 0.5λ, 1λ and 2λ to the same bits. One proof attempt at 7λ takes about 13 seconds and 4.5 GB, and a full proof about 30 seconds. At 100 λ², a 10λ square, one attempt takes about 31 seconds and 9 GB.</p>
+    <p class="callout">The tradeoff is proven method against reach. The dense interior-point method is proven on this problem from 0.5λ to 3λ. Its memory runs out around 7 to 8λ, even on eight GPUs. The sparse route scales to 100 λ² and to 3D. Its solver is a new build, and it must reproduce the dense bounds at small sizes before anyone trusts it at a new size.</p>
+    <p>The sparse route has one open risk at 7λ, and it is the margin. The certificate must be strictly feasible by more than the certifier's proof error. That error grew from 1.4e-12 at 0.5λ to 1.1e-9 at 2λ. Only a real 7λ certificate will show whether the margin holds.</p>
+    <p>Princeton's public code, dolphindes, is the quick route past 57,600 unknowns, and a run with it is under way now. It already works in the sparse field form, and its output is a dual our sparse certifier can check. Its bound is looser than the full relaxation. Its pixel-level dual gives 4.5955 at 1λ against our 4.5733, and its fast constraint-descent mode landed 2 to 3% above that dual on a 400-pixel case.</p>
+  </section>
+
+  <!-- 6 -->
+  <section class="col" id="s-numbers">
+    <h2><span class="secnum">6</span>What the numbers say so far</h2>
+    <p>The LDOS ceiling grows fast with room to design. At Im χ = 1e-2, the certified ceiling rises from 1.65 at 0.5λ to 3.81 at 1λ, 12.69 at 2λ and 20.69 at 3λ. That is about 12 times more speed-up for 6 times the width. A real binary design reaches 3.49 at 1λ, which is within about 9% of that size's ceiling.</p>
+    <p>4λ, 25,600 pixels, is running on an H200 tonight. 7λ, 78,400 pixels, is the target: the first bound of this kind past Princeton's 57,600 unknowns.</p>
+
+    <figure class="fig wide" id="fig-numbers">
+      <div class="fig-bar"><span class="fig-label">Figure 6 · Certified ceilings, and two published bounds checked</span><button type="button" class="fig-expand" aria-expanded="false" aria-controls="fig-numbers">⛶ expand</button></div>
+      <div class="fig-scroll">
+        <svg viewBox="0 0 900 370" role="img" aria-label="Left: certified LDOS ceiling at Im chi 1e-2 against square width on a log scale, rising from 1.65 at 0.5 wavelengths to 20.69 at 3 wavelengths, with a binary design at 3.49 at 1 wavelength and 4 wavelengths running. Right: two number lines. Stanford: best design 0.9659, certified 0.9786, published 0.981. Princeton at 1 wavelength and Im chi 1e-4: their figure about 4.37 sits below the certified optimum 4.5733, while their code gives 4.5955.">
+          <rect x="0" y="0" width="900" height="370" fill="#0b1117"/>
+          <text x="80" y="26" fill="#e3e8ee" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600">LDOS speed-up ceiling, Im χ = 1e-2</text>
+          <g stroke="#1c2630" stroke-width="1">
+            <line x1="80" y1="300" x2="600" y2="300"/><line x1="80" y1="247" x2="600" y2="247"/><line x1="80" y1="177" x2="600" y2="177"/><line x1="80" y1="124" x2="600" y2="124"/><line x1="80" y1="71" x2="600" y2="71"/>
+          </g>
+          <g fill="#a3b2c0" font-family="IBM Plex Mono, monospace" font-size="11.5" text-anchor="end">
+            <text x="72" y="304">1×</text><text x="72" y="251">2×</text><text x="72" y="181">5×</text><text x="72" y="128">10×</text><text x="72" y="75">20×</text>
+          </g>
+          <g fill="#a3b2c0" font-family="IBM Plex Mono, monospace" font-size="11.5" text-anchor="middle">
+            <text x="140.5" y="320">0.5λ</text><text x="200.9" y="320">1λ</text><text x="321.9" y="320">2λ</text><text x="442.8" y="320">3λ</text><text x="563.7" y="320">4λ</text>
+            <text x="140.5" y="336">400</text><text x="200.9" y="336">1,600</text><text x="321.9" y="336">6,400</text><text x="442.8" y="336">14,400</text><text x="563.7" y="336">25,600</text>
+          </g>
+          <text x="340" y="358" fill="#a3b2c0" font-family="IBM Plex Sans, sans-serif" font-size="12" text-anchor="middle">square width and pixels (speed-up on a log scale)</text>
+          <polygon points="140.5,261.7 200.9,197.7 321.9,105.8 442.8,68.4 442.8,300 140.5,300" fill="#10201f"/>
+          <polyline points="140.5,261.7 200.9,197.7 321.9,105.8 442.8,68.4" fill="none" stroke="#2dd4bf" stroke-width="2.5"/>
+          <g fill="#2dd4bf"><circle cx="140.5" cy="261.7" r="5.5"/><circle cx="200.9" cy="197.7" r="5.5"/><circle cx="321.9" cy="105.8" r="5.5"/><circle cx="442.8" cy="68.4" r="5.5"/></g>
+          <g font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#5eead4" text-anchor="end">
+            <text x="132" y="254">1.65</text><text x="192" y="190">3.81</text><text x="313" y="98">12.69</text><text x="434" y="61">20.69</text>
+          </g>
+          <circle cx="200.9" cy="204.5" r="4" fill="#e3e8ee"/>
+          <text x="210" y="219" fill="#e3e8ee" font-family="IBM Plex Mono, monospace" font-size="11.5">3.49 binary design</text>
+          <line x1="563.7" y1="56" x2="563.7" y2="300" stroke="#2dd4bf" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <rect x="530" y="40" width="68" height="19" rx="9.5" fill="#0d1e1d" stroke="#2dd4bf"/>
+          <text x="564" y="53.5" fill="#5eead4" font-family="IBM Plex Mono, monospace" font-size="11.5" text-anchor="middle">running</text>
+
+          <line x1="620" y1="20" x2="620" y2="350" stroke="#1f2a35"/>
+          <text x="640" y="26" fill="#e3e8ee" font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600">Two published bounds, checked</text>
+
+          <text x="640" y="62" fill="#c9d4de" font-family="IBM Plex Sans, sans-serif" font-size="12.5">Stanford mode converter, 400 px</text>
+          <line x1="640" y1="120" x2="880" y2="120" stroke="#5d6b79"/>
+          <g fill="#a3b2c0" font-family="IBM Plex Mono, monospace" font-size="10.5" text-anchor="middle"><text x="652.6" y="136">0.965</text><text x="779" y="136">0.975</text></g>
+          <circle cx="664" cy="120" r="5" fill="#e3e8ee"/>
+          <text x="660" y="156" fill="#e3e8ee" font-family="IBM Plex Mono, monospace" font-size="11">0.9659 best design</text>
+          <line x1="825.1" y1="104" x2="825.1" y2="128" stroke="#2dd4bf" stroke-width="3"/>
+          <text x="819" y="100" fill="#5eead4" font-family="IBM Plex Mono, monospace" font-size="11" text-anchor="end">0.9786 certified</text>
+          <line x1="854.7" y1="88" x2="854.7" y2="128" stroke="#7d8b99" stroke-width="2" stroke-dasharray="4 3"/>
+          <text x="880" y="82" fill="#a3b2c0" font-family="IBM Plex Mono, monospace" font-size="11" text-anchor="end">0.981 published</text>
+
+          <text x="640" y="206" fill="#c9d4de" font-family="IBM Plex Sans, sans-serif" font-size="12.5">Princeton LDOS, 1λ, Im χ = 1e-4</text>
+          <rect x="640" y="238" width="205" height="22" fill="#2a1418"/>
+          <text x="646" y="253" fill="#ff8a9b" font-family="IBM Plex Mono, monospace" font-size="10.5">below the relaxation optimum</text>
+          <line x1="640" y1="260" x2="880" y2="260" stroke="#5d6b79"/>
+          <circle cx="692.5" cy="260" r="5" fill="none" stroke="#ff8a9b" stroke-width="2"/>
+          <text x="692.5" y="282" fill="#ff8a9b" font-family="IBM Plex Mono, monospace" font-size="11" text-anchor="middle">≈4.37 their figure</text>
+          <line x1="845" y1="238" x2="845" y2="268" stroke="#2dd4bf" stroke-width="3"/>
+          <text x="845" y="300" fill="#5eead4" font-family="IBM Plex Mono, monospace" font-size="11" text-anchor="end">4.5733 certified</text>
+          <line x1="861.6" y1="226" x2="861.6" y2="268" stroke="#7d8b99" stroke-width="2" stroke-dasharray="4 3"/>
+          <text x="880" y="220" fill="#a3b2c0" font-family="IBM Plex Mono, monospace" font-size="11" text-anchor="end">4.5955 their code</text>
+          <line x1="845" y1="268" x2="845" y2="288" stroke="#2dd4bf" stroke-width="1" stroke-dasharray="2 2"/>
+        </svg>
+      </div>
+      <figcaption><b>Left:</b> every teal point is a certified ceiling for Princeton's LDOS problem at Im χ = 1e-2, and the shaded area is the range allowed under each ceiling. The white dot is a real binary design at 1λ. The dashed line at 4λ marks the run in progress. <b>Right, top:</b> Stanford's published 0.981 sits above our corrected certified 0.9786; the gap comes from an early solver stop and a factor-of-2 error (text below). <b>Right, bottom:</b> a different loss level, Im χ = 1e-4. Our certified 4.5733 is also the relaxation's optimum, so a valid bound of Princeton's kind must sit at or above it. Their code does (4.5955). Their published figure point does not.</figcaption>
+    </figure>
+
+    <p>Stanford's published 0.981 has two problems. First, the solver stopped early; run to convergence, the same formulation gives 0.979039. Second, the code puts a factor of 2 on each local constraint's excitation term. An independent derivation confirms the factor, and with it corrected the certified bound is 0.97865.</p>
+    <p>Princeton's setup matches ours, and their own code lands just above our certified values, as a looser method should: 4.5955 against our 4.5733 at 1λ and Im χ = 1e-4. Their paper's Fig. 2a point at 1λ reads about 4.37. That is below the relaxation's optimum, where no valid bound of their kind can sit. The audit puts the likely cause in the published figure, with confidence 0.85. Both findings await review by a physicist.</p>
+  </section>
+
+  <!-- 7 -->
+  <section class="col" id="s-test">
+    <h2><span class="secnum">7</span>Self-test</h2>
+    <p class="muted">Answer each in your head, then click to check.</p>
+    <div class="wide" style="max-width:70ch">
+      <details class="qa"><summary>A solver returns a badly wrong certificate y. What is the worst thing that can happen to the reported bound?</summary>
+        <div class="ans"><p>The bound gets looser, or the certifier refuses. The certifier proves F(y) positive semidefinite itself, and it adds a correction or refuses when y falls short. So a bad solver can waste time and produce a useless number, like 83.85 for a problem whose answer is 0.9786. It cannot produce a false ceiling.</p></div></details>
+      <details class="qa"><summary>Going from 3λ to 7λ, roughly how much do the pixel count and the memory of one dense matrix grow?</summary>
+        <div class="ans"><p>Pixels grow with L², from 14,400 to 78,400, about 5.4 times. Dense memory grows with n², which is L⁴, from about 3.3 GB to about 98 GB, about 30 times.</p></div></details>
+      <details class="qa"><summary>Why does a bigger box make the problem harder, even at the same pixel count?</summary>
+        <div class="ans"><p>A bigger box fits more non-radiating patterns, arrangements of sources whose waves cancel outside the box. Only material loss penalizes them, so each one is a nearly flat direction. The flattest curvature fell from 3.7e-6 of the steepest at 0.5λ to 1.1e-7 at 1λ and about 1e-10 at 2λ. A 1λ problem on a coarse λ/20 grid stalled the same way as the λ/40 one.</p></div></details>
+      <details class="qa"><summary>Why didn't a faster GPU fix the low-rank solver's stall?</summary>
+        <div class="ans"><p>The stall is a count of steps. Gradient steps bounce across a nearly flat valley, and at 1λ the inner gradient stopped improving after about 1,000 steps. A faster step reaches the same non-answer sooner.</p></div></details>
+      <details class="qa"><summary>Why does the interior-point method's iteration count stay between about 60 and 120 as the problem grows?</summary>
+        <div class="ans"><p>It takes Newton steps, which use curvature as well as slope, and it solves each step's linear system with a direct Cholesky factorization. Flat directions then cost digits of accuracy, and the step count barely changes. Each step is expensive instead: about a dozen n³ operations.</p></div></details>
+      <details class="qa"><summary>What stops the dense interior-point method around 7 to 8λ?</summary>
+        <div class="ans"><p>Memory. One dense 7λ matrix is about 98 GB, and the solver holds 10 to 13 of them, about 1.0 to 1.3 TB. That needs a node with eight GPUs and distributed linear algebra. The sparse form stores only neighbor couplings, so a 7λ proof attempt in the certifier takes about 4.5 GB.</p></div></details>
+      <details class="qa"><summary>Princeton's Fig. 2a shows about 4.37 at 1λ, Im χ = 1e-4. Why is that a problem?</summary>
+        <div class="ans"><p>Our certified 4.5733 is also the optimum of the relaxation, because the interior-point method's primal meets it. Princeton's method gives an upper bound on that same relaxation, so it must sit at or above 4.5733. Their code does, at 4.5955. Their figure point sits below it.</p></div></details>
+      <details class="qa"><summary>Why does certification stay on the CPU while solving moved to the GPU?</summary>
+        <div class="ans"><p>The proof needs exactly specified arithmetic: IEEE double precision with round-to-nearest and no fused operations, plus exact rational sums. A small Rust program on a CPU guarantees that and keeps the trusted code small. Certification also runs once per bound and is limited by accuracy, so GPU speed tricks don't pay. It is affordable: about 50 minutes projected for a dense 7λ proof on a 768 GB machine, and about 30 seconds in sparse mode.</p></div></details>
+    </div>
+  </section>
+
+  <footer>Sources: the project's HANDOFF log; docs/l1-ldos-route.md, inner-solve-prior-art.md, correctness-audit.md, gpu-performance-plan.md, gpu-bench-runpod.md and sparse-certificate.md; certifier/README.md. All in <span class="mono">~/research-notes/2026-11-photonics-agents/bounds</span>. The companion page <span class="mono">site/frontier.html</span> has the full results tables and the published claims by group.</footer>
+</div>
+
+<script>
+document.querySelectorAll('.fig-expand').forEach((btn) => {
+  const fig = document.getElementById(btn.getAttribute('aria-controls'));
+  btn.addEventListener('click', () => {
+    const open = !fig.classList.contains('is-open');
+    fig.classList.toggle('is-open', open);
+    document.body.classList.toggle('lb-open', open);
+    btn.setAttribute('aria-expanded', String(open));
+    btn.textContent = open ? '✕ close' : '⛶ expand';
+  });
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  document.querySelectorAll('.fig.is-open').forEach((fig) => {
+    fig.classList.remove('is-open');
+    document.body.classList.remove('lb-open');
+    const btn = fig.querySelector('.fig-expand');
+    if (btn) { btn.setAttribute('aria-expanded', 'false'); btn.textContent = '⛶ expand'; }
+  });
+});
+</script>
+
+<script>
+/* Figure 5: dense versus sparse, drawn on a 2D canvas. */
+(function () {
+  const stage = document.getElementById('mat-stage');
+  const canvas = document.getElementById('mat-canvas');
+  const slider = document.getElementById('mat-L');
+  const out = document.getElementById('mat-L-out');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const Ls = [0.5, 1, 2, 3, 4, 5, 7, 10];
+  const sparse = {
+    0.5: [22001, 1.1e6, 0.04, 0.23, 0.21], 1: [32321, 1.8e6, 0.07, 0.40, 0.31], 2: [60161, 3.9e6, 0.14, 0.94, 0.60],
+    3: [97601, 6.8e6, 0.25, 1.65, 1.04], 4: [144641, 11.1e6, 0.44, 3.3, 1.70], 5: [201281, 16.4e6, 0.76, 6.0, 2.48],
+    7: [343361, 30.6e6, 1.3, 12.0, 4.49], 10: [628481, 62.7e6, 2.4, 29, 8.99],
+  };
+  const iterText = {
+    0.5: '62 iterations, 16 s in all on 1 CPU thread', 1: '0.17 s on one H100 (measured)', 2: '0.97 s on one H100 (measured)',
+    3: '9.4 s on one H100 (measured)', 4: '88–121 s on one H200 (measured)', 5: 'about 140 s on 2 × H200 (projected)',
+    7: 'about 270 s on 8 × H200 (projected)', 10: 'no projection: past dense memory',
+  };
+  const fmtInt = (v) => Math.round(v).toLocaleString('en-US');
+  const fmtBytes = (b) => {
+    if (b >= 1e12) return (b / 1e12).toFixed(b >= 1e13 ? 0 : 1) + ' TB';
+    if (b >= 1e9) return (b / 1e9).toFixed(b >= 1e11 ? 0 : 1) + ' GB';
+    if (b >= 1e6) return (b / 1e6).toFixed(b >= 1e8 ? 0 : 1) + ' MB';
+    return (b / 1e3).toFixed(0) + ' kB';
+  };
+  const fmtNnz = (v) => (v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : fmtInt(v));
+  let L = 7;
+
+  const draw = () => {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const W = stage.clientWidth, H = stage.clientHeight;
+    if (!W || !H) return;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#0b1117'; ctx.fillRect(0, 0, W, H);
+    const n = 1600 * L * L + 1;
+    const sp = sparse[L];
+    const barH = 150;
+    const top = 30;
+    const side = Math.max(60, Math.min((W - 72) / 2, H - barH - top - 34));
+    const gap = W - 2 * side - 48 > 0 ? (W - 2 * side) / 3 : 16;
+    const x1 = gap, x2 = 2 * gap + side;
+    ctx.font = '600 13px "IBM Plex Sans", sans-serif';
+    ctx.fillStyle = '#e3e8ee';
+    ctx.textAlign = 'left';
+    ctx.fillText('Dense: n = ' + fmtInt(n), x1, top - 10);
+    ctx.fillStyle = '#5eead4';
+    ctx.fillText('Sparse: ' + fmtInt(sp[0]) + ' rows', x2, top - 10);
+
+    // dense block: every cell filled
+    const cells = 48;
+    const cs = side / cells;
+    let seed = 5;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    for (let i = 0; i < cells; i++) for (let j = 0; j < cells; j++) {
+      const a = 0.35 + 0.5 * rnd() * Math.exp(-Math.abs(i - j) / 30);
+      ctx.fillStyle = 'rgba(169, 188, 205, ' + a.toFixed(3) + ')';
+      ctx.fillRect(x1 + j * cs, top + i * cs, Math.ceil(cs), Math.ceil(cs));
+    }
+    ctx.strokeStyle = '#4a5866'; ctx.lineWidth = 1; ctx.strokeRect(x1 + 0.5, top + 0.5, side - 1, side - 1);
+
+    // sparse pattern: diagonal bands of a grid stencil plus a dense border row and column
+    ctx.fillStyle = '#0f1a22'; ctx.fillRect(x2, top, side, side);
+    ctx.strokeStyle = '#4a5866'; ctx.strokeRect(x2 + 0.5, top + 0.5, side - 1, side - 1);
+    const g = 40 * L + 40;
+    const offs = [0, 1 / (g * g), 1 / g];
+    ctx.strokeStyle = '#2dd4bf';
+    offs.forEach((o, k) => {
+      const d = o * side;
+      ctx.lineWidth = k === 0 ? 2 : 1.4;
+      [d, -d].forEach((dd, s) => {
+        if (k === 0 && s === 1) return;
+        ctx.beginPath();
+        ctx.moveTo(x2 + Math.max(0, dd), top + Math.max(0, -dd));
+        ctx.lineTo(x2 + side - Math.max(0, -dd), top + side - Math.max(0, dd));
+        ctx.stroke();
+      });
+    });
+    ctx.fillStyle = 'rgba(45, 212, 191, 0.7)';
+    ctx.fillRect(x2 + side - 3, top, 3, side);
+    ctx.fillRect(x2, top + side - 3, side, 3);
+
+    ctx.font = '500 11.5px "IBM Plex Mono", monospace';
+    ctx.fillStyle = '#a3b2c0';
+    ctx.fillText('100% stored · ' + fmtBytes(16 * n * n), x1, top + side + 18);
+    ctx.fillStyle = '#5eead4';
+    const pct = 100 * sp[1] / (sp[0] * sp[0]);
+    ctx.fillText((pct < 0.1 ? pct.toFixed(3) : pct.toFixed(2)) + '% stored · ' + sp[4].toFixed(2) + ' GB', x2, top + side + 18);
+
+    // memory bars on a log scale from 1 MB to 10 TB
+    const by = top + side + 40;
+    const labelW = Math.min(170, W * 0.36);
+    const ax0 = gap + labelW, ax1 = W - gap;
+    const lx = (bytes) => ax0 + (Math.log10(bytes) - 6) / 7 * (ax1 - ax0);
+    const refs = [[80e9, 'H100 80 GB'], [141e9, 'H200 141 GB'], [1.13e12, '8 × H200']];
+    ctx.font = '500 10.5px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'center';
+    [1e6, 1e9, 1e12].forEach((v, i) => {
+      const x = lx(v);
+      ctx.strokeStyle = '#1c2630'; ctx.beginPath(); ctx.moveTo(x, by); ctx.lineTo(x, by + 92); ctx.stroke();
+      ctx.fillStyle = '#7d8b99'; ctx.fillText(['1 MB', '1 GB', '1 TB'][i], x, by + 106);
+    });
+    refs.forEach(([v, t], i) => {
+      const x = lx(v);
+      ctx.strokeStyle = '#6b5326'; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(x, by - 4); ctx.lineTo(x, by + 92); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = '#f6c97a'; ctx.fillText(t, x, by + 120 + (i % 2) * 12);
+    });
+    const rows = [
+      ['dense, one matrix', 16 * n * n, 16 * n * n, '#a9bccd'],
+      ['dense solver, 10–13', 160 * n * n, 208 * n * n, '#7d8b99'],
+      ['sparse proof attempt', sp[4] * 1e9, sp[4] * 1e9, '#2dd4bf'],
+    ];
+    rows.forEach(([name, lo, hi, col], i) => {
+      const y = by + 6 + i * 28;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#c3ccd5';
+      ctx.font = '500 11px "IBM Plex Mono", monospace';
+      ctx.fillText(name, gap, y + 12);
+      const xa = lx(1e6), xb = Math.max(xa + 2, lx(lo)), xc = Math.max(xb, lx(hi));
+      ctx.fillStyle = col;
+      ctx.fillRect(xa, y + 2, xb - xa, 14);
+      if (xc > xb) { ctx.globalAlpha = 0.5; ctx.fillRect(xb, y + 2, xc - xb, 14); ctx.globalAlpha = 1; }
+      const txt = lo === hi ? fmtBytes(lo) : fmtBytes(lo) + '–' + fmtBytes(hi);
+      const tw = ctx.measureText(txt).width;
+      const inside = xc + 6 + tw > ax1;
+      ctx.fillStyle = inside ? '#0b1117' : '#e3e8ee';
+      ctx.fillText(txt, inside ? Math.max(xa + 4, xc - tw - 6) : xc + 6, y + 13);
+    });
+  };
+
+  const update = () => {
+    L = Ls[Number(slider.value)];
+    out.textContent = L + 'λ';
+    const n = 1600 * L * L + 1;
+    const sp = sparse[L];
+    document.getElementById('mat-n').textContent = fmtInt(n);
+    const w = Math.pow(n / 14401, 3);
+    document.getElementById('mat-work').textContent = (w < 1 ? w.toPrecision(2) : (w < 10 ? w.toFixed(1) : fmtInt(w))) + '×';
+    document.getElementById('mat-iter').textContent = iterText[L];
+    document.getElementById('mat-sp').textContent = fmtInt(sp[0]) + ' · ' + fmtNnz(sp[1]);
+    document.getElementById('mat-att').textContent = (sp[2] + sp[3]).toFixed(sp[2] + sp[3] < 10 ? 2 : 1) + ' s · ' + sp[4].toFixed(2) + ' GB';
+    draw();
+  };
+  slider.addEventListener('input', update);
+  new ResizeObserver(draw).observe(stage);
+  update();
+})();
+</script>
+
+<script>
+/* Figure 2 readouts; the 3D scene registers window.bwSizeHook to follow the slider. */
+(function () {
+  const Ls = [0.5, 1, 2, 3, 4, 7];
+  const ceilings = ['1.65', '3.81', '12.69', '20.69', 'running', 'target'];
+  const slider = document.getElementById('size-L');
+  const out = document.getElementById('size-L-out');
+  const fmtInt = (v) => Math.round(v).toLocaleString('en-US');
+  const fmtBytes = (b) => (b >= 1e9 ? (b / 1e9).toFixed(b >= 1e10 ? 0 : 1) + ' GB' : (b / 1e6).toFixed(b >= 1e8 ? 0 : 1) + ' MB');
+  const update = () => {
+    const idx = Number(slider.value);
+    const L = Ls[idx];
+    const nside = Math.round(40 * L), px = nside * nside, n = px + 1;
+    out.textContent = L + 'λ';
+    document.getElementById('size-px').textContent = nside + ' × ' + nside + ' = ' + fmtInt(px);
+    document.getElementById('size-n').textContent = fmtInt(n);
+    document.getElementById('size-mem').textContent = fmtBytes(16 * n * n);
+    document.getElementById('size-ceil').textContent = ceilings[idx];
+    const ratio = px / 57600;
+    document.getElementById('size-pr').textContent = ratio < 1 ? Math.max(1, Math.round(ratio * 100)) + '% of it' : ratio.toFixed(2) + '× it';
+    window.bwSizeIdx = idx;
+    if (window.bwSizeHook) window.bwSizeHook(idx);
+  };
+  slider.addEventListener('input', update);
+  update();
+})();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function () {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function makeStage(prefix, opts) {
+    const stage = document.getElementById(prefix + '-stage');
+    const canvas = document.getElementById(prefix + '-canvas');
+    const fallback = document.getElementById(prefix + '-fallback');
+    const fail = () => { fallback.hidden = false; stage.querySelectorAll('.tag3d').forEach((el) => { el.hidden = true; }); return null; };
+    if (!window.THREE || !THREE.OrbitControls) return fail();
+    let renderer;
+    try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); } catch (e) { return fail(); }
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    renderer.setClearColor(0x0b1117, 1);
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, 1, 0.05, 500);
+    camera.position.set(opts.cam[0], opts.cam[1], opts.cam[2]);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+    const sun = new THREE.DirectionalLight(0xffffff, 0.8);
+    sun.position.set(-6, 14, 8);
+    scene.add(sun);
+    const controls = new THREE.OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.target.set(opts.target[0], opts.target[1], opts.target[2]);
+    controls.minDistance = opts.minD || 3;
+    controls.maxDistance = opts.maxD || 80;
+    controls.autoRotate = !reduce && !!opts.autoRotate;
+    controls.autoRotateSpeed = 0.4;
+    controls.addEventListener('start', () => { controls.autoRotate = false; });
+    const tags = Array.from(stage.querySelectorAll('.tag3d'));
+    const anchors = {};
+    const placeTags = () => {
+      const w = stage.clientWidth, h = stage.clientHeight;
+      tags.forEach((el) => {
+        const a = anchors[el.dataset.at];
+        if (!a || a.hide) { el.hidden = true; return; }
+        const v = a.clone().project(camera);
+        const off = v.z > 1 || v.x < -1.05 || v.x > 1.05 || v.y < -1.05 || v.y > 1.1;
+        el.hidden = off;
+        el.style.left = ((v.x + 1) / 2 * w) + 'px';
+        el.style.top = ((1 - v.y) / 2 * h) + 'px';
+      });
+    };
+    const resize = () => {
+      const w = stage.clientWidth, h = stage.clientHeight;
+      if (!w || !h) return;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    };
+    new ResizeObserver(resize).observe(stage);
+    resize();
+    const frameFns = [];
+    let visible = true, running = false;
+    const clock = new THREE.Clock();
+    const loop = () => {
+      if (!visible) { running = false; return; }
+      const t = clock.getElapsedTime();
+      frameFns.forEach((fn) => fn(t));
+      controls.update();
+      renderer.render(scene, camera);
+      placeTags();
+      requestAnimationFrame(loop);
+    };
+    const start = () => { if (!running) { running = true; requestAnimationFrame(loop); } };
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        visible = entries[entries.length - 1].isIntersecting;
+        if (visible) start();
+      }, { rootMargin: '80px' }).observe(stage);
+    }
+    start();
+    return { stage, scene, camera, controls, anchors, onFrame: (fn) => frameFns.push(fn) };
+  }
+
+  const tealMat = (opacity) => new THREE.MeshBasicMaterial({ color: 0x2dd4bf, transparent: true, opacity, side: THREE.DoubleSide, depthWrite: false });
+
+  /* Figure 1: design landscape */
+  try { (function () {
+    const S = makeStage('land', { cam: [-10.5, 7.5, 12.5], target: [0, 3.2, 0], autoRotate: true, minD: 6, maxD: 40 });
+    if (!S) return;
+    const N = 90, SIZE = 10, FLOOR = 0.95, K = 200;
+    const BEST = 0.9659, TOP = 0.97865;
+    const Y = (v) => (v - FLOOR) * K;
+    const bumps = [[1.1, -0.6, 1.0, 1.0], [-2.6, 1.8, 0.78, 1.15], [2.8, 2.6, 0.62, 0.9], [-1.9, -2.7, 0.55, 1.0], [3.4, -3.0, 0.45, 0.8], [-3.6, -0.4, 0.42, 0.9], [0.3, 3.3, 0.5, 0.8], [0.8, 1.2, 0.35, 0.6]];
+    const raw = (x, z) => {
+      let s = 0;
+      bumps.forEach((b) => { const dx = x - b[0], dz = z - b[1]; s += b[2] * Math.exp(-(dx * dx + dz * dz) / (2 * b[3] * b[3])); });
+      return s + 0.05 * Math.sin(1.7 * x + 0.4) * Math.cos(1.3 * z - 0.2);
+    };
+    const geo = new THREE.PlaneGeometry(SIZE, SIZE, N, N);
+    geo.rotateX(-Math.PI / 2);
+    const pos = geo.attributes.position;
+    const rv = new Float32Array(pos.count);
+    let rmin = Infinity, rmax = -Infinity, pk = 0;
+    for (let i = 0; i < pos.count; i++) {
+      rv[i] = raw(pos.getX(i), pos.getZ(i));
+      if (rv[i] < rmin) rmin = rv[i];
+      if (rv[i] > rmax) { rmax = rv[i]; pk = i; }
+    }
+    const vals = new Float32Array(pos.count);
+    const cols = [];
+    const lo = new THREE.Color(0x1b2a37), hi = new THREE.Color(0xa9c0d2), c = new THREE.Color();
+    for (let i = 0; i < pos.count; i++) {
+      const u = (rv[i] - rmin) / (rmax - rmin);
+      vals[i] = FLOOR + 0.008 + u * (BEST - FLOOR - 0.008);
+      pos.setY(i, Y(vals[i]));
+      c.copy(lo).lerp(hi, Math.pow(u, 0.8));
+      cols.push(c.r, c.g, c.b);
+    }
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+    geo.computeVertexNormals();
+    const terrainMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0.05, transparent: true, opacity: 1 });
+    S.scene.add(new THREE.Mesh(geo, terrainMat));
+    const px = pos.getX(pk), pz = pos.getZ(pk);
+
+    let cMin = Infinity;
+    for (let i = 0; i < pos.count; i++) {
+      const dx = pos.getX(i) - px, dz = pos.getZ(i) - pz, r2 = dx * dx + dz * dz;
+      if (r2 > 0.04) cMin = Math.min(cMin, (TOP - vals[i]) / r2);
+    }
+    const cDome = 0.97 * cMin;
+    const dgeo = new THREE.PlaneGeometry(SIZE, SIZE, 60, 60);
+    dgeo.rotateX(-Math.PI / 2);
+    const dp = dgeo.attributes.position;
+    for (let i = 0; i < dp.count; i++) {
+      const dx = dp.getX(i) - px, dz = dp.getZ(i) - pz;
+      dp.setY(i, Y(TOP - cDome * (dx * dx + dz * dz)));
+    }
+    dgeo.computeVertexNormals();
+    const dome = new THREE.Group();
+    dome.add(new THREE.Mesh(dgeo, new THREE.MeshStandardMaterial({ color: 0x2dd4bf, transparent: true, opacity: 0.3, roughness: 0.4, side: THREE.DoubleSide, depthWrite: false })));
+    const wireGeo = new THREE.BufferGeometry();
+    const wp = [];
+    const dh = (x, z) => Y(TOP - cDome * ((x - px) * (x - px) + (z - pz) * (z - pz)));
+    for (let k = 0; k <= 10; k++) {
+      const a = -SIZE / 2 + SIZE * k / 10;
+      for (let s = 0; s < 40; s++) {
+        const b0 = -SIZE / 2 + SIZE * s / 40, b1 = -SIZE / 2 + SIZE * (s + 1) / 40;
+        wp.push(a, dh(a, b0) + 0.01, b0, a, dh(a, b1) + 0.01, b1);
+        wp.push(b0, dh(b0, a) + 0.01, a, b1, dh(b1, a) + 0.01, a);
+      }
+    }
+    wireGeo.setAttribute('position', new THREE.Float32BufferAttribute(wp, 3));
+    dome.add(new THREE.LineSegments(wireGeo, new THREE.LineBasicMaterial({ color: 0x5eead4, transparent: true, opacity: 0.35 })));
+    const domeTop = new THREE.Mesh(new THREE.SphereGeometry(0.14, 20, 14), new THREE.MeshBasicMaterial({ color: 0x5eead4 }));
+    domeTop.position.set(px, Y(TOP), pz);
+    dome.add(domeTop);
+    dome.visible = false;
+    S.scene.add(dome);
+
+    const ceil = new THREE.Mesh(new THREE.PlaneGeometry(SIZE * 1.04, SIZE * 1.04), tealMat(0.13));
+    ceil.rotation.x = -Math.PI / 2;
+    ceil.position.y = Y(TOP);
+    S.scene.add(ceil);
+    const ceilEdge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(SIZE * 1.04, SIZE * 1.04)), new THREE.LineBasicMaterial({ color: 0x2dd4bf }));
+    ceilEdge.rotation.x = -Math.PI / 2;
+    ceilEdge.position.y = Y(TOP);
+    S.scene.add(ceilEdge);
+
+    const peak = new THREE.Mesh(new THREE.SphereGeometry(0.15, 20, 14), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    peak.position.set(px, Y(BEST) + 0.12, pz);
+    S.scene.add(peak);
+    const gapGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(px, Y(BEST) + 0.25, pz), new THREE.Vector3(px, Y(TOP), pz)]);
+    const gapLine = new THREE.Line(gapGeo, new THREE.LineDashedMaterial({ color: 0xe3e8ee, dashSize: 0.08, gapSize: 0.06 }));
+    gapLine.computeLineDistances();
+    S.scene.add(gapLine);
+
+    S.anchors.peak = new THREE.Vector3(px + 1.3, Y(BEST) + 0.25, pz);
+    const ceilCorner = new THREE.Vector3(-SIZE * 0.52, Y(TOP) + 0.15, -SIZE * 0.52);
+    const ceilTop = new THREE.Vector3(px, Y(TOP) + 0.35, pz);
+    S.anchors.ceil = ceilCorner;
+    const ceilTag = document.getElementById('land-ceil-tag');
+    const bReal = document.getElementById('land-real');
+    const bRelax = document.getElementById('land-relax');
+    const setMode = (relaxed) => {
+      dome.visible = relaxed;
+      terrainMat.opacity = relaxed ? 0.75 : 1;
+      ceilTag.textContent = relaxed ? 'Top of the relaxed problem = ceiling · 0.97865' : 'Certified ceiling · 0.97865';
+      S.anchors.ceil = relaxed ? ceilTop : ceilCorner;
+      bReal.setAttribute('aria-pressed', String(!relaxed));
+      bRelax.setAttribute('aria-pressed', String(relaxed));
+    };
+    bReal.addEventListener('click', () => setMode(false));
+    bRelax.addEventListener('click', () => setMode(true));
+  })(); } catch (e) { document.getElementById('land-fallback').hidden = false; }
+
+  /* Figure 2: design square at each size */
+  try { (function () {
+    const S = makeStage('size', { cam: [-3, 6, 7], target: [-0.2, 0, 0], autoRotate: false, minD: 1.5, maxD: 120 });
+    if (!S) return;
+    const LAM = 1.6;
+    const Ls = [0.5, 1, 2, 3, 4, 7];
+    const waveMat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { t: { value: 0.6 }, src: { value: new THREE.Vector2(0, 0) } },
+      vertexShader: 'varying vec2 vP; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vP = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }',
+      fragmentShader: 'varying vec2 vP; uniform float t; uniform vec2 src;' +
+        'void main(){ float r = length(vP - src); float k = 6.2831853 / ' + LAM.toFixed(2) + ';' +
+        ' float f = cos(k * r - t * 2.4) * 0.9 / sqrt(r + 0.3) * exp(-r * 0.035);' +
+        ' vec3 c = f > 0.0 ? vec3(0.18, 0.83, 0.75) : vec3(0.98, 0.55, 0.36);' +
+        ' float a = clamp(abs(f), 0.0, 1.0) * 0.55; gl_FragColor = vec4(c * a, a); }',
+    });
+    const wave = new THREE.Mesh(new THREE.PlaneGeometry(120, 120, 1, 1), waveMat);
+    wave.rotation.x = -Math.PI / 2;
+    wave.position.y = 0.0;
+    S.scene.add(wave);
+    const fill = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0x0b1117, transparent: true, opacity: 0.55, depthWrite: false }));
+    fill.rotation.x = -Math.PI / 2;
+    fill.position.y = 0.01;
+    S.scene.add(fill);
+    const outline = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(1, 1)), new THREE.LineBasicMaterial({ color: 0x2dd4bf }));
+    outline.rotation.x = -Math.PI / 2;
+    outline.position.y = 0.03;
+    S.scene.add(outline);
+    const ps = 6 * LAM / 2;
+    const prGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(-ps, 0.02, -ps), new THREE.Vector3(ps, 0.02, -ps), new THREE.Vector3(ps, 0.02, ps), new THREE.Vector3(-ps, 0.02, ps), new THREE.Vector3(-ps, 0.02, -ps)]);
+    const prLine = new THREE.Line(prGeo, new THREE.LineDashedMaterial({ color: 0x8b98a6, dashSize: 0.25, gapSize: 0.18 }));
+    prLine.computeLineDistances();
+    S.scene.add(prLine);
+    S.anchors.princeton = new THREE.Vector3(0, 0.1, -ps);
+    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.09, 20, 14), new THREE.MeshBasicMaterial({ color: 0xffe6a6 }));
+    const halo = new THREE.Mesh(new THREE.SphereGeometry(0.2, 20, 14), new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.25 }));
+    S.scene.add(dot); S.scene.add(halo);
+    let grid = null;
+    const dir = new THREE.Vector3(-0.42, 0.78, 0.9).normalize();
+    const setL = (idx) => {
+      const L = Ls[idx];
+      const s = L * LAM, h = s / 2;
+      const nside = Math.round(40 * L);
+      if (grid) { S.scene.remove(grid); grid.geometry.dispose(); grid.material.dispose(); }
+      const gp = [];
+      for (let i = 0; i <= nside; i++) {
+        const v = -h + s * i / nside;
+        gp.push(v, 0.02, -h, v, 0.02, h, -h, 0.02, v, h, 0.02, v);
+      }
+      const gg = new THREE.BufferGeometry();
+      gg.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3));
+      grid = new THREE.LineSegments(gg, new THREE.LineBasicMaterial({ color: 0x5eead4, transparent: true, opacity: Math.max(0.22, Math.min(0.85, 18 / nside)) }));
+      S.scene.add(grid);
+      fill.scale.set(s, s, 1);
+      outline.scale.set(s, s, 1);
+      const ex = -h - 0.2 * LAM;
+      dot.position.set(ex, 0.12, 0);
+      halo.position.copy(dot.position);
+      waveMat.uniforms.src.value.set(ex, 0);
+      S.anchors.emitter = new THREE.Vector3(ex, 0.45, 0);
+      S.anchors.square = new THREE.Vector3(0, 0.1, h);
+      document.getElementById('size-sq-tag').textContent = 'Design square · ' + L + 'λ';
+      const target = new THREE.Vector3(-0.1 * LAM, 0, 0);
+      const dist = 2.6 + 1.75 * s;
+      S.controls.target.copy(target);
+      S.camera.position.copy(target).addScaledVector(dir, dist);
+      S.controls.update();
+    };
+    window.bwSizeHook = setL;
+    setL(window.bwSizeIdx || 0);
+    S.onFrame((t) => {
+      const tt = reduce ? 0.6 : t;
+      waveMat.uniforms.t.value = tt;
+      halo.scale.setScalar(1 + 0.15 * Math.sin(tt * 2.4));
+    });
+  })(); } catch (e) { document.getElementById('size-fallback').hidden = false; }
+
+  /* Figure 4: gradient steps against Newton steps on a curved valley */
+  try { (function () {
+    const S = makeStage('valley', { cam: [-6.5, 8.5, 9.5], target: [0, 0.6, 0], autoRotate: false, minD: 4, maxD: 40 });
+    if (!S) return;
+    const f = (x, y) => (1 - x) * (1 - x) + 100 * (y - x * x) * (y - x * x);
+    const grad = (x, y) => [-2 * (1 - x) - 400 * x * (y - x * x), 200 * (y - x * x)];
+    const SC = 2.4;
+    const hOf = (x, y) => Math.log10(1 + f(x, y)) * 1.25;
+    const toW = (x, y, lift) => new THREE.Vector3(x * SC, hOf(x, y) + (lift || 0), -(y - 1) * SC);
+    const geo = new THREE.PlaneGeometry(4 * SC, 4 * SC, 100, 100);
+    geo.rotateX(-Math.PI / 2);
+    const pos = geo.attributes.position;
+    const cols = [];
+    const lo = new THREE.Color(0x14303a), hi = new THREE.Color(0x9fb6c8), c = new THREE.Color();
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i) / SC, y = 1 - pos.getZ(i) / SC;
+      const hh = hOf(x, y);
+      pos.setY(i, hh);
+      c.copy(lo).lerp(hi, Math.min(1, hh / 4.3));
+      cols.push(c.r, c.g, c.b);
+    }
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
+    geo.computeVertexNormals();
+    S.scene.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0.05, side: THREE.DoubleSide })));
+
+    const X0 = -1.2, Y0 = 1.0;
+    const startW = toW(X0, Y0, 0.15);
+    const goalW = toW(1, 1, 0.02);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.04, 8, 32), new THREE.MeshBasicMaterial({ color: 0x5eead4 }));
+    ring.rotation.x = Math.PI / 2;
+    ring.position.copy(goalW);
+    S.scene.add(ring);
+    S.anchors.start = toW(X0, Y0, 0.75);
+    S.anchors.goal = toW(1, 1, 0.55);
+
+    // gradient descent path, fixed step 0.001
+    const LR = 0.001, MAXGD = 40000, TOL = 0.02;
+    const gdPts = [[X0, Y0]];
+    { let x = X0, y = Y0;
+      for (let i = 0; i < MAXGD; i++) {
+        if (Math.hypot(x - 1, y - 1) < TOL) break;
+        const g = grad(x, y); x -= LR * g[0]; y -= LR * g[1];
+        gdPts.push([x, y]);
+      } }
+    const gdSteps = gdPts.length - 1;
+    const gdArr = new Float32Array(gdPts.length * 3);
+    gdPts.forEach((p, i) => { const w = toW(p[0], p[1], 0.06); gdArr.set([w.x, w.y, w.z], i * 3); });
+    const gdGeo = new THREE.BufferGeometry();
+    gdGeo.setAttribute('position', new THREE.BufferAttribute(gdArr, 3));
+    gdGeo.setDrawRange(0, 1);
+    S.scene.add(new THREE.Line(gdGeo, new THREE.LineBasicMaterial({ color: 0xf0b45a })));
+
+    // damped Newton path with a backtracking line search
+    const ntPts = [[X0, Y0]];
+    { let x = X0, y = Y0;
+      for (let k = 0; k < 60; k++) {
+        if (Math.hypot(x - 1, y - 1) < 1e-6) break;
+        const g = grad(x, y);
+        const hxx = 2 - 400 * (y - 3 * x * x), hxy = -400 * x, hyy = 200;
+        let mu = 0;
+        while (!(hxx + mu > 0 && (hxx + mu) * (hyy + mu) - hxy * hxy > 0)) mu = mu ? mu * 4 : 1e-3;
+        const A = hxx + mu, D = hyy + mu, det = A * D - hxy * hxy;
+        const dx = -(D * g[0] - hxy * g[1]) / det, dy = -(-hxy * g[0] + A * g[1]) / det;
+        let t = 1;
+        const f0 = f(x, y), slope = g[0] * dx + g[1] * dy;
+        while (f(x + t * dx, y + t * dy) > f0 + 1e-4 * t * slope && t > 1e-8) t *= 0.5;
+        x += t * dx; y += t * dy;
+        ntPts.push([x, y]);
+      } }
+    const ntSteps = ntPts.length - 1;
+    const ARC = 14;
+    const arcPoint = (k, u) => {
+      const a = ntPts[k], b = ntPts[k + 1];
+      const x = a[0] + (b[0] - a[0]) * u, y = a[1] + (b[1] - a[1]) * u;
+      const base = Math.max(hOf(a[0], a[1]) * (1 - u) + hOf(b[0], b[1]) * u, hOf(x, y));
+      return new THREE.Vector3(x * SC, base + 0.12 + Math.sin(Math.PI * u) * 0.7, -(y - 1) * SC);
+    };
+    const ntArr = new Float32Array((ntSteps * ARC + 1) * 3);
+    for (let k = 0; k < ntSteps; k++) for (let j = 0; j < ARC; j++) { const p = arcPoint(k, j / ARC); ntArr.set([p.x, p.y, p.z], (k * ARC + j) * 3); }
+    { const p = arcPoint(ntSteps - 1, 1); ntArr.set([p.x, p.y, p.z], ntSteps * ARC * 3); }
+    const ntGeo = new THREE.BufferGeometry();
+    ntGeo.setAttribute('position', new THREE.BufferAttribute(ntArr, 3));
+    ntGeo.setDrawRange(0, 1);
+    S.scene.add(new THREE.Line(ntGeo, new THREE.LineBasicMaterial({ color: 0x2dd4bf })));
+
+    const gdBall = new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 14), new THREE.MeshStandardMaterial({ color: 0xf0b45a, emissive: 0x3a2400 }));
+    const ntBall = new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 14), new THREE.MeshStandardMaterial({ color: 0x2dd4bf, emissive: 0x00302a }));
+    S.scene.add(gdBall); S.scene.add(ntBall);
+    const gdCount = document.getElementById('valley-gd-count');
+    const ntCount = document.getElementById('valley-nt-count');
+    const fmt = (v) => v.toLocaleString('en-US');
+
+    let gdI = 0, gdRun = false, ntK = 0, ntU = 0, ntRun = false;
+    const placeGd = () => {
+      const p = gdPts[gdI];
+      gdBall.position.copy(toW(p[0], p[1], 0.16));
+      gdGeo.setDrawRange(0, gdI + 1);
+      const done = gdI >= gdSteps;
+      gdCount.textContent = fmt(gdI) + (done ? ' steps · at the bottom' : (gdRun ? ' steps · crawling' : ' steps'));
+    };
+    const placeNt = () => {
+      const k = Math.min(ntK, ntSteps - 1), u = ntK >= ntSteps ? 1 : ntU;
+      const p = arcPoint(k, u);
+      ntBall.position.copy(p);
+      ntBall.position.y += 0.05;
+      ntGeo.setDrawRange(0, Math.min(ntSteps * ARC + 1, k * ARC + Math.floor(u * ARC) + 1));
+      const done = ntK >= ntSteps;
+      ntCount.textContent = fmt(Math.min(ntK, ntSteps)) + (done ? ' steps · at the bottom' : ' steps');
+    };
+    const reset = () => {
+      gdI = 0; gdRun = false; ntK = 0; ntU = 0; ntRun = false;
+      gdBall.position.copy(startW); ntBall.position.copy(startW);
+      gdBall.position.x -= 0.2; ntBall.position.x += 0.2;
+      gdGeo.setDrawRange(0, 1); ntGeo.setDrawRange(0, 1);
+      gdCount.textContent = '0 steps'; ntCount.textContent = '0 steps';
+    };
+    reset();
+    document.getElementById('valley-gd').addEventListener('click', () => {
+      if (reduce) { gdI = gdSteps; gdRun = false; placeGd(); return; }
+      if (gdI >= gdSteps) gdI = 0;
+      gdRun = true;
+    });
+    document.getElementById('valley-nt').addEventListener('click', () => {
+      if (reduce) { ntK = ntSteps; ntU = 0; ntRun = false; placeNt(); return; }
+      if (ntK >= ntSteps) { ntK = 0; ntU = 0; }
+      ntRun = true;
+    });
+    document.getElementById('valley-reset').addEventListener('click', reset);
+    let last = 0;
+    S.onFrame((t) => {
+      const dt = Math.min(0.05, t - last);
+      last = t;
+      if (gdRun) {
+        gdI = Math.min(gdSteps, gdI + (gdI < 200 ? 1 : 20));
+        if (gdI >= gdSteps) gdRun = false;
+        placeGd();
+      }
+      if (ntRun) {
+        ntU += dt / 0.28;
+        while (ntU >= 1) { ntU -= 1; ntK += 1; }
+        if (ntK >= ntSteps) { ntK = ntSteps; ntU = 0; ntRun = false; }
+        placeNt();
+      }
+      ring.rotation.z = reduce ? 0 : t * 0.6;
+    });
+  })(); } catch (e) { document.getElementById('valley-fallback').hidden = false; }
+})();
+</script>
