@@ -113,19 +113,21 @@ footer { border-top: 2px solid var(--fg); padding-top: 14px; color: var(--muted)
     <figure class="fig wide" id="fig-land">
       <div class="fig-bar"><span class="fig-label">Figure 1 · The design landscape and its ceiling (drag to rotate)</span><button type="button" class="fig-expand" aria-expanded="false" aria-controls="fig-land">⛶ expand</button></div>
       <div class="stage" id="land-stage">
-        <canvas id="land-canvas" aria-label="3D terrain of design performance with a marked highest peak, a translucent ceiling plane above every peak, and an optional smooth dome covering the terrain"></canvas>
-        <div class="tag3d" data-at="peak">Best design found · 0.9659</div>
+        <canvas id="land-canvas" aria-label="3D terrain of design performance. A marked peak is the best design found so far, at 0.9659. A dimmed, taller peak stands for designs nobody has searched. A translucent ceiling plane at 0.97865 sits above every peak, and the true best design lies somewhere between the best found and the ceiling. An optional smooth dome covers the terrain."></canvas>
+        <div class="tag3d" data-at="peak">Best design found so far · 0.9659</div>
+        <div class="tag3d" data-at="hidden" style="color:#9aaab8;border-style:dashed">Unsearched designs: maybe higher</div>
+        <div class="tag3d t-amber" data-at="gap">True best is somewhere in here</div>
         <div class="tag3d t-teal" data-at="ceil" id="land-ceil-tag">Certified ceiling · 0.97865</div>
-        <p class="fallback" id="land-fallback" hidden>This browser could not start 3D rendering. The idea: a terrain of designs, a marked highest peak at 0.9659, and a flat ceiling at 0.97865 above every peak.</p>
+        <p class="fallback" id="land-fallback" hidden>This browser could not start 3D rendering. The idea: a terrain of designs, the best one found so far at 0.9659, a flat ceiling at 0.97865 above every peak, and the true best somewhere between the two.</p>
       </div>
       <div class="ctl">
         <div class="seg" role="group" aria-label="View">
           <button type="button" id="land-real" aria-pressed="true">Real designs</button>
           <button type="button" id="land-relax" aria-pressed="false">Relaxed problem</button>
         </div>
-        <div class="read"><span>Best design <b class="grey">0.9659</b></span><span>Ceiling <b>0.97865</b></span><span>Headroom <b>≤ 1.27 points</b></span></div>
+        <div class="read"><span>Best found <b class="grey">0.9659</b></span><span>Ceiling <b>0.97865</b></span><span>True best <b class="amber">somewhere between</b></span></div>
       </div>
-      <figcaption id="land-caption"><b>Real designs</b> shows a terrain whose height is a design's score; the white marker is the best design found. The teal plane is the certified ceiling. <b>Relaxed problem</b> adds a smooth dome that covers the whole terrain. Its top is easy to find and prove, and its height sets the ceiling (text below). The terrain is a cartoon: the real space has 400 yes-or-no dimensions. Only the two heights, 0.9659 and 0.97865, are real numbers from the Stanford mode converter.</figcaption>
+      <figcaption id="land-caption"><b>Real designs</b> shows a terrain whose height is a design's score; the white marker is the best design found so far. Nobody can try all 2<sup>400</sup> patterns, so a better design may sit on a hill nobody has searched, like the dimmed one. The teal plane is the certified ceiling. The true best lies somewhere between the dashed level of the best design found and the ceiling. <b>Relaxed problem</b> adds a smooth dome that covers the whole terrain. Its top is easy to find and prove, and its height sets the ceiling (text below). The terrain and the taller unsearched hill are a cartoon: the real space has 400 yes-or-no dimensions. Only the two heights, 0.9659 and 0.97865, are real numbers from the Stanford mode converter.</figcaption>
     </figure>
 
     <p>Nobody can check 2<sup>400</sup> designs, so the project solves an easier problem whose answer is guaranteed to be at least as high. It loosens each yes-or-no pixel choice into a smooth problem that contains every real design and more. Every real design is still inside it, so its top sits at or above the best real design. It is also convex, shaped like a single dome with no false summits, so its top can be found reliably. This loosened problem is called a <b>relaxation</b>.</p>
@@ -744,24 +746,37 @@ document.addEventListener('keydown', (e) => {
       if (rv[i] > rmax) { rmax = rv[i]; pk = i; }
     }
     const vals = new Float32Array(pos.count);
-    const cols = [];
-    const lo = new THREE.Color(0x1b2a37), hi = new THREE.Color(0xa9c0d2), c = new THREE.Color();
+    const us = new Float32Array(pos.count);
+    let fk = -1;
     for (let i = 0; i < pos.count; i++) {
-      const u = (rv[i] - rmin) / (rmax - rmin);
-      vals[i] = FLOOR + 0.008 + u * (BEST - FLOOR - 0.008);
+      us[i] = (rv[i] - rmin) / (rmax - rmin);
+      const dx = pos.getX(i) + 2.6, dz = pos.getZ(i) - 1.8;
+      if (dx * dx + dz * dz < 1 && (fk < 0 || us[i] > us[fk])) fk = i;
+    }
+    // The found design tops a smaller hill; the tallest hill stands for an
+    // unsearched design between the best found and the ceiling.
+    const LO = FLOOR + 0.008;
+    const HID = Math.min(LO + (BEST - LO) / us[fk], TOP - 0.004);
+    const hx = pos.getX(pk), hz = pos.getZ(pk), hidRad = 2.0;
+    const cols = [];
+    const lo = new THREE.Color(0x1b2a37), hi = new THREE.Color(0xa9c0d2), dimHi = new THREE.Color(0x3a4a58), c = new THREE.Color();
+    for (let i = 0; i < pos.count; i++) {
+      vals[i] = LO + us[i] * (HID - LO);
       pos.setY(i, Y(vals[i]));
-      c.copy(lo).lerp(hi, Math.pow(u, 0.8));
+      const dx = pos.getX(i) - hx, dz = pos.getZ(i) - hz;
+      const fog = Math.max(0, 1 - Math.sqrt(dx * dx + dz * dz) / hidRad);
+      c.copy(lo).lerp(hi, Math.pow(us[i], 0.8)).lerp(dimHi, Math.min(1, fog * 1.6));
       cols.push(c.r, c.g, c.b);
     }
     geo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
     geo.computeVertexNormals();
     const terrainMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0.05, transparent: true, opacity: 1 });
     S.scene.add(new THREE.Mesh(geo, terrainMat));
-    const px = pos.getX(pk), pz = pos.getZ(pk);
+    const px = pos.getX(fk), pz = pos.getZ(fk);
 
     let cMin = Infinity;
     for (let i = 0; i < pos.count; i++) {
-      const dx = pos.getX(i) - px, dz = pos.getZ(i) - pz, r2 = dx * dx + dz * dz;
+      const dx = pos.getX(i) - hx, dz = pos.getZ(i) - hz, r2 = dx * dx + dz * dz;
       if (r2 > 0.04) cMin = Math.min(cMin, (TOP - vals[i]) / r2);
     }
     const cDome = 0.97 * cMin;
@@ -769,7 +784,7 @@ document.addEventListener('keydown', (e) => {
     dgeo.rotateX(-Math.PI / 2);
     const dp = dgeo.attributes.position;
     for (let i = 0; i < dp.count; i++) {
-      const dx = dp.getX(i) - px, dz = dp.getZ(i) - pz;
+      const dx = dp.getX(i) - hx, dz = dp.getZ(i) - hz;
       dp.setY(i, Y(TOP - cDome * (dx * dx + dz * dz)));
     }
     dgeo.computeVertexNormals();
@@ -777,7 +792,7 @@ document.addEventListener('keydown', (e) => {
     dome.add(new THREE.Mesh(dgeo, new THREE.MeshStandardMaterial({ color: 0x2dd4bf, transparent: true, opacity: 0.3, roughness: 0.4, side: THREE.DoubleSide, depthWrite: false })));
     const wireGeo = new THREE.BufferGeometry();
     const wp = [];
-    const dh = (x, z) => Y(TOP - cDome * ((x - px) * (x - px) + (z - pz) * (z - pz)));
+    const dh = (x, z) => Y(TOP - cDome * ((x - hx) * (x - hx) + (z - hz) * (z - hz)));
     for (let k = 0; k <= 10; k++) {
       const a = -SIZE / 2 + SIZE * k / 10;
       for (let s = 0; s < 40; s++) {
@@ -789,7 +804,7 @@ document.addEventListener('keydown', (e) => {
     wireGeo.setAttribute('position', new THREE.Float32BufferAttribute(wp, 3));
     dome.add(new THREE.LineSegments(wireGeo, new THREE.LineBasicMaterial({ color: 0x5eead4, transparent: true, opacity: 0.35 })));
     const domeTop = new THREE.Mesh(new THREE.SphereGeometry(0.14, 20, 14), new THREE.MeshBasicMaterial({ color: 0x5eead4 }));
-    domeTop.position.set(px, Y(TOP), pz);
+    domeTop.position.set(hx, Y(TOP), hz);
     dome.add(domeTop);
     dome.visible = false;
     S.scene.add(dome);
@@ -811,9 +826,24 @@ document.addEventListener('keydown', (e) => {
     gapLine.computeLineDistances();
     S.scene.add(gapLine);
 
+    // Level of the best design found: the true best is at or above it.
+    const bestEdge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(SIZE * 1.04, SIZE * 1.04)), new THREE.LineDashedMaterial({ color: 0xe3e8ee, dashSize: 0.22, gapSize: 0.16, transparent: true, opacity: 0.7 }));
+    bestEdge.rotation.x = -Math.PI / 2;
+    bestEdge.position.y = Y(BEST);
+    bestEdge.computeLineDistances();
+    S.scene.add(bestEdge);
+    const gx = SIZE * 0.52, gz = SIZE * 0.52;
+    S.scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(gx, Y(BEST), gz), new THREE.Vector3(gx, Y(TOP), gz),
+      new THREE.Vector3(gx - 0.2, Y(BEST), gz), new THREE.Vector3(gx + 0.2, Y(BEST), gz),
+      new THREE.Vector3(gx - 0.2, Y(TOP), gz), new THREE.Vector3(gx + 0.2, Y(TOP), gz),
+    ]), new THREE.LineBasicMaterial({ color: 0xf6c97a })));
+
     S.anchors.peak = new THREE.Vector3(px + 1.3, Y(BEST) + 0.25, pz);
+    S.anchors.hidden = new THREE.Vector3(hx, Y(HID) + 0.45, hz);
+    S.anchors.gap = new THREE.Vector3(gx, (Y(BEST) + Y(TOP)) / 2 + 0.3, gz);
     const ceilCorner = new THREE.Vector3(-SIZE * 0.52, Y(TOP) + 0.15, -SIZE * 0.52);
-    const ceilTop = new THREE.Vector3(px, Y(TOP) + 0.35, pz);
+    const ceilTop = new THREE.Vector3(hx, Y(TOP) + 0.35, hz);
     S.anchors.ceil = ceilCorner;
     const ceilTag = document.getElementById('land-ceil-tag');
     const bReal = document.getElementById('land-real');
