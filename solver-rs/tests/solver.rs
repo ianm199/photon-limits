@@ -285,3 +285,18 @@ fn warm_start_polishes_a_poor_dual() {
     assert_ge!(best.predicted, want * (1.0 - 1e-9));
     assert_le!(rel(best.predicted, want), 1e-5);
 }
+
+/// Polishing an already good dual never reports a worse predicted bound.
+#[test]
+fn polish_keeps_a_good_input() {
+    let path = fixture("lowloss-2");
+    let p = sdpa::read(&path).unwrap_or_else(|e| unreachable!("{e}"));
+    let identity = Some(alm::Identity { index: 1, c_nu: p.c[1] });
+    let cold = Options { identity, ..Options::default() };
+    let (sol, _) = solve::<f64>(&path, false, &cold);
+    let start = sol.best.unwrap_or_else(|| unreachable!("no predicted bound"));
+    let warm = Options { identity, warm_y: Some(start.y.clone()), max_outer: 3, ..Options::default() };
+    let (sol, _) = solve::<f64>(&path, false, &warm);
+    let polished = sol.best.unwrap_or_else(|| unreachable!("no predicted bound"));
+    assert_le!(polished.predicted, start.predicted * (1.0 + 1e-12));
+}

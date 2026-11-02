@@ -388,8 +388,27 @@ pub fn solve<T: Real, O: SdpOperator<T>>(
     let mut last: Option<IterRecord> = None;
     let mut y = vec![0.0; m];
     let mut status = Status::MaxOuter;
-    let mut best: Option<Best> = None;
     let upper = opts.sense.scale > 0.0;
+    // The warm-start dual is iteration 0, so a polish never returns a worse
+    // predicted bound than it was given.
+    let mut best: Option<Best> = match (&opts.warm_y, &identity) {
+        (Some(y0), Some((id, d))) => {
+            let mut w = vec![1.0; m + 1];
+            for i in 0..m {
+                w[i + 1] = -lambda[i];
+            }
+            let mut t: f64 = 0.0;
+            for (bi, &db) in d.iter().enumerate() {
+                let e = op.min_eig(&w, BlockIdx::new(bi), &mut prof)?;
+                let lm = sc.obj * e.value / layout.blocks[bi].mult;
+                t = t.max((-lm).max(0.0) / db);
+            }
+            let cty: f64 = y0.iter().zip(&b_file).map(|(a, c)| a * c).sum();
+            let predicted = opts.sense.scale * (cty + id.c_nu * t) + opts.sense.offset;
+            Some(Best { iter: 0, y: y0.clone(), predicted })
+        }
+        _ => None,
+    };
 
     for k in 1..=opts.max_outer {
         let it_start = Instant::now();

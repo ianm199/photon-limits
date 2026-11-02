@@ -1,75 +1,62 @@
 # solver-rs: make it first class?
 
-2026-11-01, updated 2026-11-02 with the main session's G1 and G2 results.
-This was a CPU spike with no cloud spend. Design in `solver-design.md`. Full
-tables in `solver-rs-conformance.md`. Runs in `solver-rs/runs/`.
+2026-11-01, updated 2026-11-02 with the main session's G1/G2 results and two
+CPU pod experiments ($0.04 in all). Ian approved first class on 2026-11-02.
+Design in `solver-design.md`. Full tables in `solver-rs-conformance.md`.
+Runs in `solver-rs/runs/` and `runs/*-solver-rs-polish-*`.
 
-## Recommendation
+## Recommendation, revised 2026-11-02
 
-Make solver-rs first class. Build it in two stages.
+Make solver-rs first class, for the matrix-free solver that G5/G6 need.
+Confidence 0.7. At 100 λ² no SDPA file can exist (about 2.6e11 nonzeros), and
+cuLoRADS reads only files.
 
-1. **A polish-and-certify tool first, for G2–G4.** It takes any solver's y
-   (cuLoRADS, SCS, solver-rs) and warm-starts an f64 end game from it. It
-   stops on the certified bound, not on DIMACS residuals.
-   `certification-cost.md` asks whether this tool alone captures most of the
-   value. For G2–G4, yes. Confidence 0.75 after the G1 polish experiment:
-   polishing SCS's dual reached the G2 line in 16 s.
-2. **The matrix-free GPU solver second, for G5/G6.** This is where a full
-   custom solver is required. Confidence 0.7. At 100 λ² no SDPA file can
-   exist (about 2.6e11 nonzeros), and cuLoRADS reads only files.
+The polish tool stays as a component, but it is a convenience for G2–G4, not
+their main value. Both falsifiers I named fired:
 
-Evidence for stage 1:
+- **cuLoRADS with tight tolerance passes G2 alone.** With `--phase2Tol 1e-10`
+  it certifies 0.978666 in 361 s on the L4. With 1e-8 it certifies 0.978709.
+  The earlier "83,849" came from reading cuLoRADS's dual without its 1000×
+  rescale (`pod/CONVENTIONS.md`). Rescaled, the default-tolerance run
+  certifies 83.85. That is still useless, but not five orders off.
+- **The weighted identity direction does not shrink R.** The relaxation
+  contains points with tr X = 2278 (α² = 1770), so R_X alone is about 2300
+  (`g1-weighted-identity.md`). The certificate floor R·δ stays. Only a tighter
+  relaxation lowers it.
 
-- cuLoRADS with defaults fails G1 on the L4. It reports "solved" after 551 s
-  and 2.76M inner iterations. Its y has cᵀy = 83,838 and λ_min(F(y)) =
-  −3.9e-3, so it certifies only to 83,849. Evidence:
-  `runs/20261102T003035Z-L4-g1-modeconv-60x96-culorads/`.
-- solver-rs on one CPU thread certifies 0.97970 on the same instance in
-  145 s.
-- CSDP certifies 0.978645 in 19 min. solver-rs is 1.06e-3 above that. The
-  gap is the identity-direction cost R·δ, with R = 2300 and δ stalling
-  between 4.5e-7 and 1.3e-6. The G2 pass line needs δ ≤ 4e-8.
-- So the missing piece for every first-order solver on this instance is the
-  f64 dual end game. That end game is the polish tool.
+## Polish experiments on G1 (c8a.xlarge CPU pods)
 
-## Polish experiment on G1 (2026-11-02, c8a.xlarge CPU pod, $0.02)
+Each run warm-starts solver-rs f64 (row scaling) from one dual and stops at a
+target or after 40 outer iterations without a better predicted bound. Best
+iterates were re-certified on the desktop and matched the pods' results to
+1 ulp. CSDP certifies 0.978645.
 
-Four solver-rs runs on `g1-modeconv-60x96`, f64 with row scaling. Each
-stopped at the G2 line or after 40 outer iterations without a better
-predicted bound. The best iterate of each run was re-certified on the
-desktop with the same certifier source and matched the pod's result to
-1 ulp. Runs: `runs/20261102T012928Z-c8a.xlarge-*-solver-rs-polish-*`.
-
-| Start | Starting certificate | Best certified | Rel. to CSDP 0.978645 | Solver s to best |
+| Start | Starting certificate | Best certified | Rel. to CSDP | Solver s to best |
 |---|---:|---:|---:|---:|
-| SCS eps 1e-4 dual | 1.054 | **0.978686** (G2 line reached) | 4.2e-5 | 16 |
-| cuLoRADS run A dual | 83,849 | 0.979174 | 5.4e-4 | 112 |
-| solver-rs best dual (desktop) | 0.979700 | 0.979086 | 4.5e-4 | 19 |
+| cuLoRADS `--phase2Tol 1e-8` | 0.978709 | **0.9786458** | 8.8e-7 | 24 |
+| SCS eps 1e-4 | 1.054 | **0.978686** | 4.2e-5 | 16 |
+| cuLoRADS `--phase2Tol 1e-10` | 0.978666 | 0.979173 (worse) | 5.4e-4 | 17 |
+| cuLoRADS defaults (rescaled) | 83.85 | 0.979174 | 5.4e-4 | 107 |
+| solver-rs best (desktop) | 0.979700 | 0.979086 | 4.5e-4 | 19 |
 | cold start | — | 0.979317 | 6.9e-4 | 73 |
 
-- Polishing a near-optimal dual works. The SCS dual is close in both
-  objective and structure, and the polish drove δ to 2.9e-10 in 16 outer
-  iterations.
-- From a poor or cold start, the first-order end game plateaus at δ ≈ 2e-8.
-  At R = 2300 that adds about 5e-4. That is still 3 orders of magnitude
-  better than cuLoRADS alone (83,849 → 0.97917), but it misses the G2 line.
-- So "GPU solver + polish + certifier" passes G2 when the GPU dual is close,
-  as SCS's is. A cuLoRADS dual with `--phase2Tol 1e-8` is the case still
-  untested.
-- The weighted identity direction (`g1-weighted-identity.md`) would make the
-  plateau harmless. At R_ε ≈ 12, δ = 2e-8 costs about 2.4e-7. All four runs
-  would then pass the line.
+- Polishing the 1e-8 cuLoRADS dual gives the tightest certified G1 bound so
+  far: 0.9786458, 8.8e-7 above CSDP. That beats cuLoRADS's own best
+  (0.978666) and takes 24 s on one CPU core.
+- The outcome is bimodal. From a good start the polish drives δ to about
+  1e-11. Otherwise it lands on a plateau near 0.97917–0.97932, where δ ≈ 2e-8.
+  The 1e-10 dual fell onto that plateau, which made it worse than its input.
+- Fix shipped: the warm-start dual is now iteration 0 of the best-iterate
+  tracking. A polish can no longer return a worse predicted bound than it was
+  given (test `polish_keeps_a_good_input`).
+- The plateau is the open algorithmic problem. A second-order end game is the
+  likely fix: Newton-CG inside the ALM, or an interior point method with a
+  Krylov solver.
 
-What would change my mind:
-
-- **Polish from a good GPU dual.** If a cuLoRADS dual with `--phase2Tol 1e-8`
-  polishes only to the 5e-4 plateau, as run A did, and the weighted R_X comes
-  out large, then the end game needs second-order steps: Newton-CG inside the
-  ALM, or an interior point method with a Krylov solver.
-- **cuLoRADS with tight tolerance alone.** If cuLoRADS with
-  `--phase2Tol 1e-8` reaches the G2 line on its own, stage 1 shrinks to a
-  convenience. Then matrix-free scale is the only reason for solver-rs.
-
+What would change my mind on first class: if the matrix-free Green's operator
+(next task) cannot reproduce the file-based G1 bound, or its per-iteration
+cost at 6,400 pixels is not far below the SDPA operator's, then the
+matrix-free argument weakens to "file size only".
 ## What was built
 
 - `solver-rs` is a Rust crate: Burer–Monteiro augmented Lagrangian, L-BFGS
@@ -102,7 +89,7 @@ goes through the same certifier as ours.
 | badscale-30, row scaling on | 5e-8 | reference | LoRADS: dual objective −1.7e8 |
 | badscale-30, row scaling off | stalls; bound 5.3e11 | | |
 | lowloss δ = 1e-1 / 1e-2 / 1e-3 / 1e-4 | 9e-8 / 2e-9 / 9.4e-6 / 9.4e-5 to the known answer | 9e-8 / 9.4e-7 / 9.4e-6 / 9.4e-5 | LoRADS: fails at every δ (dual objective about −1e8) |
-| G1 `g1-modeconv-60x96` | **0.97970** (f64, 145 s); 0.98058 (f32) | 0.978645 (19 min) | cuLoRADS L4 defaults: certified 83,849 after 551 s. LoRADS CPU: no result in 18.7 min |
+| G1 `g1-modeconv-60x96` | **0.97970** (f64, 145 s); 0.98058 (f32); polish of cuLoRADS 1e-8 dual **0.9786458** | 0.978645 (19 min) | cuLoRADS L4: defaults 83.85, `--phase2Tol 1e-10` 0.978666 (361 s). LoRADS CPU: no result in 18.7 min |
 
 - Determinism held throughout. Two deterministic f64 runs produced
   byte-identical `trace.jsonl`, `certify.jsonl` and `summary.json` on all 16
@@ -281,18 +268,13 @@ What solver-rs buys over cuLoRADS:
    the hard cases: LP-only, low-loss, badly scaled and G1. CSDP plus the
    certifier is the trustworthy reference.
 
-## Decisions for Ian
+## Open questions
 
-1. **The polish experiment.** It runs on a Sandbox CPU pod for under an hour
-   (cents against the cap): polish SCS's and cuLoRADS's G1 duals and see
-   whether they reach the G2 line. Should this session run it, or the main
-   session, which owns the pods?
-2. **Matrix-free inputs from the builder.** G5+ needs an operator
-   description (G, b, design mask, R) alongside SDPA. The builder belongs to
-   another agent.
-3. **Ledger.** solver-rs runs live in `solver-rs/runs/` and are not in
-   `ledger.jsonl`, because this task was scoped to `solver-rs/` and `docs/`.
-   Should CPU solver-rs runs be ledgered?
-4. **Complex θ.** Adopting question 3 of `g1-formulation-questions.md`
-   tightens the bound and makes complex-native pay. Should the builder make
-   it a variant?
+1. **A tighter relaxation.** The certificate floor R·δ only falls if the
+   relaxation bounds α. Two candidates: a lower bound on output power per unit
+   of excitation, and the per-pixel equality from question 3 of
+   `g1-formulation-questions.md`. A bounds expert should check both. The
+   second also gives the block Hermitian structure, which is where
+   complex-native pays.
+2. **Ledger.** Pod runs are ledgered. Desktop CPU runs in `solver-rs/runs/`
+   are not, which matches the builder's practice for desktop solves.
