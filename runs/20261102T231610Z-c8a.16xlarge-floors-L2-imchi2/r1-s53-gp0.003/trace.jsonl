@@ -1,0 +1,13 @@
+{"wall_s": 9.1, "phase": "stage", "start": 530, "beta": 1, "eta": 6.776127746158504, "grey": 0.6439676966824939}
+{"wall_s": 17.7, "phase": "stage", "start": 530, "beta": 2, "eta": 8.053388785913905, "grey": 0.5707008825994068}
+{"wall_s": 26.7, "phase": "stage", "start": 530, "beta": 4, "eta": 8.814250165707087, "grey": 0.4248511090573228}
+{"wall_s": 36.1, "phase": "stage", "start": 530, "beta": 8, "eta": 9.189703504919633, "grey": 0.22021136262075905}
+{"wall_s": 45.3, "phase": "stage", "start": 530, "beta": 16, "eta": 9.25289108721117, "grey": 0.09356647643389321}
+{"wall_s": 54.9, "phase": "stage", "start": 530, "beta": 32, "eta": 9.242165660622865, "grey": 0.0002957639046429507}
+{"wall_s": 57.3, "phase": "stage", "start": 530, "beta": 64, "eta": 9.242293168282869, "grey": 6.80040088979803e-05}
+{"wall_s": 58.7, "phase": "stage", "start": 530, "beta": 128, "eta": 9.242236807880479, "grey": 6.747899560050427e-05}
+{"wall_s": 61.1, "phase": "stage", "start": 530, "beta": 256, "eta": 9.242236812870019, "grey": 6.747902448448235e-05}
+{"wall_s": 62.7, "phase": "stage", "start": 530, "beta": 512, "eta": 9.24223681114574, "grey": 6.74790144945546e-05}
+{"wall_s": 65.1, "phase": "stage", "start": 530, "beta": 1024, "eta": 9.242236816227463, "grey": 6.747904393672693e-05}
+{"wall_s": 85.1, "phase": "flip", "start": 530, "evals": 161, "eta": 8.92342842075812, "k": 1, "skip": 53}
+{"wall_s": 102.0, "phase": "done", "start": 530, "eta": 8.959552722195282, "seconds": 101.9}

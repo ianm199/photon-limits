@@ -1,0 +1,74 @@
+[
+ {
+  "L": 1.0,
+  "imchi": 0.0001,
+  "best_eta": 3.833319,
+  "ceiling": 4.5733051357,
+  "ratio": 0.8382,
+  "designs_scored": 7,
+  "score_source": "dense",
+  "radius": 2.0,
+  "start": 2,
+  "source": "runs/20261102T225757Z-desktop-floors-L1-imchi4-topopt/designs.scores.jsonl"
+ },
+ {
+  "L": 1.0,
+  "imchi": 0.01,
+  "best_eta": 3.550884,
+  "ceiling": 3.8100939958,
+  "ratio": 0.932,
+  "designs_scored": 8,
+  "score_source": "dense",
+  "radius": 2.0,
+  "start": 0,
+  "source": "runs/20261102T225757Z-desktop-floors-L1-imchi2-topopt/designs.scores.jsonl"
+ },
+ {
+  "L": 2.0,
+  "imchi": 0.0001,
+  "best_eta": 24.365654,
+  "ceiling": 219.87253,
+  "ratio": 0.1108,
+  "designs_scored": 64,
+  "score_source": "fdfd",
+  "radius": 2.0,
+  "start": 241,
+  "source": "runs/20261102T230705Z-c8a.16xlarge-floors-L2-imchi4/r2-s24/designs.scores.jsonl"
+ },
+ {
+  "L": 2.0,
+  "imchi": 0.01,
+  "best_eta": 10.502798,
+  "ceiling": 12.693390765,
+  "ratio": 0.8274,
+  "designs_scored": 52,
+  "score_source": "fdfd",
+  "radius": 3.0,
+  "start": 171,
+  "source": "runs/20261102T230705Z-c8a.16xlarge-floors-L2-imchi2/r3-s17/designs.scores.jsonl"
+ },
+ {
+  "L": 3.0,
+  "imchi": 0.0001,
+  "best_eta": 74.956285,
+  "ceiling": 699.7473918972757,
+  "ratio": 0.1071,
+  "designs_scored": 63,
+  "score_source": "fdfd",
+  "radius": 0.0,
+  "start": 321,
+  "source": "runs/20261102T230705Z-c8a.16xlarge-floors-L3-imchi4/r0-s32/designs.scores.jsonl"
+ },
+ {
+  "L": 3.0,
+  "imchi": 0.01,
+  "best_eta": 17.03628,
+  "ceiling": 20.694913,
+  "ratio": 0.8232,
+  "designs_scored": 52,
+  "score_source": "fdfd",
+  "radius": 2.0,
+  "start": 140,
+  "source": "runs/20261102T230705Z-c8a.16xlarge-floors-L3-imchi2/r2-s14/designs.scores.jsonl"
+ }
+]

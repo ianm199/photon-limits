@@ -1,0 +1,19 @@
+{"wall_s": 20.2, "phase": "opt", "start": 550, "beta": 1, "eta": 11.693665897016842}
+{"wall_s": 21.3, "phase": "stage", "start": 550, "beta": 1, "eta": 12.090918613011821, "grey": 0.8864279062788194}
+{"wall_s": 41.4, "phase": "opt", "start": 550, "beta": 2, "eta": 14.031237096217795}
+{"wall_s": 42.5, "phase": "stage", "start": 550, "beta": 2, "eta": 14.056422228707893, "grey": 0.8473830169969795}
+{"wall_s": 60.4, "phase": "stage", "start": 550, "beta": 4, "eta": 15.336047210252188, "grey": 0.7458007831254185}
+{"wall_s": 80.6, "phase": "opt", "start": 550, "beta": 8, "eta": 42.40214697839016}
+{"wall_s": 83.9, "phase": "stage", "start": 550, "beta": 8, "eta": 42.663617835790845, "grey": 0.55467181937756}
+{"wall_s": 104.0, "phase": "opt", "start": 550, "beta": 16, "eta": 46.4374607029809}
+{"wall_s": 108.8, "phase": "stage", "start": 550, "beta": 16, "eta": 47.024188449756515, "grey": 0.3498672908438824}
+{"wall_s": 127.9, "phase": "stage", "start": 550, "beta": 32, "eta": 1.0826970817571921, "grey": 0.0024663636808212844}
+{"wall_s": 148.0, "phase": "stage", "start": 550, "beta": 64, "eta": 5.4123614973914105, "grey": 0.003371520072972543}
+{"wall_s": 168.0, "phase": "opt", "start": 550, "beta": 128, "eta": 5.898021144023728}
+{"wall_s": 170.9, "phase": "stage", "start": 550, "beta": 128, "eta": 5.897406348938102, "grey": 4.345130764485839e-05}
+{"wall_s": 172.9, "phase": "stage", "start": 550, "beta": 256, "eta": 5.897126915036489, "grey": 4.0490535928703454e-05}
+{"wall_s": 174.8, "phase": "stage", "start": 550, "beta": 512, "eta": 5.897126216847018, "grey": 4.0487267904071655e-05}
+{"wall_s": 177.2, "phase": "stage", "start": 550, "beta": 1024, "eta": 5.897126311119565, "grey": 4.04876392879886e-05}
+{"wall_s": 197.3, "phase": "flip", "start": 550, "evals": 129, "eta": 5.873782355778033, "k": 1, "skip": 71}
+{"wall_s": 217.3, "phase": "flip", "start": 550, "evals": 260, "eta": 5.877723354369087, "k": 1, "skip": 2}
+{"wall_s": 223.5, "phase": "done", "start": 550, "eta": 5.877723354369087, "seconds": 223.1}

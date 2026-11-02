@@ -1,0 +1,20 @@
+{"wall_s": 20.2, "phase": "opt", "start": 400, "beta": 1, "eta": 19.783081118306182}
+{"wall_s": 25.1, "phase": "stage", "start": 400, "beta": 1, "eta": 24.52287227805521, "grey": 0.9207762255465655}
+{"wall_s": 45.2, "phase": "opt", "start": 400, "beta": 2, "eta": 40.620737979440705}
+{"wall_s": 47.1, "phase": "stage", "start": 400, "beta": 2, "eta": 43.317856247564066, "grey": 0.8821815694125452}
+{"wall_s": 67.1, "phase": "opt", "start": 400, "beta": 4, "eta": 57.47050695845264}
+{"wall_s": 71.8, "phase": "stage", "start": 400, "beta": 4, "eta": 60.9116016546644, "grey": 0.7845060008375271}
+{"wall_s": 91.9, "phase": "opt", "start": 400, "beta": 8, "eta": 70.52442304537517}
+{"wall_s": 98.4, "phase": "stage", "start": 400, "beta": 8, "eta": 71.34507118099795, "grey": 0.575262687400304}
+{"wall_s": 118.5, "phase": "opt", "start": 400, "beta": 16, "eta": 75.76826968853162}
+{"wall_s": 124.1, "phase": "stage", "start": 400, "beta": 16, "eta": 76.83395642347556, "grey": 0.3450961462930904}
+{"wall_s": 144.1, "phase": "opt", "start": 400, "beta": 32, "eta": 3.9309524477740636}
+{"wall_s": 147.0, "phase": "stage", "start": 400, "beta": 32, "eta": 4.129117077945414, "grey": 0.0007172494836374566}
+{"wall_s": 149.6, "phase": "stage", "start": 400, "beta": 64, "eta": 4.2567823932394475, "grey": 2.230402867574996e-08}
+{"wall_s": 150.1, "phase": "stage", "start": 400, "beta": 128, "eta": 4.25678215179958, "grey": 3.647221413768273e-15}
+{"wall_s": 150.6, "phase": "stage", "start": 400, "beta": 256, "eta": 4.256782151799574, "grey": 0.0}
+{"wall_s": 151.1, "phase": "stage", "start": 400, "beta": 512, "eta": 4.256782151799574, "grey": 0.0}
+{"wall_s": 151.6, "phase": "stage", "start": 400, "beta": 1024, "eta": 4.256782151799574, "grey": 0.0}
+{"wall_s": 171.8, "phase": "flip", "start": 400, "evals": 122, "eta": 4.317133234643554, "k": 1, "skip": 12}
+{"wall_s": 191.9, "phase": "flip", "start": 400, "evals": 251, "eta": 4.370946990827662, "k": 1, "skip": 8}
+{"wall_s": 199.4, "phase": "done", "start": 400, "eta": 4.396718234293426, "seconds": 199.2}

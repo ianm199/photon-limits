@@ -1,0 +1,20 @@
+{"wall_s": 20.0, "phase": "opt", "start": 510, "beta": 1, "eta": 19.330244184978685}
+{"wall_s": 25.2, "phase": "stage", "start": 510, "beta": 1, "eta": 24.3390857278339, "grey": 0.9614849175184579}
+{"wall_s": 45.4, "phase": "opt", "start": 510, "beta": 2, "eta": 36.242425932821206}
+{"wall_s": 50.1, "phase": "stage", "start": 510, "beta": 2, "eta": 42.19405045706326, "grey": 0.9387445365644256}
+{"wall_s": 70.2, "phase": "opt", "start": 510, "beta": 4, "eta": 49.74277408981197}
+{"wall_s": 79.0, "phase": "stage", "start": 510, "beta": 4, "eta": 58.149682990231554, "grey": 0.8824579499558035}
+{"wall_s": 99.1, "phase": "opt", "start": 510, "beta": 8, "eta": 62.52481446876489}
+{"wall_s": 105.3, "phase": "stage", "start": 510, "beta": 8, "eta": 65.05833670468358, "grey": 0.7420965389271716}
+{"wall_s": 125.5, "phase": "opt", "start": 510, "beta": 16, "eta": 62.013883476750394}
+{"wall_s": 133.5, "phase": "stage", "start": 510, "beta": 16, "eta": 67.36838458930185, "grey": 0.5340455534928754}
+{"wall_s": 153.5, "phase": "opt", "start": 510, "beta": 32, "eta": 71.70633061584596}
+{"wall_s": 156.9, "phase": "stage", "start": 510, "beta": 32, "eta": 74.0724804015394, "grey": 0.32967541178153376}
+{"wall_s": 176.3, "phase": "stage", "start": 510, "beta": 64, "eta": 2.8581460496777225, "grey": 0.0011551829256270835}
+{"wall_s": 182.9, "phase": "stage", "start": 510, "beta": 128, "eta": 2.8460453939635433, "grey": 2.1448792943613956e-07}
+{"wall_s": 183.4, "phase": "stage", "start": 510, "beta": 256, "eta": 2.846043689865111, "grey": 1.9364203890632265e-12}
+{"wall_s": 183.9, "phase": "stage", "start": 510, "beta": 512, "eta": 2.8460436897984067, "grey": 0.0}
+{"wall_s": 184.4, "phase": "stage", "start": 510, "beta": 1024, "eta": 2.8460436897984067, "grey": 0.0}
+{"wall_s": 204.5, "phase": "flip", "start": 510, "evals": 130, "eta": 2.9410011220557712, "k": 1, "skip": 11}
+{"wall_s": 224.6, "phase": "flip", "start": 510, "evals": 262, "eta": 3.0207972878919986, "k": 1, "skip": 18}
+{"wall_s": 230.1, "phase": "done", "start": 510, "eta": 3.025775558717029, "seconds": 229.7}

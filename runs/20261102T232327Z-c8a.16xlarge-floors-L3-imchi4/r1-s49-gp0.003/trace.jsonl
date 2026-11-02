@@ -1,0 +1,20 @@
+{"wall_s": 20.1, "phase": "opt", "start": 490, "beta": 1, "eta": 20.69508969634472}
+{"wall_s": 26.1, "phase": "stage", "start": 490, "beta": 1, "eta": 26.823472438872155, "grey": 0.9008632200018175}
+{"wall_s": 46.3, "phase": "opt", "start": 490, "beta": 2, "eta": 43.618798377775}
+{"wall_s": 52.6, "phase": "stage", "start": 490, "beta": 2, "eta": 53.11277133778749, "grey": 0.8578587285879108}
+{"wall_s": 72.7, "phase": "opt", "start": 490, "beta": 4, "eta": 75.66237480338167}
+{"wall_s": 80.4, "phase": "stage", "start": 490, "beta": 4, "eta": 76.68838311790599, "grey": 0.751145428801377}
+{"wall_s": 100.4, "phase": "opt", "start": 490, "beta": 8, "eta": 86.60699468177933}
+{"wall_s": 107.7, "phase": "stage", "start": 490, "beta": 8, "eta": 87.94558048713849, "grey": 0.5356560731712376}
+{"wall_s": 127.9, "phase": "opt", "start": 490, "beta": 16, "eta": 97.51328796937517}
+{"wall_s": 132.8, "phase": "stage", "start": 490, "beta": 16, "eta": 99.76330629208056, "grey": 0.31293360000943216}
+{"wall_s": 152.9, "phase": "opt", "start": 490, "beta": 32, "eta": 8.9775412732002}
+{"wall_s": 154.1, "phase": "stage", "start": 490, "beta": 32, "eta": 9.106226696235698, "grey": 0.0013493260406055986}
+{"wall_s": 167.8, "phase": "stage", "start": 490, "beta": 64, "eta": 9.164396078327004, "grey": 5.586969432318759e-05}
+{"wall_s": 169.9, "phase": "stage", "start": 490, "beta": 128, "eta": 9.164364242393717, "grey": 5.566346483231206e-05}
+{"wall_s": 172.0, "phase": "stage", "start": 490, "beta": 256, "eta": 9.164364266012235, "grey": 5.566352630637609e-05}
+{"wall_s": 174.5, "phase": "stage", "start": 490, "beta": 512, "eta": 9.164364265901124, "grey": 5.566352601487398e-05}
+{"wall_s": 176.6, "phase": "stage", "start": 490, "beta": 1024, "eta": 9.164364091932274, "grey": 5.566307062809397e-05}
+{"wall_s": 196.7, "phase": "flip", "start": 490, "evals": 129, "eta": 8.2465410880881, "k": 1, "skip": 88}
+{"wall_s": 216.8, "phase": "flip", "start": 490, "evals": 264, "eta": 8.550697510716928, "k": 1, "skip": 87}
+{"wall_s": 222.1, "phase": "done", "start": 490, "eta": 8.867560787748193, "seconds": 221.9}
