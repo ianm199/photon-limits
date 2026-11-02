@@ -751,7 +751,7 @@ end</code></pre>
         <div class="useful-grid">
           <div class="ucard"><em>Much bigger in 2D</em><b>100 λ²</b><p>A design region of about 10 × 10 wavelengths, around 160,000 unknowns, about 3× past the largest published bound of any kind. It needs the sparse solver now being built, plus the sparse checker, which already handles this size in about 1.5 minutes.</p></div>
           <div class="ucard"><em>Real devices are 3D</em><b>3D slab</b><p>A thin silicon slab about 6 × 6 × 1 µm, the footprint of a real compact component, around 380,000 unknowns. No tight bound exists at that size. It is the step that makes the numbers matter to people who build chips.</p></div>
-          <div class="ucard"><em>Learning to prove</em><b>Checker as teacher</b><p>Train a model to propose the proofs themselves, with the checker as a judge it can't fool and the bounds as its reward. Proofs in milliseconds would put "how close to the physical limit am I?" inside every design loop.</p></div>
+          <div class="ucard"><em>AI that designs chips</em><b>Graded against physics</b><p>An AI design agent proposes photonic chip components, and its score is how close each design gets to the proven physical limit, say 92% or 98% of the ceiling. That reward means the same thing at every size, can't be gamed (every ceiling is checked), and tells the agent when it's done or where room is left. The AI pushes designs up while the bounds push the ceiling down, so the gap closes from both sides.</p></div>
         </div>
       </div>
       <div class="beat">
