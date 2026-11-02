@@ -1,19 +1,19 @@
 //! The sparse-ldos proof: F(y) is positive definite on null(L), proven from
 //! the inertia of the saddle-point matrix
 //!
-//!   K = [[F(y) + beta L^H L, L^H], [L, 0]]
+//!   K = [[F(y) + beta (E^H L + L^H E), L^H], [L, 0]]
 //!
 //! with an LDL^H witness and a verified residual (README.md, "sparse-ldos
 //! mode").
 //!
-//! K is congruent to [[F(y), L^H], [L, 0]] (T = [[I, 0], [beta L / 2, I]]),
-//! and that matrix has In = In(Z^H F(y) Z) + (r, r, m_c - r) for Z a basis of
+//! with E the selection z -> u. K = T^H [[F(y), L^H], [L, 0]] T for
+//! T = [[I, 0], [beta E, I]], and that matrix has In = In(Z^H F(y) Z) + (r, r, m_c - r) for Z a basis of
 //! null(L), r = rank L, m_c the number of rows of L. So if K has at least n
 //! positive eigenvalues (n = dimension of the field variable), Z^H F(y) Z is
 //! positive definite.
 //!
 //! The witness: H~ = fl(K~ - sigma I) is factored by faer as X D X^H
-//! (unpivoted supernodal LDL^H, fill-reducing ordering). X D X^H has the
+//! (unpivoted supernodal LDL^H in the node ordering of `Factorizer::new`). X D X^H has the
 //! inertia of D by Sylvester's law, so at most m_c of its eigenvalues are
 //! negative when D has at most m_c negative entries. Weyl gives
 //! lambda_i(K) >= lambda_i(X D X^H) + sigma - ||K - sigma I - X D X^H||, and
@@ -119,14 +119,14 @@ struct Acc {
     err: f64,
 }
 
-/// Assembles K~ = [[F(y) + beta L^H L, L^H], [L, 0]] from the spec, the
+/// Assembles K~ = [[F(y) + beta (E^H L + L^H E), L^H], [L, 0]] from the spec, the
 /// operator rows `m` (exact by definition) and the coefficients `co` of
 /// F(y). L = ell [M, -omega^2 Pi, 0], ell a power of two, so L is exact.
 ///
-/// Entry error bounds: the F(y) entries follow dense_assemble's model; each
-/// L^H L entry is a sum of k complex products of exact values, computed
-/// left to right, with |error| <= gamma_bound(2k + 4) * sum |l||l| (moduli
-/// bounded by |re| + |im|) plus 4k 2^-1074.
+/// Entry error bounds: the F(y) entries follow dense_assemble's model. The
+/// beta terms are exact (beta and ell are powers of two), and an entry that
+/// sums k terms carries gamma_bound(2k + 4) * sum |term| (moduli bounded by
+/// |re| + |im|) plus 4k 2^-1074 for the summation.
 pub fn assemble(
     spec: &SparseSpec,
     m: &[Vec<(usize, f64, f64)>],
@@ -280,7 +280,7 @@ pub fn assemble(
                 p += 1;
             }
             if k > 0 {
-                // Summation (and, for L^H L terms, the products) of k terms.
+                // Summation of k terms.
                 acc.err += gamma_bound(2 * k as usize + 4)? * mag + 4.0 * k as f64 * TINY;
             }
             if r < c {

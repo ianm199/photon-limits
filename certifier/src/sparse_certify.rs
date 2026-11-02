@@ -435,7 +435,7 @@ fn run(
         "method".into(),
         json!(
             "sparse-ldos: field form z = (u, P, s) with L z = 0; F(y) proven positive definite on \
-             null(L) from the inertia of [[F + beta L^H L, L^H], [L, 0]]: LDL^H witness of K - sigma I, \
+             null(L) from the inertia of [[F + beta (E^H L + L^H E), L^H], [L, 0]]: LDL^H witness of K - sigma I, \
              at most rows(L) negative pivots, verified residual plus assembly error below sigma"
         ),
     );

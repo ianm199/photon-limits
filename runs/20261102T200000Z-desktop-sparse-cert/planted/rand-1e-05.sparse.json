@@ -4,7 +4,7 @@
   "certified_physical_bound": 1.6468488809792928,
   "certifier": {
     "name": "certify",
-    "source_sha256": "f7bb871b1f1ed2a16dff411e8c30b0d906476c9bda548e8e53b268e75da60d09",
+    "source_sha256": "8bd3d6166fb11bce48a9c21a7765519e05c26859eadfbe16754bd46fe2216328",
     "version": "0.1.0"
   },
   "corrected_proof": {
@@ -42,7 +42,7 @@
     "y_sha256": "0943d9661483fa87e145a87a7bb36c2a468170f7e7d56c7370eceaefe6739f1b"
   },
   "m": 801,
-  "method": "sparse-ldos: field form z = (u, P, s) with L z = 0; F(y) proven positive definite on null(L) from the inertia of [[F + beta L^H L, L^H], [L, 0]]: LDL^H witness of K - sigma I, at most rows(L) negative pivots, verified residual plus assembly error below sigma",
+  "method": "sparse-ldos: field form z = (u, P, s) with L z = 0; F(y) proven positive definite on null(L) from the inertia of [[F + beta (E^H L + L^H E), L^H], [L, 0]]: LDL^H witness of K - sigma I, at most rows(L) negative pivots, verified residual plus assembly error below sigma",
   "mode": "sparse-ldos",
   "n_px": 400,
   "physical_bound_direction": "upper",
