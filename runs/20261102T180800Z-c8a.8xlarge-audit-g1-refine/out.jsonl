@@ -1,0 +1,4 @@
+{"f": 1, "h": "1/60", "design_pixels": 400, "setup_s": 0.5, "julia400_purity": 0.965906393369851, "scatterers": 1348, "solve_s": 1.0}
+{"f": 2, "h": "1/120", "design_pixels": 1600, "setup_s": 0.9, "julia400_purity": 0.9042110657908924, "scatterers": 5515, "solve_s": 11.3, "g5a1600_binary_purity": 0.9430965796379619}
+{"f": 3, "h": "1/180", "design_pixels": 3600, "setup_s": 2.9, "julia400_purity": 0.933517500425559, "scatterers": 12042, "solve_s": 53.9}
+{"f": 4, "h": "1/240", "design_pixels": 6400, "setup_s": 6.8, "julia400_purity": 0.9352218011986846, "scatterers": 21693, "solve_s": 177.7, "g5a1600_binary_purity": 0.9025192705106563}

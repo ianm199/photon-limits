@@ -1,0 +1,2 @@
+{"case":"sub","status":"certified","certified_objective":1.0000000010000004E-15}
+{"case":"shortc","status":"refused: ValueError: c vector continues onto a line shaped like an entry; refusing as ambiguous","certified_objective":null}

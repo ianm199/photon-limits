@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "<stdin>", line 7, in <module>
+  File "<string>", line 17, in solve_blocked
+ValueError: shape mismatch: value array of shape (10000,) could not be broadcast to indexing result of shape (10100,)
+Traceback (most recent call last):
+  File "/workspace/in/f5b.py", line 10, in <module>
+    pp, n = solve_blocked(cv, th)
+            ^^^^^^^^^^^^^^^^^^^^^
+  File "<string>", line 26, in solve_blocked
+  File "/usr/local/lib/python3.12/dist-packages/scipy/linalg/_basic.py", line 257, in solve
+    x, err_lst = _batched_linalg._solve(
+                 ^^^^^^^^^^^^^^^^^^^^^^^
+MemoryError: Memory error in scipy.linalg.solve.

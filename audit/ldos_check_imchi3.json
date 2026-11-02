@@ -1,0 +1,42 @@
+{
+ "scale_mine": 0.9154555816666176,
+ "scale_file": 0.9154555816666179,
+ "P_vac": 0.7878299970325384,
+ "designs": {
+  "random": {
+   "eta_full_solve": 1.127638046980062,
+   "eta_dense": 1.1276380469800595,
+   "eta_from_file": 1.1276380469800589,
+   "pixel_constraint_max_rel": 1.3714349591026685e-15,
+   "filled": 209
+  },
+  "full": {
+   "eta_full_solve": 0.65971997924308,
+   "eta_dense": 0.6597199792430765,
+   "eta_from_file": 0.6597199792430768,
+   "pixel_constraint_max_rel": 3.3828559217385436e-15,
+   "filled": 400
+  },
+  "greedy_from_full": {
+   "eta_full_solve": 1.6239052106710825,
+   "eta_dense": 1.6239052106710847,
+   "eta_from_file": 1.6239052106710843,
+   "pixel_constraint_max_rel": 1.0846377966134679e-15,
+   "filled": 225
+  },
+  "greedy_from_empty": {
+   "eta_full_solve": 1.6127382793377127,
+   "eta_dense": 1.6127382793377139,
+   "eta_from_file": 1.612738279337714,
+   "pixel_constraint_max_rel": 1.2853929209288905e-15,
+   "filled": 213
+  },
+  "greedy_from_random": {
+   "eta_full_solve": 1.6279259254780518,
+   "eta_dense": 1.6279259254780545,
+   "eta_from_file": 1.6279259254780545,
+   "pixel_constraint_max_rel": 1.041725308040756e-15,
+   "filled": 217
+  }
+ }
+}
