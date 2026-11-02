@@ -92,10 +92,10 @@
     "problem": "LDOS emitter",
     "size_px": 1600,
     "setting": "1λ, Im χ = 1e-2",
-    "bound": null,
-    "method": "Rust solver: primal feasible but not optimal",
-    "status": "uncertified",
-    "compare": "cuLoRADS 3 h raw 1.885; route research under way",
+    "bound": 3.810094,
+    "method": "Structured interior point (DSDP-style), CPU, 3 min",
+    "status": "certified",
+    "compare": "Binary design reaches 3.4864",
     "date": "2026-11-02"
   },
   {
@@ -107,6 +107,28 @@
     "method": "Dual recovery + null polish, R-free (y_ν = 0)",
     "status": "certified",
     "compare": "CSDP 0.978645; independent second certifier agrees",
+    "date": "2026-11-02"
+  },
+  {
+    "id": "ldos-l1-4",
+    "problem": "LDOS emitter",
+    "size_px": 1600,
+    "setting": "1λ, Im χ = 1e-4 (low loss)",
+    "bound": 4.5733051,
+    "method": "Structured interior point, CPU, 3.4 min",
+    "status": "certified",
+    "compare": "Princeton reads 4.4 ± 0.1; their method should sit at or above ours, audit running",
+    "date": "2026-11-02"
+  },
+  {
+    "id": "ldos-l2",
+    "problem": "LDOS emitter",
+    "size_px": 6400,
+    "setting": "2λ, Im χ = 1e-2",
+    "bound": 12.693391,
+    "method": "Structured interior point, CPU, 28 min",
+    "status": "certified",
+    "compare": "First per-pixel SDP bound at this size we know of",
     "date": "2026-11-02"
   }
 ]

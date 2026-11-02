@@ -118,5 +118,21 @@
     "event": "Independent correctness audit",
     "result": "Every certified number holds; 2 certifier input bugs, R not yet rigorous, phase constraint already published, ~3% grid sensitivity",
     "usd": 0.71
+  },
+  {
+    "id": "e16",
+    "time": "2026-11-02T20:30Z",
+    "track": "LDOS",
+    "event": "Structured interior-point route",
+    "result": "Certified 1λ (3.8100940, 4.5733051) and 2λ (12.693391); low-rank solver stall was degeneracy",
+    "usd": 5.35
+  },
+  {
+    "id": "e17",
+    "time": "2026-11-02T20:40Z",
+    "track": "Research",
+    "event": "Prior-art survey",
+    "result": "No photonics group solves the per-pixel SDP past ~1,000 pixels with first-order methods",
+    "usd": 0
   }
 ]

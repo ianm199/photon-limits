@@ -43,16 +43,16 @@
   },
   {
     "step": "s7",
-    "status": "waiting",
+    "status": "running",
     "owner": "Solver + builder",
     "predicted": "set from the n = 801 template",
-    "result": "Blocked on 1λ: the primal does not converge. A research agent is on it."
+    "result": "1λ and 2λ certified by a structured interior-point method. GPU port for 3λ under way; Princeton consistency audit running."
   },
   {
     "step": "s8",
     "status": "waiting",
     "owner": "Solver + certifier",
     "predicted": "certifier about 1.1 h on a 768 GB pod",
-    "result": ""
+    "result": "Route chosen: interior point. Design compares a dense GPU solve on 141–180 GB cards with a sparse-form version."
   }
 ]

@@ -82,10 +82,10 @@
   {
     "id": "l1",
     "group": "later",
-    "question": "Do we certify Princeton's problem at 2λ and 3λ?",
-    "odds": 0.8,
+    "question": "Do we certify Princeton's problem at 3λ?",
+    "odds": 0.85,
     "outcome": "open",
-    "decided_by": "Step 7"
+    "decided_by": "GPU interior-point port on an H100"
   },
   {
     "id": "l2",
@@ -99,9 +99,9 @@
     "id": "l3",
     "group": "later",
     "question": "Do we certify a bound past Princeton's size?",
-    "odds": 0.75,
+    "odds": 0.65,
     "outcome": "open",
-    "decided_by": "Step 8"
+    "decided_by": "Needs a sparse-form interior point or a big-memory GPU; design under way"
   },
   {
     "id": "l4",
@@ -129,11 +129,11 @@
   },
   {
     "id": "t5",
-    "group": "today",
-    "question": "Can we fix the inner solve that stalls both bigger problems?",
+    "group": "resolved",
+    "question": "Can we get past the stall at 1λ?",
     "odds": 0.7,
-    "outcome": "open",
-    "decided_by": "Research agent: LoRADS ADMM phase, preconditioning, Newton-CG"
+    "outcome": "yes",
+    "decided_by": "A structured interior-point method certifies 1λ and 2λ"
   },
   {
     "id": "t6",
@@ -145,11 +145,11 @@
   },
   {
     "id": "t7",
-    "group": "today",
+    "group": "later",
     "question": "Does moving the inner loop to the GPU give 2–5× more?",
     "odds": 0.75,
     "outcome": "open",
-    "decided_by": "Solver session, next after the hot-row fix"
+    "decided_by": "On hold: the interior-point route replaced the low-rank solver for LDOS"
   },
   {
     "id": "u7",
@@ -182,5 +182,29 @@
     "odds": 0.85,
     "outcome": "open",
     "decided_by": "Certifier fix agent: subnormals, length checks, rigorous R"
+  },
+  {
+    "id": "u9",
+    "group": "resolved",
+    "question": "Would a bigger inner step cap fix the stall?",
+    "odds": null,
+    "outcome": "no",
+    "decided_by": "The optimum is nearly degenerate; even cuLoRADS crawls the same way"
+  },
+  {
+    "id": "t9",
+    "group": "today",
+    "question": "Is our 1λ setup consistent with Princeton's?",
+    "odds": 0.7,
+    "outcome": "open",
+    "decided_by": "Audit agent: ours reads 4% above their figure"
+  },
+  {
+    "id": "t10",
+    "group": "today",
+    "question": "Does the interior point run on a GPU and reproduce the CPU bounds?",
+    "odds": 0.85,
+    "outcome": "open",
+    "decided_by": "GPU port on RunPod H100"
   }
 ]

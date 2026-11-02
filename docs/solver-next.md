@@ -11,3 +11,7 @@ The hot-row fix (dc130be) passed its falsifier. Wall time per inner iteration is
 After step 2, rerun the three-GPU benchmark with pod/gpu_bench/remote.sh. That run decides whether we move off the L40S.
 
 The 1560 px inner-solve failure, which matches L1, belongs to the inner-solve research agent. Its route lands in docs/l1-ldos-route.md.
+
+## On hold (2026-11-02, evening)
+
+The LDOS frontier moved to a structured interior-point method (docs/l1-ldos-route.md, docs/inner-solve-prior-art.md): the low-rank solver's stall is degeneracy at the optimum, which faster inner steps don't fix. Hold the device-loop and structured-operator work unless the mode converter needs the low-rank solver again.
