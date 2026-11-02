@@ -1,13 +1,13 @@
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use certify::certify::certify;
+use certify::certify::{FileOptions, certify_with};
 use certify::dense_certify::{DenseOptions, Margin, certify_dense};
 use certify::sandwich::sandwich;
 use certify::to_canonical_json;
 
 const USAGE: &str = "usage:
-  certify --sdpa X.dat-s --meta X.json --y Y [--out R.json]
+  certify --sdpa X.dat-s --meta X.json --y Y [--out R.json] [--trace-dual Z]
   certify sandwich --result R.json --fom VALUE [--tolerance T]
   certify dense-ldos --spec S.json --g G.bin --y Y [--out R.json] [--threads N] [--margin file|tight]
 
@@ -105,7 +105,7 @@ fn main() -> ExitCode {
         return emit(&out, take(rest, "--out"));
     }
 
-    if !known(&args, &["--sdpa", "--meta", "--y", "--out"]) {
+    if !known(&args, &["--sdpa", "--meta", "--y", "--out", "--trace-dual"]) {
         return usage();
     }
     let (Some(sdpa), Some(meta), Some(y)) = (
@@ -115,10 +115,14 @@ fn main() -> ExitCode {
     ) else {
         return usage();
     };
-    let out = certify(
+    let opts = FileOptions {
+        trace_dual: take(&args, "--trace-dual").map(PathBuf::from),
+    };
+    let out = certify_with(
         &PathBuf::from(sdpa),
         &PathBuf::from(meta),
         &PathBuf::from(y),
+        &opts,
     );
     emit(&out, take(&args, "--out"))
 }

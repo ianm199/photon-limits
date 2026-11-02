@@ -8,7 +8,7 @@
 use num_rational::BigRational;
 
 use crate::error::CertError;
-use crate::exact::{parse_f64_strict, parse_number};
+use crate::exact::{below_normal_range, parse_f64_strict, parse_number};
 
 /// 0-based index of a block in the file's block structure.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -171,20 +171,24 @@ pub fn parse(text: &str) -> Result<Instance, CertError> {
         });
     }
 
-    // c vector, possibly over several lines.
+    // c vector, on one line. A c split over lines cannot be told apart from
+    // a short c followed by an entry line, so both are refused.
+    let (ln, l) = lines.next().ok_or_else(|| bad("missing c vector"))?;
+    let toks: Vec<String> = strip_punct(l)
+        .split_whitespace()
+        .map(str::to_owned)
+        .collect();
+    if toks.len() != m {
+        return Err(bad(format!(
+            "c vector has {} entries on line {ln}, m is {m}",
+            toks.len()
+        )));
+    }
     let mut c = Vec::with_capacity(m);
-    while c.len() < m {
-        let (ln, l) = lines
-            .next()
-            .ok_or_else(|| bad("c vector has fewer than m entries"))?;
-        for t in strip_punct(l).split_whitespace() {
-            if c.len() == m {
-                return Err(bad(format!("line {ln}: c vector has more than m entries")));
-            }
-            let (_, exact) = parse_number(t)
-                .ok_or_else(|| bad(format!("line {ln}: c entry '{t}' is not a finite decimal")))?;
-            c.push(exact);
-        }
+    for t in &toks {
+        let (_, exact) = parse_number(t)
+            .ok_or_else(|| bad(format!("line {ln}: c entry '{t}' is not a finite decimal")))?;
+        c.push(exact);
     }
 
     // Entries.
@@ -206,6 +210,13 @@ pub fn parse(text: &str) -> Result<Instance, CertError> {
                 toks[4]
             ))
         })?;
+        if below_normal_range(toks[4], val) {
+            return Err(bad(format!(
+                "line {ln}: value '{}' is nonzero and below the normal range of binary64 \
+                 (magnitude < 2^-1022), where its rounding error is not relative",
+                toks[4]
+            )));
+        }
         if mat > m {
             return Err(bad(format!("line {ln}: matrix number {mat} > m = {m}")));
         }

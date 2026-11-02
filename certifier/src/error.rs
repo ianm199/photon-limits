@@ -20,4 +20,6 @@ pub enum CertError {
     Numerical(String),
     #[error("verification failed: {0}")]
     Verification(String),
+    #[error("trace bound not proven: {0}")]
+    TraceBound(String),
 }

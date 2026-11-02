@@ -21,17 +21,24 @@ The file format follows SDPA:
 - Line 1 is m, line 2 is the block count, and line 3 is the block sizes. Text
   after the first token on lines 1 and 2 is ignored. A negative size marks a
   diagonal (LP) block.
-- The c vector may span lines.
+- Line 4 is the c vector: exactly m numbers on one line. A c split over
+  lines is refused, because it cannot be told apart from a short c followed
+  by an entry line.
 - Each entry line is `matno blkno i j value`, where matno 0 is F_0. Lower
   triangle entries are mirrored to the upper triangle.
 - The certifier refuses an entry repeated for the same matno, block and
   position. It refuses an off-diagonal entry in a diagonal block. It refuses
-  any value that is not a finite decimal literal.
+  any value that is not a finite decimal literal. It refuses a nonzero value
+  of magnitude below 2^-1022, the smallest normal binary64 number, including
+  a nonzero decimal that rounds to zero. Below that range the parse error is
+  an absolute 2^-1075 instead of a fraction of the value, and a large y_i
+  multiplies it past any relative bound. Exact zeros and every value of
+  magnitude 2^-1022 or more parse with |fl(v) - v| <= u |fl(v)|.
 
 ## Inputs
 
 ```
-certify --sdpa X.dat-s --meta X.json --y Y [--out R.json]
+certify --sdpa X.dat-s --meta X.json --y Y [--out R.json] [--trace-dual Z]
 ```
 
 `Y` holds the dual vector y, in the convention above: `F(y) = sum y_i F_i - F_0`.
@@ -62,8 +69,16 @@ The certifier accepts three formats:
   bound, because c^T y' bounds p* from above.
 - `sdpa_sha256` must match the file. This stops a metadata file from being
   paired with the wrong instance.
+- `identity_direction_role` is optional. `"constraint"` declares row nu a
+  constraint of the modeled problem, such as the G4 normalization.
+  `"trace_bound"` declares it a redundant trace bound tr(F_nu X) <= c_nu = R
+  added to the problem, as in G1. Absent, the role is undeclared. The role
+  only changes `r_dependence`; see "Trace bound" below.
 
 Extra keys are ignored.
+
+`Z`, the optional trace dual, is a vector of m numbers in the formats of y,
+with z_nu = 0. It proves R; see "Trace bound".
 
 ## Guarantee
 
@@ -74,7 +89,11 @@ of the file. Then F(y') is positive semidefinite in exact real arithmetic.
 Therefore p* <= c^T y'. `certified_objective` is c^T y', computed exactly and
 rounded up to binary64. `certified_physical_bound` is
 `scale * c^T y' + offset`, computed exactly. It is rounded up for an upper
-bound and down for a lower bound.
+bound and down for a lower bound. The JSON prints each bound as a decimal on
+the safe side of that binary64 value (at or above it for an upper bound, at
+or below it for a lower bound) that parses back to the same binary64 value.
+The decimal text is therefore a valid bound when read exactly, as `sandwich`
+reads it.
 
 The proof has two independent parts, and both must pass:
 
@@ -88,12 +107,59 @@ The proof has two independent parts, and both must pass:
 
 If F(y) is already proven PSD, then y' = y and nothing is added.
 
+### Trace bound and R dependence
+
+The guarantee above is about the file's SDP. In G1, row nu is not part of the
+physics. It is a redundant constraint tr(F_nu X) <= c_nu = R, added so that
+the identity direction exists. The certified objective then bounds the
+problem without row nu only if R really bounds tr(F_nu X) there. That holds
+whenever c_nu y'_nu != 0, even when no correction was applied.
+
+`r_dependence` in the output reports this:
+
+- `c_nu_y_nu` is c_nu y'_nu, rounded up. It is the part of the bound that
+  rests on row nu.
+- `r_free` is true only when the bound does not rest on R: c_nu y'_nu = 0,
+  or the metadata declares row nu a `"constraint"` of the problem.
+- `trace_bound.status` is `verified` when a trace dual proved R (below), and
+  `not checked` otherwise.
+
+**Proving R with `--trace-dual Z`.** Call a diagonal-block position a slack
+of row nu when F_nu is positive there and every other F_i, F_0 included, is
+zero there. (In G1 that is LP position 801.) The certifier removes those
+positions and, on what remains, proves lambda_min(G_k) >= l_k for
+G = sum_{i != nu} z_i F_i - F_nu, and lambda_min(F_nu,k) >= d_k > 0, with
+the machinery below. With rho = max_k max(0, -l_k / d_k) < 1:
+
+1. G_k >= l_k I >= (l_k / d_k) F_nu,k when l_k < 0, so
+   sum_{i != nu} z_i F_i >= (1 - rho) F_nu on every block.
+2. Take any X >= 0 with tr(F_i X) = c_i for all i other than 0 and nu.
+   Zeroing X at the slack positions keeps it feasible and changes neither
+   tr(F_0 X) nor any tr(F_i X), i != nu. For that X,
+   (1 - rho) tr(F_nu X) <= sum_{i != nu} c_i z_i.
+3. So tr(F_nu X) <= r_proven = sum_{i != nu} c_i z_i / (1 - rho), in exact
+   rationals.
+4. If r_proven <= c_nu and y'_nu >= 0, weak duality gives
+   tr(F_0 X) <= sum_{i != nu} c_i y'_i + y'_nu tr(F_nu X) <= c^T y'.
+
+So `verified` means: the certified objective bounds the SDP with row nu
+deleted, and R is not an assumption. A trace dual that cannot reach
+r_proven <= c_nu, or y'_nu < 0, refuses the whole certificate with
+`trace bound not proven`. A trace dual for a row declared `"constraint"` is
+refused.
+
+A trace dual is the dual of max tr(F_nu X) over the SDP without row nu. For
+G1, builder/trace_bound.py's auxiliary SDP gives one: its pixel multipliers
+mu_i and lambda_Q at LP weight eps map to z_i = mu_i + eps and
+z_{nd+1} = lambda_Q. runs/20261102T185043Z-desktop-certifier-audit-fixes holds them.
+
 ### How one block's lambda_min bound is proven
 
 - **Assembly.** The certifier computes A~ = fl(sum coef_i f_i) entry by entry
   in a fixed order. For an entry with K terms, the bound is
   |A~ - A| <= gamma_{K+2} * sum |coef_i f_i| + (K + 2) * 2^-1074. That covers
-  decimal parsing, the products, the summation and underflow. The norm bound
+  decimal parsing (relative, because values below 2^-1022 are refused), the
+  products, the summation and underflow in the products. The norm bound
   ||A~ - A||_2 <= min(Frobenius norm, max row sum) is taken on that
   entrywise bound.
 - **Diagonal blocks.** The bound is min_i (a~_ii - err_i), computed exactly.
@@ -142,8 +208,11 @@ under the assumptions above. None is labelled "numerical, not rigorous".
 The status is `refused: <reason>`, and the exit code is 2, when any of these
 hold:
 
-- An input cannot be read, or a file is malformed.
+- An input cannot be read, or a file is malformed. This includes a c line
+  without exactly m numbers and a nonzero matrix value below 2^-1022.
 - The hash does not match.
+- `identity_direction_role` is neither `"trace_bound"` nor `"constraint"`,
+  or a trace dual is passed for a row declared `"constraint"`.
 - y has the wrong length or holds non-finite values.
 - nu is outside 1..m.
 - c_nu < 0. Raising y_nu would then lower c^T y without limit, so the claim or
@@ -152,6 +221,9 @@ hold:
 - Assembly overflows.
 - No Cholesky witness can be found.
 - The direct re-check of F(y') fails after four margin increases.
+- A trace dual is passed and does not prove r_proven <= c_nu with
+  y'_nu >= 0 (`trace bound not proven`), or it has the wrong length or a
+  nonzero z_nu.
 - An internal panic occurs.
 
 ## Margins and their cost
@@ -173,11 +245,12 @@ kernels in faer and print a different, equally valid, number.
 
 Key fields:
 
-- `inputs.*_sha256`: hashes of the three input files.
+- `inputs.*_sha256`: hashes of the input files (the trace dual too, when
+  passed).
 - `certifier.source_sha256`: hash of this crate's sources and lockfile. Pin
   this value.
 - `m` and `block_sizes`.
-- `raw_objective`: c^T y, rounded up.
+- `raw_objective`: c^T y, rounded up and printed at or above it.
 - `lambda_min_estimate` and `lambda_min_lower_bound`: the minimum over blocks
   for F(y).
 - `delta`: max(0, -lambda_min_lower_bound).
@@ -186,7 +259,12 @@ Key fields:
 - `correction`: `applied`, `t`, `y_nu_raw`, `y_nu_corrected`,
   `objective_increase` and `attempts`.
 - `certified_objective`, `certified_physical_bound` and
-  `physical_bound_direction`.
+  `physical_bound_direction`. Bounds are printed on their safe side (see
+  Guarantee).
+- `r_dependence`: `row_nu_role`, `c_nu_y_nu`, `r_free`, `trace_bound` and
+  `note` (see "Trace bound and R dependence"). `trace_bound`, when verified,
+  holds `r_proven`, `c_t_z`, `rho`, `row_nu_slack_positions_removed` and
+  per-block bounds.
 - `blocks[]`: per-block estimates and proven bounds, before and after
   correction.
 - `method`, `rigor` and `status`.
@@ -239,6 +317,10 @@ builder uses k = i·L + j.
   G.bin holds binary64 values. The instance is defined by those values.
   `sense` is read exactly, as in the file mode.
 - `identity_direction_index` is optional. If present, it must equal 2N + 1.
+- `rho_vac` must be positive, and 4 rho_vac must be finite in binary64. The
+  assembly forms 4 rho_vac, which is exact only below overflow; an overflow
+  would make phi = -0 and drop the (s, c) objective term. Any overflow in the
+  assembled entries or their error bounds refuses, as in the file mode.
 - Extra keys are ignored.
 
 `Y` is the same dual vector the SDPA files take (text, .npy or .mat), m = 2N + 1.
@@ -359,6 +441,8 @@ The output has the file mode's keys. `inputs` holds `spec_sha256`,
 `g_sha256` and `y_sha256`. The mode adds `mode`, `n_px` and `complex_size`.
 Each block adds `slack_parts` and `d_slack_parts`: the shift, the gap, the
 assembly, shift-rounding and residual terms, and `factorizations`.
+`r_dependence` has `row_nu_role` `"constraint"` and `r_free` true: row nu is
+the normalization of the instance, so no trace bound enters.
 
 The output is deterministic, and it is the same for every thread count.
 faer's LLT gives the same bits for Par::Seq and 2–16 threads
@@ -441,6 +525,15 @@ The tests build every instance from scratch, with exactly known optima:
   indefinite F_nu. nu equal to 0 or m+1. c_nu < 0. A hash mismatch, a missing
   hash and missing sense. Duplicate entries, an LP off-diagonal entry, block
   and matrix numbers out of range, a NaN value, and a short c.
+- **Audit reproductions** (`tests/audit_fixes.rs`). The five certifier
+  issues of docs/correctness-audit.md, each with its reproduction: a
+  subnormal decimal that certified -1e-24 where p* = 0 is refused; a c short
+  by five numbers is refused; every printed bound sits on its safe side; a
+  4 rho_vac that overflows is refused in dense-ldos mode. The R report:
+  c_nu y_nu and `r_free` on a miniature of the G1 layout whose true trace
+  bound is 2, a verified trace dual, a repaired slightly infeasible one,
+  60 planted bad trace duals that never prove less than 2, and a c_nu below
+  the true trace bound, which is refused.
 - **Formats.** text, .npy and .mat give identical certificates.
 - **Determinism.** The CLI runs twice on dense, LP and sparse instances, and
   on a refusal, and must print byte-identical output.

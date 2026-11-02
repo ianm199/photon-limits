@@ -10,15 +10,17 @@ use num_rational::BigRational;
 use num_traits::{Signed, Zero};
 use serde_json::{Map, Value, json};
 
-use crate::certify::{CertifiedObjective, Outcome, RIGOR, read, sha256_hex, source_sha256};
+use crate::certify::{
+    CertifiedObjective, Outcome, RIGOR, r_dependence, read, sha256_hex, source_sha256,
+};
 use crate::dense_assemble::Coefs;
 use crate::dense_bound::{
     Ctx, DenseBound, EIG_MAX, lambda_min_lower, lower_at_fixed_shift, peak_rss_gb,
 };
 use crate::dense_input::{parse_spec, read_green};
 use crate::error::CertError;
-use crate::exact::{rat, round_down, round_up};
-use crate::inputs::{Direction, parse_dual};
+use crate::exact::{json_down, json_up, rat, round_down, round_up};
+use crate::inputs::{Direction, RowNuRole, parse_dual};
 
 #[derive(Clone, Copy, Debug)]
 pub struct DenseOptions {
@@ -108,6 +110,7 @@ pub fn certify_dense(spec: &Path, g: &Path, y: &Path, opts: &DenseOptions) -> Ou
         "certified_physical_bound",
         "physical_bound_direction",
         "correction",
+        "r_dependence",
     ] {
         rep.insert(k.into(), Value::Null);
     }
@@ -124,6 +127,7 @@ pub fn certify_dense(spec: &Path, g: &Path, y: &Path, opts: &DenseOptions) -> Ou
             "certified_objective",
             "certified_physical_bound",
             "physical_bound_direction",
+            "r_dependence",
         ] {
             rep.insert(k.into(), Value::Null);
         }
@@ -191,7 +195,7 @@ fn run(
     }
     let y_nu = y[m - 1];
     let raw = &c_nu * rat(y_nu)?;
-    rep.insert("raw_objective".into(), f(round_up(&raw)?));
+    rep.insert("raw_objective".into(), json_up(&raw)?);
 
     let ctx = Ctx {
         spec: &spec,
@@ -324,7 +328,7 @@ fn run(
             "y_nu_raw": y_nu,
             "y_nu_corrected": y_nu_new,
             "margin": opts.margin.as_str(),
-            "objective_increase": round_up(&(&c_nu * &t_exact))?,
+            "objective_increase": json_up(&(&c_nu * &t_exact))?,
         }),
     );
 
@@ -334,14 +338,20 @@ fn run(
             "certified objective below raw objective".into(),
         ));
     }
-    rep.insert("certified_objective".into(), f(cert.rounded_up()?));
+    rep.insert("certified_objective".into(), json_up(cert.exact())?);
+    // Row nu is the normalization of the instance (README.md, dense-ldos), so
+    // no trace bound enters.
+    rep.insert(
+        "r_dependence".into(),
+        r_dependence(Some(RowNuRole::Constraint), &(&c_nu * rat(y_nu_new)?), None)?,
+    );
     let phys = &spec.scale * cert.exact() + &spec.offset;
     let dirn = spec.direction();
-    let phys_f = match dirn {
-        Direction::Upper => round_up(&phys)?,
-        Direction::Lower => round_down(&phys)?,
+    let phys_json = match dirn {
+        Direction::Upper => json_up(&phys)?,
+        Direction::Lower => json_down(&phys)?,
     };
-    rep.insert("certified_physical_bound".into(), f(phys_f));
+    rep.insert("certified_physical_bound".into(), phys_json);
     rep.insert("physical_bound_direction".into(), json!(dirn.as_str()));
     rep.insert(
         "method".into(),

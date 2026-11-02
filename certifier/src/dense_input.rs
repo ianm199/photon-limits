@@ -167,6 +167,12 @@ pub fn parse_spec(bytes: &[u8]) -> Result<DenseSpec, CertError> {
     if rho_vac.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater) {
         return Err(bad("rho_vac must be positive"));
     }
+    // The assembly forms 4 rho_vac, exact only while it stays finite.
+    if !(4.0 * rho_vac).is_finite() {
+        return Err(bad(format!(
+            "4 rho_vac overflows binary64 (rho_vac = {rho_vac:e})"
+        )));
+    }
     let norm = object(o, "normalization")?;
     let w_re = float(norm.get("w_re"), "normalization.w_re")?;
     let w_im = float(norm.get("w_im"), "normalization.w_im")?;

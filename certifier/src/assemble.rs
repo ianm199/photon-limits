@@ -51,9 +51,10 @@ pub struct Assembled {
 ///
 /// Error model for an entry with K contributing terms coef_i * v_i, where
 /// v_i is the decimal value in the file and f_i = fl(v_i): parsing costs one
-/// rounding, the product one more, and recursive summation K - 1 more, so
-/// |A~ - A| <= gamma_{K+1} * sum |coef_i||f_i| / (1 - u) plus K * 2^-1074 for
-/// underflow in parsing and products. We charge gamma_bound(K + 2), which
+/// relative rounding (the parser refuses nonzero values below 2^-1022, whose
+/// parse error is absolute), the product one more, and recursive summation
+/// K - 1 more, so |A~ - A| <= gamma_{K+1} * sum |coef_i||f_i| / (1 - u) plus
+/// K * 2^-1074 for underflow in the products. We charge gamma_bound(K + 2), which
 /// covers both and the rounding in evaluating the bound itself.
 pub fn assemble(block: &Block, coef: &[f64]) -> Result<Assembled, CertError> {
     let n = block.size;

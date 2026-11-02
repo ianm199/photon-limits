@@ -1,6 +1,6 @@
 //! Certification of one dual vector against one SDPA instance.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use num_rational::BigRational;
 use num_traits::{Signed, Zero};
@@ -10,9 +10,9 @@ use sha2::{Digest, Sha256};
 use crate::assemble::assemble;
 use crate::bound::{BlockBound, lambda_min_lower};
 use crate::error::CertError;
-use crate::exact::{rat, round_down, round_up};
-use crate::inputs::{Direction, parse_dual, parse_meta};
-use crate::sdpa::{BlockIdx, Instance, VarIdx, parse};
+use crate::exact::{json_down, json_up, rat, round_down, round_up};
+use crate::inputs::{Direction, RowNuRole, parse_dual, parse_meta};
+use crate::sdpa::{Block, BlockIdx, BlockKind, Instance, VarIdx, parse};
 
 /// c^T y for the dual vector exactly as read.
 #[derive(Clone, Debug)]
@@ -117,7 +117,19 @@ fn tau(b: &BlockBound, boost: f64) -> f64 {
 pub const RIGOR: &str = "rigorous: IEEE 754 binary64 round-to-nearest; every bound is checked by an \
 exact residual computation and exact rational arithmetic (see README.md, Guarantee)";
 
+/// Options for the file mode.
+#[derive(Clone, Debug, Default)]
+pub struct FileOptions {
+    /// Dual vector z proving that c_nu bounds tr(F_nu X) over the instance
+    /// without row nu (README.md, "Trace bound").
+    pub trace_dual: Option<PathBuf>,
+}
+
 pub fn certify(sdpa: &Path, meta: &Path, y: &Path) -> Outcome {
+    certify_with(sdpa, meta, y, &FileOptions::default())
+}
+
+pub fn certify_with(sdpa: &Path, meta: &Path, y: &Path, opts: &FileOptions) -> Outcome {
     faer::set_global_parallelism(faer::Par::Seq);
     let mut rep = Map::new();
     rep.insert(
@@ -133,11 +145,12 @@ pub fn certify(sdpa: &Path, meta: &Path, y: &Path) -> Outcome {
         "certified_physical_bound",
         "physical_bound_direction",
         "correction",
+        "r_dependence",
     ] {
         rep.insert(k.into(), Value::Null);
     }
     let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        run(sdpa, meta, y, &mut rep)
+        run(sdpa, meta, y, opts, &mut rep)
     }));
     let (status, certified) = match result {
         Ok(Ok(c)) => ("certified".to_owned(), Some(c)),
@@ -149,6 +162,7 @@ pub fn certify(sdpa: &Path, meta: &Path, y: &Path) -> Outcome {
             "certified_objective",
             "certified_physical_bound",
             "physical_bound_direction",
+            "r_dependence",
         ] {
             rep.insert(k.into(), Value::Null);
         }
@@ -177,22 +191,40 @@ fn run(
     sdpa: &Path,
     meta: &Path,
     ypath: &Path,
+    opts: &FileOptions,
     rep: &mut Map<String, Value>,
 ) -> Result<CertifiedObjective, CertError> {
     let sdpa_bytes = read(sdpa, "sdpa file")?;
     let meta_bytes = read(meta, "metadata file")?;
     let y_bytes = read(ypath, "dual vector file")?;
+    let z_bytes = match &opts.trace_dual {
+        Some(p) => Some(read(p, "trace dual file")?),
+        None => None,
+    };
     let sdpa_sha = sha256_hex(&sdpa_bytes);
-    rep.insert(
-        "inputs".into(),
-        json!({
-            "sdpa_sha256": sdpa_sha,
-            "meta_sha256": sha256_hex(&meta_bytes),
-            "y_sha256": sha256_hex(&y_bytes),
-        }),
-    );
+    let mut inputs = json!({
+        "sdpa_sha256": sdpa_sha,
+        "meta_sha256": sha256_hex(&meta_bytes),
+        "y_sha256": sha256_hex(&y_bytes),
+    });
+    if let (Some(b), Value::Object(o)) = (&z_bytes, &mut inputs) {
+        o.insert("trace_dual_sha256".into(), json!(sha256_hex(b)));
+    }
+    rep.insert("inputs".into(), inputs);
 
     let meta = parse_meta(&meta_bytes)?;
+    let role = match (meta.identity_direction_role, z_bytes.is_some()) {
+        (Some(RowNuRole::Constraint), true) => {
+            return Err(CertError::Meta(
+                "identity_direction_role is \"constraint\", so row nu has no trace bound to prove; \
+                 drop --trace-dual"
+                    .into(),
+            ));
+        }
+        (Some(r), _) => Some(r),
+        (None, true) => Some(RowNuRole::TraceBound),
+        (None, false) => None,
+    };
     rep.insert(
         "sense".into(),
         json!({"scale": meta.scale_text, "offset": meta.offset_text}),
@@ -243,7 +275,7 @@ fn run(
         raw += ci * rat(yi)?;
     }
     let raw = RawObjective(raw);
-    rep.insert("raw_objective".into(), f(round_up(&raw.0)?));
+    rep.insert("raw_objective".into(), json_up(&raw.0)?);
 
     // d: verify the identity-direction claim on every block.
     let mut e_nu = vec![0.0f64; m + 1];
@@ -370,7 +402,7 @@ fn run(
             "t": round_up(&t_exact)?,
             "y_nu_raw": y_nu,
             "y_nu_corrected": y_nu_new,
-            "objective_increase": round_up(&(&c_nu * &t_exact))?,
+            "objective_increase": json_up(&(&c_nu * &t_exact))?,
         }),
     );
 
@@ -382,15 +414,25 @@ fn run(
             "certified objective below raw objective".into(),
         ));
     }
-    rep.insert("certified_objective".into(), f(cert.rounded_up()?));
+    rep.insert("certified_objective".into(), json_up(cert.exact())?);
+
+    let nu_term = &c_nu * rat(y_nu_new)?;
+    let trace = match &z_bytes {
+        Some(b) => {
+            let z = parse_dual(opts.trace_dual.as_deref().unwrap_or(ypath), b)?;
+            Some(prove_trace_bound(&inst, nu, &c_nu, &z, y_nu_new)?)
+        }
+        None => None,
+    };
+    rep.insert("r_dependence".into(), r_dependence(role, &nu_term, trace)?);
 
     let phys = &meta.scale * cert.exact() + &meta.offset;
     let dir = meta.direction();
-    let phys_f = match dir {
-        Direction::Upper => round_up(&phys)?,
-        Direction::Lower => round_down(&phys)?,
+    let phys_json = match dir {
+        Direction::Upper => json_up(&phys)?,
+        Direction::Lower => json_down(&phys)?,
     };
-    rep.insert("certified_physical_bound".into(), f(phys_f));
+    rep.insert("certified_physical_bound".into(), phys_json);
     rep.insert("physical_bound_direction".into(), json!(dir.as_str()));
     rep.insert(
         "method".into(),
@@ -401,4 +443,208 @@ fn run(
     );
     rep.insert("rigor".into(), json!(RIGOR));
     Ok(cert)
+}
+
+/// The `r_dependence` report: how the certified objective depends on row nu.
+/// `nu_term` is c_nu y'_nu. The bound is R-free when row nu is a constraint
+/// of the instance or when the term is zero.
+pub(crate) fn r_dependence(
+    role: Option<RowNuRole>,
+    nu_term: &BigRational,
+    trace: Option<Value>,
+) -> Result<Value, CertError> {
+    let zero = nu_term.is_zero();
+    let r_free = role == Some(RowNuRole::Constraint) || zero;
+    let verified = trace.is_some();
+    let note = match (role, zero, verified) {
+        (Some(RowNuRole::Constraint), _, _) => {
+            "row nu is a constraint of the instance (metadata), so no trace bound R enters"
+        }
+        (_, true, _) => "c_nu * y_nu = 0, so the bound does not depend on c_nu",
+        (_, false, true) => {
+            "the bound holds for the instance without row nu: the trace dual proves \
+             tr(F_nu X) <= r_proven <= c_nu there"
+        }
+        (Some(RowNuRole::TraceBound), false, false) => {
+            "the bound holds for the instance without row nu only if c_nu bounds tr(F_nu X) \
+             there; --trace-dual proves it"
+        }
+        (None, false, false) => {
+            "c_nu * y_nu != 0. If row nu is a redundant trace bound, the bound holds without \
+             row nu only if c_nu bounds tr(F_nu X) there (--trace-dual proves it). If row nu \
+             is a constraint of the problem, set identity_direction_role to \"constraint\""
+        }
+    };
+    Ok(json!({
+        "row_nu_role": role.map_or("undeclared", RowNuRole::as_str),
+        "c_nu_y_nu": json_up(nu_term)?,
+        "r_free": r_free,
+        "trace_bound": trace.unwrap_or_else(|| json!({"status": "not checked"})),
+        "note": note,
+    }))
+}
+
+/// The instance with the diagonal positions that only row nu touches
+/// removed: positions where F_nu is positive and every other F_i, F_0
+/// included, is zero. Those positions hold the slack of row nu itself.
+/// Returns the reduced instance and the number of positions removed.
+fn without_row_nu_slacks(inst: &Instance, nu: VarIdx) -> (Instance, usize) {
+    let mut removed = 0;
+    let mut blocks = Vec::with_capacity(inst.blocks.len());
+    for b in &inst.blocks {
+        match b.kind {
+            BlockKind::Matrix => blocks.push(Block {
+                size: b.size,
+                kind: b.kind,
+                entries: b.entries.clone(),
+            }),
+            BlockKind::Diagonal => {
+                let mut nu_pos = vec![false; b.size];
+                let mut other = vec![false; b.size];
+                for e in &b.entries {
+                    if e.mat == nu.mat() {
+                        nu_pos[e.row] = e.val > 0.0;
+                    } else if e.val != 0.0 {
+                        other[e.row] = true;
+                    }
+                }
+                let mut index = vec![usize::MAX; b.size];
+                let mut kept = 0;
+                for p in 0..b.size {
+                    if nu_pos[p] && !other[p] {
+                        removed += 1;
+                    } else {
+                        index[p] = kept;
+                        kept += 1;
+                    }
+                }
+                if kept == 0 {
+                    continue;
+                }
+                let entries = b
+                    .entries
+                    .iter()
+                    .filter(|e| index[e.row] != usize::MAX)
+                    .map(|e| crate::sdpa::Entry {
+                        row: index[e.row],
+                        col: index[e.col],
+                        ..*e
+                    })
+                    .collect();
+                blocks.push(Block {
+                    size: kept,
+                    kind: b.kind,
+                    entries,
+                });
+            }
+        }
+    }
+    (
+        Instance {
+            m: inst.m,
+            c: inst.c.clone(),
+            blocks,
+        },
+        removed,
+    )
+}
+
+/// Proves that c_nu bounds tr(F_nu X) for every X >= 0 with
+/// tr(F_i X) = c_i for all i other than 0 and nu (README.md, "Trace
+/// bound"). On the reduced instance, with G = sum_{i != nu} z_i F_i - F_nu,
+/// it proves lambda_min(G_k) >= l_k and lambda_min(F_nu,k) >= d_k > 0 on
+/// every block. Then sum z_i F_i >= (1 - rho) F_nu with
+/// rho = max_k max(0, -l_k / d_k), so tr(F_nu X) <= c^T z / (1 - rho).
+fn prove_trace_bound(
+    inst: &Instance,
+    nu: VarIdx,
+    c_nu: &BigRational,
+    z: &[f64],
+    y_nu_new: f64,
+) -> Result<Value, CertError> {
+    let m = inst.m;
+    if z.len() != m {
+        return Err(CertError::Dual(format!(
+            "trace dual has {} entries, m is {m}",
+            z.len()
+        )));
+    }
+    if z[nu.zero_based()] != 0.0 {
+        return Err(CertError::Dual(format!(
+            "trace dual entry nu = {} must be 0",
+            z[nu.zero_based()]
+        )));
+    }
+    let (red, removed) = without_row_nu_slacks(inst, nu);
+    let mut coef = Vec::with_capacity(m + 1);
+    coef.push(0.0);
+    coef.extend_from_slice(z);
+    coef[nu.mat().0] = -1.0;
+    let g = bound_all(&red, &coef)?;
+    let mut e_nu = vec![0.0f64; m + 1];
+    e_nu[nu.mat().0] = 1.0;
+    let dirs = bound_all(&red, &e_nu)?;
+
+    let mut rho = BigRational::zero();
+    let mut blocks = Vec::with_capacity(red.blocks.len());
+    for (k, ((gk, dk), b)) in g
+        .blocks
+        .iter()
+        .zip(&dirs.blocks)
+        .zip(&red.blocks)
+        .enumerate()
+    {
+        if dk.lower.partial_cmp(&0.0) != Some(std::cmp::Ordering::Greater) {
+            return Err(CertError::TraceBound(format!(
+                "lambda_min(F_nu) on reduced block {} has proven lower bound {}, not > 0",
+                k + 1,
+                dk.lower
+            )));
+        }
+        if gk.lower < 0.0 {
+            let r = -rat(gk.lower)? / rat(dk.lower)?;
+            if r > rho {
+                rho = r;
+            }
+        }
+        blocks.push(json!({
+            "size": b.signed_size(),
+            "lambda_min_lower_bound": gk.lower,
+            "d_lower_bound": dk.lower,
+        }));
+    }
+    let one = BigRational::from_integer(1.into());
+    if rho >= one {
+        return Err(CertError::TraceBound(format!(
+            "sum z_i F_i - F_nu has a proven lambda_min of only -{} times lambda_min(F_nu)",
+            round_up(&rho)?
+        )));
+    }
+    let mut c_z = BigRational::zero();
+    for (i, (ci, &zi)) in inst.c.iter().zip(z).enumerate() {
+        if i != nu.zero_based() {
+            c_z += ci * rat(zi)?;
+        }
+    }
+    let r_proven = &c_z / (&one - &rho);
+    if &r_proven > c_nu {
+        return Err(CertError::TraceBound(format!(
+            "the trace dual proves tr(F_nu X) <= {}, above c_nu = {}",
+            round_up(&r_proven)?,
+            round_down(c_nu)?
+        )));
+    }
+    if y_nu_new < 0.0 {
+        return Err(CertError::TraceBound(format!(
+            "y_nu' = {y_nu_new} < 0, so the bound without row nu is not c^T y'"
+        )));
+    }
+    Ok(json!({
+        "status": "verified",
+        "r_proven": json_up(&r_proven)?,
+        "c_t_z": json_up(&c_z)?,
+        "rho": json_up(&rho)?,
+        "row_nu_slack_positions_removed": removed,
+        "blocks": blocks,
+    }))
 }

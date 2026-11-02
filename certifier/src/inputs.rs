@@ -23,9 +23,29 @@ impl Direction {
     }
 }
 
+/// What row nu is, as the metadata declares it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RowNuRole {
+    /// A redundant constraint tr(F_nu X) <= c_nu added to bound the trace;
+    /// c_nu is the trace bound R.
+    TraceBound,
+    /// A constraint of the modeled problem, such as a normalization.
+    Constraint,
+}
+
+impl RowNuRole {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            RowNuRole::TraceBound => "trace_bound",
+            RowNuRole::Constraint => "constraint",
+        }
+    }
+}
+
 #[derive(Debug)]
 pub struct Meta {
     pub identity_direction_index: u64,
+    pub identity_direction_role: Option<RowNuRole>,
     pub scale: BigRational,
     pub offset: BigRational,
     pub scale_text: String,
@@ -116,8 +136,20 @@ pub fn parse_meta(bytes: &[u8]) -> Result<Meta, CertError> {
         return Err(bad("sdpa_sha256 must be 64 hex characters"));
     }
 
+    let role = match obj.get("identity_direction_role") {
+        None => None,
+        Some(Value::String(s)) if s == "trace_bound" => Some(RowNuRole::TraceBound),
+        Some(Value::String(s)) if s == "constraint" => Some(RowNuRole::Constraint),
+        Some(other) => {
+            return Err(bad(format!(
+                "identity_direction_role must be \"trace_bound\" or \"constraint\", found {other}"
+            )));
+        }
+    };
+
     Ok(Meta {
         identity_direction_index: nu,
+        identity_direction_role: role,
         scale,
         offset,
         scale_text,
