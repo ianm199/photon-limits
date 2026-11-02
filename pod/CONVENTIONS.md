@@ -58,7 +58,8 @@ objectives are in the file's units, but `c.(-dual)` is 1000 times the printed du
 Dividing by 1000 gives a `y` with `c.y` = the printed dual objective, and that `y` certifies; the undivided `y` certifies
 only to 978.69 on a true value of 0.9786. The G4 LDOS family (m = 801, one 801 block, no LP block, c_nu 230 on imchi2)
 shows the same factor 1000 on all four loss levels, so it is not tied to the LP block or to the size of c, and the
-earlier guess `10^floor(log10(max|c|))` is wrong. The G2a toy instances (m = 1, c = [1]) show 1. Read the factor off
+earlier guess `10^floor(log10(max|c|))` is wrong. The G5a auxiliary trace-bound SDPs (c = (0, ..., 0, 1)) show 1000 too
+(runs `*-L4-aux-*-culorads`). The G2a toy instances (m = 1, c = [1]) show 1. Read the factor off
 every run: `pod/g2a/certify_run.py` takes `c.(-dual)` over the printed dual objective and accepts it only when within 1%
 of a power of ten. Check this ratio on every run. The certifier does not depend on it, so a wrong factor gives a worse bound, never a false one.
 

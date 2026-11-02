@@ -1,0 +1,15 @@
+{
+  "label": "g5a-aux-120x192-p2tol1e-7",
+  "solver": "culorads",
+  "instance": "aux-120x192.dat-s",
+  "instance_sha256": "37da51cb80e40ea913296e344133a3a998d7a2d4a35d82b7e189e1178b1a3d78",
+  "gpu": "L4",
+  "driver": "595.112.07",
+  "cuda_driver_api": "13.2",
+  "command": "/workspace/cuLoRADS-1.1.0-linux-x86_64/bin/cuLoRADS --filePath /workspace/in/aux-120x192.dat-s --outputPath /workspace/runs/20261102T021743Z-L4-aux-120x192-culorads --timeSecLimit 7200 --juliaWarmStart false --phase2Tol 1e-7",
+  "time_limit_s": 7200.0,
+  "start": "2026-11-02T02:17:43Z",
+  "end": "2026-11-02T02:57:19Z",
+  "wall_seconds": 2376.058,
+  "exit_code": 0
+}

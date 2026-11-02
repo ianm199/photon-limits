@@ -1,0 +1,29 @@
+{
+  "120x192": {
+    "name": "g1-modeconv-120x192",
+    "trace_bound_R": 3100.0,
+    "trace_bound_note": "modeconv_scale.py aux-certify on a dual of the auxiliary SDP from runs/20261102T021743Z-L4-aux-120x192-culorads (cuLoRADS 1.1.0 on an L4, --phase2Tol 1e-7, y = -dual/1000): lambda_Q = 3014.726494615124, lambda_min(S) = -1.3e-09, eps = 4.1e-08, R_certified = 3014.7266, rounded up to 3100. Validity argument as in builder/trace_bound.py: R bounds tr(X) + sum_i s_i over the relaxation's feasible set, so the redundant constraint holds for every physical design.",
+    "trace_bound": {
+      "case": "120x192",
+      "n": 120,
+      "d_size": 0.3333333333333333,
+      "b_scale": 512.0,
+      "grid_dims": [
+        121,
+        193
+      ],
+      "design_pixels": 1600,
+      "nd": 3200,
+      "sdp_block": 3201,
+      "b_factor": 1.0,
+      "lp_weight": 1.0,
+      "y_source": "runs/20261102T021743Z-L4-aux-120x192-culorads (cuLoRADS 1.1.0 on an L4, --phase2Tol 1e-7, y = -dual/1000)",
+      "lambda_Q": 3014.726494615124,
+      "lambda_min_S": -1.2616166047458451e-09,
+      "eps": 4.1427751487826705e-08,
+      "R_certified": 3014.726619508469,
+      "R_rounded": 3100,
+      "certify_seconds": 37.7
+    }
+  }
+}

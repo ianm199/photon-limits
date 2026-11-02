@@ -1,0 +1,477 @@
+
+╔════════════════════════════════════════════════════════════════════════════════════════════════════════════╗
+║                                                                                                            ║
+║                            L                           RRRRRR           A          DDDDDD         SSSSSS   ║
+║                            L                           R     R         A A         D     D       S         ║
+║   CCCCC       U    U       L              OOOO         R     R        A   A        D     D       S         ║
+║  C            U    U       L             O    O        RRRRRR        AAAAAAA       D     D        SSSSSS   ║
+║  C            U    U       L             O    O        R    R        A     A       D     D              S  ║
+║  C            U    U       L             O    O        R     R       A     A       D     D              S  ║
+║   CCCCC        UUUU        LLLLLLL        OOOO         R     R       A     A       DDDDDD         SSSSSS   ║
+║                                                                                                            ║
+╚════════════════════════════════════════════════════════════════════════════════════════════════════════════╝
+
+@ Solver Parameters
+    ┌──────────────────┬───────────────┐
+  ↳ │ Parameter        │ Value         │
+    ├──────────────────┼───────────────┤
+    │ initRho          │ 0.00e+00      │
+    │ rhoMax           │ 5.00e+03      │
+    │ maxALMIter       │ 200           │
+    │ maxADMMIter      │ 10000         │
+    │ timesLogRank     │ 2.00          │
+    │ constRank        │ [-1]          │
+    │ ALMRhoFactor     │ 2.00          │
+    │ ADMMRhoFreq      │ 5             │
+    │ ADMMRhoFactor    │ 1.20          │
+    │ phase1Tol        │ 1.00e-03      │
+    │ phase2Tol        │ 1.00e-07      │
+    │ timeSecLimit     │ 7200.00       │
+    │ heuristicFactor  │ 1.00          │
+    │ lbfgsListLength  │ 2             │
+    │ reoptLevel       │ 4             │
+    │ dyrankLevel      │ 2             │
+    │ enhancementMode  │ true          │
+    │ accLevel         │ 1             │
+    └──────────────────┴───────────────┘
+
+➔ Reading Problem File ✅ (31.53 seconds) 
+
+@ Problem Information
+  ↳ sdp block dims: [3121]
+  ↳ lp dim: 3120
+  ↳ number of constraints: 3121
+
+@ Storage Format (S --- Sparse or D --- Dense)
+  ↳ objective matrices: [D]
+  ↳ vectorized objective matrix: D
+
+➔ Transfering Date To GPU ✅ (2.43 seconds) 
+
+➔ Initializing GPU Solver ✅ (0.22 seconds) 
+
+┌────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│                                             Start Phase I: ALM                                             │
+├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Initial Ranks: [17]                                                                                        │
+├──────┬─────────┬─────────────┬─────────────┬─────────────┬─────────────┬─────────────┬──────────┬──────────┤
+│ Iter │ In Iter │ P Obj       │ D Obj       │ P Infea 1   │ P Infea Inf │ PD Gap      │ Rho      │ Time     │
+├──────┼─────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼──────────┼──────────┤
+│ 1    │ 801     │ -5.4467e+09 │ -2.1973e+03 │ 6.7465e+04  │ 6.7465e+04  │ 1.0000e+00  │ 3.58e-02 │ 19.89    │
+│ 2    │ 1601    │ -1.1279e+10 │ -5.1608e+03 │ 4.5932e+04  │ 4.5932e+04  │ 1.0000e+00  │ 7.16e-02 │ 38.38    │
+│ 3    │ 2401    │ -1.2427e+10 │ -1.0651e+04 │ 3.9954e+04  │ 3.9954e+04  │ 1.0000e+00  │ 1.43e-01 │ 56.75    │
+│ 4    │ 3201    │ -1.2936e+10 │ -2.0873e+04 │ 3.6057e+04  │ 3.6057e+04  │ 1.0000e+00  │ 2.86e-01 │ 75.07    │
+├──────┴─────────┴─────────────┴─────────────┴─────────────┴─────────────┴─────────────┴──────────┴──────────┤
+│ Updating Ranks ...                                                                                         │
+│ Updated Ranks: [26]                                                                                        │
+├──────┬─────────┬─────────────┬─────────────┬─────────────┬─────────────┬─────────────┬──────────┬──────────┤
+│ Iter │ In Iter │ P Obj       │ D Obj       │ P Infea 1   │ P Infea Inf │ PD Gap      │ Rho      │ Time     │
+├──────┼─────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼──────────┼──────────┤
+│ 5    │ 4001    │ -1.3217e+10 │ -4.0218e+04 │ 3.3949e+04  │ 3.3949e+04  │ 9.9999e-01  │ 5.73e-01 │ 97.32    │
+│ 6    │ 4801    │ -1.3307e+10 │ -7.6926e+04 │ 3.2136e+04  │ 3.2136e+04  │ 9.9999e-01  │ 1.15e+00 │ 117.22   │
+│ 7    │ 5601    │ -1.3350e+10 │ -1.4441e+05 │ 2.9555e+04  │ 2.9555e+04  │ 9.9998e-01  │ 2.29e+00 │ 137.25   │
+│ 8    │ 6401    │ -1.3343e+10 │ -2.7354e+05 │ 2.8245e+04  │ 2.8245e+04  │ 9.9996e-01  │ 4.58e+00 │ 157.56   │
+├──────┴─────────┴─────────────┴─────────────┴─────────────┴─────────────┴─────────────┴──────────┴──────────┤
+│ Updating Ranks ...                                                                                         │
+│ Updated Ranks: [39]                                                                                        │
+├──────┬─────────┬─────────────┬─────────────┬─────────────┬─────────────┬─────────────┬──────────┬──────────┤
+│ Iter │ In Iter │ P Obj       │ D Obj       │ P Infea 1   │ P Infea Inf │ PD Gap      │ Rho      │ Time     │
+├──────┼─────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼──────────┼──────────┤
+│ 9    │ 7201    │ -1.3298e+10 │ -5.1207e+05 │ 2.6085e+04  │ 2.6085e+04  │ 9.9992e-01  │ 9.16e+00 │ 180.69   │
+│ 10   │ 8001    │ -1.3265e+10 │ -9.6712e+05 │ 2.4886e+04  │ 2.4886e+04  │ 9.9985e-01  │ 1.83e+01 │ 202.87   │
+│ 11   │ 8801    │ -1.3225e+10 │ -1.8357e+06 │ 2.3730e+04  │ 2.3730e+04  │ 9.9972e-01  │ 3.67e+01 │ 224.77   │
+│ 12   │ 9601    │ -1.3197e+10 │ -3.5143e+06 │ 2.2928e+04  │ 2.2928e+04  │ 9.9947e-01  │ 7.33e+01 │ 246.70   │
+├──────┴─────────┴─────────────┴─────────────┴─────────────┴─────────────┴─────────────┴──────────┴──────────┤
+│ Updating Ranks ...                                                                                         │
+│ Updated Ranks: [59]                                                                                        │
+├──────┬─────────┬─────────────┬─────────────┬─────────────┬─────────────┬─────────────┬──────────┬──────────┤
+│ Iter │ In Iter │ P Obj       │ D Obj       │ P Infea 1   │ P Infea Inf │ PD Gap      │ Rho      │ Time     │
+├──────┼─────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼──────────┼──────────┤
+│ 13   │ 10401   │ -1.3141e+10 │ -6.6784e+06 │ 2.1643e+04  │ 2.1643e+04  │ 9.9898e-01  │ 1.47e+02 │ 273.63   │
+│ 14   │ 11201   │ -1.3118e+10 │ -1.2822e+07 │ 2.0985e+04  │ 2.0985e+04  │ 9.9805e-01  │ 2.93e+02 │ 300.85   │
+│ 15   │ 12001   │ -1.3002e+10 │ -2.3611e+07 │ 1.8433e+04  │ 1.8433e+04  │ 9.9637e-01  │ 5.87e+02 │ 328.54   │
+│ 16   │ 12801   │ -1.2984e+10 │ -4.4643e+07 │ 1.7945e+04  │ 1.7945e+04  │ 9.9315e-01  │ 1.17e+03 │ 356.27   │
+├──────┴─────────┴─────────────┴─────────────┴─────────────┴─────────────┴─────────────┴──────────┴──────────┤
+│ Updating Ranks ...                                                                                         │
+│ Updated Ranks: [80]                                                                                        │
+├──────┬─────────┬─────────────┬─────────────┬─────────────┬─────────────┬─────────────┬──────────┬──────────┤
+│ Iter │ In Iter │ P Obj       │ D Obj       │ P Infea 1   │ P Infea Inf │ PD Gap      │ Rho      │ Time     │
+├──────┼─────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼──────────┼──────────┤
+│ 17   │ 13601   │ -1.2957e+10 │ -8.5451e+07 │ 1.7409e+04  │ 1.7409e+04  │ 9.8690e-01  │ 2.35e+03 │ 388.49   │
+│ 18   │ 14401   │ -1.2942e+10 │ -1.6548e+08 │ 1.7068e+04  │ 1.7068e+04  │ 9.7475e-01  │ 4.69e+03 │ 420.51   │
+│ 19   │ 15201   │ -1.2918e+10 │ -3.2112e+08 │ 1.6600e+04  │ 1.6600e+04  │ 9.5149e-01  │ 9.38e+03 │ 452.52   │
+│ 20   │ 16001   │ -1.2904e+10 │ -6.2661e+08 │ 1.6288e+04  │ 1.6288e+04  │ 9.0738e-01  │ 1.88e+04 │ 484.53   │
+│ 21   │ 16801   │ -1.2877e+10 │ -1.2181e+09 │ 1.5791e+04  │ 1.5791e+04  │ 8.2716e-01  │ 3.75e+04 │ 516.54   │
+│ 22   │ 17601   │ -1.2864e+10 │ -2.3800e+09 │ 1.5488e+04  │ 1.5488e+04  │ 6.8773e-01  │ 7.51e+04 │ 548.55   │
+│ 23   │ 18401   │ -1.2817e+10 │ -4.5707e+09 │ 1.4653e+04  │ 1.4653e+04  │ 4.7426e-01  │ 1.06e+05 │ 580.55   │
+│ 24   │ 19201   │ -1.2803e+10 │ -7.6071e+09 │ 1.4332e+04  │ 1.4332e+04  │ 2.5458e-01  │ 1.50e+05 │ 612.56   │
+│ 25   │ 20001   │ -1.2767e+10 │ -1.1702e+10 │ 1.3698e+04  │ 1.3698e+04  │ 4.3515e-02  │ 2.12e+05 │ 644.57   │
+│ 26   │ 20801   │ -1.2749e+10 │ -1.7347e+10 │ 1.3317e+04  │ 1.3317e+04  │ 1.5277e-01  │ 3.00e+05 │ 676.58   │
+│ 27   │ 22401   │ -1.1972e+10 │ -1.7385e+10 │ 1.1789e+04  │ 1.1789e+04  │ 1.8441e-01  │ 6.34e+03 │ 740.72   │
+│ 28   │ 24001   │ -1.1868e+10 │ -1.7420e+10 │ 4.5142e+03  │ 4.5142e+03  │ 1.8957e-01  │ 8.97e+03 │ 804.72   │
+│ 29   │ 25601   │ -1.1790e+10 │ -1.7461e+10 │ 3.5311e+03  │ 3.5311e+03  │ 1.9386e-01  │ 1.27e+04 │ 868.72   │
+│ 30   │ 27201   │ -1.1723e+10 │ -1.7513e+10 │ 1.8165e+03  │ 1.8165e+03  │ 1.9803e-01  │ 1.79e+04 │ 932.72   │
+│ 31   │ 28801   │ -1.1684e+10 │ -1.7582e+10 │ 1.3502e+03  │ 1.3502e+03  │ 2.0153e-01  │ 2.54e+04 │ 996.72   │
+│ 32   │ 30401   │ -1.1663e+10 │ -1.7629e+10 │ 1.0647e+03  │ 1.0647e+03  │ 2.0365e-01  │ 3.59e+04 │ 1060.88  │
+│ 33   │ 32001   │ -1.1650e+10 │ -1.7694e+10 │ 1.1066e+03  │ 1.1066e+03  │ 2.0599e-01  │ 5.07e+04 │ 1124.88  │
+│ 34   │ 33601   │ -1.1632e+10 │ -1.7785e+10 │ 9.7480e+02  │ 9.7480e+02  │ 2.0914e-01  │ 7.18e+04 │ 1188.88  │
+│ 35   │ 35201   │ -1.1626e+10 │ -1.7912e+10 │ 9.1700e+02  │ 9.1700e+02  │ 2.1284e-01  │ 1.01e+05 │ 1252.88  │
+│ 36   │ 36801   │ -1.1620e+10 │ -1.8091e+10 │ 9.0036e+02  │ 9.0036e+02  │ 2.1779e-01  │ 1.44e+05 │ 1316.88  │
+│ 37   │ 40001   │ -1.1401e+10 │ -1.8099e+10 │ 3.6010e+03  │ 3.6010e+03  │ 2.2704e-01  │ 3.88e+03 │ 1444.86  │
+│ 38   │ 43201   │ -1.1286e+10 │ -1.8109e+10 │ 2.5266e+03  │ 2.5266e+03  │ 2.3211e-01  │ 5.48e+03 │ 1573.01  │
+│ 39   │ 46401   │ -1.1201e+10 │ -1.8122e+10 │ 1.7475e+03  │ 1.7475e+03  │ 2.3602e-01  │ 7.75e+03 │ 1700.99  │
+│ 40   │ 49601   │ -1.1137e+10 │ -1.8139e+10 │ 1.2405e+03  │ 1.2405e+03  │ 2.3915e-01  │ 1.10e+04 │ 1828.97  │
+│ 41   │ 52801   │ -1.1086e+10 │ -1.8161e+10 │ 9.7759e+02  │ 9.7759e+02  │ 2.4193e-01  │ 1.55e+04 │ 1957.13  │
+│ 42   │ 56001   │ -1.1050e+10 │ -1.8192e+10 │ 7.2576e+02  │ 7.2576e+02  │ 2.4423e-01  │ 2.19e+04 │ 2085.11  │
+│ 43   │ 59201   │ -1.1026e+10 │ -1.8234e+10 │ 6.0601e+02  │ 6.0601e+02  │ 2.4633e-01  │ 3.10e+04 │ 2213.09  │
+│ 44   │ 62401   │ -1.1009e+10 │ -1.8293e+10 │ 5.4294e+02  │ 5.4294e+02  │ 2.4856e-01  │ 4.39e+04 │ 2341.07  │
+│ 45   │ 65601   │ -1.0995e+10 │ -1.8333e+10 │ 4.9298e+02  │ 4.9298e+02  │ 2.5021e-01  │ 6.20e+04 │ 2469.26  │
+│ 45   │ 65601   │ -1.0995e+10 │ -1.8333e+10 │ 4.9298e+02  │ 4.9298e+02  │ 2.5021e-01  │ 6.20e+04 │ 2469.26  │
+└──────┴─────────┴─────────────┴─────────────┴─────────────┴─────────────┴─────────────┴──────────┴──────────┘
+
+┌────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│                                          Switch To Phase II: ADMM                                          │
+├──────┬─────────┬─────────────┬─────────────┬─────────────┬─────────────┬─────────────┬──────────┬──────────┤
+│ Iter │ CG Iter │ P Obj       │ D Obj       │ P Infea 1   │ P Infea Inf │ PD Gap      │ Rho      │ Time     │
+├──────┼─────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼──────────┼──────────┤
+│ 50   │ 75639   │ -1.0321e+10 │ -3.1857e+02 │ 5.5414e-03  │ 5.5414e-03  │ 1.0000e+00  │ 1.76e+04 │ 3842.60  │
+│ 100  │ 152808  │ -1.0259e+10 │ -3.2981e+02 │ 2.3036e-03  │ 2.3036e-03  │ 1.0000e+00  │ 1.76e+04 │ 5243.39  │
+└──────┴─────────┴─────────────┴─────────────┴─────────────┴─────────────┴─────────────┴──────────┴──────────┘
+
+➔ Initial Solving Finished ✅ (5243.39 seconds)
+
+➔ Evaluating Dual Infeasibility ✅ (13.10 seconds) 
+
+@ Solution Information
+    ┌────────────────────────────────┬───────────────┐
+  ↳ │ Name                           │ Value         │
+    ├────────────────────────────────┼───────────────┤
+    │ primal objective value         │ -1.099509e+10 │
+    │ dual objective value           │ -1.833334e+10 │
+    │ primal infeasibility (DIMACS)  │ 2.303647e-03  │
+    │ dual infeasibility (DIMACS)    │ N/A           │
+    │ primal dual gap (DIMACS)       │ 2.502091e-01  │
+    └────────────────────────────────┴───────────────┘
+
+┌────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│                                        Re-optimization Phase I: ALM                                        │
+├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Initial Ranks: [80]                                                                                        │
+├──────┬─────────┬─────────────┬─────────────┬─────────────┬─────────────┬─────────────┬──────────┬──────────┤
+│ Iter │ In Iter │ P Obj       │ D Obj       │ P Infea 1   │ P Infea Inf │ PD Gap      │ Rho      │ Time     │
+├──────┼─────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼──────────┼──────────┤
+│ 46   │ 68801   │ -1.0890e+10 │ -1.8338e+10 │ 1.3778e+03  │ 1.3778e+03  │ 2.5484e-01  │ 1.24e+05 │ 127.98   │
+│ 47   │ 72001   │ -1.0838e+10 │ -1.8348e+10 │ 7.1005e+02  │ 7.1005e+02  │ 2.5732e-01  │ 1.75e+05 │ 256.08   │
+│ 48   │ 75201   │ -1.0814e+10 │ -1.8362e+10 │ 5.3787e+02  │ 5.3787e+02  │ 2.5870e-01  │ 2.48e+05 │ 384.06   │
+│ 49   │ 78401   │ -1.0795e+10 │ -1.8380e+10 │ 4.8144e+02  │ 4.8144e+02  │ 2.5997e-01  │ 3.51e+05 │ 512.03   │
+├──────┴─────────┴─────────────┴─────────────┴─────────────┴─────────────┴─────────────┴──────────┴──────────┤
+│ Maximum Ranks Reached                                                                                      │
+│ Maximum Ranks: [80]                                                                                        │
+├──────┬─────────┬─────────────┬─────────────┬─────────────┬─────────────┬─────────────┬──────────┬──────────┤
+│ Iter │ In Iter │ P Obj       │ D Obj       │ P Infea 1   │ P Infea Inf │ PD Gap      │ Rho      │ Time     │
+├──────┼─────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼──────────┼──────────┤
+│ 51   │ 81601   │ -1.0781e+10 │ -1.8407e+10 │ 4.2416e+02  │ 4.2416e+02  │ 2.6124e-01  │ 4.96e+05 │ 640.17   │
+│ 52   │ 84801   │ -1.0772e+10 │ -1.8443e+10 │ 4.0307e+02  │ 4.0307e+02  │ 2.6256e-01  │ 5.90e+05 │ 768.15   │
+│ 53   │ 88001   │ -1.0765e+10 │ -1.8486e+10 │ 3.9242e+02  │ 3.9242e+02  │ 2.6398e-01  │ 7.02e+05 │ 896.13   │
+│ 54   │ 91201   │ -1.0758e+10 │ -1.8537e+10 │ 3.7630e+02  │ 3.7630e+02  │ 2.6553e-01  │ 8.34e+05 │ 1024.25  │
+│ 55   │ 94401   │ -1.0753e+10 │ -1.8597e+10 │ 3.7140e+02  │ 3.7140e+02  │ 2.6726e-01  │ 9.92e+05 │ 1152.23  │
+│ 55   │ 94401   │ -1.0753e+10 │ -1.8597e+10 │ 3.7140e+02  │ 3.7140e+02  │ 2.6726e-01  │ 9.92e+05 │ 1152.23  │
+└──────┴─────────┴─────────────┴─────────────┴─────────────┴─────────────┴─────────────┴──────────┴──────────┘
+
+➔ Elapsed ✅ (6395.62 seconds)
+
+➔ Evaluating Dual Infeasibility [ Eigen Value Evaluation Not Converged❗] ✅ (14.42 seconds) 
+
+@ Solution Information
+    ┌────────────────────────────────┬───────────────┐
+  ↳ │ Name                           │ Value         │
+    ├────────────────────────────────┼───────────────┤
+    │ primal objective value         │ -1.075316e+10 │
+    │ dual objective value           │ -1.859740e+10 │
+    │ primal infeasibility (DIMACS)  │ 3.714043e+02  │
+    │ dual infeasibility (DIMACS)    │ N/A           │
+    │ primal dual gap (DIMACS)       │ 2.672604e-01  │
+    └────────────────────────────────┴───────────────┘
+
+┌────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│                                        Re-optimization Phase I: ALM                                        │
+├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Initial Ranks: [80]                                                                                        │
+├──────┬─────────┬─────────────┬─────────────┬─────────────┬─────────────┬─────────────┬──────────┬──────────┤
+│ Iter │ In Iter │ P Obj       │ D Obj       │ P Infea 1   │ P Infea Inf │ PD Gap      │ Rho      │ Time     │
+├──────┼─────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼──────────┼──────────┤
+│ 56   │ 97601   │ -1.0681e+10 │ -1.8604e+10 │ 8.9814e+02  │ 8.9814e+02  │ 2.7055e-01  │ 1.98e+06 │ 127.85   │
+│ 57   │ 100801  │ -1.0639e+10 │ -1.8617e+10 │ 5.0566e+02  │ 5.0566e+02  │ 2.7267e-01  │ 2.81e+06 │ 256.15   │
+│ 58   │ 104001  │ -1.0624e+10 │ -1.8634e+10 │ 3.7064e+02  │ 3.7064e+02  │ 2.7378e-01  │ 3.97e+06 │ 384.12   │
+│ 59   │ 107201  │ -1.0614e+10 │ -1.8659e+10 │ 3.5711e+02  │ 3.5711e+02  │ 2.7481e-01  │ 5.61e+06 │ 512.10   │
+├──────┴─────────┴─────────────┴─────────────┴─────────────┴─────────────┴─────────────┴──────────┴──────────┤
+│ Maximum Ranks Reached                                                                                      │
+│ Maximum Ranks: [80]                                                                                        │
+├──────┬─────────┬─────────────┬─────────────┬─────────────┬─────────────┬─────────────┬──────────┬──────────┤
+│ Iter │ In Iter │ P Obj       │ D Obj       │ P Infea 1   │ P Infea Inf │ PD Gap      │ Rho      │ Time     │
+├──────┼─────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼──────────┼──────────┤
+│ 61   │ 110401  │ -1.0607e+10 │ -1.8694e+10 │ 3.2808e+02  │ 3.2808e+02  │ 2.7600e-01  │ 6.68e+06 │ 640.10   │
+│ 62   │ 113601  │ -1.0601e+10 │ -1.8735e+10 │ 3.2185e+02  │ 3.2185e+02  │ 2.7725e-01  │ 7.28e+06 │ 768.28   │
+├──────┴─────────┴─────────────┴─────────────┴─────────────┴─────────────┴─────────────┴──────────┴──────────┤
+│ Time Limit ⌛                                                                                              │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+➔ Elapsed ✅ (7170.46 seconds)
+
+➔ Evaluating Dual Infeasibility [ Eigen Value Evaluation Not Converged❗] ✅ (14.41 seconds) 
+
+@ Solution Information
+    ┌────────────────────────────────┬───────────────┐
+  ↳ │ Name                           │ Value         │
+    ├────────────────────────────────┼───────────────┤
+    │ primal objective value         │ -1.060113e+10 │
+    │ dual objective value           │ -1.873475e+10 │
+    │ primal infeasibility (DIMACS)  │ 3.194209e+02  │
+    │ dual infeasibility (DIMACS)    │ N/A           │
+    │ primal dual gap (DIMACS)       │ 2.772585e-01  │
+    └────────────────────────────────┴───────────────┘
+
+┌────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│                                        Re-optimization Phase I: ALM                                        │
+├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Initial Ranks: [80]                                                                                        │
+├──────┬─────────┬─────────────┬─────────────┬─────────────┬─────────────┬─────────────┬──────────┬──────────┤
+│ Iter │ In Iter │ P Obj       │ D Obj       │ P Infea 1   │ P Infea Inf │ PD Gap      │ Rho      │ Time     │
+├──────┼─────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼──────────┼──────────┤
+
+[15262] signal 15: Terminated
+in expression starting at none:1
+unknown function (ip: 0x773be5698e4f) at /lib/x86_64-linux-gnu/libc.so.6
+pthread_cond_wait at /lib/x86_64-linux-gnu/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+ijl_task_get_next at /cache/build/builder-amdci5-4/julialang/julia-release-1-dot-12/src/scheduler.c:523
+poptask at ./task.jl:1216
+wait at ./task.jl:1228
+#wait#398 at ./condition.jl:141
+wait at ./condition.jl:136 [inlined]
+take! at /opt/cuLoRADS/buildroot/.julia-depot/packages/CUDACore/NlVPI/lib/cudadrv/synchronization.jl:53
+synchronization_worker at /opt/cuLoRADS/buildroot/.julia-depot/packages/CUDACore/NlVPI/lib/cudadrv/synchronization.jl:119
+julia_synchronization_worker_270629_gfthunk at /workspace/cuLoRADS-1.1.0-linux-x86_64/lib/julia/sys.so (unknown line)
+jlcapi_synchronization_worker_17790 at /workspace/cuLoRADS-1.1.0-linux-x86_64/lib/julia/sys.so (unknown line)
+unknown function (ip: 0x773be569cb83) at /lib/x86_64-linux-gnu/libc.so.6
+unknown function (ip: 0x773be5729ecb) at /lib/x86_64-linux-gnu/libc.so.6
+unknown function (ip: (nil)) at (unknown file)
+unknown function (ip: 0x773be5698e4f) at /lib/x86_64-linux-gnu/libc.so.6
+pthread_cond_wait at /lib/x86_64-linux-gnu/libc.so.6 (unknown line)
+uv_cond_wait at /workspace/srcdir/libuv/src/unix/thread.c:822
+ijl_task_get_next at /cache/build/builder-amdci5-4/julialang/julia-release-1-dot-12/src/scheduler.c:523
+poptask at ./task.jl:1216
+wait at ./task.jl:1228
+task_done_hook at ./task.jl:868
+jfptr_task_done_hook_70521 at /workspace/cuLoRADS-1.1.0-linux-x86_64/lib/julia/sys.so (unknown line)
+jl_apply at /cache/build/builder-amdci5-4/julialang/julia-release-1-dot-12/src/julia.h:2391 [inlined]
+jl_finish_task at /cache/build/builder-amdci5-4/julialang/julia-release-1-dot-12/src/task.c:341
+start_task at /cache/build/builder-amdci5-4/julialang/julia-release-1-dot-12/src/task.c:1263
+unknown function (ip: (nil)) at (unknown file)
+unknown function (ip: 0x773b86fa9b31) at /workspace/cuLoRADS-1.1.0-linux-x86_64/share/julia/artifacts/ea437dbac05948d008ae72aa8eb7e9c659edde18/lib/libcublas.so
+unknown function (ip: 0x7ffd48281bbf) at (unknown file)
+cublasDaxpy_v2_64 at /workspace/cuLoRADS-1.1.0-linux-x86_64/share/julia/artifacts/ea437dbac05948d008ae72aa8eb7e9c659edde18/lib/libcublas.so (unknown line)
+macro expansion at /opt/cuLoRADS/buildroot/.julia-depot/packages/cuBLAS/Y1218/src/libcublas.jl:1637 [inlined]
+#cublasDaxpy_v2_64##0 at /opt/cuLoRADS/buildroot/.julia-depot/packages/GPUToolbox/9Elch/src/ccalls.jl:34 [inlined]
+retry_reclaim at /opt/cuLoRADS/buildroot/.julia-depot/packages/CUDACore/NlVPI/src/memory.jl:506 [inlined]
+check at /opt/cuLoRADS/buildroot/.julia-depot/packages/cuBLAS/Y1218/src/libcublas.jl:22 [inlined]
+cublasDaxpy_v2_64 at /opt/cuLoRADS/buildroot/.julia-depot/packages/GPUToolbox/9Elch/src/ccalls.jl:33 [inlined]
+axpy! at /opt/cuLoRADS/buildroot/.julia-depot/packages/cuBLAS/Y1218/src/wrappers.jl:312
+axpy! at /opt/cuLoRADS/buildroot/.julia-depot/packages/cuBLAS/Y1218/src/linalg.jl:227 [inlined]
+add! at /opt/cuLoRADS/buildroot/.julia-depot/packages/VectorInterface/85qgE/src/abstractarray.jl:79 [inlined]
+add!! at /opt/cuLoRADS/buildroot/.julia-depot/packages/VectorInterface/85qgE/src/abstractarray.jl:96 [inlined]
+add!! at /opt/cuLoRADS/buildroot/.julia-depot/packages/VectorInterface/85qgE/src/interface.jl:141 [inlined]
+reorthogonalize!! at /opt/cuLoRADS/buildroot/.julia-depot/packages/KrylovKit/bEE7W/src/orthonormal.jl:429
+orthogonalize!! at /opt/cuLoRADS/buildroot/.julia-depot/packages/KrylovKit/bEE7W/src/orthonormal.jl:438 [inlined]
+arnoldirecurrence!! at /opt/cuLoRADS/buildroot/.julia-depot/packages/KrylovKit/bEE7W/src/factorizations/arnoldi.jl:243
+#expand!#29 at /opt/cuLoRADS/buildroot/.julia-depot/packages/KrylovKit/bEE7W/src/factorizations/arnoldi.jl:212
+expand! at /opt/cuLoRADS/buildroot/.julia-depot/packages/KrylovKit/bEE7W/src/factorizations/arnoldi.jl:199 [inlined]
+_schursolve at /opt/cuLoRADS/buildroot/.julia-depot/packages/KrylovKit/bEE7W/src/eigsolve/arnoldi.jl:416
+#eigsolve#77 at /opt/cuLoRADS/buildroot/.julia-depot/packages/KrylovKit/bEE7W/src/eigsolve/arnoldi.jl:148
+eigsolve at /opt/cuLoRADS/buildroot/.julia-depot/packages/KrylovKit/bEE7W/src/eigsolve/arnoldi.jl:147 [inlined]
+#eigsolve#51 at /opt/cuLoRADS/buildroot/.julia-depot/packages/KrylovKit/bEE7W/src/eigsolve/eigsolve.jl:235
+eigsolve at /opt/cuLoRADS/buildroot/.julia-depot/packages/KrylovKit/bEE7W/src/eigsolve/eigsolve.jl:209
+unknown function (ip: 0x773bde743df9) at (unknown file)
+eval_dual_infeasibility! at /tmp/culorads_rebuild_fixed/src/cu_sdp_utils.jl:4208
+eval_dual_infeasibility! at /tmp/culorads_rebuild_fixed/src/cu_sdp_utils.jl:4138
+jfptr_eval_dual_infeasibilityNOT._213238 at /workspace/cuLoRADS-1.1.0-linux-x86_64/lib/julia/sys.so (unknown line)
+macro expansion at ./timing.jl:461 [inlined]
+#run_task_with_loading_message#184 at /tmp/culorads_rebuild_fixed/src/cu_sdp_utils.jl:4402
+run_task_with_loading_message at /tmp/culorads_rebuild_fixed/src/cu_sdp_utils.jl:4384 [inlined]
+maybe_eval_dual_infeasibility! at /tmp/culorads_rebuild_fixed/src/cu_solver.jl:377
+gpu_optimize at /tmp/culorads_rebuild_fixed/src/cu_solver.jl:732
+solve_loaded_problem at /tmp/culorads_rebuild_fixed/src/cu_solver.jl:365
+solve at /tmp/culorads_rebuild_fixed/src/cu_solver.jl:336
+main at /tmp/culorads_rebuild_fixed/src/cu_solver.jl:287
+julia_main at /tmp/culorads_rebuild_fixed/src/cuLoRADS.jl:51
+jfptr_julia_main_200964 at /workspace/cuLoRADS-1.1.0-linux-x86_64/lib/julia/sys.so (unknown line)
+jl_apply at /cache/build/builder-amdci5-4/julialang/julia-release-1-dot-12/src/julia.h:2391 [inlined]
+do_call at /cache/build/builder-amdci5-4/julialang/julia-release-1-dot-12/src/interpreter.c:123
+eval_value at /cache/build/builder-amdci5-4/julialang/julia-release-1-dot-12/src/interpreter.c:243
+eval_stmt_value at /cache/build/builder-amdci5-4/julialang/julia-release-1-dot-12/src/interpreter.c:194 [inlined]
+eval_body at /cache/build/builder-amdci5-4/julialang/julia-release-1-dot-12/src/interpreter.c:707
+jl_interpret_toplevel_thunk at /cache/build/builder-amdci5-4/julialang/julia-release-1-dot-12/src/interpreter.c:898
+jl_toplevel_eval_flex at /cache/build/builder-amdci5-4/julialang/julia-release-1-dot-12/src/toplevel.c:1035
+jl_toplevel_eval_flex at /cache/build/builder-amdci5-4/julialang/julia-release-1-dot-12/src/toplevel.c:975
+ijl_toplevel_eval at /cache/build/builder-amdci5-4/julialang/julia-release-1-dot-12/src/toplevel.c:1047
+ijl_toplevel_eval_in at /cache/build/builder-amdci5-4/julialang/julia-release-1-dot-12/src/toplevel.c:1092
+ijl_eval_string at /cache/build/builder-amdci5-4/julialang/julia-release-1-dot-12/src/jlapi.c:162
+checked_eval_string at /workspace/cuLoRADS-1.1.0-linux-x86_64/bin/cuLoRADS.bin (unknown line)
+main at /workspace/cuLoRADS-1.1.0-linux-x86_64/bin/cuLoRADS.bin (unknown line)
+unknown function (ip: 0x773be562a1c9) at /lib/x86_64-linux-gnu/libc.so.6
+__libc_start_main at /lib/x86_64-linux-gnu/libc.so.6 (unknown line)
+_start at /workspace/cuLoRADS-1.1.0-linux-x86_64/bin/cuLoRADS.bin (unknown line)
+unknown function (ip: (nil)) at (unknown file)
+Allocations: 620626133 (Pool: 620625345; Big: 788); GC: 106
+┌ Error: Could not (fully) discover the local CUDA toolkit; one or more pieces may be missing.
+│ See the exception below. For even more information, run with `JULIA_DEBUG=CUDA_Runtime_Discovery`.
+│ 
+│ It may be helpful to set the CUDA_PATH/CUDA_HOME/CUDA_ROOT environment variable
+│ and point it to the root of your CUDA toolkit installation.
+│   exception =
+│    Could not find binary 'nvdisasm' in your local CUDA installation.
+│    Stacktrace:
+│     [1] error(s::String)
+│       @ Base ./error.jl:44
+│     [2] #get_binary#12
+│       @ /opt/cuLoRADS/buildroot/.julia-depot/packages/CUDA_Runtime_Discovery/lzVIr/src/CUDA_Runtime_Discovery.jl:492 [inlined]
+│     [3] get_binary
+│       @ /opt/cuLoRADS/buildroot/.julia-depot/packages/CUDA_Runtime_Discovery/lzVIr/src/CUDA_Runtime_Discovery.jl:487 [inlined]
+│     [4] __init__()
+│       @ CUDA_Runtime_Discovery /opt/cuLoRADS/buildroot/.julia-depot/packages/CUDA_Runtime_Discovery/lzVIr/src/CUDA_Runtime_Discovery.jl:555
+└ @ CUDA_Runtime_Discovery /opt/cuLoRADS/buildroot/.julia-depot/packages/CUDA_Runtime_Discovery/lzVIr/src/CUDA_Runtime_Discovery.jl:579
+┌ Warning: Arnoldi eigsolve stopped without convergence after 500 iterations:
+│ * 0 eigenvalues converged
+│ * norm of residuals = (1.37e-07)
+│ * number of operations = 6018
+└ @ KrylovKit /opt/cuLoRADS/buildroot/.julia-depot/packages/KrylovKit/bEE7W/src/eigsolve/arnoldi.jl:172
+┌ Warning: Arnoldi eigsolve stopped without convergence after 500 iterations:
+│ * 0 eigenvalues converged
+│ * norm of residuals = (1.73e-09)
+│ * number of operations = 6018
+└ @ KrylovKit /opt/cuLoRADS/buildroot/.julia-depot/packages/KrylovKit/bEE7W/src/eigsolve/arnoldi.jl:172
+┌ Warning: Arnoldi eigsolve stopped without convergence after 500 iterations:
+│ * 0 eigenvalues converged
+│ * norm of residuals = (1.02e-05)
+│ * number of operations = 6018
+└ @ KrylovKit /opt/cuLoRADS/buildroot/.julia-depot/packages/KrylovKit/bEE7W/src/eigsolve/arnoldi.jl:172
+┌ Warning: Arnoldi eigsolve stopped without convergence after 500 iterations:
+│ * 0 eigenvalues converged
+│ * norm of residuals = (5.68e-08)
+│ * number of operations = 6018
+└ @ KrylovKit /opt/cuLoRADS/buildroot/.julia-depot/packages/KrylovKit/bEE7W/src/eigsolve/arnoldi.jl:172
+┌ Warning: Arnoldi eigsolve stopped without convergence after 500 iterations:
+│ * 0 eigenvalues converged
+│ * norm of residuals = (6.60e-07)
+│ * number of operations = 6018
+└ @ KrylovKit /opt/cuLoRADS/buildroot/.julia-depot/packages/KrylovKit/bEE7W/src/eigsolve/arnoldi.jl:172
+┌ Warning: Arnoldi eigsolve stopped without convergence after 500 iterations:
+│ * 0 eigenvalues converged
+│ * norm of residuals = (1.02e-05)
+│ * number of operations = 6018
+└ @ KrylovKit /opt/cuLoRADS/buildroot/.julia-depot/packages/KrylovKit/bEE7W/src/eigsolve/arnoldi.jl:172
+├──────┴─────────┴─────────────┴─────────────┴─────────────┴─────────────┴─────────────┴──────────┴──────────┤
+│ Time Limit ⌛                                                                                              │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+➔ Elapsed ✅ (7170.48 seconds)
+
+➔ Evaluating Dual Infeasibility [ Eigen Value Evaluation Not Converged❗] ✅ (14.47 seconds) 
+
+@ Solution Information
+    ┌────────────────────────────────┬───────────────┐
+  ↳ │ Name                           │ Value         │
+    ├────────────────────────────────┼───────────────┤
+    │ primal objective value         │ -1.060113e+10 │
+    │ dual objective value           │ -1.873475e+10 │
+    │ primal infeasibility (DIMACS)  │ 3.194209e+02  │
+    │ dual infeasibility (DIMACS)    │ N/A           │
+    │ primal dual gap (DIMACS)       │ 2.772585e-01  │
+    └────────────────────────────────┴───────────────┘
+
+┌────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│                                        Re-optimization Phase I: ALM                                        │
+├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Initial Ranks: [80]                                                                                        │
+├──────┬─────────┬─────────────┬─────────────┬─────────────┬─────────────┬─────────────┬──────────┬──────────┤
+│ Iter │ In Iter │ P Obj       │ D Obj       │ P Infea 1   │ P Infea Inf │ PD Gap      │ Rho      │ Time     │
+├──────┼─────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼──────────┼──────────┤
+├──────┴─────────┴─────────────┴─────────────┴─────────────┴─────────────┴─────────────┴──────────┴──────────┤
+│ Time Limit ⌛                                                                                              │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+➔ Elapsed ✅ (7170.49 seconds)
+
+➔ Evaluating Dual Infeasibility [ Eigen Value Evaluation Not Converged❗] ✅ (14.74 seconds) 
+
+@ Solution Information
+    ┌────────────────────────────────┬───────────────┐
+  ↳ │ Name                           │ Value         │
+    ├────────────────────────────────┼───────────────┤
+    │ primal objective value         │ -1.060113e+10 │
+    │ dual objective value           │ -1.873475e+10 │
+    │ primal infeasibility (DIMACS)  │ 3.194209e+02  │
+    │ dual infeasibility (DIMACS)    │ N/A           │
+    │ primal dual gap (DIMACS)       │ 2.772585e-01  │
+    └────────────────────────────────┴───────────────┘
+
+┌────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│                                        Re-optimization Phase I: ALM                                        │
+├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Initial Ranks: [80]                                                                                        │
+├──────┬─────────┬─────────────┬─────────────┬─────────────┬─────────────┬─────────────┬──────────┬──────────┤
+│ Iter │ In Iter │ P Obj       │ D Obj       │ P Infea 1   │ P Infea Inf │ PD Gap      │ Rho      │ Time     │
+├──────┼─────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼──────────┼──────────┤
+├──────┴─────────┴─────────────┴─────────────┴─────────────┴─────────────┴─────────────┴──────────┴──────────┤
+│ Time Limit ⌛                                                                                              │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+➔ Elapsed ✅ (7170.51 seconds)
+
+➔ Evaluating Dual Infeasibility [ Eigen Value Evaluation Not Converged❗] ✅ (14.62 seconds) 
+
+@ Solution Information
+    ┌────────────────────────────────┬───────────────┐
+  ↳ │ Name                           │ Value         │
+    ├────────────────────────────────┼───────────────┤
+    │ primal objective value         │ -1.060113e+10 │
+    │ dual objective value           │ -1.873475e+10 │
+    │ primal infeasibility (DIMACS)  │ 3.194209e+02  │
+    │ dual infeasibility (DIMACS)    │ N/A           │
+    │ primal dual gap (DIMACS)       │ 2.772585e-01  │
+    └────────────────────────────────┴───────────────┘
+
+┌────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│                                        Re-optimization Phase I: ALM                                        │
+├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Initial Ranks: [80]                                                                                        │
+├──────┬─────────┬─────────────┬─────────────┬─────────────┬─────────────┬─────────────┬──────────┬──────────┤
+│ Iter │ In Iter │ P Obj       │ D Obj       │ P Infea 1   │ P Infea Inf │ PD Gap      │ Rho      │ Time     │
+├──────┼─────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼──────────┼──────────┤
+├──────┴─────────┴─────────────┴─────────────┴─────────────┴─────────────┴─────────────┴──────────┴──────────┤
+│ Time Limit ⌛                                                                                              │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+➔ Elapsed ✅ (7170.53 seconds)
+
+➔ Evaluating Dual Infeasibility [ Eigen Value Evaluation Not Converged❗] ✅ (14.77 seconds) 
+
+@ Solution Information
+    ┌────────────────────────────────┬───────────────┐
+  ↳ │ Name                           │ Value         │
+    ├────────────────────────────────┼───────────────┤
+    │ primal objective value         │ -1.060113e+10 │
+    │ dual objective value           │ -1.873475e+10 │
+    │ primal infeasibility (DIMACS)  │ 3.194209e+02  │
+    │ dual infeasibility (DIMACS)    │ N/A           │
+    │ primal dual gap (DIMACS)       │ 2.772585e-01  │
+    └────────────────────────────────┴───────────────┘
+
+┌────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│                                        Re-optimization Phase I: ALM                                        │
+├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Initial Ranks: [80]                                                                                        │
+├──────┬─────────┬─────────────┬─────────────┬─────────────┬─────────────┬─────────────┬──────────┬──────────┤
+│ Iter │ In Iter │ P Obj       │ D Obj       │ P Infea 1   │ P Infea Inf │ PD Gap      │ Rho      │ Time     │
+├──────┼─────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼──────────┼──────────┤
+├──────┴─────────┴─────────────┴─────────────┴─────────────┴─────────────┴─────────────┴──────────┴──────────┤
+│ Time Limit ⌛                                                                                              │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+➔ Elapsed ✅ (7170.55 seconds)
+
+➔ Evaluating Dual Infeasibility
