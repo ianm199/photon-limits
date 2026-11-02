@@ -62,6 +62,13 @@ body.lb-open { overflow: hidden; }
 .fig.is-open .chip-stage { width: min(1500px, 94vw); height: 78vh; }
 .chip-stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .chip-tag { position: absolute; transform: translate(-50%, -100%); font: 500 11.5px var(--f-mono); color: #dfe7ee; background: rgba(11, 17, 23, 0.82); border: 1px solid #3b4856; border-radius: 3px; padding: 2px 7px; white-space: nowrap; pointer-events: none; }
+.ldos-controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; padding: 10px 14px; border-top: 1px solid #1f2a35; font: 500 12.5px var(--f-mono); color: #c3ccd5; }
+.ldos-controls select { font: inherit; color: #dfe7ee; background: #141d26; border: 1px solid #3b4856; border-radius: 3px; padding: 4px 6px; margin-left: 6px; }
+.seg { display: inline-flex; border: 1px solid #3b4856; border-radius: 3px; overflow: hidden; }
+.seg button { font: inherit; color: #c3ccd5; background: #141d26; border: 0; padding: 5px 10px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: #0f2a27; color: #5eead4; }
+.ldos-read { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.ldos-read b { color: #5eead4; font-weight: 500; }
 .chip-fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #c3ccd5; padding: 20px; text-align: center; margin: 0; }
 .grid2 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
 .card { background: var(--surface); border: 1px solid var(--rule); border-radius: 4px; padding: 16px 18px; min-width: 0; }
@@ -178,6 +185,37 @@ footer { border-top: 2px solid var(--fg); padding-top: 14px; color: var(--muted)
         </svg>
       </div>
       <figcaption>Grey dots are other designs an optimizer might find, illustrative. The white dot is the best known design. <b>Teal</b> is our certified bound: no pattern of silicon and glass in that square can score above it. The dashed line is the published 0.981, which sits above the converged value because the original solver stopped early. A bigger design square adds freedom, so the ceiling can rise; G5a and G5b measure how far.</figcaption>
+    </figure>
+  </section>
+
+  <section class="col">
+    <h2>The LDOS problems: making light, not routing it</h2>
+    <p>The second problem family uses the same pixels and the same math with a different goal. A tiny light source, such as a quantum dot or a molecule, sits just outside the design square. On its own it emits light at a natural rate. A well-shaped structure next to it can make it emit faster; physicists call this the Purcell effect. The figure of merit η is that speed-up: η = 1.7 means 1.7 times faster than in empty space.</p>
+    <p>The bound caps the speed-up any structure in the square can give. Loss, written Im χ, is how much the material absorbs. Low-loss materials such as silicon at telecom wavelengths allow sharp resonances and larger speed-ups, and they make the math nearly singular, which is where fast solvers tend to stall.</p>
+    <figure class="fig wide" id="fig-ldos">
+      <div class="fig-bar"><span class="fig-label">Figure 4 · An emitter beside the design square (drag to rotate)</span><button type="button" class="fig-expand" aria-expanded="false" aria-controls="fig-ldos">⛶ expand</button></div>
+      <div class="chip-stage" id="ldos-stage">
+        <canvas id="ldos-canvas" aria-label="3D render of a point light emitter beside a half-wavelength square of silicon pixels, with circular waves spreading from the emitter"></canvas>
+        <div class="chip-tag" data-at="emitter">Emitter · quantum dot</div>
+        <div class="chip-tag" data-at="square">Design square · 0.5 λ, 400 pixels</div>
+        <p class="chip-fallback" id="ldos-fallback" hidden>This browser could not start 3D rendering.</p>
+      </div>
+      <div class="ldos-controls">
+        <div class="seg" role="group" aria-label="Surroundings">
+          <button type="button" id="ldos-empty" aria-pressed="false">Empty space</button>
+          <button type="button" id="ldos-struct" aria-pressed="true">With best design</button>
+        </div>
+        <label for="ldos-loss">Material loss Im χ
+          <select id="ldos-loss">
+            <option value="0">1e-1 (lossy)</option>
+            <option value="1">1e-2</option>
+            <option value="2">1e-3</option>
+            <option value="3" selected>1e-4 (silicon-like)</option>
+          </select>
+        </label>
+        <div class="ldos-read"><span>Emission speed-up shown <b id="ldos-eta">1.69×</b></span><span>Certified ceiling <b id="ldos-bound">1.714×</b></span></div>
+      </div>
+      <figcaption>The rings are the emitted wave; brightness scales with emission rate. <b>Empty space</b> shows the natural rate. <b>With best design</b> shows the best structure we found at that loss. The certified ceiling is the most any 0.5 λ structure could give: 1.650, 1.707, 1.713 and 1.714 at Im χ = 1e-1 to 1e-4, against best designs of 1.631, 1.681, 1.687 and 1.688. The numbers are small because a half-wavelength square can barely trap light. G5b grows the square to 1, 2 and 3 λ, where real cavities fit. The pixel pattern and wave are illustrative.</figcaption>
     </figure>
   </section>
 
@@ -379,6 +417,135 @@ footer { border-top: 2px solid var(--fg); padding-top: 14px; color: var(--muted)
     const t = reduce ? 0.6 : clock.getElapsedTime();
     inMat.uniforms.t.value = t;
     outMat.uniforms.t.value = t;
+    controls.update();
+    renderer.render(scene, camera);
+    placeTags();
+    requestAnimationFrame(tick);
+  };
+  tick();
+})();
+</script>
+<script>
+(function () {
+  const stage = document.getElementById('ldos-stage');
+  const canvas = document.getElementById('ldos-canvas');
+  const fallback = document.getElementById('ldos-fallback');
+  if (!window.THREE) { fallback.hidden = false; return; }
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); } catch (e) { fallback.hidden = false; return; }
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.setClearColor(0x0b1117, 1);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
+  camera.position.set(-6, 10, 13);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.75);
+  sun.position.set(-6, 14, 8);
+  scene.add(sun);
+
+  const LAM = 6, L = LAM / 2, N = 20, cell = L / N, H = 0.4;
+  const sq = { x: 1.2, z: 0 };
+  const emitter = { x: sq.x - L / 2 - 0.2 * LAM, z: 0 };
+  const base = new THREE.Mesh(new THREE.BoxGeometry(20, 0.5, 14), new THREE.MeshStandardMaterial({ color: 0x1b2430, roughness: 0.8 }));
+  base.position.y = -0.27;
+  scene.add(base);
+
+  const waveMat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { t: { value: 0 }, amp: { value: 1.69 }, src: { value: new THREE.Vector2(emitter.x, emitter.z) } },
+    vertexShader: 'varying vec2 vP; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vP = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }',
+    fragmentShader: 'varying vec2 vP; uniform float t; uniform float amp; uniform vec2 src;' +
+      'void main(){ float r = length(vP - src); float k = 6.2831853 / ' + LAM.toFixed(1) + ';' +
+      ' float f = cos(k * r - t * 2.4) * amp * 0.55 / sqrt(r + 0.35) * exp(-r * 0.07);' +
+      ' vec3 c = f > 0.0 ? vec3(0.18, 0.83, 0.75) : vec3(0.98, 0.55, 0.36);' +
+      ' float a = clamp(abs(f), 0.0, 1.0); gl_FragColor = vec4(c * a, a * 0.85); }',
+  });
+  const wave = new THREE.Mesh(new THREE.PlaneGeometry(20, 14, 1, 1), waveMat);
+  wave.rotation.x = -Math.PI / 2;
+  wave.position.y = 0.02;
+  scene.add(wave);
+
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(0.16, 24, 16), new THREE.MeshBasicMaterial({ color: 0xffe6a6 }));
+  dot.position.set(emitter.x, 0.25, emitter.z);
+  scene.add(dot);
+  const halo = new THREE.Mesh(new THREE.SphereGeometry(0.35, 24, 16), new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.25 }));
+  halo.position.copy(dot.position);
+  scene.add(halo);
+
+  const outline = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(L, 0.02, L)), new THREE.LineBasicMaterial({ color: 0x2dd4bf }));
+  outline.position.set(sq.x, 0.03, sq.z);
+  scene.add(outline);
+  let seed = 11;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const pillars = new THREE.Group();
+  const pg = new THREE.BoxGeometry(cell * 0.94, H, cell * 0.94);
+  const pm = new THREE.MeshStandardMaterial({ color: 0xa9bccd, roughness: 0.55, metalness: 0.1 });
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    const x = (i + 0.5) / N, z = (j + 0.5) / N - 0.5;
+    const ring = Math.cos(2 * Math.PI * Math.hypot(x + 0.4, z) * 1.9);
+    if (ring + 0.45 * (rnd() - 0.5) < 0.15) continue;
+    const p = new THREE.Mesh(pg, pm);
+    p.position.set(sq.x - L / 2 + (i + 0.5) * cell, H / 2, sq.z - L / 2 + (j + 0.5) * cell);
+    pillars.add(p);
+  }
+  scene.add(pillars);
+
+  const controls = new THREE.OrbitControls(camera, canvas);
+  controls.enableDamping = true;
+  controls.target.set(0, 0, 0);
+  controls.minDistance = 6;
+  controls.maxDistance = 40;
+  controls.autoRotate = !reduce;
+  controls.autoRotateSpeed = 0.45;
+
+  const bounds = [1.650116, 1.706552, 1.713422, 1.714187];
+  const designs = [1.6305, 1.6814, 1.6873, 1.6879];
+  const etaEl = document.getElementById('ldos-eta');
+  const boundEl = document.getElementById('ldos-bound');
+  const lossSel = document.getElementById('ldos-loss');
+  const bEmpty = document.getElementById('ldos-empty');
+  const bStruct = document.getElementById('ldos-struct');
+  let withStruct = true;
+  const apply = () => {
+    const k = Number(lossSel.value);
+    const eta = withStruct ? designs[k] : 1;
+    waveMat.uniforms.amp.value = eta;
+    pillars.visible = withStruct;
+    etaEl.textContent = eta.toFixed(2) + '×';
+    boundEl.textContent = bounds[k].toFixed(3) + '×';
+    bEmpty.setAttribute('aria-pressed', String(!withStruct));
+    bStruct.setAttribute('aria-pressed', String(withStruct));
+  };
+  bEmpty.addEventListener('click', () => { withStruct = false; apply(); });
+  bStruct.addEventListener('click', () => { withStruct = true; apply(); });
+  lossSel.addEventListener('change', apply);
+  apply();
+
+  const tags = Array.from(stage.querySelectorAll('.chip-tag'));
+  const anchors = { emitter: new THREE.Vector3(emitter.x, 1.0, emitter.z), square: new THREE.Vector3(sq.x, 1.0, sq.z - L / 2 - 0.2) };
+  const placeTags = () => {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    tags.forEach((el) => {
+      const v = anchors[el.dataset.at].clone().project(camera);
+      el.style.left = ((v.x + 1) / 2 * w) + 'px';
+      el.style.top = ((1 - v.y) / 2 * h) + 'px';
+      el.hidden = v.z > 1;
+    });
+  };
+  const resize = () => {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / Math.max(1, h);
+    camera.updateProjectionMatrix();
+  };
+  new ResizeObserver(resize).observe(stage);
+  resize();
+  const clock = new THREE.Clock();
+  const tick = () => {
+    const t = reduce ? 0.6 : clock.getElapsedTime();
+    waveMat.uniforms.t.value = t;
+    halo.scale.setScalar(1 + 0.15 * Math.sin(t * 2.4));
     controls.update();
     renderer.render(scene, camera);
     placeTags();
