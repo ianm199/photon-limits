@@ -28,7 +28,7 @@ def eta_and_grad(prob, chi, rho):
     f = -0.5 * np.real(g @ (d * E))
     lam = np.linalg.solve(A.T, d * g)
     grad = -0.5 * np.real(chi * E * (g + lam @ G))
-    return 1 + f / prob.rho_vac, grad / prob.rho_vac
+    return 1 + prob.scale * f / prob.rho_vac, prob.scale * grad / prob.rho_vac
 
 
 def optimize(prob, chi, rho0):

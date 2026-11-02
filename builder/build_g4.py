@@ -115,9 +115,10 @@ def g4_instance(prob, k):
         source=("Chao, Amaolo, Molesky, Rodriguez, 'Bounds as blueprints' (arXiv 2504.10469), Fig. 2a "
                 "(chi = 5 + 1e-4 i, d = 0.2 lambda, lambda/40 FDFD), App. A eqs. A1-A2; "
                 "constraint form also in Chao et al. arXiv 2209.08668 eq. 7"),
-        sense=dict(scale=1.0, offset=1.0,
-                   note="physical_bound = 1 + c^T y = eta, LDOS enhancement over vacuum including the "
-                        "vacuum term; c^T y alone bounds rho_sca / rho_vac"),
+        sense=dict(scale=prob.scale, offset=1.0,
+                   note="physical_bound = 1 + scale c^T y = eta, LDOS enhancement over vacuum including "
+                        "the vacuum term. F_0 holds rho_sca / (scale rho_vac); scale is the source "
+                        "amplitude that normalizes max|E_i| to 1 on the design"),
         identity_direction_index=m,
         expected=dict(value=(1.67 if k == 4 else None),
                       source=("2504.10469 Fig. 2a dashed 'local dual' bound at L = 0.5 lambda, read from the "

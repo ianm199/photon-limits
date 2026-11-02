@@ -10,8 +10,9 @@
   "solver_primal_obj": 0.65008388,
   "solver_dual_obj": 0.65008386,
   "objective": 0.6500838591271251,
-  "physical_bound": 1.650083859127125,
-  "certified_physical_bound": 1.650116019028789,
+  "physical_bound": 1.595122897389302,
+  "certified_physical_bound": 1.595152338350786,
   "certificate_status": "certified",
-  "correction_t": 1.6079950831884154e-07
+  "correction_t": 1.6079950831884154e-07,
+  "note": "physical scale corrected 2026-11-02: eta = 1 + scale * c^T y, scale = 0.915456"
 }

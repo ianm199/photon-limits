@@ -3,9 +3,9 @@
   "description": "Upper bound on the LDOS (Purcell) enhancement eta = rho/rho_vac of a 2D TM point dipole at distance d = 8/40 lambda from an L x L design region, L = 20/40 lambda, material chi = 5 + 0.0001i, binary structure. Shor relaxation of the pixel-level ('local') power-conservation QCQP of arXiv 2504.10469 App. A (O = 0), on an FDFD grid with h = lambda/40 and a stretched-coordinate PML.",
   "source": "Chao, Amaolo, Molesky, Rodriguez, 'Bounds as blueprints' (arXiv 2504.10469), Fig. 2a (chi = 5 + 1e-4 i, d = 0.2 lambda, lambda/40 FDFD), App. A eqs. A1-A2; constraint form also in Chao et al. arXiv 2209.08668 eq. 7",
   "sense": {
-    "scale": 1.0,
+    "scale": 0.9154555816666179,
     "offset": 1.0,
-    "note": "physical_bound = 1 + c^T y = eta, LDOS enhancement over vacuum including the vacuum term; c^T y alone bounds rho_sca / rho_vac"
+    "note": "physical_bound = 1 + scale c^T y = eta, LDOS enhancement over vacuum including the vacuum term. F_0 holds rho_sca / (scale rho_vac); scale is the source amplitude that normalizes max|E_i| to 1 on the design"
   },
   "identity_direction_index": 801,
   "expected": {

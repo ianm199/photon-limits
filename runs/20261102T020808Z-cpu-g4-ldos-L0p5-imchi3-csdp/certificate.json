@@ -17,7 +17,7 @@
   ],
   "c_nu": 260.0,
   "certified_objective": 0.7134220367233794,
-  "certified_physical_bound": 1.7134220367233794,
+  "certified_physical_bound": 1.6531061856023845,
   "certifier": {
     "name": "certify",
     "source_sha256": "1e3cb43e7cf8756372696fd099d6310d8961800f0cc773dea5d029a1cb866c7e",
@@ -35,7 +35,7 @@
   "delta": 2.368066951146221e-12,
   "identity_direction_index": 801,
   "inputs": {
-    "meta_sha256": "4c1c3b393a0a43a9d0f28afd684cb7f3757b9dd18562869021c94723ab4f7094",
+    "meta_sha256": "7724c8fee8b49040fe23e593bac9cd2595a62a848e9fae2fe3cd0a82bd1e337d",
     "sdpa_sha256": "b08a4fc16a608958b922b68c58bb167d310dd31cdcf3e002cde41f4b3f1391f1",
     "y_sha256": "fa086c6e0f763944845b679c45941454b2faaf80a70aff459af7fbfd8f3bf1fa"
   },
@@ -48,7 +48,7 @@
   "rigor": "rigorous: IEEE 754 binary64 round-to-nearest; every bound is checked by an exact residual computation and exact rational arithmetic (see README.md, Guarantee)",
   "sense": {
     "offset": "1.0",
-    "scale": "1.0"
+    "scale": "0.9154555816666179"
   },
   "status": "certified"
 }

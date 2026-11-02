@@ -10,8 +10,9 @@
   "solver_primal_obj": 0.71340572,
   "solver_dual_obj": 0.71340572,
   "objective": 0.7134057174372108,
-  "physical_bound": 1.7134057174372108,
-  "certified_physical_bound": 2.4456065616784715,
+  "physical_bound": 1.6530912460207725,
+  "certified_physical_bound": null,
   "certificate_status": "certified",
-  "correction_t": 0.00027118549786713344
+  "correction_t": 0.00027118549786713344,
+  "note": "superseded instance; physical_bound recomputed with the corrected scale 0.915456; its certificate used the old metadata scale and is not valid as a physical bound"
 }

@@ -88,6 +88,7 @@ class LdosProblem:
     g_src: np.ndarray    # G0[source, design] (N,)
     E_i: np.ndarray      # incident field on design pixels (N,), normalized max|E_i| = 1
     rho_vac: float       # vacuum LDOS with the same normalization
+    scale: float         # source amplitude that makes max|E_i| = 1 on the design
     design_xy: np.ndarray
     src_xy: tuple
     dims: tuple
@@ -119,7 +120,7 @@ def build_problem(geom: LdosGeometry) -> LdosProblem:
     scale = 1.0 / np.max(np.abs(E_i))
     E_i = E_i * scale
     rho_vac = -0.5 * float(np.real(E_i_src)) * scale**2
-    return LdosProblem(geom, G, g_src, E_i, rho_vac, np.array(design), src, (nx, ny))
+    return LdosProblem(geom, G, g_src, E_i, rho_vac, scale, np.array(design), src, (nx, ny))
 
 
 def forward_ldos(prob: LdosProblem, chi: complex, mask: np.ndarray) -> float:
@@ -128,7 +129,8 @@ def forward_ldos(prob: LdosProblem, chi: complex, mask: np.ndarray) -> float:
     D = np.diag(mask.astype(float) * chi)
     E = np.linalg.solve(np.eye(N) - prob.G @ D, prob.E_i)
     P = mask * chi * E
-    rho_sca = -0.5 * float(np.real(prob.g_src @ P)) * (1.0)
+    # The source amplitude is `scale`, so rho_sca = -(1/2) scale Re (G0 P)(r_s).
+    rho_sca = -0.5 * prob.scale * float(np.real(prob.g_src @ P))
     return 1.0 + rho_sca / prob.rho_vac, P
 
 
@@ -138,7 +140,8 @@ def herm_real(H):
 
 
 def sdp_data(prob: LdosProblem, chi: complex):
-    """Returns real symmetric F0 (objective, scaled by 1/rho_vac), the list of
+    """Returns real symmetric F0 with x^T F0 x = rho_sca / (scale rho_vac), so
+    eta = 1 + scale x^T F0 x (instances record this in sense.scale), the list of
     constraint matrices C_k (2N of them), and the (A, b) pieces for the
     normalization direction. Real coordinates x = (Re P, Im P, s)."""
     G, E, g = prob.G, prob.E_i, prob.g_src
