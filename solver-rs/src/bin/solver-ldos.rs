@@ -26,9 +26,12 @@ const USAGE: &str = "usage: solver-ldos --l-cells N --theta T --kappa K --out DI
   --instance-json F     read theta, kappa and chi from a G4/G5b instance JSON instead
   --sdpa X --meta Y     certify against this SDPA file (G4/G5b sizes)
   --certifier PATH --certify-every N
-  --tol T --max-outer N --max-inner N --rho0 R --patience N --target-bound X
+  --tol T --max-outer N --max-inner N --rho0 R --rho-factor F --lbfgs-mem K --patience N --target-bound X
   --warm-y PATH --trace-inner N --diverge-stop --safe-multipliers --timed --time-limit S
-  --tile N              G column tile for the sparse solves (default 256)";
+  --tile N              G column tile for the sparse solves (default 256)
+  --green dense|lu      G as a stored dense matrix or through the sparse LU of M
+                        (default dense up to 80 cells, about 6,400 pixels)
+  --threads N           threads for the G products (default 1)";
 
 fn npy(path: &Path, y: &[f64]) -> Result<String, SolverError> {
     let mut header = format!("{{'descr': '<f8', 'fortran_order': False, 'shape': ({},), }}", y.len());
@@ -92,6 +95,12 @@ fn run(raw: &[String]) -> Result<bool, SolverError> {
         o.max_inner = x as usize;
     }
     o.rho0 = num("--rho0")?;
+    if let Some(x) = num("--rho-factor")? {
+        o.rho_factor = x;
+    }
+    if let Some(x) = num("--lbfgs-mem")? {
+        o.lbfgs_mem = x as usize;
+    }
     o.patience = num("--patience")?.map(|x| x as usize);
     o.target_bound = num("--target-bound")?;
     o.trace_inner = num("--trace-inner")?.map(|x| x as usize);
@@ -110,13 +119,20 @@ fn run(raw: &[String]) -> Result<bool, SolverError> {
     std::fs::create_dir_all(&out).map_err(|e| SolverError::io(&out, e))?;
     let t0 = std::time::Instant::now();
     let geom = LdosGeometry::new(l_cells);
-    let green = LdosGreen::build(geom, tile)?;
+    let dense = match get("--green").as_deref() {
+        Some("dense") => true,
+        Some("lu") => false,
+        None => l_cells <= 80,
+        Some(x) => return Err(SolverError::Options(format!("--green: '{x}' (dense or lu)"))),
+    };
+    let green = LdosGreen::build(geom, tile, dense)?;
     let build_s = t0.elapsed().as_secs_f64();
     let n_pix = green.n;
     let (scale, rho_vac) = (green.scale, green.rho_vac);
     let chi = c64::new(5.0, chi_im);
     let t1 = std::time::Instant::now();
-    let op = LdosSdp::new(green, chi, theta, kappa, true)?;
+    let threads = num("--threads")?.unwrap_or(1.0) as usize;
+    let op = LdosSdp::new(green, chi, theta, kappa, true, threads)?;
     let setup_s = t1.elapsed().as_secs_f64();
     let m = op.layout().m;
     o.sense = Sense { scale, offset: 1.0 };
@@ -147,9 +163,9 @@ fn run(raw: &[String]) -> Result<bool, SolverError> {
         _ => None,
     };
     let config = json!({"solver": "solver-ldos", "l_cells": l_cells, "chi_im": chi_im, "theta": theta, "kappa": kappa,
-        "precgd": o.precgd, "precgd_eta": o.precgd_eta, "tol": o.tol, "rho0": o.rho0, "max_outer": o.max_outer, "patience": o.patience, "target_bound": o.target_bound,
+        "precgd": o.precgd, "precgd_eta": o.precgd_eta, "tol": o.tol, "rho0": o.rho0, "rho_factor": o.rho_factor, "lbfgs_mem": o.lbfgs_mem, "max_inner": o.max_inner, "max_outer": o.max_outer, "patience": o.patience, "target_bound": o.target_bound,
         "green_build_s": build_s, "operator_setup_s": setup_s, "deterministic": o.deterministic,
-        "precision": "f64", "complex_native": false, "row_scaling": true, "instance": format!("ldos-L{l_cells}cells-imchi{chi_im:e}")});
+        "threads": threads, "green_mode": if dense { "dense" } else { "lu" }, "precision": "f64", "complex_native": false, "row_scaling": true, "instance": format!("ldos-L{l_cells}cells-imchi{chi_im:e}")});
     std::fs::write(out.join("config.json"), format!("{config:#}\n")).map_err(|e| SolverError::io(out.join("config.json"), e))?;
     let mut writer = RunWriter::new(&out, cert, o.deterministic)?;
     let sol = alm::solve::<f64, _>(&op, &o, &mut writer)?;

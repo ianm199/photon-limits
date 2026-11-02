@@ -9,9 +9,11 @@
 //!   E_i = scale · i ω (M⁻¹)[design, source] / h², scale = 1 / max |E_raw|,
 //!   ρ_vac = −½ Re(i ω (M⁻¹)[source, source] / h²) · scale².
 
+use faer::linalg::matmul::matmul;
 use faer::linalg::solvers::Solve;
+use faer::sparse::linalg::solvers::Lu;
 use faer::sparse::{SparseColMat, Triplet};
-use faer::{Mat, c64};
+use faer::{Accum, Mat, MatRef, Par, c64};
 
 use crate::error::SolverError;
 
@@ -122,12 +124,17 @@ pub fn vacuum_operator(nx: usize, ny: usize, h: f64, npml: usize) -> Result<Spar
         .map_err(|e| SolverError::Numerical(format!("fdfd operator assembly: {e:?}")))
 }
 
-/// Dense LDOS Green's data for one geometry.
+/// LDOS Green's data for one geometry: the sparse LU of M, and the dense G
+/// when built with `dense`.
 pub struct LdosGreen {
     pub geom: LdosGeometry,
     pub n: usize,
-    /// Row-major N × N, G[i, j] = ω² (M⁻¹)[design_i, design_j].
+    /// Row-major N × N, G[i, j] = ω² (M⁻¹)[design_i, design_j]; empty without `dense`.
     pub g: Vec<c64>,
+    lu: Lu<usize, c64>,
+    /// Flat grid index of each design pixel.
+    rows: Vec<usize>,
+    grid_n: usize,
     pub g_src: Vec<c64>,
     pub e_i: Vec<c64>,
     pub scale: f64,
@@ -135,8 +142,8 @@ pub struct LdosGreen {
 }
 
 impl LdosGreen {
-    /// Forms G column tile by column tile from one sparse LU of M.
-    pub fn build(geom: LdosGeometry, tile: usize) -> Result<Self, SolverError> {
+    /// Factors M once; with `dense`, also forms G column tile by column tile.
+    pub fn build(geom: LdosGeometry, tile: usize, dense: bool) -> Result<Self, SolverError> {
         let h = geom.h();
         let (nx, ny, src, design) = geom.layout();
         let m = vacuum_operator(nx, ny, h, geom.pml_cells)?;
@@ -145,9 +152,9 @@ impl LdosGreen {
         let n = rows.len();
         let s_idx = src.0 * ny + src.1;
         let w2 = OMEGA * OMEGA;
-        let mut g = vec![c64::new(0.0, 0.0); n * n];
+        let mut g = vec![c64::new(0.0, 0.0); if dense { n * n } else { 0 }];
         let tile = tile.max(1);
-        for j0 in (0..n).step_by(tile) {
+        for j0 in (0..if dense { n } else { 0 }).step_by(tile) {
             let j1 = (j0 + tile).min(n);
             let mut rhs = Mat::<c64>::zeros(nx * ny, j1 - j0);
             for (c, j) in (j0..j1).enumerate() {
@@ -174,6 +181,97 @@ impl LdosGreen {
         let e_i = e_raw.iter().map(|z| z * scale).collect();
         let rho_vac = -0.5 * (col_s[(s_idx, 0)] * iw).re * scale * scale;
         let g_src = rows.iter().map(|&r| row_s[(r, 0)] * w2).collect();
-        Ok(LdosGreen { geom, n, g, g_src, e_i, scale, rho_vac })
+        Ok(LdosGreen { geom, n, g, lu, rows, grid_n: nx * ny, g_src, e_i, scale, rho_vac })
+    }
+}
+
+/// Column chunk width for the threaded G products. Fixed, so results do not
+/// depend on the thread count.
+const CHUNK: usize = 16;
+
+/// Assembles an nrows × r matrix from fixed CHUNK-column pieces f(c0, width),
+/// computed across `threads`.
+fn chunked<F: Fn(usize, usize) -> Mat<c64> + Sync>(nrows: usize, r: usize, threads: usize, f: F) -> Mat<c64> {
+    let starts: Vec<usize> = (0..r).step_by(CHUNK).collect();
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let parts: Vec<(usize, Mat<c64>)> = std::thread::scope(|s| {
+        let hs: Vec<_> = (0..threads.clamp(1, starts.len().max(1)))
+            .map(|_| {
+                let (starts, next, f) = (&starts, &next, &f);
+                s.spawn(move || {
+                    let mut mine = Vec::new();
+                    loop {
+                        let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                        let Some(&c0) = starts.get(i) else { break };
+                        mine.push((c0, f(c0, CHUNK.min(r - c0))));
+                    }
+                    mine
+                })
+            })
+            .collect();
+        hs.into_iter().flat_map(|h| h.join().unwrap_or_default()).collect()
+    });
+    let mut out = Mat::<c64>::zeros(nrows, r);
+    for (c0, o) in parts {
+        out.as_mut().subcols_mut(c0, o.ncols()).copy_from(o.as_ref());
+    }
+    out
+}
+
+impl LdosGreen {
+    pub fn is_dense(&self) -> bool {
+        !self.g.is_empty()
+    }
+
+    /// ω² R M⁻¹ Rᵀ Z (or with M⁻ᵀ when `transpose`), R the design restriction.
+    fn lu_apply(&self, z: MatRef<'_, c64>, transpose: bool, threads: usize) -> Mat<c64> {
+        let w2 = OMEGA * OMEGA;
+        chunked(self.n, z.ncols(), threads, |c0, w| {
+            let mut rhs = Mat::<c64>::zeros(self.grid_n, w);
+            for c in 0..w {
+                for (j, &rj) in self.rows.iter().enumerate() {
+                    rhs[(rj, c)] = z[(j, c0 + c)];
+                }
+            }
+            let sol = if transpose { self.lu.solve_transpose(&rhs) } else { self.lu.solve(&rhs) };
+            Mat::<c64>::from_fn(self.n, w, |j, c| sol[(self.rows[j], c)] * w2)
+        })
+    }
+
+    /// G·Z.
+    pub fn apply(&self, z: MatRef<'_, c64>, threads: usize) -> Mat<c64> {
+        if !self.is_dense() {
+            return self.lu_apply(z, false, threads);
+        }
+        let g = MatRef::from_row_major_slice(&self.g, self.n, self.n);
+        chunked(self.n, z.ncols(), threads, |c0, w| {
+            let mut o = Mat::<c64>::zeros(self.n, w);
+            matmul(o.as_mut(), Accum::Replace, g, z.subcols(c0, w), c64::new(1.0, 0.0), Par::Seq);
+            o
+        })
+    }
+
+    /// Gᴴ·Y; through the LU as conj(Gᵀ conj(Y)).
+    pub fn apply_adjoint(&self, y: MatRef<'_, c64>, threads: usize) -> Mat<c64> {
+        if !self.is_dense() {
+            let yc = Mat::<c64>::from_fn(y.nrows(), y.ncols(), |i, j| y[(i, j)].conj());
+            let o = self.lu_apply(yc.as_ref(), true, threads);
+            return Mat::<c64>::from_fn(o.nrows(), o.ncols(), |i, j| o[(i, j)].conj());
+        }
+        let g = MatRef::from_row_major_slice(&self.g, self.n, self.n);
+        chunked(self.n, y.ncols(), threads, |c0, w| {
+            let mut o = Mat::<c64>::zeros(self.n, w);
+            matmul(o.as_mut(), Accum::Replace, g.adjoint(), y.subcols(c0, w), c64::new(1.0, 0.0), Par::Seq);
+            o
+        })
+    }
+
+    /// Rows j0..j1 of G as the columns of an N × (j1 − j0) matrix.
+    pub fn rows_t(&self, j0: usize, j1: usize, threads: usize) -> Mat<c64> {
+        if self.is_dense() {
+            return Mat::<c64>::from_fn(self.n, j1 - j0, |l, c| self.g[(j0 + c) * self.n + l]);
+        }
+        let e = Mat::<c64>::from_fn(self.n, j1 - j0, |l, c| if l == j0 + c { c64::new(1.0, 0.0) } else { c64::new(0.0, 0.0) });
+        self.lu_apply(e.as_ref(), true, threads)
     }
 }

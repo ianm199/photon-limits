@@ -35,6 +35,9 @@ pub struct LdosSdp {
     scaling: Scaling,
     cache: RefCell<Vec<(Vec<f64>, Mat<c64>)>>,
     pub lanczos_steps: usize,
+    /// Threads for the dense G products. Each thread takes fixed 16-column
+    /// chunks, so results do not depend on the thread count.
+    pub threads: usize,
 }
 
 fn czero() -> c64 {
@@ -42,7 +45,7 @@ fn czero() -> c64 {
 }
 
 impl LdosSdp {
-    pub fn new(green: LdosGreen, chi: c64, theta: f64, kappa: f64, row_scaling: bool) -> Result<Self, SolverError> {
+    pub fn new(green: LdosGreen, chi: c64, theta: f64, kappa: f64, row_scaling: bool, threads: usize) -> Result<Self, SolverError> {
         let n_pix = green.n;
         let n = 2 * n_pix + 1;
         let m = 2 * n_pix + 1;
@@ -57,6 +60,7 @@ impl LdosSdp {
             scaling: Scaling { row: vec![1.0; m], obj: 1.0, b_norm: 0.0, c_norm: 0.0 },
             cache: RefCell::new(Vec::new()),
             lanczos_steps: 300,
+            threads: threads.max(1),
         };
         let (norms, c_norm) = op.row_norms();
         let mut b_file = vec![0.0; m];
@@ -72,13 +76,14 @@ impl LdosSdp {
         Ok(op)
     }
 
-    fn k_row(&self, j: usize) -> (Vec<f64>, Vec<f64>) {
+    /// k_j from row j of G (`grow[l]` = G[j, l]).
+    fn k_row(&self, j: usize, grow: &[c64]) -> (Vec<f64>, Vec<f64>) {
         let n = self.green.n;
         let ci = c64::new(1.0, 0.0) / self.chi;
         let mut p = vec![0.0; n + 1];
         let mut q = vec![0.0; n + 1];
         for l in 0..n {
-            let mut k = -self.green.g[j * n + l];
+            let mut k = -grow[l];
             if l == j {
                 k += ci;
             }
@@ -121,8 +126,14 @@ impl LdosSdp {
         (ta, tb)
     }
 
-    /// Frobenius norms of every constraint row (file units) and of F₀.
+    /// Frobenius norms of every constraint row (file units) and of F₀. Exact
+    /// with a dense G. Through the LU, the pixel rows are exact and the
+    /// normalization row is estimated as ‖T_tot‖_F (its exact value needs all
+    /// of G at once); any positive row scale leaves the problem unchanged.
     fn row_norms(&self) -> (Vec<f64>, f64) {
+        if !self.green.is_dense() {
+            return self.row_norms_streamed();
+        }
         let n = self.green.n;
         let m = 2 * n + 1;
         let mut norms = vec![0.0; m];
@@ -132,19 +143,9 @@ impl LdosSdp {
         let mut tot_rows: Vec<Vec<f64>> = Vec::with_capacity(2 * n);
         let mut tot_b: Vec<Vec<f64>> = Vec::with_capacity(n);
         for j in 0..n {
-            let (p, q) = self.k_row(j);
-            for (idx, im) in [(2 * j, false), (2 * j + 1, true)] {
-                let (ta, tb) = self.t_rows(j, &p, &q, im);
-                let (a, b) = (j, n + j);
-                let mut s2 = 0.0;
-                for c in 0..(2 * n + 1) {
-                    if c != a && c != b {
-                        s2 += (ta[c] * ta[c] + tb[c] * tb[c]) / 2.0;
-                    }
-                }
-                s2 += ta[a] * ta[a] + tb[b] * tb[b] + 2.0 * ((ta[b] + tb[a]) / 2.0).powi(2);
-                norms[idx] = s2.sqrt();
-            }
+            let (p, q) = self.k_row(j, &self.green.g[j * n..(j + 1) * n]);
+            norms[2 * j] = self.pixel_norm(j, &p, &q, false);
+            norms[2 * j + 1] = self.pixel_norm(j, &p, &q, true);
             let (ra, rb) = self.t_rows(j, &p, &q, false);
             let (ia, ib) = self.t_rows(j, &p, &q, true);
             tot_rows.push(ra.iter().zip(&ia).map(|(x, y)| c1 * x + c2 * y).collect());
@@ -171,13 +172,58 @@ impl LdosSdp {
         }
         // κ sits on the diagonal (2N, 2N), outside T_tot's rows.
         norms[m - 1] = (0.5 * (fro + cross) + self.kappa * self.kappa).sqrt();
-        // F₀: entries (s, c) = T/2 and (c, s) = T/2, T = [−½ Re g, ½ Im g] / ρ_vac.
+        (norms, self.f0_norm())
+    }
+
+    /// ‖sym(T)‖_F of pixel j's Re (im = false) or Im constraint.
+    fn pixel_norm(&self, j: usize, p: &[f64], q: &[f64], im: bool) -> f64 {
+        let n = self.green.n;
+        let (ta, tb) = self.t_rows(j, p, q, im);
+        let (a, b) = (j, n + j);
+        let mut s2 = 0.0;
+        for c in 0..(2 * n + 1) {
+            if c != a && c != b {
+                s2 += (ta[c] * ta[c] + tb[c] * tb[c]) / 2.0;
+            }
+        }
+        s2 += ta[a] * ta[a] + tb[b] * tb[b] + 2.0 * ((ta[b] + tb[a]) / 2.0).powi(2);
+        s2.sqrt()
+    }
+
+    /// F₀: entries (s, c) = T/2 and (c, s) = T/2, T = [−½ Re g, ½ Im g] / ρ_vac.
+    fn f0_norm(&self) -> f64 {
         let mut f0 = 0.0;
         for z in &self.green.g_src {
             let (a, b) = (-0.5 * z.re / self.green.rho_vac, 0.5 * z.im / self.green.rho_vac);
             f0 += (a * a + b * b) / 2.0;
         }
-        (norms, f0.sqrt())
+        f0.sqrt()
+    }
+
+    fn row_norms_streamed(&self) -> (Vec<f64>, f64) {
+        const TILE: usize = 256;
+        let n = self.green.n;
+        let m = 2 * n + 1;
+        let mut norms = vec![0.0; m];
+        let (c1, c2) = (-self.theta.sin(), -self.theta.cos());
+        let mut fro = 0.0;
+        for j0 in (0..n).step_by(TILE) {
+            let j1 = (j0 + TILE).min(n);
+            let rows = self.green.rows_t(j0, j1, self.threads);
+            for j in j0..j1 {
+                let grow: Vec<c64> = (0..n).map(|l| rows[(l, j - j0)]).collect();
+                let (p, q) = self.k_row(j, &grow);
+                norms[2 * j] = self.pixel_norm(j, &p, &q, false);
+                norms[2 * j + 1] = self.pixel_norm(j, &p, &q, true);
+                let (ra, rb) = self.t_rows(j, &p, &q, false);
+                let (ia, ib) = self.t_rows(j, &p, &q, true);
+                for c in 0..m {
+                    fro += (c1 * ra[c] + c2 * ia[c]).powi(2) + (c1 * rb[c] + c2 * ib[c]).powi(2);
+                }
+            }
+        }
+        norms[m - 1] = (fro + self.kappa * self.kappa).sqrt();
+        (norms, self.f0_norm())
     }
 
     fn split(&self, v: &[f64], r: usize) -> (Mat<c64>, Vec<f64>) {
@@ -193,11 +239,7 @@ impl LdosSdp {
         }
         let n = self.green.n;
         let r = z.ncols();
-        let mut out = Mat::<c64>::zeros(n, r);
-        prof.run(Kernel::Green, 8 * (n * n * r) as u64, || {
-            let g = MatRef::from_row_major_slice(&self.green.g, n, n);
-            matmul(out.as_mut(), Accum::Replace, g, z.as_ref(), c64::new(1.0, 0.0), Par::Seq);
-        });
+        let out = prof.run(Kernel::Green, 8 * (n * n * r) as u64, || self.green.apply(z.as_ref(), self.threads));
         let mut c = self.cache.borrow_mut();
         if c.len() >= 3 {
             c.remove(0);
@@ -208,12 +250,7 @@ impl LdosSdp {
 
     fn gh_times(&self, y: &Mat<c64>, prof: &mut Profile) -> Mat<c64> {
         let n = self.green.n;
-        let mut out = Mat::<c64>::zeros(n, y.ncols());
-        prof.run(Kernel::Green, 8 * (n * n * y.ncols()) as u64, || {
-            let g = MatRef::from_row_major_slice(&self.green.g, n, n);
-            matmul(out.as_mut(), Accum::Replace, g.adjoint(), y.as_ref(), c64::new(1.0, 0.0), Par::Seq);
-        });
-        out
+        prof.run(Kernel::Green, 8 * (n * n * y.ncols()) as u64, || self.green.apply_adjoint(y.as_ref(), self.threads))
     }
 
     /// t = Z/χ − G Z − E sᵀ.
@@ -346,3 +383,4 @@ impl SdpOperator<f64> for LdosSdp {
         self.green.g.len() * 16
     }
 }
+
