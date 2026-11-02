@@ -376,18 +376,18 @@ footer { border-top: 2px solid var(--fg); padding-top: 14px; color: var(--muted)
 
   <section class="col">
     <h2>Where we are trying to take it</h2>
-    <p>Each target is a claim a bounds group could check. Odds are our own estimates as of 2026-11-02.</p>
+    <p>Each target is a claim a bounds group could check. Odds are our own estimates as of 2026-11-02, with a week or two of iteration allowed. In the first 36 hours every blocker we hit had a working route within hours, so these odds discount only the open math and physics questions.</p>
     <div class="tbl wide">
       <table>
-        <thead><tr><th>Target</th><th>Size</th><th>What would prove it</th><th>Status</th><th>Odds</th></tr></thead>
+        <thead><tr><th>Target</th><th>Size</th><th>What would prove it</th><th>Status</th><th>Odds with iteration</th></tr></thead>
         <tbody>
-          <tr><td>G5a: Stanford problem beyond its published size</td><td class="mono">n ≈ 3,200 and 7,200</td><td>Certified bound at 4× and 9× the design area, stable under 2× grid refinement, above every known design</td><td><span class="chip warn">running</span></td><td class="odds">70%</td></tr>
+          <tr><td>G5a: Stanford problem beyond its published size</td><td class="mono">n ≈ 3,200 and 7,200</td><td>Certified bound at 4× and 9× the design area, stable under 2× grid refinement, above every known design</td><td><span class="chip warn">running</span></td><td class="odds">85%</td></tr>
           <tr><td>G4: low-loss LDOS bounds certified on GPU</td><td class="mono">n = 801</td><td>GPU within 1e-3 of the CPU reference at Im χ = 1e-1 through 1e-4</td><td><span class="chip ok">passed</span></td><td class="odds">done</td></tr>
-          <tr><td>G5b: head-to-head with Princeton on their problem</td><td class="mono">n up to ≈ 28,800</td><td>Certified bounds at matched design sizes against their published values and run times</td><td><span class="chip warn">rebuilding</span></td><td class="odds">≈50%</td></tr>
-          <tr><td>G6a: LDOS bound past Princeton's size, at Im χ = 1e-2</td><td class="mono">67,600 and 78,400 pixels</td><td>Matrix-free GPU solve plus a dense in-memory certificate; validated against file-based certificates at small sizes first</td><td><span class="chip warn">running</span></td><td class="odds">≈30% tonight</td></tr>
-          <tr><td>Short write-up experts find useful</td><td class="mono">—</td><td>Certified GPU bounds, a reproducibility check of a published bound, open instances and the certifier</td><td><span class="chip open">needs expert review</span></td><td class="odds">55%</td></tr>
-          <tr><td>2D design region of 100 λ²</td><td class="mono">≈ 160,000</td><td>About 3× past the largest published tight 2D bound, certified with a sparse field-form certificate</td><td><span class="chip open">design done</span></td><td class="odds">35%</td></tr>
-          <tr><td>Thin 3D slab, about 6×6×1 µm of silicon</td><td class="mono">≈ 380,000</td><td>A certified 3D bound at the footprint of a real compact component</td><td><span class="chip open">not started</span></td><td class="odds">15%</td></tr>
+          <tr><td>G5b: head-to-head with Princeton on their problem</td><td class="mono">n up to ≈ 28,800</td><td>Certified bounds at matched design sizes against their published values and run times</td><td><span class="chip warn">rebuilding</span></td><td class="odds">80% runs; 60% faster</td></tr>
+          <tr><td>G6a: LDOS bound past Princeton's size, at Im χ = 1e-2</td><td class="mono">67,600 and 78,400 pixels</td><td>Matrix-free GPU solve plus a dense in-memory certificate; validated against file-based certificates at small sizes first</td><td><span class="chip warn">running</span></td><td class="odds">75% (30% tonight)</td></tr>
+          <tr><td>Short write-up experts find useful</td><td class="mono">—</td><td>Certified GPU bounds, a reproducibility check of a published bound, open instances and the certifier</td><td><span class="chip open">needs expert review</span></td><td class="odds">70%</td></tr>
+          <tr><td>2D design region of 100 λ²</td><td class="mono">≈ 160,000</td><td>About 3× past the largest published tight 2D bound, certified with a sparse field-form certificate</td><td><span class="chip open">design done</span></td><td class="odds">50%</td></tr>
+          <tr><td>Thin 3D slab, about 6×6×1 µm of silicon</td><td class="mono">≈ 380,000</td><td>A certified 3D bound at the footprint of a real compact component</td><td><span class="chip open">not started</span></td><td class="odds">30%</td></tr>
         </tbody>
       </table>
     </div>
