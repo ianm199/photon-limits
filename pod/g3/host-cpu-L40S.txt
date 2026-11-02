@@ -1,0 +1,43 @@
+pid=8293
+top - 04:33:10 up 32 min,  1 user,  load average: 0.87, 1.28, 1.10
+%Cpu(s): 21.3 us,  5.3 sy,  0.0 ni, 62.7 id, 10.7 wa,  0.0 hi,  0.0 si,  0.0 st 
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   8293 ubuntu    20   0   99.8g   2.1g 825596 S  70.0   6.6   0:26.52 cuLoRAD+
+   8365 ubuntu    20   0   99.8g   2.1g 825596 S  30.0   6.6   0:01.85 cuLoRAD+
+   8300 ubuntu    20   0   99.8g   2.1g 825596 S   0.0   6.6   0:00.00 iou-sqp+
+   8301 ubuntu    20   0   99.8g   2.1g 825596 S   0.0   6.6   0:00.00 cuLoRAD+
+   8302 ubuntu    20   0   99.8g   2.1g 825596 S   0.0   6.6   0:00.03 cuLoRAD+
+   8310 ubuntu    20   0   99.8g   2.1g 825596 S   0.0   6.6   0:00.10 cuLoRAD+
+   8311 ubuntu    20   0   99.8g   2.1g 825596 S   0.0   6.6   0:00.00 cuda000+
+   8315 ubuntu    20   0   99.8g   2.1g 825596 S   0.0   6.6   0:00.02 Tracy S+
+   8316 ubuntu    20   0   99.8g   2.1g 825596 S   0.0   6.6   0:00.03 Tracy P+
+   8317 ubuntu    20   0   99.8g   2.1g 825596 S   0.0   6.6   0:00.13 Tracy S+
+   8319 ubuntu    20   0   99.8g   2.1g 825596 S   0.0   6.6   0:00.00 cuda-Ev+
+   8320 ubuntu    20   0   99.8g   2.1g 825596 S   0.0   6.6   0:00.00 cuLoRAD+
+top - 04:33:14 up 32 min,  1 user,  load average: 0.88, 1.28, 1.10
+%Cpu(s): 24.8 us,  2.3 sy,  0.0 ni, 72.8 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   8293 ubuntu    20   0   99.8g   2.1g 825596 R  77.2   6.8   0:29.61 cuLoRAD+
+   8365 ubuntu    20   0   99.8g   2.1g 825596 R  29.8   6.8   0:03.04 cuLoRAD+
+   8300 ubuntu    20   0   99.8g   2.1g 825596 S   0.0   6.8   0:00.00 iou-sqp+
+   8301 ubuntu    20   0   99.8g   2.1g 825596 S   0.0   6.8   0:00.00 cuLoRAD+
+   8302 ubuntu    20   0   99.8g   2.1g 825596 S   0.0   6.8   0:00.03 cuLoRAD+
+   8310 ubuntu    20   0   99.8g   2.1g 825596 S   0.0   6.8   0:00.10 cuLoRAD+
+   8311 ubuntu    20   0   99.8g   2.1g 825596 S   0.0   6.8   0:00.00 cuda000+
+   8315 ubuntu    20   0   99.8g   2.1g 825596 S   0.0   6.8   0:00.02 Tracy S+
+   8316 ubuntu    20   0   99.8g   2.1g 825596 S   0.0   6.8   0:00.03 Tracy P+
+   8317 ubuntu    20   0   99.8g   2.1g 825596 S   0.0   6.8   0:00.13 Tracy S+
+   8319 ubuntu    20   0   99.8g   2.1g 825596 S   0.0   6.8   0:00.00 cuda-Ev+
+   8320 ubuntu    20   0   99.8g   2.1g 825596 S   0.0   6.8   0:00.00 cuLoRAD+
+top - 04:33:18 up 32 min,  1 user,  load average: 0.89, 1.27, 1.10
+%Cpu(s): 26.4 us,  2.1 sy,  0.0 ni, 71.4 id,  0.0 wa,  0.0 hi,  0.1 si,  0.0 st 
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+   8293 ubuntu    20   0   99.8g   2.1g 825592 S  74.8   6.9   0:32.61 cuLoRAD+
+   8365 ubuntu    20   0   99.8g   2.1g 825592 S  30.9   6.9   0:04.28 cuLoRAD+
+   8315 ubuntu    20   0   99.8g   2.1g 825592 S   0.2   6.9   0:00.03 Tracy S+
+   8316 ubuntu    20   0   99.8g   2.1g 825592 S   0.2   6.9   0:00.04 Tracy P+
+   8300 ubuntu    20   0   99.8g   2.1g 825592 S   0.0   6.9   0:00.00 iou-sqp+
+   8301 ubuntu    20   0   99.8g   2.1g 825592 S   0.0   6.9   0:00.00 cuLoRAD+
+   8302 ubuntu    20   0   99.8g   2.1g 825592 S   0.0   6.9   0:00.03 cuLoRAD+
+ERROR: Option --query-gpu=utilization.gpu,utilization.memory,power.draw is not recognized. Please run 'nvidia-smi -h' for help.
+

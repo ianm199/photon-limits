@@ -55,3 +55,47 @@ check. Report time to certify within 1e-3, and dollars.
 
 About $60 of the $200 cap for G6a in total. Every pod gets a TTL and is torn down
 after each session.
+
+## Builder measurements: R as L grows (2026-11-02)
+
+R is the certification cost: the certifier adds about R × |negative eigenvalue of
+F(y)| to the bound. All rows use the dense Green's-function form (G4 style) at
+χ = 5 + Im χ · i, λ/40, with the 8-cell source. "θ tuned" is the rotated
+normalization direction; `builder/r_scan.py` measures it from the complex
+Hermitian form, which bounds the file's R from above.
+
+| L / λ | Pixels | θ tuned, Im χ = 1e-4 | R | θ tuned, Im χ = 1e-2 | R | Trace bound R, Im χ = 1e-4 | Trace bound R, Im χ = 1e-2 |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0.5 | 400 | −0.05 | 1.25e6 | −0.05 | 4.9e5 | 1.2e13 | 1.2e9 |
+| 1 | 1,600 | 0 | 6.6e9 | 0 | 4.2e6 | 3.3e13 | 3.3e9 |
+| 2 | 6,400 | 0 | 3.7e10 | 0 | 1.1e7 | 7.8e13 | 7.8e9 |
+| 3 | 14,400 | see log | | | | 1.3e14 | 1.3e10 |
+| 7 (extrapolated) | 78,400 | 0 | about 1.5e11 | 0 | about 4e7 | 3.2e14 | 3.2e10 |
+
+- **θ tuned is the best direction found at every L.** The trace bound in the
+  table is the one passivity gives with no extra solve. The global
+  absorption constraint gives (Im χ/|χ|²)‖P‖² + Pᴴ Asym(G) P = Im(E_iᴴ P), so
+  tr X ≤ 1 + (‖E_i‖ |χ|²/Im χ)². It is 10³ to 10⁷ worse than θ tuned. A
+  G1-style auxiliary SDP could only lower it to the true maximum of tr X, which
+  is the same order. At L ≥ 1 that SDP is also too large for CSDP.
+- **Why the θ trick stops working above 0.5 λ.** At θ = 0 the smallest
+  eigenvalue of the (P, P) block is exactly Im χ/|χ|²: 4.0000e-6 at
+  Im χ = 1e-4 for every L. Asym(G) has a large null space, the non-radiating
+  polarization patterns, and only material absorption penalizes them. Any
+  rotation θ ≠ 0 brings in Sym(U) = Re(1/χ) − Sym(G). Above 0.5 λ, Sym(U) is
+  indefinite on that null space, so the smallest eigenvalue goes negative.
+  Per-pixel phases do no better. Gradient ascent on λ_min over 1,600 pixel
+  phases at L = 1 never rose above 4.0e-6, and every step took it negative.
+- **No physics argument bounds the excitation more tightly, within this
+  constraint set.** Every bound on ‖P‖ or tr X that combines the pixel
+  conservation laws runs through the same smallest eigenvalue, so it scales
+  as |χ|²/Im χ. A tighter lever needs new physics in the relaxation, for
+  example constraints that penalize non-radiating content directly, or a
+  material with more loss.
+- **Consequence for G6a at Im χ = 1e-4.** Certifying within 1e-3 at 7 λ
+  needs |λ_min(F(y))| ≲ 1e-3/R ≈ 7e-15. That is below what an fp64 residual
+  check can prove for n ≈ 1.6e5. G6a at Im χ = 1e-4 is not certifiable with
+  this formulation. At Im χ = 1e-2, R is about 4e7, and the slack budget is
+  about 2.5e-11, which is hard but within fp64 reach. My recommendation:
+  run G6a at Im χ = 1e-2 (or 1e-1), or first add a relaxation constraint
+  that controls non-radiating polarization.

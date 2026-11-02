@@ -1,135 +1,67 @@
 {
   "name": "g5b-ldos-L1-imchi4",
-  "description": "Upper bound on the LDOS enhancement eta of a 2D TM point dipole 8/40 lambda from the nearest pixel center of an L x L design region, L = 40/40 lambda (1600 pixels), chi = 5 + 0.0001i, binary structure. Field form of the pixel-level QCQP of arXiv 2504.10469 App. A: variables are the total field on every FDFD cell, Maxwell's equations as squared-residual constraints.",
-  "source": "Chao, Amaolo, Molesky, Rodriguez, arXiv 2504.10469, Fig. 2a and App. A; builder/ldos_sparse.py",
+  "description": "Upper bound on the LDOS (Purcell) enhancement eta = rho/rho_vac of a 2D TM point dipole at distance d = 8/40 lambda from an L x L design region, L = 40/40 lambda, material chi = 5 + 0.0001i, binary structure. Shor relaxation of the pixel-level ('local') power-conservation QCQP of arXiv 2504.10469 App. A (O = 0), on an FDFD grid with h = lambda/40 and a stretched-coordinate PML.",
+  "source": "Chao, Amaolo, Molesky, Rodriguez, 'Bounds as blueprints' (arXiv 2504.10469), Fig. 2a (chi = 5 + 1e-4 i, d = 0.2 lambda, lambda/40 FDFD), App. A eqs. A1-A2; constraint form also in Chao et al. arXiv 2209.08668 eq. 7",
   "sense": {
-    "scale": 1.0,
-    "offset": 0.0,
-    "note": "physical_bound = c^T y = eta (total LDOS over vacuum)"
+    "scale": 0.9154563196862631,
+    "offset": 1.0,
+    "note": "physical_bound = 1 + scale c^T y = eta, LDOS enhancement over vacuum including the vacuum term. F_0 holds rho_sca / (scale rho_vac); scale is the source amplitude that normalizes max|E_i| to 1 on the design"
   },
-  "identity_direction_index": 16961,
+  "identity_direction_index": 3201,
   "expected": {
     "value": null,
-    "source": "see docs/g5b-princeton-reference.md for the paper's value at this L"
+    "source": "2504.10469 Fig. 2a local dual bound at this L reads 4.4 +- 0.1 for chi = 5 + 1e-4 i (docs/g5b-princeton-reference.md)"
   },
   "formulation": {
-    "layout": "y_1..y_13760 background equations; y_13761..y_16960 pixel constraints (Re, Im alternating); y_16961 normalization",
-    "sdp_variable": "x = (Re E, Im E, s) over all FDFD cells, PML included",
-    "normalization": "-sum_j (cos t Im C_j + sin t Re C_j) + beta sum_k A_k + kappa X_ss = kappa, equivalent to X_ss = 1 on the feasible set",
-    "theta": 0.0,
-    "beta": 1000000.0,
-    "kappa": 100000.0,
-    "lambda_min_F_nu": 2.1765834312540474e-06,
-    "certification_cost_R": 45943563919.52528,
-    "direction_trials": [
-      {
-        "theta": -0.004,
-        "log10_kappa": 6.0,
-        "lambda_min": -0.0030519568165494615
-      },
-      {
-        "theta": -0.002,
-        "log10_kappa": 6.0,
-        "lambda_min": -0.0015115190764907194
-      },
-      {
-        "theta": -0.001,
-        "log10_kappa": 6.0,
-        "lambda_min": -0.0007420078071567121
-      },
-      {
-        "theta": 0.0,
-        "log10_kappa": 6.0,
-        "lambda_min": 2.176931441250302e-06
-      },
-      {
-        "theta": 0.001,
-        "log10_kappa": 6.0,
-        "lambda_min": -1.0026909598620821
-      },
-      {
-        "theta": 0.002,
-        "log10_kappa": 6.0,
-        "lambda_min": -1.0073639080748993
-      },
-      {
-        "theta": -0.049,
-        "log10_kappa": 6.0,
-        "lambda_min": -0.038701422585554535
-      },
-      {
-        "theta": 0.0,
-        "log10_kappa": 1.0,
-        "lambda_min": -0.3193932050383357,
-        "R": null
-      },
-      {
-        "theta": 0.0,
-        "log10_kappa": 2.0,
-        "lambda_min": -0.18035762329936167,
-        "R": null
-      },
-      {
-        "theta": 0.0,
-        "log10_kappa": 3.0,
-        "lambda_min": -0.009036311178094336,
-        "R": null
-      },
-      {
-        "theta": 0.0,
-        "log10_kappa": 4.0,
-        "lambda_min": -3.4881210757751265e-05,
-        "R": null
-      },
-      {
-        "theta": 0.0,
-        "log10_kappa": 5.0,
-        "lambda_min": 2.1765834312540474e-06,
-        "R": 45943563919.52528
-      },
-      {
-        "theta": 0.0,
-        "log10_kappa": 6.0,
-        "lambda_min": 2.1769312561698353e-06,
-        "R": 459362231657.8949
-      },
-      {
-        "theta": 0.0,
-        "log10_kappa": 7.0,
-        "lambda_min": 2.176962383188333e-06,
-        "R": 4593556635257.157
-      }
-    ],
+    "variables": "y_1..y_2N: free multipliers of Re and Im of conj(P_j)(P_j/chi - (G0 P)_j - E_i,j) = 0 per design pixel j (odd index Re, even index Im); y_{2N+1}: free multiplier of the normalization constraint",
+    "sdp_variable": "X approximates x x^T, x = (Re P, Im P, s), P the design polarization, s = 1",
+    "normalization": "-sum_j (cos theta Im C_j(X) + sin theta Re C_j(X)) + kappa X_ss = kappa, equivalent to X_ss = 1 because sum_j Re C_j and sum_j Im C_j vanish on the feasible set; its quadratic part is the real embedding of Asym(e^(i theta) U), U = conj(chi)^-1 - G0^H, which is positive definite (Chao et al. 2209.08668 SI), so F_nu is positive definite",
+    "theta": -0.0,
+    "kappa": 15000,
+    "lambda_min_F_nu": 2.320703752594749e-06,
+    "certification_cost_R": 6463556575.55545,
     "chi": [
       5.0,
       0.0001
     ],
-    "fdfd_dims": [
-      128,
-      120
-    ],
-    "Ng": 15360,
-    "design_pixels": 1600,
-    "rho_vac": 0.6602482898024359,
-    "scale": 0.9154563196862636,
-    "build_seconds": 44.2
+    "grid": {
+      "h": 0.025,
+      "L_cells": 40,
+      "d_cells": 8,
+      "margin_cells": 20,
+      "pml_cells": 20,
+      "fdfd_dims": [
+        128,
+        120
+      ],
+      "source_cell": [
+        40,
+        60
+      ],
+      "design_first_cell": [
+        48,
+        40
+      ]
+    },
+    "rho_vac": 0.6602482898024353,
+    "geometry_choices": "d is measured from the source cell to the nearest design pixel center (8 cells); the source sits on design row L_cells/2 (the upper of the two middle rows); 20 vacuum cells and 20 PML cells (polynomial order 3, R = 1e-8) on every side. rho_vac and G0 change by 1.5e-6 relative with 40 margin and 30 PML cells."
   },
-  "provenance": "Built by builder/build_g5b.py. The field form equals the dense G4 form on the same grid; g5b-ldos-L0p5-imchi4-field reproduces g4-ldos-L0p5-imchi4 (CSDP 1.653091) as a check. Background rows are scaled by h^2.",
+  "provenance": "Built by builder/build_g4.py from builder/ldos.py. Checks at build time: G0 reciprocal to 8e-15, Asym(G0) PSD to -6e-16, pixel constraints exact to 3e-15 on a random binary design whose x^T F0 x equals its forward-solved rho_sca/rho_vac.",
   "dims": {
-    "m": 16961,
+    "m": 3201,
     "block_sizes": [
-      30721
+      3201
     ],
     "n_per_block": [
-      30721
+      3201
     ],
     "block_kind": [
       "sdp"
     ],
-    "nnz_entries": 956681
+    "nnz_entries": 25530139
   },
-  "sha256": "ccd952f0918cc104844a57da58a594056a5f9e6b6a52ea58ca9ff5b58c9adafb",
-  "sdpa_sha256": "ccd952f0918cc104844a57da58a594056a5f9e6b6a52ea58ca9ff5b58c9adafb",
-  "file_bytes": 37261596,
+  "sha256": "6fea05d02ec3e73a391938f8b629ce4165957392bf156e727aeeec42a9fef528",
+  "sdpa_sha256": "6fea05d02ec3e73a391938f8b629ce4165957392bf156e727aeeec42a9fef528",
+  "file_bytes": 994204971,
   "embedding": "Complex Hermitian H = A + iB is embedded as the real symmetric [[A, -B], [B, A]]; each eigenvalue of H appears twice."
 }

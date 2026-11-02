@@ -21,7 +21,7 @@
     "kappa": 1000.0,
     "lambda_min_F_nu": 0.0019935380032534496,
     "certification_cost_R": 501620.73578131053,
-    "stored_scale_of_F_nu": 1e-06,
+    "stored_scale_of_F_nu": 0.000001,
     "direction_trials": [
       {
         "theta": -0.004,
@@ -41,7 +41,7 @@
       {
         "theta": 0.0,
         "log10_kappa": 6.0,
-        "lambda_min": 3.736453147643189e-05
+        "lambda_min": 0.00003736453147643189
       },
       {
         "theta": 0.001,

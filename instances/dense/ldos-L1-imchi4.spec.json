@@ -1,5 +1,5 @@
 {
-  "name": "ldos-L1-imchi4",
+  "name": "ldos-L1",
   "family": "2D TM LDOS bound, arXiv 2504.10469 App. A, pixel-level QCQP (G4 dense form)",
   "units": "c = eps0 = mu0 = 1, wavelength 1, omega = 2 pi",
   "grid": {
@@ -34,7 +34,7 @@
   ],
   "design_pixel_order": "k = i * L_cells + j for design cell (x0 + i, y0 + j): i along x, j along y",
   "G": {
-    "file": "ldos-L1-imchi4.G.c128",
+    "file": "ldos-L1.G.c128",
     "dtype": "complex128 little-endian",
     "shape": [
       1600,
@@ -45,17 +45,17 @@
     "sha256": "61c850aad8034d2a55e5d2c38840bbd3540dcf4d5004765d070e2bffc69d9a2c",
     "spot_check": {
       "samples": 32,
-      "max_rel_err": 8.868559951162143e-15,
+      "max_rel_err": 8.868559951162143E-15,
       "method": "G written from LU(M^T) rows; checked against LU(M) columns"
     }
   },
   "E_i": {
-    "file": "ldos-L1-imchi4.Ei.c128",
+    "file": "ldos-L1.Ei.c128",
     "sha256": "3f390dfc64965a70447d66a2cdf7553bc64599f6413e978b1b5a594e0a73016e",
     "definition": "i omega (M^-1)[design, source] / h^2 times scale"
   },
   "g_src": {
-    "file": "ldos-L1-imchi4.gsrc.c128",
+    "file": "ldos-L1.gsrc.c128",
     "sha256": "625261949aabb03c9049c66cd0ad9eb6351cef1e85baac6a191990a509ec0aac",
     "definition": "G0[source, design_j] = omega^2 (M^-1)[source, design_j]"
   },
@@ -69,5 +69,30 @@
     "normalization": "-sum_j (cos theta Im C_j + sin theta Re C_j) + kappa |s|^2 = kappa; theta = 0 makes its (P, P) block (Im chi / |chi|^2) I + Asym(G) >= (Im chi / |chi|^2) I, positive definite for any L, and kappa > b^H A^-1 b (b its (P, s) column) makes the whole form positive definite",
     "sense": "eta = scale * c^T y + 1 in the G4 files (sense.scale = scale, sense.offset = 1)"
   },
-  "timing_seconds": 4.0
+  "timing_seconds": 8.2,
+  "normalization_direction": {
+    "theta": 0.0,
+    "kappa": 16964.00804358206,
+    "rule": "kappa = 2 b^H Q^-1 b, Q = (Im chi/|chi|^2) I + Im G, b = -(i/2) E_i",
+    "lambda_min_Q_lower": 0.0000039999999984,
+    "note": "the certifier proves lambda_min(F_nu) itself (y = 0 gate)",
+    "seconds": 0.1
+  },
+  "sdpa_instance": {
+    "name": "g5b-ldos-L1-imchi4",
+    "sdpa_sha256": "6fea05d02ec3e73a391938f8b629ce4165957392bf156e727aeeec42a9fef528",
+    "m": 3201,
+    "block_sizes": [
+      3201
+    ],
+    "theta": -0.0,
+    "kappa": 15000,
+    "sense": {
+      "scale": 0.9154563196862631,
+      "offset": 1.0,
+      "note": "physical_bound = 1 + scale c^T y = eta, LDOS enhancement over vacuum including the vacuum term. F_0 holds rho_sca / (scale rho_vac); scale is the source amplitude that normalizes max|E_i| to 1 on the design"
+    },
+    "identity_direction_index": 3201,
+    "note": "the SDPA file uses this theta and kappa; normalization_direction above is the large-L rule"
+  }
 }

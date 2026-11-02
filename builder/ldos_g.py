@@ -43,6 +43,27 @@ def sha256_path(path, chunk=1 << 24):
     return h.hexdigest()
 
 
+def kappa_rule(gpath, N, E_i, imchi, tile=2048):
+    """theta = 0 normalization: (P, P) block Q = (Im chi/|chi|^2) I + Im G (G is complex
+    symmetric, so Asym G = Im G, real symmetric), (P, s) column b = -(i/2) E_i.
+    kappa = 2 b^H Q^-1 b makes the Schur complement b^H Q^-1 b > 0, so F_nu is
+    positive definite; at L = 0.5 and 1 it gives R within 1.5% of the optimum
+    from a full eigendecomposition. One real Cholesky of Q, filled tile by tile."""
+    import scipy.linalg as sla
+    chi = complex(5.0, imchi)
+    lq = imchi / abs(chi) ** 2
+    mm = np.memmap(gpath, dtype="<c16", mode="r", shape=(N, N))
+    Q = np.empty((N, N))
+    for i0 in range(0, N, tile):
+        i1 = min(N, i0 + tile)
+        Q[i0:i1] = mm[i0:i1].imag
+    del mm
+    Q[np.diag_indices(N)] += lq
+    c = sla.cho_factor(Q, lower=True, overwrite_a=True, check_finite=False)
+    bQb = 0.25 * (E_i.real @ sla.cho_solve(c, E_i.real) + E_i.imag @ sla.cho_solve(c, E_i.imag))
+    return 2.0 * float(bQb), lq
+
+
 def grid_layout(geom):
     p, mg, Lc, dc = geom.pml_cells, geom.margin_cells, geom.L_cells, geom.d_cells
     x0 = p + mg + dc
@@ -54,7 +75,7 @@ def grid_layout(geom):
     return nx, ny, src, design
 
 
-def write_all(geom, imchi, out, name, tile, check, instance_json=None):
+def write_all(geom, imchi, out, name, tile, check, instance_json=None, kappa_for=()):
     t0 = time.time()
     h = geom.h
     nx, ny, src, design = grid_layout(geom)
@@ -147,6 +168,20 @@ def write_all(geom, imchi, out, name, tile, check, instance_json=None):
                                      identity_direction_index=inst["identity_direction_index"])
     with open(os.path.join(out, name + ".spec.json"), "w") as f:
         json.dump(spec, f, indent=2)
+    # One spec per extra loss value: G does not depend on chi, only the spec does.
+    for ic in kappa_for:
+        t1 = time.time()
+        kappa, lq = kappa_rule(gpath, N, E_i, ic)
+        sp_ = json.loads(json.dumps(spec))
+        sp_["chi"] = [5.0, ic]
+        sp_["normalization_direction"] = dict(
+            theta=0.0, kappa=kappa, rule="kappa = 2 b^H Q^-1 b, Q = (Im chi/|chi|^2) I + Im G, b = -(i/2) E_i",
+            lambda_min_Q_lower=lq, note="the certifier proves lambda_min(F_nu) itself (y = 0 gate)",
+            seconds=round(time.time() - t1, 1))
+        tag = f"imchi{-int(round(math.log10(ic)))}"
+        with open(os.path.join(out, f"{name}-{tag}.spec.json"), "w") as f:
+            json.dump(sp_, f, indent=2)
+        print(json.dumps(dict(spec=f"{name}-{tag}", kappa=kappa, seconds=sp_["normalization_direction"]["seconds"])))
     print(json.dumps(dict(name=name, N=N, seconds=round(t_write, 1), spot_max_rel_err=worst,
                           G_sha256=spec["G"]["sha256"], scale=scale, rho_vac=rho_vac)))
 
@@ -160,10 +195,12 @@ def main():
     ap.add_argument("--tile", type=int, default=512)
     ap.add_argument("--check", type=int, default=32)
     ap.add_argument("--instance-json", help="SDPA instance metadata this G belongs to (records theta, kappa, sha)")
+    ap.add_argument("--kappa-for", type=float, nargs="*", default=[],
+                    help="loss values for which to write a theta = 0 spec with the kappa rule")
     a = ap.parse_args()
     geom = ldos.LdosGeometry(L_cells=a.L_cells)
     name = a.name or f"ldos-L{a.L_cells}cells"
-    write_all(geom, a.imchi, a.out, name, a.tile, a.check, a.instance_json)
+    write_all(geom, a.imchi, a.out, name, a.tile, a.check, a.instance_json, a.kappa_for)
 
 
 if __name__ == "__main__":

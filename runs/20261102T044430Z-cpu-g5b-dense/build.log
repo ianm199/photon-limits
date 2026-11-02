@@ -1,0 +1,4 @@
+g5b-ldos-L1-imchi4: m=3201 blocks=[3201] sha256=6fea05d02ec3e73a391938f8b629ce4165957392bf156e727aeeec42a9fef528
+  theta=-0 kappa=15000 lambda_min(F_nu)=2.321e-06 R=6.464e+09
+g5b-ldos-L1-imchi2: m=3201 blocks=[3201] sha256=04f4a466dbc268dfe8051b9862326969a527bb3ffad532ee64d53d520ca320f9
+  theta=-0 kappa=1100 lambda_min(F_nu)=2.633e-04 R=4.178e+06

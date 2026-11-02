@@ -58,7 +58,7 @@ def _golden(f, a, b, iters=40):
     return (a + b) / 2
 
 
-def best_direction(Cs, n):
+def best_direction(Cs, n, theta_grid=None):
     """Picks theta and kappa for F_nu = -sum_j (cos theta Im_j + sin theta Re_j) + kappa e_s e_s^T.
 
     theta maximizes lambda_min of the quadratic (P, P) part, the positive
@@ -70,9 +70,10 @@ def best_direction(Cs, n):
     Sim = sum(Cs[1::2]).toarray()
     base = lambda th: -(math.cos(th) * Sim + math.sin(th) * Sre)  # noqa: E731
     qmin = lambda th: -np.linalg.eigvalsh(base(th)[: n - 1, : n - 1])[0]  # noqa: E731
-    grid = np.linspace(-math.pi, math.pi, 73)[:-1]
+    grid = np.linspace(-math.pi, math.pi, 73)[:-1] if theta_grid is None else np.asarray(theta_grid)
     i = int(np.argmin([qmin(t) for t in grid]))
-    th = _golden(qmin, grid[i] - 2 * math.pi / 72, grid[i] + 2 * math.pi / 72)
+    step = grid[1] - grid[0]
+    th = _golden(qmin, grid[i] - step, grid[i] + step)
     th = round(th, 4)
     A = base(th)
 
@@ -91,11 +92,11 @@ def best_direction(Cs, n):
     return th, k, lam, B
 
 
-def g4_instance(prob, k):
+def g4_instance(prob, k, theta_grid=None):
     imchi = SWEEP[k]
     chi = complex(CHI_RE, imchi)
     F0, Cs, n = ldos.sdp_data_sparse(prob, chi)
-    theta, kappa, lam, Fnu = best_direction(Cs, n)
+    theta, kappa, lam, Fnu = best_direction(Cs, n, theta_grid)
     m = len(Cs) + 1
     mats = [{1: F0}]
     for C in Cs:
@@ -167,14 +168,28 @@ def main(argv=None):
     # Anchor bracket: source one cell farther (the paper does not say whether d is
     # measured to the region edge or to the nearest pixel center).
     jobs.append(("g4-ldos-L0p5-dc9-imchi4", 9, 4))
+    jobs = [(nm, dc, k, 20) for nm, dc, k in jobs]
+    # G5b: the same dense form at larger L. The theta search is restricted to a
+    # grid near 0 because each trial is a dense eigendecomposition of size 2N + 1.
+    for Lc, tag in ((40, "L1"), (80, "L2"), (120, "L3")):
+        for k in (4, 2):
+            jobs.append((f"g5b-ldos-{tag}-imchi{k}", 8, k, Lc))
     probs = {}
-    for name, dc, k in jobs:
+    for name, dc, k, Lc in jobs:
         if args.only and name not in args.only:
             continue
-        if dc not in probs:
-            probs[dc] = ldos.build_problem(ldos.LdosGeometry(d_cells=dc))
-        prob = probs[dc]
-        sdpa, meta = g4_instance(prob, k)
+        if not args.only and Lc != 20:
+            continue  # the large dense files are built only on request
+        if (dc, Lc) not in probs:
+            probs[(dc, Lc)] = ldos.build_problem(ldos.LdosGeometry(d_cells=dc, L_cells=Lc))
+        prob = probs[(dc, Lc)]
+        tg = None if Lc == 20 else np.linspace(-0.08, 0.02, 21)
+        sdpa, meta = g4_instance(prob, k, tg)
+        if Lc != 20:
+            read = {40: "4.4 +- 0.1", 80: "235 +- 10", 120: "782 +- 15"}[Lc]
+            meta["expected"] = dict(value=None, source=("2504.10469 Fig. 2a local dual bound at this L reads "
+                                                        f"{read} for chi = 5 + 1e-4 i (docs/g5b-princeton-reference.md)"
+                                                        if k == 4 else "no published value for this loss"))
         if dc != 8:
             meta["expected"] = dict(value=None, source="anchor bracket variant of g4-ldos-L0p5-imchi4 with the "
                                                        "source 9 cells (0.225 lambda) from the nearest pixel center")
