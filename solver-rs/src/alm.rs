@@ -71,6 +71,10 @@ pub struct Options {
     pub diverge_stop: bool,
     /// Scale the random cold start per block to fit A(VVᴴ) ≈ b.
     pub fit_init_scale: bool,
+    /// PrecGD: precondition the inner gradient by (VᵀV + ηI)⁻¹ per block, with
+    /// η = precgd_eta · ‖A(VVᵀ) − b‖ (solver units).
+    pub precgd: bool,
+    pub precgd_eta: f64,
 }
 
 /// Identity direction ν (0-based) and its cost c_ν.
@@ -106,6 +110,8 @@ impl Default for Options {
             trace_inner: None,
             diverge_stop: false,
             fit_init_scale: false,
+            precgd: false,
+            precgd_eta: 1.0,
         }
     }
 }
@@ -281,11 +287,23 @@ fn inner_solve<T: Real, O: SdpOperator<T>>(
             res.converged = true;
             break;
         }
-        hist.direction(&g, &mut d, prof);
+        let pc = if opts.precgd {
+            let res = (0..b.len()).map(|i| (ax[i + 1] - b[i]).powi(2)).sum::<f64>().sqrt();
+            Some(prof.run(Kernel::Lbfgs, 0, || Precond::new(v, opts.precgd_eta * res)))
+        } else {
+            None
+        };
+        match &pc {
+            Some(p) => hist.direction_h0(&g, &mut d, prof, Some(&|q: &mut Factors<T>| p.apply(q))),
+            None => hist.direction(&g, &mut d, prof),
+        }
         let slope = prof.run(Kernel::Vector, 2 * n, || g.dot(&d).to_f64());
         if !(slope < 0.0) {
             prof.run(Kernel::Vector, 2 * n, || {
                 d.copy_from(&g);
+                if let Some(p) = &pc {
+                    p.apply(&mut d);
+                }
                 d.scale(-T::from_f64(1.0));
             });
             hist.clear();
@@ -861,5 +879,90 @@ impl Observer for IterRecordSink {
         let s = serde_json::to_string(rec).map_err(|e| SolverError::Numerical(format!("cannot serialize record: {e}")))?;
         self.lines.push(s);
         Ok(())
+    }
+}
+
+/// The PrecGD right preconditioner (VᵀV + ηI)⁻¹ for each symmetric block and
+/// 1/(v² + η) for each LP block; Hermitian blocks are left unpreconditioned.
+struct Precond {
+    blocks: Vec<PBlock>,
+}
+
+enum PBlock {
+    Gram { r: usize, inv: Vec<f64> },
+    Diag(Vec<f64>),
+    Identity,
+}
+
+impl Precond {
+    fn new<T: Real>(v: &Factors<T>, eta: f64) -> Self {
+        let mut blocks = Vec::with_capacity(v.n_blocks());
+        for bi in 0..v.n_blocks() {
+            let b = BlockIdx::new(bi);
+            let data = v.block(b);
+            let (n, r) = (v.n(b), v.rank(b));
+            match v.kind(b) {
+                BlockKind::Sym => {
+                    let mut g = faer::Mat::<f64>::zeros(r, r);
+                    for i in 0..n {
+                        let row = &data[i * r..(i + 1) * r];
+                        for k in 0..r {
+                            let vk = row[k].to_f64();
+                            for l in 0..=k {
+                                g[(k, l)] += vk * row[l].to_f64();
+                            }
+                        }
+                    }
+                    let tr: f64 = (0..r).map(|k| g[(k, k)]).sum();
+                    let shift = eta + 1e-12 * tr / r as f64 + 1e-300;
+                    for k in 0..r {
+                        g[(k, k)] += shift;
+                        for l in 0..k {
+                            g[(l, k)] = g[(k, l)];
+                        }
+                    }
+                    match g.llt(faer::Side::Lower) {
+                        Ok(llt) => {
+                            use faer::linalg::solvers::Solve;
+                            let inv = llt.solve(faer::Mat::<f64>::identity(r, r));
+                            blocks.push(PBlock::Gram { r, inv: (0..r * r).map(|t| inv[(t / r, t % r)]).collect() });
+                        }
+                        Err(_) => blocks.push(PBlock::Identity),
+                    }
+                }
+                BlockKind::Lp => blocks.push(PBlock::Diag(data.iter().map(|x| 1.0 / (x.to_f64().powi(2) + eta + 1e-300)).collect())),
+                BlockKind::Herm => blocks.push(PBlock::Identity),
+            }
+        }
+        Precond { blocks }
+    }
+
+    fn apply<T: Real>(&self, q: &mut Factors<T>) {
+        for (bi, pb) in self.blocks.iter().enumerate() {
+            let b = BlockIdx::new(bi);
+            let n = q.n(b);
+            let qb = q.block_mut(b);
+            match pb {
+                PBlock::Gram { r, inv } => {
+                    let r = *r;
+                    let mut tmp = vec![0.0f64; r];
+                    for i in 0..n {
+                        let row = &mut qb[i * r..(i + 1) * r];
+                        for (l, t) in tmp.iter_mut().enumerate() {
+                            *t = (0..r).map(|k| row[k].to_f64() * inv[k * r + l]).sum();
+                        }
+                        for (x, t) in row.iter_mut().zip(&tmp) {
+                            *x = T::from_f64(*t);
+                        }
+                    }
+                }
+                PBlock::Diag(d) => {
+                    for (x, dj) in qb.iter_mut().zip(d) {
+                        *x = T::from_f64(x.to_f64() * dj);
+                    }
+                }
+                PBlock::Identity => {}
+            }
+        }
     }
 }

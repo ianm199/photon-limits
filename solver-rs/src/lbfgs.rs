@@ -48,6 +48,12 @@ impl<T: Real> Lbfgs<T> {
 
     /// out = −H·g.
     pub fn direction(&self, g: &Factors<T>, out: &mut Factors<T>, prof: &mut Profile) {
+        self.direction_h0(g, out, prof, None);
+    }
+
+    /// As `direction`, with `h0` as the initial inverse Hessian in place of the
+    /// scalar sᵀy/yᵀy, scaled by sᵀy/yᵀ·h0·y (the PrecGD preconditioner when given).
+    pub fn direction_h0(&self, g: &Factors<T>, out: &mut Factors<T>, prof: &mut Profile, h0: Option<&dyn Fn(&mut Factors<T>)>) {
         let k = self.pairs.len() as u64;
         let n = g.len() as u64;
         prof.run(Kernel::Lbfgs, (8 * k + 3) * n, || {
@@ -58,7 +64,17 @@ impl<T: Real> Lbfgs<T> {
                 out.axpy(-a, y);
                 alpha.push(a);
             }
-            if let Some((_, y, sy)) = self.pairs.back() {
+            if let Some(h) = h0 {
+                h(out);
+                if let Some((_, y, sy)) = self.pairs.back() {
+                    let mut py = y.clone();
+                    h(&mut py);
+                    let ypy = y.dot(&py);
+                    if ypy.to_f64() > 0.0 {
+                        out.scale(*sy / ypy);
+                    }
+                }
+            } else if let Some((_, y, sy)) = self.pairs.back() {
                 let yy = y.dot(y);
                 if yy.to_f64() > 0.0 {
                     out.scale(*sy / yy);

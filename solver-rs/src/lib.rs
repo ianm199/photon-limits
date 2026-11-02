@@ -15,10 +15,12 @@ pub mod error;
 #[cfg(feature = "gpu")]
 pub mod gpu;
 pub mod factors;
+pub mod fdfd;
 pub mod green;
 pub mod green_op;
 pub mod layout;
 pub mod lbfgs;
+pub mod ldos;
 pub mod linesearch;
 pub mod meta;
 pub mod model;

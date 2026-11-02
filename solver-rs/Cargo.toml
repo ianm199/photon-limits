@@ -9,7 +9,7 @@ publish = false
 name = "solver"
 
 [dependencies]
-faer = { version = "0.24.4", default-features = false, features = ["std", "linalg"] }
+faer = { version = "0.24.4", default-features = false, features = ["std", "linalg", "sparse-linalg"] }
 rustfft = "6"
 cudarc = { version = "0.19.10", optional = true, default-features = false, features = ["std", "driver", "cublas", "cufft", "nvrtc", "dynamic-loading", "cuda-13020"] }
 serde = { version = "1", features = ["derive"] }
