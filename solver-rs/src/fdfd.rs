@@ -33,7 +33,12 @@ pub struct LdosGeometry {
 
 impl LdosGeometry {
     pub fn new(l_cells: usize) -> Self {
-        LdosGeometry { l_cells, d_cells: 8, res: 40, margin_cells: 20, pml_cells: 20, src_row_offset: 0 }
+        Self::with_res(l_cells, 40)
+    }
+    /// The same physical layout at `res` cells per wavelength: source 0.2λ,
+    /// margin and PML 0.5λ each.
+    pub fn with_res(l_cells: usize, res: usize) -> Self {
+        LdosGeometry { l_cells, d_cells: res / 5, res, margin_cells: res / 2, pml_cells: res / 2, src_row_offset: 0 }
     }
     pub fn h(&self) -> f64 {
         1.0 / self.res as f64

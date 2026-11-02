@@ -41,6 +41,9 @@ pub struct Options {
     /// Double the inner iteration cap, up to 8 × max_inner, after each inner
     /// solve that hits it without converging.
     pub adaptive_inner: bool,
+    /// Loosen the inner tolerance to at least c / ρ (LoRADS's rule), so early
+    /// small-ρ subproblems are not solved to accuracy they cannot use.
+    pub inner_tol_rho: Option<f64>,
     pub lbfgs_mem: usize,
     /// Initial ρ; default 1/Σn.
     pub rho0: Option<f64>,
@@ -94,6 +97,7 @@ impl Default for Options {
             max_outer: 300,
             max_inner: 500,
             adaptive_inner: true,
+            inner_tol_rho: None,
             lbfgs_mem: 10,
             rho0: None,
             rho_factor: 2.0,
@@ -488,7 +492,10 @@ pub fn solve<T: Real, O: SdpOperator<T>>(
         let _outer = info_span!("outer", k).entered();
         eval_ax(op, &v, &mut ax, &mut work.qt, &mut prof);
 
-        let inner_tol = (0.1 * pinf_prev).clamp(0.1 * opts.tol, 1e-1);
+        let mut inner_tol = (0.1 * pinf_prev).clamp(0.1 * opts.tol, 1e-1);
+        if let Some(c) = opts.inner_tol_rho {
+            inner_tol = inner_tol.max(c / rho.get());
+        }
         let mut inner_iters = 0;
         let mut steps = StepStats::default();
         let mut rank_steps = Vec::new();

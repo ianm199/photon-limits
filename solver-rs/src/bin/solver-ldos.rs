@@ -26,8 +26,11 @@ const USAGE: &str = "usage: solver-ldos --l-cells N --theta T --kappa K --out DI
   --instance-json F     read theta, kappa and chi from a G4/G5b instance JSON instead
   --sdpa X --meta Y     certify against this SDPA file (G4/G5b sizes)
   --certifier PATH --certify-every N
-  --tol T --max-outer N --max-inner N --rho0 R --rho-factor F --lbfgs-mem K --rank-factor F --fit-init-scale --fixed-inner --patience N --target-bound X
+  --tol T --max-outer N --max-inner N --rho0 R --rho-factor F --lbfgs-mem K --rank-factor F --fit-init-scale --fixed-inner --inner-tol-rho C --patience N --target-bound X
   --warm-y PATH --trace-inner N --diverge-stop --safe-multipliers --timed --time-limit S
+  --res R               cells per wavelength (default 40); source, margin and PML keep their physical size
+  --warm-y-coarse Y     warm start from the dual of the same domain on an F-times coarser grid,
+  --coarse-factor F     solved with kappa / F^2 (default F = 2); multipliers are divided by F^2
   --tile N              G column tile for the sparse solves (default 256)
   --green dense|lu      G as a stored dense matrix or through the sparse LU of M
                         (default dense up to 80 cells, about 6,400 pixels)
@@ -49,6 +52,28 @@ fn npy(path: &Path, y: &[f64]) -> Result<String, SolverError> {
     }
     std::fs::write(path, &b).map_err(|e| SolverError::io(path, e))?;
     Ok(hex(&Sha256::digest(&b)))
+}
+
+/// Maps a dual on an F-times coarser pixel grid to this one: each pixel takes
+/// its parent's Re and Im multipliers, and every multiplier (the
+/// normalization's included) is divided by F², since the pixel sums and the
+/// normalization row grow with the pixel count.
+fn refine_dual(yc: &[f64], l_cells: usize, f: usize) -> Result<Vec<f64>, SolverError> {
+    let lc = l_cells / f.max(1);
+    if f == 0 || lc * f != l_cells || yc.len() != 2 * lc * lc + 1 {
+        return Err(SolverError::Options(format!("coarse dual of length {} does not fit L = {l_cells} cells at factor {f}", yc.len())));
+    }
+    let w = 1.0 / (f * f) as f64;
+    let mut y = vec![0.0; 2 * l_cells * l_cells + 1];
+    for i in 0..l_cells {
+        for j in 0..l_cells {
+            let (k, kc) = (i * l_cells + j, (i / f) * lc + j / f);
+            y[2 * k] = w * yc[2 * kc];
+            y[2 * k + 1] = w * yc[2 * kc + 1];
+        }
+    }
+    y[2 * l_cells * l_cells] = w * yc[2 * lc * lc];
+    Ok(y)
 }
 
 fn main() -> ExitCode {
@@ -113,6 +138,7 @@ fn run(raw: &[String]) -> Result<bool, SolverError> {
     o.diverge_stop = has("--diverge-stop");
     o.safe_multipliers = has("--safe-multipliers");
     o.adaptive_inner = !has("--fixed-inner");
+    o.inner_tol_rho = num("--inner-tol-rho")?;
     o.precgd = has("--precgd");
     if let Some(x) = num("--precgd-eta")? {
         o.precgd_eta = x;
@@ -120,11 +146,16 @@ fn run(raw: &[String]) -> Result<bool, SolverError> {
     if let Some(p) = get("--warm-y") {
         o.warm_y = Some(solver::dualio::read_dual(Path::new(&p))?);
     }
+    if let Some(p) = get("--warm-y-coarse") {
+        let f = num("--coarse-factor")?.unwrap_or(2.0) as usize;
+        o.warm_y = Some(refine_dual(&solver::dualio::read_dual(Path::new(&p))?, l_cells, f)?);
+    }
     let tile = num("--tile")?.unwrap_or(256.0) as usize;
 
     std::fs::create_dir_all(&out).map_err(|e| SolverError::io(&out, e))?;
     let t0 = std::time::Instant::now();
-    let geom = LdosGeometry::new(l_cells);
+    let res = num("--res")?.unwrap_or(40.0) as usize;
+    let geom = LdosGeometry::with_res(l_cells, res);
     let dense = match get("--green").as_deref() {
         Some("dense") => true,
         Some("lu") => false,
@@ -148,7 +179,7 @@ fn run(raw: &[String]) -> Result<bool, SolverError> {
     let (nx, ny, src, design) = geom.layout();
     let spec = json!({
         "family": "2D TM LDOS bound, arXiv 2504.10469 App. A, pixel-level QCQP (G4 dense form), solved by solver-rs",
-        "geometry": {"L_cells": l_cells, "L_wavelengths": l_cells as f64 / 40.0, "d_cells": geom.d_cells, "res": geom.res,
+        "geometry": {"L_cells": l_cells, "L_wavelengths": l_cells as f64 / res as f64, "d_cells": geom.d_cells, "res": geom.res,
                      "margin_cells": geom.margin_cells, "pml_cells": geom.pml_cells, "fdfd_dims": [nx, ny],
                      "source_cell": [src.0, src.1], "design_first_cell": [design[0].0, design[0].1]},
         "chi": [5.0, chi_im], "theta": theta, "kappa": kappa, "n_pixels": n_pix, "m": m,
@@ -170,7 +201,7 @@ fn run(raw: &[String]) -> Result<bool, SolverError> {
         _ => None,
     };
     let config = json!({"solver": "solver-ldos", "l_cells": l_cells, "chi_im": chi_im, "theta": theta, "kappa": kappa,
-        "adaptive_inner": o.adaptive_inner, "precgd": o.precgd, "precgd_eta": o.precgd_eta, "tol": o.tol, "rho0": o.rho0, "rho_factor": o.rho_factor, "lbfgs_mem": o.lbfgs_mem, "rank_factor": o.rank_factor, "fit_init_scale": o.fit_init_scale, "max_inner": o.max_inner, "max_outer": o.max_outer, "patience": o.patience, "target_bound": o.target_bound,
+        "adaptive_inner": o.adaptive_inner, "inner_tol_rho": o.inner_tol_rho, "precgd": o.precgd, "precgd_eta": o.precgd_eta, "tol": o.tol, "rho0": o.rho0, "rho_factor": o.rho_factor, "lbfgs_mem": o.lbfgs_mem, "rank_factor": o.rank_factor, "fit_init_scale": o.fit_init_scale, "max_inner": o.max_inner, "max_outer": o.max_outer, "patience": o.patience, "target_bound": o.target_bound,
         "green_build_s": build_s, "operator_setup_s": setup_s, "deterministic": o.deterministic,
         "strict_eps": op.strict_eps, "threads": threads, "green_mode": if dense { "dense" } else { "lu" }, "precision": "f64", "complex_native": false, "row_scaling": true, "instance": format!("ldos-L{l_cells}cells-imchi{chi_im:e}")});
     std::fs::write(out.join("config.json"), format!("{config:#}\n")).map_err(|e| SolverError::io(out.join("config.json"), e))?;

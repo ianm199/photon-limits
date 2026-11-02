@@ -2,7 +2,8 @@
 # solver-ldos runs on a CPU pod (BOUNDS_POD_SLOT picks the slot), all jobs concurrently.
 #
 #   SDPAS="g5b-ldos-L1-imchi2 ..." scripts/pod_ldos.sh setup   # push sources and SDPA files; build
-#   JOBS="tag:l_cells:theta:kappa:chi_im:threads:limit[:sdpa] ..." scripts/pod_ldos.sh start
+#   JOBS="tag:l_cells:theta:kappa:chi_im:threads:limit[:sdpa[:extra]] ..." scripts/pod_ldos.sh start
+#   (extra: per-job flags with commas for spaces, e.g. --rho0,10)
 #   scripts/pod_ldos.sh check
 # A job with an SDPA name is certified against that file every CERT_EVERY iterations.
 set -euo pipefail
@@ -30,13 +31,14 @@ case "${1:-}" in
   start)
     script="set -u"
     for j in ${JOBS:?}; do
-      IFS=: read -r tag lc th ka ci thr lim sdpa <<<"$j"
+      IFS=: read -r tag lc th ka ci thr lim sdpa extra <<<"$j"
+      extra=${extra:-}; extra=${extra//,/ }
       P="runs/${STAMP}-${TYPE}-ldos-${tag}-solver-rs"
       cert=""
       [ -n "${sdpa:-}" ] && cert="--sdpa in/$sdpa.dat-s --meta in/$sdpa.json --certifier src/certifier/target/release/certify --certify-every $CERT_EVERY"
       script+="
 mkdir -p $P
-( timeout $((lim + 900)) src/solver-rs/target/release/solver-ldos --l-cells $lc --theta $th --kappa $ka --chi-im $ci --threads $thr --timed --time-limit $lim $OPTS $cert --out $P > $P/stdout.txt 2> $P/stderr.txt; echo \$? > $P/exit-code ) &"
+( timeout $((lim + 900)) src/solver-rs/target/release/solver-ldos --l-cells $lc --theta $th --kappa $ka --chi-im $ci --threads $thr --timed --time-limit $lim $OPTS $extra $cert --out $P > $P/stdout.txt 2> $P/stderr.txt; echo \$? > $P/exit-code ) &"
     done
     script+="
 wait

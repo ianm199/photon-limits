@@ -19,7 +19,18 @@ fn vrel(a: &[f64], b: &[f64]) -> f64 {
 /// scale, row scales, A(UVᵀ), S(w)·V and λ_min.
 #[test]
 fn ldos_sdp_matches_g4_file() {
-    let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("../instances/g4-ldos-L0p5-imchi4");
+    check_file("g4-ldos-L0p5-imchi4", 20, 1e-4);
+}
+
+/// The same at L = 1λ against the G5b dense-form file (1 GB; run with --ignored).
+#[test]
+#[ignore]
+fn ldos_sdp_matches_g5b_l1_file() {
+    check_file("g5b-ldos-L1-imchi2", 40, 1e-2);
+}
+
+fn check_file(name: &str, l_cells: usize, chi_im: f64) {
+    let base = Path::new(env!("CARGO_MANIFEST_DIR")).join("../instances").join(name);
     let file = base.with_extension("dat-s");
     if !file.exists() {
         eprintln!("skipped: {} not present", file.display());
@@ -30,10 +41,10 @@ fn ldos_sdp_matches_g4_file() {
     let theta = meta["formulation"]["theta"].as_f64().unwrap_or(f64::NAN);
     let kappa = meta["formulation"]["kappa"].as_f64().unwrap_or(f64::NAN);
     let scale = meta["sense"]["scale"].as_f64().unwrap_or(f64::NAN);
-    let green = LdosGreen::build(LdosGeometry::new(20), 128, true).unwrap_or_else(|e| unreachable!("{e}"));
+    let green = LdosGreen::build(LdosGeometry::new(l_cells), 128, true).unwrap_or_else(|e| unreachable!("{e}"));
     eprintln!("scale {} vs file {}", green.scale, scale);
     assert_le!((green.scale - scale).abs(), 1e-12 * scale);
-    let op = LdosSdp::new(green, c64::new(5.0, 1e-4), theta, kappa, true, 1).unwrap_or_else(|e| unreachable!("{e}"));
+    let op = LdosSdp::new(green, c64::new(5.0, chi_im), theta, kappa, true, 4).unwrap_or_else(|e| unreachable!("{e}"));
     let p = solver::sdpa::read(&file).unwrap_or_else(|e| unreachable!("{e}"));
     let model = solver::model::build(&p, false);
     let sp = SparseOperator::<f64>::new(&model, true).unwrap_or_else(|e| unreachable!("{e}"));
