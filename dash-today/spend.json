@@ -1,18 +1,23 @@
 [
   {
+    "track": "Stanford scaling (G5a)",
+    "provider": "AWS",
+    "usd": 14.78
+  },
+  {
     "track": "Rust solver and frontier (G6a)",
     "provider": "AWS",
     "usd": 14.66
   },
   {
-    "track": "Stanford scaling (G5a)",
-    "provider": "AWS",
-    "usd": 12.22
+    "track": "RunPod GPUs",
+    "provider": "RunPod",
+    "usd": 2.6
   },
   {
     "track": "Setup and first GPU runs (G2)",
     "provider": "AWS",
-    "usd": 2.49
+    "usd": 2.48
   },
   {
     "track": "GPU type test (G3)",
@@ -38,10 +43,5 @@
     "track": "Benchmark harness",
     "provider": "AWS",
     "usd": 0.81
-  },
-  {
-    "track": "RunPod GPUs",
-    "provider": "RunPod",
-    "usd": 1.97
   }
 ]

@@ -8,10 +8,10 @@
   },
   {
     "step": "s2",
-    "status": "running",
+    "status": "done",
     "owner": "Solver session",
     "predicted": "after s1",
-    "result": "Checkpoints already certify on the pod as they land. A kill rule based on certified progress replaces the iteration-5 rule."
+    "result": "Every checkpoint is certified as it lands; the kill rule fired correctly on the 1,560-pixel run at outer 30."
   },
   {
     "step": "s3",
@@ -36,10 +36,10 @@
   },
   {
     "step": "s6",
-    "status": "running",
+    "status": "failed",
     "owner": "Solver session",
     "predicted": "about 45 outer iterations",
-    "result": "Cold run with factor checkpoints started."
+    "result": "Cold run with checkpoints: primal feasible but not optimal; every inner solve hit its step cap. Same failure as the 1λ emitter, so one fix may clear both."
   },
   {
     "step": "s7",

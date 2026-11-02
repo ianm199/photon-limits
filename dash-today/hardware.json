@@ -11,7 +11,7 @@
     "usd_hr": 1.86,
     "fp64_tflops": 1.43,
     "ms_per_step": 45.8,
-    "note": "us-east-2 only"
+    "note": "After the hot-row fix: 8.5 device ms, 18.4 wall ms per step"
   },
   {
     "option": "L40S · RunPod",

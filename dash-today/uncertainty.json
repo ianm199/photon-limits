@@ -67,9 +67,9 @@
     "id": "t3",
     "group": "today",
     "question": "Does the 4×-area mode converter certify above 0.9812?",
-    "odds": 0.9,
+    "odds": 0.75,
     "outcome": "open",
-    "decided_by": "Step 6"
+    "decided_by": "Failed once: inner solve stalls. Needs the inner-solve fix"
   },
   {
     "id": "t4",
@@ -130,17 +130,25 @@
   {
     "id": "t5",
     "group": "today",
-    "question": "Can we make the 1λ emitter primal converge?",
+    "question": "Can we fix the inner solve that stalls both bigger problems?",
     "odds": 0.7,
     "outcome": "open",
-    "decided_by": "Research agent: Princeton's method, dual-only solvers, preconditioning"
+    "decided_by": "Research agent: LoRADS ADMM phase, preconditioning, Newton-CG"
   },
   {
     "id": "t6",
-    "group": "today",
+    "group": "resolved",
     "question": "Does splitting the dense row cut step time 10×?",
     "odds": 0.8,
+    "outcome": "yes",
+    "decided_by": "Kernel 22–23× faster; 3.2× more solver steps per 300 s on the L40S"
+  },
+  {
+    "id": "t7",
+    "group": "today",
+    "question": "Does moving the inner loop to the GPU give 2–5× more?",
+    "odds": 0.75,
     "outcome": "open",
-    "decided_by": "Solver session, micro-benchmark then L40S rerun"
+    "decided_by": "Solver session, next after the hot-row fix"
   }
 ]
