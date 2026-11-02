@@ -1,0 +1,33 @@
+{
+  "name": "g0-lp-minimax",
+  "description": "Pure LP block: minimize t subject to t >= |x - p_j| for 7 points p_j on a line (y = (x, t)).",
+  "source": "known-answer test; p = [0.3, -1.7, 2.25, 0.9, -0.4, 1.1, 3.05]",
+  "sense": {
+    "scale": 1.0,
+    "offset": 0.0,
+    "note": "physical_bound = t = (max p - min p) / 2"
+  },
+  "identity_direction_index": 2,
+  "expected": {
+    "value": 2.375,
+    "source": "(max p - min p)/2 = (3.05 + 1.7)/2"
+  },
+  "provenance": "Tests the LP block path (negative block size in SDPA).",
+  "dims": {
+    "m": 2,
+    "block_sizes": [
+      -14
+    ],
+    "n_per_block": [
+      14
+    ],
+    "block_kind": [
+      "lp"
+    ],
+    "nnz_entries": 42
+  },
+  "sha256": "3e57757c361a2db92ef05a54a97b176e3c5fe3e34fce96b70d20e76681b0004f",
+  "sdpa_sha256": "3e57757c361a2db92ef05a54a97b176e3c5fe3e34fce96b70d20e76681b0004f",
+  "file_bytes": 764,
+  "embedding": "Complex Hermitian H = A + iB is embedded as the real symmetric [[A, -B], [B, A]]; each eigenvalue of H appears twice."
+}

@@ -1,0 +1,26 @@
+{
+  "instance": "g0-maxeig-real",
+  "sha256": "dbd04595061aac1658747dc6ec1c6a16f2d76b69f44fa684f31ff0a2875ad982",
+  "solver": "clarabel",
+  "hardware": "cpu",
+  "objective": 3.206806133865127,
+  "physical_bound": 3.206806133865127,
+  "certified": false,
+  "block_min_eig_of_F": [
+    -2.975210702804709e-11
+  ],
+  "expected": 3.2068061338948777,
+  "rel_err_vs_expected": 9.27741409779295e-12,
+  "status": "Solved",
+  "iterations": 6,
+  "solver_primal_obj": 3.206806133865127,
+  "solver_dual_obj": 3.2068061338406864,
+  "solve_time_s": 0.07381415367126465,
+  "solver_version": "0.11.1",
+  "settings": {
+    "tol_gap_abs": 1e-09,
+    "tol_gap_rel": 1e-09,
+    "tol_feas": 1e-09,
+    "max_iter": 500
+  }
+}

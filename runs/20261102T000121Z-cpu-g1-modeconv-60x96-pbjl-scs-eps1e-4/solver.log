@@ -1,0 +1,32 @@
+------------------------------------------------------------------
+	       SCS v3.3.1 - Splitting Conic Solver
+	(c) Brendan O'Donoghue, Stanford University, 2012
+------------------------------------------------------------------
+problem:  variables n: 802, constraints m: 322002
+cones: 	  l: linear vars: 801
+	  s: psd vars: 321201, ssize: 1
+settings: eps_abs: 1.0e-04, eps_rel: 1.0e-04, eps_infeas: 1.0e-07
+	  alpha: 1.50, scale: 1.00e-01, adaptive_scale: 1
+	  max_iters: 2000000, normalize: 1, rho_x: 1.00e-06
+	  acceleration_lookback: 10, acceleration_interval: 5
+	  time_limit_secs: 3.60e+03
+lin-sys:  sparse-direct-amd-qdldl
+	  nnz(A): 964403, nnz(P): 0
+------------------------------------------------------------------
+ iter | pri res | dua res |   gap   |   obj   |  scale  | time (s)
+------------------------------------------------------------------
+     0| 9.04e+00  1.79e+03  1.41e+04 -6.92e+03  1.00e-01  1.52e+00 
+   250| 9.85e-03  5.16e-01  1.23e+00  6.16e-01  1.00e-01  6.48e+01 
+   500| 8.30e-04  8.10e-01  1.14e+00  5.71e-01  1.00e-01  1.46e+02 
+   750| 5.77e-05  8.76e-01  9.54e-01  5.14e-01  1.00e-01  2.08e+02 
+  1000| 3.80e-05  4.28e-02  9.09e-03  9.76e-01  1.00e-01  2.53e+02 
+  1250| 3.30e-05  3.38e-02  3.07e-03  9.79e-01  1.00e-01  3.08e+02 
+  1425| 2.53e-05  3.04e-02  1.08e-04  9.81e-01  1.00e-01  3.42e+02 
+------------------------------------------------------------------
+status:  solved
+timings: total: 3.42e+02s = setup: 1.20e+00s + solve: 3.40e+02s
+	 lin-sys: 9.38e+00s, cones: 3.25e+02s, accel: 2.59e+00s
+------------------------------------------------------------------
+objective = 0.980733
+------------------------------------------------------------------
+{"instance": "g1-modeconv-60x96-pbjl", "solver": "scs", "status": "solved", "objective": 0.980678941750499, "physical_bound": 0.980678941750499, "block_min_eig_of_F": [-0.00033738028416981786, -1.1262915553588965e-07], "rel_err_vs_expected": 0.00032105824950101614, "solve_time_s": 341.65063302900006}

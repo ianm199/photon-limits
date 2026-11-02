@@ -1,0 +1,33 @@
+{
+  "name": "g0-maxeig-real",
+  "description": "Maximum eigenvalue of a random real symmetric 8x8 matrix M: minimize t subject to t I - M PSD.",
+  "source": "known-answer test; M = sym(randn) from numpy default_rng(20261101)",
+  "sense": {
+    "scale": 1.0,
+    "offset": 0.0,
+    "note": "physical_bound = t = lambda_max(M)"
+  },
+  "identity_direction_index": 1,
+  "expected": {
+    "value": 3.2068061338948777,
+    "source": "numpy.linalg.eigvalsh(M)[-1] in float64"
+  },
+  "provenance": "Tests the SDP block path with real data.",
+  "dims": {
+    "m": 1,
+    "block_sizes": [
+      8
+    ],
+    "n_per_block": [
+      8
+    ],
+    "block_kind": [
+      "sdp"
+    ],
+    "nnz_entries": 44
+  },
+  "sha256": "dbd04595061aac1658747dc6ec1c6a16f2d76b69f44fa684f31ff0a2875ad982",
+  "sdpa_sha256": "dbd04595061aac1658747dc6ec1c6a16f2d76b69f44fa684f31ff0a2875ad982",
+  "file_bytes": 1206,
+  "embedding": "Complex Hermitian H = A + iB is embedded as the real symmetric [[A, -B], [B, A]]; each eigenvalue of H appears twice."
+}

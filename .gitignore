@@ -1,0 +1,6 @@
+# G1+ instance files are tens of MB; rebuild with builder/build.py and check the
+# sha256 in the matching .json (builder/check_determinism.sh).
+instances/g1-*.dat-s
+# CSDP solution files hold the full primal and dual matrices.
+runs/*/csdp.sol
+__pycache__/

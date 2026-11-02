@@ -1,0 +1,27 @@
+{
+  "comment": "Inputs for the G1 instances. trace_bound_R comes from builder/trace_bound.py (CSDP dual point of the auxiliary SDP, certified in float64, rounded up to two significant digits). b_scale multiplies b_design and b_target by a power of two; the SDP value is invariant under it (alpha absorbs the factor) and it brings alpha to order 1.",
+  "instances": {
+    "g1-modeconv-60x96": {
+      "variant": "Physics constraint y_i (z_i - y_i) >= 0 per real coordinate, z = alpha b - G y, i.e. theta in [0, 1] relaxed per real and imaginary coordinate as in the paper (b_factor = 1). This is a valid relaxation: the Julia L-BFGS design with purity 0.9659 satisfies every constraint.",
+      "b_factor": 1.0,
+      "b_scale": 256.0,
+      "trace_bound_R": 2300.0,
+      "trace_bound_note": "trace_bound.py --b-factor 1 --b-scale 256: lambda_Q = 2277.907177716037, lambda_min(S) = -8.6e-12, eps = 6.3e-8, R_certified = 2277.9073, rounded up to 2300. The redundant constraint tr(X) + sum_i s_i <= R holds for every physical design because R bounds x^T (I - sum_i A_i) x over the same QCQP.",
+      "expected": {
+        "value": null,
+        "source": "No published value for this exact relaxation. Exploratory CSDP solve without the trace constraint: 0.978642 (dual) / 0.978644 (primal). Best known design 0.9659 (paper 0.966; L-BFGS rerun of PhysicalBounds.jl 0.9659064)."
+      }
+    },
+    "g1-modeconv-60x96-pbjl": {
+      "variant": "Constraint exactly as coded in PhysicalBounds.jl construct_matrices: -b_i at both (i, end) and (end, i), so tr(A_i X) carries -2 b_i y_i alpha (b_factor = 2). This reproduces the code behind the paper's 0.981. It is not a valid relaxation of the physics: the Julia L-BFGS design with purity 0.9659 violates 196 of the 800 constraints.",
+      "b_factor": 2.0,
+      "b_scale": 256.0,
+      "trace_bound_R": 1600.0,
+      "trace_bound_note": "trace_bound.py --b-factor 2 --b-scale 256: lambda_Q = 1594.2080202210707, lambda_min(S) = -9.1e-12, eps = 4.4e-8, R_certified = 1594.2081, rounded up to 1600. Valid relative to this variant's own QCQP only.",
+      "expected": {
+        "value": 0.981,
+        "source": "arXiv 2204.05243 Sec. 4.2 ('.981', SCS). Original Julia code rerun 2026-11-01 with SCS 3.3.1 at its default eps 1e-4: 0.981499 primal / 0.981513 dual. Exploratory CSDP solve without the trace constraint: 0.979035 (dual) / 0.979038 (primal), so the high-accuracy SDP value is about 0.979."
+      }
+    }
+  }
+}

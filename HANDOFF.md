@@ -25,11 +25,26 @@ Background: ../reports/Photonics agent research opportunities.md (rank 1, sectio
 ## Certifier
 Certifier: certifier/ at research-notes commit f0f234b, source_sha256 1e3cb43e7cf8756372696fd099d6310d8961800f0cc773dea5d029a1cb866c7e (reported in every result as certifier.source_sha256). Run `certifier/bin/certify --sdpa X.dat-s --meta X.json --y Y`; see certifier/README.md for the metadata schema and the guarantee.
 
+## Instance contract notes for GPU runs
+- Files: `instances/<name>.dat-s` + `.json`. The JSON's `sha256` and `sdpa_sha256` both hold the file hash.
+  `physical_bound = sense.scale * c^T y + sense.offset` (scale 1, offset 0 for all current instances).
+- SDPA y-problem: minimize c^T y s.t. sum_i y_i F_i - F_0 PSD. CSDP calls this its dual; SCS/cuLoRADS
+  primal-form solvers see it as the dual of max tr(F_0 X) s.t. tr(F_i X) = c_i.
+- Complex data is embedded as [[Re, -Im], [Im, Re]]; for G1 the SDP block is x = (Re y, Im y, alpha), n = 2*400 + 1.
+- G1 blocks: [801 SDP, -801 LP], m = 802. y_1..y_800 >= 0 (physics), y_801 free (normalization),
+  y_802 = mu >= 0 with F_802 = I on both blocks (identity direction), c = (0,...,0, 1, R).
+  R = 2300 (g1-modeconv-60x96) or 1600 (-pbjl), so the certifier pays R x |lambda_min|: a GPU dual
+  needs lambda_min around 1e-8 to certify within 1e-4. SCS at eps 1e-4 certifies only to 1.05.
+- The G1 .dat-s files (45 MB) are gitignored. Copy them, do not rebuild elsewhere: the bytes depend on
+  BLAS thread count (OPENBLAS_NUM_THREADS=8 gave a different hash) and likely on CPU. Rebuild only on
+  the desktop via builder/env.sh, then check sha256 against the JSON.
+- Use g1-modeconv-60x96 (corrected) for GPU work. -pbjl only reproduces the paper's code.
+
 ## Gates
 | Gate | Question | Status |
 |---|---|---|
-| G0 | CPU pipeline trustworthy: known-answer instances, deterministic files, certifier rejects planted bad duals | pending |
-| G1 | Stanford 60x96 mode-converter bound 0.981 reproduced on CPU | pending |
+| G0 | CPU pipeline trustworthy: known-answer instances, deterministic files, certifier rejects planted bad duals | builder side PASS 2026-11-01: 4 g0-* instances, SCS/Clarabel/CSDP within 2.1e-8 rel of known answers, byte-identical rebuilds, all 12 CPU duals certified. Planted-dual rejection is the certifier's (see its log line) |
+| G1 | Stanford 60x96 mode-converter bound 0.981 reproduced on CPU | PARTIAL 2026-11-01: 0.981 reproduces only at SCS eps 1e-4 (original Julia 0.9815, our file 0.9807, neither certifies below 1). Converged SDP of the coded formulation: certified 0.979039. The coded constraint has a factor-2 error; corrected instance g1-modeconv-60x96 certifies 0.978645 (best design 0.9659). See docs/g1-formulation-questions.md |
 | G2a | cuLoRADS runs on an L4 pod (driver, example) | passed 2026-11-01: L4, driver 595.112.07, both solvers run; conventions in pod/CONVENTIONS.md |
 | G2 | Stanford instance on GPU matches CPU and certifies | pending |
 | G3 | Same instance on a second GPU type: FP64-bound? | pending |
@@ -42,3 +57,5 @@ Certifier: certifier/ at research-notes commit f0f234b, source_sha256 1e3cb43e7c
 - 2026-11-01: certifier/ written in Rust (faer witnesses + verified residuals, exact rationals); 17 tests pass incl. 166 planted bad duals and an n=20,022 sparse block in ~1.0 s; commit f0f234b.
 - 2026-11-01: pod/bounds_pod.sh written (up/status/ssh/install/push/solve/pull/down, ledger cap check). G2a pod session: g6.xlarge i-0d38944ed88590bb5, 20.5 min, $0.28 (ledger total $0.28 of $200); terminated and confirmed, key pair and security group deleted. AMI driver 595.112.07 (CUDA 13.2 API) is new enough for cuLoRADS (bundles 13.3); the AMI's LD_LIBRARY_PATH to cuda-13.2 made both solvers fail with symbol lookup errors until it was cleared.
 - 2026-11-01: cuLoRADS v1.1.0 verify_install and run_example pass; cuHALLaR has no GitHub release (binary is a git-lfs file at OPTHALLaR/cuHALLaR@790680f, sha256 checked; executable is bin/cuHallar) and its --run_tests pass. Sign conventions pinned on 3 max-eig instances (dual = -y for both solvers, objective = -c.y, cuLoRADS dual is infeasible by about 5e-5, cuHALLaR bound is c.y + tau*theta): see pod/CONVENTIONS.md. Findings: cuHALLaR crashes on multi-block SDPA (merge blocks first) and stalled on the 5x5 instance; cuHALLaR's README restricts free use to academic work (ask Ian).
+- 2026-11-01: builder/ (SDPA writer + independent reader, CPU solves via SCS 3.3.1, Clarabel 0.11.1, CSDP 6.1.1 under builder/env.sh). G0: g0-maxeig-real, g0-maxeig-herm, g0-lp-minimax, g0-qcqp-shor pass at <=2.1e-8 rel, rebuilds byte-identical, 12 CPU duals certified.
+- 2026-11-01: G1. Original PhysicalBounds.jl runs as-is (Julia 1.12): SCS eps 1e-4 bound 0.981499, L-BFGS design 0.965906. Python port matches Julia matrices to 6e-14. CSDP on the coded SDP: certified 0.979039, so 0.981 is a loose solve. Coded constraint carries -2 b_i (should be -b_i); the 0.9659 design violates 196/800 coded constraints. Corrected g1-modeconv-60x96 (m=802, blocks 801/-801): CSDP 19 min, certified 0.978645. Questions in docs/g1-formulation-questions.md.

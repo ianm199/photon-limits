@@ -1,0 +1,43 @@
+------------------------------------------------------------------
+	       SCS v3.3.1 - Splitting Conic Solver
+	(c) Brendan O'Donoghue, Stanford University, 2012
+------------------------------------------------------------------
+problem:  variables n: 321201, constraints m: 322002
+cones: 	  z: primal zero / dual free vars: 1
+	  l: linear vars: 800
+	  s: psd vars: 321201, ssize: 1
+settings: eps_abs: 1.0e-04, eps_rel: 1.0e-04, eps_infeas: 1.0e-07
+	  alpha: 1.50, scale: 1.00e-01, adaptive_scale: 1
+	  max_iters: 100000, normalize: 1, rho_x: 1.00e-06
+	  acceleration_lookback: 10, acceleration_interval: 5
+	  compiled with openmp parallelization enabled
+lin-sys:  sparse-direct-amd-qdldl
+	  nnz(A): 1283202, nnz(P): 0
+------------------------------------------------------------------
+ iter | pri res | dua res |   gap   |   obj   |  scale  | time (s)
+------------------------------------------------------------------
+------------------------------------------------------------------
+status:  solved
+timings: total: 1.48e+02s = setup: 7.59e-01s + solve: 1.47e+02s
+	 lin-sys: 8.47e+00s, cones: 1.32e+02s, accel: 2.22e+00s
+------------------------------------------------------------------
+objective = -0.981506
+------------------------------------------------------------------
+  Activating project at `/tmp/scratch/julia/env`
+[ Info: Finished building model
+[ Info: Starting optimizer...
+solution_summary(; result = 1, verbose = false)
+├ solver_name          : SCS
+├ Termination
+│ ├ termination_status : OPTIMAL
+│ ├ result_count       : 1
+│ └ raw_status         : solved
+├ Solution (result = 1)
+│ ├ primal_status        : FEASIBLE_POINT
+│ ├ dual_status          : FEASIBLE_POINT
+│ ├ objective_value      : -9.81499e-01
+│ └ dual_objective_value : -9.81513e-01
+└ Work counters
+  └ solve_time (sec)   : 1.47692e+02
+BOUND solver=scs purity_bound=0.9814994431659609 dual_obj=0.9815133545963557 status=OPTIMAL time=153.384705603
+exit=0

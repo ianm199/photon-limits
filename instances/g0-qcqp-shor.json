@@ -1,0 +1,36 @@
+{
+  "name": "g0-qcqp-shor",
+  "description": "Shor SDP relaxation of a random nonconvex box-constrained QP in 8 variables: maximize x^T P x + 2 p^T x subject to x_i^2 <= 1.",
+  "source": "known-answer test; P = sym(randn(8,8)), p = randn(8) from numpy default_rng(20261103)",
+  "sense": {
+    "scale": 1.0,
+    "offset": 0.0,
+    "note": "physical_bound = c^T y = upper bound on the QP maximum"
+  },
+  "identity_direction_index": 10,
+  "expected": {
+    "value": null,
+    "source": "no closed form; pass condition is SCS, Clarabel and CSDP agreeing to 1e-6"
+  },
+  "provenance": "Shor relaxation of a random nonconvex box QP.\n\nmaximize x^T P x + 2 p^T x subject to x_i^2 <= 1, x in R^8.\nLifted variable Xh = [[X, x], [x^T, 1]] (9x9). Primal SDP:\n  maximize tr(Ph Xh) s.t. Xh_ii <= 1 (i <= 8), Xh_99 = 1, Xh PSD.\nDual y-problem: multipliers y_1..y_8 >= 0 (LP block), y_9 free, plus\ny_10 = mu for the redundant constraint tr(Xh) + sum_i s_i <= 10, where\ns_i = 1 - Xh_ii are the slacks. Since tr(Xh) + sum_i s_i = 9 for every\nfeasible Xh, the constraint never binds; it exists to give the identity\ndirection F_10 = I on both blocks.",
+  "dims": {
+    "m": 10,
+    "block_sizes": [
+      9,
+      -9
+    ],
+    "n_per_block": [
+      9,
+      9
+    ],
+    "block_kind": [
+      "sdp",
+      "lp"
+    ],
+    "nnz_entries": 79
+  },
+  "sha256": "e5d3ec2979c5d6a3558e7ac3847923e264f30b4afeaa19d4b1542966de6e2b41",
+  "sdpa_sha256": "e5d3ec2979c5d6a3558e7ac3847923e264f30b4afeaa19d4b1542966de6e2b41",
+  "file_bytes": 1743,
+  "embedding": "Complex Hermitian H = A + iB is embedded as the real symmetric [[A, -B], [B, A]]; each eigenvalue of H appears twice."
+}

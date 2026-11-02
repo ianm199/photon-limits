@@ -1,0 +1,25 @@
+{
+  "instance": "g0-maxeig-real",
+  "sha256": "dbd04595061aac1658747dc6ec1c6a16f2d76b69f44fa684f31ff0a2875ad982",
+  "solver": "scs",
+  "hardware": "cpu",
+  "objective": 3.206806133894879,
+  "physical_bound": 3.206806133894879,
+  "certified": false,
+  "block_min_eig_of_F": [
+    7.840950111415168e-16
+  ],
+  "expected": 3.2068061338948777,
+  "rel_err_vs_expected": 4.1545000661828625e-16,
+  "status": "solved",
+  "iterations": 75,
+  "solver_primal_obj": 3.2068061338948795,
+  "solver_dual_obj": 3.206806133894832,
+  "solve_time_s": 0.014156278,
+  "solver_version": "3.3.1",
+  "settings": {
+    "eps_abs": 1e-09,
+    "eps_rel": 1e-09,
+    "max_iters": 2000000
+  }
+}

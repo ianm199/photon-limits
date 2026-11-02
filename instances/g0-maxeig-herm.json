@@ -1,0 +1,33 @@
+{
+  "name": "g0-maxeig-herm",
+  "description": "Maximum eigenvalue of a random complex Hermitian 6x6 matrix H, embedded as a real symmetric 12x12 block: minimize t subject to t I - [[Re H, -Im H], [Im H, Re H]] PSD.",
+  "source": "known-answer test; H = (Z + Z^H)/2, Z complex randn from numpy default_rng(20261102)",
+  "sense": {
+    "scale": 1.0,
+    "offset": 0.0,
+    "note": "physical_bound = t = lambda_max(H)"
+  },
+  "identity_direction_index": 1,
+  "expected": {
+    "value": 4.311033078616926,
+    "source": "numpy.linalg.eigvalsh(H)[-1] on the complex matrix"
+  },
+  "provenance": "Tests the complex-to-real embedding. Complex Hermitian H = A + iB is embedded as the real symmetric [[A, -B], [B, A]]; each eigenvalue of H appears twice.",
+  "dims": {
+    "m": 1,
+    "block_sizes": [
+      12
+    ],
+    "n_per_block": [
+      12
+    ],
+    "block_kind": [
+      "sdp"
+    ],
+    "nnz_entries": 84
+  },
+  "sha256": "2043f68ccc5f035e5b5c328ff049b2ba100955b1bcd7d0be3af62eee52b8b5c3",
+  "sdpa_sha256": "2043f68ccc5f035e5b5c328ff049b2ba100955b1bcd7d0be3af62eee52b8b5c3",
+  "file_bytes": 2306,
+  "embedding": "Complex Hermitian H = A + iB is embedded as the real symmetric [[A, -B], [B, A]]; each eigenvalue of H appears twice."
+}

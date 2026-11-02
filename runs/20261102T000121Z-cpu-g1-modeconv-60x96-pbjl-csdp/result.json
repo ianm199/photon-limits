@@ -1,0 +1,27 @@
+{
+  "instance": "g1-modeconv-60x96-pbjl",
+  "sha256": "b4c150df21fa77cdd76c5a17feae7188a2455d550eac46bf38abab1f82389aff",
+  "solver": "csdp",
+  "hardware": "cpu",
+  "objective": 0.9790072970052333,
+  "physical_bound": 0.9790072970052333,
+  "certified": false,
+  "block_min_eig_of_F": [
+    -1.9426261033435754e-08,
+    -1.9429885350380594e-08
+  ],
+  "expected": 0.981,
+  "rel_err_vs_expected": 0.0019927029947667263,
+  "status": "partial_success",
+  "iterations": 59,
+  "solver_primal_obj": 0.97903715,
+  "solver_dual_obj": 0.9790073,
+  "solve_time_s": 1165.8580861091614,
+  "solver_version": "6.1.1",
+  "settings": {
+    "axtol": 1e-09,
+    "atytol": 1e-09,
+    "objtol": 1e-09,
+    "maxiter": 500
+  }
+}
