@@ -150,5 +150,37 @@
     "odds": 0.75,
     "outcome": "open",
     "decided_by": "Solver session, next after the hot-row fix"
+  },
+  {
+    "id": "u7",
+    "group": "resolved",
+    "question": "Do our certified numbers survive an independent re-check?",
+    "odds": null,
+    "outcome": "yes",
+    "decided_by": "A second certifier written from scratch agrees on all 257 certificates"
+  },
+  {
+    "id": "u8",
+    "group": "resolved",
+    "question": "Is our phase constraint new?",
+    "odds": null,
+    "outcome": "no",
+    "decided_by": "Already published (Dalklint et al., Gertler et al.); still valid"
+  },
+  {
+    "id": "l7",
+    "group": "later",
+    "question": "Does an expert confirm the factor-of-2 fix?",
+    "odds": 0.9,
+    "outcome": "open",
+    "decided_by": "Friend note; the audit re-derived it independently"
+  },
+  {
+    "id": "t8",
+    "group": "today",
+    "question": "Do the certifier fixes leave every reported number unchanged?",
+    "odds": 0.85,
+    "outcome": "open",
+    "decided_by": "Certifier fix agent: subnormals, length checks, rigorous R"
   }
 ]

@@ -110,5 +110,13 @@
     "event": "GPU performance plan",
     "result": "Next: inner loop on the GPU, then a two-GEMM operator; stay on L40S until then",
     "usd": 0.64
+  },
+  {
+    "id": "e15",
+    "time": "2026-11-02T19:10Z",
+    "track": "Audit",
+    "event": "Independent correctness audit",
+    "result": "Every certified number holds; 2 certifier input bugs, R not yet rigorous, phase constraint already published, ~3% grid sensitivity",
+    "usd": 0.71
   }
 ]

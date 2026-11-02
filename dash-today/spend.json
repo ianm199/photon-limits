@@ -10,6 +10,11 @@
     "usd": 14.66
   },
   {
+    "track": "Inner-solve research",
+    "provider": "AWS",
+    "usd": 4.12
+  },
+  {
     "track": "RunPod GPUs",
     "provider": "RunPod",
     "usd": 2.6
@@ -43,5 +48,10 @@
     "track": "Benchmark harness",
     "provider": "AWS",
     "usd": 0.81
+  },
+  {
+    "track": "Correctness audit",
+    "provider": "AWS",
+    "usd": 0.71
   }
 ]

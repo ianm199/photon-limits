@@ -18,7 +18,7 @@
     "bound": 0.978645,
     "method": "CSDP, independent certifier",
     "status": "pending review",
-    "compare": "Best design 0.9659",
+    "compare": "Audit re-derived the factor of 2 independently (0.97 confidence); best design 0.9659",
     "date": "2026-11-01"
   },
   {
@@ -38,9 +38,9 @@
     "size_px": 400,
     "setting": "Plus per-pixel phase constraint",
     "bound": 0.9770677,
-    "method": "New constraint, certified",
-    "status": "pending review",
-    "compare": "Closes 12% of the gap to the best design",
+    "method": "Published constraint (Dalklint et al.), re-proved by the audit",
+    "status": "certified",
+    "compare": "Closes 12% of the gap to the best design (0.9659)",
     "date": "2026-11-02"
   },
   {
@@ -51,7 +51,7 @@
     "bound": 0.974795,
     "method": "Rust solver, strict, R-free",
     "status": "certified",
-    "compare": "0.004 below 400 px: the published grid is not converged",
+    "compare": "0.004 below 400 px, but the finer grid samples the waveguide 3.3% wider",
     "date": "2026-11-02"
   },
   {
@@ -103,10 +103,10 @@
     "problem": "Mode converter",
     "size_px": 400,
     "setting": "Stanford, factor-of-2 fix",
-    "bound": 0.97864463,
-    "method": "Dual recovery from a converged factor, R-free",
+    "bound": 0.9786440519,
+    "method": "Dual recovery + null polish, R-free (y_ν = 0)",
     "status": "certified",
-    "compare": "3.7e-7 below CSDP 0.978645",
+    "compare": "CSDP 0.978645; independent second certifier agrees",
     "date": "2026-11-02"
   }
 ]
