@@ -1,0 +1,49 @@
+{
+  "blocks": [
+    {
+      "kind": "sym",
+      "n": 30721,
+      "note": "",
+      "sdpa_block": 1,
+      "sdpa_size": 30721
+    }
+  ],
+  "complex_native": false,
+  "deterministic": false,
+  "expected": null,
+  "green_dir": null,
+  "instance": "g5b-ldos-L1-imchi2",
+  "layout": {
+    "blocks": [
+      {
+        "kind": "sym",
+        "mult": 1.0,
+        "n": 30721
+      }
+    ],
+    "m": 16961
+  },
+  "lbfgs_mem": 10,
+  "max_inner": 500,
+  "max_outer": 400,
+  "operator": "sdpa-gpu",
+  "patience": 40,
+  "precision": "f64",
+  "rank_factor": 2.0,
+  "rank_steps": true,
+  "rho0": null,
+  "row_scaling": true,
+  "sdpa": "g5b-ldos-L1-imchi2.dat-s",
+  "sdpa_sha256": "906e83e4aa347814f14e0bce32867c612461bced0144ff6856e56643d722e903",
+  "seed": 20261101,
+  "sense": {
+    "offset": 0.0,
+    "scale": 1.0
+  },
+  "solver": "solver-rs 0.1.0",
+  "target_bound": null,
+  "threads": 1,
+  "tol": 1e-9,
+  "warm_y": null,
+  "warm_y_sha256": null
+}

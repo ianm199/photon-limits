@@ -32,7 +32,11 @@ const USAGE: &str = "usage: solver-solve --sdpa X.dat-s --meta X.json [options]
   --green DIR            use the matrix-free Green's operator from DIR (scripts/export_green.py);
                          --sdpa and --meta still name the instance for the certifier
   --threads N            worker threads for the Green applies (default 1)
-  --gpu                  f32 iterations on the CUDA device (build with --features gpu)
+  --safe-multipliers     update λ only after a converged inner solve; otherwise grow ρ
+  --trace-inner N        write inner.jsonl every N inner iterations
+  --diverge-stop         stop when primal infeasibility exceeds 1000× its best value
+  --fit-init-scale       scale the random cold start per block to fit A(VVᴴ) ≈ b
+  --gpu                  run the operator on the CUDA device in the chosen --precision (build with --features gpu)
 exit codes: 0 converged or target reached, 1 otherwise, 2 error, 64 usage";
 
 struct Args {
@@ -107,6 +111,10 @@ fn parse_args(raw: &[String]) -> Result<Args, String> {
             "--green" => a.green = Some(val()?.into()),
             "--threads" => a.threads = num(flag, val()?)?,
             "--gpu" => a.gpu = true,
+            "--safe-multipliers" => a.opts.safe_multipliers = true,
+            "--trace-inner" => a.opts.trace_inner = Some(num(flag, val()?)?),
+            "--diverge-stop" => a.opts.diverge_stop = true,
+            "--fit-init-scale" => a.opts.fit_init_scale = true,
             "--target-bound" => a.opts.target_bound = Some(num(flag, val()?)?),
             "--patience" => a.opts.patience = Some(num(flag, val()?)?),
             f => return Err(format!("unknown flag {f}")),
@@ -123,9 +131,6 @@ fn parse_args(raw: &[String]) -> Result<Args, String> {
     }
     if a.gpu && (a.green.is_some() || a.complex) {
         return Err("--gpu runs the SDPA operator on the real embedding; drop --green and --complex-native".into());
-    }
-    if a.gpu {
-        a.f32 = true;
     }
     if a.green.is_some() && (a.f32 || a.complex) {
         return Err("--green runs in f64 on the real embedding; drop --precision f32 and --complex-native".into());
@@ -160,9 +165,14 @@ fn run<T: Real>(a: &Args, model: &model::Model, writer: &mut RunWriter) -> Resul
 #[cfg(feature = "gpu")]
 fn run_gpu(a: &Args, model: &model::Model, writer: &mut RunWriter) -> Result<Solution, SolverError> {
     let dev = solver::gpu::Device::new(0)?;
-    eprintln!("gpu: {}", dev.name);
-    let op = solver::gpu::GpuOperator::new(model, a.row_scaling, dev)?;
-    alm::solve::<f32, _>(&op, &a.opts, writer)
+    eprintln!("gpu: {} (sync after every kernel: {})", dev.name, dev.sync_each);
+    if a.f32 {
+        let op = solver::gpu::GpuOperator::<f32>::new(model, a.row_scaling, dev)?;
+        alm::solve::<f32, _>(&op, &a.opts, writer)
+    } else {
+        let op = solver::gpu::GpuOperator::<f64>::new(model, a.row_scaling, dev)?;
+        alm::solve::<f64, _>(&op, &a.opts, writer)
+    }
 }
 
 #[cfg(not(feature = "gpu"))]
@@ -258,12 +268,16 @@ fn main_inner(mut a: Args) -> Result<bool, SolverError> {
         "warm_y_sha256": a.warm_y.as_ref().map(|p| meta::file_sha256(p)).transpose()?,
         "target_bound": a.opts.target_bound,
         "patience": a.opts.patience,
+        "safe_multipliers": a.opts.safe_multipliers,
+        "trace_inner": a.opts.trace_inner,
+        "diverge_stop": a.opts.diverge_stop,
+        "fit_init_scale": a.opts.fit_init_scale,
         "seed": a.opts.seed,
         "deterministic": a.opts.deterministic,
         "sense": a.opts.sense,
         "expected": meta.expected,
         "solver": format!("solver-rs {}", env!("CARGO_PKG_VERSION")),
-        "operator": if a.green.is_some() { "green-matrix-free" } else if a.gpu { "sdpa-gpu-f32" } else { "sdpa-sparse" },
+        "operator": if a.green.is_some() { "green-matrix-free" } else if a.gpu { "sdpa-gpu" } else { "sdpa-sparse" },
         "green_dir": a.green.as_ref().map(|p| p.display().to_string()),
         "threads": a.threads,
     });

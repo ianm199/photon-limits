@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 
 use serde::Serialize;
 
-use crate::alm::Observer;
+use crate::alm::{InnerRecord, Observer};
 use crate::certify::{CertRecord, Certifier};
 use crate::error::SolverError;
 use crate::profile::{KernelCount, KernelTime};
@@ -105,6 +105,15 @@ pub struct IterRecord {
     /// along F_ν that restores F(y) ⪰ 0. A prediction, not a bound.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub predicted_certified: Option<f64>,
+    /// False when the safe rule skipped the λ update (inner solve not converged).
+    pub multipliers_updated: bool,
+    /// ‖V‖_F² = tr X in solver units; growth flags an unbounded direction.
+    pub v_norm2: f64,
+    /// ‖y‖₂ in file units.
+    pub y_norm: f64,
+    /// 1-based constraint with the largest file-unit residual, and that residual.
+    pub worst_row: usize,
+    pub worst_residual: f64,
     pub pinf: f64,
     pub dinf: f64,
     pub gap: f64,
@@ -148,6 +157,7 @@ pub struct RunWriter {
     trace: BufWriter<File>,
     timing: BufWriter<File>,
     certs: BufWriter<File>,
+    inner: Option<BufWriter<File>>,
     certifier: Option<(Certifier, usize)>,
     deterministic: bool,
     pub cert_records: Vec<CertRecord>,
@@ -165,6 +175,7 @@ impl RunWriter {
             trace: create(&dir.join("trace.jsonl"))?,
             timing: create(&dir.join("timing.jsonl"))?,
             certs: create(&dir.join("certify.jsonl"))?,
+            inner: None,
             certifier,
             deterministic,
             cert_records: Vec::new(),
@@ -183,6 +194,17 @@ impl RunWriter {
 }
 
 impl Observer for RunWriter {
+    fn inner(&mut self, rec: &InnerRecord) -> Result<(), SolverError> {
+        let path = self.dir.join("inner.jsonl");
+        if self.inner.is_none() {
+            self.inner = Some(create(&path)?);
+        }
+        match self.inner.as_mut() {
+            Some(w) => line(w, &path, rec),
+            None => Ok(()),
+        }
+    }
+
     fn iteration(&mut self, rec: &IterRecord, timing: &IterTiming, y: &[f64]) -> Result<(), SolverError> {
         let tpath = self.dir.join("trace.jsonl");
         if self.deterministic {

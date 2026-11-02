@@ -63,6 +63,14 @@ pub struct Options {
     pub target_bound: Option<f64>,
     /// Stop after this many outer iterations without a better predicted bound.
     pub patience: Option<usize>,
+    /// Update λ only after a converged inner solve; otherwise grow ρ instead.
+    pub safe_multipliers: bool,
+    /// Report every this many inner iterations to the observer.
+    pub trace_inner: Option<usize>,
+    /// Stop when relative primal infeasibility exceeds 1000× its best value.
+    pub diverge_stop: bool,
+    /// Scale the random cold start per block to fit A(VVᴴ) ≈ b.
+    pub fit_init_scale: bool,
 }
 
 /// Identity direction ν (0-based) and its cost c_ν.
@@ -94,6 +102,10 @@ impl Default for Options {
             identity: None,
             target_bound: None,
             patience: None,
+            safe_multipliers: false,
+            trace_inner: None,
+            diverge_stop: false,
+            fit_init_scale: false,
         }
     }
 }
@@ -107,6 +119,7 @@ pub enum Status {
     Stalled,
     TargetReached,
     NoImprovement,
+    Diverged,
 }
 
 #[derive(Clone, Debug)]
@@ -138,6 +151,25 @@ pub enum RhoChange {
 /// Receives every outer iteration. `y` is the SDPA y in file units.
 pub trait Observer {
     fn iteration(&mut self, rec: &IterRecord, timing: &IterTiming, y: &[f64]) -> Result<(), SolverError>;
+    /// Every `trace_inner` inner iterations, when that option is set.
+    fn inner(&mut self, _rec: &InnerRecord) -> Result<(), SolverError> {
+        Ok(())
+    }
+}
+
+/// One sampled inner (L-BFGS) iteration.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct InnerRecord {
+    pub outer: usize,
+    pub inner: usize,
+    pub grad_rel: f64,
+    pub tau: f64,
+    /// Change in the augmented Lagrangian from this step.
+    pub lagrangian_change: f64,
+    /// ‖A(VVᴴ) − b‖₂ in solver units after the step.
+    pub residual: f64,
+    /// ‖V‖_F² = tr X in solver units.
+    pub v_norm2: f64,
 }
 
 struct InnerResult {
@@ -217,6 +249,8 @@ fn inner_solve<T: Real, O: SdpOperator<T>>(
     opts: &Options,
     work: &mut Work<T>,
     prof: &mut Profile,
+    outer: usize,
+    obs: &mut dyn Observer,
 ) -> Result<InnerResult, SolverError> {
     let _span = info_span!("inner").entered();
     let n = v.len() as u64;
@@ -265,7 +299,7 @@ fn inner_solve<T: Real, O: SdpOperator<T>>(
             *q = t.to_f64();
         }
         let m = b.len() as u64;
-        let (tau, _) = prof.run(Kernel::LineSearch, 14 * m + 64, || {
+        let (tau, dl) = prof.run(Kernel::LineSearch, 14 * m + 64, || {
             let c = linesearch::quartic(ax, b, lambda, rho, &work.q1, &work.q2);
             linesearch::argmin(&c, TAU_CAP)
         });
@@ -293,6 +327,13 @@ fn inner_solve<T: Real, O: SdpOperator<T>>(
         }
         if (it + 1) % opts.refresh_every == 0 {
             eval_ax(op, v, ax, &mut work.qt, prof);
+        }
+        if let Some(every) = opts.trace_inner {
+            if every > 0 && (it + 1) % every == 0 {
+                let residual = (0..b.len()).map(|i| (ax[i + 1] - b[i]).powi(2)).sum::<f64>().sqrt();
+                let v_norm2 = v.dot(v).to_f64();
+                obs.inner(&InnerRecord { outer, inner: it + 1, grad_rel: res.grad_rel, tau, lagrangian_change: dl, residual, v_norm2 })?;
+            }
         }
         gradient(op, v, ax, b, lambda, rho, &mut work.wt, &mut g_new, prof);
         let (s, y) = prof.run(Kernel::Vector, 4 * n, || {
@@ -367,7 +408,13 @@ pub fn solve<T: Real, O: SdpOperator<T>>(
     };
 
     let (mut v, mut lambda) = match &opts.warm_y {
-        None => (Factors::<T>::random(&layout, &ranks0, &mut rng), vec![0.0; m]),
+        None => {
+            let mut v = Factors::<T>::random(&layout, &ranks0, &mut rng);
+            if opts.fit_init_scale {
+                fit_block_scales(op, &mut v, &mut prof);
+            }
+            (v, vec![0.0; m])
+        }
         Some(y0) => warm_start(op, y0, &rank_max, &mut rng, &mut prof)?,
     };
     let n_total: usize = layout.blocks.iter().map(|s| s.n * s.width()).sum();
@@ -385,6 +432,7 @@ pub fn solve<T: Real, O: SdpOperator<T>>(
     let start = Instant::now();
     let mut elapsed_ns: u64 = 0;
     let mut pinf_prev = f64::INFINITY;
+    let mut pinf_best = f64::INFINITY;
     let mut last: Option<IterRecord> = None;
     let mut y = vec![0.0; m];
     let mut status = Status::MaxOuter;
@@ -431,7 +479,7 @@ pub fn solve<T: Real, O: SdpOperator<T>>(
         let mut rounds = 0;
         loop {
             let inner = inner_solve(
-                op, &mut v, &lambda, rho.get(), &b, &mut ax, inner_tol, c_norm_solver, opts, &mut work, &mut prof,
+                op, &mut v, &lambda, rho.get(), &b, &mut ax, inner_tol, c_norm_solver, opts, &mut work, &mut prof, k, obs,
             )?;
             inner_iters += inner.iters;
             steps.merge(&inner.steps);
@@ -509,11 +557,19 @@ pub fn solve<T: Real, O: SdpOperator<T>>(
         }
 
         // Multiplier and penalty updates, then file-unit metrics.
+        let update = !(opts.safe_multipliers && !converged);
         let mut r2 = 0.0;
+        let mut worst = (0usize, 0.0f64);
         for i in 0..m {
             let r = ax[i + 1] - b[i];
-            lambda[i] -= rho.get() * r;
-            r2 += (r * sc.row[i]).powi(2);
+            if update {
+                lambda[i] -= rho.get() * r;
+            }
+            let rf = r * sc.row[i];
+            r2 += rf * rf;
+            if rf.abs() > worst.1.abs() {
+                worst = (i + 1, rf);
+            }
         }
         let pinf = r2.sqrt() / (1.0 + sc.b_norm);
         for i in 0..m {
@@ -538,7 +594,10 @@ pub fn solve<T: Real, O: SdpOperator<T>>(
         // Residual balancing: grow ρ while the primal lags; once the primal
         // is feasible and the dual side lags with an unconverged inner solve,
         // the subproblem is too stiff, so shrink ρ back toward ρ₀.
-        let rho_change = if pinf > opts.tol && pinf > 0.5 * pinf_prev {
+        let rho_change = if !update {
+            rho = rho.grow(opts.rho_factor, opts.rho_max);
+            RhoChange::Grow
+        } else if pinf > opts.tol && pinf > 0.5 * pinf_prev {
             rho = rho.grow(opts.rho_factor, opts.rho_max);
             RhoChange::Grow
         } else if pinf <= opts.tol && (dinf > opts.tol || gap > opts.tol) && !converged && rho.get() > rho0 {
@@ -548,6 +607,8 @@ pub fn solve<T: Real, O: SdpOperator<T>>(
             RhoChange::Keep
         };
         pinf_prev = pinf;
+        pinf_best = pinf_best.min(pinf);
+        let diverged = opts.diverge_stop && pinf > 1e-2 && pinf > 1e3 * pinf_best;
         let done = pinf <= opts.tol && dinf <= opts.tol && gap <= opts.tol;
 
         // The certifier shifts y along F_ν by t = max_b max(0, −λ_min,b)/d_b.
@@ -588,6 +649,11 @@ pub fn solve<T: Real, O: SdpOperator<T>>(
             dual_obj: dual,
             raw_physical_bound: opts.sense.scale * dual.0 + opts.sense.offset,
             predicted_certified: predicted,
+            multipliers_updated: update,
+            v_norm2: v.dot(&v).to_f64(),
+            y_norm: y.iter().map(|x| x * x).sum::<f64>().sqrt(),
+            worst_row: worst.0,
+            worst_residual: worst.1,
             pinf,
             dinf,
             gap,
@@ -617,6 +683,10 @@ pub fn solve<T: Real, O: SdpOperator<T>>(
         last = Some(rec);
         if done {
             status = Status::Converged;
+            break;
+        }
+        if diverged {
+            status = Status::Diverged;
             break;
         }
         if let (Some(target), Some(b)) = (opts.target_bound, &best) {
@@ -699,9 +769,16 @@ fn warm_start<T: Real, O: SdpOperator<T>>(
             }
         }
     }
-    // One scale per block: A(X) = Σ_b s_b a_b, fitted to b with rows weighted
-    // by 1/(1+|b_i|) so a large right-hand side (a trace row) cannot set the
-    // scale of every block.
+    fit_block_scales(op, &mut v, prof);
+    Ok((v, lambda))
+}
+
+/// One scale per block: A(X) = Σ_b s_b a_b, fitted to b with rows weighted
+/// by 1/(1+|b_i|) so a large right-hand side (a trace row) cannot set the
+/// scale of every block.
+fn fit_block_scales<T: Real, O: SdpOperator<T>>(op: &O, v: &mut Factors<T>, prof: &mut Profile) {
+    let layout = op.layout();
+    let m = layout.m;
     let nb = layout.blocks.len();
     let b = op.rhs();
     let mut cols: Vec<Vec<f64>> = Vec::with_capacity(nb);
@@ -718,7 +795,6 @@ fn warm_start<T: Real, O: SdpOperator<T>>(
         let f = T::from_f64(sb.sqrt());
         v.block_mut(BlockIdx::new(bi)).iter_mut().for_each(|x| *x *= f);
     }
-    Ok((v, lambda))
 }
 
 /// Least squares min ‖Σ_j s_j c_j − r‖ over s ≥ 0 for a handful of columns,

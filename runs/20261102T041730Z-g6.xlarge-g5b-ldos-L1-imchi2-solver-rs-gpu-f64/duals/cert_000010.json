@@ -1,0 +1,29 @@
+{
+  "block_sizes": [
+    30721
+  ],
+  "c_nu": 1000.0,
+  "certified_objective": null,
+  "certified_physical_bound": null,
+  "certifier": {
+    "name": "certify",
+    "source_sha256": "1e3cb43e7cf8756372696fd099d6310d8961800f0cc773dea5d029a1cb866c7e",
+    "version": "0.1.0"
+  },
+  "correction": null,
+  "d": -0.0006716715710332765,
+  "identity_direction_index": 16961,
+  "inputs": {
+    "meta_sha256": "821eb0fad7fd0e1dbfe52fcacfc879b11f20a4fad70df670980954c4589fa01d",
+    "sdpa_sha256": "906e83e4aa347814f14e0bce32867c612461bced0144ff6856e56643d722e903",
+    "y_sha256": "27d9cc563881639e42cc4f3b6c1f6bc89e04babdad5ba6043a60b1e18c70d3c7"
+  },
+  "m": 16961,
+  "physical_bound_direction": null,
+  "raw_objective": 0.0018451990632684743,
+  "sense": {
+    "offset": "0.0",
+    "scale": "1.0"
+  },
+  "status": "refused: identity direction claim failed: lambda_min(F_nu) on block 1 has proven lower bound -0.0006716715710332765 (estimate 0.0002323279815539303), not > 0"
+}
