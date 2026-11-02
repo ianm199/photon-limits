@@ -55,7 +55,7 @@ iterates were re-certified on the desktop and matched the pods' results to
 
 The matrix-free Green's operator (`solver-rs-matrix-free.md`) reproduces the
 file-based G1 bound: 0.9786470 cold, against 0.9786467 from the file. Its
-operator agrees with the SDPA file to 1e-15. But its per-iteration cost is
+operator agrees with the SDPA file to 1e-15 (GPU results: `solver-rs-gpu.md`). But its per-iteration cost is
 60–350× a stored dense G_design at 400–6,400 pixels, because every apply
 re-solves the waveguide background. So the matrix-free case for solver-rs now
 rests on the field formulation (`sparse-certificate.md`), not on the Green's
