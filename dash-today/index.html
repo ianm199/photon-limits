@@ -209,7 +209,7 @@
 
   <section class="bp-sec" id="hardware">
     <h2>Where speed could come from</h2>
-    <p>Our solver does its math in double precision. The L4 and L40S we've used run double precision at 1/64 of their normal speed, while the A100 and H100 run it at full rate. On paper that is a 10× or bigger gain per dollar. The step times we measured so far argue for caution: the L40S has 3× the L4's double-precision speed but ran our solver only about 1.2× faster. That points at the code, so the profile in step 5 comes first.</p>
+    <p>On paper the A100 and H100 are 10× or more better per dollar, because they run double precision at full rate. In practice they ran our solver about 1.9× slower than the L40S. The H100 profile shows why. One kernel takes 99% of GPU time: a single constraint row holds a quarter of all the data, and one warp walks it while the rest of the GPU sits idle. Splitting that row is the next fix. After it, the faster GPUs get measured again.</p>
     <div class="bp-card bp-tw">
       <table data-source="hardware" data-row-key="option">
         <thead><tr>
@@ -223,7 +223,7 @@
         <tbody data-draw="hardware"></tbody>
       </table>
     </div>
-    <p class="bp-note">fp64 figures are NVIDIA's peak tensor-core numbers. The two measured step times come from different runs, so the comparison is rough. The benchmark fills in the rest.</p>
+    <p class="bp-note">fp64 figures are NVIDIA's peak tensor-core numbers. The three RunPod step times come from the same 300 s run on each GPU. The AWS L4 and L40S times come from earlier, different runs.</p>
   </section>
 
   <section class="bp-sec" id="log">
