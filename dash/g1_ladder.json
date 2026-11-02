@@ -1,9 +1,58 @@
 [
- {"step": 1, "label": "Paper (arXiv 2204.05243)", "value": 0.981, "kind": "published", "source": "Angeris et al. 2022, Sec. 4.2"},
- {"step": 2, "label": "Authors' code, SCS default tolerance", "value": 0.981499, "kind": "loose", "source": "runs/20261101T234000Z-cpu-g1-original-julia-physicalbounds-scs"},
- {"step": 3, "label": "Authors' SDP, converged, certified", "value": 0.979039, "kind": "certified", "source": "CSDP 6.1.1 on g1-modeconv-60x96-pbjl"},
- {"step": 4, "label": "Corrected constraint, CSDP, certified", "value": 0.978645, "kind": "certified", "source": "CSDP 6.1.1 on g1-modeconv-60x96 (19 min desktop)"},
- {"step": 5, "label": "Corrected, cuLoRADS on L4, certified", "value": 0.978666, "kind": "certified", "source": "runs/20261102T011047Z L4, 361 s"},
- {"step": 6, "label": "Corrected, SCS + Rust polish, certified", "value": 0.978686, "kind": "certified", "source": "solver-rs polish on c8a.xlarge, 16 s"},
- {"step": 7, "label": "Best known design (L-BFGS)", "value": 0.965906, "kind": "design", "source": "PhysicalBounds.jl design step"}
+  {
+    "step": 1,
+    "label": "Paper (arXiv 2204.05243)",
+    "value": 0.981,
+    "kind": "published",
+    "source": "Angeris et al. 2022, Sec. 4.2"
+  },
+  {
+    "step": 2,
+    "label": "Authors' code, SCS default tolerance",
+    "value": 0.981499,
+    "kind": "loose",
+    "source": "runs/20261101T234000Z-cpu-g1-original-julia-physicalbounds-scs"
+  },
+  {
+    "step": 3,
+    "label": "Authors' SDP, converged, certified",
+    "value": 0.979039,
+    "kind": "certified",
+    "source": "CSDP 6.1.1 on g1-modeconv-60x96-pbjl"
+  },
+  {
+    "step": 4,
+    "label": "Corrected constraint, CSDP, certified",
+    "value": 0.978645,
+    "kind": "certified",
+    "source": "CSDP 6.1.1 on g1-modeconv-60x96 (19 min desktop)"
+  },
+  {
+    "step": 5,
+    "label": "Corrected, cuLoRADS on L4, certified",
+    "value": 0.978666,
+    "kind": "certified",
+    "source": "runs/20261102T011047Z L4, 361 s"
+  },
+  {
+    "step": 6,
+    "label": "Corrected, SCS + Rust polish, certified",
+    "value": 0.978686,
+    "kind": "certified",
+    "source": "solver-rs polish on c8a.xlarge, 16 s"
+  },
+  {
+    "step": 7,
+    "label": "Best known design (L-BFGS)",
+    "value": 0.965906,
+    "kind": "design",
+    "source": "PhysicalBounds.jl design step"
+  },
+  {
+    "step": 8,
+    "label": "With per-pixel phase equality, certified (pending review)",
+    "value": 0.9770677,
+    "kind": "certified",
+    "source": "rmath/build_g1_im.py; docs/r-reduction.md; strict polish and identity repair agree"
+  }
 ]
