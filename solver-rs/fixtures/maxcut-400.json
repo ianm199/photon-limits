@@ -1,0 +1,21 @@
+{
+  "description": "MaxCut SDP on a random graph, n = 400, 1160 edges, seed 1400",
+  "dims": {
+    "block_sizes": [
+      400,
+      -1
+    ],
+    "m": 401
+  },
+  "expected": {
+    "source": "no closed form; compare with CSDP",
+    "value": null
+  },
+  "identity_direction_index": 401,
+  "name": "maxcut-400",
+  "sdpa_sha256": "2535480b064f6fe99f5ebda009e1b476b86b03abf551b152286996e5ef898850",
+  "sense": {
+    "offset": 0.0,
+    "scale": 1.0
+  }
+}

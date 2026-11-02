@@ -1,0 +1,42 @@
+{
+  "blocks": [
+    {
+      "kind": "herm",
+      "n": 6,
+      "note": "",
+      "sdpa_block": 1,
+      "sdpa_size": 12
+    }
+  ],
+  "complex_native": true,
+  "deterministic": true,
+  "expected": 4.311033078616926,
+  "instance": "g0-maxeig-herm",
+  "layout": {
+    "blocks": [
+      {
+        "kind": "herm",
+        "mult": 2.0,
+        "n": 6
+      }
+    ],
+    "m": 1
+  },
+  "lbfgs_mem": 10,
+  "max_inner": 500,
+  "max_outer": 300,
+  "precision": "f64",
+  "rank_factor": 2.0,
+  "rank_steps": true,
+  "rho0": null,
+  "row_scaling": false,
+  "sdpa": "g0-maxeig-herm.dat-s",
+  "sdpa_sha256": "2043f68ccc5f035e5b5c328ff049b2ba100955b1bcd7d0be3af62eee52b8b5c3",
+  "seed": 20261101,
+  "sense": {
+    "offset": 0.0,
+    "scale": 1.0
+  },
+  "solver": "solver-rs 0.1.0",
+  "tol": 1e-6
+}

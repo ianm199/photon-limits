@@ -1,0 +1,29 @@
+{
+  "best_certified": {
+    "certified_bound": 413.7088334735161,
+    "iter": 18
+  },
+  "dinf": 3.86004701259328e-9,
+  "dual_obj": 413.7088113728904,
+  "expected": null,
+  "final_certificate": {
+    "certified_bound": 413.7088334735161,
+    "certifier_source_sha256": "1e3cb43e7cf8756372696fd099d6310d8961800f0cc773dea5d029a1cb866c7e",
+    "correction_t": 1.1050312851421785e-7,
+    "iter": 18,
+    "raw_objective": 413.7088113728904,
+    "status": "certified",
+    "y_file": "duals/y_000018.txt",
+    "y_sha256": "24f65c7a2ceb3c98be8229924e60977a5890751cf9d7cfa031c028205d16f827"
+  },
+  "gap": 6.374302469134406e-7,
+  "outer_iters": 18,
+  "pinf": 7.738376639084617e-7,
+  "primal_obj": 413.7093394316768,
+  "rank": [
+    8,
+    1
+  ],
+  "raw_physical_bound": 413.7088113728904,
+  "status": "converged"
+}

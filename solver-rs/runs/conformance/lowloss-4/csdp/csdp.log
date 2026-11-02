@@ -1,0 +1,43 @@
+Iter:  0 Ap: 0.00e+00 Pobj:  6.9695125e+06 Ad: 0.00e+00 Dobj:  0.0000000e+00 
+Iter:  1 Ap: 9.54e-01 Pobj:  4.9752094e+05 Ad: 1.00e+00 Dobj:  1.4247109e+06 
+Iter:  2 Ap: 9.42e-01 Pobj:  9.9581455e+04 Ad: 1.00e+00 Dobj:  1.0207825e+06 
+Iter:  3 Ap: 9.50e-01 Pobj:  9.0320681e+04 Ad: 9.63e-01 Dobj:  1.7579923e+05 
+Iter:  4 Ap: 9.29e-01 Pobj:  1.3863489e+05 Ad: 9.87e-01 Dobj:  1.3792870e+05 
+Iter:  5 Ap: 4.84e-01 Pobj:  1.3738152e+05 Ad: 5.70e-01 Dobj:  1.3445499e+05 
+Iter:  6 Ap: 2.90e-01 Pobj:  1.3560995e+05 Ad: 2.49e-01 Dobj:  1.3367827e+05 
+Iter:  7 Ap: 1.49e-01 Pobj:  1.3483598e+05 Ad: 2.83e-01 Dobj:  1.3293685e+05 
+Iter:  8 Ap: 1.24e-01 Pobj:  1.3401604e+05 Ad: 5.11e-01 Dobj:  1.3219295e+05 
+Iter:  9 Ap: 1.59e-01 Pobj:  1.3299007e+05 Ad: 8.70e-01 Dobj:  1.3145717e+05 
+Iter: 10 Ap: 2.02e-01 Pobj:  1.3207153e+05 Ad: 1.00e+00 Dobj:  1.3081854e+05 
+Iter: 11 Ap: 3.51e-01 Pobj:  1.3157850e+05 Ad: 8.42e-01 Dobj:  1.3017583e+05 
+Iter: 12 Ap: 1.96e-01 Pobj:  1.3110152e+05 Ad: 1.00e+00 Dobj:  1.2947087e+05 
+Iter: 13 Ap: 5.43e-01 Pobj:  1.3085801e+05 Ad: 1.00e+00 Dobj:  1.2848582e+05 
+Iter: 14 Ap: 3.80e-01 Pobj:  1.3049597e+05 Ad: 7.75e-01 Dobj:  1.2707627e+05 
+Iter: 15 Ap: 1.07e-01 Pobj:  1.3036572e+05 Ad: 1.00e+00 Dobj:  1.2197320e+05 
+Iter: 16 Ap: 4.42e-01 Pobj:  1.3003030e+05 Ad: 1.00e+00 Dobj:  1.1114582e+05 
+Iter: 17 Ap: 3.14e-01 Pobj:  1.2986067e+05 Ad: 1.00e+00 Dobj:  3.8864650e+04 
+Iter: 18 Ap: 2.66e-01 Pobj:  1.1564289e+05 Ad: 1.88e-02 Dobj:  1.5301706e+04 
+Iter: 19 Ap: 7.94e-01 Pobj:  2.3054748e+04 Ad: 9.71e-01 Dobj:  1.1572141e+05 
+Iter: 20 Ap: 3.98e-02 Pobj:  8.2460443e+03 Ad: 2.02e-01 Dobj:  1.8971720e+04 
+Iter: 21 Ap: 5.91e-01 Pobj:  4.4714973e+03 Ad: 8.93e-01 Dobj:  1.4980905e+04 
+Iter: 22 Ap: 1.00e+00 Pobj:  1.0912637e+04 Ad: 1.00e+00 Dobj:  1.5145750e+04 
+Iter: 23 Ap: 1.00e+00 Pobj:  1.2681435e+04 Ad: 9.99e-01 Dobj:  1.3111454e+04 
+Iter: 24 Ap: 1.00e+00 Pobj:  1.3005620e+04 Ad: 9.70e-01 Dobj:  1.3025746e+04 
+Iter: 25 Ap: 1.00e+00 Pobj:  1.3021074e+04 Ad: 9.67e-01 Dobj:  1.3021951e+04 
+Iter: 26 Ap: 1.00e+00 Pobj:  1.3021829e+04 Ad: 9.68e-01 Dobj:  1.3021775e+04 
+Iter: 27 Ap: 1.00e+00 Pobj:  1.3021866e+04 Ad: 9.70e-01 Dobj:  1.3021767e+04 
+Iter: 28 Ap: 1.00e+00 Pobj:  1.3021881e+04 Ad: 9.72e-01 Dobj:  1.3021858e+04 
+Iter: 29 Ap: 1.00e+00 Pobj:  1.3021971e+04 Ad: 9.68e-01 Dobj:  1.3021868e+04 
+Iter: 30 Ap: 1.00e+00 Pobj:  1.3021868e+04 Ad: 9.87e-01 Dobj:  1.3021868e+04 
+Success: SDP solved
+Primal objective value: 1.3021868e+04 
+Dual objective value: 1.3021868e+04 
+Relative primal infeasibility: 2.01e-16 
+Relative dual infeasibility: 1.88e-10 
+Real Relative Gap: -8.58e-10 
+XZ Relative Gap: 1.58e-11 
+DIMACS error measures: 2.01e-16 0.00e+00 8.78e-10 0.00e+00 -8.58e-10 1.58e-11
+Elements time: 0.000189 
+Factor time: 0.000002 
+Other time: 0.004598 
+Total time: 0.004789 

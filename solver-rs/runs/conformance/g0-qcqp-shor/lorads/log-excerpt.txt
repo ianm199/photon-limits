@@ -1,0 +1,101 @@
+-----------------------------------------------------------
+  L         OOO      RRRR       A      DDDD       SSS 
+  L        O   O     R   R     A A     D   D     S    
+  L        O   O     RRRR     AAAAA    D   D      SSS 
+  L        O   O     R  R     A   A    D   D         S
+  LLLLL     OOO      R   R    A   A    DDDD       SSS 
+-----------------------------------------------------------
+Input parameters:
+----------------------------------------------
+fname = ./instances/g0-qcqp-shor.dat-s
+initRho = 0.000000
+rhoMax = 5000.000000
+rhoCellingALM = 100000000.000000
+rhoCellingADMM = 1000000.000000
+maxALMIter = 200
+maxADMMIter = 10000
+timesLogRank = 2.000000
+rhoFreq = 5
+rhoFactor = 1.200000
+ALMRhoFactor = 2.000000
+phase1Tol = 0.001000
+phase2Tol = 0.000010
+timeSecLimit = 3600.000000
+heuristicFactor = 1.000000
+lbfgsListLength = 2
+endTauTol = 0.000000
+endALMSubTol = 0.000000
+l2Rescaling = 0
+reoptLevel = 2
+dyrankLevel = 2
+highAccMode = 0
+----------------------------------------------
+Reading SDPA file in 0.000070 seconds 
+nConstrs = 10, sdp nBlks = 1, lp Cols = 9
+Pre-solver starts 
+  Processing the cones 
+  End preprocess 
+-----------------------------------------------------------------------
+Start solving by ALM and ADMM
+-----------------------------------------------------------------------
+ALM OuterIter:0 InnerIter:12 pObj:-8.30363e+01 dObj:-3.75906e+01 pInfea(1):5.92478e-01 pInfea(Inf):1.18496e+01 pdGap:3.73648e-01 rho:0.67 Time:0.00
+ALM OuterIter:1 InnerIter:16 pObj:-3.77051e+01 dObj:-3.40553e+01 pInfea(1):9.39485e-02 pInfea(Inf):1.87897e+00 pdGap:5.01625e-02 rho:1.33 Time:0.00
+ALM OuterIter:2 InnerIter:26 pObj:-3.63898e+01 dObj:-3.16448e+01 pInfea(1):6.53847e-02 pInfea(Inf):1.30769e+00 pdGap:6.87328e-02 rho:2.67 Time:0.00
+ALM OuterIter:3 InnerIter:60 pObj:-3.28647e+01 dObj:-3.20641e+01 pInfea(1):1.58540e-02 pInfea(Inf):3.17080e-01 pdGap:1.21445e-02 rho:5.33 Time:0.00
+ALM OuterIter:4 InnerIter:63 pObj:-3.28119e+01 dObj:-3.15102e+01 pInfea(1):1.58147e-02 pInfea(Inf):3.16294e-01 pdGap:1.99268e-02 rho:10.67 Time:0.00
+ALM OuterIter:5 InnerIter:67 pObj:-3.28208e+01 dObj:-3.04648e+01 pInfea(1):1.58115e-02 pInfea(Inf):3.16231e-01 pdGap:3.66479e-02 rho:21.33 Time:0.00
+ALM OuterIter:6 InnerIter:71 pObj:-3.28200e+01 dObj:-2.83052e+01 pInfea(1):1.58114e-02 pInfea(Inf):3.16228e-01 pdGap:7.26730e-02 rho:42.67 Time:0.00
+ALM OuterIter:7 InnerIter:78 pObj:-3.28197e+01 dObj:-2.40564e+01 pInfea(1):1.58114e-02 pInfea(Inf):3.16228e-01 pdGap:1.51414e-01 rho:85.33 Time:0.00
+ALM OuterIter:8 InnerIter:80 pObj:-3.28196e+01 dObj:-1.55197e+01 pInfea(1):1.58114e-02 pInfea(Inf):3.16228e-01 pdGap:3.50631e-01 rho:170.67 Time:0.00
+ALM OuterIter:9 InnerIter:83 pObj:-3.28197e+01 dObj:1.54682e+00 pInfea(1):1.58114e-02 pInfea(Inf):3.16228e-01 pdGap:9.71725e-01 rho:341.33 Time:0.00
+-----------------------------------------------------------------------
+Exit ALM:
+ALM OuterIter:10 InnerIter:255 pObj:-2.98340e+01 dObj:-2.98361e+01 pInfea(1):1.12055e-05 pInfea(Inf):2.24111e-04 pdGap:3.43985e-05 rho:341.33 Time:0.00
+-----------------------------------------------------------------------
+ADMM Iter:0 pObj:-2.98344e+01 dObj:-2.98361e+01 pInfea(1):8.06580e-06 pInfea(Inf):1.61316e-04 pdGap:2.65297e-05 rho:341.33 cgIter:14 Time:0.00
+ADMM Iter:21 pObj:-2.98360e+01 dObj:-2.95651e+01 pInfea(1):2.65209e-07 pInfea(Inf):5.30418e-06 pdGap:4.48496e-03 rho:707.79 cgIter:69 Time:0.00
+******  reopt parameter:5.000
+ALM OuterIter:11 InnerIter:306 pObj:-2.98361e+01 dObj:-2.98361e+01 pInfea(1):1.84421e-08 pInfea(Inf):3.68841e-07 pdGap:6.06908e-08 rho:1415.58 Time:0.00
+-----------------------------------------------------------------------
+Exit ALM:
+... (85 lines, truncated copy; full log git-ignored)
+ALM OuterIter:5 InnerIter:67 pObj:-3.28208e+01 dObj:-3.04648e+01 pInfea(1):1.58115e-02 pInfea(Inf):3.16231e-01 pdGap:3.66479e-02 rho:21.33 Time:0.00
+ALM OuterIter:6 InnerIter:71 pObj:-3.28200e+01 dObj:-2.83052e+01 pInfea(1):1.58114e-02 pInfea(Inf):3.16228e-01 pdGap:7.26730e-02 rho:42.67 Time:0.00
+ALM OuterIter:7 InnerIter:78 pObj:-3.28197e+01 dObj:-2.40564e+01 pInfea(1):1.58114e-02 pInfea(Inf):3.16228e-01 pdGap:1.51414e-01 rho:85.33 Time:0.00
+ALM OuterIter:8 InnerIter:80 pObj:-3.28196e+01 dObj:-1.55197e+01 pInfea(1):1.58114e-02 pInfea(Inf):3.16228e-01 pdGap:3.50631e-01 rho:170.67 Time:0.00
+ALM OuterIter:9 InnerIter:83 pObj:-3.28197e+01 dObj:1.54682e+00 pInfea(1):1.58114e-02 pInfea(Inf):3.16228e-01 pdGap:9.71725e-01 rho:341.33 Time:0.00
+-----------------------------------------------------------------------
+Exit ALM:
+ALM OuterIter:10 InnerIter:255 pObj:-2.98340e+01 dObj:-2.98361e+01 pInfea(1):1.12055e-05 pInfea(Inf):2.24111e-04 pdGap:3.43985e-05 rho:341.33 Time:0.00
+-----------------------------------------------------------------------
+ADMM Iter:0 pObj:-2.98344e+01 dObj:-2.98361e+01 pInfea(1):8.06580e-06 pInfea(Inf):1.61316e-04 pdGap:2.65297e-05 rho:341.33 cgIter:14 Time:0.00
+ADMM Iter:21 pObj:-2.98360e+01 dObj:-2.95651e+01 pInfea(1):2.65209e-07 pInfea(Inf):5.30418e-06 pdGap:4.48496e-03 rho:707.79 cgIter:69 Time:0.00
+******  reopt parameter:5.000
+ALM OuterIter:11 InnerIter:306 pObj:-2.98361e+01 dObj:-2.98361e+01 pInfea(1):1.84421e-08 pInfea(Inf):3.68841e-07 pdGap:6.06908e-08 rho:1415.58 Time:0.00
+-----------------------------------------------------------------------
+Exit ALM:
+ALM OuterIter:12 InnerIter:310 pObj:-2.98361e+01 dObj:-2.98361e+01 pInfea(1):3.10685e-09 pInfea(Inf):6.21369e-08 pdGap:1.41257e-08 rho:2831.16 Time:0.00
+-----------------------------------------------------------------------
+-----------------------------------------------------------------------
+Dual infeasibility: l_1 = 0.000000, l_inf = 0.000000, l_2 = 0.000000
+-----------------------------------------------------------------------
+final rank: 
+
+-----------------------------------------------------------------------
+End Program due to reaching `Official terminate criteria`:
+-----------------------------------------------------------------------
+Objective function Value are:
+	 1.Primal Objective:            : -2.983605e+01
+	 2.Dual Objective:              : -2.983605e+01
+Dimacs Error are:
+	 1.Constraint Violation(1)      : 3.106846e-09
+	 2.Dual Infeasibility(1)        : 0.000000e+00
+	 3.Primal Dual Gap              : 1.412574e-08
+	 4.Primal Variable Semidefinite : 0.000000e+00
+	 5.Constraint Violation(Inf)    : 6.213693e-08
+	 6.Dual Infeasibility(Inf)      : 0.000000e+00
+-----------------------------------------------------------------------
+initial solving: 0.001048
+all_time - all_dual_infea: 0.001259
+all_dual_infea: 0.000530
+all_time: 0.001789

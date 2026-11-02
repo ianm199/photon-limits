@@ -1,0 +1,27 @@
+Iter:  0 Ap: 0.00e+00 Pobj:  5.2196921e+05 Ad: 0.00e+00 Dobj:  0.0000000e+00 
+Iter:  1 Ap: 9.59e-01 Pobj:  2.1229211e+04 Ad: 1.00e+00 Dobj:  2.2831340e+03 
+Iter:  2 Ap: 9.58e-01 Pobj:  9.7160741e+02 Ad: 1.00e+00 Dobj:  2.0332560e+03 
+Iter:  3 Ap: 1.00e+00 Pobj:  8.3467175e+01 Ad: 1.00e+00 Dobj:  1.1865568e+03 
+Iter:  4 Ap: 1.00e+00 Pobj:  8.5286067e+01 Ad: 1.00e+00 Dobj:  1.8235782e+02 
+Iter:  5 Ap: 1.00e+00 Pobj:  1.0620487e+02 Ad: 1.00e+00 Dobj:  1.4874429e+02 
+Iter:  6 Ap: 1.00e+00 Pobj:  1.2208502e+02 Ad: 1.00e+00 Dobj:  1.3826877e+02 
+Iter:  7 Ap: 1.00e+00 Pobj:  1.2800796e+02 Ad: 1.00e+00 Dobj:  1.3306255e+02 
+Iter:  8 Ap: 1.00e+00 Pobj:  1.3131995e+02 Ad: 1.00e+00 Dobj:  1.3187344e+02 
+Iter:  9 Ap: 9.87e-01 Pobj:  1.3176140e+02 Ad: 9.89e-01 Dobj:  1.3179762e+02 
+Iter: 10 Ap: 1.00e+00 Pobj:  1.3179201e+02 Ad: 1.00e+00 Dobj:  1.3179373e+02 
+Iter: 11 Ap: 1.00e+00 Pobj:  1.3179363e+02 Ad: 1.00e+00 Dobj:  1.3179355e+02 
+Iter: 12 Ap: 1.00e+00 Pobj:  1.3179372e+02 Ad: 1.00e+00 Dobj:  1.3179367e+02 
+Iter: 13 Ap: 1.00e+00 Pobj:  1.3179372e+02 Ad: 1.00e+00 Dobj:  1.3179372e+02 
+Iter: 14 Ap: 9.48e-01 Pobj:  1.3179372e+02 Ad: 9.59e-01 Dobj:  1.3179372e+02 
+Success: SDP solved
+Primal objective value: 1.3179372e+02 
+Dual objective value: 1.3179372e+02 
+Relative primal infeasibility: 8.69e-13 
+Relative dual infeasibility: 6.40e-10 
+Real Relative Gap: -4.30e-10 
+XZ Relative Gap: 4.72e-11 
+DIMACS error measures: 8.71e-13 0.00e+00 2.72e-09 0.00e+00 -4.30e-10 4.72e-11
+Elements time: 0.000252 
+Factor time: 0.000147 
+Other time: 0.007525 
+Total time: 0.007923 

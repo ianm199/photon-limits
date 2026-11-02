@@ -1,0 +1,21 @@
+{
+  "description": "Complex phase synchronization, n = 400 complex (800 real), 1210 edges with random unit phases, seed 2400; maximize Re tr(WX) s.t. X_ii = 1, embedded so the value is 2 Re tr(WX)",
+  "dims": {
+    "block_sizes": [
+      800,
+      -1
+    ],
+    "m": 401
+  },
+  "expected": {
+    "source": "no closed form; compare with CSDP",
+    "value": null
+  },
+  "identity_direction_index": 401,
+  "name": "phase-400",
+  "sdpa_sha256": "b4425a49794b033a0387196db049074d16118b8b86a1806c5a6265f367fd53e8",
+  "sense": {
+    "offset": 0.0,
+    "scale": 1.0
+  }
+}

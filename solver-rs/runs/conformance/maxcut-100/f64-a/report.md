@@ -1,0 +1,44 @@
+# runs/conformance/maxcut-100/f64-a/
+
+instance `maxcut-100`, precision f64, complex-native false, row scaling false, deterministic true
+
+| quantity | value |
+|---|---|
+| status | converged |
+| outer / inner iterations | 16 / 1081 |
+| primal objective ⟨F₀,X⟩ | 251.9508071828 |
+| dual objective cᵀy (not a bound) | 251.9509354238 |
+| final certificate | 251.9509987302 (certified) |
+| expected | — |
+| pinf / dinf / gap | 5.0e-7 / 1.7e-8 / 2.5e-7 |
+| final rank | [15,1] |
+| solver wall time | 0.0944 s |
+| peak RSS | 5.9 MiB |
+| bytes: factors / lbfgs / operator | 12008 / 240160 / 34875 |
+
+## Kernel profile
+
+| kernel | calls | flops | time (ms) | time share |
+|---|---:|---:|---:|---:|
+| outer_product | 2223 | 40052986 | 14.395 | 15.3% |
+| spmv_a | 2223 | 2698722 | 1.584 | 1.7% |
+| spmv_at | 1107 | 1343898 | 0.930 | 1.0% |
+| spmm_s | 1107 | 23461398 | 5.359 | 5.7% |
+| lbfgs | 2162 | 126595093 | 47.240 | 50.1% |
+| vector | 4349 | 16143060 | 5.317 | 5.6% |
+| line_search | 1091 | 1612498 | 0.769 | 0.8% |
+| eig | 52 | 234000026 | 17.593 | 18.6% |
+| untimed | 0 | 0 | 1.191 | 1.3% |
+
+Per inner iteration: 87.3 µs.
+
+## Anytime certified bound
+
+| iter | solver s | status | certified bound | shift t |
+|---:|---:|---|---:|---:|
+| 5 | 0.0106 | certified | 575.8992429359 | 4.2e-7 |
+| 10 | 0.0256 | certified | 763.1028293035 | 2.6e0 |
+| 15 | 0.0899 | certified | 251.9512278528 | 2.2e-6 |
+| 16 | 0.0944 | certified | 251.9509987302 | 3.2e-7 |
+
+chart: runs/conformance/maxcut-100/f64-a/chart.svg

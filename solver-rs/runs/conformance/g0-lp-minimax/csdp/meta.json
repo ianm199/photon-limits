@@ -1,0 +1,9 @@
+{
+  "identity_direction_index": 2,
+  "sense": {
+    "scale": 1.0,
+    "offset": 0.0,
+    "note": "physical_bound = t = (max p - min p) / 2"
+  },
+  "sdpa_sha256": "3e57757c361a2db92ef05a54a97b176e3c5fe3e34fce96b70d20e76681b0004f"
+}

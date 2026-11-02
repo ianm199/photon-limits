@@ -1,0 +1,54 @@
+{
+  "blocks": [
+    {
+      "kind": "sym",
+      "n": 9,
+      "note": "",
+      "sdpa_block": 1,
+      "sdpa_size": 9
+    },
+    {
+      "kind": "lp",
+      "n": 9,
+      "note": "",
+      "sdpa_block": 2,
+      "sdpa_size": -9
+    }
+  ],
+  "complex_native": false,
+  "deterministic": true,
+  "expected": null,
+  "instance": "g0-qcqp-shor",
+  "layout": {
+    "blocks": [
+      {
+        "kind": "sym",
+        "mult": 1.0,
+        "n": 9
+      },
+      {
+        "kind": "lp",
+        "mult": 1.0,
+        "n": 9
+      }
+    ],
+    "m": 10
+  },
+  "lbfgs_mem": 10,
+  "max_inner": 500,
+  "max_outer": 300,
+  "precision": "f64",
+  "rank_factor": 2.0,
+  "rank_steps": true,
+  "rho0": null,
+  "row_scaling": false,
+  "sdpa": "g0-qcqp-shor.dat-s",
+  "sdpa_sha256": "e5d3ec2979c5d6a3558e7ac3847923e264f30b4afeaa19d4b1542966de6e2b41",
+  "seed": 20261101,
+  "sense": {
+    "offset": 0.0,
+    "scale": 1.0
+  },
+  "solver": "solver-rs 0.1.0",
+  "tol": 1e-6
+}

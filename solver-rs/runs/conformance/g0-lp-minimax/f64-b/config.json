@@ -1,0 +1,42 @@
+{
+  "blocks": [
+    {
+      "kind": "lp",
+      "n": 14,
+      "note": "",
+      "sdpa_block": 1,
+      "sdpa_size": -14
+    }
+  ],
+  "complex_native": false,
+  "deterministic": true,
+  "expected": 2.375,
+  "instance": "g0-lp-minimax",
+  "layout": {
+    "blocks": [
+      {
+        "kind": "lp",
+        "mult": 1.0,
+        "n": 14
+      }
+    ],
+    "m": 2
+  },
+  "lbfgs_mem": 10,
+  "max_inner": 500,
+  "max_outer": 300,
+  "precision": "f64",
+  "rank_factor": 2.0,
+  "rank_steps": true,
+  "rho0": null,
+  "row_scaling": false,
+  "sdpa": "g0-lp-minimax.dat-s",
+  "sdpa_sha256": "3e57757c361a2db92ef05a54a97b176e3c5fe3e34fce96b70d20e76681b0004f",
+  "seed": 20261101,
+  "sense": {
+    "offset": 0.0,
+    "scale": 1.0
+  },
+  "solver": "solver-rs 0.1.0",
+  "tol": 1e-6
+}

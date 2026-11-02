@@ -1,0 +1,141 @@
+g0-maxeig-real f64-a exit 0
+g0-maxeig-real f64-b exit 0
+g0-maxeig-real trace.jsonl identical
+g0-maxeig-real certify.jsonl identical
+g0-maxeig-real summary.json identical
+g0-maxeig-real f32 exit 0
+g0-maxeig-real lorads exit 0
+g0-maxeig-real csdp {"exit":3,"iterations":"11","primal":"3.2068061e+00","dual":"3.2068061e+00","csdp_total_time_s":"0.000625","certified":3.206806138589788,"status":"certified"}
+g0-maxeig-herm f64-a exit 0
+g0-maxeig-herm f64-b exit 0
+g0-maxeig-herm trace.jsonl identical
+g0-maxeig-herm certify.jsonl identical
+g0-maxeig-herm summary.json identical
+g0-maxeig-herm f32 exit 0
+g0-maxeig-herm cplx exit 0
+g0-maxeig-herm cplx-f32 exit 0
+g0-maxeig-herm lorads exit 0
+g0-maxeig-herm csdp {"exit":0,"iterations":"13","primal":"4.3110331e+00","dual":"4.3110331e+00","csdp_total_time_s":"0.000920","certified":4.311033083603236,"status":"certified"}
+g0-qcqp-shor f64-a exit 0
+g0-qcqp-shor f64-b exit 0
+g0-qcqp-shor trace.jsonl identical
+g0-qcqp-shor certify.jsonl identical
+g0-qcqp-shor summary.json identical
+g0-qcqp-shor f32 exit 0
+g0-qcqp-shor lorads exit 0
+g0-qcqp-shor csdp {"exit":0,"iterations":"14","primal":"2.9836053e+01","dual":"2.9836053e+01","csdp_total_time_s":"0.001011","certified":29.836053201273383,"status":"certified"}
+g0-lp-minimax f64-a exit 0
+g0-lp-minimax f64-b exit 0
+g0-lp-minimax trace.jsonl identical
+g0-lp-minimax certify.jsonl identical
+g0-lp-minimax summary.json identical
+g0-lp-minimax f32 exit 0
+g0-lp-minimax lorads exit 124
+g0-lp-minimax csdp {"exit":0,"iterations":"14","primal":"2.3750000e+00","dual":"2.3750000e+00","csdp_total_time_s":"0.000762","certified":2.375000004423844,"status":"certified"}
+maxcut-50 f64-a exit 0
+maxcut-50 f64-b exit 0
+maxcut-50 trace.jsonl identical
+maxcut-50 certify.jsonl identical
+maxcut-50 summary.json identical
+maxcut-50 f32 exit 0
+maxcut-50 lorads exit 0
+maxcut-50 csdp {"exit":0,"iterations":"15","primal":"1.3179372e+02","dual":"1.3179372e+02","csdp_total_time_s":"0.007923","certified":131.793720267212,"status":"certified"}
+maxcut-100 f64-a exit 0
+maxcut-100 f64-b exit 0
+maxcut-100 trace.jsonl identical
+maxcut-100 certify.jsonl identical
+maxcut-100 summary.json identical
+maxcut-100 f32 exit 0
+maxcut-100 lorads exit 0
+maxcut-100 csdp {"exit":3,"iterations":"15","primal":"2.5195093e+02","dual":"2.5195093e+02","csdp_total_time_s":"0.064136","certified":251.9509321276884,"status":"certified"}
+maxcut-200 f64-a exit 0
+maxcut-200 f64-b exit 0
+maxcut-200 trace.jsonl identical
+maxcut-200 certify.jsonl identical
+maxcut-200 summary.json identical
+maxcut-200 f32 exit 0
+maxcut-200 lorads exit 0
+maxcut-200 csdp {"exit":3,"iterations":"16","primal":"4.9427811e+02","dual":"4.9427808e+02","csdp_total_time_s":"0.404900","certified":494.2781194954632,"status":"certified"}
+phase-50 f64-a exit 0
+phase-50 f64-b exit 0
+phase-50 trace.jsonl identical
+phase-50 certify.jsonl identical
+phase-50 summary.json identical
+phase-50 f32 exit 0
+phase-50 cplx exit 0
+phase-50 cplx-f32 exit 0
+phase-50 lorads exit 0
+phase-50 csdp {"exit":3,"iterations":"15","primal":"4.1370881e+02","dual":"4.1370880e+02","csdp_total_time_s":"0.067546","certified":413.7088130977087,"status":"certified"}
+phase-100 f64-a exit 0
+phase-100 f64-b exit 0
+phase-100 trace.jsonl identical
+phase-100 certify.jsonl identical
+phase-100 summary.json identical
+phase-100 f32 exit 0
+phase-100 cplx exit 0
+phase-100 cplx-f32 exit 0
+phase-100 lorads exit 0
+phase-100 csdp {"exit":3,"iterations":"16","primal":"7.9022610e+02","dual":"7.9022615e+02","csdp_total_time_s":"0.385235","certified":790.2261714467462,"status":"certified"}
+phase-200 f64-a exit 0
+phase-200 f64-b exit 0
+phase-200 trace.jsonl identical
+phase-200 certify.jsonl identical
+phase-200 summary.json identical
+phase-200 f32 exit 0
+phase-200 cplx exit 0
+phase-200 cplx-f32 exit 0
+phase-200 lorads exit 0
+phase-200 csdp {"exit":3,"iterations":"16","primal":"1.6069437e+03","dual":"1.6069440e+03","csdp_total_time_s":"2.550266","certified":1606.9440835448322,"status":"certified"}
+lowloss-1 f64-a exit 0
+lowloss-1 f64-b exit 0
+lowloss-1 trace.jsonl identical
+lowloss-1 certify.jsonl identical
+lowloss-1 summary.json identical
+lowloss-1 f32 exit 0
+lowloss-1 f32-scaled exit 0
+lowloss-1 lorads exit 0
+lowloss-1 csdp {"exit":0,"iterations":"14","primal":"1.3837085e+01","dual":"1.3837085e+01","csdp_total_time_s":"0.003285","certified":13.837086475560053,"status":"certified"}
+lowloss-2 f64-a exit 0
+lowloss-2 f64-b exit 0
+lowloss-2 trace.jsonl identical
+lowloss-2 certify.jsonl identical
+lowloss-2 summary.json identical
+lowloss-2 f32 exit 0
+lowloss-2 f32-scaled exit 1
+lowloss-2 lorads exit 0
+lowloss-2 csdp {"exit":0,"iterations":"20","primal":"1.3106891e+02","dual":"1.3106891e+02","csdp_total_time_s":"0.003658","certified":131.06903439123934,"status":"certified"}
+lowloss-3 f64-a exit 0
+lowloss-3 f64-b exit 0
+lowloss-3 trace.jsonl identical
+lowloss-3 certify.jsonl identical
+lowloss-3 summary.json identical
+lowloss-3 f32 exit 1
+lowloss-3 f32-scaled exit 1
+lowloss-3 lorads exit 0
+lowloss-3 csdp {"exit":0,"iterations":"23","primal":"1.3029581e+03","dual":"1.3029644e+03","csdp_total_time_s":"0.006135","certified":1302.97663468129,"status":"certified"}
+lowloss-4 f64-a exit 0
+lowloss-4 f64-b exit 0
+lowloss-4 trace.jsonl identical
+lowloss-4 certify.jsonl identical
+lowloss-4 summary.json identical
+lowloss-4 f32 exit 1
+lowloss-4 f32-scaled exit 1
+lowloss-4 lorads exit 0
+lowloss-4 csdp {"exit":0,"iterations":"31","primal":"1.3021868e+04","dual":"1.3021868e+04","csdp_total_time_s":"0.004789","certified":13023.092169411724,"status":"certified"}
+rankdef-30 f64-a exit 0
+rankdef-30 f64-b exit 0
+rankdef-30 trace.jsonl identical
+rankdef-30 certify.jsonl identical
+rankdef-30 summary.json identical
+rankdef-30 f32 exit 0
+rankdef-30 lorads exit 0
+rankdef-30 csdp {"exit":3,"iterations":"14","primal":"6.6593206e+01","dual":"6.6593206e+01","csdp_total_time_s":"0.005215","certified":66.59320656851202,"status":"certified"}
+badscale-30 f64-a exit 1
+badscale-30 f64-b exit 1
+badscale-30 trace.jsonl identical
+badscale-30 certify.jsonl identical
+badscale-30 summary.json identical
+badscale-30 f32 exit 1
+badscale-30 f64-scaled exit 0
+badscale-30 lorads exit 0
+badscale-30 csdp {"exit":3,"iterations":"12","primal":"7.5944668e+04","dual":"7.5948471e+04","csdp_total_time_s":"0.006451","certified":75948.57856626243,"status":"certified"}

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" font-family="monospace" font-size="11">
+<rect width="960" height="400" fill="#ffffff"/>
+<rect x="60" y="30" width="380" height="300" fill="none" stroke="#444"/><text x="60" y="22" font-weight="bold">relative residuals (log10) by outer iteration</text>
+<text x="56" y="334" text-anchor="end">1e-16</text><line x1="60" x2="440" y1="330" y2="330" stroke="#eee"/>
+<text x="56" y="267.33333333333337" text-anchor="end">1e-12</text><line x1="60" x2="440" y1="263.33333333333337" y2="263.33333333333337" stroke="#eee"/>
+<text x="56" y="200.66666666666669" text-anchor="end">1e-8</text><line x1="60" x2="440" y1="196.66666666666669" y2="196.66666666666669" stroke="#eee"/>
+<text x="56" y="134" text-anchor="end">1e-4</text><line x1="60" x2="440" y1="130" y2="130" stroke="#eee"/>
+<text x="56" y="67.33333333333334" text-anchor="end">1e0</text><line x1="60" x2="440" y1="63.33333333333335" y2="63.33333333333335" stroke="#eee"/>
+<text x="440" y="344" text-anchor="end">20</text>
+<polyline fill="none" stroke="#1f77b4" stroke-width="1.5" points="79.0,57.1 98.0,78.6 117.0,78.8 136.0,79.1 155.0,79.6 174.0,80.5 193.0,81.4 212.0,82.9 231.0,84.2 250.0,84.9 269.0,89.5 288.0,110.5 307.0,123.2 326.0,130.9 345.0,138.0 364.0,145.0 383.0,151.9 402.0,158.6 421.0,165.3 440.0,169.4"/>
+<text x="68" y="44" fill="#1f77b4">pinf</text>
+<polyline fill="none" stroke="#d62728" stroke-width="1.5" points="79.0,330.0 98.0,330.0 117.0,330.0 136.0,168.6 155.0,116.8 174.0,132.4 193.0,144.5 212.0,114.6 231.0,109.4 250.0,105.9 269.0,104.9 288.0,151.7 307.0,330.0 326.0,184.7 345.0,179.1 364.0,203.4 383.0,204.0 402.0,204.9 421.0,330.0 440.0,193.7"/>
+<text x="128" y="44" fill="#d62728">dinf</text>
+<polyline fill="none" stroke="#2ca02c" stroke-width="1.5" points="79.0,67.7 98.0,100.0 117.0,97.0 136.0,93.8 155.0,90.4 174.0,87.7 193.0,84.2 212.0,81.6 231.0,78.9 250.0,74.8 269.0,74.4 288.0,108.8 307.0,119.6 326.0,125.9 345.0,133.1 364.0,140.2 383.0,147.4 402.0,154.0 421.0,162.2 440.0,165.3"/>
+<text x="188" y="44" fill="#2ca02c">gap</text>
+<rect x="540" y="30" width="380" height="300" fill="none" stroke="#444"/><text x="540" y="22" font-weight="bold">anytime bound vs solver seconds</text>
+<text x="536" y="38" text-anchor="end">1184.441595530</text><text x="536" y="330" text-anchor="end">710.051229837</text>
+<text x="920" y="344" text-anchor="end">0.180 s</text>
+<polyline fill="none" stroke="#9467bd" stroke-width="1.2" points="546.1,24.0 552.3,24.0 558.7,24.0 562.5,24.0 567.6,24.0 579.4,24.0 584.7,24.0 595.7,24.0 620.5,24.0 634.3,104.4 664.6,280.0 731.2,279.2 760.7,279.3 775.2,279.3 795.1,279.3 829.9,279.3 851.8,279.3 873.6,279.3 904.0,279.3 920.0,279.3"/>
+<polyline fill="none" stroke="#ff7f0e" stroke-width="2" points="567.6,24.0 634.3,80.0 795.1,279.3 920.0,279.3"/>
+<circle cx="567.6" cy="24.0" r="3" fill="#ff7f0e"/>
+<circle cx="634.3" cy="80.0" r="3" fill="#ff7f0e"/>
+<circle cx="795.1" cy="279.3" r="3" fill="#ff7f0e"/>
+<circle cx="920.0" cy="279.3" r="3" fill="#ff7f0e"/>
+<text x="540" y="358" fill="#9467bd">raw cᵀy (not a bound)</text><text x="710" y="358" fill="#ff7f0e">best certified so far (dots: each)</text>
+</svg>

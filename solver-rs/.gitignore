@@ -1,0 +1,8 @@
+target/
+target-dev/
+# Per-iteration dual files and certifier outputs; certify.jsonl keeps their sha256 and result.
+runs/**/duals/
+# LoRADS prints one line per iteration and spins for its full timeout on failures.
+runs/**/lorads/log.txt
+# CSDP solution files hold the full primal and dual matrices.
+runs/**/csdp/csdp.sol

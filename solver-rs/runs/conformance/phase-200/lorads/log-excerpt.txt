@@ -1,0 +1,101 @@
+-----------------------------------------------------------
+  L         OOO      RRRR       A      DDDD       SSS 
+  L        O   O     R   R     A A     D   D     S    
+  L        O   O     RRRR     AAAAA    D   D      SSS 
+  L        O   O     R  R     A   A    D   D         S
+  LLLLL     OOO      R   R    A   A    DDDD       SSS 
+-----------------------------------------------------------
+Input parameters:
+----------------------------------------------
+fname = ./solver-rs/fixtures/phase-200.dat-s
+initRho = 0.000000
+rhoMax = 5000.000000
+rhoCellingALM = 100000000.000000
+rhoCellingADMM = 1000000.000000
+maxALMIter = 200
+maxADMMIter = 10000
+timesLogRank = 2.000000
+rhoFreq = 5
+rhoFactor = 1.200000
+ALMRhoFactor = 2.000000
+phase1Tol = 0.001000
+phase2Tol = 0.000010
+timeSecLimit = 3600.000000
+heuristicFactor = 1.000000
+lbfgsListLength = 2
+endTauTol = 0.000000
+endALMSubTol = 0.000000
+l2Rescaling = 0
+reoptLevel = 2
+dyrankLevel = 2
+highAccMode = 0
+----------------------------------------------
+Reading SDPA file in 0.000931 seconds 
+nConstrs = 201, sdp nBlks = 1, lp Cols = 1
+Pre-solver starts 
+  Processing the cones 
+  End preprocess 
+-----------------------------------------------------------------------
+Start solving by ALM and ADMM
+-----------------------------------------------------------------------
+ALM OuterIter:0 InnerIter:54 pObj:-3.78576e+03 dObj:-3.42816e+03 pInfea(1):4.66678e-02 pInfea(Inf):5.60480e+01 pdGap:4.95640e-02 rho:0.10 Time:0.01
+ALM OuterIter:1 InnerIter:132 pObj:-3.49501e+03 dObj:-2.96932e+03 pInfea(1):2.84908e-02 pInfea(Inf):3.42175e+01 pdGap:8.13101e-02 rho:0.20 Time:0.03
+ALM OuterIter:2 InnerIter:175 pObj:-3.34843e+03 dObj:-2.58769e+03 pInfea(1):2.46604e-02 pInfea(Inf):2.96171e+01 pdGap:1.28133e-01 rho:0.40 Time:0.04
+ALM OuterIter:3 InnerIter:297 pObj:-3.22721e+03 dObj:-1.61467e+03 pInfea(1):2.35284e-02 pInfea(Inf):2.82576e+01 pdGap:3.32971e-01 rho:0.80 Time:0.06
+ALM OuterIter:4 InnerIter:311 pObj:-3.21450e+03 dObj:-9.75456e+02 pInfea(1):2.34994e-02 pInfea(Inf):2.82227e+01 pdGap:5.34256e-01 rho:1.60 Time:0.06
+ALM OuterIter:5 InnerIter:346 pObj:-3.20606e+03 dObj:1.57084e+03 pInfea(1):2.34920e-02 pInfea(Inf):2.82139e+01 pdGap:9.99791e-01 rho:3.20 Time:0.07
+ALM OuterIter:6 InnerIter:358 pObj:-3.20533e+03 dObj:4.11814e+03 pInfea(1):2.34919e-02 pInfea(Inf):2.82138e+01 pdGap:9.99863e-01 rho:6.40 Time:0.07
+ALM OuterIter:7 InnerIter:1542 pObj:-1.60695e+03 dObj:-1.60696e+03 pInfea(1):2.86431e-06 pInfea(Inf):3.44004e-03 pdGap:1.68472e-06 rho:12.80 Time:0.30
+-----------------------------------------------------------------------
+Exit ALM:
+ALM OuterIter:8 InnerIter:1544 pObj:-1.60695e+03 dObj:-1.60696e+03 pInfea(1):3.09918e-07 pInfea(Inf):3.72212e-04 pdGap:2.56434e-06 rho:12.80 Time:0.30
+-----------------------------------------------------------------------
+-----------------------------------------------------------------------
+Dual infeasibility: l_1 = 0.000000, l_inf = 0.000029, l_2 = 0.000001
+-----------------------------------------------------------------------
+final rank: 
+
+-----------------------------------------------------------------------
+End Program due to reaching `Official terminate criteria`:
+-----------------------------------------------------------------------
+... (75 lines, truncated copy; full log git-ignored)
+  Processing the cones 
+  End preprocess 
+-----------------------------------------------------------------------
+Start solving by ALM and ADMM
+-----------------------------------------------------------------------
+ALM OuterIter:0 InnerIter:54 pObj:-3.78576e+03 dObj:-3.42816e+03 pInfea(1):4.66678e-02 pInfea(Inf):5.60480e+01 pdGap:4.95640e-02 rho:0.10 Time:0.01
+ALM OuterIter:1 InnerIter:132 pObj:-3.49501e+03 dObj:-2.96932e+03 pInfea(1):2.84908e-02 pInfea(Inf):3.42175e+01 pdGap:8.13101e-02 rho:0.20 Time:0.03
+ALM OuterIter:2 InnerIter:175 pObj:-3.34843e+03 dObj:-2.58769e+03 pInfea(1):2.46604e-02 pInfea(Inf):2.96171e+01 pdGap:1.28133e-01 rho:0.40 Time:0.04
+ALM OuterIter:3 InnerIter:297 pObj:-3.22721e+03 dObj:-1.61467e+03 pInfea(1):2.35284e-02 pInfea(Inf):2.82576e+01 pdGap:3.32971e-01 rho:0.80 Time:0.06
+ALM OuterIter:4 InnerIter:311 pObj:-3.21450e+03 dObj:-9.75456e+02 pInfea(1):2.34994e-02 pInfea(Inf):2.82227e+01 pdGap:5.34256e-01 rho:1.60 Time:0.06
+ALM OuterIter:5 InnerIter:346 pObj:-3.20606e+03 dObj:1.57084e+03 pInfea(1):2.34920e-02 pInfea(Inf):2.82139e+01 pdGap:9.99791e-01 rho:3.20 Time:0.07
+ALM OuterIter:6 InnerIter:358 pObj:-3.20533e+03 dObj:4.11814e+03 pInfea(1):2.34919e-02 pInfea(Inf):2.82138e+01 pdGap:9.99863e-01 rho:6.40 Time:0.07
+ALM OuterIter:7 InnerIter:1542 pObj:-1.60695e+03 dObj:-1.60696e+03 pInfea(1):2.86431e-06 pInfea(Inf):3.44004e-03 pdGap:1.68472e-06 rho:12.80 Time:0.30
+-----------------------------------------------------------------------
+Exit ALM:
+ALM OuterIter:8 InnerIter:1544 pObj:-1.60695e+03 dObj:-1.60696e+03 pInfea(1):3.09918e-07 pInfea(Inf):3.72212e-04 pdGap:2.56434e-06 rho:12.80 Time:0.30
+-----------------------------------------------------------------------
+-----------------------------------------------------------------------
+Dual infeasibility: l_1 = 0.000000, l_inf = 0.000029, l_2 = 0.000001
+-----------------------------------------------------------------------
+final rank: 
+
+-----------------------------------------------------------------------
+End Program due to reaching `Official terminate criteria`:
+-----------------------------------------------------------------------
+Objective function Value are:
+	 1.Primal Objective:            : -1.606949e+03
+	 2.Dual Objective:              : -1.606958e+03
+Dimacs Error are:
+	 1.Constraint Violation(1)      : 3.099182e-07
+	 2.Dual Infeasibility(1)        : 2.019825e-08
+	 3.Primal Dual Gap              : 2.564335e-06
+	 4.Primal Variable Semidefinite : 0.000000e+00
+	 5.Constraint Violation(Inf)    : 3.722117e-04
+	 6.Dual Infeasibility(Inf)      : 2.919871e-05
+-----------------------------------------------------------------------
+initial solving: 0.297475
+all_time - all_dual_infea: 0.297490
+all_dual_infea: 0.045658
+all_time: 0.343148

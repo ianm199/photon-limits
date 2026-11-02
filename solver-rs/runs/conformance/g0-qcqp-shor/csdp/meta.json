@@ -1,0 +1,9 @@
+{
+  "identity_direction_index": 10,
+  "sense": {
+    "scale": 1.0,
+    "offset": 0.0,
+    "note": "physical_bound = c^T y = upper bound on the QP maximum"
+  },
+  "sdpa_sha256": "e5d3ec2979c5d6a3558e7ac3847923e264f30b4afeaa19d4b1542966de6e2b41"
+}

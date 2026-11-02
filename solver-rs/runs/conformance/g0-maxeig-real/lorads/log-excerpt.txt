@@ -1,0 +1,101 @@
+-----------------------------------------------------------
+  L         OOO      RRRR       A      DDDD       SSS 
+  L        O   O     R   R     A A     D   D     S    
+  L        O   O     RRRR     AAAAA    D   D      SSS 
+  L        O   O     R  R     A   A    D   D         S
+  LLLLL     OOO      R   R    A   A    DDDD       SSS 
+-----------------------------------------------------------
+Input parameters:
+----------------------------------------------
+fname = ./instances/g0-maxeig-real.dat-s
+initRho = 0.000000
+rhoMax = 5000.000000
+rhoCellingALM = 100000000.000000
+rhoCellingADMM = 1000000.000000
+maxALMIter = 200
+maxADMMIter = 10000
+timesLogRank = 2.000000
+rhoFreq = 5
+rhoFactor = 1.200000
+ALMRhoFactor = 2.000000
+phase1Tol = 0.001000
+phase2Tol = 0.000010
+timeSecLimit = 3600.000000
+heuristicFactor = 1.000000
+lbfgsListLength = 2
+endTauTol = 0.000000
+endALMSubTol = 0.000000
+l2Rescaling = 0
+reoptLevel = 2
+dyrankLevel = 2
+highAccMode = 0
+----------------------------------------------
+Reading SDPA file in 0.000041 seconds 
+nConstrs = 1, sdp nBlks = 1, lp Cols = 0
+Pre-solver starts 
+  Processing the cones 
+  End preprocess 
+-----------------------------------------------------------------------
+Start solving by ALM and ADMM
+-----------------------------------------------------------------------
+ALM OuterIter:0 InnerIter:7 pObj:-3.25786e+01 dObj:-3.24011e+00 pInfea(1):4.58221e+00 pInfea(Inf):9.16441e+00 pdGap:7.96837e-01 rho:0.71 Time:0.00
+ALM OuterIter:1 InnerIter:8 pObj:-3.05505e+00 dObj:-3.20679e+00 pInfea(1):2.35594e-02 pInfea(Inf):4.71188e-02 pdGap:2.08950e-02 rho:2.83 Time:0.00
+-----------------------------------------------------------------------
+Exit ALM:
+ALM OuterIter:2 InnerIter:9 pObj:-3.20878e+00 dObj:-3.20679e+00 pInfea(1):3.39207e-04 pInfea(Inf):6.78414e-04 pdGap:2.68804e-04 rho:2.83 Time:0.00
+-----------------------------------------------------------------------
+ADMM Iter:0 pObj:-3.20671e+00 dObj:-3.20679e+00 pInfea(1):9.63843e-06 pInfea(Inf):1.92769e-05 pdGap:1.08533e-05 rho:2.83 cgIter:36 Time:0.00
+ADMM Iter:17 pObj:-3.20680e+00 dObj:-3.20681e+00 pInfea(1):4.80861e-07 pInfea(Inf):9.61722e-07 pdGap:1.05759e-06 rho:4.89 cgIter:607 Time:0.00
+-----------------------------------------------------------------------
+Dual infeasibility: l_1 = 0.000000, l_inf = 0.000000, l_2 = 0.000000
+-----------------------------------------------------------------------
+final rank: 
+
+-----------------------------------------------------------------------
+End Program due to reaching `Official terminate criteria`:
+-----------------------------------------------------------------------
+Objective function Value are:
+	 1.Primal Objective:            : -3.206803e+00
+	 2.Dual Objective:              : -3.206811e+00
+Dimacs Error are:
+... (71 lines, truncated copy; full log git-ignored)
+----------------------------------------------
+Reading SDPA file in 0.000041 seconds 
+nConstrs = 1, sdp nBlks = 1, lp Cols = 0
+Pre-solver starts 
+  Processing the cones 
+  End preprocess 
+-----------------------------------------------------------------------
+Start solving by ALM and ADMM
+-----------------------------------------------------------------------
+ALM OuterIter:0 InnerIter:7 pObj:-3.25786e+01 dObj:-3.24011e+00 pInfea(1):4.58221e+00 pInfea(Inf):9.16441e+00 pdGap:7.96837e-01 rho:0.71 Time:0.00
+ALM OuterIter:1 InnerIter:8 pObj:-3.05505e+00 dObj:-3.20679e+00 pInfea(1):2.35594e-02 pInfea(Inf):4.71188e-02 pdGap:2.08950e-02 rho:2.83 Time:0.00
+-----------------------------------------------------------------------
+Exit ALM:
+ALM OuterIter:2 InnerIter:9 pObj:-3.20878e+00 dObj:-3.20679e+00 pInfea(1):3.39207e-04 pInfea(Inf):6.78414e-04 pdGap:2.68804e-04 rho:2.83 Time:0.00
+-----------------------------------------------------------------------
+ADMM Iter:0 pObj:-3.20671e+00 dObj:-3.20679e+00 pInfea(1):9.63843e-06 pInfea(Inf):1.92769e-05 pdGap:1.08533e-05 rho:2.83 cgIter:36 Time:0.00
+ADMM Iter:17 pObj:-3.20680e+00 dObj:-3.20681e+00 pInfea(1):4.80861e-07 pInfea(Inf):9.61722e-07 pdGap:1.05759e-06 rho:4.89 cgIter:607 Time:0.00
+-----------------------------------------------------------------------
+Dual infeasibility: l_1 = 0.000000, l_inf = 0.000000, l_2 = 0.000000
+-----------------------------------------------------------------------
+final rank: 
+
+-----------------------------------------------------------------------
+End Program due to reaching `Official terminate criteria`:
+-----------------------------------------------------------------------
+Objective function Value are:
+	 1.Primal Objective:            : -3.206803e+00
+	 2.Dual Objective:              : -3.206811e+00
+Dimacs Error are:
+	 1.Constraint Violation(1)      : 4.808609e-07
+	 2.Dual Infeasibility(1)        : 0.000000e+00
+	 3.Primal Dual Gap              : 1.057588e-06
+	 4.Primal Variable Semidefinite : 0.000000e+00
+	 5.Constraint Violation(Inf)    : 9.617219e-07
+	 6.Dual Infeasibility(Inf)      : 0.000000e+00
+-----------------------------------------------------------------------
+initial solving: 0.000465
+all_time - all_dual_infea: 0.000470
+all_dual_infea: 0.000100
+all_time: 0.000570

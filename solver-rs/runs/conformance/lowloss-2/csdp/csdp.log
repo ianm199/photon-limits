@@ -1,0 +1,32 @@
+Iter:  0 Ap: 0.00e+00 Pobj:  6.9350117e+04 Ad: 0.00e+00 Dobj:  0.0000000e+00 
+Iter:  1 Ap: 9.54e-01 Pobj:  4.9532492e+03 Ad: 1.00e+00 Dobj:  1.4160203e+04 
+Iter:  2 Ap: 9.42e-01 Pobj:  9.8983452e+02 Ad: 1.00e+00 Dobj:  1.0113588e+04 
+Iter:  3 Ap: 9.49e-01 Pobj:  8.9002782e+02 Ad: 9.68e-01 Dobj:  1.6229163e+03 
+Iter:  4 Ap: 8.81e-01 Pobj:  1.3343012e+03 Ad: 9.76e-01 Dobj:  1.2022554e+03 
+Iter:  5 Ap: 2.72e-01 Pobj:  1.2948918e+03 Ad: 2.78e-01 Dobj:  1.0353257e+03 
+Iter:  6 Ap: 1.29e-01 Pobj:  1.2604806e+03 Ad: 2.00e-01 Dobj:  7.8602645e+02 
+Iter:  7 Ap: 2.08e-01 Pobj:  1.1868303e+03 Ad: 1.97e-01 Dobj:  1.9708775e+02 
+Iter:  8 Ap: 1.84e-01 Pobj:  8.2194616e+02 Ad: 4.49e-01 Dobj:  9.4777218e+02 
+Iter:  9 Ap: 1.36e-01 Pobj:  6.9512336e+02 Ad: 2.76e-01 Dobj:  3.8245087e+02 
+Iter: 10 Ap: 2.52e-01 Pobj:  4.4847560e+02 Ad: 5.36e-01 Dobj:  1.5761705e+02 
+Iter: 11 Ap: 8.53e-01 Pobj:  9.1579675e+01 Ad: 1.00e+00 Dobj:  1.3755329e+02 
+Iter: 12 Ap: 1.00e+00 Pobj:  1.1837918e+02 Ad: 1.00e+00 Dobj:  1.3285823e+02 
+Iter: 13 Ap: 1.00e+00 Pobj:  1.3050662e+02 Ad: 9.92e-01 Dobj:  1.3114347e+02 
+Iter: 14 Ap: 1.00e+00 Pobj:  1.3104481e+02 Ad: 9.76e-01 Dobj:  1.3107138e+02 
+Iter: 15 Ap: 1.00e+00 Pobj:  1.3106784e+02 Ad: 9.76e-01 Dobj:  1.3106806e+02 
+Iter: 16 Ap: 1.00e+00 Pobj:  1.3106886e+02 Ad: 9.77e-01 Dobj:  1.3106792e+02 
+Iter: 17 Ap: 1.00e+00 Pobj:  1.3106891e+02 Ad: 9.79e-01 Dobj:  1.3106872e+02 
+Iter: 18 Ap: 1.00e+00 Pobj:  1.3106891e+02 Ad: 9.80e-01 Dobj:  1.3106891e+02 
+Iter: 19 Ap: 9.59e-01 Pobj:  1.3106891e+02 Ad: 9.59e-01 Dobj:  1.3106891e+02 
+Success: SDP solved
+Primal objective value: 1.3106891e+02 
+Dual objective value: 1.3106891e+02 
+Relative primal infeasibility: 7.46e-11 
+Relative dual infeasibility: 5.23e-10 
+Real Relative Gap: 2.27e-08 
+XZ Relative Gap: 1.63e-11 
+DIMACS error measures: 7.46e-11 0.00e+00 2.44e-09 0.00e+00 2.27e-08 1.63e-11
+Elements time: 0.000124 
+Factor time: 0.000002 
+Other time: 0.003532 
+Total time: 0.003658 

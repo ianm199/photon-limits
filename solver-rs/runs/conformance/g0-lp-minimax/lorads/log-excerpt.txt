@@ -1,0 +1,101 @@
+-----------------------------------------------------------
+  L         OOO      RRRR       A      DDDD       SSS 
+  L        O   O     R   R     A A     D   D     S    
+  L        O   O     RRRR     AAAAA    D   D      SSS 
+  L        O   O     R  R     A   A    D   D         S
+  LLLLL     OOO      R   R    A   A    DDDD       SSS 
+-----------------------------------------------------------
+Input parameters:
+----------------------------------------------
+fname = ./instances/g0-lp-minimax.dat-s
+initRho = 0.000000
+rhoMax = 5000.000000
+rhoCellingALM = 100000000.000000
+rhoCellingADMM = 1000000.000000
+maxALMIter = 200
+maxADMMIter = 10000
+timesLogRank = 2.000000
+rhoFreq = 5
+rhoFactor = 1.200000
+ALMRhoFactor = 2.000000
+phase1Tol = 0.001000
+phase2Tol = 0.000010
+timeSecLimit = 3600.000000
+heuristicFactor = 1.000000
+lbfgsListLength = 2
+endTauTol = 0.000000
+endALMSubTol = 0.000000
+l2Rescaling = 0
+reoptLevel = 2
+dyrankLevel = 2
+highAccMode = 0
+----------------------------------------------
+Reading SDPA file in 0.000065 seconds 
+nConstrs = 2, sdp nBlks = 0, lp Cols = 14
+Pre-solver starts 
+  Processing the cones 
+  End preprocess 
+-----------------------------------------------------------------------
+Start solving by ALM and ADMM
+-----------------------------------------------------------------------
+-----------------------------------------------------------------------
+Exit ALM:
+ALM OuterIter:0 InnerIter:0 pObj:-1.25263e-01 dObj:0.00000e+00 pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:1.11319e-01 rho:inf Time:0.00
+-----------------------------------------------------------------------
+ADMM Iter:0 pObj: -nan dObj:0.00000e+00 pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf cgIter:-2147483648 Time:0.00
+ADMM Iter:50 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:1000000.00 cgIter:-2147483648 Time:0.00
+ADMM Iter:100 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:1000000.00 cgIter:-2147483648 Time:0.00
+ADMM Iter:150 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:1000000.00 cgIter:-2147483648 Time:0.00
+ADMM Iter:200 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:1000000.00 cgIter:-2147483648 Time:0.00
+ADMM Iter:250 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:1000000.00 cgIter:-2147483648 Time:0.00
+ADMM Iter:300 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:1000000.00 cgIter:-2147483648 Time:0.00
+ADMM Iter:350 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:1000000.00 cgIter:-2147483648 Time:0.00
+ADMM Iter:400 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:1000000.00 cgIter:-2147483648 Time:0.00
+ADMM Iter:450 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:1000000.00 cgIter:-2147483648 Time:0.00
+ADMM Iter:500 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:1000000.00 cgIter:-2147483648 Time:0.00
+ADMM Iter:550 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:1000000.00 cgIter:-2147483648 Time:0.00
+ADMM Iter:600 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:1000000.00 cgIter:-2147483648 Time:0.00
+ADMM Iter:650 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:1000000.00 cgIter:-2147483648 Time:0.00
+ADMM Iter:700 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:1000000.00 cgIter:-2147483648 Time:0.00
+ADMM Iter:750 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:1000000.00 cgIter:-2147483648 Time:0.00
+... (21192959 lines, truncated copy; full log git-ignored)
+ALM OuterIter:21192676 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf Time:59.95
+ALM OuterIter:21192677 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf Time:59.95
+ALM OuterIter:21192678 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf Time:59.95
+ALM OuterIter:21192679 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf Time:59.95
+ALM OuterIter:21192680 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf Time:59.95
+ALM OuterIter:21192681 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf Time:59.95
+ALM OuterIter:21192682 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf Time:59.95
+ALM OuterIter:21192683 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf Time:59.95
+ALM OuterIter:21192684 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf Time:59.95
+ALM OuterIter:21192685 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf Time:59.95
+ALM OuterIter:21192686 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf Time:59.95
+ALM OuterIter:21192687 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf Time:59.95
+ALM OuterIter:21192688 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf Time:59.95
+ALM OuterIter:21192689 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf Time:59.95
+ALM OuterIter:21192690 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf Time:59.95
+ALM OuterIter:21192691 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf Time:59.95
+ALM OuterIter:21192692 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf Time:59.95
+ALM OuterIter:21192693 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf Time:59.95
+ALM OuterIter:21192694 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf Time:59.95
+ALM OuterIter:21192695 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf Time:59.95
+ALM OuterIter:21192696 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf Time:59.95
+ALM OuterIter:21192697 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf Time:59.95
+ALM OuterIter:21192698 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf Time:59.95
+ALM OuterIter:21192699 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf Time:59.95
+ALM OuterIter:21192700 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf Time:59.95
+ALM OuterIter:21192701 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf Time:59.95
+ALM OuterIter:21192702 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf Time:59.95
+ALM OuterIter:21192703 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf Time:59.95
+ALM OuterIter:21192704 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf Time:59.95
+ALM OuterIter:21192705 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf Time:59.95
+ALM OuterIter:21192706 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf Time:59.95
+ALM OuterIter:21192707 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf Time:59.95
+ALM OuterIter:21192708 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf Time:59.95
+ALM OuterIter:21192709 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf Time:59.95
+ALM OuterIter:21192710 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf Time:59.95
+ALM OuterIter:21192711 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf Time:59.95
+ALM OuterIter:21192712 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf Time:59.95
+ALM OuterIter:21192713 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf Time:59.95
+ALM OuterIter:21192714 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):1.00000e+00 pdGap:  nan rho:inf Time:59.95
+ALM OuterIter:21192715 InnerIter:0 pObj: -nan dObj: -nan pInfea(1):5.00000e-01 pInfea(Inf):

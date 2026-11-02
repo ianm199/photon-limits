@@ -1,0 +1,42 @@
+{
+  "blocks": [
+    {
+      "kind": "sym",
+      "n": 8,
+      "note": "",
+      "sdpa_block": 1,
+      "sdpa_size": 8
+    }
+  ],
+  "complex_native": false,
+  "deterministic": true,
+  "expected": 3.2068061338948777,
+  "instance": "g0-maxeig-real",
+  "layout": {
+    "blocks": [
+      {
+        "kind": "sym",
+        "mult": 1.0,
+        "n": 8
+      }
+    ],
+    "m": 1
+  },
+  "lbfgs_mem": 10,
+  "max_inner": 500,
+  "max_outer": 300,
+  "precision": "f64",
+  "rank_factor": 2.0,
+  "rank_steps": true,
+  "rho0": null,
+  "row_scaling": false,
+  "sdpa": "g0-maxeig-real.dat-s",
+  "sdpa_sha256": "dbd04595061aac1658747dc6ec1c6a16f2d76b69f44fa684f31ff0a2875ad982",
+  "seed": 20261101,
+  "sense": {
+    "offset": 0.0,
+    "scale": 1.0
+  },
+  "solver": "solver-rs 0.1.0",
+  "tol": 1e-6
+}
