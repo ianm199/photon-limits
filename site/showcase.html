@@ -1,0 +1,1213 @@
+<title>Photonics Bounds Side Project</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap">
+<style>
+/* Layout: a casual scroll story; each beat is a short text block beside or above one interactive 3D scene. Dark first, like the other project pages. */
+:root {
+  --bg: #0b1117; --panel: #111a22; --line: #24313d; --fg: #e6ebf0; --muted: #9aaab8;
+  --accent: #2dd4bf; --accent-soft: #5eead4; --accent-bg: #0f2a27; --warm: #f2b867; --bad: #ff8a9b;
+  --f-display: "Fraunces", Georgia, serif; --f-body: "IBM Plex Sans", system-ui, sans-serif; --f-mono: "IBM Plex Mono", ui-monospace, monospace;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 17.5px; line-height: 1.65; margin: 0; }
+.page { max-width: 1040px; margin: 0 auto; padding-block: 44px 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 56px; }
+.col { max-width: 640px; display: grid; gap: 14px; min-width: 0; }
+h1, h2 { font-family: var(--f-display); font-weight: 600; line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(32px, 6vw, 52px); }
+h2 { font-size: clamp(24px, 3.6vw, 32px); }
+p { margin: 0; }
+.hi { color: var(--accent-soft); }
+.kicker { font: 500 12.5px var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 20px; }
+.muted { color: var(--muted); }
+a { color: var(--accent-soft); }
+.beat { display: grid; gap: 18px; }
+.fig { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; display: grid; overflow: hidden; }
+.fig-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.fig-label { font: 500 12.5px var(--f-mono); color: var(--muted); }
+.fig-expand { font: 500 12.5px var(--f-mono); color: var(--fg); background: #141d26; border: 1px solid #3b4856; border-radius: 3px; padding: 5px 10px; cursor: pointer; }
+.fig-expand:hover, .fig-expand:focus-visible { border-color: var(--accent); outline: none; }
+.stage { position: relative; height: clamp(300px, 56vw, 500px); }
+.stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 12px 14px; border-top: 1px solid var(--line); font-size: 14px; }
+.fig figcaption { padding: 12px 14px; font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); }
+.fig.is-open { position: fixed; inset: 0; z-index: 999; border-radius: 0; background: rgba(6,9,12,.98); display: flex; flex-direction: column; }
+.fig.is-open .stage { flex: 1; height: auto; }
+.punch { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+.punch .card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 16px; display: grid; gap: 6px; align-content: start; }
+.punch .big { font-family: var(--f-display); font-size: 34px; color: var(--accent-soft); line-height: 1.1; }
+.punch .card p { font-size: 15px; color: var(--muted); }
+.asks { display: grid; gap: 12px; counter-reset: q; padding: 0; margin: 0; list-style: none; }
+.asks li { background: var(--accent-bg); border-left: 3px solid var(--accent); border-radius: 0 6px 6px 0; padding: 12px 16px; counter-increment: q; }
+.asks li::before { content: counter(q) ". "; font-family: var(--f-mono); color: var(--accent-soft); }
+.scene-todo { display: grid; place-items: center; height: 100%; color: var(--muted); font: 500 13px var(--f-mono); }
+footer { border-top: 1px solid var(--line); padding-top: 14px; color: var(--muted); font-size: 14px; display: grid; gap: 6px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<div class="page">
+  <header class="col">
+    <div class="kicker">Side project · two days in</div>
+    <h1>Pushing photonics bounds with GPUs and AI agents</h1>
+    <p class="lede">This is a test of a hunch: there is a lot of low-hanging fruit in science for anyone who combines existing published work with strong GPU programming, fast data analysis and relentless checking. Here is how that played out on one open problem in nanophotonics, about 40 hours in.</p>
+  </header>
+
+  <section class="beat" id="toy">
+    <figure class="fig" id="fig-toy">
+      <div class="fig-bar"><span class="fig-label">Drag the slider: how big can the problem get?</span><button type="button" class="fig-expand" aria-expanded="false">⛶ expand</button></div>
+      <div class="stage" id="toy-stage">
+        <canvas id="toy-canvas" role="img" aria-label="A light emitter beside a square design region drawn as its pixel grid, with wave rings spreading from the emitter. The square grows with the slider. Dashed outlines mark 0.8 wavelengths, where most tight bounds stop, and 6 wavelengths, where Princeton's shortcut stops."></canvas>
+        <div class="tag3d t-warm" data-at="emitter">Light source</div>
+        <div class="tag3d t-acc" data-at="square" id="toy-sq-tag">Design square · 1λ</div>
+        <div class="tag3d t-dim" data-at="few">Most tight bounds stop here · ~1,000 px</div>
+        <div class="tag3d t-dim" data-at="pr">Princeton's shortcut stops here · 57,600 px</div>
+        <p class="fallback" id="toy-fallback" hidden>This browser could not start 3D rendering. The slider and readouts below still work.</p>
+      </div>
+      <div class="controls" id="toy-controls">
+        <label class="slider" for="toy-L">Square width <input type="range" id="toy-L" min="0" max="5" step="1" value="1"><output id="toy-L-out" for="toy-L">1λ</output></label>
+        <div class="readgrid">
+          <div><span>Pixels</span><b id="toy-px">1,600 (40 × 40)</b></div>
+          <div><span>Proven ceiling, Im χ 1e-2</span><b class="teal" id="toy-ceil">3.81</b></div>
+          <div><span>32-core CPU</span><b id="toy-cpu">about 3 min (measured)</b></div>
+          <div><span>One GPU</span><b class="teal" id="toy-gpu">seconds (measured)</b></div>
+        </div>
+      </div>
+      <figcaption>A tiny light source sits next to a square of silicon pixels. The slider grows the square from half a wavelength to 7 wavelengths across. The readouts show the proven ceiling on how much faster any pattern in that square could make the source emit, and how long the proof takes on a normal CPU against one data-center GPU. The markers show where published work stops.</figcaption>
+    </figure>
+  </section>
+
+  <section class="beat" id="what">
+    <div class="col">
+      <h2>The project</h2>
+      <p>People design nanophotonic devices by letting an optimizer flip pixels between silicon and glass until something good comes out. That gets you a good design. It never tells you how good the <i>best possible</i> design could be.</p>
+      <p>Physicists have a trick for that: a <span class="hi">bound</span>. It's a proven ceiling. No pattern of pixels, ever, can beat it. If your design is at 97% and the ceiling is 98%, stop optimizing. If the ceiling is 3× higher, keep going.</p>
+      <p>The catch is that computing the ceiling gets brutally expensive as the device gets bigger. That is the part this project attacks.</p>
+    </div>
+    <figure class="fig" id="fig-ceiling">
+      <div class="fig-bar"><span class="fig-label">Every design is a point on this landscape; the bound is the glass ceiling over all of it</span><button type="button" class="fig-expand" aria-expanded="false">⛶ expand</button></div>
+      <div class="stage" id="ceiling-stage">
+        <canvas id="ceiling-canvas" role="img" aria-label="3D terrain of design performance with a marked highest peak, a translucent ceiling plane above every peak, and an optional smooth dome covering the terrain"></canvas>
+        <div class="tag3d" data-at="peak">Best design found · 0.9659</div>
+        <div class="tag3d t-acc" data-at="ceil" id="ceiling-ceil-tag">Proven ceiling · 0.97865</div>
+        <p class="fallback" id="ceiling-fallback" hidden>This browser could not start 3D rendering. The idea: a terrain of designs, a highest peak at 0.9659, and a flat ceiling at 0.97865 above every peak.</p>
+      </div>
+      <div class="controls" id="ceiling-controls">
+        <div class="seg" role="group" aria-label="View">
+          <button type="button" id="ceiling-real" aria-pressed="true">Real designs</button>
+          <button type="button" id="ceiling-relax" aria-pressed="false">Relaxed problem</button>
+        </div>
+        <div class="read"><span>Best design <b class="fg">0.9659</b></span><span>Ceiling <b>0.97865</b></span><span>Headroom <b>≤ 1.27 points</b></span></div>
+        <div class="note">Stanford mode converter, 400 pixels. Heights start at 0.95 and are stretched 200× so the gap shows. Only the two heights are real; the terrain is a cartoon.</div>
+      </div>
+      <figcaption>Height is how well a design works. The white marker is the best design anyone found. The teal plane is the proven ceiling. The toggle shows the trick behind it: a smooth "relaxed" version of the problem whose top is easy to find and is guaranteed to sit above every real design.</figcaption>
+    </figure>
+  </section>
+
+  <section class="beat" id="stuck">
+    <div class="col">
+      <h2>Where everyone got stuck</h2>
+      <p>The ceiling comes from solving a giant matrix problem whose size grows with the square of the pixel count. Most papers that compute the tight version stop around a thousand pixels. Princeton's group got to 57,600 by using a shortcut that combines all the pixels into about ten summary constraints. That works, but the ceiling it gives is a bit looser than the real one.</p>
+      <p>A 2026 tutorial by two of the main people in the field lists scale first among the open problems. It doesn't mention GPUs once.</p>
+    </div>
+    <figure class="fig" id="fig-wall">
+      <div class="fig-bar"><span class="fig-label">The cost wall: every published result, and where the math gets too expensive</span><button type="button" class="fig-expand" aria-expanded="false">⛶ expand</button></div>
+      <div class="stage tall" id="wall-stage">
+        <canvas id="wall-canvas" role="img" aria-label="3D chart. Left to right: problem size from 100 to a million on a log axis. Front to back: three lanes of relaxation strength. Up: compute time on a log axis from a second to years. Published results and this project's runs stand as glowing posts. A translucent cost surface rises with size and turns red above a horizontal one-day plane."></canvas>
+        <p class="fallback" id="wall-fallback" hidden>This browser could not start 3D rendering. The idea: estimated compute time for per-pixel bounds grows as n³ and crosses one CPU-day near n ≈ 11,000. One GPU moves that to about 40,000, where its memory runs out, and the sparse route to about 600,000.</p>
+      </div>
+      <div class="controls" id="wall-controls">
+        <div class="seg" role="group" aria-label="Hardware and method">
+          <button type="button" id="wall-cpu" aria-pressed="true">CPU interior point</button>
+          <button type="button" id="wall-gpu" aria-pressed="false">GPU interior point (this work)</button>
+          <button type="button" id="wall-sparse" aria-pressed="false">Sparse / few multipliers (estimated)</button>
+        </div>
+        <div class="read"><span>Per pixel hits one day at <b class="bad" id="wall-x0">n ≈ 11,000</b></span><span>Few multipliers <b class="bad" id="wall-x1">n ≈ 77,000</b></span><span>Diagonal <b class="bad" id="wall-x2">n ≈ 170,000</b></span></div>
+        <div class="note" id="wall-note">Model: 100 iterations of 115·n³ flops at 1.25 TFLOPS, calibrated to the measured 2λ CPU run.</div>
+        <div class="key"><span><i class="k-pub"></i>published (measured size)</span><span><i class="k-our"></i>this project, measured</span><span><i class="k-run"></i>running / target (projected time)</span><span><i class="k-hot"></i>model surface above one day</span></div>
+        <div class="note">Hover or tap a post for its label. The surface is a back-of-envelope model, not a measurement. Per-pixel cost is 100 iterations of 115·n³ flops, at 1.25 TFLOPS on a 32-core CPU (calibrated to the measured 2λ run) or 46 TFLOPS on one H100, whose memory ends dense storage near 5λ. The sparse surface assumes three sparse factorizations per iteration at the checker's measured 13.3 s for n = 78,401, scaled as n^1.5; that solver doesn't exist yet. The clustered and diagonal lanes are drawn at 1/300 and 1/3,000 of the per-pixel cost, and those fractions are assumptions. Only Yale reports a time, so the other published posts sit on the CPU model for their lane.</div>
+      </div>
+      <figcaption>Left to right is problem size; front to back is how tight the method is; up is how long it takes. Each glowing post is a published result, and the teal posts are this project. The translucent surface is a rough cost model, and the flat plane is one day of computing. Switch the hardware and watch where the wall crosses that plane.</figcaption>
+    </figure>
+  </section>
+
+  <section class="beat" id="why">
+    <div class="col">
+      <h2>Why it's stuck</h2>
+      <p>The first plan was the obvious one for a GPU person: grab the newest GPU solvers from operations research and throw hardware at it. They worked on small problems and then stalled completely past about one wavelength.</p>
+      <p>The reason turned out to be geometry. The best answer sits at the bottom of an incredibly long, flat valley. Standard solvers take small downhill steps and zig-zag forever. A faster computer just zig-zags faster. The fix was an older kind of solver that measures the curvature and jumps straight to the bottom. That kind is usually too expensive at this size, but on one GPU it runs at about 70% of the card's peak.</p>
+    </div>
+    <figure class="fig" id="fig-valley">
+      <div class="fig-bar"><span class="fig-label">Same valley, two kinds of step</span><button type="button" class="fig-expand" aria-expanded="false">⛶ expand</button></div>
+      <div class="stage tall" id="valley-stage">
+        <canvas id="valley-canvas" role="img" aria-label="3D surface with a long valley whose floor flattens as the slider moves. Two balls start at the same point. The gradient ball bounces between the walls, then creeps along the floor. The Newton ball reaches the bottom in four steps."></canvas>
+        <div class="tag3d" data-at="start">Start</div>
+        <div class="tag3d t-acc" data-at="goal">Bottom of the valley</div>
+        <p class="fallback" id="valley-fallback" hidden>This browser could not start 3D rendering. On this model valley, fixed gradient steps need about 1,000 steps at the 0.5λ setting, 6,000 at 1λ and 200,000 at 2λ. Newton steps need 4 at each.</p>
+      </div>
+      <div class="controls" id="valley-controls">
+        <div class="flat">
+          <label for="valley-flat">Flatness of the valley <span>(measured curvature ratio, smallest over largest)</span></label>
+          <div class="flat-track">
+            <input type="range" id="valley-flat" min="3" max="10.5" step="0.01" value="6.96">
+            <div class="ticks" aria-hidden="true"><span style="--p:0.324">0.5λ<br>3.7e-6</span><span style="--p:0.528">1λ<br>1.1e-7</span><span style="--p:0.933">2λ<br>1e-10</span></div>
+          </div>
+        </div>
+        <button type="button" class="btn" id="valley-both">Run both</button>
+        <button type="button" class="btn" id="valley-gd">Gradient steps</button>
+        <button type="button" class="btn" id="valley-nt">Newton steps</button>
+        <button type="button" class="btn" id="valley-reset">Reset</button>
+        <div class="read"><span>Measured <b class="fg" id="valley-rm">1.1e-7</b> → drawn <b class="fg" id="valley-rd">3.3e-4</b></span><span>Gradient <b class="warm" id="valley-gd-count">0 / 6,021 steps</b></span><span>Newton <b id="valley-nt-count">0 / 4 steps</b></span></div>
+        <div class="note">The valley is f = ½w² + r(½u² + ¼u⁴), so the curvature along the floor over the curvature across it is exactly r at the bottom. The real ratios would take tens of billions of gradient steps, so the drawn r is the square root of the measured one. Amber takes fixed gradient steps of 1.9 over the steepest curvature, just under the 2/L limit where gradient descent blows up, so it bounces and then creeps. Teal takes Newton steps with a backtracking line search. Newton divides the slope by the curvature, so r cancels. Both counts are computed in your browser from these dynamics, stopping within 0.02 of the bottom. At the measured ratio, gradient steps would need about <b class="warm" id="valley-real">2×10⁹</b>, scaled as 1/r.</div>
+      </div>
+      <figcaption>Flatten the valley with the slider and watch the step counters. The gradient ball needs more and more steps; the curvature-aware ball barely changes. The slider marks are the flatness actually measured at each problem size, exaggerated so you can see them.</figcaption>
+    </figure>
+  </section>
+
+  <section class="beat" id="results">
+    <div class="col">
+      <h2>What happened</h2>
+      <p>Every number below is checked by a separate program written just to verify the solver's answer down to the rounding error, so a buggy solver can waste time but can't fake a result.</p>
+    </div>
+    <div class="punch">
+      <div class="card"><span class="big">14,400 px</span><p>The full one-constraint-per-pixel version, solved and proven in 19.5 minutes on one GPU. Published work does this version up to about 1,000.</p></div>
+      <div class="card"><span class="big">15×</span><p>One H100 against a 32-core CPU on the same problem, with identical proven answers.</p></div>
+      <div class="card"><span class="big">~6% tighter</span><p>At 2 wavelengths and low loss, the full ceiling is about 6% below Princeton's shortcut. The gap seems to grow with size.</p></div>
+      <div class="card"><span class="big">2 of 2</span><p>Both published bounds re-checked here had problems: a coding bug and loose solve in Stanford's, and a plotted point in Princeton's that sits below what's provable.</p></div>
+    </div>
+  </section>
+
+  <!-- Self-contained section: delete this whole <section> to remove the AI-agent part. -->
+  <section class="beat" id="how">
+    <div class="col">
+      <h2>How it actually got done</h2>
+      <p>The work started with no physics background. It ran like an engineering project with a team of AI agents: a dozen parallel threads (solver, checker, audits, literature digs, GPU benchmarks), each one stating a guess and the cheapest test that could prove it wrong. Cloud spend so far is about $76. The agents also made mistakes. An independent audit agent caught them, which is why the verification step matters so much.</p>
+      <p>Next up: a run past Princeton's 57,600 is going now, plus a search for real designs under each ceiling so you can see how close devices get to the limit.</p>
+    </div>
+  </section>
+
+  <section class="beat" id="asks">
+    <div class="col">
+      <h2>What would be great to get your take on</h2>
+      <ol class="asks">
+        <li>Could patterns like these actually be built? The pixels here are about 40 nm. What would your group's process need?</li>
+        <li>If a tool told you "your device is within 8% of the physical limit", would that change how you spend design time?</li>
+        <li>Which device would you most want a ceiling for? Picking a real one would make this land with people who build things.</li>
+      </ol>
+    </div>
+  </section>
+
+  <footer>
+    <span>Want the details? <a href="https://claude.ai/artifact/GsxAhAAEqmaWZ1QqAMNw69">The research-style write-up</a> · <a href="https://claude.ai/artifact/4nTuZ77UCHfHeSTRTAxFiA">How the two days went</a> · <a href="https://claude.ai/artifact/XzfSrtRpmqcX8YbjNQ2HaQ">A hands-on explainer</a></span>
+  </footer>
+</div>
+
+<style>
+/* Scene chrome: labels over the 3D canvases, controls and readouts. */
+.stage { background: var(--bg); overflow: hidden; }
+.stage [hidden] { display: none !important; }
+.stage.tall { height: clamp(340px, 62vw, 560px); }
+.stage canvas { cursor: grab; }
+.stage canvas:active { cursor: grabbing; }
+body.lb-open { overflow: hidden; }
+.fig.is-open .stage { min-height: 0; }
+.tag3d { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); font: 500 11.5px var(--f-mono); color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 3px; padding: 2px 7px; white-space: nowrap; pointer-events: none; }
+.tag3d.t-acc { color: var(--accent-soft); border-color: var(--accent); }
+.tag3d.t-warm { color: var(--warm); border-color: var(--warm); }
+.tag3d.t-bad { color: var(--bad); border-color: var(--bad); }
+.tag3d.t-dim { color: var(--muted); border-style: dashed; }
+.tag3d.axis { background: none; border: 0; padding: 0; color: var(--muted); font-size: 11px; transform: translate(-50%, -50%); }
+.tag3d.axis.end { transform: translate(calc(-100% - 6px), -50%); }
+.tag3d.axis.title { color: var(--fg); font: 600 12px var(--f-body); }
+.tip3d { position: absolute; left: 0; top: 0; z-index: 2; max-width: 250px; display: grid; gap: 2px; padding: 7px 10px; font: 12.5px/1.4 var(--f-body); color: var(--muted); background: var(--panel); border: 1px solid var(--line); border-radius: 4px; box-shadow: 0 6px 18px rgba(0, 0, 0, .45); pointer-events: none; }
+.tip3d b { color: var(--fg); font-weight: 600; }
+.fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px; text-align: center; color: var(--muted); font-size: 15px; margin: 0; }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
+.seg button, .btn { font: 500 12.5px var(--f-mono); color: var(--muted); background: var(--bg); border: 0; padding: 6px 11px; cursor: pointer; }
+.btn { border: 1px solid var(--line); border-radius: 3px; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent-bg); color: var(--accent-soft); }
+.btn:hover, .seg button:hover { color: var(--fg); }
+.btn:focus-visible, .seg button:focus-visible, .controls input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.read { display: flex; flex-wrap: wrap; gap: 4px 18px; font: 500 12.5px var(--f-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.read b { color: var(--accent-soft); font-weight: 500; }
+.read b.warm, .note b.warm { color: var(--warm); font-weight: 500; }
+.read b.fg { color: var(--fg); }
+.read b.bad { color: var(--bad); }
+.note { flex: 1 1 100%; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.key { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--muted); }
+.key i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; box-sizing: border-box; }
+.key .k-pub { background: var(--muted); }
+.key .k-our { background: var(--accent); }
+.key .k-run { border: 1.5px dashed var(--accent); }
+.key .k-hot { background: var(--bad); border-radius: 2px; opacity: .75; }
+.slider { display: flex; align-items: center; gap: 10px; flex: 1 1 100%; min-width: 0; font: 500 12.5px var(--f-mono); color: var(--muted); }
+.slider input { flex: 1; min-width: 0; accent-color: var(--accent); }
+.slider output { color: var(--accent-soft); min-width: 3em; }
+.readgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 8px 18px; width: 100%; }
+.readgrid div { min-width: 0; }
+.readgrid span { display: block; color: var(--muted); font: 500 11px var(--f-mono); letter-spacing: .05em; text-transform: uppercase; }
+.readgrid b { color: var(--fg); font-weight: 500; font-variant-numeric: tabular-nums; }
+.readgrid b.teal { color: var(--accent-soft); }
+.flat { flex: 1 1 100%; display: grid; gap: 4px; min-width: 0; }
+.flat label { font-weight: 500; }
+.flat label span { color: var(--muted); font-weight: 400; }
+.flat-track { position: relative; padding-bottom: 32px; }
+.flat-track input { width: 100%; margin: 0; accent-color: var(--warm); }
+.ticks span { position: absolute; top: 24px; left: calc(8px + var(--p) * (100% - 16px)); transform: translateX(-50%); text-align: center; font: 11px/1.25 var(--f-mono); color: var(--muted); white-space: nowrap; }
+.ticks span::before { content: ""; position: absolute; top: -6px; left: 50%; width: 1px; height: 5px; background: var(--muted); }
+</style>
+
+<script>
+/* Expand buttons: a CSS lightbox, closed by the button or Escape. Open 3D renderers resize on every toggle. */
+window.figResizers = window.figResizers || [];
+(function () {
+  const resizeAll = () => requestAnimationFrame(() => window.figResizers.forEach((fn) => fn()));
+  const setOpen = (fig, open) => {
+    fig.classList.toggle('is-open', open);
+    document.body.classList.toggle('lb-open', !!document.querySelector('.fig.is-open'));
+    const btn = fig.querySelector('.fig-expand');
+    if (btn) { btn.setAttribute('aria-expanded', String(open)); btn.textContent = open ? '✕ close' : '⛶ expand'; }
+    resizeAll();
+  };
+  document.querySelectorAll('.fig-expand').forEach((btn) => {
+    const fig = btn.closest('.fig');
+    btn.addEventListener('click', () => setOpen(fig, !fig.classList.contains('is-open')));
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    document.querySelectorAll('.fig.is-open').forEach((fig) => setOpen(fig, false));
+  });
+})();
+</script>
+
+<script>
+/* Hero readouts. They run without WebGL; the 3D scene follows through window.toySizeHook. */
+(function () {
+  const ROWS = [
+    { L: 0.5, ceil: '1.65', cpu: 'seconds (measured)', gpu: 'seconds (measured)' },
+    { L: 1, ceil: '3.81', cpu: 'about 3 min (measured)', gpu: 'seconds (measured)' },
+    { L: 2, ceil: '12.69', cpu: '28 min (measured)', gpu: '108 s (measured)' },
+    { L: 3, ceil: '20.69', cpu: 'about 5 h (estimated)', gpu: '19.5 min (measured)' },
+    { L: 4, ceil: 'running', cpu: 'about 1–2 days (estimated)', gpu: 'about 2–3 h on an H200 (running)' },
+    { L: 7, ceil: 'target', cpu: 'weeks (estimated)', gpu: 'needs 8 GPUs, about 1 TB of memory (estimated)' },
+  ];
+  const slider = document.getElementById('toy-L');
+  const set = (id, text) => { document.getElementById(id).textContent = text; };
+  const update = () => {
+    const idx = Number(slider.value);
+    const row = ROWS[idx];
+    const side = Math.round(40 * row.L);
+    set('toy-L-out', row.L + 'λ');
+    set('toy-px', (side * side).toLocaleString('en-US') + ' (' + side + ' × ' + side + ')');
+    set('toy-ceil', row.ceil);
+    set('toy-cpu', row.cpu);
+    set('toy-gpu', row.gpu);
+    window.toySizeIdx = idx;
+    if (window.toySizeHook) window.toySizeHook(idx);
+  };
+  slider.addEventListener('input', update);
+  update();
+})();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/* The four 3D scenes. Colors come from the page's CSS tokens, read at runtime. */
+(function () {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const PREFIXES = ['toy', 'ceiling', 'wall', 'valley'];
+  const showFallback = (prefix) => {
+    const fb = document.getElementById(prefix + '-fallback');
+    const stage = document.getElementById(prefix + '-stage');
+    if (fb) fb.hidden = false;
+    if (stage) stage.querySelectorAll('.tag3d, .tip3d').forEach((el) => { el.hidden = true; });
+  };
+  if (!window.THREE || !THREE.OrbitControls) { PREFIXES.forEach(showFallback); return; }
+
+  const TOKENS = { bg: '--bg', panel: '--panel', line: '--line', fg: '--fg', muted: '--muted', accent: '--accent', accentSoft: '--accent-soft', warm: '--warm', bad: '--bad' };
+  const readTheme = () => {
+    const cs = getComputedStyle(document.documentElement);
+    const t = {};
+    Object.keys(TOKENS).forEach((k) => { t[k] = new THREE.Color(cs.getPropertyValue(TOKENS[k]).trim() || '#808080'); });
+    return t;
+  };
+  let theme = readTheme();
+  const themeFns = [];
+  const onTheme = (fn) => { themeFns.push(fn); fn(theme); };
+  const refreshTheme = () => requestAnimationFrame(() => { theme = readTheme(); themeFns.forEach((fn) => fn(theme)); });
+  new MutationObserver(refreshTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'style', 'class'] });
+  const mix = (a, b, k) => a.clone().lerp(b, k);
+
+  function makeStage(prefix, opts) {
+    const stage = document.getElementById(prefix + '-stage');
+    const canvas = document.getElementById(prefix + '-canvas');
+    let renderer;
+    try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); } catch (e) { showFallback(prefix); return null; }
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    renderer.localClippingEnabled = !!opts.clip;
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(opts.fov || 38, 1, 0.05, 500);
+    camera.position.fromArray(opts.cam);
+    const amb = new THREE.AmbientLight(0xffffff, 0.55);
+    const sun = new THREE.DirectionalLight(0xffffff, 0.8);
+    sun.position.set(-6, 14, 8);
+    scene.add(amb, sun);
+    onTheme((t) => renderer.setClearColor(t.bg, 1));
+    const controls = new THREE.OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.target.fromArray(opts.target);
+    controls.minDistance = opts.minD || 3;
+    controls.maxDistance = opts.maxD || 80;
+    controls.autoRotate = !reduce && !!opts.autoRotate;
+    controls.autoRotateSpeed = 0.4;
+    controls.addEventListener('start', () => { controls.autoRotate = false; });
+    const tags = Array.from(stage.querySelectorAll('.tag3d'));
+    const anchors = {};
+    const addTag = (key, text, cls, at) => {
+      const el = document.createElement('div');
+      el.className = 'tag3d' + (cls ? ' ' + cls : '');
+      el.dataset.at = key;
+      el.textContent = text;
+      stage.appendChild(el);
+      tags.push(el);
+      if (at) anchors[key] = at;
+      return el;
+    };
+    const pv = new THREE.Vector3();
+    const toScreen = (p) => {
+      pv.copy(p).project(camera);
+      return { x: (pv.x + 1) / 2 * stage.clientWidth, y: (1 - pv.y) / 2 * stage.clientHeight, z: pv.z, nx: pv.x, ny: pv.y };
+    };
+    const placeTags = () => {
+      tags.forEach((el) => {
+        const a = anchors[el.dataset.at];
+        if (!a) { el.hidden = true; return; }
+        const s = toScreen(a);
+        el.hidden = s.z > 1 || s.nx < -1.1 || s.nx > 1.1 || s.ny < -1.1 || s.ny > 1.15;
+        el.style.left = s.x + 'px';
+        el.style.top = s.y + 'px';
+      });
+    };
+    const resize = () => {
+      const w = stage.clientWidth, h = stage.clientHeight;
+      if (!w || !h) return;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    };
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(stage);
+    else window.addEventListener('resize', resize);
+    window.figResizers.push(resize);
+    resize();
+    const frameFns = [];
+    let visible = true, running = false, last = 0;
+    const clock = new THREE.Clock();
+    const loop = () => {
+      if (!visible) { running = false; return; }
+      const t = clock.getElapsedTime();
+      const dt = Math.min(0.05, Math.max(0, t - last));
+      last = t;
+      frameFns.forEach((fn) => fn(t, dt));
+      controls.update();
+      renderer.render(scene, camera);
+      placeTags();
+      requestAnimationFrame(loop);
+    };
+    const start = () => { if (!running) { running = true; requestAnimationFrame(loop); } };
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        visible = entries[entries.length - 1].isIntersecting;
+        if (visible) start();
+      }, { rootMargin: '80px' }).observe(stage);
+    }
+    start();
+    return { stage, canvas, scene, camera, controls, anchors, addTag, toScreen, onFrame: (fn) => frameFns.push(fn) };
+  }
+
+  /* Hero: the design square at each size */
+  try { (function () {
+    const S = makeStage('toy', { cam: [-3, 6, 7], target: [-0.2, 0, 0], minD: 1.5, maxD: 120 });
+    if (!S) return;
+    const LAM = 1.6;
+    const Ls = [0.5, 1, 2, 3, 4, 7];
+    const waveMat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { t: { value: 0.6 }, src: { value: new THREE.Vector2(0, 0) }, cPos: { value: new THREE.Color() }, cNeg: { value: new THREE.Color() } },
+      vertexShader: 'varying vec2 vP; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vP = w.xz; gl_Position = projectionMatrix * viewMatrix * w; }',
+      fragmentShader: 'varying vec2 vP; uniform float t; uniform vec2 src; uniform vec3 cPos; uniform vec3 cNeg;' +
+        'void main(){ float r = length(vP - src); float k = 6.2831853 / ' + LAM.toFixed(2) + ';' +
+        ' float f = cos(k * r - t * 2.4) * 0.9 / sqrt(r + 0.3) * exp(-r * 0.035);' +
+        ' vec3 c = f > 0.0 ? cPos : cNeg;' +
+        ' float a = clamp(abs(f), 0.0, 1.0) * 0.55; gl_FragColor = vec4(c * a, a); }',
+    });
+    const wave = new THREE.Mesh(new THREE.PlaneGeometry(120, 120, 1, 1), waveMat);
+    wave.rotation.x = -Math.PI / 2;
+    S.scene.add(wave);
+    const fillMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.6, depthWrite: false });
+    const fill = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), fillMat);
+    fill.rotation.x = -Math.PI / 2;
+    fill.position.y = 0.01;
+    S.scene.add(fill);
+    const outlineMat = new THREE.LineBasicMaterial();
+    const outline = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(1, 1)), outlineMat);
+    outline.rotation.x = -Math.PI / 2;
+    outline.position.y = 0.03;
+    S.scene.add(outline);
+    const ghostMat = new THREE.LineDashedMaterial({ dashSize: 0.22, gapSize: 0.16, transparent: true, opacity: 0.85 });
+    const ghost = (L, y) => {
+      const h = L * LAM / 2;
+      const g = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(-h, y, -h), new THREE.Vector3(h, y, -h), new THREE.Vector3(h, y, h), new THREE.Vector3(-h, y, h), new THREE.Vector3(-h, y, -h)]);
+      const line = new THREE.Line(g, ghostMat);
+      line.computeLineDistances();
+      S.scene.add(line);
+      return h;
+    };
+    const hFew = ghost(0.8, 0.025);
+    const hPr = ghost(6, 0.02);
+    S.anchors.few = new THREE.Vector3(hFew * 0.35, 0.05, -hFew);
+    S.anchors.pr = new THREE.Vector3(0, 0.05, -hPr);
+    const dotMat = new THREE.MeshBasicMaterial();
+    const haloMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.25 });
+    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.09, 20, 14), dotMat);
+    const halo = new THREE.Mesh(new THREE.SphereGeometry(0.2, 20, 14), haloMat);
+    S.scene.add(dot, halo);
+    const gridMat = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.5 });
+    let grid = null;
+    let camDist = 0, camGoal = 0;
+    const setL = (idx) => {
+      const L = Ls[idx];
+      const s = L * LAM, h = s / 2;
+      const nside = Math.round(40 * L);
+      if (grid) { S.scene.remove(grid); grid.geometry.dispose(); }
+      const gp = [];
+      for (let i = 0; i <= nside; i++) {
+        const v = -h + s * i / nside;
+        gp.push(v, 0.02, -h, v, 0.02, h, -h, 0.02, v, h, 0.02, v);
+      }
+      const gg = new THREE.BufferGeometry();
+      gg.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3));
+      grid = new THREE.LineSegments(gg, gridMat);
+      gridMat.opacity = Math.max(0.2, Math.min(0.85, 18 / nside));
+      S.scene.add(grid);
+      fill.scale.set(s, s, 1);
+      outline.scale.set(s, s, 1);
+      const ex = -h - 0.2 * LAM;
+      dot.position.set(ex, 0.12, 0);
+      halo.position.copy(dot.position);
+      waveMat.uniforms.src.value.set(ex, 0);
+      S.anchors.emitter = new THREE.Vector3(ex, 0.45, 0);
+      S.anchors.square = new THREE.Vector3(0, 0.1, h);
+      document.getElementById('toy-sq-tag').textContent = 'Design square · ' + L + 'λ';
+      S.controls.target.set(-0.1 * LAM, 0, 0);
+      camGoal = 2.6 + 1.75 * s;
+      if (!camDist || reduce) camDist = camGoal;
+    };
+    onTheme((t) => {
+      waveMat.uniforms.cPos.value.copy(t.accent);
+      waveMat.uniforms.cNeg.value.copy(t.warm);
+      fillMat.color.copy(t.bg);
+      outlineMat.color.copy(t.accentSoft);
+      gridMat.color.copy(t.accentSoft);
+      ghostMat.color.copy(t.muted);
+      dotMat.color.copy(mix(t.warm, t.fg, 0.5));
+      haloMat.color.copy(t.warm);
+    });
+    window.toySizeHook = setL;
+    setL(window.toySizeIdx || 0);
+    const dir = new THREE.Vector3();
+    S.camera.position.copy(S.controls.target).addScaledVector(dir.set(-0.42, 0.78, 0.9).normalize(), camDist);
+    S.onFrame((t, dt) => {
+      const tt = reduce ? 0.6 : t;
+      waveMat.uniforms.t.value = tt;
+      halo.scale.setScalar(1 + 0.15 * Math.sin(tt * 2.4));
+      if (Math.abs(camGoal - camDist) > 1e-3) {
+        camDist += (camGoal - camDist) * Math.min(1, dt * 4);
+        dir.copy(S.camera.position).sub(S.controls.target).normalize();
+        S.camera.position.copy(S.controls.target).addScaledVector(dir, camDist);
+      }
+    });
+  })(); } catch (e) { showFallback('toy'); }
+
+  /* Design landscape and its ceiling */
+  try { (function () {
+    const S = makeStage('ceiling', { cam: [-10.5, 7.5, 12.5], target: [0, 3.2, 0], autoRotate: true, minD: 6, maxD: 40 });
+    if (!S) return;
+    const N = 90, SIZE = 10, FLOOR = 0.95, K = 200;
+    const BEST = 0.9659, TOP = 0.97865;
+    const Y = (v) => (v - FLOOR) * K;
+    const bumps = [[1.1, -0.6, 1.0, 1.0], [-2.6, 1.8, 0.78, 1.15], [2.8, 2.6, 0.62, 0.9], [-1.9, -2.7, 0.55, 1.0], [3.4, -3.0, 0.45, 0.8], [-3.6, -0.4, 0.42, 0.9], [0.3, 3.3, 0.5, 0.8], [0.8, 1.2, 0.35, 0.6]];
+    const raw = (x, z) => {
+      let s = 0;
+      bumps.forEach((b) => { const dx = x - b[0], dz = z - b[1]; s += b[2] * Math.exp(-(dx * dx + dz * dz) / (2 * b[3] * b[3])); });
+      return s + 0.05 * Math.sin(1.7 * x + 0.4) * Math.cos(1.3 * z - 0.2);
+    };
+    const geo = new THREE.PlaneGeometry(SIZE, SIZE, N, N);
+    geo.rotateX(-Math.PI / 2);
+    const pos = geo.attributes.position;
+    const rv = new Float32Array(pos.count);
+    let rmin = Infinity, rmax = -Infinity, pk = 0;
+    for (let i = 0; i < pos.count; i++) {
+      rv[i] = raw(pos.getX(i), pos.getZ(i));
+      if (rv[i] < rmin) rmin = rv[i];
+      if (rv[i] > rmax) { rmax = rv[i]; pk = i; }
+    }
+    const vals = new Float32Array(pos.count);
+    const us = new Float32Array(pos.count);
+    for (let i = 0; i < pos.count; i++) {
+      us[i] = (rv[i] - rmin) / (rmax - rmin);
+      vals[i] = FLOOR + 0.008 + us[i] * (BEST - FLOOR - 0.008);
+      pos.setY(i, Y(vals[i]));
+    }
+    const colAttr = new THREE.BufferAttribute(new Float32Array(pos.count * 3), 3);
+    geo.setAttribute('color', colAttr);
+    geo.computeVertexNormals();
+    const terrainMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0.05, transparent: true, opacity: 1 });
+    S.scene.add(new THREE.Mesh(geo, terrainMat));
+    const px = pos.getX(pk), pz = pos.getZ(pk);
+
+    let cMin = Infinity;
+    for (let i = 0; i < pos.count; i++) {
+      const dx = pos.getX(i) - px, dz = pos.getZ(i) - pz, r2 = dx * dx + dz * dz;
+      if (r2 > 0.04) cMin = Math.min(cMin, (TOP - vals[i]) / r2);
+    }
+    const cDome = 0.97 * cMin;
+    const dgeo = new THREE.PlaneGeometry(SIZE, SIZE, 60, 60);
+    dgeo.rotateX(-Math.PI / 2);
+    const dp = dgeo.attributes.position;
+    for (let i = 0; i < dp.count; i++) {
+      const dx = dp.getX(i) - px, dz = dp.getZ(i) - pz;
+      dp.setY(i, Y(TOP - cDome * (dx * dx + dz * dz)));
+    }
+    dgeo.computeVertexNormals();
+    const dome = new THREE.Group();
+    const domeMat = new THREE.MeshStandardMaterial({ transparent: true, opacity: 0.3, roughness: 0.4, side: THREE.DoubleSide, depthWrite: false });
+    dome.add(new THREE.Mesh(dgeo, domeMat));
+    const wp = [];
+    const dh = (x, z) => Y(TOP - cDome * ((x - px) * (x - px) + (z - pz) * (z - pz)));
+    for (let k = 0; k <= 10; k++) {
+      const a = -SIZE / 2 + SIZE * k / 10;
+      for (let s = 0; s < 40; s++) {
+        const b0 = -SIZE / 2 + SIZE * s / 40, b1 = -SIZE / 2 + SIZE * (s + 1) / 40;
+        wp.push(a, dh(a, b0) + 0.01, b0, a, dh(a, b1) + 0.01, b1);
+        wp.push(b0, dh(b0, a) + 0.01, a, b1, dh(b1, a) + 0.01, a);
+      }
+    }
+    const wireGeo = new THREE.BufferGeometry();
+    wireGeo.setAttribute('position', new THREE.Float32BufferAttribute(wp, 3));
+    const wireMat = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.35 });
+    dome.add(new THREE.LineSegments(wireGeo, wireMat));
+    const domeTopMat = new THREE.MeshBasicMaterial();
+    const domeTop = new THREE.Mesh(new THREE.SphereGeometry(0.14, 20, 14), domeTopMat);
+    domeTop.position.set(px, Y(TOP), pz);
+    dome.add(domeTop);
+    dome.visible = false;
+    S.scene.add(dome);
+
+    const ceilMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.13, side: THREE.DoubleSide, depthWrite: false });
+    const ceil = new THREE.Mesh(new THREE.PlaneGeometry(SIZE * 1.04, SIZE * 1.04), ceilMat);
+    ceil.rotation.x = -Math.PI / 2;
+    ceil.position.y = Y(TOP);
+    S.scene.add(ceil);
+    const ceilEdgeMat = new THREE.LineBasicMaterial();
+    const ceilEdge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(SIZE * 1.04, SIZE * 1.04)), ceilEdgeMat);
+    ceilEdge.rotation.x = -Math.PI / 2;
+    ceilEdge.position.y = Y(TOP);
+    S.scene.add(ceilEdge);
+
+    const peakMat = new THREE.MeshBasicMaterial();
+    const peak = new THREE.Mesh(new THREE.SphereGeometry(0.15, 20, 14), peakMat);
+    peak.position.set(px, Y(BEST) + 0.12, pz);
+    S.scene.add(peak);
+    const gapMat = new THREE.LineDashedMaterial({ dashSize: 0.08, gapSize: 0.06 });
+    const gapLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(px, Y(BEST) + 0.25, pz), new THREE.Vector3(px, Y(TOP), pz)]), gapMat);
+    gapLine.computeLineDistances();
+    S.scene.add(gapLine);
+
+    onTheme((t) => {
+      const lo = mix(t.bg, t.muted, 0.2), hi = mix(t.bg, t.fg, 0.72), c = new THREE.Color();
+      for (let i = 0; i < pos.count; i++) {
+        c.copy(lo).lerp(hi, Math.pow(us[i], 0.8));
+        colAttr.setXYZ(i, c.r, c.g, c.b);
+      }
+      colAttr.needsUpdate = true;
+      domeMat.color.copy(t.accent);
+      wireMat.color.copy(t.accentSoft);
+      domeTopMat.color.copy(t.accentSoft);
+      ceilMat.color.copy(t.accent);
+      ceilEdgeMat.color.copy(t.accent);
+      peakMat.color.copy(t.fg);
+      gapMat.color.copy(t.fg);
+    });
+
+    S.anchors.peak = new THREE.Vector3(px + 1.3, Y(BEST) + 0.25, pz);
+    const ceilCorner = new THREE.Vector3(-SIZE * 0.52, Y(TOP) + 0.15, -SIZE * 0.52);
+    const ceilTop = new THREE.Vector3(px, Y(TOP) + 0.35, pz);
+    S.anchors.ceil = ceilCorner;
+    const ceilTag = document.getElementById('ceiling-ceil-tag');
+    const bReal = document.getElementById('ceiling-real');
+    const bRelax = document.getElementById('ceiling-relax');
+    const setMode = (relaxed) => {
+      dome.visible = relaxed;
+      terrainMat.opacity = relaxed ? 0.75 : 1;
+      ceilTag.textContent = relaxed ? 'Top of the relaxed problem = ceiling · 0.97865' : 'Proven ceiling · 0.97865';
+      S.anchors.ceil = relaxed ? ceilTop : ceilCorner;
+      bReal.setAttribute('aria-pressed', String(!relaxed));
+      bRelax.setAttribute('aria-pressed', String(relaxed));
+    };
+    bReal.addEventListener('click', () => setMode(false));
+    bRelax.addEventListener('click', () => setMode(true));
+  })(); } catch (e) { showFallback('ceiling'); }
+
+  /* The cost wall */
+  try { (function () {
+    const S = makeStage('wall', { cam: [8.2, 9.6, 17.5], target: [0.4, 2.0, 0], fov: 36, minD: 7, maxD: 45, clip: true });
+    if (!S) return;
+    const XS = 3, YS = 0.75, YTOP = 8 * YS, CLIFF = YTOP + 3;
+    const X = (n) => (Math.log10(n) - 4) * XS;
+    const Yt = (s) => Math.log10(s) * YS;
+    const DAY = 86400, DAYY = Yt(DAY), N_CAP = 40001, ITERS = 100, FLOPS_IT = 115;
+    const SP_T = 13.3, SP_N = 78401, SP_PER_IT = 3;
+    const LANES = [
+      { name: 'Per pixel · tightest', z: -2.6, frac: 1 },
+      { name: 'Few multipliers · clustered', z: 0, frac: 1 / 300 },
+      { name: 'Diagonal or SOCP · loosest', z: 2.6, frac: 1 / 3000 },
+    ];
+    const HALF = 0.85, ZMIN = -3.75, ZMAX = 3.75, XMIN = X(100), XMAX = X(1e6);
+    const MODES = {
+      cpu: {
+        pp: (n) => ITERS * FLOPS_IT * Math.pow(n, 3) / 1.25e12, cap: Infinity, rate: 1.25e12, day: 'one CPU-day',
+        note: 'Model: 100 iterations of 115·n³ flops at 1.25 TFLOPS, calibrated to the measured 2λ CPU run.',
+      },
+      gpu: {
+        pp: (n) => ITERS * FLOPS_IT * Math.pow(n, 3) / 46e12, cap: N_CAP, rate: 46e12, day: 'one GPU-day',
+        note: 'Model: the same flops at 46 TFLOPS on one H100. Dense storage runs out near n ≈ 40,000 (5λ) on one card; compute alone would reach about 70,000.',
+      },
+      sparse: {
+        pp: (n) => ITERS * SP_PER_IT * SP_T * Math.pow(n / SP_N, 1.5), cap: Infinity, day: 'one CPU-day',
+        note: 'Estimate: 100 iterations of three sparse factorizations, anchored at 13.3 s for n = 78,401 and scaled as n^1.5. No sparse solver exists yet.',
+      },
+    };
+    const cost = (m, n, lane) => (n > MODES[m].cap ? Infinity : MODES[m].pp(n) * LANES[lane].frac);
+    const hOf = (s) => (isFinite(s) ? Yt(s) : CLIFF);
+    const crossing = (m, lane) => {
+      const f = LANES[lane].frac;
+      const n = m === 'sparse'
+        ? SP_N * Math.pow(DAY / (f * ITERS * SP_PER_IT * SP_T), 2 / 3)
+        : Math.cbrt(DAY * MODES[m].rate / (f * ITERS * FLOPS_IT));
+      const mem = n > MODES[m].cap;
+      return { n: mem ? MODES[m].cap : n, mem };
+    };
+
+    const lg = [];
+    for (let i = 0; i <= 160; i++) lg.push(2 + i / 40);
+    const lc = Math.log10(N_CAP);
+    lg.push(lc - 0.0004, lc + 0.0004);
+    lg.sort((a, b) => a - b);
+    const NX = lg.length;
+    const zr = [], rowLane = [];
+    LANES.forEach((L, i) => { zr.push(L.z - HALF, L.z + HALF); rowLane.push(i, i); });
+    const NR = zr.length;
+    const heights = {};
+    Object.keys(MODES).forEach((m) => {
+      const h = new Float32Array(NX * NR);
+      for (let r = 0; r < NR; r++) for (let i = 0; i < NX; i++) h[r * NX + i] = hOf(cost(m, Math.pow(10, lg[i]), rowLane[r]));
+      heights[m] = h;
+    });
+    const cur = Float32Array.from(heights.cpu);
+    const planes = [new THREE.Plane(new THREE.Vector3(0, -1, 0), YTOP), new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)];
+
+    const posArr = new Float32Array(NX * NR * 3), colArr = new Float32Array(NX * NR * 3);
+    for (let r = 0; r < NR; r++) for (let i = 0; i < NX; i++) { const k = (r * NX + i) * 3; posArr[k] = (lg[i] - 4) * XS; posArr[k + 2] = zr[r]; }
+    const index = [];
+    for (let r = 0; r < NR - 1; r++) for (let i = 0; i < NX - 1; i++) { const a = r * NX + i, c = a + NX; index.push(a, c, a + 1, a + 1, c, c + 1); }
+    const sgeo = new THREE.BufferGeometry();
+    sgeo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+    sgeo.setAttribute('color', new THREE.BufferAttribute(colArr, 3));
+    sgeo.setIndex(index);
+    const smat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false, clippingPlanes: planes });
+    const surf = new THREE.Mesh(sgeo, smat);
+    surf.frustumCulled = false;
+    S.scene.add(surf);
+
+    const laneMat = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.9, clippingPlanes: planes });
+    const laneLines = LANES.map(() => {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NX * 3), 3));
+      const line = new THREE.Line(g, laneMat);
+      line.frustumCulled = false;
+      S.scene.add(line);
+      return line;
+    });
+    const decI = [2, 3, 4, 5, 6].map((d) => lg.indexOf(d));
+    const cgeo = new THREE.BufferGeometry();
+    cgeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(decI.length * (NR - 1) * 6), 3));
+    const contourMat = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.4, clippingPlanes: planes });
+    const contours = new THREE.LineSegments(cgeo, contourMat);
+    contours.frustumCulled = false;
+    S.scene.add(contours);
+
+    const neutral = new THREE.Color(), hot = new THREE.Color(), tmp = new THREE.Color();
+    const apply = () => {
+      for (let v = 0; v < NX * NR; v++) {
+        const y = cur[v];
+        posArr[v * 3 + 1] = y;
+        const k = Math.min(1, Math.max(0, (y - DAYY + 0.12) / 0.24));
+        tmp.copy(neutral).lerp(hot, k);
+        colArr[v * 3] = tmp.r; colArr[v * 3 + 1] = tmp.g; colArr[v * 3 + 2] = tmp.b;
+      }
+      sgeo.attributes.position.needsUpdate = true;
+      sgeo.attributes.color.needsUpdate = true;
+      sgeo.computeVertexNormals();
+      laneLines.forEach((line, l) => {
+        const a = line.geometry.attributes.position;
+        for (let i = 0; i < NX; i++) a.setXYZ(i, (lg[i] - 4) * XS, cur[2 * l * NX + i] + 0.01, LANES[l].z);
+        a.needsUpdate = true;
+      });
+      const ca = cgeo.attributes.position;
+      let s = 0;
+      decI.forEach((i) => {
+        for (let r = 0; r < NR - 1; r++) {
+          ca.setXYZ(s++, (lg[i] - 4) * XS, cur[r * NX + i] + 0.01, zr[r]);
+          ca.setXYZ(s++, (lg[i] - 4) * XS, cur[(r + 1) * NX + i] + 0.01, zr[r + 1]);
+        }
+      });
+      ca.needsUpdate = true;
+    };
+
+    const dayMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.08, side: THREE.DoubleSide, depthWrite: false });
+    const dayPlane = new THREE.Mesh(new THREE.PlaneGeometry(XMAX - XMIN, ZMAX - ZMIN), dayMat);
+    dayPlane.rotation.x = -Math.PI / 2;
+    dayPlane.position.y = DAYY;
+    S.scene.add(dayPlane);
+    const dayEdgeMat = new THREE.LineDashedMaterial({ dashSize: 0.2, gapSize: 0.12, transparent: true, opacity: 0.85 });
+    const dayEdge = new THREE.Line(new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(XMIN, DAYY, ZMIN), new THREE.Vector3(XMAX, DAYY, ZMIN), new THREE.Vector3(XMAX, DAYY, ZMAX),
+      new THREE.Vector3(XMIN, DAYY, ZMAX), new THREE.Vector3(XMIN, DAYY, ZMIN)]), dayEdgeMat);
+    dayEdge.computeLineDistances();
+    S.scene.add(dayEdge);
+
+    const floorMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.55, depthWrite: false });
+    LANES.forEach((L) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(XMAX - XMIN, 2 * HALF), floorMat);
+      m.rotation.x = -Math.PI / 2;
+      m.position.set(0, -0.003, L.z);
+      S.scene.add(m);
+    });
+    const TIME_TICKS = [[1, '1 s'], [60, '1 min'], [3600, '1 h'], [86400, '1 day'], [2.63e6, '1 month'], [3.156e7, '1 year']];
+    const gp = [];
+    for (let d = 2; d <= 6; d++) {
+      const x = (d - 4) * XS;
+      gp.push(x, 0, ZMIN, x, 0, ZMAX, x, 0, ZMIN, x, YTOP, ZMIN);
+    }
+    TIME_TICKS.forEach(([s]) => { const y = Yt(s); gp.push(XMIN, y, ZMIN, XMAX, y, ZMIN); });
+    gp.push(XMIN, 0, ZMAX, XMAX, 0, ZMAX, XMIN, 0, ZMIN, XMIN, 0, ZMAX, XMIN, YTOP, ZMIN, XMAX, YTOP, ZMIN);
+    const guideGeo = new THREE.BufferGeometry();
+    guideGeo.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3));
+    const guideMat = new THREE.LineBasicMaterial();
+    S.scene.add(new THREE.LineSegments(guideGeo, guideMat));
+
+    ['10²', '10³', '10⁴', '10⁵', '10⁶'].forEach((txt, i) => S.addTag('x' + i, txt, 'axis', new THREE.Vector3((i - 2) * XS, 0, ZMAX + 0.45)));
+    S.addTag('xt', 'problem size n (unknowns, log scale)', 'axis title', new THREE.Vector3(0, 0, ZMAX + 1.15));
+    LANES.forEach((L, i) => S.addTag('lane' + i, L.name, 'axis end', new THREE.Vector3(XMIN, 0, L.z)));
+    TIME_TICKS.forEach(([s, txt], i) => S.addTag('y' + i, txt, 'axis end', new THREE.Vector3(XMIN, Yt(s), ZMIN)));
+    S.addTag('yt', 'compute time (log scale)', 'axis end title', new THREE.Vector3(XMIN, YTOP + 0.45, ZMIN));
+    const dayTag = S.addTag('day', 'one CPU-day', 't-bad', new THREE.Vector3(XMAX - 0.6, DAYY + 0.05, ZMAX));
+    const crossTag = S.addTag('cross', '', 't-bad');
+    const cliffTag = S.addTag('cliff', 'one H100 runs out of memory · ≈ 5λ', 't-acc');
+    const cliffAt = new THREE.Vector3(X(N_CAP), YTOP - 0.35, LANES[0].z);
+
+    const texture = (draw) => {
+      const c = document.createElement('canvas');
+      c.width = c.height = 64;
+      draw(c.getContext('2d'));
+      return new THREE.CanvasTexture(c);
+    };
+    const glowTex = texture((g) => {
+      const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, 'rgba(255,255,255,1)');
+      gr.addColorStop(0.22, 'rgba(255,255,255,0.6)');
+      gr.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, 64, 64);
+    });
+    const ringTex = texture((g) => {
+      g.strokeStyle = '#ffffff';
+      g.lineWidth = 5;
+      g.setLineDash([9, 6]);
+      g.beginPath();
+      g.arc(32, 32, 24, 0, Math.PI * 2);
+      g.stroke();
+    });
+    const PTS = [
+      { n: 801, lane: 0, t: MODES.cpu.pp(801), kind: 'pub', title: 'Stanford · 801 unknowns', body: 'Published, per pixel. Time not reported, so the post sits on the CPU model.' },
+      { n: 1849, lane: 0, t: MODES.cpu.pp(1849), kind: 'pub', title: 'DTU · 1,849 unknowns', body: 'Published, per pixel. Time not reported, so the post sits on the CPU model.' },
+      { n: 8400, lane: 0, t: 1e4, kind: 'pub', title: 'Yale · 8,400 unknowns', body: 'Published, per pixel. About 10⁴ s reported.' },
+      { n: 57600, lane: 1, t: MODES.cpu.pp(57600) / 300, kind: 'pub', title: 'Princeton · 57,600 unknowns', body: 'Published, few multipliers. Time not reported, so the post sits on the CPU model for its lane.' },
+      { n: 1601, lane: 0, t: 4.7, kind: 'ours', title: 'Mine · 1,601 (1λ)', body: 'Measured and proven: 4.7 s on one H100.' },
+      { n: 6401, lane: 0, t: 108, kind: 'ours', title: 'Mine · 6,401 (2λ)', body: 'Measured and proven: 108 s on one H100. A 32-core CPU took 28 min.' },
+      { n: 14401, lane: 0, t: 1170, kind: 'ours', title: 'Mine · 14,401 (3λ)', body: 'Measured and proven: 19.5 min on one H100.' },
+      { n: 25601, lane: 0, t: 1e4, kind: 'run', title: 'Running · 25,601 (4λ)', body: 'Running now on one H200. Height is projected: about 100 iterations at the measured 88–121 s each.' },
+      { n: 78401, lane: 0, t: 2.7e4, kind: 'run', title: 'Target · 78,401 (7λ)', body: 'Past one card\'s memory. Height is projected: about 270 s per iteration on 8 × H200.' },
+    ];
+    const pubMats = [], ourMats = [], ringMats = [];
+    const ptObjs = PTS.map((p) => {
+      const z = LANES[p.lane].z;
+      const at = new THREE.Vector3(X(p.n), Yt(p.t), z);
+      const measured = p.kind !== 'run';
+      const coreMat = new THREE.MeshBasicMaterial();
+      const glowMat = new THREE.SpriteMaterial({ map: measured ? glowTex : ringTex, transparent: true, opacity: measured ? 0.6 : 0.95, depthWrite: false });
+      const stemMat = measured
+        ? new THREE.LineBasicMaterial({ transparent: true, opacity: 0.7 })
+        : new THREE.LineDashedMaterial({ dashSize: 0.12, gapSize: 0.09, transparent: true, opacity: 0.85 });
+      const stem = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(at.x, 0, z), at]), stemMat);
+      if (!measured) stem.computeLineDistances();
+      const core = new THREE.Mesh(new THREE.SphereGeometry(measured ? 0.11 : 0.06, 16, 12), coreMat);
+      core.position.copy(at);
+      const glow = new THREE.Sprite(glowMat);
+      glow.position.copy(at);
+      glow.scale.setScalar(measured ? 0.8 : 0.55);
+      S.scene.add(stem, core, glow);
+      (p.kind === 'pub' ? pubMats : ourMats).push(coreMat, glowMat, stemMat);
+      if (!measured) ringMats.push(glowMat);
+      return { p, at };
+    });
+
+    const crossMat = new THREE.MeshBasicMaterial();
+    const markers = LANES.map((L) => {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.1, 16, 12), crossMat);
+      m.position.set(0, DAYY, L.z);
+      S.scene.add(m);
+      return { m, from: 0, to: null };
+    });
+    S.anchors.cross = markers[0].m.position;
+
+    onTheme((t) => {
+      neutral.copy(mix(t.bg, t.muted, 0.55));
+      hot.copy(t.bad);
+      laneMat.color.copy(t.fg);
+      contourMat.color.copy(t.fg);
+      dayMat.color.copy(t.bad);
+      dayEdgeMat.color.copy(t.bad);
+      floorMat.color.copy(mix(t.bg, t.line, 0.85));
+      guideMat.color.copy(t.line);
+      const pub = mix(t.muted, t.fg, 0.3);
+      pubMats.forEach((m) => m.color.copy(pub));
+      ourMats.forEach((m) => m.color.copy(t.accentSoft));
+      crossMat.color.copy(t.bad);
+      apply();
+    });
+
+    const fmtN = (n) => {
+      if (n >= 1e6) return 'past 10⁶';
+      const e = Math.pow(10, Math.floor(Math.log10(n)) - 1);
+      return 'n ≈ ' + (Math.round(n / e) * e).toLocaleString('en-US');
+    };
+    let mode = 'cpu', from = Float32Array.from(cur), mt = 1;
+    const setMode = (m, instant) => {
+      mode = m;
+      from = Float32Array.from(cur);
+      ['cpu', 'gpu', 'sparse'].forEach((k) => document.getElementById('wall-' + k).setAttribute('aria-pressed', String(k === m)));
+      dayTag.textContent = MODES[m].day;
+      document.getElementById('wall-note').textContent = MODES[m].note;
+      LANES.forEach((L, l) => {
+        const c = crossing(m, l);
+        const mk = markers[l];
+        mk.from = mk.m.position.x;
+        mk.to = c.n < 1e6 ? X(c.n) : null;
+        mk.m.visible = mk.to !== null;
+        document.getElementById('wall-x' + l).textContent = fmtN(c.n) + (c.mem ? ' (memory)' : '');
+        if (l === 0) {
+          crossTag.textContent = (c.mem ? 'memory wall · ' : 'crosses one day · ') + fmtN(c.n);
+          S.anchors.cross = mk.to !== null ? mk.m.position : null;
+        }
+      });
+      S.anchors.cliff = m === 'gpu' ? cliffAt : null;
+      tip.hidden = true;
+      if (instant || reduce) {
+        mt = 1;
+        cur.set(heights[m]);
+        markers.forEach((mk) => { if (mk.to !== null) mk.m.position.x = mk.to; });
+        apply();
+      } else {
+        mt = 0;
+      }
+    };
+    ['cpu', 'gpu', 'sparse'].forEach((k) => document.getElementById('wall-' + k).addEventListener('click', () => setMode(k)));
+
+    const tip = document.createElement('div');
+    tip.className = 'tip3d';
+    tip.hidden = true;
+    const tipT = document.createElement('b'), tipB = document.createElement('span');
+    tip.append(tipT, tipB);
+    S.stage.appendChild(tip);
+    const pick = (ev) => {
+      const rect = S.canvas.getBoundingClientRect();
+      const mx = ev.clientX - rect.left, my = ev.clientY - rect.top;
+      let best = null, bd = 22 * 22;
+      ptObjs.forEach((o) => {
+        const s = S.toScreen(o.at);
+        if (s.z > 1) return;
+        const d = (s.x - mx) * (s.x - mx) + (s.y - my) * (s.y - my);
+        if (d < bd) { bd = d; best = { o, s }; }
+      });
+      return best;
+    };
+    const showTip = (hit) => {
+      if (!hit) { tip.hidden = true; return; }
+      tipT.textContent = hit.o.p.title;
+      tipB.textContent = hit.o.p.body;
+      tip.hidden = false;
+      const W = S.stage.clientWidth, H = S.stage.clientHeight, tw = tip.offsetWidth, th = tip.offsetHeight;
+      let x = hit.s.x + 14, y = hit.s.y - th - 10;
+      if (x + tw > W - 6) x = hit.s.x - tw - 14;
+      if (y < 6) y = hit.s.y + 14;
+      tip.style.left = Math.max(6, x) + 'px';
+      tip.style.top = Math.max(6, Math.min(H - th - 6, y)) + 'px';
+    };
+    let down = null;
+    S.canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; });
+    S.canvas.addEventListener('pointermove', (e) => {
+      if (e.buttons) { tip.hidden = true; return; }
+      if (e.pointerType === 'mouse') {
+        const hit = pick(e);
+        showTip(hit);
+        S.canvas.style.cursor = hit ? 'pointer' : '';
+      }
+    });
+    S.canvas.addEventListener('pointerup', (e) => {
+      if (!down) return;
+      const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
+      down = null;
+      if (moved < 6) showTip(pick(e));
+    });
+    S.canvas.addEventListener('pointerleave', () => { if (!down) tip.hidden = true; });
+
+    setMode('cpu', true);
+    S.onFrame((t, dt) => {
+      if (mt < 1) {
+        mt = Math.min(1, mt + dt / 0.9);
+        const e = mt < 0.5 ? 2 * mt * mt : 1 - Math.pow(-2 * mt + 2, 2) / 2;
+        const to = heights[mode];
+        for (let v = 0; v < cur.length; v++) cur[v] = from[v] + (to[v] - from[v]) * e;
+        markers.forEach((mk) => { if (mk.to !== null) mk.m.position.x = mk.from + (mk.to - mk.from) * e; });
+        apply();
+      }
+      if (!reduce) ringMats.forEach((m) => { m.rotation += dt * 0.5; });
+    });
+  })(); } catch (e) { showFallback('wall'); }
+
+  /* Gradient steps against Newton steps as the valley flattens */
+  try { (function () {
+    const S = makeStage('valley', { cam: [-3.4, 12.5, 7.8], target: [0.3, 0.3, 0], minD: 4, maxD: 40 });
+    if (!S) return;
+    const SC = 2.0, UR = 2.3, WR = 1.4, F0 = 1e-3, HT = 3.0;
+    const HNORM = Math.log10(1 + 0.5 * WR * WR / F0);
+    const U0 = -1.9, W0 = 1.0, TOL = 0.02, ETA = 1.9, MAXGD = 8e6, EXACT = 2500, BUDGET = 20000, NTMAX = 50, ARC = 16;
+    const MARKS = [5.43, 6.96, 10];
+    let r = 1e-3, rm = 1e-6;
+    const f = (u, w) => 0.5 * w * w + r * (0.5 * u * u + 0.25 * u * u * u * u);
+    const hOf = (u, w) => HT * Math.log10(1 + f(u, w) / F0) / HNORM;
+
+    const geo = new THREE.PlaneGeometry(2 * UR * SC, 2 * WR * SC, 110, 66);
+    geo.rotateX(-Math.PI / 2);
+    const pos = geo.attributes.position;
+    const hts = new Float32Array(pos.count);
+    const colAttr = new THREE.BufferAttribute(new Float32Array(pos.count * 3), 3);
+    geo.setAttribute('color', colAttr);
+    S.scene.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0.05, side: THREE.DoubleSide })));
+    let lo = new THREE.Color(), hi = new THREE.Color();
+    const cc = new THREE.Color();
+    const recolor = () => {
+      for (let i = 0; i < pos.count; i++) {
+        cc.copy(lo).lerp(hi, Math.min(1, hts[i] / HT));
+        colAttr.setXYZ(i, cc.r, cc.g, cc.b);
+      }
+      colAttr.needsUpdate = true;
+    };
+    const reshape = () => {
+      for (let i = 0; i < pos.count; i++) {
+        hts[i] = hOf(pos.getX(i) / SC, pos.getZ(i) / SC);
+        pos.setY(i, hts[i]);
+      }
+      pos.needsUpdate = true;
+      geo.computeVertexNormals();
+      recolor();
+    };
+
+    const gdBuf = new Float32Array((EXACT + BUDGET + 4) * 3);
+    const gdGeo = new THREE.BufferGeometry();
+    gdGeo.setAttribute('position', new THREE.BufferAttribute(gdBuf, 3));
+    const gdMat = new THREE.LineBasicMaterial();
+    const gdLine = new THREE.Line(gdGeo, gdMat);
+    gdLine.frustumCulled = false;
+    S.scene.add(gdLine);
+    const ntBuf = new Float32Array((NTMAX * ARC + 1) * 3);
+    const ntGeo = new THREE.BufferGeometry();
+    ntGeo.setAttribute('position', new THREE.BufferAttribute(ntBuf, 3));
+    const ntMat = new THREE.LineBasicMaterial();
+    const ntLine = new THREE.Line(ntGeo, ntMat);
+    ntLine.frustumCulled = false;
+    S.scene.add(ntLine);
+    const gdBallMat = new THREE.MeshStandardMaterial();
+    const ntBallMat = new THREE.MeshStandardMaterial();
+    const gdBall = new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 14), gdBallMat);
+    const ntBall = new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 14), ntBallMat);
+    S.scene.add(gdBall, ntBall);
+    const ringMat = new THREE.MeshBasicMaterial();
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.04, 8, 32), ringMat);
+    S.scene.add(ring);
+
+    let gd = null, nt = null;
+    const simulate = () => {
+      let u = U0, w = W0, n = 0;
+      while (n < MAXGD && Math.hypot(u, w) >= TOL) { u -= ETA * r * (u + u * u * u); w -= ETA * w; n++; }
+      const total = n, arrived = Math.hypot(u, w) < TOL;
+      const stride = Math.max(1, Math.ceil((total - EXACT) / BUDGET));
+      const pts = [[U0, W0]], steps = [0];
+      u = U0; w = W0;
+      for (let i = 1; i <= total; i++) {
+        u -= ETA * r * (u + u * u * u);
+        w -= ETA * w;
+        if (i <= EXACT || i % stride === 0 || i === total) { pts.push([u, w]); steps.push(i); }
+      }
+      pts.forEach((p, k) => { gdBuf[k * 3] = p[0] * SC; gdBuf[k * 3 + 1] = hOf(p[0], p[1]) + 0.05; gdBuf[k * 3 + 2] = p[1] * SC; });
+      gdGeo.attributes.position.needsUpdate = true;
+      gd = { total, arrived, pts, steps };
+
+      const npts = [[U0, W0]];
+      u = U0; w = W0;
+      for (let k = 0; k < NTMAX && Math.hypot(u, w) >= TOL; k++) {
+        const gu = r * (u + u * u * u), gw = w;
+        const huu = r * (1 + 3 * u * u), hww = 1;
+        const du = -gu / huu, dw = -gw / hww;
+        const f0 = f(u, w), slope = gu * du + gw * dw;
+        let t = 1;
+        while (f(u + t * du, w + t * dw) > f0 + 1e-4 * t * slope && t > 1e-8) t *= 0.5;
+        u += t * du;
+        w += t * dw;
+        npts.push([u, w]);
+      }
+      const ntSteps = npts.length - 1;
+      const arcPoint = (k, s) => {
+        const a = npts[k], b = npts[k + 1];
+        const x = a[0] + (b[0] - a[0]) * s, y = a[1] + (b[1] - a[1]) * s;
+        const base = Math.max(hOf(a[0], a[1]) * (1 - s) + hOf(b[0], b[1]) * s, hOf(x, y));
+        return [x * SC, base + 0.12 + Math.sin(Math.PI * s) * 0.7, y * SC];
+      };
+      for (let k = 0; k < ntSteps; k++) for (let j = 0; j < ARC; j++) ntBuf.set(arcPoint(k, j / ARC), (k * ARC + j) * 3);
+      if (ntSteps > 0) ntBuf.set(arcPoint(ntSteps - 1, 1), ntSteps * ARC * 3);
+      ntGeo.attributes.position.needsUpdate = true;
+      nt = { steps: ntSteps, arcPoint, arrived: Math.hypot(u, w) < TOL };
+    };
+
+    const gdOut = document.getElementById('valley-gd-count');
+    const ntOut = document.getElementById('valley-nt-count');
+    const fmt = (v) => Math.round(v).toLocaleString('en-US');
+    const SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+    const fmtBig = (v) => {
+      if (v < 1e6) return fmt(Number(v.toPrecision(2)));
+      const e = Math.floor(Math.log10(v));
+      let m = Math.round(v / Math.pow(10, e));
+      let ee = e;
+      if (m >= 10) { m = 1; ee += 1; }
+      return m + '×10' + String(ee).split('').map((d) => SUP[Number(d)]).join('');
+    };
+    const fmtRatio = (x) => x.toExponential(1).replace('.0e', 'e');
+    const totalText = () => (gd.arrived ? fmt(gd.total) : fmt(gd.total) + '+ (stopped)');
+
+    let gdF = 0, gdStep = 0, gdK = 0, gdRun = false, ntK = 0, ntU = 0, ntRun = false;
+    const placeGd = () => {
+      while (gdK + 1 < gd.steps.length && gd.steps[gdK + 1] <= gdStep) gdK++;
+      const p = gd.pts[gdK];
+      gdBall.position.set(p[0] * SC, hOf(p[0], p[1]) + 0.16, p[1] * SC);
+      gdGeo.setDrawRange(0, gdK + 1);
+      gdOut.textContent = fmt(gdStep) + ' / ' + totalText() + ' steps';
+    };
+    const placeNt = () => {
+      const k = Math.min(ntK, nt.steps - 1), s = ntK >= nt.steps ? 1 : ntU;
+      if (nt.steps > 0) {
+        const p = nt.arcPoint(k, s);
+        ntBall.position.set(p[0], p[1] + 0.05, p[2]);
+        ntGeo.setDrawRange(0, Math.min(nt.steps * ARC + 1, k * ARC + Math.floor(s * ARC) + 1));
+      }
+      ntOut.textContent = Math.min(ntK, nt.steps) + ' / ' + nt.steps + ' steps';
+    };
+    const reset = () => {
+      gdF = 0; gdStep = 0; gdK = 0; gdRun = false; ntK = 0; ntU = 0; ntRun = false;
+      const y0 = hOf(U0, W0) + 0.16;
+      gdBall.position.set(U0 * SC - 0.2, y0, W0 * SC);
+      ntBall.position.set(U0 * SC + 0.2, y0, W0 * SC);
+      gdGeo.setDrawRange(0, 1);
+      ntGeo.setDrawRange(0, 1);
+      gdOut.textContent = '0 / ' + totalText() + ' steps';
+      ntOut.textContent = '0 / ' + nt.steps + ' steps';
+    };
+
+    const slider = document.getElementById('valley-flat');
+    const setFlat = () => {
+      let v = Number(slider.value);
+      MARKS.forEach((m) => { if (Math.abs(v - m) < 0.1) v = m; });
+      rm = Math.pow(10, -v);
+      r = Math.sqrt(rm);
+      reshape();
+      simulate();
+      reset();
+      ring.position.set(0, hOf(0, 0) + 0.3, 0);
+      S.anchors.start = new THREE.Vector3(U0 * SC, hOf(U0, W0) + 0.75, W0 * SC);
+      S.anchors.goal = new THREE.Vector3(0, hOf(0, 0) + 0.55, 0);
+      document.getElementById('valley-rm').textContent = fmtRatio(rm);
+      document.getElementById('valley-rd').textContent = fmtRatio(r);
+      document.getElementById('valley-real').textContent = fmtBig(gd.total * r / rm);
+    };
+    slider.addEventListener('input', setFlat);
+
+    const runGd = () => {
+      if (reduce) { gdStep = gd.total; gdRun = false; placeGd(); return; }
+      if (gdStep >= gd.total) { gdF = 0; gdStep = 0; gdK = 0; }
+      gdRun = true;
+    };
+    const runNt = () => {
+      if (reduce) { ntK = nt.steps; ntU = 0; ntRun = false; placeNt(); return; }
+      if (ntK >= nt.steps) { ntK = 0; ntU = 0; }
+      ntRun = true;
+    };
+    document.getElementById('valley-gd').addEventListener('click', runGd);
+    document.getElementById('valley-nt').addEventListener('click', runNt);
+    document.getElementById('valley-both').addEventListener('click', () => { reset(); runGd(); runNt(); });
+    document.getElementById('valley-reset').addEventListener('click', reset);
+
+    onTheme((t) => {
+      lo = mix(t.bg, t.accent, 0.16);
+      hi = mix(t.bg, t.fg, 0.55);
+      recolor();
+      gdMat.color.copy(t.warm);
+      gdBallMat.color.copy(t.warm);
+      gdBallMat.emissive.copy(t.warm).multiplyScalar(0.25);
+      ntMat.color.copy(t.accent);
+      ntBallMat.color.copy(t.accent);
+      ntBallMat.emissive.copy(t.accent).multiplyScalar(0.2);
+      ringMat.color.copy(t.accentSoft);
+    });
+    setFlat();
+
+    S.onFrame((t, dt) => {
+      if (gdRun) {
+        gdF = gdF < 40 ? gdF + dt * 25 : gdF * (1 + 0.025 * dt * 60);
+        gdStep = Math.min(gd.total, Math.floor(gdF));
+        if (gdStep >= gd.total) gdRun = false;
+        placeGd();
+      }
+      if (ntRun) {
+        ntU += dt / 0.35;
+        while (ntU >= 1) { ntU -= 1; ntK += 1; }
+        if (ntK >= nt.steps) { ntK = nt.steps; ntU = 0; ntRun = false; }
+        placeNt();
+      }
+      ring.rotation.y = reduce ? 0 : t * 0.8;
+    });
+  })(); } catch (e) { showFallback('valley'); }
+})();
+</script>

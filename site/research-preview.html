@@ -1,0 +1,350 @@
+<title>Certified Bounds at Scale</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<style>
+/* Layout: a preprint column (~68ch) with full-width figures; numbered sections because the argument runs in order. */
+:root {
+  --bg: #fbfcfd; --paper: #ffffff; --fg: #17202a; --muted: #5b6875; --line: #dbe2e8;
+  --accent: #0f766e; --accent-soft: #e3f3f1; --warn: #9a5b08; --bad: #b4233a;
+  --plot-bg: #f4f7f9; --plot-grid: #e1e7ec;
+  --f-display: "Source Serif 4", Georgia, serif; --f-body: "Source Serif 4", Georgia, serif; --f-ui: "IBM Plex Sans", system-ui, sans-serif; --f-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0d1318; --paper: #121a21; --fg: #e4e9ee; --muted: #9aa8b5; --line: #26323d;
+  --accent: #5eead4; --accent-soft: #10302c; --warn: #f2b867; --bad: #ff8a9b;
+  --plot-bg: #0f171e; --plot-grid: #1f2a34; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0d1318; --paper: #121a21; --fg: #e4e9ee; --muted: #9aa8b5; --line: #26323d;
+  --accent: #5eead4; --accent-soft: #10302c; --warn: #f2b867; --bad: #ff8a9b;
+  --plot-bg: #0f171e; --plot-grid: #1f2a34; color-scheme: dark; }
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 18px; line-height: 1.6; margin: 0; }
+.page { max-width: 980px; margin: 0 auto; padding-block: 40px 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 36px; }
+.col { max-width: 68ch; display: grid; gap: 14px; min-width: 0; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 600; line-height: 1.2; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(30px, 5vw, 42px); }
+h2 { font-size: 24px; }
+h2 .n { font-family: var(--f-mono); font-size: 16px; color: var(--accent); margin-right: 10px; font-weight: 500; }
+h3 { font-family: var(--f-ui); font-size: 16px; font-weight: 600; }
+p { margin: 0; }
+.meta { font: 500 12.5px var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.authors { font-family: var(--f-ui); font-size: 15px; color: var(--muted); }
+.abstract { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 18px 20px; display: grid; gap: 8px; }
+.abstract .label { font: 600 13px var(--f-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+ul, ol { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
+a { color: var(--accent); }
+.mono { font-family: var(--f-mono); font-size: .88em; }
+.insight { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 12px 16px; border-radius: 0 4px 4px 0; display: grid; gap: 6px; }
+.insight b { font-family: var(--f-ui); }
+.fig { margin: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; display: grid; }
+.fig-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.fig-label { font: 500 13px var(--f-ui); color: var(--muted); }
+.fig-expand { font: 500 12.5px var(--f-mono); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 3px; padding: 5px 10px; cursor: pointer; }
+.fig-expand:hover, .fig-expand:focus-visible { border-color: var(--accent); outline: none; }
+.fig-scroll { overflow-x: auto; }
+.fig svg { display: block; width: 100%; min-width: 620px; height: auto; }
+.fig figcaption { padding: 12px 14px; font-family: var(--f-ui); font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); }
+.fig.is-open { position: fixed; inset: 0; z-index: 999; margin: 0; overflow: auto; background: var(--bg); display: flex; flex-direction: column; align-items: center; padding: 20px; }
+.fig.is-open .fig-bar, .fig.is-open figcaption, .fig.is-open .fig-scroll { width: min(1500px, 94vw); }
+.fig.is-open svg { max-width: none; width: min(1500px, 94vw); }
+svg text { font-family: var(--f-ui); }
+.s-bg { fill: var(--plot-bg); } .s-grid { stroke: var(--plot-grid); } .s-fg { fill: var(--fg); } .s-mut { fill: var(--muted); }
+.s-acc { fill: var(--accent); } .s-acc-stroke { stroke: var(--accent); } .s-bad { fill: var(--bad); } .s-bad-stroke { stroke: var(--bad); }
+.s-card { fill: var(--paper); stroke: var(--line); } .s-card-acc { fill: var(--accent-soft); stroke: var(--accent); }
+.tbl { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-family: var(--f-ui); font-size: 14.5px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: 13px; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+.refs { font-family: var(--f-ui); font-size: 14px; }
+.refs li { color: var(--muted); }
+footer { border-top: 1px solid var(--line); padding-top: 14px; font-family: var(--f-ui); font-size: 14px; color: var(--muted); }
+.stage { position: relative; height: clamp(300px, 56vw, 470px); overflow: hidden; background: var(--plot-bg); }
+.stage.tall { height: clamp(340px, 62vw, 540px); }
+.stage canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.stage canvas:active { cursor: grabbing; }
+.fig.is-open .stage, .fig.is-open .ctl { width: min(1500px, 94vw); }
+.fig.is-open .stage { height: 72vh; flex: none; }
+body.lb-open { overflow: hidden; }
+.tag3d { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); font: 500 11.5px var(--f-mono); color: var(--fg); background: var(--paper); border: 1px solid var(--line); border-radius: 3px; padding: 2px 7px; white-space: nowrap; pointer-events: none; }
+.tag3d.t-acc { color: var(--accent); border-color: var(--accent); }
+.tag3d.t-bad { color: var(--bad); border-color: var(--bad); }
+.tag3d.axis { background: none; border: 0; padding: 0; color: var(--muted); font-size: 11px; transform: translate(-50%, -50%); }
+.tag3d.axis.end { transform: translate(calc(-100% - 6px), -50%); }
+.tag3d.axis.title { color: var(--fg); font: 600 12px var(--f-ui); }
+.tip3d { position: absolute; left: 0; top: 0; z-index: 2; max-width: 250px; display: grid; gap: 2px; padding: 7px 10px; font: 12.5px/1.4 var(--f-ui); color: var(--muted); background: var(--paper); border: 1px solid var(--line); border-radius: 4px; box-shadow: 0 4px 14px rgba(0, 0, 0, .18); pointer-events: none; }
+.tip3d b { color: var(--fg); font-weight: 600; }
+.fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px; text-align: center; color: var(--muted); font: 15px/1.5 var(--f-ui); margin: 0; }
+.ctl { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; padding: 10px 14px; border-top: 1px solid var(--line); font: 500 12.5px var(--f-mono); color: var(--muted); }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
+.seg button, .btn { font: inherit; color: var(--muted); background: var(--bg); border: 0; padding: 6px 11px; cursor: pointer; }
+.btn { border: 1px solid var(--line); border-radius: 3px; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+.btn:hover, .seg button:hover { color: var(--fg); }
+.btn:focus-visible, .seg button:focus-visible, .flat input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.read { display: flex; flex-wrap: wrap; gap: 4px 18px; font-variant-numeric: tabular-nums; }
+.read b { color: var(--accent); font-weight: 500; }
+.read b.warn { color: var(--warn); }
+.read b.fg { color: var(--fg); }
+.read b.bad { color: var(--bad); }
+.note { flex: 1 1 100%; font: 13.5px/1.45 var(--f-ui); color: var(--muted); }
+.key { display: flex; flex-wrap: wrap; gap: 4px 16px; font: 13px var(--f-ui); }
+.key i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; box-sizing: border-box; }
+.key .k-pub { background: var(--muted); }
+.key .k-our { background: var(--accent); }
+.key .k-run { border: 1.5px dashed var(--accent); }
+.key .k-hot { background: var(--bad); border-radius: 2px; opacity: .7; }
+.flat { flex: 1 1 100%; display: grid; gap: 4px; min-width: 0; }
+.flat label { font: 500 13px var(--f-ui); color: var(--fg); }
+.flat label span { color: var(--muted); font-weight: 400; }
+.flat-track { position: relative; padding-bottom: 30px; }
+.flat-track input { width: 100%; margin: 0; accent-color: var(--accent); }
+.ticks span { position: absolute; top: 22px; left: calc(8px + var(--p) * (100% - 16px)); transform: translateX(-50%); text-align: center; font-size: 11px; line-height: 1.25; white-space: nowrap; }
+.ticks span::before { content: ""; position: absolute; top: -6px; left: 50%; width: 1px; height: 5px; background: var(--muted); }
+</style>
+
+<article class="page">
+  <header class="col">
+    <div class="meta">Research preview · not peer reviewed · November 2, 2026</div>
+    <h1>Certified Bounds at Scale</h1>
+    <p class="authors">Photonic performance bounds with GPU interior-point solvers and independent certification. Ian McLaughlin, with an agent-run research workflow.</p>
+    <div class="abstract">
+      <span class="label">Abstract</span>
+      <p>A performance bound proves a ceiling on what any nanophotonic design can achieve. The tightest practical bounds come from semidefinite relaxations, and the field's own 2026 tutorial lists their cost at scale first among its open problems. We solve the full per-pixel relaxation, with one constraint per pixel, which published work has handled only up to about 1,000 pixels. A structured interior-point method on one GPU certifies Princeton's LDOS problem at 14,400 pixels in 19.5 minutes. Every number is proven by an independent certifier with rigorous rounding bounds, and a second certifier written from scratch agrees. Certification also exposed problems in both published bounds we re-derived. We describe why scale is hard (memory, near-degenerate optima and certification cost) and how each can be unlocked.</p>
+    </div>
+  </header>
+
+  <section class="col">
+    <h2><span class="n">1</span>The question</h2>
+    <p>Inverse design searches a huge space of pixel patterns for a good device. A 20×20 square of silicon-or-glass pixels already has 2<sup>400</sup> candidates. An optimizer returns one good design, but it cannot say how much better a design could be. A bound answers that: it proves no pattern can beat a value. The gap between the best design and the bound tells a designer whether to keep searching.</p>
+    <p>The standard route relaxes the design problem into a semidefinite program (SDP) whose optimum sits above every real design. Solving the SDP gives the ceiling. The catch is cost. The SDP's matrix grows with the square of the pixel count, and the solve grows faster still.</p>
+  </section>
+
+  <section class="col">
+    <h2><span class="n">2</span>The space today</h2>
+    <p>About a dozen groups work on these bounds. The table lists the largest published tight cases and the method behind each. Two axes matter: problem size, and how tight the relaxation is. A per-pixel relaxation, with one constraint per pixel, gives the tightest bound of this family. Combining pixels into a few multipliers scales better but gives a looser ceiling.</p>
+  </section>
+
+  <figure class="fig" id="fig-space">
+    <div class="fig-bar"><span class="fig-label">Figure 1 · Published bounds by size and relaxation strength</span><button type="button" class="fig-expand" aria-expanded="false">⛶ expand</button></div>
+    <div class="fig-scroll">
+      <svg viewBox="0 0 900 330" role="img" aria-label="Chart: problem size on a log axis against relaxation strength. Per-pixel bounds from Stanford, DTU and Yale stop below 10,000; Princeton's few-multiplier bound reaches 57,600; this work's per-pixel bound reaches 14,401, with 25,601 running.">
+        <rect class="s-bg" x="0" y="0" width="900" height="330"/>
+        <g class="s-grid" stroke-width="1">
+          <line x1="190" y1="40" x2="190" y2="270"/><line x1="360" y1="40" x2="360" y2="270"/><line x1="530" y1="40" x2="530" y2="270"/><line x1="700" y1="40" x2="700" y2="270"/><line x1="870" y1="40" x2="870" y2="270"/>
+          <line x1="190" y1="110" x2="870" y2="110"/><line x1="190" y1="210" x2="870" y2="210"/>
+        </g>
+        <g class="s-mut" font-size="12" text-anchor="middle">
+          <text x="190" y="290">100</text><text x="360" y="290">1,000</text><text x="530" y="290">10,000</text><text x="700" y="290">100,000</text><text x="870" y="290">1,000,000</text>
+        </g>
+        <text class="s-mut" x="530" y="316" font-size="12.5" text-anchor="middle">problem size in unknowns (log scale)</text>
+        <g class="s-fg" font-size="13" font-weight="600" text-anchor="end">
+          <text x="178" y="104">Per pixel</text><text x="178" y="204">Few multipliers</text>
+        </g>
+        <g class="s-mut" font-size="11.5" text-anchor="end">
+          <text x="178" y="121">tightest</text><text x="178" y="221">looser, scales</text>
+        </g>
+        <g class="s-mut">
+          <circle cx="343.6" cy="110" r="7"/><circle cx="405.4" cy="110" r="7"/><circle cx="517.1" cy="110" r="7"/>
+          <circle cx="659.3" cy="210" r="7"/>
+        </g>
+        <g class="s-fg" font-size="11.5">
+          <text x="343.6" y="94" text-anchor="middle">Stanford 801</text>
+          <text x="405.4" y="138" text-anchor="middle">DTU 1,849</text>
+          <text x="500" y="94" text-anchor="middle">Yale 8,400</text>
+          <text x="659.3" y="238" text-anchor="middle">Princeton 57,600</text>
+        </g>
+        <circle class="s-acc" cx="556.9" cy="110" r="8"/>
+        <circle cx="599.4" cy="110" r="8" fill="none" class="s-acc-stroke" stroke-width="2" stroke-dasharray="3 2"/>
+        <circle cx="682" cy="110" r="8" fill="none" class="s-acc-stroke" stroke-width="2" stroke-dasharray="3 2"/>
+        <g class="s-acc" font-size="11.5" font-weight="600">
+          <text x="556.9" y="138" text-anchor="middle">this work 14,401</text>
+          <text x="610" y="94" text-anchor="middle">4λ running</text>
+          <text x="700" y="138" text-anchor="start">7λ target</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption>Grey points are the largest published tight cases; units are as each paper reports them. Filled teal is certified in this work; dashed teal is running or targeted. The top row is the regime this work targets: the tightest relaxation, at sizes the Section 3 walls have kept small.</figcaption>
+  </figure>
+
+  <section class="col">
+    <h2><span class="n">3</span>Why scale is the wall, and how each part unlocks</h2>
+    <p>Scale fails in three distinct ways. Treating them as one problem ("make the solver faster") misses two of them.</p>
+  </section>
+
+  <figure class="fig" id="fig-walls">
+    <div class="fig-bar"><span class="fig-label">Figure 2 · Three walls and their unlocks</span><button type="button" class="fig-expand" aria-expanded="false">⛶ expand</button></div>
+    <div class="fig-scroll">
+      <svg viewBox="0 0 900 300" role="img" aria-label="Three columns: memory and work, near-degenerate optima, and certification cost, each with the unlock this work uses.">
+        <rect class="s-bg" x="0" y="0" width="900" height="300"/>
+        <g font-size="14">
+          <rect class="s-card" x="20" y="20" width="270" height="100" rx="4" stroke-width="1.5"/>
+          <text class="s-fg" x="155" y="48" text-anchor="middle" font-weight="600">Memory and work</text>
+          <text class="s-mut" x="155" y="72" text-anchor="middle" font-size="12.5">dense matrix grows as L⁴</text>
+          <text class="s-mut" x="155" y="92" text-anchor="middle" font-size="12.5">98 GB per matrix at 7λ</text>
+          <rect class="s-card" x="315" y="20" width="270" height="100" rx="4" stroke-width="1.5"/>
+          <text class="s-fg" x="450" y="48" text-anchor="middle" font-weight="600">Near-degenerate optima</text>
+          <text class="s-mut" x="450" y="72" text-anchor="middle" font-size="12.5">curvature gaps 1e-7 to 1e-11</text>
+          <text class="s-mut" x="450" y="92" text-anchor="middle" font-size="12.5">first-order methods crawl</text>
+          <rect class="s-card" x="610" y="20" width="270" height="100" rx="4" stroke-width="1.5"/>
+          <text class="s-fg" x="745" y="48" text-anchor="middle" font-weight="600">Certification</text>
+          <text class="s-mut" x="745" y="72" text-anchor="middle" font-size="12.5">proof needs exact error bounds</text>
+          <text class="s-mut" x="745" y="92" text-anchor="middle" font-size="12.5">repair cost R explodes at low loss</text>
+
+          <rect class="s-card-acc" x="20" y="176" width="270" height="100" rx="4" stroke-width="1.8"/>
+          <text class="s-fg" x="155" y="204" text-anchor="middle" font-weight="600">GPU dense algebra; sparse form</text>
+          <text class="s-mut" x="155" y="228" text-anchor="middle" font-size="12.5">~70% of fp64 peak on H100</text>
+          <text class="s-mut" x="155" y="248" text-anchor="middle" font-size="12.5">sparse route for 7λ and beyond</text>
+          <rect class="s-card-acc" x="315" y="176" width="270" height="100" rx="4" stroke-width="1.8"/>
+          <text class="s-fg" x="450" y="204" text-anchor="middle" font-weight="600">Structured interior point</text>
+          <text class="s-mut" x="450" y="228" text-anchor="middle" font-size="12.5">Newton steps, direct factorization</text>
+          <text class="s-mut" x="450" y="248" text-anchor="middle" font-size="12.5">61–100 iterations at every size</text>
+          <rect class="s-card-acc" x="610" y="176" width="270" height="100" rx="4" stroke-width="1.8"/>
+          <text class="s-fg" x="745" y="204" text-anchor="middle" font-weight="600">Decouple solve from proof</text>
+          <text class="s-mut" x="745" y="228" text-anchor="middle" font-size="12.5">strict duals, proven R</text>
+          <text class="s-mut" x="745" y="248" text-anchor="middle" font-size="12.5">sparse proof: 7λ in ~30 s</text>
+        </g>
+        <g class="s-acc-stroke" stroke-width="1.6" fill="none">
+          <path d="M155 120 V174"/><path d="M450 120 V174"/><path d="M745 120 V174"/>
+        </g>
+        <g font-family="IBM Plex Mono, monospace" font-size="11">
+          <rect class="s-card" x="163" y="138" width="54" height="19" rx="9.5"/><text class="s-mut" x="190" y="151.5" text-anchor="middle">3.1</text>
+          <rect class="s-card" x="458" y="138" width="54" height="19" rx="9.5"/><text class="s-mut" x="485" y="151.5" text-anchor="middle">3.2</text>
+          <rect class="s-card" x="753" y="138" width="54" height="19" rx="9.5"/><text class="s-mut" x="780" y="151.5" text-anchor="middle">3.3</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption>Top row: why scale fails. Bottom row: what this work uses for each. Pill numbers point to the subsections below.</figcaption>
+  </figure>
+
+  <section class="col">
+    <h3>3.1 Memory and work</h3>
+    <p>At λ/40 resolution, a square L wavelengths on a side has (40L)² pixels: 1,600 at 1λ, 14,400 at 3λ, 78,400 at 7λ. The dense Green's matrix has the square of that many entries, so memory grows as L⁴ and dense work per iteration as L⁶. At 7λ one complex matrix is about 98 GB, and the solver holds 10–13 of them.</p>
+    <div class="insight"><b>Insight.</b><p>The interior-point iteration is almost entirely dense matrix products and Cholesky factorizations, exactly what data-center GPUs are built for. A profile on an H100 shows the large products at 75% of fp64 peak and about 46 TFLOPS sustained per iteration. That is a 15× speedup over a 32-core CPU at 2λ. Past about 5λ, memory rather than compute sets the limit, which is why the sparse field form matters.</p></div>
+
+    <h3>3.2 Near-degenerate optima</h3>
+    <p>The field's tutorial points to low-rank first-order methods (Burer–Monteiro) as the route to scale, and GPU versions of these exist in operations research. We tried them: cuLoRADS and our own Rust GPU solver. Both work at small sizes and both stall past about 1λ. The primal reaches a feasible point but never the optimum.</p>
+    <p>The cause is the shape of the optimum. At the certified solution, the smallest nonzero curvature relative to the largest is 2.8e-6 at 400 pixels, 1.1e-7 at 1λ, about 1e-10 at 2λ, and 4.9e-11 on a 1,560-pixel mode converter. First-order steps crawl along directions that flat, and faster hardware only makes them crawl faster.</p>
+    <div class="insight"><b>Insight.</b><p>Second-order methods are indifferent to that flatness. An interior-point method with Newton steps and a direct factorization converged in 61 to 100 iterations at every size tried. Its cost is affordable because each pixel constraint touches one row and one column of the matrix (the DSDP observation of Benson and Ye). The Newton system then comes from a few matrix products, about a dozen n³ operations per iteration however many constraints there are.</p></div>
+
+    <h3>3.3 Certification</h3>
+    <p>A solver's output is only a candidate. Turning it into a proven bound needs a check that the dual matrix is positive semidefinite, with every rounding error bounded. Naive repairs add a correction proportional to R, a bound on the size of any feasible solution, and R grows like |χ|²/Im χ at low loss: about 1e11 at 7λ.</p>
+    <div class="insight"><b>Insight.</b><p>Separate finding the certificate from proving it. Strictly feasible duals certify with no repair term, and where R is needed it is now proven rather than estimated. The certifier accepts output from any solver at any precision. Its sparse mode proves a 7λ bound in about 30 seconds and 4.5 GB, and a second certifier written independently in another language agrees on all 257 certificates it could load. That makes the cheapest solver that reaches a size good enough, because the proof never trusts it.</p></div>
+  </section>
+
+  <section class="col">
+    <h2><span class="n">4</span>Results so far</h2>
+    <p>All bounds below are certified with no repair term. The LDOS problem follows Princeton's setup (arXiv 2504.10469): an emitter beside a square design region, χ = 5 + i·Im χ, λ/40 grid. Values are the emission enhancement over vacuum.</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Case</th><th class="num">Pixels</th><th class="num">Certified ceiling</th><th>Solver and time</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td>LDOS 0.5λ, Im χ 1e-2</td><td class="num">400</td><td class="num">1.6465722</td><td>interior point, seconds</td><td>best design 1.62</td></tr>
+          <tr><td>LDOS 1λ, Im χ 1e-2</td><td class="num">1,600</td><td class="num">3.8100940</td><td>interior point, seconds on H100</td><td>best design 3.49</td></tr>
+          <tr><td>LDOS 1λ, Im χ 1e-4</td><td class="num">1,600</td><td class="num">4.5733051</td><td>H100, 4.7 s</td><td>Princeton's code: 4.5955</td></tr>
+          <tr><td>LDOS 2λ, Im χ 1e-2</td><td class="num">6,400</td><td class="num">12.693391</td><td>H100, 108 s</td><td>CPU: 28 min</td></tr>
+          <tr><td>LDOS 2λ, Im χ 1e-4</td><td class="num">6,400</td><td class="num">219.87</td><td>H100</td><td>low loss allows sharp resonances</td></tr>
+          <tr><td>LDOS 3λ, Im χ 1e-2</td><td class="num">14,400</td><td class="num">20.694913</td><td>H100, 19.5 min</td><td>largest so far</td></tr>
+          <tr><td>Mode converter (Stanford)</td><td class="num">400</td><td class="num">0.9786440</td><td>dual recovery</td><td>published 0.981; best design 0.9659</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <figure class="fig" id="fig-growth">
+    <div class="fig-bar"><span class="fig-label">Figure 3 · How the ceiling grows with room to design</span><button type="button" class="fig-expand" aria-expanded="false">⛶ expand</button></div>
+    <div class="fig-scroll">
+      <svg viewBox="0 0 900 320" role="img" aria-label="Log-log chart of certified LDOS ceiling against square width at Im chi 1e-2: 1.65 at 0.5 lambda, 3.81 at 1, 12.69 at 2, 20.69 at 3; best design 3.49 at 1 lambda; 4 lambda running.">
+        <rect class="s-bg" x="0" y="0" width="900" height="320"/>
+        <g class="s-grid">
+          <line x1="90" y1="260" x2="860" y2="260"/><line x1="90" y1="198" x2="860" y2="198"/><line x1="90" y1="130" x2="860" y2="130"/><line x1="90" y1="68" x2="860" y2="68"/>
+        </g>
+        <g class="s-mut" font-size="12" text-anchor="end">
+          <text x="82" y="264">1</text><text x="82" y="202">3</text><text x="82" y="134">10</text><text x="82" y="72">30</text>
+        </g>
+        <g class="s-mut" font-size="12" text-anchor="middle">
+          <text x="150" y="282">0.5λ</text><text x="380" y="282">1λ</text><text x="610" y="282">2λ</text><text x="744.5" y="282">3λ</text><text x="840" y="282">4λ</text>
+        </g>
+        <text class="s-mut" x="475" y="306" font-size="12.5" text-anchor="middle">square width (log scale) · certified ceiling on emission enhancement (log scale)</text>
+        <polyline points="150,231.7 380,184.5 610,116.5 744.6,88.9" fill="none" class="s-acc-stroke" stroke-width="2.5"/>
+        <g class="s-acc"><circle cx="150" cy="231.7" r="5.5"/><circle cx="380" cy="184.5" r="5.5"/><circle cx="610" cy="116.5" r="5.5"/><circle cx="744.6" cy="88.9" r="6.5"/></g>
+        <circle class="s-fg" cx="380" cy="189.4" r="4.5"/>
+        <circle cx="840" cy="76" r="7" fill="none" class="s-acc-stroke" stroke-width="2" stroke-dasharray="3 2"/>
+        <g class="s-acc" font-size="12" font-weight="600">
+          <text x="140" y="226" text-anchor="end">1.65</text><text x="370" y="178" text-anchor="end">3.81</text><text x="600" y="110" text-anchor="end">12.69</text><text x="734" y="83" text-anchor="end">20.69</text>
+          <text x="826" y="64" text-anchor="end">running</text>
+        </g>
+        <text class="s-fg" x="392" y="206" font-size="12">best design 3.49</text>
+      </svg>
+    </div>
+    <figcaption>Each teal point is a certified ceiling at Im χ = 1e-2: no structure that fits in a square of that width can exceed it. Over 6× in width the ceiling rises about 12.5×. Where a real design exists (1λ), it reaches 92% of the ceiling. This curve is the scientific output Section 5 extends past published sizes.</figcaption>
+  </figure>
+
+  <section class="col">
+    <h3>Checking published bounds</h3>
+    <p>Certifying every number turned into a check of the literature. Both published bounds we re-derived had problems.</p>
+    <ul>
+      <li><b>Stanford mode converter (arXiv 2204.05243).</b> The published 0.981 is a loose solve at SCS's default tolerance; solved to convergence the same problem gives 0.979. The code also counts each pixel constraint's excitation cross term twice, a symmetric-matrix bug. As coded, the constraints exclude the paper's own best design (196 of 800 violated). Corrected, the bound is 0.9786. The conclusion of the paper stands.</li>
+      <li><b>Princeton LDOS (arXiv 2504.10469).</b> Their public code matches our setup and lands just above our certified values, as a looser relaxation should (4.5955 against our 4.5733 at 1λ, Im χ 1e-4). Their Fig. 2a point at 1λ reads about 4.37, below the certified optimum, which no valid bound of their kind can reach.</li>
+    </ul>
+    <p>Both findings await expert review and the authors' comment.</p>
+  </section>
+
+  <section class="col">
+    <h2><span class="n">5</span>Pushing through</h2>
+    <p>The next milestone is a certified bound past Princeton's 57,600 unknowns, at 6.5λ (67,600 pixels) or 7λ (78,400). Dense interior point at that size needs about 1 TB across 8 GPUs, roughly $250–410, so the push uses the cheaper routes that the decoupled certifier allows.</p>
+    <ol>
+      <li><b>4λ, dense, running now</b> on one H200 (25,600 pixels), to extend the growth curve.</li>
+      <li><b>Princeton's method plus our certifier.</b> Their few-multiplier solver already scaled to 57,600 on CPU. Its output, expanded per pixel, is a valid certificate for our sparse certifier: slightly looser, rigorously proven.</li>
+      <li><b>A sparse interior-point solver</b> in Princeton's field form, which must reproduce the dense bounds at 0.5λ–2λ before it runs at any new size. This is the route to 100 λ² regions and thin 3D slabs.</li>
+      <li><b>A waste audit of the dense solver.</b> About 40 of 100 iterations crawl from an unscaled start, and the Green's matrix may be nearly Toeplitz, which would make its products FFT-cheap. Together these could cut dense cost 4–8×.</li>
+      <li><b>Design search</b> at each size, so every ceiling has a real design under it and the gap curve shows how close devices can get.</li>
+    </ol>
+  </section>
+
+  <section class="col">
+    <h2><span class="n">6</span>Limitations</h2>
+    <ul>
+      <li>Bounds are exact for the discretized problem. A fixed design's score moves about 3% between λ/60 and λ/120, so third-decimal comparisons say little about a physical device.</li>
+      <li>Everything here is 2D and one polarization. 3D is a target, not a result.</li>
+      <li>Low-loss solves get harder with size: the 3λ, Im χ 1e-4 run stalled, though 2λ certified after a fix.</li>
+      <li>The proof margin over rounding error shrinks with size (300× at 0.5λ, 13× at 2λ). A real 7λ certificate will show whether 64-bit arithmetic suffices.</li>
+      <li>No domain expert has reviewed the physics yet. The per-pixel phase constraint we used at first is already published (Dalklint et al.; Gertler et al.), and the Stanford objective is a weighted mode overlap that the paper's text does not describe.</li>
+    </ul>
+  </section>
+
+  <section class="col">
+    <h2>References</h2>
+    <ol class="refs">
+      <li>O. D. Miller, F. Monticone. Fundamental limits in photonics and electromagnetics: a tutorial. <a href="https://arxiv.org/abs/2605.24738">arXiv 2605.24738</a> (2026).</li>
+      <li>G. Angeris, T. Diamandis, J. Vučković, S. Boyd. Bounds on efficiency metrics in photonics. <a href="https://arxiv.org/abs/2204.05243">arXiv 2204.05243</a> (2022).</li>
+      <li>P. Chao, A. Amaolo, S. Molesky, A. W. Rodriguez. LDOS bounds. <a href="https://arxiv.org/abs/2504.10469">arXiv 2504.10469</a> (2025); code: <a href="https://github.com/physical-design-bounds/dolphindes">dolphindes</a>.</li>
+      <li>M. Dalklint, R. E. Christiansen, O. Sigmund. <a href="https://arxiv.org/abs/2410.20375">arXiv 2410.20375</a> (2024).</li>
+      <li>S. Gertler et al. Science Advances (2025), <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11706238/">PMC11706238</a>.</li>
+      <li>cuLoRADS: <a href="https://arxiv.org/abs/2407.15049">arXiv 2407.15049</a>; cuHALLaR: <a href="https://arxiv.org/abs/2505.13719">arXiv 2505.13719</a>.</li>
+      <li>S. J. Benson, Y. Ye. DSDP: dual-scaling algorithm for semidefinite programming.</li>
+    </ol>
+  </section>
+
+  <footer>Preview of work in progress. Run logs, certificates and both certifiers live in the project repository. Companion pages: <a href="https://claude.ai/artifact/GwZYr141uoyfUS5uhHHKCn">Photonic bounds frontier</a> · <a href="https://claude.ai/artifact/4nTuZ77UCHfHeSTRTAxFiA">The Bounds Journey</a> · <a href="https://claude.ai/artifact/XzfSrtRpmqcX8YbjNQ2HaQ">How the Bounds Work</a>.</footer>
+</article>
+
+<script>
+document.querySelectorAll('.fig-expand').forEach(function (btn) {
+  var fig = btn.closest('.fig');
+  btn.addEventListener('click', function () {
+    var open = fig.classList.toggle('is-open');
+    btn.setAttribute('aria-expanded', String(open));
+    btn.textContent = open ? '✕ close' : '⛶ expand';
+  });
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Escape') return;
+  document.querySelectorAll('.fig.is-open').forEach(function (fig) {
+    fig.classList.remove('is-open');
+    var btn = fig.querySelector('.fig-expand');
+    if (btn) { btn.setAttribute('aria-expanded', 'false'); btn.textContent = '⛶ expand'; }
+  });
+});
+</script>
