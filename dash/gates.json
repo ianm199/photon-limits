@@ -38,8 +38,8 @@
   {
     "gate": "G3",
     "question": "Second GPU type",
-    "status": "deferred",
-    "result": "Folded into later runs; L4 used under 700 MB"
+    "status": "running",
+    "result": "L40S (g6e) vs L4 on the Stanford problem: is cuLoRADS bandwidth-bound?"
   },
   {
     "gate": "G4",
@@ -57,7 +57,13 @@
     "gate": "G5b",
     "question": "Head-to-head with Princeton on their LDOS family",
     "status": "running",
-    "result": "Pull their reported sizes and times; scale our LDOS problems to L = 1, 2, 3 lambda; compare certified bound, time and cost"
+    "result": "Field-form files failed the certifier identity check; rebuilding in Green form with a y=0 certifier gate per instance"
+  },
+  {
+    "gate": "G6a",
+    "question": "Certified LDOS bound past Princeton (6.5 and 7 lambda)",
+    "status": "running",
+    "result": "Retargeted to Im chi 1e-2: at 1e-4, R reaches ~1.5e11 at 7 lambda (non-radiating patterns), beyond fp64 proof. Rust matrix-free solve plus dense in-memory certifier"
   },
   {
     "gate": "G5",
