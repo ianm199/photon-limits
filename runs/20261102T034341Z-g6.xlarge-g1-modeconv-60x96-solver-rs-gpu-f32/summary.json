@@ -1,0 +1,34 @@
+{
+  "best_certified": {
+    "certified_bound": 0.9793638929076824,
+    "iter": 242
+  },
+  "best_predicted": {
+    "iter": 242,
+    "predicted_certified": 0.9793630548321414
+  },
+  "dinf": 8.849656735572447e-9,
+  "dual_obj": 0.9787527726691292,
+  "expected": null,
+  "final_certificate": {
+    "certified_bound": 0.9795330202426435,
+    "certifier_ns": 1521186972,
+    "certifier_source_sha256": "1e3cb43e7cf8756372696fd099d6310d8961800f0cc773dea5d029a1cb866c7e",
+    "correction_t": 3.392380754410161e-7,
+    "iter": 282,
+    "raw_objective": 0.9787527726691292,
+    "status": "certified",
+    "y_file": "duals/y_000282.txt",
+    "y_sha256": "05c46dd28ea33126ed466a3ef42a4e41ce2e93feca590944cb664132c2781e4d"
+  },
+  "gap": 0.00022457338302793496,
+  "outer_iters": 282,
+  "pinf": 3.465688334192291e-7,
+  "primal_obj": 0.9780887447664812,
+  "rank": [
+    41,
+    1
+  ],
+  "raw_physical_bound": 0.9787527726691292,
+  "status": "no_improvement"
+}

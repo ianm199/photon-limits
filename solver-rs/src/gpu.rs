@@ -57,6 +57,15 @@ extern "C" __global__ void csr_spmv(const int* ptr, const int* idx, const float*
     for (int q = ptr[i]; q < ptr[i + 1]; q++) s += val[q] * x[idx[q]];
     y[i] = s;
 }
+extern "C" __global__ void csr_spmv_warp(const int* ptr, const int* idx, const float* val, const float* x, float* y, int nrows) {
+    int warp = (blockIdx.x * blockDim.x + threadIdx.x) / 32;
+    int lane = threadIdx.x % 32;
+    if (warp >= nrows) return;
+    float s = 0.0f;
+    for (int q = ptr[warp] + lane; q < ptr[warp + 1]; q += 32) s += val[q] * x[idx[q]];
+    for (int off = 16; off > 0; off /= 2) s += __shfl_down_sync(0xffffffff, s, off);
+    if (lane == 0) y[warp] = s;
+}
 extern "C" __global__ void spmm_adj(const int* aptr, const int* acol, const int* apat, const float* s, const float* v, int off, int r, int n, float* out) {
     int t = blockIdx.x * blockDim.x + threadIdx.x;
     if (t >= n * r) return;
@@ -99,6 +108,7 @@ struct Funcs {
     outer_same: CudaFunction,
     outer_cross: CudaFunction,
     csr_spmv: CudaFunction,
+    csr_spmv_warp: CudaFunction,
     spmm_adj: CudaFunction,
     gather_pat: CudaFunction,
     scatter_pat: CudaFunction,
@@ -126,6 +136,7 @@ impl Device {
             outer_same: get("outer_same")?,
             outer_cross: get("outer_cross")?,
             csr_spmv: get("csr_spmv")?,
+            csr_spmv_warp: get("csr_spmv_warp")?,
             spmm_adj: get("spmm_adj")?,
             gather_pat: get("gather_pat")?,
             scatter_pat: get("scatter_pat")?,
@@ -208,6 +219,23 @@ struct DevCsr {
     val: CudaSlice<f32>,
     rows: usize,
     nnz: usize,
+}
+
+impl DevCsr {
+    /// y = A x. Rows averaging more than 16 entries get one warp each, summed
+    /// by a fixed shuffle tree; short rows get one thread each.
+    fn spmv(&self, d: &Device, x: &CudaSlice<f32>, y: &mut CudaSlice<f32>) -> Result<(), SolverError> {
+        let rows = self.rows as i32;
+        let warp = self.nnz > 16 * self.rows;
+        let f = if warp { &d.f.csr_spmv_warp } else { &d.f.csr_spmv };
+        let mut l = d.stream.launch_builder(f);
+        l.arg(&self.ptr).arg(&self.idx).arg(&self.val).arg(x).arg(y).arg(&rows);
+        let threads = if warp { 32 * self.rows } else { self.rows };
+        // SAFETY: CSR arrays are consistent (built from the host operator); x has
+        // as many entries as the column count and y has `rows` entries.
+        unsafe { l.launch(cfg(threads)) }.map_err(|e| gerr("spmv", e))?;
+        Ok(())
+    }
 }
 
 pub struct GpuOperator {
@@ -349,11 +377,7 @@ impl GpuOperator {
         })?;
         let mut dout = d.stream.alloc_zeros::<f32>(self.a.rows).map_err(|e| gerr("alloc", e))?;
         prof.run(Kernel::SpmvA, 2 * self.a.nnz as u64, || -> Result<(), SolverError> {
-            let rows = self.a.rows as i32;
-            let mut l = d.stream.launch_builder(&d.f.csr_spmv);
-            l.arg(&self.a.ptr).arg(&self.a.idx).arg(&self.a.val).arg(&*xbar).arg(&mut dout).arg(&rows);
-            // SAFETY: CSR arrays are consistent (built from the host operator); x̄ has P entries, out has rows entries.
-            unsafe { l.launch(cfg(self.a.rows)) }.map_err(|e| gerr("spmv", e))?;
+            self.a.spmv(d, &xbar, &mut dout)?;
             d.sync()
         })?;
         prof.run(Kernel::Transfer, (out.len() * 4) as u64, || d.stream.memcpy_dtoh(&dout, out).map_err(|e| gerr("download", e)))?;
@@ -367,11 +391,7 @@ impl GpuOperator {
         })?;
         let mut sbar = self.sbar.borrow_mut();
         prof.run(Kernel::SpmvAt, 2 * self.at.nnz as u64, || -> Result<(), SolverError> {
-            let rows = self.at.rows as i32;
-            let mut l = d.stream.launch_builder(&d.f.csr_spmv);
-            l.arg(&self.at.ptr).arg(&self.at.idx).arg(&self.at.val).arg(&dw).arg(&mut *sbar).arg(&rows);
-            // SAFETY: 𝒜ᵀ CSR indexes w (m+1 entries); s̄ has P entries.
-            unsafe { l.launch(cfg(self.at.rows)) }.map_err(|e| gerr("spmv_at", e))?;
+            self.at.spmv(d, &dw, &mut sbar)?;
             d.sync()
         })?;
         let off = Self::offsets(v);
