@@ -1,0 +1,67 @@
+{
+  "name": "c10-ldos-L2-imchi2",
+  "description": "Upper bound on the LDOS (Purcell) enhancement eta = rho/rho_vac of a 2D TM point dipole at distance d = 2/10 lambda from an L x L design region, L = 20/10 lambda, material chi = 5 + 0.01i, binary structure. Shor relaxation of the pixel-level ('local') power-conservation QCQP of arXiv 2504.10469 App. A (O = 0), on an FDFD grid with h = lambda/40 and a stretched-coordinate PML. COARSE GRID: h = lambda/10 (rmath/build_coarse.py), not lambda/40.",
+  "source": "Chao, Amaolo, Molesky, Rodriguez, 'Bounds as blueprints' (arXiv 2504.10469), Fig. 2a (chi = 5 + 1e-4 i, d = 0.2 lambda, lambda/40 FDFD), App. A eqs. A1-A2; constraint form also in Chao et al. arXiv 2209.08668 eq. 7",
+  "sense": {
+    "scale": 0.8889570744805891,
+    "offset": 1.0,
+    "note": "physical_bound = 1 + scale c^T y = eta, LDOS enhancement over vacuum including the vacuum term. F_0 holds rho_sca / (scale rho_vac); scale is the source amplitude that normalizes max|E_i| to 1 on the design"
+  },
+  "identity_direction_index": 801,
+  "expected": {
+    "value": null,
+    "source": "research instance, rmath"
+  },
+  "formulation": {
+    "variables": "y_1..y_2N: free multipliers of Re and Im of conj(P_j)(P_j/chi - (G0 P)_j - E_i,j) = 0 per design pixel j (odd index Re, even index Im); y_{2N+1}: free multiplier of the normalization constraint",
+    "sdp_variable": "X approximates x x^T, x = (Re P, Im P, s), P the design polarization, s = 1",
+    "normalization": "-sum_j (cos theta Im C_j(X) + sin theta Re C_j(X)) + kappa X_ss = kappa, equivalent to X_ss = 1 because sum_j Re C_j and sum_j Im C_j vanish on the feasible set; its quadratic part is the real embedding of Asym(e^(i theta) U), U = conj(chi)^-1 - G0^H, which is positive definite (Chao et al. 2209.08668 SI), so F_nu is positive definite",
+    "theta": -0.0,
+    "kappa": 260,
+    "lambda_min_F_nu": 0.0002349721685321789,
+    "certification_cost_R": 1106514.0251467424,
+    "chi": [
+      5.0,
+      0.01
+    ],
+    "grid": {
+      "h": 0.1,
+      "L_cells": 20,
+      "d_cells": 2,
+      "margin_cells": 5,
+      "pml_cells": 5,
+      "fdfd_dims": [
+        42,
+        40
+      ],
+      "source_cell": [
+        10,
+        20
+      ],
+      "design_first_cell": [
+        12,
+        10
+      ]
+    },
+    "rho_vac": 0.6523857862626864,
+    "geometry_choices": "d is measured from the source cell to the nearest design pixel center (2 cells); the source sits on design row L_cells/2 (the upper of the two middle rows); 20 vacuum cells and 20 PML cells (polynomial order 3, R = 1e-8) on every side. rho_vac and G0 change by 1.5e-6 relative with 40 margin and 30 PML cells."
+  },
+  "provenance": "Built by builder/build_g4.py from builder/ldos.py. Checks at build time: G0 reciprocal to 8e-15, Asym(G0) PSD to -6e-16, pixel constraints exact to 3e-15 on a random binary design whose x^T F0 x equals its forward-solved rho_sca/rho_vac.",
+  "dims": {
+    "m": 801,
+    "block_sizes": [
+      801
+    ],
+    "n_per_block": [
+      801
+    ],
+    "block_kind": [
+      "sdp"
+    ],
+    "nnz_entries": 1595005
+  },
+  "sha256": "6536a07392e16036d770ca9f010859dff10b8dfefbe8e8f2fc5c741a08edc727",
+  "sdpa_sha256": "6536a07392e16036d770ca9f010859dff10b8dfefbe8e8f2fc5c741a08edc727",
+  "file_bytes": 56739119,
+  "embedding": "Complex Hermitian H = A + iB is embedded as the real symmetric [[A, -B], [B, A]]; each eigenvalue of H appears twice."
+}

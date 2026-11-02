@@ -1,0 +1,62 @@
+{
+  "block_sizes": [
+    801,
+    -801
+  ],
+  "blocks": [
+    {
+      "block": 1,
+      "d_lower_bound": 0.9999999999990891,
+      "lambda_min_estimate": 1.0005006659964469e-10,
+      "lambda_min_lower_bound": 8.595354060818399e-11,
+      "method": "dense: faer eigvalsh estimate + faer LLT witness + verified residual",
+      "proof_slack": 1.4096525991460698e-11,
+      "size": 801
+    },
+    {
+      "block": 2,
+      "d_lower_bound": 0.9999999999999993,
+      "lambda_min_estimate": 6.000886649532034e-14,
+      "lambda_min_lower_bound": 6.000886649532029e-14,
+      "method": "diagonal: min_i (a_ii - err_i)",
+      "proof_slack": 5.048709793414476e-29,
+      "size": -801
+    }
+  ],
+  "c_nu": 2300.0,
+  "certified_objective": 0.9786440515511001,
+  "certified_physical_bound": 0.9786440515511001,
+  "certifier": {
+    "name": "certify",
+    "source_sha256": "dd2c250887f39c92870f233ef1a86310a67a2182b4af7f3e9db74b702d22cbdb",
+    "version": "0.1.0"
+  },
+  "correction": {
+    "applied": false,
+    "attempts": 0,
+    "objective_increase": 0.0,
+    "t": 0.0,
+    "y_nu_corrected": 6.000886649532034e-14,
+    "y_nu_raw": 6.000886649532034e-14
+  },
+  "d": 0.9999999999990891,
+  "delta": 0.0,
+  "identity_direction_index": 802,
+  "inputs": {
+    "meta_sha256": "ea38498a310775353689bd53896bb0665026db260ecc63e4e0f667bd727155d9",
+    "sdpa_sha256": "478da78751575740ece05f9699f7853e2fbf924158d0bbccd2a45271fffa33fd",
+    "y_sha256": "29c2b273536b7a3c00fecfd8af497f53daa5b51d2cd67853a6c9361b6d47aba4"
+  },
+  "lambda_min_estimate": 6.000886649532034e-14,
+  "lambda_min_lower_bound": 6.000886649532029e-14,
+  "m": 802,
+  "method": "lambda_min lower bounds from Cholesky witnesses with recomputed residuals; correction y' = y + t e_nu with t from Weyl's inequality; F(y') re-verified directly",
+  "physical_bound_direction": "upper",
+  "raw_objective": 0.9786440515511001,
+  "rigor": "rigorous: IEEE 754 binary64 round-to-nearest; every bound is checked by an exact residual computation and exact rational arithmetic (see README.md, Guarantee)",
+  "sense": {
+    "offset": "0.0",
+    "scale": "1.0"
+  },
+  "status": "certified"
+}

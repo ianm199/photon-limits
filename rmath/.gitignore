@@ -1,0 +1,4 @@
+# Instance and CSDP solution files are tens of MB; each is rebuilt by the script named in the doc.
+results/**/*.dat-s
+results/**/*.sol
+__pycache__/
