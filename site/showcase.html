@@ -297,7 +297,7 @@ ul.reflist li p { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
         <figure class="fig" id="fig-compare">
           <div class="fig-bar"><span class="fig-label">Same problem, tighter ceiling · low loss, Im χ 1e-4</span><button type="button" class="fig-expand" aria-expanded="false">⛶ expand</button></div>
           <div style="overflow-x:auto">
-            <svg class="chart" viewBox="0 0 900 400" role="img" aria-label="Band chart. Each size is scaled so the ceiling proven here is 100%. Princeton's published ceiling, with the spread from reading their figure: 100.4% at 0.5λ, 96.2% at 1λ, 106.9% at 2λ and 111.8% at 3λ. Best real designs found: 84% of the ceiling at 1λ (3.833 against 4.573), 11% at 2λ (24.4 against 219.9) and 11% at 3λ (75.0 against 699.7). The true best lies between the design and the ceiling. At 2λ the proven ceiling may drop to about 205; a re-solve is running." style="display:block;width:100%;min-width:640px;height:auto">
+            <svg class="chart" viewBox="0 0 900 400" role="img" aria-label="Band chart. Each size is scaled so the ceiling proven here is 100%. Princeton's published ceiling, with the spread from reading their figure: 100.4% at 0.5λ, 96.2% at 1λ, 114.6% at 2λ (235 ± 10 against 205.1) and 113.8% at 3λ (782 ± 15 against 687.2). Best real designs found: 84% of the ceiling at 1λ (3.833 against 4.573), 12% at 2λ (24.4 against 205.1) and 11% at 3λ (75.0 against 687.2). The true best lies between the design and the ceiling." style="display:block;width:100%;min-width:640px;height:auto">
           <rect x="0" y="0" width="900" height="400" class="c-bg"/>
           <line x1="110" y1="60" x2="860" y2="60" class="c-grid"/><text x="100" y="64" class="c-tick" text-anchor="end">120%</text>
           <text x="100" y="109" class="c-tick c-strong" text-anchor="end">100%</text>
@@ -312,28 +312,26 @@ ul.reflist li p { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
           <text x="560" y="352" class="c-tick c-strong" text-anchor="middle">2λ</text><text x="560" y="367" class="c-tick" text-anchor="middle">6,400</text>
           <text x="740" y="352" class="c-tick c-strong" text-anchor="middle">3λ</text><text x="740" y="367" class="c-tick" text-anchor="middle">14,400</text>
           <text x="485" y="392" class="c-axis" text-anchor="middle">design square width</text>
-          <polygon points="380,105 560,105 740,105 740,305.9 560,305.1 380,141.4" fill="#2dd4bf" fill-opacity=".13"/>
-          <polygon points="200,100.05 380,108.6 560,79.3 740,73.8 740,83.4 560,99.8 380,118.5 200,108.15" fill="#7d8b99" fill-opacity=".35"/>
-          <polyline points="200,104.06 380,113.5 560,89.5 740,78.6" fill="none" stroke="#9aaab8" stroke-width="1.6" stroke-dasharray="5 4"/>
-          <circle cx="200" cy="104.06" r="4.5" class="c-pub"/><circle cx="380" cy="113.5" r="4.5" class="c-pub"/><circle cx="560" cy="89.5" r="4.5" class="c-pub"/><circle cx="740" cy="78.6" r="4.5" class="c-pub"/>
+          <polygon points="380,105 560,105 740,105 740,305.5 560,303.3 380,141.4" fill="#2dd4bf" fill-opacity=".13"/>
+          <polygon points="200,100.05 380,108.6 560,61.3 740,69.0 740,78.9 560,83.2 380,118.5 200,108.15" fill="#7d8b99" fill-opacity=".35"/>
+          <polyline points="200,104.06 380,113.5 560,72.2 740,74.0" fill="none" stroke="#9aaab8" stroke-width="1.6" stroke-dasharray="5 4"/>
+          <circle cx="200" cy="104.06" r="4.5" class="c-pub"/><circle cx="380" cy="113.5" r="4.5" class="c-pub"/><circle cx="560" cy="72.2" r="4.5" class="c-pub"/><circle cx="740" cy="74.0" r="4.5" class="c-pub"/>
           <line x1="200" y1="105" x2="740" y2="105" stroke="#2dd4bf" stroke-width="3"/>
           <circle cx="200" cy="105" r="5.5" class="c-our"/><circle cx="380" cy="105" r="5.5" class="c-our"/><circle cx="560" cy="105" r="5.5" class="c-our"/><circle cx="740" cy="105" r="5.5" class="c-our"/>
-          <line x1="572" y1="108" x2="572" y2="117" stroke="#2dd4bf" stroke-width="1.4" stroke-dasharray="3 2"/>
-          <circle cx="572" cy="120.4" r="3.5" fill="#0e161d" stroke="#2dd4bf" stroke-width="1.5"/>
-          <polyline points="380,141.4 560,305.1 740,305.9" fill="none" stroke="#e6ebf0" stroke-width="2"/>
-          <circle cx="380" cy="141.4" r="5" fill="#e6ebf0"/><circle cx="560" cy="305.1" r="5" fill="#e6ebf0"/><circle cx="740" cy="305.9" r="5" fill="#e6ebf0"/>
+          <polyline points="380,141.4 560,303.3 740,305.5" fill="none" stroke="#e6ebf0" stroke-width="2"/>
+          <circle cx="380" cy="141.4" r="5" fill="#e6ebf0"/><circle cx="560" cy="303.3" r="5" fill="#e6ebf0"/><circle cx="740" cy="305.5" r="5" fill="#e6ebf0"/>
           <text x="200" y="88" class="c-lab c-pubt" text-anchor="middle">1.66 ± 0.03</text>
           <text x="200" y="124" class="c-lab c-ourt" text-anchor="middle">1.653</text>
           <text x="200" y="139" class="c-lab c-ourd" text-anchor="middle">no design search</text>
           <text x="368" y="96" class="c-lab c-ourt" text-anchor="end">4.573</text>
           <text x="368" y="162" class="c-lab c-warn" text-anchor="end">theirs 4.4: below provable</text>
           <text x="392" y="158" class="c-lab c-pubt" style="fill:#e6ebf0">design 3.833 · 84%</text>
-          <text x="548" y="72" class="c-lab c-pubt" text-anchor="end">235 ± 10</text>
-          <text x="548" y="124" class="c-lab c-ourt" text-anchor="end">219.9</text>
-          <text x="584" y="132" class="c-lab c-ourd">≈205? re-solving</text>
-          <text x="548" y="324" class="c-lab" style="fill:#e6ebf0" text-anchor="end">design 24.4 · 11%</text>
-          <text x="728" y="64" class="c-lab c-pubt" text-anchor="end">782 ± 15</text>
-          <text x="728" y="124" class="c-lab c-ourt" text-anchor="end">699.7</text>
+          <text x="548" y="54" class="c-lab c-pubt" text-anchor="end">235 ± 10 (+10–19%)</text>
+          <text x="548" y="124" class="c-lab c-ourt" text-anchor="end">205.1</text>
+          <text x="548" y="324" class="c-lab" style="fill:#e6ebf0" text-anchor="end">design 24.4 · 12%</text>
+          <text x="728" y="54" class="c-lab c-pubt" text-anchor="end">782 ± 15 (+12–16%)</text>
+          <text x="728" y="124" class="c-lab c-ourt" text-anchor="end">687.2</text>
+          <text x="728" y="139" class="c-lab c-ourd" text-anchor="end">may drop further</text>
           <text x="740" y="296" class="c-lab" style="fill:#e6ebf0" text-anchor="middle">design 75.0 · 11%</text>
           <text x="752" y="82" class="c-lab c-pubt">Princeton's ceiling</text>
           <text x="752" y="102" class="c-lab c-ourt">proven ceiling:</text>
@@ -345,9 +343,9 @@ ul.reflist li p { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
             </svg>
           </div>
           <div class="controls">
-            <div class="key"><span><i class="k-pub"></i>Princeton, published (band: reading their figure)</span><span><i class="k-our"></i>proven here</span><span><i class="k-est"></i>re-solve running</span><span><i style="background:#e6ebf0"></i>best real design found</span><span><i style="background:rgba(45,212,191,.3)"></i>where the true best lies</span></div>
+            <div class="key"><span><i class="k-pub"></i>Princeton, published (band: reading their figure)</span><span><i class="k-our"></i>proven here</span><span><i style="background:#e6ebf0"></i>best real design found</span><span><i style="background:rgba(45,212,191,.3)"></i>where the true best lies</span></div>
           </div>
-          <figcaption>Each size is scaled so the ceiling proven here sits at 100%, which makes the gaps visible. Nothing can beat the teal line. Grey above it means Princeton's ceiling is looser; the band is the spread from reading their figure. At 1λ their plotted point falls below what can be proven, while their own code gives 4.5955, within 0.5% of ours. The white line is the best real design found, so the true best lies in the teal band between it and the ceiling. At 1λ designs reach 84% of the ceiling. At 2λ and 3λ they reach only 11%: either much better designs exist, or the ceiling is loose, and this search can't tell which yet. At the higher-loss setting the same search reaches 82–93% of the ceiling at every size. 4λ at low loss isn't solved yet.</figcaption>
+          <figcaption>Each size is scaled so the ceiling proven here sits at 100%, which makes the gaps visible. Nothing can beat the teal line. Grey above it means Princeton's ceiling is looser; the band is the spread from reading their figure. At 1λ their plotted point falls below what can be proven, while their own code gives 4.5955, within 0.5% of ours. The white line is the best real design found, so the true best lies in the teal band between it and the ceiling. At 1λ designs reach 84% of the ceiling. At 2λ and 3λ they reach only 11–12%: either much better designs exist, or the ceiling is loose, and this search can't tell which yet. At the higher-loss setting the same search reaches 82–93% of the ceiling at every size. The 3λ solve stopped short of converging, so its proven 687.2 may come down further. 4λ at low loss isn't solved yet.</figcaption>
         </figure>
       </div>
 
@@ -359,7 +357,7 @@ ul.reflist li p { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
     <div class="punch">
       <div class="card"><span class="big">14,400 px</span><p>The full one-constraint-per-pixel version, solved and proven in 19.5 minutes on one GPU. Most published work stops near 1,000; the largest is 8,400.</p></div>
       <div class="card"><span class="big">15×</span><p>One H100 against a 32-core CPU on the same problem, with identical proven answers.</p></div>
-      <div class="card"><span class="big">~6% tighter</span><p>At 2 wavelengths and low loss, the full ceiling is about 6% below Princeton's shortcut. The gap seems to grow with size.</p></div>
+      <div class="card"><span class="big">~12% tighter</span><p>At 2 and 3 wavelengths and low loss, the proven ceiling sits about 12–13% below Princeton's published one: 205.1 against 235, and 687.2 against 782.</p></div>
     </div>
       </div>
   <section class="beat hard" id="hard">
@@ -626,21 +624,21 @@ end</code></pre>
 
       <div class="beat">
         <div class="col">
-          <h3>The published ceiling is provably 10–14% too loose at 3 wavelengths</h3>
+          <h3>The published ceilings are provably 10–19% too loose</h3>
           <p>Princeton's 2025 paper gives ceilings for the emitter at each size, using its looser shortcut. At the same sizes, the tightest version comes out clearly lower. Proven numbers and likely numbers are kept apart here, because only the proven ones count yet:</p>
         </div>
         <div class="tbl-wrap">
           <table class="odds">
             <thead><tr><th>Square width, low loss</th><th class="num">Princeton's ceiling</th><th class="num">Ours, proven</th><th class="num">Ours, likely true value</th><th class="num">How much higher theirs is</th></tr></thead>
             <tbody>
-              <tr><td>2 wavelengths</td><td class="num">235 ± 10</td><td class="num">219.9</td><td class="num">≈ 205</td><td class="num">2–10% proven · ≈ 15–20% likely</td></tr>
-              <tr><td>3 wavelengths</td><td class="num">782 ± 15</td><td class="num">699.7</td><td class="num">≈ 700</td><td class="num">10–14% proven</td></tr>
+              <tr><td>2 wavelengths</td><td class="num">235 ± 10</td><td class="num">205.1</td><td class="num">≈ 205.0 (within 0.13%)</td><td class="num">10–19% proven</td></tr>
+              <tr><td>3 wavelengths</td><td class="num">782 ± 15</td><td class="num">687.2</td><td class="num">≤ 687.2, not yet pinned down</td><td class="num">12–16% proven</td></tr>
             </tbody>
           </table>
         </div>
         <div class="col">
-          <p><b>How to read a ceiling:</b> it's a one-way guarantee. A proven 219.9 means no structure in that square can beat 219.9. The best possible real design sits somewhere at or below it, possibly well below. Princeton's 235 is the same kind of guarantee, just weaker. A lower proven ceiling is better because it narrows where the true answer can be; finding real designs underneath is what closes the rest of the gap.</p>
-          <p>The ± values are how precisely their plot can be read, not error bars from their paper. Their ceiling isn't wrong; it's valid but looser than necessary. Why it matters: a ceiling tells designers how much room is left. If the true limit is 15–20% lower than the published one, real designs are much closer to the limit than people thought, and the gap seems to grow with size. A sharper checker has now proven the 3-wavelength row. A quick re-solve should do the same for 2 wavelengths, where the likely gap is 15–20%.</p>
+          <p><b>How to read a ceiling:</b> it's a one-way guarantee. A proven 205.1 means no structure in that square can beat 205.1. The best possible real design sits somewhere at or below it, possibly well below. Princeton's 235 is the same kind of guarantee, just weaker. A lower proven ceiling is better because it narrows where the true answer can be; finding real designs underneath is what closes the rest of the gap.</p>
+          <p>The ± values are how precisely their plot can be read, not error bars from their paper. Their ceiling isn't wrong; it's valid but looser than necessary. Why it matters: a ceiling tells designers how much room is left. With the limit proven 10–19% lower than the published one, real designs are closer to the limit than the published ceiling suggests. The gap appears from 2 wavelengths on, at about 15% for 2λ and about 14% for 3λ, more if the 3λ ceiling comes down further. Both rows are proven by the sharpened checker.</p>
         </div>
       </div>
 
@@ -719,7 +717,7 @@ end</code></pre>
           <h3>What it isn't, yet</h3>
           <ul class="plain">
             <li>Princeton already mapped the emitter curve with a looser method. This work makes that curve tighter and proven; it isn't the first map.</li>
-            <li>At small sizes the extra tightness is tiny (under 1%). Whether it matters depends on whether the gap keeps growing with size, which is the next thing to measure.</li>
+            <li>At small sizes the extra tightness is tiny (under 1%). From 2 wavelengths on it is about 15%. Whether it keeps growing past 3 wavelengths is the next thing to measure.</li>
             <li>Everything is 2D, one wavelength and idealized materials. Real devices need 3D, a band of wavelengths and manufacturing rules.</li>
             <li>No outside expert has reviewed the physics yet.</li>
           </ul>
@@ -743,7 +741,7 @@ end</code></pre>
           <table class="odds">
             <thead><tr><th>Next result</th><th>Why it matters</th><th class="num">Odds</th></tr></thead>
             <tbody>
-              <tr><td>Proven low-loss ceilings at 2λ and 3λ, tighter than Princeton's</td><td>Turns "the gap grows with size" from a hint into a result</td><td class="num">75%</td></tr>
+              <tr><td>Proven low-loss ceilings at 2λ and 3λ, tighter than Princeton's</td><td>Turns the tightness gap from a hint into a result</td><td class="num">Done</td></tr>
               <tr><td>4λ tightest bound (25,601)</td><td>Pushes further past the published per-pixel frontier; running now</td><td class="num">85%</td></tr>
               <tr><td>A proven bound past 57,600 pixels</td><td>Past every published size, using Princeton's method plus this checker</td><td class="num">70%</td></tr>
               <tr><td>A "how much do cheaper bounds give up" curve</td><td>Tells the field when the expensive version is worth it</td><td class="num">85%</td></tr>
