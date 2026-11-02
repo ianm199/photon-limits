@@ -1,0 +1,135 @@
+{
+  "name": "g5b-ldos-L0p5-imchi4-field",
+  "description": "Upper bound on the LDOS enhancement eta of a 2D TM point dipole 8/40 lambda from the nearest pixel center of an L x L design region, L = 20/40 lambda (400 pixels), chi = 5 + 0.0001i, binary structure. Field form of the pixel-level QCQP of arXiv 2504.10469 App. A: variables are the total field on every FDFD cell, Maxwell's equations as squared-residual constraints.",
+  "source": "Chao, Amaolo, Molesky, Rodriguez, arXiv 2504.10469, Fig. 2a and App. A; builder/ldos_sparse.py",
+  "sense": {
+    "scale": 1.0,
+    "offset": 0.0,
+    "note": "physical_bound = c^T y = eta (total LDOS over vacuum)"
+  },
+  "identity_direction_index": 11201,
+  "expected": {
+    "value": null,
+    "source": "see docs/g5b-princeton-reference.md for the paper's value at this L"
+  },
+  "formulation": {
+    "layout": "y_1..y_10400 background equations; y_10401..y_11200 pixel constraints (Re, Im alternating); y_11201 normalization",
+    "sdp_variable": "x = (Re E, Im E, s) over all FDFD cells, PML included",
+    "normalization": "-sum_j (cos t Im C_j + sin t Re C_j) + beta sum_k A_k + kappa X_ss = kappa, equivalent to X_ss = 1 on the feasible set",
+    "theta": -0.049,
+    "beta": 1000000.0,
+    "kappa": 1000.0,
+    "lambda_min_F_nu": 0.0019935380029262348,
+    "certification_cost_R": 501620.73586364544,
+    "direction_trials": [
+      {
+        "theta": -0.004,
+        "log10_kappa": 6.0,
+        "lambda_min": 0.0006156763066555149
+      },
+      {
+        "theta": -0.002,
+        "log10_kappa": 6.0,
+        "lambda_min": 0.0003988286982160663
+      },
+      {
+        "theta": -0.001,
+        "log10_kappa": 6.0,
+        "lambda_min": 0.0002494916071636628
+      },
+      {
+        "theta": 0.0,
+        "log10_kappa": 6.0,
+        "lambda_min": 3.7364531090672325e-05
+      },
+      {
+        "theta": 0.001,
+        "log10_kappa": 6.0,
+        "lambda_min": -1.0131900538517362
+      },
+      {
+        "theta": 0.002,
+        "log10_kappa": 6.0,
+        "lambda_min": -1.0149642184493264
+      },
+      {
+        "theta": -0.049,
+        "log10_kappa": 6.0,
+        "lambda_min": 0.0020293696376449005
+      },
+      {
+        "theta": -0.049,
+        "log10_kappa": 1.0,
+        "lambda_min": -0.17031116926546752,
+        "R": Infinity
+      },
+      {
+        "theta": -0.049,
+        "log10_kappa": 2.0,
+        "lambda_min": -0.06695411264366657,
+        "R": Infinity
+      },
+      {
+        "theta": -0.049,
+        "log10_kappa": 3.0,
+        "lambda_min": 0.0019935380029262348,
+        "R": 501620.73586364544
+      },
+      {
+        "theta": -0.049,
+        "log10_kappa": 4.0,
+        "lambda_min": 0.002026453459465397,
+        "R": 4934729.664424725
+      },
+      {
+        "theta": -0.049,
+        "log10_kappa": 5.0,
+        "lambda_min": 0.0020291091893079784,
+        "R": 49282710.13059908
+      },
+      {
+        "theta": -0.049,
+        "log10_kappa": 6.0,
+        "lambda_min": 0.002029369637701408,
+        "R": 492763852.09579813
+      },
+      {
+        "theta": -0.049,
+        "log10_kappa": 7.0,
+        "lambda_min": 0.002029395635457826,
+        "R": 4927575394.998831
+      }
+    ],
+    "chi": [
+      5.0,
+      0.0001
+    ],
+    "fdfd_dims": [
+      108,
+      100
+    ],
+    "Ng": 10800,
+    "design_pixels": 400,
+    "rho_vac": 0.6602479580359494,
+    "scale": 0.9154555816666179,
+    "build_seconds": 13.8
+  },
+  "provenance": "Built by builder/build_g5b.py. The field form equals the dense G4 form on the same grid; g5b-ldos-L0p5-imchi4-field reproduces g4-ldos-L0p5-imchi4 (CSDP 1.653091) as a check. Background rows are scaled by h^2.",
+  "dims": {
+    "m": 11201,
+    "block_sizes": [
+      21601
+    ],
+    "n_per_block": [
+      21601
+    ],
+    "block_kind": [
+      "sdp"
+    ],
+    "nnz_entries": 669241
+  },
+  "sha256": "4a3695aef0e25964b19f6a7fe18011788c32993fc1dd27dccf2d1c4d2dc3b2fc",
+  "sdpa_sha256": "4a3695aef0e25964b19f6a7fe18011788c32993fc1dd27dccf2d1c4d2dc3b2fc",
+  "file_bytes": 25686644,
+  "embedding": "Complex Hermitian H = A + iB is embedded as the real symmetric [[A, -B], [B, A]]; each eigenvalue of H appears twice."
+}

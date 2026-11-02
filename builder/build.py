@@ -227,7 +227,7 @@ def g1_meta(name, variant, b_factor, b_scale, R, R_note, nd, p, expected):
 # ------------------------------------------------------------- driver ----
 
 
-def finish(name, prob, meta, outdir):
+def finish(name, prob, meta, outdir, check_identity=True):
     path = os.path.join(outdir, name + ".dat-s")
     comments = [f"{name}", "SDPA y-problem: minimize c^T y s.t. sum_i y_i F_i - F_0 PSD; see "
                 f"{name}.json"]
@@ -243,7 +243,8 @@ def finish(name, prob, meta, outdir):
     full["sdpa_sha256"] = digest
     full["file_bytes"] = os.path.getsize(path)
     full["embedding"] = EMBEDDING_NOTE
-    _check_identity_direction(prob, full["identity_direction_index"])
+    if check_identity:
+        _check_identity_direction(prob, full["identity_direction_index"])
     with open(os.path.join(outdir, name + ".json"), "w") as f:
         json.dump(full, f, indent=2, sort_keys=False)
         f.write("\n")
