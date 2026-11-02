@@ -37,6 +37,7 @@ const USAGE: &str = "usage: solver-ldos --l-cells N --theta T --kappa K --out DI
                         (default dense up to 80 cells, about 6,400 pixels)
   --threads N           threads for the G products (default 1)
   --strict-eps E        solve with C − εI, so F(y) ⪰ εI on the original problem (file units)
+  --no-rank-steps       keep the starting rank (no eigenvector rank steps)
   --save-v-every N      write the primal factor to factors/v_<iter>.npy every N outer iterations (v_final.npy always)
   --recover-v V         no solve: recover y from the primal factor V by least squares on S(y)V = 0, report
                         lambda_min and the predicted bound, certify, and write y_recovered.npy and recover.json.
@@ -120,6 +121,7 @@ fn run(raw: &[String]) -> Result<bool, SolverError> {
         o.rank_factor = x;
     }
     o.fit_init_scale = has("--fit-init-scale");
+    o.rank_steps = !has("--no-rank-steps");
     o.patience = num("--patience")?.map(|x| x as usize);
     o.target_bound = num("--target-bound")?;
     o.trace_inner = num("--trace-inner")?.map(|x| x as usize);
