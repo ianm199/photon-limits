@@ -50,8 +50,8 @@
   {
     "gate": "G5a",
     "question": "Stanford problem at 1,600 and 3,600 pixels",
-    "status": "running",
-    "result": "Scaling, resolution and sandwich checks"
+    "status": "partial",
+    "result": "2x resolution (1,600 px) certifies 0.974795 R-free, 0.004 below 400 px: not grid-converged. Sandwich OK (36 checks). Larger squares (1,560 and 3,660 px) not certified yet: R unbounded there, cuLoRADS dual too far for the polish; cold strict solver-rs run queued for 1,560 px. Cost per inner iteration ~n^2.4 for both solvers"
   },
   {
     "gate": "G5b",
