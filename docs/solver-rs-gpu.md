@@ -60,12 +60,20 @@ are too small, and launch latency dominates.
 - At G1 size it does not beat a single CPU core running f64 (171 s). The
   instance is small, and the host-side work grows relative to the device
   kernels.
-- **Open issue.** Inside the solve, device kernels take about 5.3 ms per inner
-  iteration. In the back-to-back benchmark they take 0.9 ms. Two likely
-  causes: synchronizing after every kernel for the per-kernel trace, and the
-  GPU clocking down during host-side gaps (eigensolve, L-BFGS). Next step:
-  `nsys` on one run, a trace mode that times with CUDA events instead of
-  synchronizing, and moving L-BFGS onto the device.
+- **The in-solve overhead is fixed.** The old build allocated device buffers
+  on every operator call, and the frees synchronized the device. That made
+  kernels 2–37× slower per call inside the solve than in the benchmark.
+  Clock ramp and per-kernel syncs were ruled out: a 2 ms host gap and a
+  single sync per call changed nothing, and the SM clock stayed at 2040 MHz.
+  With persistent buffers, in-solve per-call times equal the benchmark's
+  (`runs/20261102T041123Z-g6.xlarge-*`).
+- **The device operator is generic over f32 and f64.** f64 on the L4 matches
+  CPU f64 to 5.5e-16 at 2.0 ms per inner iteration, against 9.8 ms on the
+  CPU. A cold G1 solve entirely in f64 on the device certifies **0.9786475**
+  (2.5e-6 above CSDP) in **55 s** of solver time. The result is bit-identical
+  across sync policies and locked clocks. The f32 run dropped from 77 s to
+  30 s. Remaining split: about 31 s device (𝒜x̄ SpMV 18 s), 13 s host L-BFGS,
+  8 s host eigensolve.
 
 ## cuFFT convolution (batched C2C, forward, pointwise product, inverse)
 
