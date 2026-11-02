@@ -1,0 +1,45 @@
+{
+  "block_sizes": [
+    801,
+    -800
+  ],
+  "blocks": [
+    {
+      "assembly_err": 3.746251639672637e-10,
+      "est": 9.99759052097588e-08,
+      "kind": "sdp",
+      "lower_bound": 9.947572791552318e-08,
+      "n": 801,
+      "remainder": 0.0,
+      "residual_F": 7.092591099362154e-11,
+      "shift": 9.99231644881178e-08,
+      "shift_err": 1.8854976337176603e-12,
+      "slices": 4,
+      "sum2_err": 6.441973910221831e-24,
+      "w": 21
+    },
+    {
+      "est": 2.0998273476435423,
+      "exact": true,
+      "kind": "lp",
+      "lower_bound": 2.0998273476435423
+    }
+  ],
+  "c_nu": 1.0,
+  "certified_objective": 2277.907405471542,
+  "certified_physical_bound": 2277.907405471542,
+  "correction": {
+    "applied": false
+  },
+  "lambda_min_lower": 9.947572791552318e-08,
+  "m": 801,
+  "nu": 801,
+  "parse_s": 0.33,
+  "raw_objective": 2277.907405471542,
+  "sdpa": "/tmp/scratch/aux/aux60b.dat-s",
+  "sha256": "f10b92f7426ffea16de4de5f2ccd5390479ac3042b7b2d2ef49dfe026756cee1",
+  "status": "certified",
+  "wall_s": 0.75,
+  "y": "runs/20261102T185043Z-desktop-certifier-audit-fixes/verify2/z60-scaled.txt",
+  "y_nu": 2277.907405471542
+}

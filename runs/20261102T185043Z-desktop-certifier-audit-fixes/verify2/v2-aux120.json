@@ -1,0 +1,45 @@
+{
+  "block_sizes": [
+    3201,
+    -3200
+  ],
+  "blocks": [
+    {
+      "assembly_err": 1.9157078575129982e-10,
+      "est": 9.987384308010972e-07,
+      "kind": "sdp",
+      "lower_bound": 9.984858303951382e-07,
+      "n": 3201,
+      "remainder": 0.0,
+      "residual_F": 3.345162341133589e-11,
+      "shift": 9.987119919871735e-07,
+      "shift_err": 1.1391828725697715e-12,
+      "slices": 4,
+      "sum2_err": 5.805914613858775e-24,
+      "w": 20
+    },
+    {
+      "est": 0.9745374931540145,
+      "exact": true,
+      "kind": "lp",
+      "lower_bound": 0.9745374931540145
+    }
+  ],
+  "c_nu": 1.0,
+  "certified_objective": 3014.7295093416183,
+  "certified_physical_bound": 3014.7295093416183,
+  "correction": {
+    "applied": false
+  },
+  "lambda_min_lower": 9.984858303951382e-07,
+  "m": 3201,
+  "nu": 3201,
+  "parse_s": 4.8,
+  "raw_objective": 3014.7295093416183,
+  "sdpa": "/tmp/scratch/aux/aux120b.dat-s",
+  "sha256": "b0d46e00228268e6457c7d4a69d84271af401d042e045d30e7f2e926892282a0",
+  "status": "certified",
+  "wall_s": 18.31,
+  "y": "runs/20261102T185043Z-desktop-certifier-audit-fixes/verify2/z120-scaled.txt",
+  "y_nu": 3014.7295093416183
+}
