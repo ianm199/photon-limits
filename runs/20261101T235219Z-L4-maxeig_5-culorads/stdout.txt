@@ -1,0 +1,119 @@
+┌ Error: Could not (fully) discover the local CUDA toolkit; one or more pieces may be missing.
+│ See the exception below. For even more information, run with `JULIA_DEBUG=CUDA_Runtime_Discovery`.
+│ 
+│ It may be helpful to set the CUDA_PATH/CUDA_HOME/CUDA_ROOT environment variable
+│ and point it to the root of your CUDA toolkit installation.
+│   exception =
+│    Could not find binary 'nvdisasm' in your local CUDA installation.
+│    Stacktrace:
+│     [1] error(s::String)
+│       @ Base ./error.jl:44
+│     [2] #get_binary#12
+│       @ /opt/cuLoRADS/buildroot/.julia-depot/packages/CUDA_Runtime_Discovery/lzVIr/src/CUDA_Runtime_Discovery.jl:492 [inlined]
+│     [3] get_binary
+│       @ /opt/cuLoRADS/buildroot/.julia-depot/packages/CUDA_Runtime_Discovery/lzVIr/src/CUDA_Runtime_Discovery.jl:487 [inlined]
+│     [4] __init__()
+│       @ CUDA_Runtime_Discovery /opt/cuLoRADS/buildroot/.julia-depot/packages/CUDA_Runtime_Discovery/lzVIr/src/CUDA_Runtime_Discovery.jl:555
+└ @ CUDA_Runtime_Discovery /opt/cuLoRADS/buildroot/.julia-depot/packages/CUDA_Runtime_Discovery/lzVIr/src/CUDA_Runtime_Discovery.jl:579
+
+╔════════════════════════════════════════════════════════════════════════════════════════════════════════════╗
+║                                                                                                            ║
+║                            L                           RRRRRR           A          DDDDDD         SSSSSS   ║
+║                            L                           R     R         A A         D     D       S         ║
+║   CCCCC       U    U       L              OOOO         R     R        A   A        D     D       S         ║
+║  C            U    U       L             O    O        RRRRRR        AAAAAAA       D     D        SSSSSS   ║
+║  C            U    U       L             O    O        R    R        A     A       D     D              S  ║
+║  C            U    U       L             O    O        R     R       A     A       D     D              S  ║
+║   CCCCC        UUUU        LLLLLLL        OOOO         R     R       A     A       DDDDDD         SSSSSS   ║
+║                                                                                                            ║
+╚════════════════════════════════════════════════════════════════════════════════════════════════════════════╝
+
+@ Solver Parameters
+    ┌──────────────────┬───────────────┐
+  ↳ │ Parameter        │ Value         │
+    ├──────────────────┼───────────────┤
+    │ initRho          │ 0.00e+00      │
+    │ rhoMax           │ 5.00e+03      │
+    │ maxALMIter       │ 200           │
+    │ maxADMMIter      │ 10000         │
+    │ timesLogRank     │ 2.00          │
+    │ constRank        │ [-1]          │
+    │ ALMRhoFactor     │ 2.00          │
+    │ ADMMRhoFreq      │ 5             │
+    │ ADMMRhoFactor    │ 1.20          │
+    │ phase1Tol        │ 1.00e-03      │
+    │ phase2Tol        │ 1.00e-05      │
+    │ timeSecLimit     │ 120.00        │
+    │ heuristicFactor  │ 1.00          │
+    │ lbfgsListLength  │ 2             │
+    │ reoptLevel       │ 4             │
+    │ dyrankLevel      │ 2             │
+    │ enhancementMode  │ true          │
+    │ accLevel         │ 1             │
+    └──────────────────┴───────────────┘
+
+➔ Reading Problem File ✅ (0.00 seconds) 
+
+@ Problem Information
+  ↳ sdp block dims: [5]
+  ↳ lp dim: 0
+  ↳ number of constraints: 1
+
+@ Storage Format (S --- Sparse or D --- Dense)
+  ↳ objective matrices: [D]
+  ↳ vectorized objective matrix: D
+
+➔ Transfering Date To GPU ✅ (0.10 seconds) 
+
+➔ Initializing GPU Solver ✅ (0.26 seconds) 
+
+┌────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│                                             Start Phase I: ALM                                             │
+├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Initial Ranks: [2]                                                                                         │
+├──────┬─────────┬─────────────┬─────────────┬─────────────┬─────────────┬─────────────┬──────────┬──────────┤
+│ Iter │ In Iter │ P Obj       │ D Obj       │ P Infea 1   │ P Infea Inf │ PD Gap      │ Rho      │ Time     │
+├──────┼─────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼──────────┼──────────┤
+│ 1    │ 7       │ -1.7207e+01 │ -2.5494e+00 │ 2.8503e+00  │ 2.8503e+00  │ 7.0617e-01  │ 8.94e-01 │ 1.86     │
+│ 2    │ 8       │ -2.6232e+00 │ -2.5685e+00 │ 1.0690e-02  │ 1.0690e-02  │ 8.8387e-03  │ 3.58e+00 │ 2.10     │
+│ 3    │ 9       │ -2.5677e+00 │ -2.5675e+00 │ 1.3664e-04  │ 1.3664e-04  │ 2.0150e-05  │ 2.86e+01 │ 2.10     │
+└──────┴─────────┴─────────────┴─────────────┴─────────────┴─────────────┴─────────────┴──────────┴──────────┘
+
+┌────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│                                          Switch To Phase II: ADMM                                          │
+├──────┬─────────┬─────────────┬─────────────┬─────────────┬─────────────┬─────────────┬──────────┬──────────┤
+│ Iter │ CG Iter │ P Obj       │ D Obj       │ P Infea 1   │ P Infea Inf │ PD Gap      │ Rho      │ Time     │
+├──────┼─────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼──────────┼──────────┤
+│ 2    │ 8       │ -2.5684e+00 │ -2.5684e+00 │ 3.8824e-08  │ 3.8824e-08  │ 4.7156e-07  │ 2.86e+01 │ 2.39     │
+└──────┴─────────┴─────────────┴─────────────┴─────────────┴─────────────┴─────────────┴──────────┴──────────┘
+
+➔ Initial Solving Finished ✅ (2.39 seconds)
+
+➔ Evaluating Dual Infeasibility ✅ (3.09 seconds) 
+
+@ Solution Information
+    ┌────────────────────────────────┬───────────────┐
+  ↳ │ Name                           │ Value         │
+    ├────────────────────────────────┼───────────────┤
+    │ primal objective value         │ -2.568358e+00 │
+    │ dual objective value           │ -2.568355e+00 │
+    │ primal infeasibility (DIMACS)  │ 3.882427e-08  │
+    │ dual infeasibility (DIMACS)    │ 2.858596e-07  │
+    │ primal dual gap (DIMACS)       │ 4.715613e-07  │
+    └────────────────────────────────┴───────────────┘
+
+➔ Evaluating Dual Infeasibility ✅ (0.00 seconds) 
+
+@ Solution Information
+    ┌────────────────────────────────┬───────────────┐
+  ↳ │ Name                           │ Value         │
+    ├────────────────────────────────┼───────────────┤
+    │ primal objective value         │ -2.568358e+00 │
+    │ dual objective value           │ -2.568355e+00 │
+    │ primal infeasibility (DIMACS)  │ 3.882427e-08  │
+    │ dual infeasibility (DIMACS)    │ 2.858596e-07  │
+    │ primal dual gap (DIMACS)       │ 4.708761e-07  │
+    └────────────────────────────────┴───────────────┘
+
+➔ Problem Solved ✅ (2.39 seconds)
+

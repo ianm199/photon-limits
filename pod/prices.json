@@ -1,0 +1,7 @@
+{
+  "g6.xlarge@us-east-1": {
+    "usd_per_hr": 0.8048,
+    "source": "aws pricing get-products AmazonEC2 OnDemand Linux Shared",
+    "fetched": "2026-11-01"
+  }
+}

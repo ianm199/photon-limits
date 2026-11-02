@@ -1,0 +1,15 @@
+{
+  "label": "g2a-merged-tb1",
+  "solver": "cuhallar",
+  "instance": "maxeig_2blk_merged.dat-s",
+  "instance_sha256": "c6c41a27f5b1f423350851a68f662030cff54ed3b4287cb4dc7c7a9386e4d21b",
+  "gpu": "L4",
+  "driver": "595.112.07",
+  "cuda_driver_api": "13.2",
+  "command": "./bin/cuHallar -i /workspace/in/maxeig_2blk_merged.dat-s -p /workspace/runs/20261101T235606Z-L4-maxeig_2blk_merged-cuhallar/primal.csv -d /workspace/runs/20261101T235606Z-L4-maxeig_2blk_merged-cuhallar/dual.csv --time_limit 60 --trace_bound 1.0",
+  "time_limit_s": 60.0,
+  "start": "2026-11-01T23:56:07Z",
+  "end": "2026-11-01T23:56:15Z",
+  "wall_seconds": 8.292,
+  "exit_code": 0
+}

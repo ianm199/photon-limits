@@ -1,0 +1,30 @@
+
+┌ Error: Could not (fully) discover the local CUDA toolkit; one or more pieces may be missing.
+│ See the exception below. For even more information, run with `JULIA_DEBUG=CUDA_Runtime_Discovery`.
+│ 
+│ It may be helpful to set the CUDA_PATH/CUDA_HOME/CUDA_ROOT environment variable
+│ and point it to the root of your CUDA toolkit installation.
+│   exception =
+│    Could not find binary 'nvdisasm' in your local CUDA installation.
+│    Stacktrace:
+│     [1] error(s::String)
+│       @ Base ./error.jl:44
+│     [2] #get_binary#12
+│       @ /home/victor/.julia/packages/CUDA_Runtime_Discovery/lzVIr/src/CUDA_Runtime_Discovery.jl:492 [inlined]
+│     [3] get_binary
+│       @ /home/victor/.julia/packages/CUDA_Runtime_Discovery/lzVIr/src/CUDA_Runtime_Discovery.jl:487 [inlined]
+│     [4] __init__()
+│       @ CUDA_Runtime_Discovery /home/victor/.julia/packages/CUDA_Runtime_Discovery/lzVIr/src/CUDA_Runtime_Discovery.jl:555
+└ @ CUDA_Runtime_Discovery /home/victor/.julia/packages/CUDA_Runtime_Discovery/lzVIr/src/CUDA_Runtime_Discovery.jl:579
+BoundsError: attempt to access 1-element Vector{Int64} at index [2]cuHallar 1.0 - GPU Accelerated Hybrid Augmented Low-Rank Lagrangian Solver for Large-Scale SDPs.
+Authors: Jacob M. Aguirre, Diego Cifuentes, Vincent Guigues, Renato D.C Monteiro, Victor Hugo Nascimento, Arnesh Sujanani. 
+Package Development: Jacob M. Aguirre, Victor Hugo Nascimento. 
+Downloadable at https://github.com/OPTHALLaR/cuHALLaR
+
+---------- Basic Settings ------------------
+input_path = /workspace/in/maxeig_2blk.dat-s
+primal_output_path = /workspace/runs/20261101T235512Z-L4-maxeig_2blk-cuhallar/primal.csv
+dual_output_path = /workspace/runs/20261101T235512Z-L4-maxeig_2blk-cuhallar/dual.csv
+time_limit = 120.0
+trace_bound = 1.0
+Reading model file: /workspace/in/maxeig_2blk.dat-s

@@ -1,0 +1,15 @@
+{
+  "label": "g2a-tb2",
+  "solver": "cuhallar",
+  "instance": "maxeig_5.dat-s",
+  "instance_sha256": "5f6d535546afe21eae85d78fddbf79a1dbc77f18deaafa28dcd63b4901b17cd0",
+  "gpu": "L4",
+  "driver": "595.112.07",
+  "cuda_driver_api": "13.2",
+  "command": "./bin/cuHallar -i /workspace/in/maxeig_5.dat-s -p /workspace/runs/20261101T235642Z-L4-maxeig_5-cuhallar/primal.csv -d /workspace/runs/20261101T235642Z-L4-maxeig_5-cuhallar/dual.csv --time_limit 60 --trace_bound 2.0",
+  "time_limit_s": 60.0,
+  "start": "2026-11-01T23:56:43Z",
+  "end": "2026-11-01T23:58:00Z",
+  "wall_seconds": 76.962,
+  "exit_code": 0
+}

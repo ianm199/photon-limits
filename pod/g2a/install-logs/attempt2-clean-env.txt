@@ -1,0 +1,207 @@
+touch: cannot touch '/dl/.cuhallar.ok': No such file or directory
+touch: cannot touch '/dl/.culorads.ok': No such file or directory
+
+=== environment
+Sun Nov  1 23:46:42 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 595.112.07             Driver Version: 595.112.07     CUDA Version: 13.2     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA L4                      On  |   00000000:31:00.0 Off |                    0 |
+| N/A   41C    P0             27W /   72W |       0MiB /  23034MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+name, driver_version, memory.total [MiB], compute_cap
+NVIDIA L4, 595.112.07, 23034 MiB, 8.9
+AES-NI: yes
+ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+*** Zstandard CLI (64-bit) v1.5.5, by Yann Collet ***
+=== environment: rc=0 in 0 s
+
+=== cuLoRADS download + checksum + extract
+cuLoRADS-1.1.0-linux-x86_64.tar.zst: OK
+=== cuLoRADS download + checksum + extract: rc=0 in 36 s
+
+=== cuLoRADS verify_install.sh
+Package structure and command-line entry point verified.
+Run scripts/run_example.sh on an NVIDIA GPU to verify numerical solving.
+=== cuLoRADS verify_install.sh: rc=0 in 6 s
+
+=== cuLoRADS run_example.sh
+┌ Error: Could not (fully) discover the local CUDA toolkit; one or more pieces may be missing.
+│ See the exception below. For even more information, run with `JULIA_DEBUG=CUDA_Runtime_Discovery`.
+│ 
+│ It may be helpful to set the CUDA_PATH/CUDA_HOME/CUDA_ROOT environment variable
+│ and point it to the root of your CUDA toolkit installation.
+│   exception =
+│    Could not find binary 'nvdisasm' in your local CUDA installation.
+│    Stacktrace:
+│     [1] error(s::String)
+│       @ Base ./error.jl:44
+│     [2] #get_binary#12
+│       @ /opt/cuLoRADS/buildroot/.julia-depot/packages/CUDA_Runtime_Discovery/lzVIr/src/CUDA_Runtime_Discovery.jl:492 [inlined]
+│     [3] get_binary
+│       @ /opt/cuLoRADS/buildroot/.julia-depot/packages/CUDA_Runtime_Discovery/lzVIr/src/CUDA_Runtime_Discovery.jl:487 [inlined]
+│     [4] __init__()
+│       @ CUDA_Runtime_Discovery /opt/cuLoRADS/buildroot/.julia-depot/packages/CUDA_Runtime_Discovery/lzVIr/src/CUDA_Runtime_Discovery.jl:555
+└ @ CUDA_Runtime_Discovery /opt/cuLoRADS/buildroot/.julia-depot/packages/CUDA_Runtime_Discovery/lzVIr/src/CUDA_Runtime_Discovery.jl:579
+
+╔════════════════════════════════════════════════════════════════════════════════════════════════════════════╗
+║                                                                                                            ║
+║                            L                           RRRRRR           A          DDDDDD         SSSSSS   ║
+║                            L                           R     R         A A         D     D       S         ║
+║   CCCCC       U    U       L              OOOO         R     R        A   A        D     D       S         ║
+║  C            U    U       L             O    O        RRRRRR        AAAAAAA       D     D        SSSSSS   ║
+║  C            U    U       L             O    O        R    R        A     A       D     D              S  ║
+║  C            U    U       L             O    O        R     R       A     A       D     D              S  ║
+║   CCCCC        UUUU        LLLLLLL        OOOO         R     R       A     A       DDDDDD         SSSSSS   ║
+║                                                                                                            ║
+╚════════════════════════════════════════════════════════════════════════════════════════════════════════════╝
+
+@ Solver Parameters
+    ┌──────────────────┬───────────────┐
+  ↳ │ Parameter        │ Value         │
+    ├──────────────────┼───────────────┤
+    │ initRho          │ 0.00e+00      │
+    │ rhoMax           │ 5.00e+03      │
+    │ maxALMIter       │ 200           │
+    │ maxADMMIter      │ 10000         │
+    │ timesLogRank     │ 2.00          │
+    │ constRank        │ [-1]          │
+    │ ALMRhoFactor     │ 2.00          │
+    │ ADMMRhoFreq      │ 5             │
+    │ ADMMRhoFactor    │ 1.20          │
+    │ phase1Tol        │ 1.00e-03      │
+    │ phase2Tol        │ 1.00e-05      │
+    │ timeSecLimit     │ 60.00         │
+    │ heuristicFactor  │ 1.00          │
+    │ lbfgsListLength  │ 2             │
+    │ reoptLevel       │ 4             │
+    │ dyrankLevel      │ 2             │
+    │ enhancementMode  │ true          │
+    │ accLevel         │ 1             │
+    └──────────────────┴───────────────┘
+
+➔ Reading Problem File ✅ (0.00 seconds) 
+
+@ Problem Information
+  ↳ sdp block dims: [2]
+  ↳ lp dim: 0
+  ↳ number of constraints: 2
+  ↳ special sparse A: maxcut-diagonal, terms=2
+
+@ Storage Format (S --- Sparse or D --- Dense)
+  ↳ objective matrices: [D]
+  ↳ vectorized objective matrix: D
+
+➔ Transfering Date To GPU ✅ (0.10 seconds) 
+
+➔ Initializing GPU Solver ✅ (0.14 seconds) 
+
+┌────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│                                             Start Phase I: ALM                                             │
+├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Initial Ranks: [2]                                                                                         │
+├──────┬─────────┬─────────────┬─────────────┬─────────────┬─────────────┬─────────────┬──────────┬──────────┤
+│ Iter │ In Iter │ P Obj       │ D Obj       │ P Infea 1   │ P Infea Inf │ PD Gap      │ Rho      │ Time     │
+├──────┼─────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼──────────┼──────────┤
+│ 1    │ 7       │ -4.9390e+00 │ -2.0782e+00 │ 6.9274e-01  │ 1.0391e+00  │ 3.5683e-01  │ 1.41e+00 │ 2.25     │
+│ 2    │ 8       │ -1.9448e+00 │ -2.0001e+00 │ 1.3281e-02  │ 1.9922e-02  │ 1.1196e-02  │ 2.83e+00 │ 2.46     │
+│ 3    │ 9       │ -1.9981e+00 │ -1.9949e+00 │ 1.5108e-03  │ 2.2661e-03  │ 6.5253e-04  │ 5.66e+00 │ 2.46     │
+│ 4    │ 10      │ -2.0005e+00 │ -1.9978e+00 │ 3.7975e-04  │ 5.6962e-04  │ 5.5018e-04  │ 1.13e+01 │ 2.46     │
+└──────┴─────────┴─────────────┴─────────────┴─────────────┴─────────────┴─────────────┴──────────┴──────────┘
+
+┌────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│                                          Switch To Phase II: ADMM                                          │
+├──────┬─────────┬─────────────┬─────────────┬─────────────┬─────────────┬─────────────┬──────────┬──────────┤
+│ Iter │ CG Iter │ P Obj       │ D Obj       │ P Infea 1   │ P Infea Inf │ PD Gap      │ Rho      │ Time     │
+├──────┼─────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼──────────┼──────────┤
+│ 3    │ 13      │ -2.0000e+00 │ -2.0000e+00 │ 7.8852e-07  │ 1.1828e-06  │ 1.0419e-08  │ 1.13e+01 │ 2.92     │
+└──────┴─────────┴─────────────┴─────────────┴─────────────┴─────────────┴─────────────┴──────────┴──────────┘
+
+➔ Initial Solving Finished ✅ (2.92 seconds)
+
+➔ Evaluating Dual Infeasibility ✅ (1.74 seconds) 
+
+@ Solution Information
+    ┌────────────────────────────────┬───────────────┐
+  ↳ │ Name                           │ Value         │
+    ├────────────────────────────────┼───────────────┤
+    │ primal objective value         │ -2.000000e+00 │
+    │ dual objective value           │ -2.000000e+00 │
+    │ primal infeasibility (DIMACS)  │ 7.885240e-07  │
+    │ dual infeasibility (DIMACS)    │ 1.028859e-08  │
+    │ primal dual gap (DIMACS)       │ 1.041947e-08  │
+    └────────────────────────────────┴───────────────┘
+
+➔ Evaluating Dual Infeasibility ✅ (0.00 seconds) 
+
+@ Solution Information
+    ┌────────────────────────────────┬───────────────┐
+  ↳ │ Name                           │ Value         │
+    ├────────────────────────────────┼───────────────┤
+    │ primal objective value         │ -2.000000e+00 │
+    │ dual objective value           │ -2.000000e+00 │
+    │ primal infeasibility (DIMACS)  │ 7.885240e-07  │
+    │ dual infeasibility (DIMACS)    │ 1.028859e-08  │
+    │ primal dual gap (DIMACS)       │ 1.040736e-08  │
+    └────────────────────────────────┴───────────────┘
+
+➔ Problem Solved ✅ (2.92 seconds)
+
+Smoke-test log: /workspace/logs/culorads-example/tiny.run.log
+Smoke-test solution: /workspace/logs/culorads-example/tiny.out.mat
+=== cuLoRADS run_example.sh: rc=0 in 9 s
+
+=== cuHALLaR download + checksum + extract
+LFS pointer at 790680ff374dcea8d41ab9b23e9501cfa93906bd: oid=d7d97261f8cd6db9e431815edd9b84d0783bfa04e8b220e4c35259409ff9c1c2
+cuHALLaR.tar.xz: OK
+=== cuHALLaR download + checksum + extract: rc=0 in 68 s
+
+=== cuHALLaR --run_tests
+binary: /workspace/cuHALLaR/bin/cuHallar
+┌ Error: Could not (fully) discover the local CUDA toolkit; one or more pieces may be missing.
+│ See the exception below. For even more information, run with `JULIA_DEBUG=CUDA_Runtime_Discovery`.
+│ 
+│ It may be helpful to set the CUDA_PATH/CUDA_HOME/CUDA_ROOT environment variable
+│ and point it to the root of your CUDA toolkit installation.
+│   exception =
+│    Could not find binary 'nvdisasm' in your local CUDA installation.
+│    Stacktrace:
+│     [1] error(s::String)
+│       @ Base ./error.jl:44
+│     [2] #get_binary#12
+│       @ /home/victor/.julia/packages/CUDA_Runtime_Discovery/lzVIr/src/CUDA_Runtime_Discovery.jl:492 [inlined]
+│     [3] get_binary
+│       @ /home/victor/.julia/packages/CUDA_Runtime_Discovery/lzVIr/src/CUDA_Runtime_Discovery.jl:487 [inlined]
+│     [4] __init__()
+│       @ CUDA_Runtime_Discovery /home/victor/.julia/packages/CUDA_Runtime_Discovery/lzVIr/src/CUDA_Runtime_Discovery.jl:555
+└ @ CUDA_Runtime_Discovery /home/victor/.julia/packages/CUDA_Runtime_Discovery/lzVIr/src/CUDA_Runtime_Discovery.jl:579
+cuHallar 1.0 - GPU Accelerated Hybrid Augmented Low-Rank Lagrangian Solver for Large-Scale SDPs.
+Authors: Jacob M. Aguirre, Diego Cifuentes, Vincent Guigues, Renato D.C Monteiro, Victor Hugo Nascimento, Arnesh Sujanani. 
+Package Development: Jacob M. Aguirre, Victor Hugo Nascimento. 
+Downloadable at https://github.com/OPTHALLaR/cuHALLaR
+
+Running tests
+[ Info: Running tests
+[ Info: All HSLR tests passed
+[ Info: All SDPA tests passed
+=== cuHALLaR --run_tests: rc=0 in 20 s
+
+=== cuHALLaR download + checksum + extract: rc=0 in 68 s
+=== cuHALLaR --run_tests: rc=0 in 20 s
+=== cuLoRADS run_example.sh: rc=0 in 9 s
+=== cuLoRADS download + checksum + extract: rc=0 in 36 s
+=== cuLoRADS verify_install.sh: rc=0 in 6 s
+=== environment: rc=0 in 0 s

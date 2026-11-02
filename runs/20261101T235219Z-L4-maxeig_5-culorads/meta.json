@@ -1,0 +1,15 @@
+{
+  "label": "g2a-optsense-true",
+  "solver": "culorads",
+  "instance": "maxeig_5.dat-s",
+  "instance_sha256": "5f6d535546afe21eae85d78fddbf79a1dbc77f18deaafa28dcd63b4901b17cd0",
+  "gpu": "L4",
+  "driver": "595.112.07",
+  "cuda_driver_api": "13.2",
+  "command": "/workspace/cuLoRADS-1.1.0-linux-x86_64/bin/cuLoRADS --filePath /workspace/in/maxeig_5.dat-s --outputPath /workspace/runs/20261101T235219Z-L4-maxeig_5-culorads --timeSecLimit 120 --juliaWarmStart false --optSense true",
+  "time_limit_s": 120.0,
+  "start": "2026-11-01T23:52:19Z",
+  "end": "2026-11-01T23:52:29Z",
+  "wall_seconds": 9.856,
+  "exit_code": 0
+}

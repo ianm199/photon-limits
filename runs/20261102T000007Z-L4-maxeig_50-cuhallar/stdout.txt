@@ -1,0 +1,78 @@
+┌ Error: Could not (fully) discover the local CUDA toolkit; one or more pieces may be missing.
+│ See the exception below. For even more information, run with `JULIA_DEBUG=CUDA_Runtime_Discovery`.
+│ 
+│ It may be helpful to set the CUDA_PATH/CUDA_HOME/CUDA_ROOT environment variable
+│ and point it to the root of your CUDA toolkit installation.
+│   exception =
+│    Could not find binary 'nvdisasm' in your local CUDA installation.
+│    Stacktrace:
+│     [1] error(s::String)
+│       @ Base ./error.jl:44
+│     [2] #get_binary#12
+│       @ /home/victor/.julia/packages/CUDA_Runtime_Discovery/lzVIr/src/CUDA_Runtime_Discovery.jl:492 [inlined]
+│     [3] get_binary
+│       @ /home/victor/.julia/packages/CUDA_Runtime_Discovery/lzVIr/src/CUDA_Runtime_Discovery.jl:487 [inlined]
+│     [4] __init__()
+│       @ CUDA_Runtime_Discovery /home/victor/.julia/packages/CUDA_Runtime_Discovery/lzVIr/src/CUDA_Runtime_Discovery.jl:555
+└ @ CUDA_Runtime_Discovery /home/victor/.julia/packages/CUDA_Runtime_Discovery/lzVIr/src/CUDA_Runtime_Discovery.jl:579
+cuHallar 1.0 - GPU Accelerated Hybrid Augmented Low-Rank Lagrangian Solver for Large-Scale SDPs.
+Authors: Jacob M. Aguirre, Diego Cifuentes, Vincent Guigues, Renato D.C Monteiro, Victor Hugo Nascimento, Arnesh Sujanani. 
+Package Development: Jacob M. Aguirre, Victor Hugo Nascimento. 
+Downloadable at https://github.com/OPTHALLaR/cuHALLaR
+
+---------- Basic Settings ------------------
+input_path = /workspace/in/maxeig_50.dat-s
+primal_output_path = /workspace/runs/20261102T000007Z-L4-maxeig_50-cuhallar/primal.csv
+dual_output_path = /workspace/runs/20261102T000007Z-L4-maxeig_50-cuhallar/dual.csv
+time_limit = 60.0
+trace_bound = 1.001
+Reading model file: /workspace/in/maxeig_50.dat-s
+Problem dimensions:
+  - Matrix size: 50 × 50
+  - Number of constraints: 1
+  - Number of blocks: 1
+  - Trace bound τ: 1.001
+Read time = 0.0 s
+
+Solving SDP problem with GPU acceleration...
+
+##########################################################################
+  #  rank        gap     feas    pval    dval    pnlty   steps
+   0    1         -       2.8e-16    -1.346e-01    NaN    1.0e+01 A
+   1    1     1.6e-01    5.0e-04    -6.733e+00    -9.478e+00    1.0e+01  A
+   2    1     6.0e-02    5.0e-04    -8.357e+00    -9.478e+00    1.0e+01  A
+   3    1     3.4e-02    5.0e-04    -8.814e+00    -9.478e+00    1.0e+01  A
+   4    1     2.3e-02    5.0e-04    -9.020e+00    -9.478e+00    1.0e+01  A
+   5    1     1.7e-02    5.0e-04    -9.137e+00    -9.478e+00    1.5e+01  AFA
+   6    1     5.3e-06    5.0e-04    -9.478e+00    -9.478e+00    2.2e+01  A
+   7    1     7.5e-06    5.0e-04    -9.478e+00    -9.478e+00    3.4e+01  A
+   8    1     1.1e-05    5.0e-04    -9.478e+00    -9.478e+00    5.1e+01  A
+   9    1     1.6e-05    5.0e-04    -9.478e+00    -9.477e+00    7.6e+01  A
+  10    1     2.4e-05    5.0e-04    -9.478e+00    -9.477e+00    1.1e+02  A
+  11    1     3.5e-05    5.0e-04    -9.478e+00    -9.477e+00    1.7e+02  A
+  12    1     5.2e-05    5.0e-04    -9.478e+00    -9.477e+00    2.6e+02  A
+  13    1     7.8e-05    5.0e-04    -9.478e+00    -9.476e+00    3.8e+02  A
+  14    1     1.2e-04    5.0e-04    -9.478e+00    -9.475e+00    5.8e+02  A
+  15    1     1.7e-04    5.0e-04    -9.478e+00    -9.474e+00    8.6e+02  A
+  16    1     2.6e-04    5.0e-04    -9.478e+00    -9.473e+00    1.3e+03  A
+  17    1     3.9e-04    5.0e-04    -9.478e+00    -9.470e+00    1.9e+03  A
+  18    1     1.6e-05    1.2e-04    -9.471e+00    -9.470e+00    2.9e+03  A
+  19    1     1.1e-04    6.2e-05    -9.467e+00    -9.469e+00    2.9e+03  A
+  20    1     2.9e-05    3.1e-05    -9.469e+00    -9.468e+00    2.9e+03  A
+  21    1     2.7e-05    1.5e-05    -9.468e+00    -9.469e+00    2.9e+03  A
+  22    1     7.1e-06    7.5e-06    -9.468e+00    -9.468e+00    2.9e+03  A
+  23    1     6.5e-06    3.7e-06    -9.468e+00    -9.468e+00    2.9e+03  A
+  24    1     1.7e-06    1.8e-06    -9.468e+00    -9.468e+00    2.9e+03  
+Final Results
+Primal Obj             = -9.468351105098698
+Dual Obj               = -9.468316219305756
+PD Gap                 = 1.7499184063701951e-6
+Primal infeasibility     = 1.8437465374483428e-6
+
+#ADAP FISTA Calls: 25
+#ACG Iterations: 151
+#FW Calls: 1
+Primal val unscaled = -9.477819456203795
+Run time = 2.5139134 seconds
+Writing output
+Output written to /workspace/runs/20261102T000007Z-L4-maxeig_50-cuhallar/primal.csv and /workspace/runs/20261102T000007Z-L4-maxeig_50-cuhallar/dual.csv

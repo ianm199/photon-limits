@@ -1,0 +1,5 @@
+
+=== cuLoRADS verify_install.sh
+Package structure and command-line entry point verified.
+Run scripts/run_example.sh on an NVIDIA GPU to verify numerical solving.
+=== cuLoRADS verify_install.sh: rc=0 in 6 s
