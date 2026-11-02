@@ -148,7 +148,8 @@ def g0_qcqp_shor():
 # ---------------------------------------------------------------- G1 ----
 
 
-def g1_modeconv(b_factor: float, b_scale: float, trace_bound: float, variant: str):
+def g1_modeconv(b_factor: float, b_scale: float, trace_bound: float, variant: str,
+                lp_weight: float = 1.0):
     """The 2204.05243 mode-converter purity bound as an SDPA y-problem.
 
     Variables, 1-based as in the file:
@@ -158,8 +159,9 @@ def g1_modeconv(b_factor: float, b_scale: float, trace_bound: float, variant: st
     Blocks: block 1 is the (nd+1) x (nd+1) SDP block, block 2 the LP block of
     size nd+1 (lambda_1..lambda_nd, then mu).
     F(y) = sum_i lambda_i A_i + lambda_Q Q + mu I - P on block 1, and
-    (lambda_1 + mu, ..., lambda_nd + mu, mu) on block 2.
-    Objective: lambda_Q + R mu.
+    (lambda_1 + w mu, ..., lambda_nd + w mu, w mu) on block 2, w = lp_weight.
+    Objective: lambda_Q + R mu. The redundant primal constraint is
+    tr(X) + w sum_i s_i <= R, with s_i = -tr(A_i X) the LP slacks.
     """
     import modeconv as mc
 
@@ -176,7 +178,7 @@ def g1_modeconv(b_factor: float, b_scale: float, trace_bound: float, variant: st
         lp[len(mats) - 1] = 1.0
         mats.append({1: sp.csr_matrix(Ai), 2: lp})
     mats.append({1: sp.csr_matrix(Q)})
-    mats.append({1: sp.identity(N, format="csr"), 2: np.ones(N)})
+    mats.append({1: sp.identity(N, format="csr"), 2: lp_weight * np.ones(N)})
     c = np.zeros(nd + 2)
     c[nd] = 1.0
     c[nd + 1] = trace_bound
@@ -291,9 +293,13 @@ def main(argv=None):
         if args.only and name not in args.only:
             continue
         prob, p, nd = g1_modeconv(spec["b_factor"], spec["b_scale"], spec["trace_bound_R"],
-                                  spec["variant"])
+                                  spec["variant"], spec.get("lp_weight", 1.0))
         meta = g1_meta(name, spec["variant"], spec["b_factor"], spec["b_scale"],
                        spec["trace_bound_R"], spec["trace_bound_note"], nd, p, spec["expected"])
+        if "lp_weight" in spec:
+            meta["formulation"]["identity_direction_lp_weight"] = spec["lp_weight"]
+            meta["formulation"]["identity_direction"] = spec["identity_direction_note"]
+            meta["provenance"] += " " + spec["validity_argument"]
         finish(name, prob, meta, args.out)
 
 

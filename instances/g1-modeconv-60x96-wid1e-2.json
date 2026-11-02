@@ -1,0 +1,48 @@
+{
+  "name": "g1-modeconv-60x96-wid1e-2",
+  "description": "Upper bound on mode-conversion purity |c^H z_t|^2 / ||z_t||^2 for the 2D mode converter of Angeris, Diamandis, Vuckovic, Boyd (arXiv 2204.05243, Sec. 4.2): 1 x 1.6 wavelength domain, h = 1/60 (61 x 97 grid points), waveguide contrast 10 of width 1/4, 20 x 20 pixel design square of side 1/3 with contrast in [0, 10], mode-1 line source at x = 0, purity into mode 2 on the line x = 1.6. Dual of SDP (4.4)/(eq:sdp) with a redundant trace constraint. Physics constraint y_i (z_i - y_i) >= 0 per real coordinate, z = alpha b - G y, i.e. theta in [0, 1] relaxed per real and imaginary coordinate as in the paper (b_factor = 1). This is a valid relaxation: the Julia L-BFGS design with purity 0.9659 satisfies every constraint. Weighted identity direction: F_mu = I on the SDP block and 0.01 I on the LP block.",
+  "source": "arXiv 2204.05243 Sec. 3 (homogenization, SDP relaxation, dual eq:sdp-dual), Sec. 4 and App. A; problem data from cvxgrp/PhysicalBounds.jl commit d211344 paper/mode-converter.jl and src/construct_sdp.jl, cvxgrp/WaveOperators.jl commit 2a5c2f4, ported to Python in builder/modeconv.py",
+  "sense": {
+    "scale": 1.0,
+    "offset": 0.0,
+    "note": "physical_bound = lambda_Q + R mu = upper bound on purity (between 0 and 1)"
+  },
+  "identity_direction_index": 802,
+  "expected": {
+    "value": null,
+    "source": "No published value for this exact relaxation. Exploratory CSDP solve without the trace constraint: 0.978642 (dual) / 0.978644 (primal). Best known design 0.9659 (paper 0.966; L-BFGS rerun of PhysicalBounds.jl 0.9659064)."
+  },
+  "formulation": {
+    "variables": "y_1..y_nd = lambda_i >= 0 (physics constraints), y_{nd+1} = lambda_Q (free, normalization tr(QX) = 1), y_{nd+2} = mu >= 0 (trace constraint)",
+    "sdp_variable": "X approximates x x^T with x = (y_re, y_im, alpha): y = theta .* z is the design-region polarization in real coordinates [Re; Im], alpha the Charnes-Cooper excitation scale",
+    "constraint_i": "x^T A_i x = y_i^2 + y_i (G_d y)_i - 1 b_i y_i alpha <= 0",
+    "b_factor": 1.0,
+    "b_scale": 256.0,
+    "trace_bound_R": 2300.0,
+    "trace_bound_note": "trace_bound.py --b-factor 1 --b-scale 256 --lp-weight 0.01, CSDP 6.1.1 on a c8a.2xlarge pod (runs/20261102T013000Z-cpu-g1-wid-aux-lpw1e-2-csdp): lambda_Q = 2277.907177680824, lambda_min(S) = -2.4e-11, eps = 6.4e-08, R_certified = 2277.9073, rounded up to 2300. The auxiliary optimum has tr X = 2277.9 (alpha^2 = 1769.6, field part 508.3) and slack sum 3e-7, so R_w equals the w = 1 value: the weighting removes nothing.",
+    "embedding": "real coordinates [Re; Im] with operators [[Re G, -Im G], [Im G, Re G]] (PhysicalBounds.to_real); theta is relaxed independently for the real and imaginary coordinate as in the paper's Sec. 4.1",
+    "identity_direction_lp_weight": 0.01,
+    "identity_direction": "y_802 = mu >= 0 with F_802 = I (801 x 801 SDP block) and 0.01 on every LP entry."
+  },
+  "provenance": "Built by builder/build.py from builder/modeconv.py. Python port matches the Julia matrices to 6e-14 relative (G_design, G_target, b_design, b_target). 400 design pixels. Validity of the redundant constraint tr(X) + w sum_i s_i <= R: trace_bound.py solves the auxiliary SDP max tr(M X) s.t. tr(Q X) = 1, tr(A_i X) <= 0, X PSD, with M = I - w sum_i A_i, and certifies a dual point (lambda_Q, lambda_i >= 0) with S = lambda_Q Q + sum_i lambda_i A_i - M >= -eps I in float64. For every X in the relaxation's feasible set, tr(S X) >= -eps tr(X) gives tr(M X) <= lambda_Q + eps tr(X) <= lambda_Q + eps tr(M X), because tr(M X) = tr(X) + w sum_i s_i >= tr(X). So tr(M X) <= lambda_Q / (1 - eps) <= R. The constraint is therefore redundant for the SDP and holds for every physical design (X = x x^T).",
+  "dims": {
+    "m": 802,
+    "block_sizes": [
+      801,
+      -801
+    ],
+    "n_per_block": [
+      801,
+      801
+    ],
+    "block_kind": [
+      "sdp",
+      "lp"
+    ],
+    "nnz_entries": 1285604
+  },
+  "sha256": "dfe9f0ce090f0568667e13de13c7c48c7d7e017dcdc04f848cd7672faf5f7d51",
+  "sdpa_sha256": "dfe9f0ce090f0568667e13de13c7c48c7d7e017dcdc04f848cd7672faf5f7d51",
+  "file_bytes": 45162500,
+  "embedding": "Complex Hermitian H = A + iB is embedded as the real symmetric [[A, -B], [B, A]]; each eigenvalue of H appears twice."
+}

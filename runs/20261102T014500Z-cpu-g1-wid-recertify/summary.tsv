@@ -1,0 +1,22 @@
+instance	dual	status	certified_bound	shift_t	dual_source
+g1-modeconv-60x96	csdp	certified	0.9786449699129363	5.041833423439583E-8	runs/20261102T000121Z-cpu-g1-modeconv-60x96-csdp/y.txt
+g1-modeconv-60x96	culorads-20261102T003035Z	certified	83.84875972448985	0.00000441930483510802	runs/20261102T003035Z-L4-g1-modeconv-60x96-culorads/y.npy (rescaled per pod/CONVENTIONS.md)
+g1-modeconv-60x96	culorads-20261102T004341Z	certified	0.9787091490015478	2.829673649217413E-8	runs/20261102T004341Z-L4-g1-modeconv-60x96-culorads/y.npy (rescaled per pod/CONVENTIONS.md)
+g1-modeconv-60x96	culorads-20261102T011047Z	certified	0.9786656035484587	9.36998739883278E-9	runs/20261102T011047Z-L4-g1-modeconv-60x96-culorads/y.npy (rescaled per pod/CONVENTIONS.md)
+g1-modeconv-60x96	solverrs-f32-final	certified	0.9825605376330769	0.0000016156784717652714	solver-rs/runs/g1/f32-scaled/y_final.txt
+g1-modeconv-60x96	solverrs-f64-best	certified	0.9796996443593622	4.5279210424671966E-7	solver-rs/runs/g1/f64-scaled/y_best_certified.txt
+g1-modeconv-60x96	solverrs-f64-final	certified	0.980016924527113	6.090751855820376E-7	solver-rs/runs/g1/f64-scaled/y_final.txt
+g1-modeconv-60x96-wid	csdp	certified	0.9790414649621032	2.228074860461156E-7	runs/20261102T000121Z-cpu-g1-modeconv-60x96-csdp/y.txt
+g1-modeconv-60x96-wid	culorads-20261102T003035Z	certified	84.75340553792265	0.00039774357154501573	runs/20261102T003035Z-L4-g1-modeconv-60x96-culorads/y.npy (rescaled per pod/CONVENTIONS.md)
+g1-modeconv-60x96-wid	culorads-20261102T004341Z	certified	0.9790724957439801	1.8627358102794598E-7	runs/20261102T004341Z-L4-g1-modeconv-60x96-culorads/y.npy (rescaled per pod/CONVENTIONS.md)
+g1-modeconv-60x96-wid	culorads-20261102T011047Z	certified	0.9790407444928867	1.7247474584576183E-7	runs/20261102T011047Z-L4-g1-modeconv-60x96-culorads/y.npy (rescaled per pod/CONVENTIONS.md)
+g1-modeconv-60x96-wid	solverrs-f32-final	certified	0.9825605376330769	0.0000016156784717652714	solver-rs/runs/g1/f32-scaled/y_final.txt
+g1-modeconv-60x96-wid	solverrs-f64-best	certified	0.9796996443593622	4.5279210424671966E-7	solver-rs/runs/g1/f64-scaled/y_best_certified.txt
+g1-modeconv-60x96-wid	solverrs-f64-final	certified	0.980016924527113	6.090751855820376E-7	solver-rs/runs/g1/f64-scaled/y_final.txt
+g1-modeconv-60x96-wid1e-2	csdp	certified	0.9786837924988471	6.729771941305092E-8	runs/20261102T000121Z-cpu-g1-modeconv-60x96-csdp/y.txt
+g1-modeconv-60x96-wid1e-2	culorads-20261102T003035Z	certified	83.92970748035165	0.000039613981296755444	runs/20261102T003035Z-L4-g1-modeconv-60x96-culorads/y.npy (rescaled per pod/CONVENTIONS.md)
+g1-modeconv-60x96-wid1e-2	culorads-20261102T004341Z	certified	0.9787091490015478	2.829673649217413E-8	runs/20261102T004341Z-L4-g1-modeconv-60x96-culorads/y.npy (rescaled per pod/CONVENTIONS.md)
+g1-modeconv-60x96-wid1e-2	culorads-20261102T011047Z	certified	0.97868371858239	1.7246089108071693E-8	runs/20261102T011047Z-L4-g1-modeconv-60x96-culorads/y.npy (rescaled per pod/CONVENTIONS.md)
+g1-modeconv-60x96-wid1e-2	solverrs-f32-final	certified	0.9825605376330769	0.0000016156784717652714	solver-rs/runs/g1/f32-scaled/y_final.txt
+g1-modeconv-60x96-wid1e-2	solverrs-f64-best	certified	0.9796996443593622	4.5279210424671966E-7	solver-rs/runs/g1/f64-scaled/y_best_certified.txt
+g1-modeconv-60x96-wid1e-2	solverrs-f64-final	certified	0.980016924527113	6.090751855820376E-7	solver-rs/runs/g1/f64-scaled/y_final.txt

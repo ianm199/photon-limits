@@ -22,6 +22,34 @@
         "value": 0.981,
         "source": "arXiv 2204.05243 Sec. 4.2 ('.981', SCS). Original Julia code rerun 2026-11-01 with SCS 3.3.1 at its default eps 1e-4: 0.981499 primal / 0.981513 dual. Exploratory CSDP solve without the trace constraint: 0.979035 (dual) / 0.979038 (primal), so the high-accuracy SDP value is about 0.979."
       }
+    },
+    "g1-modeconv-60x96-wid": {
+      "variant": "Physics constraint y_i (z_i - y_i) >= 0 per real coordinate, z = alpha b - G y, i.e. theta in [0, 1] relaxed per real and imaginary coordinate as in the paper (b_factor = 1). This is a valid relaxation: the Julia L-BFGS design with purity 0.9659 satisfies every constraint. Weighted identity direction: F_mu = I on the SDP block and 0.001 I on the LP block.",
+      "b_factor": 1.0,
+      "b_scale": 256.0,
+      "trace_bound_R": 2300.0,
+      "trace_bound_note": "trace_bound.py --b-factor 1 --b-scale 256 --lp-weight 0.001, CSDP 6.1.1 on a c8a.2xlarge pod (runs/20261102T013000Z-cpu-g1-wid-aux-lpw1e-3-csdp): lambda_Q = 2277.9071712371715, lambda_min(S) = -2.9e-09, eps = 6.6e-08, R_certified = 2277.9073, rounded up to 2300. The auxiliary optimum has tr X = 2277.9 (alpha^2 = 1769.6, field part 508.3) and slack sum 3e-7, so R_w equals the w = 1 value: the weighting removes nothing.",
+      "expected": {
+        "value": null,
+        "source": "No published value for this exact relaxation. Exploratory CSDP solve without the trace constraint: 0.978642 (dual) / 0.978644 (primal). Best known design 0.9659 (paper 0.966; L-BFGS rerun of PhysicalBounds.jl 0.9659064)."
+      },
+      "lp_weight": 0.001,
+      "identity_direction_note": "y_802 = mu >= 0 with F_802 = I (801 x 801 SDP block) and 0.001 on every LP entry.",
+      "validity_argument": "Validity of the redundant constraint tr(X) + w sum_i s_i <= R: trace_bound.py solves the auxiliary SDP max tr(M X) s.t. tr(Q X) = 1, tr(A_i X) <= 0, X PSD, with M = I - w sum_i A_i, and certifies a dual point (lambda_Q, lambda_i >= 0) with S = lambda_Q Q + sum_i lambda_i A_i - M >= -eps I in float64. For every X in the relaxation's feasible set, tr(S X) >= -eps tr(X) gives tr(M X) <= lambda_Q + eps tr(X) <= lambda_Q + eps tr(M X), because tr(M X) = tr(X) + w sum_i s_i >= tr(X). So tr(M X) <= lambda_Q / (1 - eps) <= R. The constraint is therefore redundant for the SDP and holds for every physical design (X = x x^T)."
+    },
+    "g1-modeconv-60x96-wid1e-2": {
+      "variant": "Physics constraint y_i (z_i - y_i) >= 0 per real coordinate, z = alpha b - G y, i.e. theta in [0, 1] relaxed per real and imaginary coordinate as in the paper (b_factor = 1). This is a valid relaxation: the Julia L-BFGS design with purity 0.9659 satisfies every constraint. Weighted identity direction: F_mu = I on the SDP block and 0.01 I on the LP block.",
+      "b_factor": 1.0,
+      "b_scale": 256.0,
+      "trace_bound_R": 2300.0,
+      "trace_bound_note": "trace_bound.py --b-factor 1 --b-scale 256 --lp-weight 0.01, CSDP 6.1.1 on a c8a.2xlarge pod (runs/20261102T013000Z-cpu-g1-wid-aux-lpw1e-2-csdp): lambda_Q = 2277.907177680824, lambda_min(S) = -2.4e-11, eps = 6.4e-08, R_certified = 2277.9073, rounded up to 2300. The auxiliary optimum has tr X = 2277.9 (alpha^2 = 1769.6, field part 508.3) and slack sum 3e-7, so R_w equals the w = 1 value: the weighting removes nothing.",
+      "expected": {
+        "value": null,
+        "source": "No published value for this exact relaxation. Exploratory CSDP solve without the trace constraint: 0.978642 (dual) / 0.978644 (primal). Best known design 0.9659 (paper 0.966; L-BFGS rerun of PhysicalBounds.jl 0.9659064)."
+      },
+      "lp_weight": 0.01,
+      "identity_direction_note": "y_802 = mu >= 0 with F_802 = I (801 x 801 SDP block) and 0.01 on every LP entry.",
+      "validity_argument": "Validity of the redundant constraint tr(X) + w sum_i s_i <= R: trace_bound.py solves the auxiliary SDP max tr(M X) s.t. tr(Q X) = 1, tr(A_i X) <= 0, X PSD, with M = I - w sum_i A_i, and certifies a dual point (lambda_Q, lambda_i >= 0) with S = lambda_Q Q + sum_i lambda_i A_i - M >= -eps I in float64. For every X in the relaxation's feasible set, tr(S X) >= -eps tr(X) gives tr(M X) <= lambda_Q + eps tr(X) <= lambda_Q + eps tr(M X), because tr(M X) = tr(X) + w sum_i s_i >= tr(X). So tr(M X) <= lambda_Q / (1 - eps) <= R. The constraint is therefore redundant for the SDP and holds for every physical design (X = x x^T)."
     }
   }
 }
