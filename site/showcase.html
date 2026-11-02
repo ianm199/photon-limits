@@ -120,6 +120,27 @@ footer { border-top: 1px solid var(--line); padding-top: 14px; color: var(--mute
 .sizes .readout span { display: grid; }
 .sizes .readout b { font: 600 18px var(--f-mono); }
 .sizenote { font-size: 14px; color: var(--muted); margin: 0; }
+.dive { margin-top: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; max-width: 760px; }
+.dive > summary { cursor: pointer; padding: 12px 16px; font-weight: 600; color: var(--accent-soft); list-style: none; }
+.dive > summary::before { content: "▸ "; }
+.dive[open] > summary::before { content: "▾ "; }
+.dive > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dive-body { padding: 4px 16px 18px; display: grid; gap: 10px; border-top: 1px solid var(--line); }
+.dive-body h4 { font-family: var(--f-body); font-size: 15.5px; margin: 10px 0 0; }
+.dive-body p { margin: 0; font-size: 15.5px; }
+.dive pre.code { margin: 0; overflow-x: auto; background: #0a0f14; border: 1px solid var(--line); border-radius: 4px; padding: 12px 14px; font: 13px/1.55 var(--f-mono); color: var(--fg); }
+.dive pre.code .ok { color: var(--accent-soft); }
+.dive pre.code .bad { color: var(--bad); }
+.dive .eq { font: 14px var(--f-mono); background: #0a0f14; border: 1px solid var(--line); border-radius: 4px; padding: 10px 14px; overflow-x: auto; }
+.dive .eq .hl { color: var(--warm); }
+.dive .tally { display: grid; gap: 8px; }
+.dive .tally > div { display: grid; grid-template-columns: minmax(0, 220px) minmax(80px, 1fr) auto; gap: 12px; align-items: center; font-size: 14.5px; }
+.dive .tally .track { height: 10px; background: #1a2530; border-radius: 999px; overflow: hidden; }
+.dive .tally .fill { height: 100%; }
+.dive .tally .fill.ok { background: var(--accent); }
+.dive .tally .fill.bad { background: var(--bad); }
+.dive .mono { font-family: var(--f-mono); font-size: .92em; }
+@media (max-width: 520px) { .dive .tally > div { grid-template-columns: 1fr auto; } .dive .tally .track { grid-column: 1 / -1; grid-row: 2; } }
 </style>
 
 <div class="page">
@@ -405,6 +426,50 @@ footer { border-top: 1px solid var(--line); padding-top: 14px; color: var(--mute
           <h3>The bug</h3>
           <p>The published code counts one term in each pixel's constraint twice. That sounds harmless, but it means the coded problem leaves out real designs: their own best design breaks 196 of the 800 constraints as coded. Fixing it moves the bound only from 0.979 to 0.9786, so their conclusion stands.</p>
         </div>
+
+      <details class="dive" id="bug-dive">
+        <summary>How sure are we? The bug, step by step</summary>
+        <div class="dive-body">
+          <h4>1. The lines in question</h4>
+          <p>Stanford's published code builds one small matrix per pixel. Each matrix encodes that pixel's power-balance rule. Here is the loop, from <a href="https://github.com/cvxgrp/PhysicalBounds.jl/blob/d21134429361e5a9a2a9750fa0ca2f668dbbec22/src/construct_sdp.jl#L51-L59">PhysicalBounds.jl, src/construct_sdp.jl, lines 51–59</a> (commit d211344). The arrows are our annotations:</p>
+<pre class="code"><code>for i in 1:nd
+    gi = Gd[i, :]
+    bi = bd[i]
+    @. Ā[i][i, 1:nd] = 0.5 * gi      <span class="ok"># ← half on the row</span>
+    @. Ā[i][1:nd, i] += 0.5 * gi     <span class="ok"># ← half on the column</span>
+    Ā[i][i ,i] += 1.0
+    Ā[i][i, end] = -bi               <span class="bad"># ← full value on the row</span>
+    Ā[i][end, i] = -bi               <span class="bad"># ← full value again on the column</span>
+end</code></pre>
+
+          <h4>2. The rule these lines have to follow</h4>
+          <p>A matrix like this gets used as xᵀAx. In that expression, every off-diagonal entry is counted twice, once from its row and once from its column. For two variables:</p>
+          <div class="eq">[ y α ] · [[ a, <b class="hl">c</b> ], [ <b class="hl">c</b>, d ]] · [ y α ]ᵀ = a·y² + <b class="hl">2c</b>·y·α + d·α²</div>
+          <p>So to get a cross term of exactly −b·y·α, each of the two mirrored slots must hold <b>−b/2</b>.</p>
+
+          <h4>3. The code gets it right once, then wrong</h4>
+          <p>Lines 54–55 follow the rule for the coupling term: half on the row, half on the column, which adds up to the full g. Lines 57–58 put the full −b in both slots, which adds up to −2b. Same loop, same kind of term, two different treatments.</p>
+          <p>A likely origin is a few lines earlier in the same function. When the code builds the objective (lines 38–39), the full value in both slots is correct, because the squared output |G·y + b·α|² really does contain a doubled cross term. The constraint copies that pattern into a place where the doubling doesn't belong.</p>
+
+          <h4>4. What the physics says the coefficient should be</h4>
+          <p>Each pixel's field must satisfy y = θ·z with 0 ≤ θ ≤ 1, where z = α·b − G·y is the total field. That gives y·(z − y) ≥ 0, which expands to y² + y·(G·y) − <b>1</b>·b·y·α ≤ 0. The coefficient on the b term is 1. An independent derivation from the wave equation, done separately as an audit, got 1 too. Its own field simulation matches the corrected constraints to about 3 parts in 10¹⁴.</p>
+
+          <h4>5. The test anyone can run</h4>
+          <p>A valid bound has to allow every real device: if a physically real design breaks a constraint, the constraint is wrong. Stanford's own best design (96.59% purity) is the natural test:</p>
+          <div class="tally">
+            <div><span>With coefficient 1 (physics)</span><div class="track"><div class="fill ok" style="width:0%"></div></div><b>0 of 800 broken</b></div>
+            <div><span>With coefficient 2 (as coded)</span><div class="track"><div class="fill bad" style="width:24.5%"></div></div><b>196 of 800 broken</b></div>
+          </div>
+          <p class="muted">Largest value with coefficient 1: 4×10⁻¹⁸, which is zero up to rounding. Largest violation with coefficient 2: 3.5×10⁻³. The check script is <span class="mono">builder/design_check.py</span> in the project repo.</p>
+
+          <h4>6. Why this kind of slip is common</h4>
+          <p>There are two conventions for writing a quadratic as a matrix. One splits each cross coefficient in half across the two mirrored entries, so xᵀAx gives it back. The other keeps the full coefficient and writes ½·xᵀAx, which is the convention you get from second derivatives. Textbooks spell out the halving rule (<a href="https://www.math.ucla.edu/~baker/115ah.1.01f/handouts/dd_sym/node5.html">UCLA handout</a>, <a href="https://nms.kcl.ac.uk/simon.salamon/ITA/A/G/LAG23.pdf">KCL lecture notes</a>). Software libraries differ on which convention they use (<a href="https://ask.sagemath.org/question/35985/quadraticform-rational_diagonal_form/">a SageMath example of exactly this mismatch</a>). Mixing the two, or reusing code written under one for the other, produces factor-of-2 errors.</p>
+
+          <h4>7. What it changes, and what's still uncertain</h4>
+          <p>Very little numerically. The coded problem solved fully gives 0.979039, and the corrected one gives 0.978645. Separately, the paper's 0.981 comes from stopping the solver early at its default tolerance. Their conclusion, a ceiling just above their best design, still holds. The fix matters for correctness: as coded, the problem isn't a valid bound in principle.</p>
+          <p>Confidence is about 95%. Two things could still overturn it. One is a hidden convention elsewhere in their code that halves b, but then their best design would satisfy the coded constraints, and it doesn't. The other is a different code version behind the paper's run, but 0.981 reproduces only with the coded constraints. Nobody outside the project has confirmed it yet. Asking the authors is the right next step before saying it publicly.</p>
+        </div>
+      </details>
       </div>
 
       <div class="beat" id="what">
