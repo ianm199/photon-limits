@@ -11,7 +11,7 @@ The finding I'd most like you to check: their code (PhysicalBounds.jl, `construc
 Questions, most important first:
 1. Is that factor of 2 a bug, or a convention we're missing?
 2. If we can push these bounds to much larger 2D regions (around 100 λ², roughly 3× past the largest published) and eventually small 3D regions (about 6×6 µm of 220 nm SOI), would you or people you know care? Which problems would make it interesting: mode converters, Purcell/LDOS cavities, something else?
-3. Next we want low-loss LDOS bounds. That's where the solvers might struggle numerically. Is there a published Purcell/LDOS bound you'd trust as an anchor to reproduce first (Chao/Rodriguez, Miller group)?
+3. We reproduced Princeton's LDOS setup (arXiv 2504.10469) and certified the per-pixel SDP at 1λ: 4.5733 at Im χ = 1e-4. Their own code (dolphindes) gives 4.5955 there, just above ours as it should be. But their Fig. 2a point at 1λ reads about 4.37, below the certified optimum, which no valid bound of their kind can do. Our best guess is an accepted multiplier where the dual matrix was slightly indefinite. Is that a known issue, or are we missing a setting for that point?
 4. The certificate needs a valid upper bound on ‖x‖² plus the constraint slacks (an auxiliary SDP gives R = 2300 for this problem). Is there a physical argument, from power or passivity, for a tighter bound on the excitation scale α? Every unit we shave off makes the certified bounds tighter.
 5. Smaller ones, when you have time:
    - Their code weights the output column by √(1+contrast), while the paper's text describes a plain mode selector. With the weighting their best design scores 0.966; without it, 0.860. Is the weighting intended, and which figure should a bound target?

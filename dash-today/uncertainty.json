@@ -193,11 +193,11 @@
   },
   {
     "id": "t9",
-    "group": "today",
+    "group": "resolved",
     "question": "Is our 1λ setup consistent with Princeton's?",
     "odds": 0.7,
-    "outcome": "open",
-    "decided_by": "Audit agent: ours reads 4% above their figure"
+    "outcome": "yes",
+    "decided_by": "Setup matches; their own code gives 4.5955 against our 4.5733. Their Fig. 2a point looks invalid"
   },
   {
     "id": "t10",
@@ -206,5 +206,13 @@
     "odds": 0.85,
     "outcome": "open",
     "decided_by": "GPU port on RunPod H100"
+  },
+  {
+    "id": "l8",
+    "group": "later",
+    "question": "Does Princeton confirm their 1λ figure point is too low?",
+    "odds": 0.85,
+    "outcome": "open",
+    "decided_by": "Expert or author check"
   }
 ]

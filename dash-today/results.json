@@ -117,7 +117,7 @@
     "bound": 4.5733051,
     "method": "Structured interior point, CPU, 3.4 min",
     "status": "certified",
-    "compare": "Princeton reads 4.4 ± 0.1; their method should sit at or above ours, audit running",
+    "compare": "Princeton's own code gives 4.5955 (consistent); their published figure point, about 4.37, sits below the certified optimum",
     "date": "2026-11-02"
   },
   {

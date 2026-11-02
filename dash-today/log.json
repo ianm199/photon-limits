@@ -142,5 +142,13 @@
     "event": "Audit fixes landed",
     "result": "Subnormals and short vectors refused, R proven, R dependence reported; no certified number changed",
     "usd": 0
+  },
+  {
+    "id": "e19",
+    "time": "2026-11-02T21:30Z",
+    "track": "Audit",
+    "event": "Princeton 1λ check",
+    "result": "Setup matches; their code agrees with us; their published 1λ point sits ~4% below the certified optimum",
+    "usd": 0.98
   }
 ]

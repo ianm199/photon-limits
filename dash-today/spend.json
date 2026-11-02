@@ -35,6 +35,11 @@
     "usd": 2.12
   },
   {
+    "track": "Correctness audit",
+    "provider": "AWS",
+    "usd": 1.69
+  },
+  {
     "track": "LDOS head-to-head (G5b)",
     "provider": "AWS",
     "usd": 1.64
@@ -48,10 +53,5 @@
     "track": "Benchmark harness",
     "provider": "AWS",
     "usd": 0.81
-  },
-  {
-    "track": "Correctness audit",
-    "provider": "AWS",
-    "usd": 0.71
   }
 ]
