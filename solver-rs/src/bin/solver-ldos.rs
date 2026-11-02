@@ -11,12 +11,13 @@ use std::process::ExitCode;
 
 use faer::c64;
 use serde_json::json;
-use sha2::{Digest, Sha256};
 use solver::alm::{self, Identity, Options, Sense};
-use solver::certify::{Certifier, hex};
+use solver::certify::Certifier;
+use solver::dualio::write_npy;
 use solver::error::SolverError;
 use solver::fdfd::{LdosGeometry, LdosGreen};
 use solver::ldos::LdosSdp;
+use solver::recover::{RecoverOptions, recover_report};
 use solver::operator::SdpOperator;
 use solver::trace::RunWriter;
 use tracing_subscriber::EnvFilter;
@@ -35,24 +36,12 @@ const USAGE: &str = "usage: solver-ldos --l-cells N --theta T --kappa K --out DI
   --green dense|lu      G as a stored dense matrix or through the sparse LU of M
                         (default dense up to 80 cells, about 6,400 pixels)
   --threads N           threads for the G products (default 1)
-  --strict-eps E        solve with C − εI, so F(y) ⪰ εI on the original problem (file units)";
-
-fn npy(path: &Path, y: &[f64]) -> Result<String, SolverError> {
-    let mut header = format!("{{'descr': '<f8', 'fortran_order': False, 'shape': ({},), }}", y.len());
-    while (10 + header.len() + 1) % 64 != 0 {
-        header.push(' ');
-    }
-    header.push('\n');
-    let mut b = Vec::with_capacity(10 + header.len() + 8 * y.len());
-    b.extend_from_slice(b"\x93NUMPY\x01\x00");
-    b.extend_from_slice(&(header.len() as u16).to_le_bytes());
-    b.extend_from_slice(header.as_bytes());
-    for v in y {
-        b.extend_from_slice(&v.to_le_bytes());
-    }
-    std::fs::write(path, &b).map_err(|e| SolverError::io(path, e))?;
-    Ok(hex(&Sha256::digest(&b)))
-}
+  --strict-eps E        solve with C − εI, so F(y) ⪰ εI on the original problem (file units)
+  --save-v-every N      write the primal factor to factors/v_<iter>.npy every N outer iterations (v_final.npy always)
+  --recover-v V         no solve: recover y from the primal factor V by least squares on S(y)V = 0, report
+                        lambda_min and the predicted bound, certify, and write y_recovered.npy and recover.json.
+                        With --strict-eps the least squares is on (C − εI − A*y)V = 0.
+  --recover-y0 Y --recover-iters N   CGLS start (default 0) and iteration cap (default 5000)";
 
 /// Maps a dual on an F-times coarser pixel grid to this one: each pixel takes
 /// its parent's Re and Im multipliers, and every multiplier (the
@@ -200,21 +189,52 @@ fn run(raw: &[String]) -> Result<bool, SolverError> {
         }
         _ => None,
     };
+    if let Some(vp) = get("--recover-v") {
+        let v = solver::dualio::read_factor(Path::new(&vp), op.layout())?;
+        let y0 = match get("--recover-y0") {
+            Some(p) => solver::dualio::read_dual(Path::new(&p))?,
+            None => vec![0.0; m],
+        };
+        let mut c = vec![0.0; m];
+        c[m - 1] = kappa;
+        let ropts = RecoverOptions { max_iter: num("--recover-iters")?.unwrap_or(5000.0) as usize, tol: 1e-12 };
+        let (y, mut report) = recover_report(&op, &v, &y0, &c, m - 1, o.sense, &ropts)?;
+        let y_sha = write_npy(&out.join("y_recovered.npy"), &y)?;
+        let rec = match &cert {
+            Some((c, _)) => {
+                let dd = out.join("duals");
+                std::fs::create_dir_all(&dd).map_err(|e| SolverError::io(&dd, e))?;
+                Some(c.run(&dd, 0, &y, true)?)
+            }
+            None => None,
+        };
+        let extra = json!({"v": vp, "v_sha256": solver::meta::file_sha256(Path::new(&vp))?, "strict_eps": op.strict_eps,
+            "green_mode": if dense { "dense" } else { "lu" }, "threads": threads, "y_recovered_npy_sha256": y_sha, "certificate": rec});
+        if let (Some(r), Some(e)) = (report.as_object_mut(), extra.as_object()) {
+            r.extend(e.clone());
+        }
+        std::fs::write(out.join("recover.json"), format!("{report:#}
+")).map_err(|e| SolverError::io(out.join("recover.json"), e))?;
+        println!("{report}");
+        return Ok(true);
+    }
     let config = json!({"solver": "solver-ldos", "l_cells": l_cells, "chi_im": chi_im, "theta": theta, "kappa": kappa,
         "adaptive_inner": o.adaptive_inner, "inner_tol_rho": o.inner_tol_rho, "precgd": o.precgd, "precgd_eta": o.precgd_eta, "tol": o.tol, "rho0": o.rho0, "rho_factor": o.rho_factor, "lbfgs_mem": o.lbfgs_mem, "rank_factor": o.rank_factor, "fit_init_scale": o.fit_init_scale, "max_inner": o.max_inner, "max_outer": o.max_outer, "patience": o.patience, "target_bound": o.target_bound,
         "green_build_s": build_s, "operator_setup_s": setup_s, "deterministic": o.deterministic,
         "strict_eps": op.strict_eps, "threads": threads, "green_mode": if dense { "dense" } else { "lu" }, "precision": "f64", "complex_native": false, "row_scaling": true, "instance": format!("ldos-L{l_cells}cells-imchi{chi_im:e}")});
     std::fs::write(out.join("config.json"), format!("{config:#}\n")).map_err(|e| SolverError::io(out.join("config.json"), e))?;
     let mut writer = RunWriter::new(&out, cert, o.deterministic)?;
+    writer.factor_every = num("--save-v-every")?.map(|x| x as usize);
     let sol = alm::solve::<f64, _>(&op, &o, &mut writer)?;
     if let Some(b) = &sol.best {
         if !writer.cert_records.iter().any(|c| c.iter == b.iter) {
             writer.certify(b.iter, &b.y)?;
         }
     }
-    let final_sha = npy(&out.join("y_final.npy"), &sol.y)?;
+    let final_sha = write_npy(&out.join("y_final.npy"), &sol.y)?;
+    let v_sha = solver::dualio::write_factor(&out.join("v_final.npy"), &sol.v, sol.last.iter)?;
     let best_sha = match &sol.best {
-        Some(b) => Some(npy(&out.join("y_best.npy"), &b.y)?),
+        Some(b) => Some(write_npy(&out.join("y_best.npy"), &b.y)?),
         None => None,
     };
     let best_cert = writer
@@ -227,7 +247,7 @@ fn run(raw: &[String]) -> Result<bool, SolverError> {
         "rank": sol.last.rank, "dual_obj": sol.last.dual_obj, "primal_obj": sol.last.primal_obj,
         "best_predicted": sol.best.as_ref().map(|b| json!({"iter": b.iter, "predicted_certified": b.predicted})),
         "best_certified": best_cert.map(|(i, b)| json!({"iter": i, "certified_bound": b})),
-        "y_final_npy_sha256": final_sha, "y_best_npy_sha256": best_sha,
+        "v_final_npy_sha256": v_sha, "y_final_npy_sha256": final_sha, "y_best_npy_sha256": best_sha,
         "green_build_s": build_s, "n_pixels": n_pix,
     });
     std::fs::write(out.join("summary.json"), format!("{summary:#}\n")).map_err(|e| SolverError::io(out.join("summary.json"), e))?;

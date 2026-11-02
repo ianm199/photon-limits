@@ -15,6 +15,7 @@ use serde::Serialize;
 use crate::alm::{InnerRecord, Observer};
 use crate::certify::{CertRecord, Certifier};
 use crate::error::SolverError;
+use crate::factors::Factors;
 use crate::profile::{KernelCount, KernelTime};
 use crate::types::{DualObjective, PrimalObjective};
 
@@ -164,6 +165,8 @@ pub struct RunWriter {
     certifier: Option<(Certifier, usize)>,
     deterministic: bool,
     pub cert_records: Vec<CertRecord>,
+    /// Write the primal factor to factors/v_<iter>.npy every this many outer iterations.
+    pub factor_every: Option<usize>,
 }
 
 impl RunWriter {
@@ -182,6 +185,7 @@ impl RunWriter {
             certifier,
             deterministic,
             cert_records: Vec::new(),
+            factor_every: None,
         })
     }
 
@@ -197,6 +201,17 @@ impl RunWriter {
 }
 
 impl Observer for RunWriter {
+    fn factor_every(&self) -> Option<usize> {
+        self.factor_every
+    }
+
+    fn factor(&mut self, iter: usize, v: &Factors<f64>) -> Result<(), SolverError> {
+        let dir = self.dir.join("factors");
+        std::fs::create_dir_all(&dir).map_err(|e| SolverError::io(&dir, e))?;
+        crate::dualio::write_factor(&dir.join(format!("v_{iter:06}.npy")), v, iter)?;
+        Ok(())
+    }
+
     fn inner(&mut self, rec: &InnerRecord) -> Result<(), SolverError> {
         let path = self.dir.join("inner.jsonl");
         if self.inner.is_none() {

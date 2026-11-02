@@ -75,6 +75,28 @@ impl<T: Real> Factors<T> {
         }
     }
 
+    /// The same factors in f64.
+    pub fn to_f64(&self) -> Factors<f64> {
+        Factors {
+            kinds: self.kinds.clone(),
+            n: self.n.clone(),
+            r: self.r.clone(),
+            off: self.off.clone(),
+            data: self.data.iter().map(|x| x.to_f64()).collect(),
+        }
+    }
+
+    /// Factors of the given ranks holding `data`, or None when its length
+    /// does not match the shape.
+    pub fn from_data(layout: &Layout, ranks: &[usize], data: Vec<T>) -> Option<Self> {
+        let mut f = Self::zeros(layout, ranks);
+        if f.data.len() != data.len() {
+            return None;
+        }
+        f.data = data;
+        Some(f)
+    }
+
     pub fn same_shape(&self, other: &Self) -> bool {
         self.r == other.r && self.n == other.n && self.kinds == other.kinds
     }

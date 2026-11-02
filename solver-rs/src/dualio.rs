@@ -1,10 +1,15 @@
 //! Reads a dual vector y: `.npy` (little-endian f8 or f4, one dimension
 //! after dropping unit axes) or text with values separated by whitespace or
-//! commas.
+//! commas. Writes f64 vectors and primal factors as `.npy`.
 
 use std::path::Path;
 
+use sha2::{Digest, Sha256};
+
+use crate::certify::hex;
 use crate::error::SolverError;
+use crate::factors::Factors;
+use crate::layout::Layout;
 
 fn bad(path: &Path, msg: impl Into<String>) -> SolverError {
     SolverError::Options(format!("{}: {}", path.display(), msg.into()))
@@ -70,4 +75,63 @@ fn read_npy(path: &Path, b: &[u8]) -> Result<Vec<f64>, SolverError> {
         8 => data.chunks_exact(8).map(|c| f64::from_le_bytes([c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7]])).collect(),
         _ => data.chunks_exact(4).map(|c| f32::from_le_bytes([c[0], c[1], c[2], c[3]]) as f64).collect(),
     })
+}
+
+/// Writes y as a one-dimensional little-endian f8 `.npy` and returns the
+/// file's sha256.
+pub fn write_npy(path: &Path, y: &[f64]) -> Result<String, SolverError> {
+    let mut header = format!("{{'descr': '<f8', 'fortran_order': False, 'shape': ({},), }}", y.len());
+    while (10 + header.len() + 1) % 64 != 0 {
+        header.push(' ');
+    }
+    header.push('\n');
+    let mut b = Vec::with_capacity(10 + header.len() + 8 * y.len());
+    b.extend_from_slice(b"\x93NUMPY\x01\x00");
+    b.extend_from_slice(&(header.len() as u16).to_le_bytes());
+    b.extend_from_slice(header.as_bytes());
+    for v in y {
+        b.extend_from_slice(&v.to_le_bytes());
+    }
+    std::fs::write(path, &b).map_err(|e| SolverError::io(path, e))?;
+    Ok(hex(&Sha256::digest(&b)))
+}
+
+/// The sidecar of a factor file `v.npy` is `v.json`.
+fn sidecar(path: &Path) -> std::path::PathBuf {
+    path.with_extension("json")
+}
+
+/// Writes the flat factor data to `path` (`.npy`) and its block ranks and
+/// sha256 to the `.json` sidecar. Returns the sha256.
+pub fn write_factor(path: &Path, v: &Factors<f64>, iter: usize) -> Result<String, SolverError> {
+    let sha = write_npy(path, v.data())?;
+    let side = serde_json::json!({
+        "iter": iter,
+        "ranks": v.ranks(),
+        "n": (0..v.n_blocks()).map(|b| v.n(crate::types::BlockIdx::new(b))).collect::<Vec<_>>(),
+        "len": v.len(),
+        "npy_sha256": sha,
+    });
+    let sp = sidecar(path);
+    std::fs::write(&sp, format!("{side:#}\n")).map_err(|e| SolverError::io(&sp, e))?;
+    Ok(sha)
+}
+
+/// Reads a factor written by `write_factor` for this layout.
+pub fn read_factor(path: &Path, layout: &Layout) -> Result<Factors<f64>, SolverError> {
+    let sp = sidecar(path);
+    let text = std::fs::read_to_string(&sp).map_err(|e| SolverError::io(&sp, e))?;
+    let side: serde_json::Value = serde_json::from_str(&text).map_err(|e| bad(&sp, e.to_string()))?;
+    let ranks: Vec<usize> = side
+        .get("ranks")
+        .and_then(|r| r.as_array())
+        .map(|r| r.iter().filter_map(|x| x.as_u64()).map(|x| x as usize).collect())
+        .ok_or_else(|| bad(&sp, "no ranks"))?;
+    if ranks.len() != layout.blocks.len() {
+        return Err(bad(&sp, format!("{} ranks for {} blocks", ranks.len(), layout.blocks.len())));
+    }
+    let bytes = std::fs::read(path).map_err(|e| SolverError::io(path, e))?;
+    let data = read_npy(path, &bytes)?;
+    let n = data.len();
+    Factors::from_data(layout, &ranks, data).ok_or_else(|| bad(path, format!("{n} values do not fit ranks {ranks:?}")))
 }

@@ -40,6 +40,8 @@ const USAGE: &str = "usage: solver-solve --sdpa X.dat-s --meta X.json [options]
   --fixed-inner          keep the inner cap at --max-inner (default: double it, up to 8x, after a capped inner solve)
   --precgd               precondition the inner gradient by (VᵀV + ηI)⁻¹, η = precgd-eta · residual
   --precgd-eta X         default 1
+  --save-v-every N       write the primal factor to factors/v_<iter>.npy every N outer iterations
+                         (v_final.npy is always written)
   --gpu                  run the operator on the CUDA device in the chosen --precision (build with --features gpu)
 exit codes: 0 converged or target reached, 1 otherwise, 2 error, 64 usage";
 
@@ -56,6 +58,7 @@ struct Args {
     green: Option<PathBuf>,
     threads: usize,
     gpu: bool,
+    save_v_every: Option<usize>,
     opts: Options,
 }
 
@@ -73,6 +76,7 @@ fn parse_args(raw: &[String]) -> Result<Args, String> {
         green: None,
         threads: 1,
         gpu: false,
+        save_v_every: None,
         opts: Options::default(),
     };
     let mut it = raw.iter();
@@ -115,6 +119,7 @@ fn parse_args(raw: &[String]) -> Result<Args, String> {
             "--green" => a.green = Some(val()?.into()),
             "--threads" => a.threads = num(flag, val()?)?,
             "--gpu" => a.gpu = true,
+            "--save-v-every" => a.save_v_every = Some(num(flag, val()?)?),
             "--safe-multipliers" => a.opts.safe_multipliers = true,
             "--trace-inner" => a.opts.trace_inner = Some(num(flag, val()?)?),
             "--diverge-stop" => a.opts.diverge_stop = true,
@@ -256,6 +261,7 @@ fn main_inner(mut a: Args) -> Result<bool, SolverError> {
         (Certifier { exe: exe.clone(), sdpa: a.sdpa.clone(), meta: meta_path.clone() }, a.every.unwrap_or(1))
     });
     let mut writer = RunWriter::new(&dir, cert, a.opts.deterministic)?;
+    writer.factor_every = a.save_v_every;
     let config = json!({
         "instance": name,
         "sdpa": a.sdpa.file_name().map(|s| s.to_string_lossy().into_owned()),
@@ -292,6 +298,7 @@ fn main_inner(mut a: Args) -> Result<bool, SolverError> {
         "operator": if a.green.is_some() { "green-matrix-free" } else if a.gpu { "sdpa-gpu" } else { "sdpa-sparse" },
         "green_dir": a.green.as_ref().map(|p| p.display().to_string()),
         "threads": a.threads,
+        "save_v_every": a.save_v_every,
     });
     let cpath = dir.join("config.json");
     std::fs::write(&cpath, format!("{config:#}\n")).map_err(|e| SolverError::io(&cpath, e))?;
@@ -325,6 +332,7 @@ fn main_inner(mut a: Args) -> Result<bool, SolverError> {
             let better = if a.opts.sense.scale > 0.0 { y.1 < x.1 } else { y.1 > x.1 };
             if better { y } else { x }
         });
+    let v_sha = solver::dualio::write_factor(&dir.join("v_final.npy"), &sol.v, sol.last.iter)?;
     let summary = json!({
         "status": sol.status,
         "outer_iters": sol.last.iter,
@@ -336,6 +344,7 @@ fn main_inner(mut a: Args) -> Result<bool, SolverError> {
         "gap": sol.last.gap,
         "rank": sol.last.rank,
         "final_certificate": final_cert,
+        "v_final_npy_sha256": v_sha,
         "best_predicted": sol.best.as_ref().map(|b| json!({"iter": b.iter, "predicted_certified": b.predicted})),
         "best_certified": best.map(|(i, b)| json!({"iter": i, "certified_bound": b})),
         "expected": meta.expected,

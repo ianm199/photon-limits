@@ -26,6 +26,7 @@ pub mod meta;
 pub mod model;
 pub mod operator;
 pub mod profile;
+pub mod recover;
 pub mod rng;
 pub mod scalar;
 pub mod sdpa;

@@ -300,3 +300,33 @@ fn polish_keeps_a_good_input() {
     let polished = sol.best.unwrap_or_else(|| unreachable!("no predicted bound"));
     assert_le!(polished.predicted, start.predicted * (1.0 + 1e-12));
 }
+
+/// From a converged primal factor alone (λ₀ = 0), least squares on S(λ)V = 0
+/// recovers a dual with the known objective and S(λ) ⪰ 0 up to the solve
+/// tolerance.
+#[test]
+fn dual_recovery_from_the_primal_factor() {
+    for (name, want) in [("g0-maxeig-real", 3.2068061338948777), ("g0-qcqp-shor", 29.836053144644644)] {
+        let p = sdpa::read(&inst(name)).unwrap_or_else(|e| unreachable!("{e}"));
+        let m = model::build(&p, false);
+        let op = SparseOperator::<f64>::new(&m, true).unwrap_or_else(|e| unreachable!("{e}"));
+        let mut sink = IterRecordSink::default();
+        let sol = alm::solve::<f64, _>(&op, &Options { tol: 1e-10, ..Options::default() }, &mut sink)
+            .unwrap_or_else(|e| unreachable!("{e}"));
+        let mut prof = Profile::default();
+        let ropts = solver::recover::RecoverOptions { max_iter: 500, tol: 1e-14 };
+        let (lambda, stats) = solver::recover::recover_dual(&op, &sol.v, &vec![0.0; m.layout.m], &ropts, &mut prof);
+        assert_le!(stats.residual, 1e-8, "{name}");
+        let sc = op.scaling();
+        let cty: f64 = (0..m.layout.m).map(|i| -sc.obj * lambda[i] / sc.row[i] * p.c[i]).sum();
+        assert_le!(rel(cty, want), 1e-7, "{name}");
+        let mut w = vec![1.0; m.layout.m + 1];
+        for i in 0..m.layout.m {
+            w[i + 1] = -lambda[i];
+        }
+        for b in 0..m.layout.blocks.len() {
+            let e = op.min_eig(&w, BlockIdx::new(b), &mut prof).unwrap_or_else(|e| unreachable!("{e}"));
+            assert_ge!(sc.obj * e.value, -1e-6, "{name} block {}", b + 1);
+        }
+    }
+}

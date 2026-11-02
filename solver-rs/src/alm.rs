@@ -144,6 +144,8 @@ pub struct Solution {
     pub last: IterRecord,
     /// The iterate with the best predicted certified bound.
     pub best: Option<Best>,
+    /// The primal factor at exit, in f64.
+    pub v: Factors<f64>,
 }
 
 #[derive(Clone, Debug)]
@@ -167,6 +169,16 @@ pub trait Observer {
     fn iteration(&mut self, rec: &IterRecord, timing: &IterTiming, y: &[f64]) -> Result<(), SolverError>;
     /// Every `trace_inner` inner iterations, when that option is set.
     fn inner(&mut self, _rec: &InnerRecord) -> Result<(), SolverError> {
+        Ok(())
+    }
+    /// `factor` receives the primal factor after every outer iteration that
+    /// is a multiple of this.
+    fn factor_every(&self) -> Option<usize> {
+        None
+    }
+    /// The primal factor V (X = VVᴴ, the same X in file and solver units)
+    /// after outer iteration `iter`.
+    fn factor(&mut self, _iter: usize, _v: &Factors<f64>) -> Result<(), SolverError> {
         Ok(())
     }
 }
@@ -716,6 +728,9 @@ pub fn solve<T: Real, O: SdpOperator<T>>(
         };
         drop(_outer);
         obs.iteration(&rec, &timing, &y)?;
+        if obs.factor_every().is_some_and(|e| e > 0 && k % e == 0) {
+            obs.factor(k, &v.to_f64())?;
+        }
         last = Some(rec);
         if done {
             status = Status::Converged;
@@ -749,7 +764,7 @@ pub fn solve<T: Real, O: SdpOperator<T>>(
         }
     }
     let last = last.ok_or_else(|| SolverError::Numerical("no outer iteration ran".into()))?;
-    Ok(Solution { status, y, last, best })
+    Ok(Solution { status, y, last, best, v: v.to_f64() })
 }
 
 /// λ₀ = −y in solver units. By complementary slackness X* lives where F(y)
