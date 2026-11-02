@@ -214,5 +214,21 @@
     "odds": 0.85,
     "outcome": "open",
     "decided_by": "Expert or author check"
+  },
+  {
+    "id": "t11",
+    "group": "later",
+    "question": "Is the proof margin still big enough at 7λ?",
+    "odds": 0.7,
+    "outcome": "open",
+    "decided_by": "First real 7λ dual: the margin over proof error fell from 300× at 0.5λ to 13× at 2λ"
+  },
+  {
+    "id": "u10",
+    "group": "resolved",
+    "question": "Can a sparse certifier prove these bounds cheaply?",
+    "odds": null,
+    "outcome": "yes",
+    "decided_by": "Matches dense bit for bit at 0.5λ–2λ; projects 30 s and 4.5 GB at 7λ"
   }
 ]
