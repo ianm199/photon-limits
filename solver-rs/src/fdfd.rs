@@ -187,7 +187,7 @@ impl LdosGreen {
 
 /// Column chunk width for the threaded G products. Fixed, so results do not
 /// depend on the thread count.
-const CHUNK: usize = 16;
+const CHUNK: usize = 4;
 
 /// Assembles an nrows × r matrix from fixed CHUNK-column pieces f(c0, width),
 /// computed across `threads`.
@@ -218,6 +218,38 @@ fn chunked<F: Fn(usize, usize) -> Mat<c64> + Sync>(nrows: usize, r: usize, threa
     out
 }
 
+/// Output-row tile height of the dense products; each entry's reduction is the
+/// same at any tiling, so results do not depend on the thread count.
+const ROW_TILE: usize = 128;
+
+/// Assembles an nrows × ncols matrix from fixed ROW_TILE-row pieces f(r0, height).
+fn row_tiled<F: Fn(usize, usize) -> Mat<c64> + Sync>(nrows: usize, ncols: usize, threads: usize, f: F) -> Mat<c64> {
+    let starts: Vec<usize> = (0..nrows).step_by(ROW_TILE).collect();
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let parts: Vec<(usize, Mat<c64>)> = std::thread::scope(|s| {
+        let hs: Vec<_> = (0..threads.clamp(1, starts.len().max(1)))
+            .map(|_| {
+                let (starts, next, f) = (&starts, &next, &f);
+                s.spawn(move || {
+                    let mut mine = Vec::new();
+                    loop {
+                        let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                        let Some(&r0) = starts.get(i) else { break };
+                        mine.push((r0, f(r0, ROW_TILE.min(nrows - r0))));
+                    }
+                    mine
+                })
+            })
+            .collect();
+        hs.into_iter().flat_map(|h| h.join().unwrap_or_default()).collect()
+    });
+    let mut out = Mat::<c64>::zeros(nrows, ncols);
+    for (r0, o) in parts {
+        out.as_mut().subrows_mut(r0, o.nrows()).copy_from(o.as_ref());
+    }
+    out
+}
+
 impl LdosGreen {
     pub fn is_dense(&self) -> bool {
         !self.g.is_empty()
@@ -244,9 +276,9 @@ impl LdosGreen {
             return self.lu_apply(z, false, threads);
         }
         let g = MatRef::from_row_major_slice(&self.g, self.n, self.n);
-        chunked(self.n, z.ncols(), threads, |c0, w| {
-            let mut o = Mat::<c64>::zeros(self.n, w);
-            matmul(o.as_mut(), Accum::Replace, g, z.subcols(c0, w), c64::new(1.0, 0.0), Par::Seq);
+        row_tiled(self.n, z.ncols(), threads, |r0, h| {
+            let mut o = Mat::<c64>::zeros(h, z.ncols());
+            matmul(o.as_mut(), Accum::Replace, g.subrows(r0, h), z, c64::new(1.0, 0.0), Par::Seq);
             o
         })
     }
@@ -259,9 +291,9 @@ impl LdosGreen {
             return Mat::<c64>::from_fn(o.nrows(), o.ncols(), |i, j| o[(i, j)].conj());
         }
         let g = MatRef::from_row_major_slice(&self.g, self.n, self.n);
-        chunked(self.n, y.ncols(), threads, |c0, w| {
-            let mut o = Mat::<c64>::zeros(self.n, w);
-            matmul(o.as_mut(), Accum::Replace, g.adjoint(), y.subcols(c0, w), c64::new(1.0, 0.0), Par::Seq);
+        row_tiled(self.n, y.ncols(), threads, |r0, h| {
+            let mut o = Mat::<c64>::zeros(h, y.ncols());
+            matmul(o.as_mut(), Accum::Replace, g.adjoint().subrows(r0, h), y, c64::new(1.0, 0.0), Par::Seq);
             o
         })
     }
