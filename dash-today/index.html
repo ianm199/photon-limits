@@ -38,6 +38,20 @@
   .bp-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; max-width: 72ch; }
   .bp-two { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
   .bp-two p { margin: 0; }
+  .bp-chart { position: relative; min-height: 20rem; }
+  .bp-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); border-radius: var(--cds-radius); box-shadow: var(--cds-shadow-popover); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); max-width: 16rem; }
+  .bp-tip b { display: block; font-weight: var(--cds-font-weight-medium); }
+  .bp-unc { display: grid; gap: var(--cds-gap-lg); }
+  .bp-unc-group { display: grid; gap: var(--cds-gap-sm); }
+  .bp-unc-group h3 { font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); text-transform: uppercase; letter-spacing: 0.06em; margin: 0; }
+  .bp-unc-list { display: grid; gap: var(--cds-gap-sm); }
+  .bp-unc-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(6rem, 12rem) 3.5rem; gap: var(--cds-gap-xs) var(--cds-gap-md); align-items: center; }
+  .bp-unc-q { display: grid; min-width: 0; }
+  .bp-unc-q span:last-child { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .bp-unc-track { height: 0.6rem; border-radius: 999px; background: var(--cds-chart-grid); overflow: hidden; }
+  .bp-unc-fill { height: 100%; border-radius: 999px; }
+  .bp-unc-val { text-align: right; font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); }
+  @media (max-width: 34rem) { .bp-unc-row { grid-template-columns: minmax(0, 1fr) 3.5rem; } .bp-unc-track { grid-column: 1 / -1; grid-row: 2; } }
   [data-dash-source-state=empty] { color: transparent; }
   [data-dash-source-state=refreshing] { opacity: .5; transition: opacity var(--cds-dur-slow); }
 </style>
@@ -68,6 +82,31 @@
       <span class="lbl">Cloud spend</span>
       <span class="big" data-draw="kpi-usd" data-source="kpis" data-field="spend_usd" data-row="0">—</span>
       <span class="sub">of the $200 cap, AWS and RunPod together</span>
+    </div>
+  </section>
+
+  <section class="bp-sec" id="frontier">
+    <h2>Our results against the published frontier</h2>
+    <p>Problem size in pixels, on a log scale. Filled dots are bounds we have certified, hollow dots are sizes we are going after, and grey dots are what others have published. The dashed line is the largest tight 2D bound anyone has published.</p>
+    <div class="bp-card bp-chart" data-draw="frontier" data-source="frontier"></div>
+  </section>
+
+  <section class="bp-sec" id="uncertainty">
+    <h2>What we're trying to find out</h2>
+    <p>Each bar is our estimate that the answer comes out yes, allowing a week or two of iteration. Answered questions move to the top group. Bars that move a lot today are the ones the plan below is built to settle.</p>
+    <div class="bp-card bp-unc">
+      <div class="bp-unc-group">
+        <h3>Answered</h3>
+        <div data-draw="unc" data-group="resolved" data-source="uncertainty"></div>
+      </div>
+      <div class="bp-unc-group">
+        <h3>Deciding today</h3>
+        <div data-draw="unc" data-group="today" data-source="uncertainty"></div>
+      </div>
+      <div class="bp-unc-group">
+        <h3>Later</h3>
+        <div data-draw="unc" data-group="later" data-source="uncertainty"></div>
+      </div>
     </div>
   </section>
 
@@ -143,8 +182,14 @@
     <p class="bp-note">cuLoRADS is now a cross-check only: small sizes, a 15-minute limit, output that shows progress. It's a closed binary that can't take our warm starts, its last 3-hour run gave only a loose answer, and its input files grow with the square of the problem size.</p>
   </section>
 
+  <section class="bp-sec" id="spend">
+    <h2>Spend by track</h2>
+    <p class="bp-note">Every pod's cost, from the ledger. RunPod spend counts against the same $200 cap.</p>
+    <div class="bp-card bp-bars" data-draw="spend" data-source="spend"></div>
+  </section>
+
   <section class="bp-sec" id="results">
-    <h2>What we've proven so far</h2>
+    <h2>Every bound so far</h2>
     <p>Each bound is the most any design could possibly achieve on that problem. Lower is tighter and more useful, as long as it stays above the best real design. Results marked for review rest on a physics question we've sent to an expert.</p>
     <div class="bp-card bp-tw">
       <table data-source="results" data-row-key="id">
@@ -181,27 +226,20 @@
     <p class="bp-note">fp64 figures are NVIDIA's peak tensor-core numbers. The two measured step times come from different runs, so the comparison is rough. The benchmark fills in the rest.</p>
   </section>
 
-  <section class="bp-two">
-    <div class="bp-sec" id="spend">
-      <h2>Spend by track</h2>
-      <p class="bp-note">Every pod's cost, from the ledger. RunPod spend counts against the same $200 cap.</p>
-      <div class="bp-card bp-bars" data-draw="spend" data-source="spend"></div>
-    </div>
-    <div class="bp-sec" id="log">
-      <h2>Today's log</h2>
-      <p class="bp-note">Times in UTC. New results land here as they come in.</p>
-      <div class="bp-card bp-tw">
-        <table data-source="log" data-row-key="id">
-          <thead><tr>
-            <th data-field="time">Time</th>
-            <th data-field="track">Track</th>
-            <th data-field="event">What happened</th>
-            <th data-field="result">Result</th>
-            <th data-field="usd" class="num">Cost</th>
-          </tr></thead>
-          <tbody data-draw="log"></tbody>
-        </table>
-      </div>
+  <section class="bp-sec" id="log">
+    <h2>Today's log</h2>
+    <p class="bp-note">Times in UTC. New results land here as they come in.</p>
+    <div class="bp-card bp-tw">
+      <table data-source="log" data-row-key="id">
+        <thead><tr>
+          <th data-field="time">Time</th>
+          <th data-field="track">Track</th>
+          <th data-field="event">What happened</th>
+          <th data-field="result">Result</th>
+          <th data-field="usd" class="num">Cost</th>
+        </tr></thead>
+        <tbody data-draw="log"></tbody>
+      </table>
     </div>
   </section>
 </div>
@@ -341,6 +379,125 @@
       }
       tb.appendChild(tr);
     }
+  });
+
+  dash.draw('frontier', (el) => {
+    const d = dash.data('frontier');
+    el.replaceChildren();
+    if (d.status !== 'ok') { el.textContent = '—'; return; }
+    const rows = d.data.map((r) => ({...r, size: Number(r.size)}));
+    const lanes = [
+      ['mc-others', 'Mode converter · published'],
+      ['mc-ours', 'Mode converter · ours'],
+      ['ld-others', 'LDOS emitter · published'],
+      ['ld-ours', 'LDOS emitter · ours'],
+      ['later', 'Later targets'],
+    ];
+    const W = Math.max(300, el.clientWidth - 2);
+    const narrow = W < 560;
+    const laneH = 58, top = 34, bottom = 30;
+    const H = top + lanes.length * laneH + bottom;
+    const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+      .style('font-family', 'var(--font-anthropic-sans)');
+    const probe = svg.append('text').attr('font-size', 12);
+    const labelW = narrow ? 0 : d3.max(lanes, ([, t]) => { probe.text(t); return probe.node().getComputedTextLength(); }) + 16;
+    probe.remove();
+    const x = d3.scaleLog([200, 600000], [labelW + 14, W - 18]);
+    const y = (lane) => top + lanes.findIndex(([k]) => k === lane) * laneH + laneH / 2;
+    lanes.forEach(([k, t], i) => {
+      const yy = top + i * laneH + laneH / 2;
+      svg.append('line').attr('x1', labelW + 4).attr('x2', W - 8).attr('y1', yy).attr('y2', yy).style('stroke', 'var(--cds-chart-grid)');
+      svg.append('text').attr('x', narrow ? labelW + 4 : labelW - 4).attr('y', narrow ? yy - 20 : yy).attr('dy', '0.35em')
+        .attr('text-anchor', narrow ? 'start' : 'end').attr('font-size', 12).style('fill', 'var(--color-fg-muted)').text(t);
+    });
+    const ticks = narrow ? [400, 4000, 40000, 400000] : [400, 1000, 4000, 10000, 40000, 100000, 400000];
+    svg.append('g').selectAll('text').data(ticks).join('text')
+      .attr('x', (t) => x(t)).attr('y', H - 10).attr('text-anchor', 'middle').attr('font-size', 11)
+      .style('fill', 'var(--color-fg-muted)').text((t) => d3.format('~s')(t));
+    const fr = rows.find((r) => r.frontier === true || r.frontier === 'true');
+    if (fr) {
+      svg.append('line').attr('x1', x(fr.size)).attr('x2', x(fr.size)).attr('y1', top - 10).attr('y2', H - bottom + 4)
+        .style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4');
+      svg.append('text').attr('x', x(fr.size) - 6).attr('y', top - 16).attr('text-anchor', 'end').attr('font-size', 11)
+        .style('fill', 'var(--color-fg-muted)').text('largest published');
+    }
+    const tip = document.createElement('div');
+    tip.className = 'bp-tip';
+    tip.hidden = true;
+    el.appendChild(tip);
+    const byLane = d3.group(rows, (r) => r.lane);
+    for (const [lane, pts] of byLane) {
+      pts.sort((a, b) => a.size - b.size);
+      pts.forEach((p, i) => {
+        const cx = x(p.size), cy = y(lane);
+        const g = svg.append('g').style('cursor', 'default');
+        if (p.status === 'certified') {
+          g.append('circle').attr('cx', cx).attr('cy', cy).attr('r', 6).style('fill', dash.colors[0]);
+        } else if (p.status === 'published') {
+          g.append('circle').attr('cx', cx).attr('cy', cy).attr('r', 6).style('fill', 'var(--cds-chart-muted)');
+        } else {
+          g.append('circle').attr('cx', cx).attr('cy', cy).attr('r', 7).style('fill', 'var(--color-bg)')
+            .style('stroke', dash.colors[0]).attr('stroke-width', 2).attr('stroke-dasharray', '3 2');
+        }
+        const above = i % 2 === 0;
+        g.append('text').attr('x', cx).attr('y', above ? cy - 13 : cy + 21).attr('text-anchor', 'middle').attr('font-size', 11)
+          .style('fill', p.status === 'target' ? 'var(--color-fg-muted)' : 'var(--color-fg)').text(p.label);
+        g.append('circle').attr('cx', cx).attr('cy', cy).attr('r', 12).style('fill', 'transparent')
+          .on('pointerenter', () => {
+            tip.replaceChildren();
+            const b = document.createElement('b');
+            b.textContent = `${p.label} · ${d3.format(',')(p.size)} px`;
+            const s = document.createElement('span');
+            s.textContent = p.detail || '';
+            tip.append(b, s);
+            tip.hidden = false;
+            const left = Math.min(Math.max(0, cx - 80), el.clientWidth - 180);
+            tip.style.left = `${left}px`;
+            tip.style.top = `${cy + 18}px`;
+          })
+          .on('pointerleave', () => { tip.hidden = true; });
+      });
+    }
+  });
+
+  dash.draw('unc', (el) => {
+    const d = dash.data('uncertainty');
+    el.replaceChildren();
+    if (d.status !== 'ok') { el.textContent = '—'; return; }
+    const list = document.createElement('div');
+    list.className = 'bp-unc-list';
+    const rows = d.data.filter((r) => r.group === el.dataset.group);
+    for (const r of rows) {
+      const row = document.createElement('div');
+      row.className = 'bp-unc-row';
+      const q = document.createElement('div');
+      q.className = 'bp-unc-q';
+      const qt = document.createElement('span');
+      qt.textContent = r.question;
+      const qd = document.createElement('span');
+      qd.textContent = r.decided_by || '';
+      q.append(qt, qd);
+      const track = document.createElement('div');
+      track.className = 'bp-unc-track';
+      const fill = document.createElement('div');
+      fill.className = 'bp-unc-fill';
+      const val = document.createElement('div');
+      val.className = 'bp-unc-val';
+      if (r.outcome === 'yes' || r.outcome === 'no') {
+        fill.style.width = '100%';
+        fill.style.background = r.outcome === 'yes' ? 'var(--color-ok)' : 'var(--cds-chart-muted)';
+        val.textContent = r.outcome === 'yes' ? 'Yes' : 'No';
+      } else {
+        const p = Number(r.odds);
+        fill.style.width = `${Math.round(p * 100)}%`;
+        fill.style.background = dash.colors[0];
+        val.textContent = d3.format('.0%')(p);
+      }
+      track.appendChild(fill);
+      row.append(q, track, val);
+      list.appendChild(row);
+    }
+    el.appendChild(list);
   });
 
   dash.draw('spend', (el) => {

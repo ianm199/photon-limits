@@ -1,0 +1,16 @@
+[
+ {"id":"mc-stanford","lane":"mc-others","size":400,"label":"Stanford 2022","status":"published","detail":"Published bound 0.981 (loose)"},
+ {"id":"mc-400","lane":"mc-ours","size":400,"label":"0.9786","status":"certified","detail":"Converged and corrected: 0.978645"},
+ {"id":"mc-1600","lane":"mc-ours","size":1600,"label":"2× resolution","status":"certified","detail":"0.974795, R-free"},
+ {"id":"mc-1560","lane":"mc-ours","size":1560,"label":"4× area","status":"target","detail":"Primal ≈ 0.998, dual stalled; binary design 0.9812"},
+ {"id":"mc-3660","lane":"mc-ours","size":3660,"label":"9× area","status":"target","detail":"Binary design 0.9964"},
+ {"id":"ld-princeton","lane":"ld-others","size":57600,"label":"Princeton 2025","status":"published","detail":"Largest published tight 2D bound: 57,600 unknowns","frontier":true},
+ {"id":"ld-05","lane":"ld-ours","size":400,"label":"0.5λ","status":"certified","detail":"1.6465743 (Im χ 1e-2), 1.6530915 (Im χ 1e-4), R-free"},
+ {"id":"ld-1","lane":"ld-ours","size":1600,"label":"1λ","status":"target","detail":"Stalled; dual recovery rerun today"},
+ {"id":"ld-2","lane":"ld-ours","size":6400,"label":"2λ","status":"target","detail":"Princeton head-to-head"},
+ {"id":"ld-3","lane":"ld-ours","size":14400,"label":"3λ","status":"target","detail":"Princeton head-to-head"},
+ {"id":"ld-65","lane":"ld-ours","size":67600,"label":"6.5λ","status":"target","detail":"Past the frontier"},
+ {"id":"ld-7","lane":"ld-ours","size":78400,"label":"7λ","status":"target","detail":"Past the frontier"},
+ {"id":"later-2d","lane":"later","size":160000,"label":"100 λ² 2D","status":"target","detail":"About 3× past the largest published 2D bound"},
+ {"id":"later-3d","lane":"later","size":380000,"label":"3D slab","status":"target","detail":"About 6×6×1 µm of silicon"}
+]
