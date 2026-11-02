@@ -6,7 +6,7 @@
 /* Layout: a casual scroll story; each beat is a short text block beside or above one interactive 3D scene. Dark first, like the other project pages. */
 :root {
   --bg: #0b1117; --panel: #111a22; --line: #24313d; --fg: #e6ebf0; --muted: #9aaab8;
-  --accent: #2dd4bf; --accent-soft: #5eead4; --accent-bg: #0f2a27; --warm: #f2b867; --bad: #ff8a9b;
+  --accent: #2dd4bf; --accent-soft: #5eead4; --accent-bg: #0f2a27; --warm: #f2b867; --pub: #7d8b99; --bad: #ff8a9b;
   --f-display: "Fraunces", Georgia, serif; --f-body: "IBM Plex Sans", system-ui, sans-serif; --f-mono: "IBM Plex Mono", ui-monospace, monospace;
   color-scheme: dark;
 }
@@ -41,23 +41,159 @@ a { color: var(--accent-soft); }
 .asks { display: grid; gap: 12px; counter-reset: q; padding: 0; margin: 0; list-style: none; }
 .asks li { background: var(--accent-bg); border-left: 3px solid var(--accent); border-radius: 0 6px 6px 0; padding: 12px 16px; counter-increment: q; }
 .asks li::before { content: counter(q) ". "; font-family: var(--f-mono); color: var(--accent-soft); }
+h3 { font-family: var(--f-display); font-weight: 600; font-size: 22px; line-height: 1.2; text-wrap: balance; margin: 0; }
+.picks { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.pick { text-align: left; font: inherit; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 16px 18px; display: grid; gap: 6px; align-content: start; cursor: pointer; }
+.pick-k { font: 500 12px var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.pick-t { font-family: var(--f-display); font-size: 23px; font-weight: 600; line-height: 1.2; }
+.pick-d { font-size: 15.5px; line-height: 1.5; color: var(--muted); }
+.pick:hover { border-color: #3b4856; }
+.pick[aria-current="true"] { border-color: var(--accent); background: var(--accent-bg); }
+.pick[aria-current="true"] .pick-k { color: var(--accent-soft); }
+.pick:focus-visible, .tabs [role="tab"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tabbed { display: grid; gap: 36px; min-width: 0; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); overflow-x: auto; overflow-y: hidden; }
+.tabs [role="tab"] { font: 500 15px var(--f-body); color: var(--muted); background: none; border: 0; border-bottom: 2px solid transparent; padding: 10px 14px; cursor: pointer; white-space: nowrap; }
+.tabs [role="tab"]:hover { color: var(--fg); }
+.tabs [role="tab"][aria-selected="true"] { color: var(--accent-soft); border-bottom-color: var(--accent); }
+.panel { display: grid; gap: 56px; min-width: 0; }
+.panel[hidden] { display: none; }
+.hard { display: grid; gap: 28px; }
+.chart .c-bg { fill: #0e161d; }
+.chart .c-grid { stroke: #1f2a34; }
+.chart .c-tick { fill: var(--muted); font: 12px var(--f-mono); }
+.chart .c-strong { fill: var(--fg); }
+.chart .c-axis { fill: var(--muted); font: 12.5px var(--f-body); }
+.chart .c-lab { font: 11.5px var(--f-mono); }
+.chart .c-pub { fill: var(--pub); }
+.chart .c-pubt { fill: #c9d4de; }
+.chart .c-bar { stroke: var(--pub); stroke-width: 1.5; fill: none; }
+.chart .c-code { fill: var(--bg); stroke: var(--pub); stroke-width: 1.5; }
+.chart .c-our { fill: var(--accent); }
+.chart .c-est { fill: var(--bg); stroke: var(--accent); stroke-width: 2; }
+.chart .c-range { stroke: var(--accent); stroke-width: 1.5; fill: none; }
+.chart .c-ourt { fill: var(--accent-soft); }
+.chart .c-ourd { fill: var(--accent-soft); opacity: .8; }
+.chart .c-warn { fill: var(--warm); }
+.key .k-code { border: 1.5px solid var(--pub); }
+.key .k-est { border: 2px solid var(--accent); }
+.chart .c-ok { fill: #10201f; }
+.chart .c-no { fill: #2a1418; }
+.chart .c-badt { fill: var(--bad); }
+.chart .c-axisline { stroke: #5d6b79; }
+.chart .c-dots circle { fill: var(--pub); opacity: .8; }
+.chart .c-best { fill: var(--fg); }
+.chart .c-bestline { stroke: var(--fg); stroke-dasharray: 3 3; }
+.chart .c-bestt { fill: var(--fg); }
+.chart .c-phase { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 4 3; }
+.chart .c-bound { stroke: var(--accent); stroke-width: 3; }
+.chart .c-boundt { fill: var(--accent-soft); font: 600 13px var(--f-body); }
+.chart .c-conv { stroke: var(--pub); stroke-width: 1.5; stroke-dasharray: 2 3; }
+.chart .c-pubdash { stroke: var(--pub); stroke-width: 2; stroke-dasharray: 5 4; }
+.chart .c-bracket { stroke: #c9d4de; stroke-width: 1.5; fill: none; }
+.room { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 18px; display: grid; gap: 16px; }
+.room-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); }
+.room-grid div { display: grid; gap: 2px; padding-top: 10px; border-top: 1px solid var(--line); min-width: 0; }
+.room-grid span { font: 500 11.5px var(--f-mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.room-grid b { font-family: var(--f-display); font-size: 30px; font-weight: 600; line-height: 1.15; color: var(--fg); font-variant-numeric: tabular-nums; }
+.room-grid em { font-style: normal; font-size: 14px; color: var(--muted); }
+.room-grid div:first-child em { color: var(--accent-soft); }
+.switch { justify-self: start; font: 500 14px var(--f-body); color: var(--accent-soft); background: none; border: 1px solid var(--line); border-radius: 4px; padding: 9px 14px; cursor: pointer; }
+.switch:hover { border-color: var(--accent); }
+.switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .scene-todo { display: grid; place-items: center; height: 100%; color: var(--muted); font: 500 13px var(--f-mono); }
 footer { border-top: 1px solid var(--line); padding-top: 14px; color: var(--muted); font-size: 14px; display: grid; gap: 6px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+.core { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+.core > div { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; display: grid; gap: 2px; align-content: start; min-width: 0; }
+.core em, .sizes .readout em { font: 500 11.5px var(--f-mono); font-style: normal; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.core b { font-family: var(--f-display); font-size: 34px; font-weight: 600; line-height: 1.15; color: var(--fg); }
+.core b.acc, .sizes b.acc { color: var(--accent-soft); }
+.core b.warn { color: var(--warm); }
+.core span { font-size: 14px; color: var(--muted); }
+.sizes { display: grid; gap: 10px; padding: 12px 14px; border-top: 1px solid var(--line); }
+.sizebtns { display: flex; flex-wrap: wrap; gap: 8px; }
+.sizebtn { font: 500 13px var(--f-mono); color: var(--fg); background: #141d26; border: 1px solid #3b4856; border-radius: 3px; padding: 6px 10px; cursor: pointer; }
+.sizebtn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent-soft); background: var(--accent-bg); }
+.sizebtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sizes .readout { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+.sizes .readout span { display: grid; }
+.sizes .readout b { font: 600 18px var(--f-mono); }
+.sizenote { font-size: 14px; color: var(--muted); margin: 0; }
 </style>
 
 <div class="page">
   <header class="col">
     <div class="kicker">Side project · two days in</div>
     <h1>Pushing photonics bounds with GPUs and AI agents</h1>
-    <p class="lede">This is a test of a hunch: there is a lot of low-hanging fruit in science for anyone who combines existing published work with strong GPU programming, fast data analysis and relentless checking. Here is how that played out on one open problem in nanophotonics, about 40 hours in.</p>
+    <p class="lede">This is a test of a hunch: there is a lot of low-hanging fruit in science for anyone who combines existing published work with strong GPU programming, fast data analysis and relentless checking. Here is how that played out on two published problems in nanophotonics, about 40 hours in.</p>
   </header>
 
   <section class="beat" id="standing">
     <div class="col">
-      <h2>Where it stands: past the published frontier, with no shortcuts</h2>
-      <p>The tightest version of these bounds uses one constraint per pixel. The largest published case of that kind is <span class="hi">8,400</span> unknowns and took about 10,000 seconds on a CPU. This project has it proven at <span class="hi">14,401</span>, in about 1,170 seconds on one GPU, with every number checked by two independent verifiers. Princeton's shortcut goes bigger, but it gives up some tightness to get there.</p>
+      <h2>Where it stands</h2>
+      <p>The project has taken on two published problems so far, one per tab below. On the first, it now proves the tightest kind of bound at sizes nobody has published. On the second, rechecking the published bound turned up a bug. Every number is checked by two independent verifiers.</p>
     </div>
+    <div class="picks">
+      <button type="button" class="pick" data-tab="emitter" aria-controls="panel-emitter" aria-current="true">
+        <span class="pick-k">Problem 1</span>
+        <span class="pick-t">Making light: the emitter</span>
+        <span class="pick-d">Past the published frontier for the tightest bounds: 14,401 proven, 25,601 running.</span>
+      </button>
+      <button type="button" class="pick" data-tab="converter" aria-controls="panel-converter" aria-current="false">
+        <span class="pick-k">Problem 2</span>
+        <span class="pick-t">Routing light: the mode converter</span>
+        <span class="pick-d">The first test. Checking the published bound turned up a coding bug.</span>
+      </button>
+    </div>
+  </section>
+
+  <div class="tabbed" id="problems">
+    <div class="tabs" role="tablist" aria-label="Problems">
+      <button type="button" role="tab" id="tab-emitter" data-tab="emitter" aria-controls="panel-emitter" aria-selected="true">Making light: the emitter</button>
+      <button type="button" role="tab" id="tab-converter" data-tab="converter" aria-controls="panel-converter" aria-selected="false" tabindex="-1">Routing light: the mode converter</button>
+    </div>
+
+    <section class="panel" id="panel-emitter" role="tabpanel" aria-labelledby="tab-emitter">
+      <div class="beat" id="toy">
+        <div class="col">
+          <h2>Making light: the emitter</h2>
+          <p>A tiny light source sits beside a square of silicon pixels. Arrange the pixels well and the source gives off light faster than it would on its own. The bound is a ceiling on how much faster any arrangement in that square could ever make it.</p>
+        </div>
+        <div class="core" aria-label="Core numbers at 1 wavelength">
+          <div><em>Best real design, 1λ square</em><b>3.49×</b><span>faster emission</span></div>
+          <div><em>Proven ceiling</em><b class="acc">3.81×</b><span>no structure can beat it</span></div>
+          <div><em>Design reaches</em><b>92%</b><span>of the physical limit</span></div>
+          <div><em>Largest proven square</em><b class="acc">3λ</b><span>14,401 unknowns, 20.7× ceiling</span></div>
+        </div>
+    <figure class="fig" id="fig-toy">
+      <div class="fig-bar"><span class="fig-label">Drag the slider: how big can the problem get?</span><button type="button" class="fig-expand" aria-expanded="false">⛶ expand</button></div>
+      <div class="stage" id="toy-stage">
+        <canvas id="toy-canvas" role="img" aria-label="A light emitter beside a square design region drawn as its pixel grid, with wave rings spreading from the emitter. The square grows with the slider. Dashed outlines mark 0.8 wavelengths, where most tight bounds stop, and 6 wavelengths, where Princeton's shortcut stops."></canvas>
+        <div class="tag3d t-warm" data-at="emitter">Light source</div>
+        <div class="tag3d t-acc" data-at="square" id="toy-sq-tag">Design square · 1λ</div>
+        <div class="tag3d t-dim" data-at="few">Most tight bounds stop here · ~1,000 px</div>
+        <div class="tag3d t-dim" data-at="pr">Princeton's shortcut stops here · 57,600 px</div>
+        <p class="fallback" id="toy-fallback" hidden>This browser could not start 3D rendering. The slider and readouts below still work.</p>
+      </div>
+      <div class="controls" id="toy-controls">
+        <label class="slider" for="toy-L">Square width <input type="range" id="toy-L" min="0" max="5" step="1" value="1"><output id="toy-L-out" for="toy-L">1λ</output></label>
+        <div class="readgrid">
+          <div><span>Pixels</span><b id="toy-px">1,600 (40 × 40)</b></div>
+          <div><span>Proven ceiling, Im χ 1e-2</span><b class="teal" id="toy-ceil">3.81</b></div>
+          <div><span>32-core CPU</span><b id="toy-cpu">about 3 min (measured)</b></div>
+          <div><span>One GPU</span><b class="teal" id="toy-gpu">seconds (measured)</b></div>
+        </div>
+      </div>
+      <figcaption>A tiny light source sits next to a square of silicon pixels. The slider grows the square from half a wavelength to 7 wavelengths across. The readouts show the proven ceiling on how much faster any pattern in that square could make the source emit, and how long the proof takes on a normal CPU against one data-center GPU. The markers show where published work stops.</figcaption>
+    </figure>
+      </div>
+
+      <div class="beat" id="frontier">
+        <div class="col">
+          <h3>Past the published frontier</h3>
+      <p>The tightest version of these bounds uses one constraint per pixel. The largest published case of that kind is <span class="hi">8,400</span> unknowns and took about 10,000 seconds on a CPU. This project has it proven at <span class="hi">14,401</span>, in about 1,170 seconds on one GPU, with every number checked by two independent verifiers. Princeton's shortcut goes bigger, but it gives up some tightness to get there.</p>
+        </div>
     <figure class="fig" id="fig-standing">
       <div class="fig-bar"><span class="fig-label">Largest proven bounds by problem size, published vs this project</span><button type="button" class="fig-expand" aria-expanded="false">⛶ expand</button></div>
       <div style="overflow-x:auto">
@@ -81,39 +217,203 @@ footer { border-top: 1px solid var(--line); padding-top: 14px; color: var(--mute
       </div>
       <figcaption>Grey points are the largest published bounds; teal points are proven by this project. The top lane is the tightest kind of bound, and everything right of the dashed line is new territory for it. Princeton's shortcut, in the bottom lane, reaches 57,600 by combining pixels into about ten constraints, which costs some tightness: at 2 wavelengths this project's ceiling is about 6% lower. The largest low-loss case here so far is 6,401; the 14,401 case uses moderate loss.</figcaption>
     </figure>
-  </section>
-
-  <section class="beat" id="toy">
-    <figure class="fig" id="fig-toy">
-      <div class="fig-bar"><span class="fig-label">Drag the slider: how big can the problem get?</span><button type="button" class="fig-expand" aria-expanded="false">⛶ expand</button></div>
-      <div class="stage" id="toy-stage">
-        <canvas id="toy-canvas" role="img" aria-label="A light emitter beside a square design region drawn as its pixel grid, with wave rings spreading from the emitter. The square grows with the slider. Dashed outlines mark 0.8 wavelengths, where most tight bounds stop, and 6 wavelengths, where Princeton's shortcut stops."></canvas>
-        <div class="tag3d t-warm" data-at="emitter">Light source</div>
-        <div class="tag3d t-acc" data-at="square" id="toy-sq-tag">Design square · 1λ</div>
-        <div class="tag3d t-dim" data-at="few">Most tight bounds stop here · ~1,000 px</div>
-        <div class="tag3d t-dim" data-at="pr">Princeton's shortcut stops here · 57,600 px</div>
-        <p class="fallback" id="toy-fallback" hidden>This browser could not start 3D rendering. The slider and readouts below still work.</p>
       </div>
-      <div class="controls" id="toy-controls">
-        <label class="slider" for="toy-L">Square width <input type="range" id="toy-L" min="0" max="5" step="1" value="1"><output id="toy-L-out" for="toy-L">1λ</output></label>
-        <div class="readgrid">
-          <div><span>Pixels</span><b id="toy-px">1,600 (40 × 40)</b></div>
-          <div><span>Proven ceiling, Im χ 1e-2</span><b class="teal" id="toy-ceil">3.81</b></div>
-          <div><span>32-core CPU</span><b id="toy-cpu">about 3 min (measured)</b></div>
-          <div><span>One GPU</span><b class="teal" id="toy-gpu">seconds (measured)</b></div>
+
+      <div class="beat" id="compare">
+        <div class="col">
+          <h3>Same problem, tighter ceiling</h3>
+          <p>Princeton published ceilings for this exact problem with their shortcut. Here are theirs next to the ones proven here, at low loss.</p>
+        </div>
+        <figure class="fig" id="fig-compare">
+          <div class="fig-bar"><span class="fig-label">Same problem, tighter ceiling · low loss, Im χ 1e-4</span><button type="button" class="fig-expand" aria-expanded="false">⛶ expand</button></div>
+          <div style="overflow-x:auto">
+            <svg class="chart" viewBox="0 0 900 380" role="img" aria-label="Log-scale chart of the ceiling on emission speed-up against design square width. Princeton's published values, read from their figure: 1.66 ± 0.03 at 0.5λ, 4.4 ± 0.1 at 1λ, 235 ± 10 at 2λ, 782 ± 15 at 3λ and 1,300 ± 40 at 4λ. Proven here: 1.653, 4.573 and 219.9, the last with the true value between 204.8 and 219.9. A solver estimate of about 700 at 3λ is not yet proven. 4λ is in progress. Princeton's own code gives 4.5955 at 1λ." style="display:block;width:100%;min-width:640px;height:auto">
+          <rect x="0" y="0" width="900" height="380" class="c-bg"/>
+          <line x1="96" y1="318.0" x2="880" y2="318.0" class="c-grid"/>
+          <text x="88" y="322.0" class="c-tick" text-anchor="end">1</text>
+          <line x1="96" y1="232.0" x2="880" y2="232.0" class="c-grid"/>
+          <text x="88" y="236.0" class="c-tick" text-anchor="end">10</text>
+          <line x1="96" y1="145.9" x2="880" y2="145.9" class="c-grid"/>
+          <text x="88" y="149.9" class="c-tick" text-anchor="end">100</text>
+          <line x1="96" y1="59.9" x2="880" y2="59.9" class="c-grid"/>
+          <text x="88" y="63.9" class="c-tick" text-anchor="end">1,000</text>
+          <text transform="translate(26 176.0) rotate(-90)" class="c-axis" text-anchor="middle">ceiling on speed-up (log scale)</text>
+          <text x="170" y="340" class="c-tick c-strong" text-anchor="middle">0.5λ</text>
+          <text x="170" y="355" class="c-tick" text-anchor="middle">400 px</text>
+          <text x="330" y="340" class="c-tick c-strong" text-anchor="middle">1λ</text>
+          <text x="330" y="355" class="c-tick" text-anchor="middle">1,600</text>
+          <text x="490" y="340" class="c-tick c-strong" text-anchor="middle">2λ</text>
+          <text x="490" y="355" class="c-tick" text-anchor="middle">6,400</text>
+          <text x="650" y="340" class="c-tick c-strong" text-anchor="middle">3λ</text>
+          <text x="650" y="355" class="c-tick" text-anchor="middle">14,400</text>
+          <text x="810" y="340" class="c-tick c-strong" text-anchor="middle">4λ</text>
+          <text x="810" y="355" class="c-tick" text-anchor="middle">25,600</text>
+          <text x="490" y="376" class="c-axis" text-anchor="middle">design square width, Im χ = 1e-4</text>
+          <line x1="152" y1="298.4" x2="152" y2="299.7" class="c-bar"/>
+          <path d="M146 298.4 H158 M146 299.7 H158" class="c-bar"/>
+          <circle cx="152" cy="299.1" r="5" class="c-pub"/>
+          <text x="140" y="303.1" class="c-lab c-pubt" text-anchor="end">1.66 ± 0.03</text>
+          <line x1="312" y1="261.8" x2="312" y2="263.5" class="c-bar"/>
+          <path d="M306 261.8 H318 M306 263.5 H318" class="c-bar"/>
+          <circle cx="312" cy="262.6" r="5" class="c-pub"/>
+          <text x="300" y="266.6" class="c-lab c-pubt" text-anchor="end">4.4 ± 0.1</text>
+          <line x1="472" y1="112.5" x2="472" y2="115.6" class="c-bar"/>
+          <path d="M466 112.5 H478 M466 115.6 H478" class="c-bar"/>
+          <circle cx="472" cy="114.0" r="5" class="c-pub"/>
+          <text x="460" y="118.0" class="c-lab c-pubt" text-anchor="end">235 ± 10</text>
+          <line x1="632" y1="68.4" x2="632" y2="69.8" class="c-bar"/>
+          <path d="M626 68.4 H638 M626 69.8 H638" class="c-bar"/>
+          <circle cx="632" cy="69.1" r="5" class="c-pub"/>
+          <text x="620" y="73.1" class="c-lab c-pubt" text-anchor="end">782 ± 15</text>
+          <line x1="792" y1="49.0" x2="792" y2="51.3" class="c-bar"/>
+          <path d="M786 49.0 H798 M786 51.3 H798" class="c-bar"/>
+          <circle cx="792" cy="50.1" r="5" class="c-pub"/>
+          <text x="780" y="54.1" class="c-lab c-pubt" text-anchor="end">1,300 ± 40</text>
+          <circle cx="178" cy="299.2" r="5" class="c-our"/>
+          <text x="190" y="303.2" class="c-lab c-ourt">1.653</text>
+          <circle cx="338" cy="261.2" r="5" class="c-our"/>
+          <circle cx="360" cy="261.0" r="4" class="c-code"/>
+          <text x="372" y="253.2" class="c-lab c-ourt">4.573 ours</text>
+          <text x="372" y="271.2" class="c-lab c-pubt">4.5955 their code</text>
+          <text x="300" y="282.6" class="c-lab c-warn" text-anchor="end">below what's provable</text>
+          <line x1="516" y1="116.5" x2="516" y2="119.1" class="c-range"/>
+          <path d="M512 116.5 H520 M512 119.1 H520" class="c-range"/>
+          <circle cx="498" cy="116.5" r="5" class="c-our"/>
+          <text x="528" y="110.5" class="c-lab c-ourt">219.9 proven</text>
+          <text x="460" y="138.0" class="c-lab c-ourt" text-anchor="end">ours 6% lower</text>
+          <text x="528" y="138.5" class="c-lab c-ourd">204.8–219.9: true value</text>
+          <text x="528" y="152.5" class="c-lab c-ourd">lies here; proven end shown</text>
+          <circle cx="658" cy="73.2" r="5" class="c-est"/>
+          <text x="670" y="95.2" class="c-lab c-ourt">≈ 700</text>
+          <text x="670" y="109.2" class="c-lab c-ourd">solver estimate,</text>
+          <text x="670" y="123.2" class="c-lab c-ourd">not yet proven</text>
+          <text x="792" y="80.1" class="c-lab c-ourd" text-anchor="middle">ours: in progress</text>
+          <text x="780" y="36.1" class="c-lab c-pubt" text-anchor="end">bars: read from their figure</text>
+            </svg>
+          </div>
+          <div class="controls">
+            <div class="key"><span><i class="k-pub"></i>Princeton, published</span><span><i class="k-code"></i>Princeton's code, run here</span><span><i class="k-our"></i>proven here</span><span><i class="k-est"></i>solver estimate, not yet proven</span></div>
+          </div>
+          <figcaption>A lower ceiling is better, because it is tighter and closer to the truth. Solid points are proven. Hollow points are solver estimates. Princeton's bars are our reading of their figure, not error bars from the paper. At 2λ the proven ceiling is about 6% below theirs. At 1λ their plotted point sits below what can be proven, while their own code gives 4.5955 and agrees with the 4.573 proven here. Every mark uses the same scale, so at this zoom the gaps are only a few pixels; the labels carry the numbers.</figcaption>
+        </figure>
+      </div>
+
+      <div class="beat" id="results">
+        <div class="col">
+          <h3>What happened</h3>
+      <p>Every number below is checked by a separate program written just to verify the solver's answer down to the rounding error, so a buggy solver can waste time but can't fake a result.</p>
+        </div>
+    <div class="punch">
+      <div class="card"><span class="big">14,400 px</span><p>The full one-constraint-per-pixel version, solved and proven in 19.5 minutes on one GPU. Most published work stops near 1,000; the largest is 8,400.</p></div>
+      <div class="card"><span class="big">15×</span><p>One H100 against a 32-core CPU on the same problem, with identical proven answers.</p></div>
+      <div class="card"><span class="big">~6% tighter</span><p>At 2 wavelengths and low loss, the full ceiling is about 6% below Princeton's shortcut. The gap seems to grow with size.</p></div>
+    </div>
+      </div>
+      <button type="button" class="switch" data-to="converter">Next: routing light, the mode converter →</button>
+    </section>
+
+    <section class="panel" id="panel-converter" role="tabpanel" aria-labelledby="tab-converter" hidden>
+      <div class="beat" id="converter-intro">
+        <div class="col">
+          <h2>Routing light: the mode converter</h2>
+          <p>A mode converter is a tiny junction on a chip. Light arrives in one pattern and has to leave in another. The score is the fraction of light that comes out in the right pattern, so 1.0 would be perfect.</p>
+        </div>
+        <div class="core" aria-label="Core numbers for the published size">
+          <div><em>Best real design</em><b>96.6%</b><span>of the light converted</span></div>
+          <div><em>Proven ceiling</em><b class="acc">97.9%</b><span>no design can beat it</span></div>
+          <div><em>Headroom left</em><b>1.3 pts</b><span>at most, for any design</span></div>
+          <div><em>Paper claimed</em><b class="warn">98.1%</b><span>loose solve plus a coding bug</span></div>
+        </div>
+        <figure class="fig" id="fig-chip">
+          <div class="fig-bar"><span class="fig-label">The mode converter, in 3D (drag to rotate)</span><button type="button" class="fig-expand" aria-expanded="false">⛶ expand</button></div>
+          <div class="stage" id="chip-stage">
+            <canvas id="chip-canvas" role="img" aria-label="3D render of a silicon mode converter: input waveguide, a 20 by 20 pixel design square, and an output waveguide, with light patterns shown on each guide"></canvas>
+            <div class="tag3d" data-at="in">Input · mode 1 (one lobe)</div>
+            <div class="tag3d t-acc" data-at="design" id="chip-sq-tag">Design square · 20 × 20 pixels</div>
+            <div class="tag3d" data-at="out">Output · mode 2 (two lobes)</div>
+                        <p class="fallback" id="chip-fallback" hidden>This browser could not start 3D rendering. The idea: light comes in along one waveguide as a single lobe, passes a 20 × 20 square of silicon and glass pixels, and leaves along the other as two lobes.</p>
+          </div>
+          <div class="sizes" id="chip-controls">
+            <div class="sizebtns" role="group" aria-label="Design square size">
+              <button type="button" class="sizebtn" data-v="0" aria-pressed="true">Original · 20×20</button>
+              <button type="button" class="sizebtn" data-v="1" aria-pressed="false">2× finer grid · 40×40</button>
+              <button type="button" class="sizebtn" data-v="2" aria-pressed="false">4× area · 40×39</button>
+              <button type="button" class="sizebtn" data-v="3" aria-pressed="false">9× area · 61×60</button>
+            </div>
+            <div class="readout"><span><em>Pixels</em><b id="chip-px">400</b></span><span><em>Best real design</em><b id="chip-best">96.6%</b></span><span><em>Proven ceiling</em><b id="chip-ceil" class="acc">97.9%</b></span></div>
+            <p class="sizenote" id="chip-note">The size Stanford published. Best design 96.59%, proven ceiling 97.86%: at most 1.3 points of headroom left.</p>
+          </div>
+          <figcaption>The glowing bands are the light. It comes in as one lobe and has to leave as two lobes of opposite sign. The raised blocks in the square are silicon pixels, and the gaps are glass. The pattern here is made up; the optimizer's real design looks similarly irregular.</figcaption>
+        </figure>
+      </div>
+
+      <div class="beat" id="numbers">
+        <div class="col">
+          <h3>Our result so far</h3>
+          <p>The real ceiling is 0.9786. The paper's 0.981 was loose and had a coding bug.</p>
+        </div>
+        <figure class="fig" id="fig-gap">
+          <div class="fig-bar"><span class="fig-label">Every possible design sits below the proven ceiling</span><button type="button" class="fig-expand" aria-expanded="false">⛶ expand</button></div>
+          <div style="overflow-x:auto">
+            <svg class="chart" viewBox="0 0 900 260" role="img" aria-label="Number line of conversion efficiency from 0.955 to 0.985. Best design found 0.9659. Bound with the phase constraint 0.9771. Corrected bound 0.9786, above which no design can score. Converged published code 0.979. Published bound 0.981 from a loose solve." style="display:block;width:100%;min-width:640px;height:auto">
+              <rect x="0" y="0" width="900" height="260" class="c-bg"/>
+              <rect x="40" y="56" width="645.1" height="114" class="c-ok"/>
+              <rect x="685.1" y="56" width="174.9" height="114" class="c-no"/>
+              <text x="50" y="76" class="c-lab c-ourt">every possible design lands here</text>
+              <text x="852" y="76" class="c-lab c-badt" text-anchor="end">impossible for</text>
+              <text x="852" y="92" class="c-lab c-badt" text-anchor="end">any design</text>
+              <g class="c-grid"><line x1="313.3" y1="56" x2="313.3" y2="170"/><line x1="586.7" y1="56" x2="586.7" y2="170"/></g>
+              <line x1="40" y1="170" x2="860" y2="170" class="c-axisline"/>
+              <g class="c-tick" text-anchor="middle"><text x="40" y="190">0.955</text><text x="313.3" y="190">0.965</text><text x="586.7" y="190">0.975</text><text x="860" y="190">0.985</text></g>
+              <g class="c-dots"><circle cx="120" cy="146" r="3"/><circle cx="175" cy="134" r="3"/><circle cx="210" cy="152" r="3"/><circle cx="248" cy="126" r="3"/><circle cx="270" cy="144" r="3"/><circle cx="296" cy="132" r="3"/><circle cx="150" cy="118" r="3"/><circle cx="230" cy="110" r="3"/></g>
+              <circle cx="337.9" cy="132" r="7" class="c-best"/>
+              <line x1="337.9" y1="140" x2="337.9" y2="170" class="c-bestline"/>
+              <text x="337.9" y="114" class="c-lab c-bestt" text-anchor="middle">best design · 0.9659</text>
+              <line x1="644.1" y1="100" x2="644.1" y2="170" class="c-phase"/>
+              <text x="638.1" y="96" class="c-lab c-ourt" text-anchor="end">with the phase constraint · 0.9771</text>
+              <line x1="685.1" y1="48" x2="685.1" y2="206" class="c-bound"/>
+              <text x="679.1" y="222" class="c-boundt" text-anchor="end">corrected bound · 0.9786</text>
+              <line x1="696.0" y1="134" x2="696.0" y2="236" class="c-conv"/>
+              <text x="702.0" y="250" class="c-lab c-pubt">converged · 0.979</text>
+              <line x1="750.7" y1="104" x2="750.7" y2="170" class="c-pubdash"/>
+              <text x="758.7" y="118" class="c-lab c-pubt">published 0.981</text>
+              <text x="758.7" y="134" class="c-lab c-pubt">(loose solve)</text>
+              <path d="M341.9 34 H681.1 M341.9 28 V40 M681.1 28 V40" class="c-bracket"/>
+              <text x="511.5" y="22" class="c-lab c-pubt" text-anchor="middle">headroom ≤ 1.27 points</text>
+            </svg>
+          </div>
+          <figcaption>Grey dots are other designs an optimizer might find, for illustration. The white dot is the best design known. The published bound, 0.981, came from a solve that stopped early. Run to the end, the same code gives 0.979. Fixing the bug below gives 0.9786, the solid teal line, and nothing can score above it. Adding a rule that every real design follows, about the phase of the light in each pixel, tightens it to 0.9771; that one still awaits expert review.</figcaption>
+        </figure>
+      </div>
+
+      <div class="beat" id="room">
+        <div class="room">
+          <div class="col">
+            <h3>More room</h3>
+            <p>Give the optimizer a bigger square and the designs get better. Both bigger designs beat 0.9786. That is allowed, because that ceiling only covers the original square. The ceilings for the bigger squares are still open.</p>
+          </div>
+          <div class="room-grid">
+            <div><span>Original square</span><b>0.9659</b><em>ceiling 0.9786</em></div>
+            <div><span>4× the area</span><b>0.9812</b><em>ceiling still open</em></div>
+            <div><span>9× the area</span><b>0.9964</b><em>ceiling still open</em></div>
+          </div>
         </div>
       </div>
-      <figcaption>A tiny light source sits next to a square of silicon pixels. The slider grows the square from half a wavelength to 7 wavelengths across. The readouts show the proven ceiling on how much faster any pattern in that square could make the source emit, and how long the proof takes on a normal CPU against one data-center GPU. The markers show where published work stops.</figcaption>
-    </figure>
-  </section>
 
-  <section class="beat" id="what">
-    <div class="col">
-      <h2>The project</h2>
+      <div class="beat" id="bug">
+        <div class="col">
+          <h3>The bug</h3>
+          <p>The published code counts one term in each pixel's constraint twice. That sounds harmless, but it means the coded problem leaves out real designs: their own best design breaks 196 of the 800 constraints as coded. Fixing it moves the bound only from 0.979 to 0.9786, so their conclusion stands.</p>
+        </div>
+      </div>
+
+      <div class="beat" id="what">
+        <div class="col">
+          <h3>How a bound works</h3>
       <p>People design nanophotonic devices by letting an optimizer flip pixels between silicon and glass until something good comes out. That gets you a good design. It never tells you how good the <i>best possible</i> design could be.</p>
       <p>Physicists have a trick for that: a <span class="hi">bound</span>. It's a proven ceiling. No pattern of pixels, ever, can beat it. If your design is at 97% and the ceiling is 98%, stop optimizing. If the ceiling is 3× higher, keep going.</p>
       <p>The catch is that computing the ceiling gets brutally expensive as the device gets bigger. That is the part this project attacks.</p>
-    </div>
+        </div>
     <figure class="fig" id="fig-ceiling">
       <div class="fig-bar"><span class="fig-label">Every design is a point on this landscape; the bound is the glass ceiling over all of it</span><button type="button" class="fig-expand" aria-expanded="false">⛶ expand</button></div>
       <div class="stage" id="ceiling-stage">
@@ -132,11 +432,14 @@ footer { border-top: 1px solid var(--line); padding-top: 14px; color: var(--mute
       </div>
       <figcaption>Height is how well a design works. The white marker is the best design anyone found. The teal plane is the proven ceiling. The toggle shows the trick behind it: a smooth "relaxed" version of the problem whose top is easy to find and is guaranteed to sit above every real design.</figcaption>
     </figure>
-  </section>
+      </div>
+      <button type="button" class="switch" data-to="emitter">← Back to making light: the emitter</button>
+    </section>
+  </div>
 
-  <section class="beat" id="stuck">
+  <section class="beat hard" id="hard">
     <div class="col">
-      <h2>Where everyone got stuck</h2>
+      <h2>Why this is hard</h2>
       <p>The ceiling comes from solving a giant matrix problem whose size grows with the square of the pixel count. Most papers that compute the tight version stop around a thousand pixels. Princeton's group got to 57,600 by using a shortcut that combines all the pixels into about ten summary constraints. That works, but the ceiling it gives is a bit looser than the real one.</p>
       <p>A 2026 tutorial by two of the main people in the field lists scale first among the open problems. It doesn't mention GPUs once.</p>
     </div>
@@ -159,11 +462,8 @@ footer { border-top: 1px solid var(--line); padding-top: 14px; color: var(--mute
       </div>
       <figcaption>Left to right is problem size; front to back is how tight the method is; up is how long it takes. Each glowing post is a published result, and the teal posts are this project. The translucent surface is a rough cost model, and the flat plane is one day of computing. Switch the hardware and watch where the wall crosses that plane.</figcaption>
     </figure>
-  </section>
-
-  <section class="beat" id="why">
     <div class="col">
-      <h2>Why it's stuck</h2>
+      <h3>Why it's stuck</h3>
       <p>The first plan was the obvious one for a GPU person: grab the newest GPU solvers from operations research and throw hardware at it. They worked on small problems and then stalled completely past about one wavelength.</p>
       <p>The reason turned out to be geometry. The best answer sits at the bottom of an incredibly long, flat valley. Standard solvers take small downhill steps and zig-zag forever. A faster computer just zig-zags faster. The fix was an older kind of solver that measures the curvature and jumps straight to the bottom. That kind is usually too expensive at this size, but on one GPU it runs at about 70% of the card's peak.</p>
     </div>
@@ -192,19 +492,6 @@ footer { border-top: 1px solid var(--line); padding-top: 14px; color: var(--mute
       </div>
       <figcaption>Flatten the valley with the slider and watch the step counters. The gradient ball needs more and more steps; the curvature-aware ball barely changes. The slider marks are the flatness actually measured at each problem size, exaggerated so you can see them.</figcaption>
     </figure>
-  </section>
-
-  <section class="beat" id="results">
-    <div class="col">
-      <h2>What happened</h2>
-      <p>Every number below is checked by a separate program written just to verify the solver's answer down to the rounding error, so a buggy solver can waste time but can't fake a result.</p>
-    </div>
-    <div class="punch">
-      <div class="card"><span class="big">14,400 px</span><p>The full one-constraint-per-pixel version, solved and proven in 19.5 minutes on one GPU. Published work does this version up to about 1,000.</p></div>
-      <div class="card"><span class="big">15×</span><p>One H100 against a 32-core CPU on the same problem, with identical proven answers.</p></div>
-      <div class="card"><span class="big">~6% tighter</span><p>At 2 wavelengths and low loss, the full ceiling is about 6% below Princeton's shortcut. The gap seems to grow with size.</p></div>
-      <div class="card"><span class="big">2 of 2</span><p>Both published bounds re-checked here had problems: a coding bug and loose solve in Stanford's, and a plotted point in Princeton's that sits below what's provable.</p></div>
-    </div>
   </section>
 
   <!-- Self-contained section: delete this whole <section> to remove the AI-agent part. -->
@@ -312,6 +599,51 @@ window.figResizers = window.figResizers || [];
 </script>
 
 <script>
+/* Tabs: one panel per problem, named in location.hash. Showing a panel resizes its 3D scenes. */
+(function () {
+  const NAMES = ['emitter', 'converter'];
+  const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+  const picks = Array.from(document.querySelectorAll('.pick'));
+  const fromHash = () => {
+    const h = (location.hash || '').slice(1);
+    return NAMES.indexOf(h) >= 0 ? h : 'emitter';
+  };
+  const show = (name, push) => {
+    NAMES.forEach((n) => { document.getElementById('panel-' + n).hidden = n !== name; });
+    tabs.forEach((t) => {
+      const on = t.dataset.tab === name;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+    });
+    picks.forEach((p) => p.setAttribute('aria-current', String(p.dataset.tab === name)));
+    document.querySelectorAll('.fig.is-open .fig-expand').forEach((b) => b.click());
+    if (push && location.hash !== '#' + name) {
+      try { history.replaceState(null, '', '#' + name); } catch (e) { location.hash = name; }
+    }
+    requestAnimationFrame(() => (window.figResizers || []).forEach((fn) => fn()));
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => show(t.dataset.tab, true));
+    t.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      next.focus();
+      show(next.dataset.tab, true);
+    });
+  });
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const goTo = (name) => {
+    show(name, true);
+    document.getElementById('problems').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  };
+  picks.forEach((p) => p.addEventListener('click', () => goTo(p.dataset.tab)));
+  document.querySelectorAll('.switch').forEach((b) => b.addEventListener('click', () => goTo(b.dataset.to)));
+  window.addEventListener('hashchange', () => show(fromHash(), false));
+  show(fromHash(), false);
+})();
+</script>
+
+<script>
 /* Hero readouts. They run without WebGL; the 3D scene follows through window.toySizeHook. */
 (function () {
   const ROWS = [
@@ -344,10 +676,10 @@ window.figResizers = window.figResizers || [];
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
-/* The four 3D scenes. Colors come from the page's CSS tokens, read at runtime. */
+/* The 3D scenes. Colors come from the page's CSS tokens, read at runtime. */
 (function () {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const PREFIXES = ['toy', 'ceiling', 'wall', 'valley'];
+  const PREFIXES = ['toy', 'ceiling', 'wall', 'valley', 'chip'];
   const showFallback = (prefix) => {
     const fb = document.getElementById(prefix + '-fallback');
     const stage = document.getElementById(prefix + '-stage');
@@ -1239,5 +1571,125 @@ window.figResizers = window.figResizers || [];
       ring.rotation.y = reduce ? 0 : t * 0.8;
     });
   })(); } catch (e) { showFallback('valley'); }
+
+  /* The mode converter: input guide, pixel square, output guide, with the light on each guide */
+  try { (function () {
+    const S = makeStage('chip', { cam: [-7.5, 9.5, 12.5], target: [0, 0, 0], autoRotate: true, minD: 6, maxD: 40 });
+    if (!S) return;
+    S.controls.autoRotateSpeed = 0.5;
+    const H = 0.45;
+    const box = (w, h, d, x, y, z, opts) => {
+      const mat = new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.6, metalness: 0.1 }, opts || {}));
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      m.position.set(x, y, z);
+      S.scene.add(m);
+      return mat;
+    };
+    /* Each size option: world-space side of the square, pixel grid, and the real numbers for that case. */
+    const SIZES = [
+      { side: 6, nx: 20, nz: 20, px: '400', best: '96.6%', ceil: '97.9%', note: 'The size Stanford published. Best design 96.59%, proven ceiling 97.86%: at most 1.3 points of headroom left.' },
+      { side: 6, nx: 40, nz: 40, px: '1,600', best: '94.3%', ceil: '97.5%', note: 'Same square, pixels half as wide. The proven ceiling drops to 97.48%, which shows the published grid was too coarse to pin the third digit.' },
+      { side: 12, nx: 40, nz: 39, px: '1,560', best: '98.1%', ceil: 'open', note: 'Twice the side, four times the area. A real 0/1 design reaches 98.12%, already above the small square’s ceiling. Its own ceiling isn’t proven yet: it needs a proven bound on the field’s size first.' },
+      { side: 18, nx: 61, nz: 60, px: '3,660', best: '99.6%', ceil: 'open', note: 'Three times the side, nine times the area. A real design reaches 99.64%. Ceiling not yet proven.' },
+    ];
+    const group = new THREE.Group();
+    S.scene.add(group);
+    const guideMat = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0.1 });
+    const baseMat = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0.1 });
+    const oxideMat = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0.1, transparent: true, opacity: 0.9 });
+    const inGuideMat = guideMat, outGuideMat = guideMat;
+    const frameMat = new THREE.LineBasicMaterial();
+    const pillarMat = new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0.1 });
+    const gbox = (w, h, d, x, y, z, mat) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      m.position.set(x, y, z);
+      group.add(m);
+    };
+    const pillarField = (nx, nz, side) => {
+      let seed = 7 + nx;
+      const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+      const raw = Array.from({ length: nx * nz }, () => rnd());
+      const val = (i, j) => {
+        let s = 0, c = 0;
+        for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
+          const a = i + di, b = j + dj;
+          if (a >= 0 && a < nx && b >= 0 && b < nz) { s += raw[a * nz + b]; c++; }
+        }
+        const x = (i + 0.5) / nx, z = (j + 0.5) / nz - 0.5;
+        const guide = Math.exp(-((z - 0.18 * Math.sin(Math.PI * 2 * x)) ** 2) / 0.02);
+        return s / c + 0.45 * guide - 0.2 * Math.abs(z);
+      };
+      const cx = side / nx, cz = side / nz;
+      const on = [];
+      for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) if (val(i, j) >= 0.62) on.push([i, j]);
+      const inst = new THREE.InstancedMesh(new THREE.BoxGeometry(cx * 0.96, H, cz * 0.96), pillarMat, on.length);
+      const m4 = new THREE.Matrix4();
+      on.forEach(([i, j], k) => { m4.makeTranslation(-side / 2 + (i + 0.5) * cx, H / 2, -side / 2 + (j + 0.5) * cz); inst.setMatrixAt(k, m4); });
+      group.add(inst);
+    };
+    let inMat = null, outMat = null;
+    const build = (v) => {
+      group.children.slice().forEach((c) => { group.remove(c); if (c.geometry) c.geometry.dispose(); });
+      const side = v.side, half = side / 2, total = side + 12;
+      gbox(total, 0.6, side + 3, 0, -0.3, 0, baseMat);
+      gbox(total, 0.02, side + 3, 0, 0.01, 0, oxideMat);
+      gbox(6, H, 1.0, -(half + 3), H / 2, 0, guideMat);
+      gbox(6, H, 1.8, half + 3, H / 2, 0, guideMat);
+      const frame = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(side, 0.02, side)), frameMat);
+      frame.position.set(0, 0.03, 0);
+      group.add(frame);
+      pillarField(v.nx, v.nz, side);
+      if (inMat) {
+        const p1 = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.0), inMat); p1.rotation.x = -Math.PI / 2; p1.position.set(-(half + 3), H + 0.03, 0); group.add(p1);
+        const p2 = new THREE.Mesh(new THREE.PlaneGeometry(6, 1.8), outMat); p2.rotation.x = -Math.PI / 2; p2.position.set(half + 3, H + 0.03, 0); group.add(p2);
+      }
+      const s = 18 / total;
+      group.scale.setScalar(s);
+      S.anchors.in = new THREE.Vector3(-(half + 3.5) * s, 1.1, 0);
+      S.anchors.design = new THREE.Vector3(0, 1.1, -(half - 0.6) * s);
+      S.anchors.out = new THREE.Vector3((half + 3.5) * s, 1.1, 0);
+      document.getElementById('chip-px').textContent = v.px;
+      document.getElementById('chip-best').textContent = v.best;
+      const ce = document.getElementById('chip-ceil');
+      ce.textContent = v.ceil === 'open' ? 'not proven yet' : v.ceil;
+      ce.className = v.ceil === 'open' ? '' : 'acc';
+      document.getElementById('chip-note').textContent = v.note;
+      document.getElementById('chip-sq-tag').textContent = 'Design square · ' + v.nx + ' × ' + v.nz + ' pixels';
+    };
+
+    const waveMat = (lobes) => new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { t: { value: 0 }, lobes: { value: lobes }, cPos: { value: new THREE.Color() }, cNeg: { value: new THREE.Color() } },
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+      fragmentShader: 'varying vec2 vUv; uniform float t; uniform float lobes; uniform vec3 cPos; uniform vec3 cNeg;' +
+        'void main(){ float across = sin(3.14159265 * lobes * vUv.y); float along = sin(26.0 * vUv.x - t * 3.0);' +
+        ' float f = across * along;' +
+        ' vec3 c = f > 0.0 ? cPos : cNeg; float a = smoothstep(0.0, 1.0, abs(f)); gl_FragColor = vec4(c * a, a * 0.95); }',
+    });
+    inMat = waveMat(1);
+    outMat = waveMat(2);
+    build(SIZES[0]);
+    document.querySelectorAll('#chip-controls .sizebtn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.querySelectorAll('#chip-controls .sizebtn').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+        build(SIZES[Number(b.dataset.v)]);
+      });
+    });
+
+    onTheme((t) => {
+      baseMat.color.copy(mix(t.bg, t.line, 0.6));
+      oxideMat.color.copy(mix(t.line, t.muted, 0.25));
+      const si = mix(t.muted, t.fg, 0.45);
+      [inGuideMat, outGuideMat, pillarMat].forEach((m) => m.color.copy(si));
+      frameMat.color.copy(t.accent);
+      [inMat, outMat].forEach((m) => { m.uniforms.cPos.value.copy(t.accent); m.uniforms.cNeg.value.copy(t.warm); });
+    });
+
+    S.onFrame((t) => {
+      const tt = reduce ? 0.6 : t;
+      inMat.uniforms.t.value = tt;
+      outMat.uniforms.t.value = tt;
+    });
+  })(); } catch (e) { showFallback('chip'); }
 })();
 </script>
