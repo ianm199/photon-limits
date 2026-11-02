@@ -1,0 +1,5 @@
+On the H100 pod, `builder/modeconv_scale.py build --case 120x192` with pip numpy/scipy and OPENBLAS_NUM_THREADS=1
+(Python 3.12.3, Xeon 8480+) wrote 781,067,868 bytes, sha256 ea99fdce5cd6f741fc8b51e35082669d4fa6cdedb38a93e58be6f84155582b92,
+in 79 s. That is 250 bytes longer than the desktop file named in instances/g1-modeconv-120x192.json
+(781,067,618 bytes, sha256 84904720f0cd779ad4c65a6e25eb6f0b6a85d70353cacba1b33138ae57313499), so it is a different instance.
+All three benchmark pods used the desktop file instead, pushed as zstd and checked against that sha256.

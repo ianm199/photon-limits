@@ -1,0 +1,4 @@
+build: solver-rs built in 61 s
+{"name": "g1-modeconv-120x192", "sha256": "ea99fdce5cd6f741fc8b51e35082669d4fa6cdedb38a93e58be6f84155582b92", "file_bytes": 781067868, "nnz_entries": 20502404, "build_seconds": 72.3, "setup_seconds": 34.5}
+instance built in 79 s
+instance sha256 MISMATCH: ea99fdce5cd6f741fc8b51e35082669d4fa6cdedb38a93e58be6f84155582b92

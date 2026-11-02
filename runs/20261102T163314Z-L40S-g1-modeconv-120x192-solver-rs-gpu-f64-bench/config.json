@@ -1,0 +1,70 @@
+{
+  "adaptive_inner": true,
+  "blocks": [
+    {
+      "kind": "sym",
+      "n": 3201,
+      "note": "",
+      "sdpa_block": 1,
+      "sdpa_size": 3201
+    },
+    {
+      "kind": "lp",
+      "n": 3201,
+      "note": "",
+      "sdpa_block": 2,
+      "sdpa_size": -3201
+    }
+  ],
+  "complex_native": false,
+  "deterministic": false,
+  "diverge_stop": false,
+  "expected": null,
+  "fit_init_scale": false,
+  "green_dir": null,
+  "inner_tol_rho": null,
+  "instance": "g1-modeconv-120x192",
+  "layout": {
+    "blocks": [
+      {
+        "kind": "sym",
+        "mult": 1.0,
+        "n": 3201
+      },
+      {
+        "kind": "lp",
+        "mult": 1.0,
+        "n": 3201
+      }
+    ],
+    "m": 3202
+  },
+  "lbfgs_mem": 10,
+  "max_inner": 500,
+  "max_outer": 400,
+  "operator": "sdpa-gpu",
+  "patience": 40,
+  "precgd": false,
+  "precgd_eta": 1.0,
+  "precision": "f64",
+  "rank_factor": 2.0,
+  "rank_steps": true,
+  "rho0": null,
+  "row_scaling": true,
+  "safe_multipliers": false,
+  "save_v_every": null,
+  "sdpa": "g1-modeconv-120x192.dat-s",
+  "sdpa_sha256": "84904720f0cd779ad4c65a6e25eb6f0b6a85d70353cacba1b33138ae57313499",
+  "seed": 20261101,
+  "sense": {
+    "offset": 0.0,
+    "scale": 1.0
+  },
+  "solver": "solver-rs 0.1.0",
+  "target_bound": null,
+  "threads": 1,
+  "tol": 1e-9,
+  "trace_inner": null,
+  "warm_y": null,
+  "warm_y_sha256": null
+}

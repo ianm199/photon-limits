@@ -1,0 +1,11 @@
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Name
+99.2,13823868197,418,33071455.0,33071628.0,33033741,33110733,14046.3,csr_spmv_warp_f64
+0.2,30658029,207,148106.4,148159.0,145408,150880,920.9,scatter_pat_f64
+0.2,25734067,419,61417.8,50752.0,49600,73600,11392.7,gather_pat_f64
+0.2,23643978,419,56429.5,56512.0,54784,58528,722.4,void cutlass::Kernel2<cutlass_80_tensorop_d884gemm_128x64_16x3_tn_align1>(T1::Params)
+0.1,20662030,207,99816.6,99840.0,98496,101472,384.6,csr_spmv_f64
+0.1,11404442,207,55093.9,55104.0,54400,56192,395.4,sm90_xmma_gemm_f64f64_f64f64_f64_nn_n_tilesize64x64x32_stage3_warpsize2x2x1_tensor16x8x16_aligna8_alignc8_execute_kernel__5x_cublas
+0.0,910368,207,4397.9,4384.0,4032,5088,162.9,sm90_xmma_gemm_f64f64_f64f64_f64_nn_n_tilesize64x64x32_stage3_warpsize2x2x1_tensor16x8x16_aligna8_alignc8_execute_split_k_kernel__5x_cublas
+0.0,535776,207,2588.3,2592.0,2400,3104,91.5,spmm_adj_f64
+0.0,466048,212,2198.3,2176.0,1984,2848,130.2,outer_same_f64
+0.0,457408,207,2209.7,2208.0,2016,3072,133.7,outer_cross_f64

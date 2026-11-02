@@ -1,0 +1,22 @@
+{
+  "best_certified": null,
+  "best_predicted": {
+    "iter": 23,
+    "predicted_certified": 0.9772469451649097
+  },
+  "dinf": 3.298107557704276e-11,
+  "dual_obj": 0.9772462305608037,
+  "expected": null,
+  "final_certificate": null,
+  "gap": 0.004433003137290411,
+  "outer_iters": 23,
+  "pinf": 3.686226824431065e-6,
+  "primal_obj": 0.9642067602244604,
+  "rank": [
+    64,
+    1
+  ],
+  "raw_physical_bound": 0.9772462305608037,
+  "status": "time_limit",
+  "v_final_npy_sha256": "66a512fde336d0947ceea4776624314938afe5442d833377022cb67800d0235d"
+}
