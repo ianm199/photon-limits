@@ -9,7 +9,7 @@
 #   bounds_pod.sh push <files...>                    # to /workspace/in/ on the pod
 #   bounds_pod.sh solve <culorads|cuhallar> <instance.dat-s> <run-label> [extra solver args]
 #   bounds_pod.sh pull                               # pod runs into runs/
-#   bounds_pod.sh down                               # terminate, delete key pair + security group, write ledger line
+#   bounds_pod.sh down                               # terminate, delete key pair + security group (retrying), write ledger line
 #
 # The instance has no IAM role. SSH is open only to this machine's public IP. It shuts itself
 # down after the TTL and terminates on shutdown; its disk is deleted on termination.
@@ -34,7 +34,7 @@ else
 fi
 RUN_ERR="$STATE_DIR/run-$SLOT.err"
 MAX_PODS="${MAX_PODS:-8}"
-LEDGER="$ROOT/ledger.jsonl"
+LEDGER="${LEDGER:-$ROOT/ledger.jsonl}"
 RUNS="$ROOT/runs"
 PRICES="$HERE/prices.json"
 export AWS_PROFILE="${AWS_PROFILE:-sandbox}" AWS_REGION="${AWS_REGION:-us-east-1}"
@@ -79,12 +79,16 @@ price_for() {
 
 ledger_total() { [[ -s "$LEDGER" ]] && jq -s '[.[]|select(.type=="pod")|.usd]|add // 0' "$LEDGER" || echo 0; }
 
-# All slots: id, type, state, launch time, ip, slot (pods made before slots existed have no Slot tag and show as default).
+# All slots, all SCAN_REGIONS: id, type, state, launch time, ip, slot, region (pods made before slots existed have no Slot tag and show as default).
+SCAN_REGIONS="${SCAN_REGIONS:-us-east-1 us-east-2}"
 tagged_instances() {
-  aws ec2 describe-instances --filters Name=tag:Project,Values=photonics-bounds \
-    Name=instance-state-name,Values=pending,running,stopping,stopped,shutting-down \
-    --query 'Reservations[].Instances[].[InstanceId,InstanceType,State.Name,LaunchTime,PublicIpAddress,Tags[?Key==`Slot`]|[0].Value]' --output text \
-    | awk 'BEGIN{OFS="\t"} {if (NF < 6 || $6 == "None") $6 = "default"; print}'
+  local r
+  for r in $SCAN_REGIONS; do
+    aws ec2 describe-instances --region "$r" --filters Name=tag:Project,Values=photonics-bounds \
+      Name=instance-state-name,Values=pending,running,stopping,stopped,shutting-down \
+      --query 'Reservations[].Instances[].[InstanceId,InstanceType,State.Name,LaunchTime,PublicIpAddress,Tags[?Key==`Slot`]|[0].Value]' --output text \
+      | awk -v r="$r" 'BEGIN{OFS="\t"} {if (NF < 6 || $6 == "None") $6 = "default"; print $0, r}'
+  done
 }
 live_pod_count() { tagged_instances | awk '$3 != "shutting-down"' | grep -c . || true; }
 # Full TTL cost of every other slot's pod (its elapsed time is not in the ledger until its `down`).
@@ -206,30 +210,59 @@ case "${1:-}" in
     ;;
   down)
     END_NOW=$(date -u +%FT%TZ)
+    DOWN_WAIT="${DOWN_WAIT:-600}"; DOWN_SLEEP="${DOWN_SLEEP:-5}"   # seconds; each wait loop gives up after DOWN_WAIT
+    DOWN_OK=1
+    # A terminated instance can vanish from describe-instances within minutes, and the CLI waiter keeps retrying on
+    # InvalidInstanceID.NotFound, so poll by hand. "gone" counts as terminated.
+    inst_state() { aws ec2 describe-instances --instance-ids "$INSTANCE_ID" --query 'Reservations[0].Instances[0].State.Name' --output text 2>/dev/null || echo gone; }
+    ended() { [[ "$1" == terminated || "$1" == shutting-down || "$1" == gone ]]; }
+    FINAL=
     if [[ -n "${INSTANCE_ID:-}" ]]; then
-      # A terminated instance can vanish from describe-instances within minutes in this account, and the CLI
-      # waiter keeps retrying on InvalidInstanceID.NotFound. Poll by hand and treat "gone" as terminated.
-      inst_state() { aws ec2 describe-instances --instance-ids "$INSTANCE_ID" --query 'Reservations[0].Instances[0].State.Name' --output text 2>/dev/null || echo gone; }
       STATE_NAME=$(inst_state)
-      case "$STATE_NAME" in
-        terminated|shutting-down|gone) END_TIME="${END_TIME_OVERRIDE:-${TTL_UNTIL:-$END_NOW}}" ;;  # already ended; bill to the TTL at most
-        *) END_TIME="${END_TIME_OVERRIDE:-$END_NOW}"
-           aws ec2 terminate-instances --instance-ids "$INSTANCE_ID" > /dev/null ;;
-      esac
-      FINAL=
-      for _ in $(seq 60); do
-        FINAL=$(inst_state)
-        [[ "$FINAL" == terminated || "$FINAL" == gone ]] && break
-        sleep 5
-      done
-      [[ "$FINAL" == terminated || "$FINAL" == gone ]] || { echo "instance $INSTANCE_ID is $FINAL, not terminated" >&2; exit 1; }
-      echo "terminated $INSTANCE_ID (confirmed: describe-instances reports '$FINAL')"
+      END_SRC=terminate
+      if ended "$STATE_NAME"; then
+        END_SRC=already-ended      # self-terminated at the TTL, or a previous `down` already issued the terminate
+      elif aws ec2 terminate-instances --instance-ids "$INSTANCE_ID" > /dev/null; then
+        TERMINATE_TIME=$(date -u +%FT%TZ)    # billing ends when the terminate call returns
+        save TERMINATE_TIME "$TERMINATE_TIME"
+        echo "terminate issued for $INSTANCE_ID at $TERMINATE_TIME"
+      else
+        echo "terminate-instances FAILED for $INSTANCE_ID; it may still be running" >&2; DOWN_OK=0
+      fi
+      if [[ -n "${END_TIME_OVERRIDE:-}" ]]; then END_TIME="$END_TIME_OVERRIDE"
+      elif [[ -n "${TERMINATE_TIME:-}" ]]; then END_TIME="$TERMINATE_TIME"
+      elif [[ "$END_SRC" == already-ended ]]; then END_TIME="${TTL_UNTIL:-$END_NOW}"   # bill to the TTL at most
+      else END_TIME="$END_NOW"; fi
     fi
-    if [[ -n "${SG_ID:-}" ]]; then
-      for _ in 1 2 3 4 5 6; do aws ec2 delete-security-group --group-id "$SG_ID" > /dev/null 2>&1 && { echo "deleted $SG_ID"; break; }; sleep 5; done
+    # The key pair does not depend on the instance.
+    if [[ -n "${KEY_NAME:-}" ]]; then
+      if aws ec2 delete-key-pair --key-name "$KEY_NAME" > /dev/null; then echo "deleted key pair $KEY_NAME"
+      else echo "could not delete key pair $KEY_NAME" >&2; DOWN_OK=0; fi
     fi
-    [[ -n "${KEY_NAME:-}" ]] && aws ec2 delete-key-pair --key-name "$KEY_NAME" > /dev/null && echo "deleted key pair $KEY_NAME"
+    # "shutting-down" or "terminated" ends billing; wait up to DOWN_WAIT for either.
     if [[ -n "${INSTANCE_ID:-}" ]]; then
+      t0=$SECONDS
+      while :; do
+        FINAL=$(inst_state)
+        ended "$FINAL" && break
+        if (( SECONDS - t0 >= DOWN_WAIT )); then break; fi
+        sleep "$DOWN_SLEEP"
+      done
+      if ended "$FINAL"; then echo "instance $INSTANCE_ID is '$FINAL' (billing ended at $END_TIME)"
+      else echo "instance $INSTANCE_ID is still '$FINAL' after ${DOWN_WAIT}s" >&2; DOWN_OK=0; fi
+    fi
+    # The security group cannot go until the instance's network interface detaches.
+    if [[ -n "${SG_ID:-}" ]]; then
+      t0=$SECONDS
+      while :; do
+        if SG_OUT=$(aws ec2 delete-security-group --group-id "$SG_ID" 2>&1); then echo "deleted $SG_ID"; break; fi
+        if [[ "$SG_OUT" == *InvalidGroup.NotFound* ]]; then echo "$SG_ID already deleted"; break; fi
+        if (( SECONDS - t0 >= DOWN_WAIT )); then echo "could not delete $SG_ID after ${DOWN_WAIT}s: $SG_OUT" >&2; DOWN_OK=0; break; fi
+        sleep "$DOWN_SLEEP"
+      done
+    fi
+    # Always write the ledger line, once (LEDGERED marks a line from an earlier `down` of this pod).
+    if [[ -n "${INSTANCE_ID:-}" && -z "${LEDGERED:-}" ]]; then
       jq -nc --arg slot "${SLOT}" --arg id "$INSTANCE_ID" --arg type "${INSTANCE_TYPE:-?}" --arg region "$AWS_REGION" --arg l "${LAUNCH_TIME:-$END_NOW}" --arg t "$END_TIME" \
         --argjson price "${PRICE_HR:-0}" --argjson disk "${DISK_GB:-100}" --argjson ebs "$EBS_GB_MONTH" --argjson ipv4 "$IPV4_HR" \
         --arg src "AWS Pricing API (aws pricing get-products AmazonEC2 OnDemand Linux Shared); EBS gp3 and IPv4 at list price" '
@@ -241,17 +274,23 @@ case "${1:-}" in
            hours: ($h * 10000 | round / 10000), usd_per_hr: $price,
            usd_instance: ($inst * 10000 | round / 10000), usd_other_est: ($other * 10000 | round / 10000),
            usd: (($inst + $other) * 10000 | round / 10000), price_source: $src}' >> "$LEDGER"
+      save LEDGERED 1
       echo "ledger: $(tail -1 "$LEDGER")"
       echo "running pod total: \$$(ledger_total)"
     fi
-    rm -f "$STATE"
+    if [[ "$DOWN_OK" == 1 ]]; then rm -f "$STATE"
+    else echo "down incomplete; state kept in $STATE. Re-run down for slot '$SLOT' (the ledger line is not written twice)." >&2; exit 1; fi
     ;;
   status)
-    echo "# instances, all slots (non-terminated): id type state launched ip slot"; tagged_instances
-    echo "# security groups, all slots: id slot"
-    aws ec2 describe-security-groups --filters Name=tag:Project,Values=photonics-bounds --query 'SecurityGroups[].[GroupId,Tags[?Key==`Slot`]|[0].Value]' --output text | sed "s/\tNone$/\tdefault/"
-    echo "# key pairs, all slots: name slot"
-    aws ec2 describe-key-pairs --filters Name=tag:Project,Values=photonics-bounds --query 'KeyPairs[].[KeyName,Tags[?Key==`Slot`]|[0].Value]' --output text | sed "s/\tNone$/\tdefault/"
+    echo "# instances, all slots and regions (non-terminated): id type state launched ip slot region"; tagged_instances
+    echo "# security groups: id slot region"
+    for r in $SCAN_REGIONS; do
+      aws ec2 describe-security-groups --region "$r" --filters Name=tag:Project,Values=photonics-bounds --query 'SecurityGroups[].[GroupId,Tags[?Key==`Slot`]|[0].Value]' --output text | sed "s/\tNone$/\tdefault/" | sed "s/\$/\t$r/"
+    done
+    echo "# key pairs: name slot region"
+    for r in $SCAN_REGIONS; do
+      aws ec2 describe-key-pairs --region "$r" --filters Name=tag:Project,Values=photonics-bounds --query 'KeyPairs[].[KeyName,Tags[?Key==`Slot`]|[0].Value]' --output text | sed "s/\tNone$/\tdefault/" | sed "s/\$/\t$r/"
+    done
     echo "# local state files (this shell's slot: $SLOT)"; ls "$STATE_DIR"/pod.env "$STATE_DIR"/pod-*.env 2>/dev/null || true
     echo "# ledger pod total: \$$(ledger_total) of \$$CAP_USD"
     ;;
