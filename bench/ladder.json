@@ -1,0 +1,343 @@
+{
+  "schema": "bounds-bench/ladder/v1",
+  "targets": [
+    {
+      "name": "7λ",
+      "n": 78401,
+      "note": "G6a LDOS at L = 7λ, λ/40 pixels: 78,400 pixels + 1"
+    },
+    {
+      "name": "100λ²",
+      "n": 160000,
+      "note": "G6 100 λ² design region, about 160,000 pixels"
+    }
+  ],
+  "axis": "n is the Hermitian dimension of the PSD block: pixels + 1 for LDOS, the complex size for embedded instances. SDPA-path components see n_real = 2n.",
+  "suites": {
+    "certifier-synth-herm": {
+      "component": "certifier",
+      "kind": "certifier-synth",
+      "family": "herm",
+      "tiers": {
+        "micro": [
+          500
+        ],
+        "fast": [
+          250,
+          354,
+          500,
+          595,
+          707,
+          841,
+          1000,
+          1189
+        ],
+        "pod": [
+          1414,
+          2000,
+          2828,
+          4000,
+          5657,
+          8000,
+          11314,
+          16000
+        ]
+      }
+    },
+    "certifier-synth-ldos": {
+      "component": "certifier",
+      "kind": "certifier-synth",
+      "family": "ldos",
+      "tiers": {
+        "micro": [
+          500
+        ],
+        "fast": [
+          256,
+          361,
+          500,
+          576,
+          729,
+          841,
+          1024
+        ],
+        "pod": [
+          1444,
+          2025,
+          2809,
+          4096,
+          5625,
+          8100,
+          11236,
+          16129
+        ]
+      }
+    },
+    "certifier-dense-synth": {
+      "component": "certifier",
+      "kind": "certifier-dense",
+      "threads": {
+        "desktop": 8,
+        "pod": 16
+      },
+      "tiers": {
+        "micro": [
+          2000
+        ],
+        "fast": [
+          500,
+          707,
+          1000,
+          1414,
+          2000,
+          2828,
+          4000
+        ],
+        "pod": [
+          5657,
+          8000,
+          11314,
+          16000,
+          22627
+        ]
+      }
+    },
+    "certifier-fixtures": {
+      "component": "certifier",
+      "kind": "certifier-file",
+      "tiers": {
+        "fast": [
+          {
+            "id": "g0-maxeig-real",
+            "sdpa": "instances/g0-maxeig-real.dat-s",
+            "meta": "instances/g0-maxeig-real.json",
+            "y": "runs/20261101T234524Z-cpu-g0-maxeig-real-csdp/y.txt",
+            "reference_certificate": "runs/20261101T234524Z-cpu-g0-maxeig-real-csdp/certificate.json",
+            "family": "g0"
+          },
+          {
+            "id": "g0-maxeig-herm",
+            "sdpa": "instances/g0-maxeig-herm.dat-s",
+            "meta": "instances/g0-maxeig-herm.json",
+            "y": "runs/20261101T234524Z-cpu-g0-maxeig-herm-csdp/y.txt",
+            "reference_certificate": "runs/20261101T234524Z-cpu-g0-maxeig-herm-csdp/certificate.json",
+            "family": "g0"
+          },
+          {
+            "id": "g0-lp-minimax",
+            "sdpa": "instances/g0-lp-minimax.dat-s",
+            "meta": "instances/g0-lp-minimax.json",
+            "y": "runs/20261101T234525Z-cpu-g0-lp-minimax-csdp/y.txt",
+            "reference_certificate": "runs/20261101T234525Z-cpu-g0-lp-minimax-csdp/certificate.json",
+            "family": "g0"
+          },
+          {
+            "id": "g0-qcqp-shor",
+            "sdpa": "instances/g0-qcqp-shor.dat-s",
+            "meta": "instances/g0-qcqp-shor.json",
+            "y": "runs/20261101T234525Z-cpu-g0-qcqp-shor-csdp/y.txt",
+            "reference_certificate": "runs/20261101T234525Z-cpu-g0-qcqp-shor-csdp/certificate.json",
+            "family": "g0"
+          },
+          {
+            "id": "g1-modeconv-60x96",
+            "sdpa": "instances/g1-modeconv-60x96.dat-s",
+            "meta": "instances/g1-modeconv-60x96.json",
+            "y": "runs/20261102T000121Z-cpu-g1-modeconv-60x96-csdp/y.txt",
+            "reference_certificate": "runs/20261102T000121Z-cpu-g1-modeconv-60x96-csdp/certificate.json",
+            "size": {
+              "n": 401,
+              "pixels": 400
+            },
+            "family": "g1"
+          },
+          {
+            "id": "g4-ldos-L0p5-imchi4",
+            "sdpa": "instances/g4-ldos-L0p5-imchi4.dat-s",
+            "meta": "instances/g4-ldos-L0p5-imchi4.json",
+            "y": "runs/20261102T020808Z-cpu-g4-ldos-L0p5-imchi4-csdp/y.txt",
+            "reference_certificate": "runs/20261102T020808Z-cpu-g4-ldos-L0p5-imchi4-csdp/certificate.json",
+            "size": {
+              "n": 401,
+              "pixels": 400,
+              "L": 0.5
+            },
+            "family": "g4"
+          }
+        ]
+      }
+    },
+    "solver-operator": {
+      "component": "solver-rs",
+      "kind": "solver-operator",
+      "tiers": {
+        "micro": [
+          {
+            "id": "g1-modeconv-60x96",
+            "sdpa": "instances/g1-modeconv-60x96.dat-s",
+            "rank": 41,
+            "reps": 50,
+            "size": {
+              "n": 401,
+              "pixels": 400
+            },
+            "family": "g1"
+          }
+        ],
+        "fast": [
+          {
+            "id": "maxcut-50",
+            "sdpa": "solver-rs/fixtures/maxcut-50.dat-s",
+            "rank": 20,
+            "reps": 40000,
+            "size": {
+              "n": 50
+            },
+            "family": "maxcut"
+          },
+          {
+            "id": "maxcut-100",
+            "sdpa": "solver-rs/fixtures/maxcut-100.dat-s",
+            "rank": 20,
+            "reps": 20000,
+            "size": {
+              "n": 100
+            },
+            "family": "maxcut"
+          },
+          {
+            "id": "maxcut-200",
+            "sdpa": "solver-rs/fixtures/maxcut-200.dat-s",
+            "rank": 20,
+            "reps": 10000,
+            "size": {
+              "n": 200
+            },
+            "family": "maxcut"
+          },
+          {
+            "id": "maxcut-400",
+            "sdpa": "solver-rs/fixtures/maxcut-400.dat-s",
+            "rank": 20,
+            "reps": 5000,
+            "size": {
+              "n": 400
+            },
+            "family": "maxcut"
+          },
+          {
+            "id": "phase-50",
+            "sdpa": "solver-rs/fixtures/phase-50.dat-s",
+            "rank": 20,
+            "reps": 20000,
+            "complex_native": true,
+            "size": {
+              "n": 50
+            },
+            "family": "phase"
+          },
+          {
+            "id": "phase-100",
+            "sdpa": "solver-rs/fixtures/phase-100.dat-s",
+            "rank": 20,
+            "reps": 10000,
+            "complex_native": true,
+            "size": {
+              "n": 100
+            },
+            "family": "phase"
+          },
+          {
+            "id": "phase-200",
+            "sdpa": "solver-rs/fixtures/phase-200.dat-s",
+            "rank": 20,
+            "reps": 5000,
+            "complex_native": true,
+            "size": {
+              "n": 200
+            },
+            "family": "phase"
+          },
+          {
+            "id": "phase-400",
+            "sdpa": "solver-rs/fixtures/phase-400.dat-s",
+            "rank": 20,
+            "reps": 2000,
+            "complex_native": true,
+            "size": {
+              "n": 400
+            },
+            "family": "phase"
+          },
+          {
+            "id": "g1-modeconv-60x96",
+            "sdpa": "instances/g1-modeconv-60x96.dat-s",
+            "rank": 41,
+            "reps": 50,
+            "size": {
+              "n": 401,
+              "pixels": 400
+            },
+            "family": "g1"
+          },
+          {
+            "id": "g1-modeconv-120x192",
+            "sdpa": "instances/g1-modeconv-120x192.dat-s",
+            "rank": 41,
+            "reps": 10,
+            "size": {
+              "n": 1601,
+              "pixels": 1600
+            },
+            "family": "g1"
+          }
+        ],
+        "pod": []
+      }
+    },
+    "solver-g1": {
+      "component": "solver-rs",
+      "kind": "solver-solve",
+      "tiers": {
+        "fast": [
+          {
+            "id": "g1-modeconv-60x96",
+            "sdpa": "instances/g1-modeconv-60x96.dat-s",
+            "meta": "instances/g1-modeconv-60x96.json",
+            "args": [
+              "--row-scaling",
+              "--tol",
+              "1e-9",
+              "--max-outer",
+              "12"
+            ],
+            "reference": 0.9786449699129363,
+            "size": {
+              "n": 401,
+              "pixels": 400
+            },
+            "family": "g1"
+          }
+        ],
+        "pod": [
+          {
+            "id": "g1-modeconv-60x96",
+            "sdpa": "instances/g1-modeconv-60x96.dat-s",
+            "meta": "instances/g1-modeconv-60x96.json",
+            "args": [
+              "--row-scaling",
+              "--tol",
+              "1e-9"
+            ],
+            "reference": 0.9786449699129363,
+            "size": {
+              "n": 401,
+              "pixels": 400
+            },
+            "family": "g1"
+          }
+        ]
+      }
+    }
+  }
+}

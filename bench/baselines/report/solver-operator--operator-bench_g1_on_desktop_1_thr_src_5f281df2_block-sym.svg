@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 430" width="820" height="430" font-family="system-ui, sans-serif" font-size="12">
+<style>
+.bg{fill:#fcfcfb} text{fill:#52514e} .t{fill:#0b0b0b;font-weight:600;font-size:14px} .grid{stroke:#e4e3df} .ref{stroke:#52514e} .lT{stroke:#0b0b0b} .pT{fill:#0b0b0b} .ring{stroke:#fcfcfb} .l0{stroke:#2a78d6} .p0{fill:#2a78d6} .l1{stroke:#eb6834} .p1{fill:#eb6834} .l2{stroke:#1baf7a} .p2{fill:#1baf7a} .l3{stroke:#eda100} .p3{fill:#eda100} .l4{stroke:#e87ba4} .p4{fill:#e87ba4} .l5{stroke:#008300} .p5{fill:#008300} .l6{stroke:#6250d6} .p6{fill:#6250d6} .l7{stroke:#e34948} .p7{fill:#e34948}
+@media (prefers-color-scheme: dark){.bg{fill:#1a1a19} text{fill:#c3c2b7} .t{fill:#f0efec} .grid{stroke:#383835} .ref{stroke:#c3c2b7} .lT{stroke:#f0efec} .pT{fill:#f0efec} .ring{stroke:#1a1a19} .l0{stroke:#3987e5} .p0{fill:#3987e5} .l1{stroke:#d95926} .p1{fill:#d95926} .l2{stroke:#199e70} .p2{fill:#199e70} .l3{stroke:#c98500} .p3{fill:#c98500} .l4{stroke:#d55181} .p4{fill:#d55181} .l5{stroke:#008300} .p5{fill:#008300} .l6{stroke:#9085e9} .p6{fill:#9085e9} .l7{stroke:#e66767} .p7{fill:#e66767}}
+</style>
+<rect class="bg" width="820" height="430"/>
+<text class="t" x="70" y="22">solver-operator: operator-bench g1 on desktop 1 thr src 5f281df2 block=sym</text>
+<text x="70" y="40">seconds per inner_iteration, log-log; points measured, solid = fit range, dashed = extrapolation</text>
+<line x1="70" x2="640" y1="373.9" y2="373.9" class="grid"/>
+<text x="64" y="377.9" text-anchor="end">1 ms</text>
+<line x1="70" x2="640" y1="237.8" y2="237.8" class="grid"/>
+<text x="64" y="241.8" text-anchor="end">1 s</text>
+<line x1="70" x2="640" y1="157.1" y2="157.1" class="grid"/>
+<text x="64" y="161.1" text-anchor="end">1 min</text>
+<line x1="70" x2="640" y1="76.4" y2="76.4" class="grid"/>
+<text x="64" y="80.4" text-anchor="end">1 h</text>
+<line x1="172.9" x2="172.9" y1="56" y2="384" class="grid"/>
+<text x="172.9" y="400" text-anchor="middle">1,000</text>
+<line x1="374.4" x2="374.4" y1="56" y2="384" class="grid"/>
+<text x="374.4" y="400" text-anchor="middle">10,000</text>
+<line x1="575.9" x2="575.9" y1="56" y2="384" class="grid"/>
+<text x="575.9" y="400" text-anchor="middle">100,000</text>
+<text x="355" y="422" text-anchor="middle">n (Hermitian dimension)</text>
+<line x1="554.6" x2="554.6" y1="56" y2="384" class="ref" stroke-dasharray="2 3"/>
+<text x="551.6" y="66" text-anchor="end">7λ</text>
+<line x1="617.0" x2="617.0" y1="56" y2="384" class="ref" stroke-dasharray="2 3"/>
+<text x="614.0" y="66" text-anchor="end">100λ²</text>
+<path d="M93.0,335.1 L214.1,273.8" class="lT" stroke-width="2" fill="none"/>
+<path d="M214.1,273.8 L617.0,69.7" class="lT" stroke-width="2" fill="none" stroke-dasharray="6 4"/>
+<circle cx="93.0" cy="335.1" r="4" class="pT ring" stroke-width="2"><title>total n=401: 7.14 ms</title></circle>
+<circle cx="214.1" cy="273.8" r="4" class="pT ring" stroke-width="2"><title>total n=1601: 161 ms</title></circle>
+<line x1="650" x2="666" y1="60" y2="60" class="lT" stroke-width="2"/>
+<text x="670" y="64">total k=2.25</text>
+<path d="M93.0,354.3 L214.1,291.6" class="l1" stroke-width="2" fill="none"/>
+<path d="M214.1,291.6 L617.0,83.3" class="l1" stroke-width="2" fill="none" stroke-dasharray="6 4"/>
+<circle cx="93.0" cy="354.3" r="4" class="p1 ring" stroke-width="2"><title>spmv_a n=401: 2.7 ms</title></circle>
+<circle cx="214.1" cy="291.6" r="4" class="p1 ring" stroke-width="2"><title>spmv_a n=1601: 64.9 ms</title></circle>
+<line x1="650" x2="666" y1="78" y2="78" class="l1" stroke-width="2"/>
+<text x="670" y="82">spmv_a k=2.30</text>
+<path d="M93.0,360.6 L214.1,296.5" class="l0" stroke-width="2" fill="none"/>
+<path d="M214.1,296.5 L617.0,83.4" class="l0" stroke-width="2" fill="none" stroke-dasharray="6 4"/>
+<circle cx="93.0" cy="360.6" r="4" class="p0 ring" stroke-width="2"><title>outer_product n=401: 1.96 ms</title></circle>
+<circle cx="214.1" cy="296.5" r="4" class="p0 ring" stroke-width="2"><title>outer_product n=1601: 50.6 ms</title></circle>
+<line x1="650" x2="666" y1="96" y2="96" class="l0" stroke-width="2"/>
+<text x="670" y="100">outer_product k=2.35</text>
+<path d="M93.0,370.3 L214.1,310.2" class="l2" stroke-width="2" fill="none"/>
+<path d="M214.1,310.2 L617.0,110.2" class="l2" stroke-width="2" fill="none" stroke-dasharray="6 4"/>
+<circle cx="93.0" cy="370.3" r="4" class="p2 ring" stroke-width="2"><title>spmm_s n=401: 1.2 ms</title></circle>
+<circle cx="214.1" cy="310.2" r="4" class="p2 ring" stroke-width="2"><title>spmm_s n=1601: 25.3 ms</title></circle>
+<line x1="650" x2="666" y1="114" y2="114" class="l2" stroke-width="2"/>
+<text x="670" y="118">spmm_s k=2.21</text>
+<path d="M93.0,368.9 L214.1,314.8" class="l3" stroke-width="2" fill="none"/>
+<path d="M214.1,314.8 L617.0,134.8" class="l3" stroke-width="2" fill="none" stroke-dasharray="6 4"/>
+<circle cx="93.0" cy="368.9" r="4" class="p3 ring" stroke-width="2"><title>spmv_at n=401: 1.29 ms</title></circle>
+<circle cx="214.1" cy="314.8" r="4" class="p3 ring" stroke-width="2"><title>spmv_at n=1601: 20 ms</title></circle>
+<line x1="650" x2="666" y1="132" y2="132" class="l3" stroke-width="2"/>
+<text x="670" y="136">spmv_at k=1.98</text>
+</svg>

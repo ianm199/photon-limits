@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "bounds-bench/metrics/v1",
+  "title": "bounds bench metrics record, v1",
+  "description": "One JSON object per line: one component run on one instance (one rung of the size ladder, one repeat). Components may write these themselves; bench/run derives them from component traces otherwise. Unknown keys are allowed; consumers ignore them.",
+  "type": "object",
+  "required": ["schema", "run_id", "suite", "tier", "time", "component", "mode", "source", "host", "threads", "instance", "work", "wall_s", "phase_total_s", "phases", "mem", "result", "exit_code"],
+  "properties": {
+    "schema": {"const": "bounds-bench/metrics/v1"},
+    "run_id": {"type": "string", "description": "<UTC stamp>-<suite>-<tier>; one per bench/run invocation"},
+    "suite": {"type": "string", "description": "key in bench/ladder.json"},
+    "tier": {"enum": ["micro", "fast", "pod"]},
+    "time": {"type": "string", "format": "date-time", "description": "UTC, when the rung started"},
+    "component": {"enum": ["certifier", "solver-rs", "builder", "culorads", "cuhallar"]},
+    "mode": {"type": "string", "description": "how the component ran: sdpa | dense-ldos | operator-bench | solve | build"},
+    "source": {
+      "type": "object",
+      "required": ["git_sha", "ref", "dirty", "tree_sha256"],
+      "properties": {
+        "git_sha": {"type": "string", "description": "commit of the repository at run time"},
+        "ref": {"type": "string", "description": "'worktree' or the git ref the component was built from"},
+        "dirty": {"type": "boolean", "description": "worktree build with uncommitted changes in the component directory"},
+        "tree_sha256": {"type": "string", "description": "sha256 over the component's source files (paths + bytes), excluding target/ and runs/"},
+        "build": {"type": "object", "description": "profile, rustflags, toolchain"}
+      }
+    },
+    "host": {
+      "type": "object",
+      "required": ["hostname", "cpu_model", "logical_cpus"],
+      "properties": {
+        "hostname": {"type": "string"},
+        "cpu_model": {"type": "string"},
+        "logical_cpus": {"type": "integer"},
+        "mem_gb": {"type": ["number", "null"]},
+        "gpu": {"type": ["string", "null"]},
+        "kernel": {"type": "string"},
+        "pod": {"type": ["object", "null"], "description": "{instance_type, slot} on a Sandbox pod, null on the desktop"}
+      }
+    },
+    "threads": {"type": "object", "required": ["used"], "properties": {"used": {"type": "integer"}, "env": {"type": "object"}}},
+    "repeat": {"type": "integer", "minimum": 0},
+    "instance": {
+      "type": "object",
+      "required": ["id", "family", "size"],
+      "properties": {
+        "id": {"type": "string"},
+        "family": {"type": "string", "description": "herm | ldos (synthetic), g0 | g1 | g4 | g5b (physics), maxcut | phase (solver fixtures)"},
+        "sha256": {"type": ["string", "null"], "description": "sha256 of the SDPA file or the dense spec"},
+        "size": {
+          "type": "object",
+          "description": "n is the fit axis: Hermitian dimension of the largest PSD block (pixels + 1 for LDOS). n_real is what an SDPA-path component sees (2n for embedded complex blocks).",
+          "properties": {
+            "n": {"type": ["integer", "null"]},
+            "n_real": {"type": ["integer", "null"]},
+            "m": {"type": ["integer", "null"]},
+            "pixels": {"type": ["integer", "null"]},
+            "L": {"type": ["number", "null"], "description": "design-region side in wavelengths"},
+            "rank": {"type": ["integer", "array", "null"]},
+            "n_block": {"type": ["integer", "null"]}
+          }
+        },
+        "files": {"type": "object"}
+      }
+    },
+    "work": {
+      "type": "object",
+      "required": ["unit", "count"],
+      "description": "What one measurement covers. Per-unit cost = phase seconds / count.",
+      "properties": {
+        "unit": {"enum": ["certificate", "inner_iteration", "solve", "build", "run"]},
+        "count": {"type": "number"},
+        "outer_iters": {"type": "integer"},
+        "inner_iters": {"type": "integer"}
+      }
+    },
+    "wall_s": {"type": ["number", "null"], "description": "process wall time, measured by bench around the CLI"},
+    "cpu_s": {"type": ["number", "null"], "description": "user + system seconds of the process tree (wait4)"},
+    "phase_total_s": {"type": ["number", "null"], "description": "sum of phases[].seconds; the number fits and regressions use"},
+    "load1": {"type": "object", "description": "1-minute load average before and after; context for noise on a shared host"},
+    "phases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "seconds", "source"],
+        "properties": {
+          "name": {"type": "string", "description": "certifier: parse, assemble, estimate, symbolic, factor, extract, fill, residual, exact, hash, other. solver-rs: its kernel names plus untimed_in_iter and setup_and_certify"},
+          "seconds": {"type": "number"},
+          "clock": {"enum": ["wall", "task-clock"], "description": "task-clock = on-CPU seconds from perf samples / Hz"},
+          "share": {"type": ["number", "null"], "description": "seconds / phase_total_s"},
+          "source": {"enum": ["self", "perf", "derived", "model", "process"], "description": "self = the component's own trace"},
+          "samples": {"type": "integer"},
+          "calls": {"type": ["integer", "null"]},
+          "flops": {"type": ["number", "null"], "description": "floating-point operations in this phase, counted by the component or by the stated model"},
+          "bytes": {"type": ["number", "null"], "description": "bytes moved (read + written) by the stated model"},
+          "flop_rate": {"type": ["number", "null"]},
+          "byte_rate": {"type": ["number", "null"]},
+          "model": {"type": "string", "description": "how flops/bytes were computed when not counted by the component"}
+        }
+      }
+    },
+    "flops": {"type": ["number", "null"]},
+    "flop_rate": {"type": ["number", "null"], "description": "flops / phase_total_s"},
+    "bytes_moved": {"type": ["number", "null"]},
+    "mem": {
+      "type": "object",
+      "properties": {
+        "peak_rss_bytes": {"type": ["number", "null"]},
+        "peak_gpu_bytes": {"type": ["number", "null"]},
+        "operator_bytes": {"type": ["number", "null"]},
+        "resident_bytes": {"type": ["object", "null"]}
+      }
+    },
+    "result": {
+      "type": "object",
+      "description": "Numbers the run produced. Only certified_bound is a bound; raw_bound is not.",
+      "properties": {
+        "status": {"type": ["string", "null"]},
+        "raw_bound": {"type": ["number", "null"]},
+        "certified_bound": {"type": ["number", "null"]},
+        "delta": {"type": ["number", "null"], "description": "max(0, -proven lambda_min(F(y)))"},
+        "R": {"type": ["number", "null"], "description": "c_nu / lambda_min(F_nu): what one unit of delta costs the bound"},
+        "reference": {"type": ["number", "null"]},
+        "reference_kind": {"type": "string"},
+        "gap_to_reference": {"type": ["number", "null"], "description": "certified_bound - reference"},
+        "method": {"type": ["string", "null"], "description": "certifier path used on the largest block: dense | sparse"},
+        "certifier_source_sha256": {"type": ["string", "null"]}
+      }
+    },
+    "exit_code": {"type": ["integer", "null"]},
+    "notes": {"type": "array", "items": {"type": "string"}}
+  }
+}

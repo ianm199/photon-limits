@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# bench/run: see bench/README.md.
+set -euo pipefail
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ -n "${BENCH_POD_TYPE:-}" ] || [ -n "${BENCH_NO_NIX:-}" ]; then
+  exec python3 "$here/lib/bench.py" run "$@"
+fi
+exec "$here/env.sh" python3 "$here/lib/bench.py" run "$@"
