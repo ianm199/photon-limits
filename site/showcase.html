@@ -141,6 +141,8 @@ footer { border-top: 1px solid var(--line); padding-top: 14px; color: var(--mute
 .dive .tally .fill.bad { background: var(--bad); }
 .dive .mono { font-family: var(--f-mono); font-size: .92em; }
 @media (max-width: 520px) { .dive .tally > div { grid-template-columns: 1fr auto; } .dive .tally .track { grid-column: 1 / -1; grid-row: 2; } }
+.convfront { display: grid; gap: 6px; border-top: 1px dashed var(--line); padding-top: 10px; }
+.convfront em { font: 500 11.5px var(--f-mono); font-style: normal; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 </style>
 
 <div class="page">
@@ -363,6 +365,24 @@ footer { border-top: 1px solid var(--line); padding-top: 14px; color: var(--mute
             </div>
             <div class="readout"><span><em>Pixels</em><b id="chip-px">400</b></span><span><em>Best real design</em><b id="chip-best">96.6%</b></span><span><em>Proven ceiling</em><b id="chip-ceil" class="acc">97.9%</b></span></div>
             <p class="sizenote" id="chip-note">The size Stanford published. Best design 96.59%, proven ceiling 97.86%: at most 1.3 points of headroom left.</p>
+            <div class="convfront">
+              <em>Where the mode-converter frontier is · design pixels, log scale</em>
+              <div style="overflow-x:auto">
+                <svg viewBox="0 0 700 132" role="img" aria-label="Log scale of design pixels. Published tight bounds: Stanford 400 on this problem, DTU about 1,849 on a different mode converter; Stanford's looser method reached 63,001 variables. This project: certified at 400 and 1,600; real designs but no proven ceiling yet at 1,560 and 3,660." style="display:block;width:100%;min-width:560px;height:auto">
+                  <g stroke="#24313d"><line x1="30" y1="40" x2="670" y2="40"/><line x1="30" y1="80" x2="670" y2="80"/></g>
+                  <g fill="#9aaab8" font-family="IBM Plex Mono, monospace" font-size="11" text-anchor="middle"><text x="30" y="127">100</text><text x="243.3" y="127">1,000</text><text x="456.7" y="127">10,000</text><text x="660" y="127">100,000</text></g>
+                  <g fill="#9aaab8" font-family="IBM Plex Sans, sans-serif" font-size="11.5"><text x="30" y="16">Published</text><text x="30" y="64" fill="#5eead4">This project</text></g>
+                  <g fill="#7d8b99"><circle cx="158.4" cy="40" r="6"/><circle cx="300.3" cy="40" r="6"/></g>
+                  <circle cx="627.1" cy="40" r="6" fill="none" stroke="#7d8b99" stroke-width="1.5" stroke-dasharray="3 2"/>
+                  <g fill="#c9d4de" font-family="IBM Plex Mono, monospace" font-size="10.5" text-anchor="middle"><text x="158.4" y="30">Stanford 400</text><text x="300.3" y="30">DTU ~1,849*</text><text x="600" y="30">Stanford, looser: 63,001</text></g>
+                  <line x1="300.3" y1="22" x2="300.3" y2="96" stroke="#ff8a9b" stroke-width="1.2" stroke-dasharray="4 3"/>
+                  <g fill="#2dd4bf"><circle cx="158.4" cy="80" r="6"/><circle cx="286.9" cy="80" r="6"/></g>
+                  <g fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-dasharray="3 2"><circle cx="284.5" cy="80" r="9"/><circle cx="363.5" cy="80" r="7"/></g>
+                  <g fill="#5eead4" font-family="IBM Plex Mono, monospace" font-size="10.5" text-anchor="middle"><text x="158.4" y="99">400 ✓</text><text x="286" y="99">1,600 ✓</text><text x="286" y="111">1,560 open</text><text x="372" y="99">3,660 open</text></g>
+                </svg>
+              </div>
+              <p class="sizenote">Filled points have a proven ceiling; hollow ones have a real design but no proven ceiling yet. The dashed red line is the largest published tight mode-converter bound. *DTU's problem is a different mode converter, so it marks the field's frontier, not a direct comparison. Stanford's 63,001 used a weaker kind of bound. On this problem, the project matches the published size and its finer-grid check goes 4× past it; passing DTU's size needs the 3,660 ceiling proven.</p>
+            </div>
           </div>
           <figcaption>The glowing bands are the light. It comes in as one lobe and has to leave as two lobes of opposite sign. The raised blocks in the square are silicon pixels, and the gaps are glass. The pattern here is made up; the optimizer's real design looks similarly irregular.</figcaption>
         </figure>
