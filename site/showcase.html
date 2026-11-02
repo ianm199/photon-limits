@@ -325,10 +325,10 @@ h4.sub { font-family: var(--f-body); font-size: 16px; font-weight: 600; margin: 
           <text x="460" y="138.0" class="c-lab c-ourt" text-anchor="end">ours 6% lower</text>
           <text x="528" y="138.5" class="c-lab c-ourd">204.8–219.9: true value</text>
           <text x="528" y="152.5" class="c-lab c-ourd">lies here; proven end shown</text>
-          <circle cx="658" cy="73.2" r="5" class="c-est"/>
-          <text x="670" y="95.2" class="c-lab c-ourt">≈ 700</text>
-          <text x="670" y="109.2" class="c-lab c-ourd">solver estimate,</text>
-          <text x="670" y="123.2" class="c-lab c-ourd">not yet proven</text>
+          <circle cx="658" cy="73.2" r="5" class="c-our"/>
+          <text x="670" y="95.2" class="c-lab c-ourt">699.7 proven</text>
+          <text x="670" y="109.2" class="c-lab c-ourd">theirs about 12%</text>
+          <text x="670" y="123.2" class="c-lab c-ourd">higher</text>
           <text x="792" y="80.1" class="c-lab c-ourd" text-anchor="middle">ours: in progress</text>
           <text x="780" y="36.1" class="c-lab c-pubt" text-anchor="end">bars: read from their figure</text>
             </svg>
@@ -613,7 +613,7 @@ end</code></pre>
 
       <div class="beat">
         <div class="col">
-          <h3>The published ceiling looks 10–20% too loose</h3>
+          <h3>The published ceiling is provably 10–14% too loose at 3 wavelengths</h3>
           <p>Princeton's 2025 paper gives ceilings for the emitter at each size, using its looser shortcut. At the same sizes, the tightest version comes out clearly lower. Proven numbers and likely numbers are kept apart here, because only the proven ones count yet:</p>
         </div>
         <div class="tbl-wrap">
@@ -621,12 +621,12 @@ end</code></pre>
             <thead><tr><th>Square width, low loss</th><th class="num">Princeton's ceiling</th><th class="num">Ours, proven</th><th class="num">Ours, likely true value</th><th class="num">How much higher theirs is</th></tr></thead>
             <tbody>
               <tr><td>2 wavelengths</td><td class="num">235 ± 10</td><td class="num">219.9</td><td class="num">≈ 205</td><td class="num">2–10% proven · ≈ 15–20% likely</td></tr>
-              <tr><td>3 wavelengths</td><td class="num">782 ± 15</td><td class="num">in progress</td><td class="num">≈ 700</td><td class="num">≈ 12% likely</td></tr>
+              <tr><td>3 wavelengths</td><td class="num">782 ± 15</td><td class="num">699.7</td><td class="num">≈ 700</td><td class="num">10–14% proven</td></tr>
             </tbody>
           </table>
         </div>
         <div class="col">
-          <p>The ± values are how precisely their plot can be read, not error bars from their paper. Their ceiling isn't wrong; it's valid but looser than necessary. Why it matters: a ceiling tells designers how much room is left. If the true limit is 15–20% lower than the published one, real designs are much closer to the limit than people thought, and the gap seems to grow with size. A fix to the checker that is running now should turn the "likely" column into proven numbers.</p>
+          <p>The ± values are how precisely their plot can be read, not error bars from their paper. Their ceiling isn't wrong; it's valid but looser than necessary. Why it matters: a ceiling tells designers how much room is left. If the true limit is 15–20% lower than the published one, real designs are much closer to the limit than people thought, and the gap seems to grow with size. A sharper checker has now proven the 3-wavelength row. A quick re-solve should do the same for 2 wavelengths, where the likely gap is 15–20%.</p>
         </div>
       </div>
 
