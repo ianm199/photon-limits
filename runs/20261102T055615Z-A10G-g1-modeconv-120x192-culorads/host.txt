@@ -1,0 +1,10 @@
+CPU(s):                                  4
+Model name:                              AMD EPYC 7R32
+    Max Clocks
+        Graphics                                       : 1710 MHz
+        SM                                             : 1710 MHz
+        Memory                                         : 6251 MHz
+        Video                                          : 1500 MHz
+    Max Customer Boost Clocks
+name, memory.total [MiB], clocks.max.sm [MHz], clocks.max.memory [MHz]
+NVIDIA A10G, 23028 MiB, 1710 MHz, 6251 MHz

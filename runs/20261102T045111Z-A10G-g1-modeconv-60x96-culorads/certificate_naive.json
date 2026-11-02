@@ -1,0 +1,66 @@
+{
+  "block_sizes": [
+    801,
+    -801
+  ],
+  "blocks": [
+    {
+      "block": 1,
+      "corrected_lambda_min_lower_bound": 7.586458816937296e-7,
+      "corrected_weyl_lower_bound": 7.58645881158012e-7,
+      "d_lower_bound": 0.9999999999990891,
+      "lambda_min_estimate": -0.000015272893301037087,
+      "lambda_min_lower_bound": -0.000015298236099295105,
+      "method": "dense: faer eigvalsh estimate + faer LLT witness + verified residual",
+      "proof_slack": 2.534279825801812e-8,
+      "size": 801
+    },
+    {
+      "block": 2,
+      "corrected_lambda_min_lower_bound": 0.00001605936032015292,
+      "corrected_weyl_lower_bound": 0.00001605936032015292,
+      "d_lower_bound": 0.9999999999999993,
+      "lambda_min_estimate": 2.4783396851890576e-9,
+      "lambda_min_lower_bound": 2.478339685189056e-9,
+      "method": "diagonal: min_i (a_ii - err_i)",
+      "proof_slack": 1.6543612251060553e-24,
+      "size": -801
+    }
+  ],
+  "c_nu": 2300.0,
+  "certified_objective": 978.680981105486,
+  "certified_physical_bound": 978.680981105486,
+  "certifier": {
+    "name": "certify",
+    "source_sha256": "ec3fa136dec64452f65ffa55db8b8547c8168ce6e19341ee62d02fe2fc26a36e",
+    "version": "0.1.0"
+  },
+  "correction": {
+    "applied": true,
+    "attempts": 1,
+    "objective_increase": 0.03693082855507581,
+    "t": 0.000016056881980467745,
+    "y_nu_corrected": 0.000016059360320152933,
+    "y_nu_raw": 2.4783396851890576e-9
+  },
+  "d": 0.9999999999990891,
+  "delta": 0.000015298236099295105,
+  "identity_direction_index": 802,
+  "inputs": {
+    "meta_sha256": "ea38498a310775353689bd53896bb0665026db260ecc63e4e0f667bd727155d9",
+    "sdpa_sha256": "478da78751575740ece05f9699f7853e2fbf924158d0bbccd2a45271fffa33fd",
+    "y_sha256": "727007a2854c5404ebb25e5eaee16b4fdc0a8e41066614ce61e450f3efc49f68"
+  },
+  "lambda_min_estimate": -0.000015272893301037087,
+  "lambda_min_lower_bound": -0.000015298236099295105,
+  "m": 802,
+  "method": "lambda_min lower bounds from Cholesky witnesses with recomputed residuals; correction y' = y + t e_nu with t from Weyl's inequality; F(y') re-verified directly",
+  "physical_bound_direction": "upper",
+  "raw_objective": 978.6440502769309,
+  "rigor": "rigorous: IEEE 754 binary64 round-to-nearest; every bound is checked by an exact residual computation and exact rational arithmetic (see README.md, Guarantee)",
+  "sense": {
+    "offset": "0.0",
+    "scale": "1.0"
+  },
+  "status": "certified"
+}

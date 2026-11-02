@@ -1,0 +1,15 @@
+{
+  "label": "g3-L4-phase2Tol1e-10-rep2",
+  "solver": "culorads",
+  "instance": "g1-modeconv-60x96.dat-s",
+  "instance_sha256": "478da78751575740ece05f9699f7853e2fbf924158d0bbccd2a45271fffa33fd",
+  "gpu": "L4",
+  "driver": "595.112.07",
+  "cuda_driver_api": "13.2",
+  "command": "/workspace/cuLoRADS-1.1.0-linux-x86_64/bin/cuLoRADS --filePath /workspace/in/g1-modeconv-60x96.dat-s --outputPath /workspace/runs/20261102T051431Z-L4-g1-modeconv-60x96-culorads --timeSecLimit 3600 --juliaWarmStart false --phase2Tol 1e-10",
+  "time_limit_s": 3600.0,
+  "start": "2026-11-02T05:14:31Z",
+  "end": "2026-11-02T05:21:08Z",
+  "wall_seconds": 396.483,
+  "exit_code": 0
+}
