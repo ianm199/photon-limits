@@ -43,6 +43,21 @@ pub trait SdpOperator<T: Real> {
     fn apply_s(&self, w: &[T], v: &Factors<T>, out: &mut Factors<T>, prof: &mut Profile);
     /// Smallest eigenpair of block b of S(w), in f64 and solver units.
     fn min_eig(&self, w: &[f64], b: BlockIdx, prof: &mut Profile) -> Result<EigPair, SolverError>;
+    /// The k eigenvectors of block b of S(w) with the smallest eigenvalues,
+    /// or None when the operator cannot form them.
+    fn smallest_eigvecs(
+        &self,
+        _w: &[f64],
+        _b: BlockIdx,
+        _k: usize,
+        _prof: &mut Profile,
+    ) -> Result<Option<Vec<Vec<f64>>>, SolverError> {
+        Ok(None)
+    }
+    /// The diagonal of an LP block of S(w), or None.
+    fn lp_diagonal(&self, _w: &[f64], _b: BlockIdx) -> Option<Vec<f64>> {
+        None
+    }
     /// Bytes held by the operator data.
     fn bytes(&self) -> usize;
 }
@@ -518,6 +533,29 @@ impl<T: Real> SdpOperator<T> for SparseOperator<T> {
 
     fn min_eig(&self, w: &[f64], b: BlockIdx, prof: &mut Profile) -> Result<EigPair, SolverError> {
         eig::min_eig(self, w, b, prof)
+    }
+
+    fn smallest_eigvecs(
+        &self,
+        w: &[f64],
+        b: BlockIdx,
+        k: usize,
+        prof: &mut Profile,
+    ) -> Result<Option<Vec<Vec<f64>>>, SolverError> {
+        eig::smallest_eigvecs(self, w, b, k, prof)
+    }
+
+    fn lp_diagonal(&self, w: &[f64], b: BlockIdx) -> Option<Vec<f64>> {
+        let bd = &self.blocks[b.get()];
+        if bd.kind != BlockKind::Lp {
+            return None;
+        }
+        let (sre, _) = self.block_s_f64(w, b);
+        let mut diag = vec![0.0; bd.n];
+        for (p, &r) in bd.pat_rows.iter().enumerate() {
+            diag[r as usize] = sre[p];
+        }
+        Some(diag)
     }
 
     fn bytes(&self) -> usize {

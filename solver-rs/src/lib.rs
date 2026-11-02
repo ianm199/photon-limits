@@ -4,6 +4,7 @@
 
 pub mod alm;
 pub mod certify;
+pub mod dualio;
 pub mod eig;
 pub mod error;
 pub mod factors;

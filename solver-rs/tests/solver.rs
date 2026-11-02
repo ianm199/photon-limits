@@ -246,3 +246,42 @@ fn dense_path_matches_sparse_path() {
         assert_le!((x - y).abs(), 1e-12 * (1.0 + y.abs()));
     }
 }
+
+#[test]
+fn dual_reader_handles_npy_and_text() {
+    let npy = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../runs/20261102T003035Z-L4-g1-modeconv-60x96-culorads/y.npy");
+    if npy.exists() {
+        let y = solver::dualio::read_dual(&npy).unwrap_or_else(|e| unreachable!("{e}"));
+        assert_eq!(y.len(), 802);
+    }
+    let dir = std::env::temp_dir().join(format!("solver-rs-dualio-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap_or_else(|e| unreachable!("{e}"));
+    let p = dir.join("y.txt");
+    let y = vec![1.5, -2.25e-7, 3.0];
+    std::fs::write(&p, solver::certify::format_dual(&y)).unwrap_or_else(|e| unreachable!("{e}"));
+    assert_eq!(solver::dualio::read_dual(&p).unwrap_or_else(|e| unreachable!("{e}")), y);
+    std::fs::write(&p, "1.0 nan").unwrap_or_else(|e| unreachable!("{e}"));
+    assert_err!(solver::dualio::read_dual(&p));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// A warm start from a poor dual reaches the known answer, and the
+/// predicted certified bound tracks the true optimum from above.
+#[test]
+fn warm_start_polishes_a_poor_dual() {
+    let want = 1302.9643895346196;
+    let path = fixture("lowloss-3");
+    let p = sdpa::read(&path).unwrap_or_else(|e| unreachable!("{e}"));
+    let y0 = vec![2000.0, 0.0];
+    let opts = Options {
+        warm_y: Some(y0),
+        identity: Some(alm::Identity { index: 1, c_nu: p.c[1] }),
+        patience: Some(20),
+        ..Options::default()
+    };
+    let (sol, _) = solve::<f64>(&path, false, &opts);
+    let best = sol.best.unwrap_or_else(|| unreachable!("no predicted bound"));
+    assert_ge!(best.predicted, want * (1.0 - 1e-9));
+    assert_le!(rel(best.predicted, want), 1e-5);
+}

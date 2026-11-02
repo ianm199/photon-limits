@@ -26,7 +26,10 @@ const USAGE: &str = "usage: solver-solve --sdpa X.dat-s --meta X.json [options]
   --no-rank-steps        disable eigenvector rank steps
   --certifier PATH       certifier binary
   --certify-every N      certify y every N outer iterations and at the end
-exit codes: 0 converged, 1 not converged, 2 error, 64 usage";
+  --warm-y PATH          warm-start from an SDPA y (text or .npy), e.g. another solver's dual
+  --target-bound X       stop once the predicted certified bound reaches X
+  --patience N           stop after N outer iterations without a better predicted bound
+exit codes: 0 converged or target reached, 1 otherwise, 2 error, 64 usage";
 
 struct Args {
     sdpa: PathBuf,
@@ -37,6 +40,7 @@ struct Args {
     row_scaling: bool,
     certifier: Option<PathBuf>,
     every: Option<usize>,
+    warm_y: Option<PathBuf>,
     opts: Options,
 }
 
@@ -50,6 +54,7 @@ fn parse_args(raw: &[String]) -> Result<Args, String> {
         row_scaling: false,
         certifier: None,
         every: None,
+        warm_y: None,
         opts: Options::default(),
     };
     let mut it = raw.iter();
@@ -88,6 +93,9 @@ fn parse_args(raw: &[String]) -> Result<Args, String> {
             "--no-rank-steps" => a.opts.rank_steps = false,
             "--certifier" => a.certifier = Some(val()?.into()),
             "--certify-every" => a.every = Some(num(flag, val()?)?),
+            "--warm-y" => a.warm_y = Some(val()?.into()),
+            "--target-bound" => a.opts.target_bound = Some(num(flag, val()?)?),
+            "--patience" => a.opts.patience = Some(num(flag, val()?)?),
             f => return Err(format!("unknown flag {f}")),
         }
     }
@@ -154,6 +162,15 @@ fn main_inner(mut a: Args) -> Result<bool, SolverError> {
     let meta = meta::read(&a.meta, &a.sdpa)?;
     a.opts.sense = meta.sense;
     let problem = sdpa::read(&a.sdpa)?;
+    let nu = meta.identity_direction_index as usize - 1;
+    let c_nu = *problem
+        .c
+        .get(nu)
+        .ok_or_else(|| SolverError::Meta(format!("identity_direction_index {} exceeds m = {}", nu + 1, problem.m)))?;
+    a.opts.identity = Some(alm::Identity { index: nu, c_nu });
+    if let Some(p) = &a.warm_y {
+        a.opts.warm_y = Some(solver::dualio::read_dual(p)?);
+    }
     let model = model::build(&problem, a.complex);
     let prec = if a.f32 { "f32" } else { "f64" };
     let name = meta
@@ -190,6 +207,10 @@ fn main_inner(mut a: Args) -> Result<bool, SolverError> {
         "rho0": a.opts.rho0,
         "rank_factor": a.opts.rank_factor,
         "rank_steps": a.opts.rank_steps,
+        "warm_y": a.warm_y.as_ref().map(|p| p.display().to_string()),
+        "warm_y_sha256": a.warm_y.as_ref().map(|p| meta::file_sha256(p)).transpose()?,
+        "target_bound": a.opts.target_bound,
+        "patience": a.opts.patience,
         "seed": a.opts.seed,
         "deterministic": a.opts.deterministic,
         "sense": a.opts.sense,
@@ -208,6 +229,14 @@ fn main_inner(mut a: Args) -> Result<bool, SolverError> {
         Some(c) if c.iter == sol.last.iter => Some(c.clone()),
         _ => writer.certify(sol.last.iter, &sol.y)?,
     };
+    // Certify the iterate with the best predicted bound too.
+    if let Some(b) = &sol.best {
+        if !writer.cert_records.iter().any(|c| c.iter == b.iter) {
+            writer.certify(b.iter, &b.y)?;
+        }
+        std::fs::write(dir.join("y_best_predicted.txt"), solver::certify::format_dual(&b.y))
+            .map_err(|e| SolverError::io(dir.join("y_best_predicted.txt"), e))?;
+    }
     let best = writer
         .cert_records
         .iter()
@@ -227,6 +256,7 @@ fn main_inner(mut a: Args) -> Result<bool, SolverError> {
         "gap": sol.last.gap,
         "rank": sol.last.rank,
         "final_certificate": final_cert,
+        "best_predicted": sol.best.as_ref().map(|b| json!({"iter": b.iter, "predicted_certified": b.predicted})),
         "best_certified": best.map(|(i, b)| json!({"iter": i, "certified_bound": b})),
         "expected": meta.expected,
     });
@@ -235,5 +265,5 @@ fn main_inner(mut a: Args) -> Result<bool, SolverError> {
     std::fs::write(dir.join("y_final.txt"), solver::certify::format_dual(&sol.y))
         .map_err(|e| SolverError::io(dir.join("y_final.txt"), e))?;
     println!("{}", dir.display());
-    Ok(sol.status == alm::Status::Converged)
+    Ok(matches!(sol.status, alm::Status::Converged | alm::Status::TargetReached))
 }

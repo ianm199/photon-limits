@@ -54,6 +54,22 @@ pub struct Options {
     /// Wall-clock limit in seconds; refused in deterministic mode.
     pub time_limit: Option<f64>,
     pub sense: Sense,
+    /// SDPA y (file units) to warm-start from: λ₀ = −y, and V₀ spans the
+    /// eigenvectors of F(y) with the smallest eigenvalues.
+    pub warm_y: Option<Vec<f64>>,
+    /// The certifier's identity direction, for the predicted certified bound.
+    pub identity: Option<Identity>,
+    /// Stop once the predicted certified bound reaches this value.
+    pub target_bound: Option<f64>,
+    /// Stop after this many outer iterations without a better predicted bound.
+    pub patience: Option<usize>,
+}
+
+/// Identity direction ν (0-based) and its cost c_ν.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Identity {
+    pub index: usize,
+    pub c_nu: f64,
 }
 
 impl Default for Options {
@@ -74,6 +90,10 @@ impl Default for Options {
             deterministic: true,
             time_limit: None,
             sense: Sense { scale: 1.0, offset: 0.0 },
+            warm_y: None,
+            identity: None,
+            target_bound: None,
+            patience: None,
         }
     }
 }
@@ -85,6 +105,8 @@ pub enum Status {
     MaxOuter,
     TimeLimit,
     Stalled,
+    TargetReached,
+    NoImprovement,
 }
 
 #[derive(Clone, Debug)]
@@ -93,9 +115,17 @@ pub struct Solution {
     /// SDPA y in file units.
     pub y: Vec<f64>,
     pub last: IterRecord,
+    /// The iterate with the best predicted certified bound.
+    pub best: Option<Best>,
 }
 
-/// Receives every outer iteration. `y` is the SDPA y in file units.
+#[derive(Clone, Debug)]
+pub struct Best {
+    pub iter: usize,
+    pub y: Vec<f64>,
+    pub predicted: f64,
+}
+
 /// What the penalty update did after an outer iteration.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -105,6 +135,7 @@ pub enum RhoChange {
     Keep,
 }
 
+/// Receives every outer iteration. `y` is the SDPA y in file units.
 pub trait Observer {
     fn iteration(&mut self, rec: &IterRecord, timing: &IterTiming, y: &[f64]) -> Result<(), SolverError>;
 }
@@ -307,9 +338,38 @@ pub fn solve<T: Real, O: SdpOperator<T>>(
         .collect();
     let rank_max: Vec<usize> = layout.blocks.iter().zip(&touching).map(|(s, &t)| s.max_rank(t)).collect();
     let mut rng = Rng::new(opts.seed);
-    let mut v = Factors::<T>::random(&layout, &ranks0, &mut rng);
     let mut prof = Profile::default();
-    let mut lambda = vec![0.0; m];
+
+    // λ_min of F_ν per block (file units), for the predicted certified bound.
+    let identity = match opts.identity {
+        None => None,
+        Some(id) => {
+            if id.index >= m {
+                return Err(SolverError::Options(format!("identity direction {} outside 1..={m}", id.index + 1)));
+            }
+            let mut w = vec![0.0; m + 1];
+            w[id.index + 1] = sc.row[id.index];
+            let mut d = Vec::with_capacity(nb);
+            for bi in 0..nb {
+                let e = op.min_eig(&w, BlockIdx::new(bi), &mut prof)?;
+                let v = e.value / layout.blocks[bi].mult;
+                if !(v > 0.0) {
+                    return Err(SolverError::Options(format!(
+                        "identity direction {} is not positive definite on block {} (lambda_min {v})",
+                        id.index + 1,
+                        bi + 1
+                    )));
+                }
+                d.push(v);
+            }
+            Some((id, d))
+        }
+    };
+
+    let (mut v, mut lambda) = match &opts.warm_y {
+        None => (Factors::<T>::random(&layout, &ranks0, &mut rng), vec![0.0; m]),
+        Some(y0) => warm_start(op, y0, &rank_max, &mut rng, &mut prof)?,
+    };
     let n_total: usize = layout.blocks.iter().map(|s| s.n * s.width()).sum();
     let rho0 = opts.rho0.unwrap_or(1.0 / n_total.max(1) as f64);
     let mut rho = Rho::new(rho0).ok_or_else(|| SolverError::Options(format!("rho0 = {rho0} must be positive")))?;
@@ -328,6 +388,8 @@ pub fn solve<T: Real, O: SdpOperator<T>>(
     let mut last: Option<IterRecord> = None;
     let mut y = vec![0.0; m];
     let mut status = Status::MaxOuter;
+    let mut best: Option<Best> = None;
+    let upper = opts.sense.scale > 0.0;
 
     for k in 1..=opts.max_outer {
         let it_start = Instant::now();
@@ -469,6 +531,24 @@ pub fn solve<T: Real, O: SdpOperator<T>>(
         pinf_prev = pinf;
         let done = pinf <= opts.tol && dinf <= opts.tol && gap <= opts.tol;
 
+        // The certifier shifts y along F_ν by t = max_b max(0, −λ_min,b)/d_b.
+        let predicted = identity.as_ref().map(|(id, d)| {
+            let t = blocks.iter().zip(d).map(|(bd, &db)| (-bd.lambda_min).max(0.0) / db).fold(0.0, f64::max);
+            opts.sense.scale * (dual.0 + id.c_nu * t) + opts.sense.offset
+        });
+        if let Some(p) = predicted {
+            let better = match &best {
+                None => true,
+                Some(b) => {
+                    let margin = 1e-12 * b.predicted.abs();
+                    if upper { p < b.predicted - margin } else { p > b.predicted + margin }
+                }
+            };
+            if better {
+                best = Some(Best { iter: k, y: y.clone(), predicted: p });
+            }
+        }
+
         let delta = prof.since(&p0);
         let rec = IterRecord {
             iter: k,
@@ -488,6 +568,7 @@ pub fn solve<T: Real, O: SdpOperator<T>>(
             primal_obj: primal,
             dual_obj: dual,
             raw_physical_bound: opts.sense.scale * dual.0 + opts.sense.offset,
+            predicted_certified: predicted,
             pinf,
             dinf,
             gap,
@@ -519,6 +600,18 @@ pub fn solve<T: Real, O: SdpOperator<T>>(
             status = Status::Converged;
             break;
         }
+        if let (Some(target), Some(b)) = (opts.target_bound, &best) {
+            if (upper && b.predicted <= target) || (!upper && b.predicted >= target) {
+                status = Status::TargetReached;
+                break;
+            }
+        }
+        if let (Some(p), Some(b)) = (opts.patience, &best) {
+            if k - b.iter >= p {
+                status = Status::NoImprovement;
+                break;
+            }
+        }
         if cap_hit || (stalled && inner_iters == 0) {
             status = Status::Stalled;
             break;
@@ -531,7 +624,135 @@ pub fn solve<T: Real, O: SdpOperator<T>>(
         }
     }
     let last = last.ok_or_else(|| SolverError::Numerical("no outer iteration ran".into()))?;
-    Ok(Solution { status, y, last })
+    Ok(Solution { status, y, last, best })
+}
+
+/// λ₀ = −y in solver units. By complementary slackness X* lives where F(y)
+/// is near singular, so V₀ takes the eigenvectors of each SDP block's
+/// smallest eigenvalues (up to the Pataki rank) and LP entries where F(y) is
+/// small; one scale s fits A(s²V₀V₀ᴴ) to b in least squares.
+fn warm_start<T: Real, O: SdpOperator<T>>(
+    op: &O,
+    y0: &[f64],
+    rank_max: &[usize],
+    rng: &mut Rng,
+    prof: &mut Profile,
+) -> Result<(Factors<T>, Vec<f64>), SolverError> {
+    let layout = op.layout();
+    let m = layout.m;
+    if y0.len() != m {
+        return Err(SolverError::Options(format!("warm y has {} entries, the instance has m = {m}", y0.len())));
+    }
+    if let Some(i) = y0.iter().position(|x| !x.is_finite()) {
+        return Err(SolverError::Options(format!("warm y entry {} is not finite", i + 1)));
+    }
+    let sc = op.scaling();
+    let lambda: Vec<f64> = (0..m).map(|i| -y0[i] * sc.row[i] / sc.obj).collect();
+    let mut w = vec![1.0; m + 1];
+    for i in 0..m {
+        w[i + 1] = -lambda[i];
+    }
+    let ranks: Vec<usize> = layout.blocks.iter().zip(rank_max).map(|(s, &r)| if s.kind == BlockKind::Lp { 1 } else { r }).collect();
+    let mut v = Factors::<T>::random(layout, &ranks, rng);
+    for (bi, spec) in layout.blocks.iter().enumerate() {
+        let b = BlockIdx::new(bi);
+        match spec.kind {
+            BlockKind::Lp => {
+                let Some(diag) = op.lp_diagonal(&w, b) else { continue };
+                let scale = diag.iter().cloned().fold(0.0, |a: f64, x| a.max(x.abs())).max(1e-300);
+                let blk = v.block_mut(b);
+                for (x, d) in blk.iter_mut().zip(&diag) {
+                    *x = T::from_f64(if *d <= 1e-3 * scale { 1.0 } else { 1e-3 });
+                }
+            }
+            BlockKind::Sym | BlockKind::Herm => {
+                let Some(vecs) = op.smallest_eigvecs(&w, b, ranks[bi], prof)? else { continue };
+                let wd = spec.width();
+                let r = ranks[bi];
+                let blk = v.block_mut(b);
+                for (k, u) in vecs.iter().enumerate().take(r) {
+                    for row in 0..spec.n {
+                        for c in 0..wd {
+                            blk[(row * r + k) * wd + c] = T::from_f64(u[row * wd + c]);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    // One scale per block: A(X) = Σ_b s_b a_b, fitted to b with rows weighted
+    // by 1/(1+|b_i|) so a large right-hand side (a trace row) cannot set the
+    // scale of every block.
+    let nb = layout.blocks.len();
+    let b = op.rhs();
+    let mut cols: Vec<Vec<f64>> = Vec::with_capacity(nb);
+    let mut a = vec![T::ZERO; m + 1];
+    for bi in 0..nb {
+        let mut only = v.zeros_like();
+        only.block_mut(BlockIdx::new(bi)).copy_from_slice(v.block(BlockIdx::new(bi)));
+        op.apply_a(&only, None, &mut a, prof);
+        cols.push((0..m).map(|i| a[i + 1].to_f64() / (1.0 + b[i].abs())).collect());
+    }
+    let rhs: Vec<f64> = (0..m).map(|i| b[i] / (1.0 + b[i].abs())).collect();
+    let s = nonneg_lsq(&cols, &rhs);
+    for (bi, &sb) in s.iter().enumerate() {
+        let f = T::from_f64(sb.sqrt());
+        v.block_mut(BlockIdx::new(bi)).iter_mut().for_each(|x| *x *= f);
+    }
+    Ok((v, lambda))
+}
+
+/// Least squares min ‖Σ_j s_j c_j − r‖ over s ≥ 0 for a handful of columns,
+/// by active-set elimination on the normal equations. A column that is all
+/// zero, or whose coefficient would be negative, gets a small positive scale
+/// so its block still has a starting point.
+fn nonneg_lsq(cols: &[Vec<f64>], r: &[f64]) -> Vec<f64> {
+    let k = cols.len();
+    let dot = |a: &[f64], b: &[f64]| a.iter().zip(b).map(|(x, y)| x * y).sum::<f64>();
+    let mut active: Vec<bool> = cols.iter().map(|c| dot(c, c) > 0.0).collect();
+    let mut s = vec![0.0; k];
+    for _ in 0..k {
+        let idx: Vec<usize> = (0..k).filter(|&j| active[j]).collect();
+        let n = idx.len();
+        if n == 0 {
+            break;
+        }
+        // Normal equations G x = h on the active columns, Gaussian elimination
+        // with partial pivoting.
+        let mut g: Vec<Vec<f64>> = idx.iter().map(|&p| idx.iter().map(|&q| dot(&cols[p], &cols[q])).collect()).collect();
+        let mut h: Vec<f64> = idx.iter().map(|&p| dot(&cols[p], r)).collect();
+        for c in 0..n {
+            let piv = (c..n).max_by(|&x, &y| g[x][c].abs().total_cmp(&g[y][c].abs())).unwrap_or(c);
+            g.swap(c, piv);
+            h.swap(c, piv);
+            if g[c][c].abs() < 1e-300 {
+                continue;
+            }
+            for rr in c + 1..n {
+                let f = g[rr][c] / g[c][c];
+                for cc in c..n {
+                    g[rr][cc] -= f * g[c][cc];
+                }
+                h[rr] -= f * h[c];
+            }
+        }
+        let mut x = vec![0.0; n];
+        for c in (0..n).rev() {
+            let t: f64 = (c + 1..n).map(|cc| g[c][cc] * x[cc]).sum();
+            x[c] = if g[c][c].abs() < 1e-300 { 0.0 } else { (h[c] - t) / g[c][c] };
+        }
+        match x.iter().position(|&xi| !(xi > 0.0)) {
+            Some(bad) => active[idx[bad]] = false,
+            None => {
+                for (j, &p) in idx.iter().enumerate() {
+                    s[p] = x[j];
+                }
+                break;
+            }
+        }
+    }
+    let floor = s.iter().cloned().fold(0.0, f64::max).max(1.0) * 1e-6;
+    s.iter().map(|&x| if x > 0.0 { x } else { floor }).collect()
 }
 
 /// Keeps the serialized trace lines in memory.

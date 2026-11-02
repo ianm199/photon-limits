@@ -201,3 +201,50 @@ pub fn min_eig_lanczos<T: Real>(op: &SparseOperator<T>, w: &[f64], b: BlockIdx) 
     let dim = if bd.kind == BlockKind::Herm { 2 * bd.n } else { bd.n };
     lanczos(bd, &sre, &sim, dim, LANCZOS_STEPS.min(dim), b)
 }
+
+/// The k eigenvectors of a dense-eligible SDP block of S(w) with the
+/// smallest eigenvalues, ascending. None for LP blocks and blocks above
+/// `DENSE_MAX`.
+pub(crate) fn smallest_eigvecs<T: Real>(
+    op: &SparseOperator<T>,
+    w: &[f64],
+    b: BlockIdx,
+    k: usize,
+    prof: &mut Profile,
+) -> Result<Option<Vec<Vec<f64>>>, SolverError> {
+    let bd = &op.blocks[b.get()];
+    let n = bd.n;
+    if bd.kind == BlockKind::Lp || n > DENSE_MAX {
+        return Ok(None);
+    }
+    let (sre, sim) = op.block_s_f64(w, b);
+    let k = k.min(n);
+    match bd.kind {
+        BlockKind::Herm => prof.run(Kernel::Eig, 36 * (n as u64).pow(3), || {
+            let mut m = Mat::<c64>::zeros(n, n);
+            for (p, (&r, &c)) in bd.pat_rows.iter().zip(&bd.pat_cols).enumerate() {
+                m[(r as usize, c as usize)] = c64::new(sre[p], sim[p]);
+                m[(c as usize, r as usize)] = c64::new(sre[p], -sim[p]);
+            }
+            let e = m
+                .self_adjoint_eigen(Side::Lower)
+                .map_err(|e| SolverError::Eig { block: b.get() + 1, msg: format!("{e:?}") })?;
+            Ok(Some(
+                (0..k)
+                    .map(|j| e.U().col(j).iter().flat_map(|z| [z.re, z.im]).collect())
+                    .collect(),
+            ))
+        }),
+        _ => prof.run(Kernel::Eig, 9 * (n as u64).pow(3), || {
+            let mut m = Mat::<f64>::zeros(n, n);
+            for (p, (&r, &c)) in bd.pat_rows.iter().zip(&bd.pat_cols).enumerate() {
+                m[(r as usize, c as usize)] = sre[p];
+                m[(c as usize, r as usize)] = sre[p];
+            }
+            let e = m
+                .self_adjoint_eigen(Side::Lower)
+                .map_err(|e| SolverError::Eig { block: b.get() + 1, msg: format!("{e:?}") })?;
+            Ok(Some((0..k).map(|j| e.U().col(j).iter().copied().collect()).collect()))
+        }),
+    }
+}

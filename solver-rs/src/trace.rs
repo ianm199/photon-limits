@@ -55,7 +55,7 @@ impl StepStats {
 pub struct RankStep {
     /// 1-based SDPA-order block.
     pub block: usize,
-    /// λ_min of S that triggered the step, in file units.
+    /// Î»_min of S that triggered the step, in file units.
     pub lambda_min: f64,
     pub tau: f64,
     /// Change in the augmented Lagrangian from the step.
@@ -66,7 +66,7 @@ pub struct RankStep {
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct BlockDual {
     pub block: usize,
-    /// λ_min of F(y) on this block, file units.
+    /// Î»_min of F(y) on this block, file units.
     pub lambda_min: f64,
     pub eig_residual: f64,
     pub method: &'static str,
@@ -99,8 +99,12 @@ pub struct IterRecord {
     pub lbfgs_pairs: usize,
     pub primal_obj: PrimalObjective,
     pub dual_obj: DualObjective,
-    /// sense applied to cᵀy. Not a bound: only certified numbers are.
+    /// sense applied to cáµy. Not a bound: only certified numbers are.
     pub raw_physical_bound: f64,
+    /// What the certifier will return for this y: cᵀy plus c_ν times the shift
+    /// along F_ν that restores F(y) ⪰ 0. A prediction, not a bound.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub predicted_certified: Option<f64>,
     pub pinf: f64,
     pub dinf: f64,
     pub gap: f64,

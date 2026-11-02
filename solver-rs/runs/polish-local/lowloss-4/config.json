@@ -1,0 +1,58 @@
+{
+  "blocks": [
+    {
+      "kind": "sym",
+      "n": 30,
+      "note": "",
+      "sdpa_block": 1,
+      "sdpa_size": 30
+    },
+    {
+      "kind": "lp",
+      "n": 1,
+      "note": "",
+      "sdpa_block": 2,
+      "sdpa_size": -1
+    }
+  ],
+  "complex_native": false,
+  "deterministic": true,
+  "expected": 13021.867901382047,
+  "instance": "lowloss-4",
+  "layout": {
+    "blocks": [
+      {
+        "kind": "sym",
+        "mult": 1.0,
+        "n": 30
+      },
+      {
+        "kind": "lp",
+        "mult": 1.0,
+        "n": 1
+      }
+    ],
+    "m": 2
+  },
+  "lbfgs_mem": 10,
+  "max_inner": 500,
+  "max_outer": 300,
+  "patience": 20,
+  "precision": "f64",
+  "rank_factor": 2.0,
+  "rank_steps": true,
+  "rho0": null,
+  "row_scaling": false,
+  "sdpa": "lowloss-4.dat-s",
+  "sdpa_sha256": "1f2e9edbbdec092b2b87db647458f391336a446bc45ca72c3f3b619460c9452c",
+  "seed": 20261101,
+  "sense": {
+    "offset": 0.0,
+    "scale": 1.0
+  },
+  "solver": "solver-rs 0.1.0",
+  "target_bound": null,
+  "tol": 1e-6,
+  "warm_y": "runs/conformance/lowloss-4/f32/y_final.txt",
+  "warm_y_sha256": "3bf17e632177cf6cc06df85c7b37b6be5c308a3ec2a953766cc0607a11efe757"
+}
