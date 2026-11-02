@@ -38,8 +38,8 @@
   {
     "gate": "G3",
     "question": "Second GPU type",
-    "status": "running",
-    "result": "L40S (g6e) vs L4 on the Stanford problem: is cuLoRADS bandwidth-bound?"
+    "status": "pass",
+    "result": "At n=801 GPU type barely matters (L40S 1.3x, costs more per solve; stay on L4). At n=3201 the L40S is 2.5x faster at slightly lower cost per iteration: use g6e (us-east-2) for G5a and larger"
   },
   {
     "gate": "G4",
