@@ -3,5 +3,10 @@
     "usd_per_hr": 0.8048,
     "source": "aws pricing get-products AmazonEC2 OnDemand Linux Shared",
     "fetched": "2026-11-01"
+  },
+  "c8a.xlarge@us-east-1": {
+    "usd_per_hr": 0.2155,
+    "source": "aws pricing get-products AmazonEC2 OnDemand Linux Shared",
+    "fetched": "2026-11-02"
   }
 }

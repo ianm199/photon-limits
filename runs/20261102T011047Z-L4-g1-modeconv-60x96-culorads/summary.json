@@ -1,0 +1,35 @@
+{
+ "run": "20261102T011047Z-L4-g1-modeconv-60x96-culorads",
+ "label": "g2-runC-phase2Tol1e-10",
+ "command": "/workspace/cuLoRADS-1.1.0-linux-x86_64/bin/cuLoRADS --filePath /workspace/in/g1-modeconv-60x96.dat-s --outputPath /workspace/runs/20261102T011047Z-L4-g1-modeconv-60x96-culorads --timeSecLimit 3600 --juliaWarmStart false --phase2Tol 1e-10",
+ "wall_seconds": 378.933,
+ "solver_reported_seconds": 361.41,
+ "outer_iteration_rows": 124,
+ "inner_iterations_sum": 1322304,
+ "log_tables": 16,
+ "solver_primal_obj": "-9.786441e-01",
+ "solver_dual_obj": "-9.786441e-01",
+ "solver_gap_dimacs": "8.284176e-09",
+ "status": "solved",
+ "exit_code": 0,
+ "peak_gpu_mem_mib": 386,
+ "dual_scale_s": 1000.0,
+ "raw_c_dot_y": 0.9786440525774414,
+ "raw_c_dot_y_naive": 978.6440525774414,
+ "certify_exit": 0,
+ "certify_stderr": "",
+ "certificate": {
+  "raw_objective": 0.9786440525774414,
+  "delta": 8.983130477125728e-09,
+  "certified_physical_bound": 0.9786656035484587,
+  "status": "certified",
+  "objective_increase": 2.1550971017315395e-05
+ },
+ "certificate_naive": {
+  "raw_objective": 978.6440525774414,
+  "delta": 0.0,
+  "certified_physical_bound": 978.6440525774414,
+  "status": "certified",
+  "objective_increase": 0.0
+ }
+}

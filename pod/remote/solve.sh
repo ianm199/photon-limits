@@ -15,7 +15,7 @@ BASE=$(basename "$INST"); NAME="${BASE%.dat-s}"; NAME="${NAME%.hslr}"
 TS=$(date -u +%Y%m%dT%H%M%SZ)
 RUN="$W/runs/$TS-$GPU-$NAME-$SOLVER"
 mkdir -p "$RUN"
-cp "$INST" "$RUN/"
+[[ $(stat -c %s "$INST") -lt 1000000 ]] && cp "$INST" "$RUN/"  # large instances are identified by the sha256 in meta.json
 has() { local a; for a in "${EXTRA[@]:-}"; do [[ "$a" == "$1" ]] && return 0; done; return 1; }
 
 case "$SOLVER" in

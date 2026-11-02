@@ -141,7 +141,7 @@ case "${1:-}" in
     need_pod
     rsh "sudo mkdir -p /workspace && sudo chown ubuntu /workspace && mkdir -p /workspace/in /workspace/runs /workspace/logs"
     rsync -az -e "ssh ${SSH_OPTS[*]}" "$HERE/remote/" "ubuntu@$(ip):/workspace/bin/"
-    rsh "bash /workspace/bin/install.sh" 2>&1 | tee "$STATE_DIR/install.$(date -u +%Y%m%dT%H%M%SZ).log"
+    rsh "SOLVERS=${SOLVERS:-both} bash /workspace/bin/install.sh" 2>&1 | tee "$STATE_DIR/install.$(date -u +%Y%m%dT%H%M%SZ).log"
     ;;
   solve)
     need_pod

@@ -65,6 +65,6 @@ step "environment" env_report 2>&1 | tee "$W/logs/install-env.txt"
 step "cuLoRADS download + checksum + extract" culorads_fetch 2>&1 | tee "$W/logs/install-culorads-fetch.txt"
 step "cuLoRADS verify_install.sh" culorads_verify 2>&1 | tee "$W/logs/install-culorads-verify.txt"
 step "cuLoRADS run_example.sh" culorads_example 2>&1 | tee "$W/logs/install-culorads-example.txt"
-step "cuHALLaR download + checksum + extract" cuhallar_fetch 2>&1 | tee "$W/logs/install-cuhallar-fetch.txt"
-step "cuHALLaR --run_tests" cuhallar_tests 2>&1 | tee "$W/logs/install-cuhallar-tests.txt"
+[[ "${SOLVERS:-both}" == culorads ]] || step "cuHALLaR download + checksum + extract" cuhallar_fetch 2>&1 | tee "$W/logs/install-cuhallar-fetch.txt"
+[[ "${SOLVERS:-both}" == culorads ]] || step "cuHALLaR --run_tests" cuhallar_tests 2>&1 | tee "$W/logs/install-cuhallar-tests.txt"
 echo; grep -h '^=== .*: rc=' "$W"/logs/install-*.txt

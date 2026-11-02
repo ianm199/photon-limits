@@ -18,7 +18,8 @@ Both solvers read the same file but think in the opposite direction. They treat 
 
 ## Rules for the certifier
 
-1. SDPA `y = -dual` for cuLoRADS and `y = -p` for cuHALLaR. Both solvers return the negated y.
+1. SDPA `y = -dual / s` for cuLoRADS and `y = -p` for cuHALLaR. Both solvers return the negated y. `s` is 1 on small
+   instances and 1000 on G1 (see "cuLoRADS dual scale").
 2. The solver objective is `-lambda_max`, never `+lambda_max`. Do not use it as a bound.
 3. The raw cuLoRADS dual is slightly infeasible: `lambda_min(F(y))` was -3.9e-5 to -5.8e-5 on all three instances, so
    `c.y` sits below the true optimum. The certifier must shift y until `F(y) >= 0` in fp64 and report the shifted value.
@@ -47,6 +48,18 @@ Command: `bin/cuLoRADS --filePath X.dat-s --outputPath DIR --timeSecLimit T --ju
   `pod/g2a/inspect_run.py`.
 - Solving does not need a CUDA toolkit. The log prints a "Could not (fully) discover the local CUDA toolkit ... nvdisasm"
   error block on every start; it is harmless.
+
+
+### cuLoRADS dual scale (found on G1, 2026-11-02)
+
+On `g1-modeconv-60x96` (c = (0, ..., 0, 1, 2300)) the `dual` in `out.mat` is 1000 times too large. The solver's printed
+objectives are in the file's units, but `c.(-dual)` is 1000 times the printed dual objective, in both an unconverged run
+(83838.6 vs -83.8386) and a converged one (978.644 vs -0.9786441). On the G2a toy instances (c = [1]) the factor is 1.
+Dividing by 1000 gives a `y` with `c.y` = the printed dual objective, and that `y` certifies; the undivided `y` certifies
+only to 978.69 on a true value of 0.9786. A guess, not tested on a third instance: cuLoRADS scales by
+`10^floor(log10(max|c|))`. `pod/g2a/certify_run.py` reads the factor off each run (`c.(-dual)` over the printed dual
+objective, accepted only when within 1% of a power of ten) and applies it. Check this ratio on every run. The
+certifier does not depend on it, so a wrong factor gives a worse bound, never a false one.
 
 ## cuHALLaR 1.0
 
