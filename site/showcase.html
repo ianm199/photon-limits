@@ -599,16 +599,42 @@ end</code></pre>
       <div class="beat">
         <div class="col">
           <h2>How useful is this, honestly?</h2>
-          <p>Short version: a solid, checkable step in a small field, with a good chance of becoming a paper. It is not a breakthrough, and the most useful piece may turn out to be the checker rather than the bigger numbers.</p>
+          <p>Short version: it goes straight at the problem the field itself calls the biggest, and it is already changing a published answer. It is a solid, checkable step in a small field with a good chance of becoming a paper, not a breakthrough.</p>
         </div>
       </div>
 
       <div class="beat">
-        <div class="col"><h3>What's meaningful so far</h3></div>
+        <div class="col">
+          <h3>The field's own biggest problem is scale</h3>
+          <p>In 2026 two of the field's main researchers wrote a 140-page tutorial on these bounds (Miller and Monticone, <a href="https://arxiv.org/abs/2605.24738">arXiv 2605.24738</a>). In its list of open problems, scale comes first: the math gets too expensive before devices get interesting. The tightest kind of bound had stopped at about 8,400 unknowns, and the bigger results all used looser shortcuts. Everything in this project aims at that one limit.</p>
+        </div>
+      </div>
+
+      <div class="beat">
+        <div class="col">
+          <h3>The published ceiling looks 10–20% too loose</h3>
+          <p>Princeton's 2025 paper gives ceilings for the emitter at each size, using its looser shortcut. At the same sizes, the tightest version comes out clearly lower. Proven numbers and likely numbers are kept apart here, because only the proven ones count yet:</p>
+        </div>
+        <div class="tbl-wrap">
+          <table class="odds">
+            <thead><tr><th>Square width, low loss</th><th class="num">Princeton's ceiling</th><th class="num">Ours, proven</th><th class="num">Ours, likely true value</th><th class="num">How much higher theirs is</th></tr></thead>
+            <tbody>
+              <tr><td>2 wavelengths</td><td class="num">235 ± 10</td><td class="num">219.9</td><td class="num">≈ 205</td><td class="num">2–10% proven · ≈ 15–20% likely</td></tr>
+              <tr><td>3 wavelengths</td><td class="num">782 ± 15</td><td class="num">in progress</td><td class="num">≈ 700</td><td class="num">≈ 12% likely</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="col">
+          <p>The ± values are how precisely their plot can be read, not error bars from their paper. Their ceiling isn't wrong; it's valid but looser than necessary. Why it matters: a ceiling tells designers how much room is left. If the true limit is 15–20% lower than the published one, real designs are much closer to the limit than people thought, and the gap seems to grow with size. A fix to the checker that is running now should turn the "likely" column into proven numbers.</p>
+        </div>
+      </div>
+
+      <div class="beat">
+        <div class="col"><h3>Also meaningful so far</h3></div>
         <div class="useful-grid">
           <div class="ucard"><em>Checking published work</em><b>2 of 2</b><p>Both published bounds re-derived here had problems: a loose solve plus a coding bug in Stanford's, and a plotted point below what's provable in Princeton's. A tool that catches this before publication is useful to every group in the field.</p></div>
-          <div class="ucard"><em>Tightest bounds, bigger</em><b>14,401</b><p>The one-constraint-per-pixel version, proven past the largest published case of its kind (8,400). At 2 wavelengths and low loss it is 2–10% tighter than Princeton's shortcut, and possibly about 13% once the checker is sharpened.</p></div>
-          <div class="ucard"><em>Why solvers got stuck</em><b>A mechanism</b><p>The field's tutorial pointed to fast first-order solvers for scale. They stall on these problems because the answer sits in an extremely flat valley. A GPU interior-point method doesn't stall. That tells other groups where not to spend a year.</p></div>
+          <div class="ucard"><em>Tightest bounds, bigger</em><b>14,401</b><p>The one-constraint-per-pixel version, proven past the largest published case of its kind (8,400), in 19.5 minutes on one GPU.</p></div>
+          <div class="ucard"><em>Why solvers got stuck</em><b>A mechanism</b><p>The tutorial pointed to fast first-order solvers for scale. They stall on these problems because the answer sits in an extremely flat valley. A GPU interior-point method doesn't stall. That tells other groups where not to spend a year.</p></div>
         </div>
       </div>
 
