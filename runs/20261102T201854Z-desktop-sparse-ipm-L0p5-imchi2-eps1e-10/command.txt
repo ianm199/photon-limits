@@ -1,0 +1,1 @@
+OPENBLAS_NUM_THREADS=8 taskset -c 0-7 sparse-ipm/run.sh sparse-ipm/sparse_ipm.py --inst sparse-ipm/instances/field-L0p5-imchi2.json --eps 1e-10 --x0 1000 --s0 1000 --max-iter 150 --out runs/20261102T201854Z-desktop-sparse-ipm-L0p5-imchi2-eps1e-10

@@ -1,0 +1,38 @@
+/workspace/in/sparse_ipm.py:183: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=6.44e-14).
+  def solve(self, B):
+/workspace/in/sparse_ipm.py:183: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=1.32e-14).
+  def solve(self, B):
+/workspace/in/sparse_ipm.py:183: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=1.89e-14).
+  def solve(self, B):
+/workspace/in/sparse_ipm.py:183: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=3.31e-14).
+  def solve(self, B):
+/workspace/in/sparse_ipm.py:183: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=3.94e-14).
+  def solve(self, B):
+/workspace/in/sparse_ipm.py:183: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=1.47e-14).
+  def solve(self, B):
+/workspace/in/sparse_ipm.py:183: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=2.13e-14).
+  def solve(self, B):
+/workspace/in/sparse_ipm.py:183: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=4.02e-15).
+  def solve(self, B):
+/workspace/in/sparse_ipm.py:183: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=4.54e-15).
+  def solve(self, B):
+/workspace/in/sparse_ipm.py:183: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=8.11e-15).
+  def solve(self, B):
+Traceback (most recent call last):
+  File "/workspace/in/sparse_ipm.py", line 466, in <module>
+    
+  File "/workspace/in/sparse_ipm.py", line 448, in main
+    ap.add_argument("--dstall", type=float, default=0.0)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/in/sparse_ipm.py", line 366, in solve
+    rhs = sigma * mu * AW + base
+              ~~~~~~~~~~~~^~~~~~~
+  File "/workspace/in/sparse_ipm.py", line 225, in max_step_sparse
+    # CHOLMOD's simplicial complex solves (about 9 GFLOP/s) until n is around 3e4.
+                 ^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py", line 887, in cholesky
+    r = gufunc(a, signature=signature)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py", line 147, in _raise_linalgerror_nonposdef
+    raise LinAlgError("Matrix is not positive definite")
+numpy.linalg.LinAlgError: Matrix is not positive definite

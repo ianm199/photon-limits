@@ -1,0 +1,39 @@
+{
+ "inst": "/workspace/in/field-L2-imchi2.json",
+ "N": 6400,
+ "eps": 1e-08,
+ "iters": 70,
+ "wall_s": 1966.6,
+ "final": {
+  "it": 69,
+  "pobj": 12.776614024576142,
+  "dobj": 12.773294425632814,
+  "pinf": 0.9645019792083644,
+  "dinf": 1.4787449057688703e-13,
+  "gap": 0.00012503240640372116,
+  "mu": 4.0129757527365465e-09,
+  "wall": 1957.42,
+  "stop": "dual_converged"
+ },
+ "eta_dual_raw": 12.69339078296322,
+ "eta_primal": 12.642475846009708,
+ "y_sha256": "c40cb6d539143aefbf242501c8dea0ddbd8f1a9f080b707995d7dd2bc01dcd83",
+ "argv": [
+  "--inst",
+  "in/field-L2-imchi2.json",
+  "--out",
+  "runs/20261102T203305Z-c8a.16xlarge-sparse-ipm-L2-imchi2-eps1e-8",
+  "--time-limit",
+  "4200",
+  "--eps",
+  "1e-8",
+  "--x0",
+  "1000",
+  "--s0",
+  "1000",
+  "--max-iter",
+  "150",
+  "--dstall",
+  "1e-9"
+ ]
+}

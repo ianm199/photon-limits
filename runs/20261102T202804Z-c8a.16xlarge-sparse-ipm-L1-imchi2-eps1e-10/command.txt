@@ -1,0 +1,1 @@
+sparse_ipm.py --inst in/field-L1-imchi2.json --out runs/20261102T202804Z-c8a.16xlarge-sparse-ipm-L1-imchi2-eps1e-10 --time-limit 1500 --eps 1e-10 --x0 1000 --s0 1000 --max-iter 150 (threads 16, c8a.16xlarge)

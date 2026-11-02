@@ -1,0 +1,84 @@
+{
+ "format": "ldos-design-field-v1",
+ "name": "field-L3-imchi2",
+ "N": 14400,
+ "L_cells": 120,
+ "chi": {
+  "re": 5.0,
+  "im": 0.01
+ },
+ "rho_vac": 0.6602480023343806,
+ "scale": 0.9154560430115436,
+ "coordinates": "w' = (E_D (pixel order k = i * L_cells + j), s); P = U w'",
+ "pixel_constraint": "conj(u_j . w') (v_j . w') = 0, Re and Im parts, v_j = u_j / chi - e_j",
+ "objective": "eta = 1 + scale * Re(conj(s) * (-1/2) r . w') / rho_vac",
+ "layout": {
+  "nx": 208,
+  "ny": 200,
+  "src": [
+   40,
+   100
+  ],
+  "design_first_cell": [
+   48,
+   40
+  ]
+ },
+ "build": {
+  "N": 14400,
+  "n_q": 476,
+  "grid_cells": 41600,
+  "background_cells": 27200,
+  "nnz_U": 297144,
+  "seconds": 33.72
+ },
+ "files": {
+  "U_rowptr": {
+   "file": "field-L3-imchi2.U_rowptr.bin",
+   "dtype": "<i8",
+   "len": 14401,
+   "sha256": "a85ce77d31341bbb10219970c4158555f2e51e761fd3ae0e327a530e42b3af35"
+  },
+  "U_col": {
+   "file": "field-L3-imchi2.U_col.bin",
+   "dtype": "<i8",
+   "len": 297144,
+   "sha256": "255a64db6b0b68552102db6df4a2016edfa0e9b08f512c3cb8ca12287d2a2383"
+  },
+  "U_val": {
+   "file": "field-L3-imchi2.U_val.bin",
+   "dtype": "<c16",
+   "len": 297144,
+   "sha256": "5f2ff1a99c34028ea7caa1aa9cb054cfb88f3dcf22913cbb16dae8178b6d88db"
+  },
+  "r_idx": {
+   "file": "field-L3-imchi2.r_idx.bin",
+   "dtype": "<i8",
+   "len": 477,
+   "sha256": "7edd74bc21512612d0546b5ac4df2a6ea01409bdf9428b799f3e45f26ea26e5b"
+  },
+  "r_val": {
+   "file": "field-L3-imchi2.r_val.bin",
+   "dtype": "<c16",
+   "len": 477,
+   "sha256": "a3ed55c6aff6e4f7c529a48f97fdb335585b5a4e7ed0c777f187912a45d46a85"
+  },
+  "xy": {
+   "file": "field-L3-imchi2.xy.bin",
+   "dtype": "<i8",
+   "len": 28800,
+   "sha256": "d09aa78d0682f4d420e23a91d9c6460295370c32569709f71c0ea786ae0577e9"
+  }
+ },
+ "sense": {
+  "scale": 0.9154560430115436,
+  "offset": 1.0
+ },
+ "normalization": {
+  "theta": 0.0,
+  "w_re": 0.0,
+  "w_im": 1.0,
+  "kappa": 1100.0,
+  "note": "placeholder: no dense spec, so y is not tied to a certifiable instance"
+ }
+}

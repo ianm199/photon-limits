@@ -1,0 +1,40 @@
+/workspace/in/sparse_ipm.py:183: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=2.85e-13).
+  return self.f.solve(B)
+/workspace/in/sparse_ipm.py:183: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=1.98e-13).
+  return self.f.solve(B)
+/workspace/in/sparse_ipm.py:183: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=1.12e-13).
+  return self.f.solve(B)
+/workspace/in/sparse_ipm.py:183: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=1.33e-13).
+  return self.f.solve(B)
+/workspace/in/sparse_ipm.py:183: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=7.76e-14).
+  return self.f.solve(B)
+/workspace/in/sparse_ipm.py:183: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=1.03e-13).
+  return self.f.solve(B)
+/workspace/in/sparse_ipm.py:183: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=2.90e-14).
+  return self.f.solve(B)
+/workspace/in/sparse_ipm.py:183: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=1.14e-14).
+  return self.f.solve(B)
+/workspace/in/sparse_ipm.py:183: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=1.44e-14).
+  return self.f.solve(B)
+/workspace/in/sparse_ipm.py:183: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=4.44e-14).
+  return self.f.solve(B)
+/workspace/in/sparse_ipm.py:183: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=1.42e-14).
+  return self.f.solve(B)
+Traceback (most recent call last):
+  File "/workspace/in/sparse_ipm.py", line 466, in <module>
+    main()
+  File "/workspace/in/sparse_ipm.py", line 448, in main
+    X, y, S, hist = solve(pr, max_iter=args.max_iter, tol=args.tol, ptol=args.ptol, dstall=args.dstall,
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/in/sparse_ipm.py", line 366, in solve
+    ad = min(1.0, max_step_sparse(Sf, dSa))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/in/sparse_ipm.py", line 225, in max_step_sparse
+    Lc = np.linalg.cholesky(Sd)
+         ^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py", line 887, in cholesky
+    r = gufunc(a, signature=signature)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/venv/lib/python3.12/site-packages/numpy/linalg/_linalg.py", line 147, in _raise_linalgerror_nonposdef
+    raise LinAlgError("Matrix is not positive definite")
+numpy.linalg.LinAlgError: Matrix is not positive definite

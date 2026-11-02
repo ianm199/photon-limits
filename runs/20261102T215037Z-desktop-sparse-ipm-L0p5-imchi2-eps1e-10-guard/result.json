@@ -1,0 +1,37 @@
+{
+ "inst": "./sparse-ipm/instances/field-L0p5-imchi2.json",
+ "N": 400,
+ "eps": 1e-10,
+ "iters": 60,
+ "wall_s": 64.8,
+ "final": {
+  "it": 59,
+  "pobj": 0.7062827591602536,
+  "dobj": 0.7062845904292776,
+  "pinf": 5.736943665792825e-05,
+  "dinf": 5.459163059944185e-14,
+  "gap": 7.590540526418976e-07,
+  "mu": 4.3807910194965144e-10,
+  "wall": 64.39,
+  "stop": "primal_guard: dual from iteration 56"
+ },
+ "eta_dual_raw": 1.64657217927313,
+ "eta_primal": 1.646569979316058,
+ "y_sha256": "7761527642e34661a505e14edca7b4f77b64c52866658841f0ab33a5a62e8808",
+ "argv": [
+  "--inst",
+  "sparse-ipm/instances/field-L0p5-imchi2.json",
+  "--eps",
+  "1e-10",
+  "--x0",
+  "1000",
+  "--s0",
+  "1000",
+  "--max-iter",
+  "150",
+  "--pinf-guard",
+  "10",
+  "--out",
+  "runs/20261102T215037Z-desktop-sparse-ipm-L0p5-imchi2-eps1e-10-guard"
+ ]
+}

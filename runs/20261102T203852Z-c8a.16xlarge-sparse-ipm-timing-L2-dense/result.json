@@ -1,0 +1,53 @@
+{
+ "inst": "/workspace/in/field-L2-imchi2.json",
+ "N": 6400,
+ "eps": 1e-10,
+ "iters": 3,
+ "wall_s": 112.8,
+ "final": {
+  "it": 2,
+  "pobj": -7.3831083088101295,
+  "dobj": 107286.81098985724,
+  "pinf": 7125.988175378504,
+  "dinf": 2236123044.2719193,
+  "gap": 0.9999906799180671,
+  "mu": 852465.6756541956,
+  "wall": 69.68,
+  "schur_reg": 0.0,
+  "sigma": 0.7356742912453552,
+  "ap": 0.02085969142823083,
+  "ad": 0.09033038328580067,
+  "phase_s": {
+   "residuals": 1.069,
+   "chol_S": 0.319,
+   "chol_X": 0.662,
+   "solves_W": 1.862,
+   "schur_build": 6.771,
+   "chol_schur": 0.797,
+   "solves_rhs": 4.389,
+   "direction": 13.044,
+   "step_X": 4.039,
+   "step_S": 0.321,
+   "step": 1.049
+  },
+  "iter_s": 34.322,
+  "peak_rss_gb": 9.92
+ },
+ "eta_dual_raw": 119198.31468714036,
+ "eta_primal": -16.27056633644949,
+ "y_sha256": "1973db729d643158b5205f9542beb39b419e8af58ca51cee3dccf0c21070b4a5",
+ "argv": [
+  "--inst",
+  "in/field-L2-imchi2.json",
+  "--out",
+  "runs/20261102T203852Z-c8a.16xlarge-sparse-ipm-timing-L2-dense",
+  "--eps",
+  "1e-10",
+  "--x0",
+  "1000",
+  "--s0",
+  "1000",
+  "--max-iter",
+  "3"
+ ]
+}

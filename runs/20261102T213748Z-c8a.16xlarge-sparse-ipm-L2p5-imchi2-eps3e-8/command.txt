@@ -1,0 +1,1 @@
+sparse_ipm.py --inst in/field-L2p5-imchi2.json --out runs/20261102T213748Z-c8a.16xlarge-sparse-ipm-L2p5-imchi2-eps3e-8 --time-limit 9000 --eps 3e-8 --x0 1000 --s0 1000 --max-iter 200 --dstall 1e-9 (threads 64, c8a.16xlarge)

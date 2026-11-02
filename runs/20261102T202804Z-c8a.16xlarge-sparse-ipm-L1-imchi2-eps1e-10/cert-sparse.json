@@ -1,0 +1,67 @@
+{
+  "c_nu": 1100.0,
+  "certified_objective": 3.0696101336669944,
+  "certified_physical_bound": 3.8100939958384462,
+  "certifier": {
+    "name": "certify",
+    "source_sha256": "6478382b4699ee269ccd68bac3c2cd08707079b1393e6ba5d30e58fe6d016c23",
+    "version": "0.1.0"
+  },
+  "correction": {
+    "applied": false,
+    "attempts": 0,
+    "objective_increase": 0.0,
+    "t": 0.0,
+    "y_nu_corrected": 0.0027905546669699946,
+    "y_nu_raw": 0.0027905546669699946
+  },
+  "grid": [
+    128,
+    120
+  ],
+  "identity_direction_index": 3201,
+  "inputs": {
+    "spec_sha256": "a70f7b269f84aac9c101941f4e3b4c1e28cdcfe176d9aaf2353ad033a97bbcb1",
+    "y_sha256": "91a5878897f9faa85f0b22c342889cbf794e9bf8ded6b0a8520a82ac97871e1d"
+  },
+  "m": 3201,
+  "method": "sparse-ldos: field form z = (u, P, s) with L z = 0; F(y) proven positive definite on null(L) from the inertia of [[F + beta (E^H L + L^H E), L^H], [L, 0]]: LDL^H witness of K - sigma I, at most rows(L) negative pivots, verified residual plus assembly error below sigma",
+  "mode": "sparse-ldos",
+  "n_px": 1600,
+  "physical_bound_direction": "upper",
+  "proof": {
+    "assembly_error": 6.820913931244164e-14,
+    "factor_nnz": 1819207,
+    "l_row_scale": 0.00006103515625,
+    "saddle_size": 32321,
+    "scale": 1.6456502921053608,
+    "shifts": [
+      {
+        "beta": 0.0625,
+        "error_bound": 9.70232517031141e-12,
+        "negative_pivots": 15360,
+        "proven": true,
+        "residual": 9.633945633406952e-12,
+        "sigma": 1.532631266960279e-9
+      }
+    ]
+  },
+  "proof_error_bound": 9.70232517031141e-12,
+  "r_dependence": {
+    "c_nu_y_nu": 3.0696101336669944,
+    "note": "row nu is a constraint of the instance (metadata), so no trace bound R enters",
+    "r_free": true,
+    "row_nu_role": "constraint",
+    "trace_bound": {
+      "status": "not checked"
+    }
+  },
+  "raw_objective": 3.0696101336669944,
+  "rigor": "rigorous: IEEE 754 binary64 round-to-nearest; every bound is checked by an exact residual computation and exact rational arithmetic (see README.md, Guarantee)",
+  "sense": {
+    "offset": "1.0",
+    "scale": "0.9154563196862636"
+  },
+  "shift": 1.532631266960279e-9,
+  "status": "certified"
+}

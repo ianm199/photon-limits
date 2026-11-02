@@ -1,0 +1,84 @@
+{
+ "format": "ldos-design-field-v1",
+ "name": "field-L2p5-imchi2",
+ "N": 10000,
+ "L_cells": 100,
+ "chi": {
+  "re": 5.0,
+  "im": 0.01
+ },
+ "rho_vac": 0.6602478139914646,
+ "scale": 0.9154555716763944,
+ "coordinates": "w' = (E_D (pixel order k = i * L_cells + j), s); P = U w'",
+ "pixel_constraint": "conj(u_j . w') (v_j . w') = 0, Re and Im parts, v_j = u_j / chi - e_j",
+ "objective": "eta = 1 + scale * Re(conj(s) * (-1/2) r . w') / rho_vac",
+ "layout": {
+  "nx": 188,
+  "ny": 180,
+  "src": [
+   40,
+   90
+  ],
+  "design_first_cell": [
+   48,
+   40
+  ]
+ },
+ "build": {
+  "N": 10000,
+  "n_q": 396,
+  "grid_cells": 33840,
+  "background_cells": 23840,
+  "nnz_U": 205624,
+  "seconds": 7.23
+ },
+ "files": {
+  "U_rowptr": {
+   "file": "field-L2p5-imchi2.U_rowptr.bin",
+   "dtype": "<i8",
+   "len": 10001,
+   "sha256": "bd658d9b333e3f528c4af19b4f492381ad5a6c90b4dfab16477919bfa8ac1a4b"
+  },
+  "U_col": {
+   "file": "field-L2p5-imchi2.U_col.bin",
+   "dtype": "<i8",
+   "len": 205624,
+   "sha256": "9e7da284a477c2579ff9110395219078a28126443fc5ad9ca705d43f2794cba5"
+  },
+  "U_val": {
+   "file": "field-L2p5-imchi2.U_val.bin",
+   "dtype": "<c16",
+   "len": 205624,
+   "sha256": "b2c0e8055520d915f7e18de07411cb22f20d39de5231b2214b78af8840a74a74"
+  },
+  "r_idx": {
+   "file": "field-L2p5-imchi2.r_idx.bin",
+   "dtype": "<i8",
+   "len": 397,
+   "sha256": "e2e31d37d978cf84a8f6f5f3f01ea8490aa559b727615381915984add688c570"
+  },
+  "r_val": {
+   "file": "field-L2p5-imchi2.r_val.bin",
+   "dtype": "<c16",
+   "len": 397,
+   "sha256": "a55e8c49385db869eaff54b997c288e9f1ada0c2c216570b168ca18b2db41e9e"
+  },
+  "xy": {
+   "file": "field-L2p5-imchi2.xy.bin",
+   "dtype": "<i8",
+   "len": 20000,
+   "sha256": "bd84771fc20a731160804c571072b0f3f835ecb5e5a06aa9a9b64952c128c51d"
+  }
+ },
+ "sense": {
+  "scale": 0.9154555716763944,
+  "offset": 1.0
+ },
+ "normalization": {
+  "theta": 0.0,
+  "w_re": 0.0,
+  "w_im": 1.0,
+  "kappa": 1100.0,
+  "note": "placeholder: no dense spec, so y is not tied to a certifiable instance"
+ }
+}
