@@ -15,6 +15,10 @@ correction (R never enters).
 | LDOS 1λ, Im χ 1e-2 | **3.8100940** | | 85 to converge | 180 s, c8a.16xlarge, 16 threads | 3.4864 |
 | LDOS 1λ, Im χ 1e-4 | **4.5733051** | | 75 | 205 s, c8a.16xlarge, 6 threads | 3.7502 |
 | LDOS 2λ, Im χ 1e-2 | **12.693391** | 12.639449 | 70 | 28 min, c8a.16xlarge, 46 threads | 1.185 (thresholding failed) |
+| LDOS 2λ, Im χ 1e-4 | **219.87253** | 204.84873 | 100 | 149 s, H100 SXM | |
+| LDOS 3λ, Im χ 1e-2 | **20.694913** | 20.586207 | 100 | 20 min, H100 SXM | |
+| LDOS 3λ, Im χ 1e-4 | not certified (dual converged at η 699.75 raw; certifier slack 2.4e-9 > ε 3e-10) | | 121 | 19 min, H100 SXM | |
+| LDOS 4λ, Im χ 1e-2 | L4_RESULT | | | | |
 | G1 mode converter, 400 px | **0.97864405135** | 0.97864405000 | 117 | 75 s, c8a.8xlarge, 5 threads | 0.9659 |
 | G1 mode converter, 1560 px, placeholder trace bound R = 1e4 | 0.99841370 (not a bound: R is a placeholder and binds) | 0.99840367 | 90 | 257 s, c8a.8xlarge, 30 threads | 0.98121 |
 | G1 mode converter, 1560 px, no trace constraint | none: the IPM stalls, no strictly feasible dual | | 150 | 497 s | |
@@ -51,11 +55,14 @@ correction (R never enters).
   relaxation. A better inner solver alone will not produce one. The same
   instance family at 2× resolution and the original size (1600 px, 400 px)
   certifies with μ = 0, so the problem is physical size, as in LDOS.
-- **Against Princeton.** Fig. 2a of arXiv 2504.10469 reads 4.4 ± 0.1 at 1λ,
-  Im χ = 1e-4. We certify 4.5733 for the exact pixel-level Shor relaxation.
-  Their GCD bound can only sit at or above that relaxation if the setups
-  match, so the 1.7σ gap points at a geometry or figure-reading difference.
-  Our 0.5λ value matched theirs (1.6538 against 1.66 ± 0.03).
+- **Against Princeton.** We certify 4.5733051 at 1λ, Im χ = 1e-4, for the
+  exact pixel-level Shor relaxation. The audit (docs/correctness-audit.md,
+  commit dbdd8a2) found their setup identical to ours. Their own code,
+  dolphindes, gives 4.5955 for it, which sits above our optimum as a valid
+  dual must. Their Fig. 2a point, about 4.37, sits below both. The audit's
+  explanation (confidence 0.85) is that their GCD accepted a multiplier at
+  which the dual matrix was slightly indefinite. Our 0.5λ value matched
+  theirs (1.6538 against 1.66 ± 0.03).
 
 Certificates (certifier source_sha256 dd2c2508…, unchanged):
 
@@ -185,26 +192,186 @@ size we have measured.
 
 | Size | n | Seconds per iteration | Hardware | Iterations | Total |
 |---|---:|---:|---|---:|---|
-| LDOS 1λ (complex) | 1,601 | 2.2 | 16 threads | 85 | 3 min (measured) |
-| G1 1560 px (real, with trace constraint) | 3,121 | 2.9 | 30 threads | 90 | 4.3 min (measured) |
-| LDOS 2λ (complex) | 6,401 | 24 | 46 threads | 70 | 28 min (measured) |
-| LDOS 3λ | 14,401 | about 270 (11× 2λ) | 46 threads | about 80 | about 6 h, about $21 |
-| LDOS 7λ | 78,401 | | | | not feasible dense |
+| LDOS 1λ (complex) | 1,601 | 2.2 | CPU, 16 threads | 85 | 3 min |
+| LDOS 1λ (complex) | 1,601 | 0.17 | H100 SXM | 87 | 14 s |
+| G1 1560 px (real, with trace constraint) | 3,121 | 2.9 | CPU, 30 threads | 90 | 4.3 min |
+| LDOS 2λ (complex) | 6,401 | 24 | CPU, 46 threads | 70 | 28 min |
+| LDOS 2λ (complex) | 6,401 | 1.46 | H100 SXM | 73 | 105 s |
+| LDOS 3λ (complex) | 14,401 | 11.9 | H100 SXM | 100 | 20 min |
 
-- **3λ:** about 6 h on a c8a.16xlarge. The solver is all GEMM, Cholesky,
-  triangular solves and one eigenvalue call per step, so a CuPy port is
-  mechanical. Dense matrices are 3.3 GB each at 3λ and fit one H100 or A100,
-  where a run should take well under an hour.
-- **7λ:** dense n × n matrices are 98 GB each and the Schur matrix is
-  197 GB, so the dense primal-dual method stops. The route there is a
-  dual-only interior-point method (DSDP-style dual scaling) in Princeton's
-  sparse field form. The dual slack S is then a sparse FDFD-stencil matrix
-  with a cheap sparse Cholesky. The Schur matrix needs the design block of
-  S⁻¹, which costs N sparse solves, and a dense Cholesky of size 2N = 156,800
-  (1.3e15 flops per iteration). Aggregating pixels into 2 × 2 clusters cuts
-  that by 64× and gives a slightly looser bound that is still valid. The
-  multipliers are the same per-pixel γ as in the dense form, so the existing
-  dense-ldos certifier checks the result on a 768 GB pod.
+All rows are measured. The H100 holds 64 GB at 3λ.
+
+## GPU port
+
+`ipm/ldos_ipm_gpu.py` runs the same method through CuPy (`--device gpu`) or
+NumPy (`--device cpu`). It never stores F₀ or C dense. It finds step lengths
+by Lanczos on the implicit operator L⁻¹DL⁻ᴴ, so it forms no n × n temporary
+there. `--lowmem` recomputes the Cholesky factors of X and S where they are
+needed and keeps the Schur factor in host RAM. `ipm/gpu_pod.sh` drives a
+Runpod pod, writes `config.json` with `predicted_s` and `max_iter`, and
+certifies each result on the pod's CPU.
+
+**Gate passed.** The H100 duals reproduce the CPU certificates in the
+certifier (dense mode, same specs and G files). Every later code revision
+was re-gated at 1λ and 2λ the same way.
+
+| Case | CPU certified | H100 certified | H100 time |
+|---|---:|---:|---:|
+| 1λ, Im χ 1e-2 | 3.8100939958392 | 3.8100939958949 | 14 s |
+| 1λ, Im χ 1e-4 | 4.5733051352065 | 4.5733051357483 | 4 s |
+| 2λ, Im χ 1e-2 | 12.693390764532 | 12.693390765300 | 105 s |
+
+**3λ, Im χ 1e-2.** `builder/ldos_g.py --L-cells 120` built G on the pod in
+194 s (sha256 ae819eac…64f4, spot check 1.4e-14). The κ rule gives 5,084 at
+Im χ 1e-2 and 184,682 at 1e-4. The dual certifies **20.694913** R-free
+(λ_min ≥ 2.8e-9, ε = 1e-8) after 100 iterations and 20 minutes. The primal
+with ε removed is 20.586207, so the relaxation lies in [20.5862, 20.6949].
+The width is ε·tr X* with tr X* = 1.19e7.
+
+## Low loss: the stall and its fix
+
+The first 3λ, Im χ 1e-4 run stalled. From iteration 60 both step lengths
+stayed near 1e-3 to 5e-3, μ and primal infeasibility rose, and the gap sat
+at 0.055. Its last dual iterate was not yet feasible. The certifier needed
+the identity correction and returned 36,107, which is useless. The same
+stall appeared at 2λ, Im χ 1e-4 (gap 0.04 after 150 iterations), for both
+ε = 1e-10 and ε = 1.5e-8, so the shift does not cause it.
+
+The cause is the starting point. At low loss tr X* is about 1e10 at 2λ,
+because only material loss penalizes the non-radiating patterns. Starting
+from X₀ = 1000·I, the iterates must grow by six orders of magnitude, and they
+lose centrality on the way. With X₀ = 1e5·I and S₀ = 1e3·I, 2λ Im χ 1e-4
+converges in 100 iterations to gap 3e-6. 3λ Im χ 1e-4 converges the same way
+(gap 6.5e-5 at iteration 105, dual feasible, raw η 699.75), then stalls in
+the primal at iteration 120. The same start with ε = 3e-9 stalled at gap
+0.04, so the fix is not yet robust at 3λ. A cheap rule follows: take
+X₀ = (tr X* of a smaller or coarser solve) / n.
+
+**The certifier, not the solver, now limits low-loss bounds.** At n above
+2048 the certifier estimates λ_min by block Krylov and proves a bound a
+"gap" below its estimate. That gap was 3.4e-9 at 2λ, 7.6e-10 to 8.5e-9 at 3λ,
+while its rounding term was 5e-11. ε must exceed the gap, and the shift costs
+ε·tr X*. At 2λ Im χ 1e-4, ε = 1.5e-9 costs 15 in η: we certify **219.87253**
+while the relaxation lies in [204.849, 219.873]. That still beats
+Princeton's published 235 ± 10. At 3λ Im χ 1e-4 the same rule would cost
+hundreds. A certifier whose λ_min proof slack is near its rounding term
+(1e-11 to 1e-10) would cut these costs by 10–100×. That is the certifier
+agent's work. Our converged low-loss duals are saved for it.
+
+## Profile on the H100 (nsys, 3λ, 3 steady iterations)
+
+The first profile (`runs/20261102T194500Z-H100SXM-l1route-L3-imchi2-nsys-profile`)
+covered the original port.
+
+| Operation | Share of GPU time | Note |
+|---|---:|---|
+| ZGEMM (cuBLAS, tensor cores) | 76% | 21 large products per iteration, 0.48 s each, 50 TFLOPS = 75% of the 67 TFLOPS fp64 peak |
+| Triangular solves (forming L⁻¹DL⁻ᴴ for step lengths) | 4% plus GEMMs inside | |
+| Cholesky (herk/syrk/potrf) | 6% | X, S and the real Schur matrix |
+| Elementwise, copies | 6% | |
+| Lanczos GEMV | 2% | |
+
+The GPU was busy about 95% of wall time; host gaps were negligible.
+
+The second profile (after moving step lengths to implicit Lanczos) found
+`cupyx.scipy.linalg.solve_triangular` copying the n × n factor to Fortran
+order on every call: 24% of GPU time in copies. Converting the factor once
+fixed it. Per iteration at 3λ went from 11.9 s to 9.4 s, and at 2λ from
+1.46 s to 0.97 s. What remains is about 14 ZGEMM-equivalents per iteration.
+
+Fixes still open, with expected gains:
+
+- **herk for W = Si^H Si.** Saves half of one GEMM, about 4%.
+- **Keep the X and S factors between predictor and corrector** when memory
+  allows (the default without `--lowmem`). `--lowmem` pays four extra
+  Cholesky factorizations, about 10%.
+- **Schur factor in place.** `cupy.linalg.cholesky` copies its input, so the
+  Schur step briefly holds three copies. A direct cuSOLVER potrf in place
+  saves two units of memory, not time.
+- **A dual-feasible or better-scaled start.** At 3λ Im χ 1e-2, 67 of 100
+  iterations were spent before the dual became feasible. A start scaled to
+  tr X*, or from t·F_ν (dual feasible from the first iteration), should cut
+  20–40% of iterations. Not yet tested at Im χ 1e-2.
+- **Warm starts from a smaller L do not help an IPM** beyond setting that
+  scale: the central path of one instance is not near another's.
+
+## 7λ design: the dense route
+
+Ian chose dense first for 6.5λ and 7λ. A separate agent builds the sparse
+field-form solver; it will check its results against the dense certificates
+and specs committed here (`ipm/specs/`, `runs/*-l1route-*`).
+
+**Memory.** One complex n × n matrix holds 16n² bytes; the real Schur matrix
+holds 8(2N+1)² ≈ 2 matrix units.
+
+| L / λ | n | One matrix | Schur matrix |
+|---:|---:|---:|---:|
+| 4 | 25,601 | 10.5 GB | 21 GB |
+| 5 | 40,001 | 25.6 GB | 51 GB |
+| 6.5 | 67,601 | 73.1 GB | 146 GB |
+| 7 | 78,401 | 98.3 GB | 197 GB |
+
+**Matrices held at once.** With `--lowmem` the solver holds K (built from G),
+X, S and W throughout, plus the Schur matrix while it is built. The predictor
+and corrector each add a direction pair (dX, dS), the corrector term and two
+GEMM outputs. The Schur factor goes to host RAM after factorization. The
+measured peak at 4λ on the H200 was 140 GB, about 13 units. With tiled At
+and Hermitian parts (done) and an in-place Schur potrf (not yet done), the
+floor is about 10 units. Doing the work in place means:
+
+- build the Schur matrix block by block from four GEMMs (done);
+- factor the Schur matrix in place with cuSOLVER and keep its factor on the
+  host or in the slack of the distributed layout;
+- form every Hermitian part tile by tile (done);
+- never form L⁻¹DL⁻ᴴ (done);
+- recompute Cholesky factors of X and S rather than store them (done).
+
+That gives 10–13 units: 1.0–1.3 TB at 7λ, 0.73–0.95 TB at 6.5λ.
+
+**Card.** One H200 (141 GB) or B200 (180 GB) cannot hold even two 7λ
+matrices. CUDA managed memory at only 1.2× oversubscription (4λ on the
+H200) ran 2.2× slower, so paging is not a route at 7–10×. The dense route
+therefore needs one node with eight GPUs and distributed dense algebra
+(cuSOLVERMp potrf and cuBLASMp or SLATE GEMM). 8 × H200 (1.13 TB) holds
+6.5λ comfortably and 7λ only at the 10-unit floor. 8 × B200 (1.44 TB) holds
+7λ with margin, but its fp64 rate is about 60% of the H200's. 8 × H100
+(640 GB) holds neither. Choice: **8 × H200 for 6.5λ, and 8 × H200 at the
+10-unit floor or 8 × B200 for 7λ.**
+
+**Flops and iterations.** One iteration is about 14 ZGEMM-equivalents plus
+three Cholesky factorizations: about 115n³ real flops, 5.5e16 at 7λ.
+Measured: 9.4 s per iteration at 3λ on one H100 (about 46 TFLOPS sustained).
+Iterations grew 62 (0.5λ), 85 (1λ), 70 (2λ), 100 (3λ), and 4λ is running.
+The projections assume 130 iterations (or 80 with a better start) and 70%
+parallel efficiency on 8 GPUs.
+
+| L / λ | Hardware | Seconds per iteration | Iterations | Wall time | Cost |
+|---:|---|---:|---:|---:|---:|
+| 4 | 1 × H200 | about 60 (measured 88–121 with `--lowmem` host round trips) | about 120 | 2–4 h | $11–21 |
+| 5 | 2 × H200 | about 140 | about 125 | about 5 h | about $53 |
+| 6.5 | 8 × H200 | about 175 | 80–130 | 4–6.3 h | $165–270 |
+| 7 | 8 × H200 | about 270 | 80–130 | 6–9.7 h | $250–410 |
+
+The 6.5λ and 7λ runs alone exceed the project's $200 cap, and both need a
+distributed rewrite of every step. Before either, the cheaper levers are a
+better start (fewer iterations) and the certifier's λ_min slack (smaller ε,
+tighter bounds at the same cost).
+
+## Reference certificates for cross-checks
+
+Each row is a certified dual y (SDPA convention, m = 2N + 1) with the
+dense-ldos spec it certifies against. G files are gitignored. Rebuild them
+with `builder/ldos_g.py --L-cells <40·L>` (deterministic: the 3λ rebuild
+on a second machine reproduced sha256 ae819eac…) or use instances/dense.
+
+| Case | Spec | y | Certified η |
+|---|---|---|---:|
+| 1λ, Im χ 1e-2 | ipm/specs/ldos-L1-imchi2.json | runs/20261102T163626Z-c8a.16xlarge-l1route-L1-imchi2-eps1e-10-ipm/y_last.npy | 3.8100939958 |
+| 1λ, Im χ 1e-4 | ipm/specs/ldos-L1-imchi4-k.json | runs/20261102T185636Z-H100SXM-l1route-gate-L1-imchi4-eps2e-11-ipm-gpu/y.npy | 4.5733051357 |
+| 2λ, Im χ 1e-2 | ipm/specs/ldos-L2-imchi2-k.json | runs/20261102T163626Z-c8a.16xlarge-l1route-L2-imchi2-eps1e-8-ipm/y.npy | 12.693390765 |
+| 2λ, Im χ 1e-4 | ipm/specs/ldos-L2-imchi4-k.json | runs/20261102T201500Z-H100SXM-l1route-L2-imchi4-eps1.5e-9-x1e5-ipm-gpu/y.npy | 219.87253 |
+| 3λ, Im χ 1e-2 | ipm/specs/ldos-L3-imchi2-k.json | runs/20261102T190104Z-H100SXM-l1route-L3-imchi2-eps1e-8-ipm-gpu/y.npy | 20.694913 |
+| 4λ, Im χ 1e-2 | ipm/specs/ldos-L4-imchi2-k.json | L4_Y | L4_RESULT |
 
 ## Falsifiers and confidence
 
@@ -216,11 +383,9 @@ size we have measured.
   has relative infeasibility 9e-10 and meets the dual within 1.5e-10 before
   the ε correction. Falsifier: a certified dual below 3.8100 from another
   solver.
-- **The IPM reaches 3λ in hours of CPU (0.7).** It rests on the measured
-  per-iteration costs and on iteration counts staying under 150. Falsifier:
-  a 3λ run that needs more than 200 iterations, or a Schur Cholesky that
-  needs regularization (`schur_reg` > 0 in the trace) before the gap reaches
-  1e-6.
-- **The Princeton 1λ gap is a setup difference, not an error in either bound
-  (0.6).** Falsifier: a geometry audit against their App. A that finds
-  identical settings.
+- **The low-loss stall was the starting scale, not ε or fp64 (0.8).** Both
+  ε values stalled at 2λ with X₀ = 1000·I, and X₀ = 1e5·I converged at 2λ and
+  3λ with `schur_reg` 0 throughout. Falsifier: a stall at X₀ = tr X*/n.
+- **Princeton's published 1λ point is not a valid bound for this setup
+  (0.85, the audit's figure).** Falsifier: a setting their paper supports
+  under which dolphindes itself returns about 4.37.

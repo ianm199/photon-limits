@@ -1,0 +1,7 @@
+Generating SQLite file runs/20261102T194500Z-H100SXM-l1route-L3-imchi2-nsys-profile/l3.sqlite from runs/20261102T194500Z-H100SXM-l1route-L3-imchi2-nsys-profile/l3.nsys-rep
+Processing [runs/20261102T194500Z-H100SXM-l1route-L3-imchi2-nsys-profile/l3.sqlite] with [/opt/nvidia/nsight-compute/2026.1.0/host/target-linux-x64/reports/cuda_gpu_kern_sum.py] to [runs/20261102T194500Z-H100SXM-l1route-L3-imchi2-nsys-profile/stats_cuda_gpu_kern_sum.csv]... PROCESSED
+
+Processing [runs/20261102T194500Z-H100SXM-l1route-L3-imchi2-nsys-profile/l3.sqlite] with [/opt/nvidia/nsight-compute/2026.1.0/host/target-linux-x64/reports/cuda_api_sum.py] to [runs/20261102T194500Z-H100SXM-l1route-L3-imchi2-nsys-profile/stats_cuda_api_sum.csv]... PROCESSED
+
+Processing [runs/20261102T194500Z-H100SXM-l1route-L3-imchi2-nsys-profile/l3.sqlite] with [/opt/nvidia/nsight-compute/2026.1.0/host/target-linux-x64/reports/cuda_gpu_mem_time_sum.py] to [runs/20261102T194500Z-H100SXM-l1route-L3-imchi2-nsys-profile/stats_cuda_gpu_mem_time_sum.csv]... PROCESSED
+

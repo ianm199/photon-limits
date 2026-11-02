@@ -1,0 +1,43 @@
+[     0.84 s, rss 0.7 GB] read inputs: n_px = 6400, complex size 6401
+[     1.12 s, rss 1.2 GB] allocated work matrix
+[     1.83 s, rss 1.2 GB] factor at s0 = -7.600e-2: ok
+[     2.10 s, rss 1.3 GB] block Krylov estimate after 48 vectors
+[     2.10 s, rss 1.3 GB] inverse iteration estimate lambda_min = 2.287085e-6
+[     2.54 s, rss 1.3 GB] factor at s = 2.286802e-6: ok
+[     4.86 s, rss 1.5 GB] residual done
+[     4.86 s, rss 1.5 GB] F_nu: lambda_min estimate 2.287085e-6, proven >= 2.269093e-6
+[     5.32 s, rss 1.5 GB] factor at s0 = -3.872e-4: ok
+[     6.91 s, rss 1.5 GB] block Krylov estimate after 192 vectors
+[     6.91 s, rss 1.5 GB] inverse iteration estimate lambda_min = 4.354287e-8
+[     6.97 s, rss 1.5 GB] factor at s = 4.033901e-8: failed
+[     7.08 s, rss 1.5 GB] factor at s = 1.791195e-8: failed
+[     7.53 s, rss 1.5 GB] factor at s = -1.615045e-7: ok
+[     7.98 s, rss 1.5 GB] factor at s = -7.179630e-8: ok
+[     8.43 s, rss 1.5 GB] factor at s = -2.694218e-8: ok
+[     8.89 s, rss 1.5 GB] factor at s = -4.515115e-9: ok
+[     9.35 s, rss 1.5 GB] factor at s = 6.698416e-9: ok
+[    12.55 s, rss 1.5 GB] F(y): lambda_min estimate 1.791195e-8, proven >= 6.608090e-9
+[    12.55 s, rss 1.5 GB] done; peak rss 1.5 GB
+	Command being timed: "src/certifier/target/release/certify dense-ldos --spec in/ldos-L2-imchi4-k.json --g in/ldos-L2.G.c128 --threads 256 --y runs/20261102T194914Z-H100SXM-l1route-v4-L2-imchi4-eps1.5e-8-ipm-gpu/y.npy"
+	User time (seconds): 271.46
+	System time (seconds): 6.61
+	Percent of CPU this job got: 2193%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:12.67
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1358928
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 497448
+	Voluntary context switches: 135233
+	Involuntary context switches: 17840
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 16
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

@@ -1,0 +1,43 @@
+[    13.42 s, rss 9.8 GB] read inputs: n_px = 25600, complex size 25601
+[    17.32 s, rss 19.5 GB] allocated work matrix
+[    40.36 s, rss 19.7 GB] factor at s0 = -7.004e-3: ok
+[    42.68 s, rss 19.9 GB] block Krylov estimate after 64 vectors
+[    42.69 s, rss 19.9 GB] inverse iteration estimate lambda_min = 2.399677e-4
+[    62.96 s, rss 19.9 GB] factor at s = 2.399677e-4: ok
+[   155.26 s, rss 19.9 GB] residual done
+[   155.26 s, rss 19.9 GB] F_nu: lambda_min estimate 2.399677e-4, proven >= 2.399659e-4
+[   159.36 s, rss 19.9 GB] factor at s0 = -9.980e-2: failed
+[   163.13 s, rss 19.9 GB] factor at s0 = -1.022e2: failed
+[   182.40 s, rss 20.0 GB] factor at s0 = -1.046e5: ok
+[   189.06 s, rss 20.1 GB] block Krylov estimate after 192 vectors
+[   189.07 s, rss 20.0 GB] inverse iteration estimate lambda_min = -8.003896e2
+[   209.56 s, rss 20.0 GB] factor at s = -8.003896e2: ok
+[   310.35 s, rss 20.0 GB] residual done
+[   310.35 s, rss 20.0 GB] F(y): lambda_min estimate -8.003896e2, proven >= -8.003896e2
+[   426.86 s, rss 20.0 GB] F(y') attempt 1: proven >= Some(-0.005739308092697256)
+[   541.95 s, rss 20.0 GB] F(y') attempt 2: proven >= Some(-0.0049017672140387525)
+[   653.05 s, rss 20.0 GB] F(y') attempt 3: proven >= Some(0.008361569234234862)
+[   653.05 s, rss 20.0 GB] done; peak rss 20.0 GB
+	Command being timed: "src/certifier/target/release/certify dense-ldos --spec in/ldos-L4-imchi2-k.json --g in/dense/ldos-L4.G.c128 --threads 96 --y runs/20261102T202200Z-H200-l1route-L4-imchi2-eps2e-8-ipm-gpu/y_last.npy"
+	User time (seconds): 14300.64
+	System time (seconds): 197.77
+	Percent of CPU this job got: 2215%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 10:54.39
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 20984628
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 51764081
+	Voluntary context switches: 1434570
+	Involuntary context switches: 577930
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 112
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

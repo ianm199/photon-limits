@@ -1,0 +1,43 @@
+[     0.87 s, rss 0.7 GB] read inputs: n_px = 6400, complex size 6401
+[     1.14 s, rss 1.2 GB] allocated work matrix
+[     1.88 s, rss 1.2 GB] factor at s0 = -7.600e-2: ok
+[     2.17 s, rss 1.3 GB] block Krylov estimate after 48 vectors
+[     2.18 s, rss 1.3 GB] inverse iteration estimate lambda_min = 2.287085e-6
+[     2.64 s, rss 1.3 GB] factor at s = 2.286802e-6: ok
+[     4.93 s, rss 1.5 GB] residual done
+[     4.93 s, rss 1.5 GB] F_nu: lambda_min estimate 2.287085e-6, proven >= 2.269093e-6
+[     5.39 s, rss 1.5 GB] factor at s0 = -2.136e-4: ok
+[     6.92 s, rss 1.5 GB] block Krylov estimate after 192 vectors
+[     6.92 s, rss 1.5 GB] inverse iteration estimate lambda_min = 1.066412e-8
+[     6.98 s, rss 1.5 GB] factor at s = 8.927367e-9: failed
+[     7.41 s, rss 1.5 GB] factor at s = -3.229936e-9: ok
+[     7.49 s, rss 1.5 GB] factor at s = 2.848715e-9: failed
+[     7.95 s, rss 1.5 GB] factor at s = -1.906105e-10: ok
+[     8.04 s, rss 1.5 GB] factor at s = 1.329052e-9: failed
+[     8.37 s, rss 1.5 GB] factor at s = 5.692210e-10: failed
+[    12.49 s, rss 1.5 GB] F(y): lambda_min estimate 5.692210e-10, proven >= -2.403116e-10
+[    16.30 s, rss 1.5 GB] F(y') attempt 1: proven >= Some(1.058244201245874e-7)
+[    16.30 s, rss 1.5 GB] done; peak rss 1.5 GB
+	Command being timed: "src/certifier/target/release/certify dense-ldos --spec in/ldos-L2-imchi4-k.json --g in/ldos-L2.G.c128 --threads 256 --y runs/20261102T200118Z-H100SXM-l1route-v5-L2-imchi4-x1e6-s1e2-ipm-gpu/y.npy"
+	User time (seconds): 371.31
+	System time (seconds): 6.61
+	Percent of CPU this job got: 2299%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:16.43
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1373388
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 447773
+	Voluntary context switches: 132900
+	Involuntary context switches: 28417
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 16
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

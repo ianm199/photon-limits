@@ -1,0 +1,1 @@
+{"solver": "ipm/ldos_ipm_gpu.py --lowmem --managed", "spec": "ldos-L4-imchi2-k.json", "predicted_s": 6700, "time_limit_s": 9000, "max_iter": 170, "args": "--eps 2e-8 --dstall 1e-10"}

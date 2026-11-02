@@ -1,0 +1,104 @@
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Name
+46.9,22761905181,44,517316026.8,560956366.5,116944423,612775390,134385609.3,sm90_xmma_gemm_cf64cf64_f64f64_cf64_nn_n_tilesize32x64x32_stage4_warpsize2x4x1_tensor16x8x16_execute_kernel__5x_cublas
+23.9,11633213601,2810,4139933.7,2171180.5,1088,8427644,4156000.1,cupy_copy__complex128_complex128
+8.7,4207638700,8,525954837.5,525226269.0,492190424,550358683,22604102.3,sm90_xmma_gemm_cf64cf64_f64f64_cf64_tc_n_tilesize32x64x32_stage4_warpsize2x4x1_tensor16x8x16_execute_kernel__5x_cublas
+4.0,1941303849,4,485325962.3,493309128.5,457238179,497447413,18826577.9,sm90_xmma_gemm_cf64cf64_f64f64_cf64_tt_n_tilesize32x64x32_stage4_warpsize2x4x1_tensor16x8x16_execute_kernel__5x_cublas
+2.8,1342216905,216,6213967.2,4629865.0,33471,19953316,5613631.8,sm90_xmma_syrk_u_f64f64_f64f64_f64_tn_n_tilesize64x64x32_stage3_warpsize2x2x1_tensor16x8x16_aligna8_alignc8_execute_kernel__5x_cublas
+2.6,1259321787,688,1830409.6,1828513.0,1808560,2015568,18548.1,"void trsv_lt_exec<double2, (unsigned int)32, (unsigned int)32, (unsigned int)4, (bool)0, (bool)1>(int, const T1 *, long, T1 *, long, int *)"
+2.4,1152041756,688,1674479.3,1672563.0,1654930,1843154,14822.5,"void trsv_ln_exec<double2, (unsigned int)32, (unsigned int)32, (unsigned int)4, (bool)0>(int, const T1 *, long, T1 *, long, int *)"
+1.8,877457885,260,3374838.0,2668218.0,93439,9363608,2803142.4,sm90_xmma_herkx_u_cf64cf64_f64f64_cf64_cn_n_tilesize64x64x32_stage3_warpsize4x2x1_tensor16x8x16_execute_kernel__5x_cublas
+1.5,726142055,688,1055439.0,1055384.0,1052791,1059640,1107.3,"void dot_kernel<double2, (int)64, (int)0, cublasDotParams<cublasGemvTensorStridedBatched<const double2>, cublasGemvTensorStridedBatched<double2>>>(T4)"
+0.9,449531144,136,3305376.1,1776.0,1088,25356562,8105036.9,cupy_copy__float64_float64
+0.8,411260000,160,2570375.0,201582.5,192702,34899218,6305854.7,sm90_xmma_gemm_cf64cf64_f64f64_cf64_nn_n_tilesize64x64x32_stage3_warpsize4x2x1_tensor16x8x16_execute_kernel__5x_cublas
+0.5,260465690,768,339148.0,1152.0,1120,4425918,1058550.4,cupy_add__complex128_complex128_complex128
+0.4,186662549,75,2488834.0,2536298.0,1344,9892625,2443488.4,cupy_multiply__complex128_complex128_complex128
+0.4,175940229,224,785447.5,776938.0,764666,837593,19156.7,"void kernel_trsm_l_mul32<double2, (int)8, (bool)0, (bool)0, (bool)0, (bool)0>(int, int, const T1 *, const T1 *, int, T1 *, int, T1, int)"
+0.3,165279615,368,449129.4,454492.0,147295,789369,170183.8,"void kernel_trsm_l_mul32<double, (int)8, (bool)1, (bool)1, (bool)0, (bool)0>(int, int, const T1 *, const T1 *, int, T1 *, int, T1, int)"
+0.2,111481308,71,1570159.3,2167344.0,1216,3135556,1116581.0,cupy_conjugate__complex128_complex128
+0.2,98321289,44,2234574.8,2179887.0,2174735,2532812,128934.7,cupy_multiply__complex128_complex_complex128
+0.2,96800506,2240,43214.5,40864.0,21408,74655,16842.2,"void trsm_left_kernel<int, double2, (int)256, (int)4, (bool)0, (bool)1, (bool)1, (bool)1, (bool)0>(cublasTrsmParams<T1, T2>, T2, const T2 *, int)"
+0.1,68105539,4510,15101.0,15104.0,1568,16320,655.8,"void potrf_alg2_cta_upper<double2, double, (int)32>(int, int, T1 *, unsigned long, int *)"
+0.1,62452227,36,1734784.1,2180558.5,1440,3026791,1290646.2,cupy_add__float64_float64_float64
+0.1,57905421,34,1703100.6,2173407.5,1376,2522989,964362.2,cupy_multiply__complex_complex128_complex128
+0.1,52790201,34,1552653.0,3632.0,1312,3703265,1674894.7,cupy_subtract__complex128_complex128_complex128
+0.1,51603571,60,860059.5,873704.5,659035,886713,54032.0,sm90_xmma_gemm_cf64cf64_f64f64_cf64_nn_n_tilesize32x32x32_stage3_warpsize2x2x1_tensor16x8x16_execute_kernel__5x_cublas
+0.1,42393586,3604,11762.9,11712.0,1504,13664,404.5,"void potrf_alg2_cta_upper<double, double, (int)32>(int, int, T1 *, unsigned long, int *)"
+0.1,39489248,1450,27234.0,20656.0,4896,138239,22833.8,sm90_xmma_gemm_cf64cf64_f64f64_cf64_cn_n_tilesize32x32x32_stage3_warpsize2x2x1_tensor16x8x16_execute_kernel__5x_cublas
+0.1,32717815,14,2336986.8,1668354.5,1666161,4010944,1097713.7,cupy_tril_kernel
+0.1,31306840,4220,7418.7,7392.0,7200,8480,123.7,"void potrf_alg2_upper_trsm<double2, (int)5, (int)3>(int, int, T1 *, unsigned long, T1 *, unsigned long)"
+0.1,26298956,270,97403.5,96639.0,23008,153439,31099.0,sm90_xmma_gemm_cf64cf64_f64f64_cf64_cn_n_tilesize32x64x32_stage4_warpsize2x4x1_tensor16x8x16_execute_kernel__5x_cublas
+0.0,23213254,8,2901656.8,2893161.0,2774664,2999626,82000.1,"void trsv_lt_exec<double, (unsigned int)32, (unsigned int)32, (unsigned int)4, (bool)0, (bool)0>(int, const T1 *, long, T1 *, long, int *)"
+0.0,21669838,4220,5135.0,4576.0,3264,9472,1194.9,"void potrf_alg2_syrk_kernel<double2, (bool)1, (bool)0, (int)5, (int)5, (int)3, (int)4, (int)4>(int, int, int, const T1 *, unsigned long, T1 *, unsigned long, bool)"
+0.0,20829142,20,1041457.1,1968.0,1728,3025960,1334626.8,cupy_subtract__float64_float64_float64
+0.0,19904447,4,4976111.8,4974345.5,4948117,5007639,24450.8,cupy_multiply__float64_float_float64
+0.0,19062586,3376,5646.5,5600.0,5376,10848,376.8,"void potrf_alg2_upper_trsm<double, (int)5, (int)3>(int, int, T1 *, unsigned long, T1 *, unsigned long)"
+0.0,17888336,8,2236042.0,2237150.5,2148269,2334094,62223.1,"void trsv_ln_exec<double, (unsigned int)32, (unsigned int)32, (unsigned int)4, (bool)0>(int, const T1 *, long, T1 *, long, int *)"
+0.0,17765551,16,1110346.9,1048695.0,1044919,1249719,96391.9,"void cub::CUB_300102_SM_750_800_860_890_900_1000_1200::detail::reduce::DeviceFixedSizeSegmentedReduceKernel<cub::CUB_300102_SM_750_800_860_890_900_1000_1200::detail::fixed_size_segmented_reduce::policy_hub<thrust::THRUST_300102_SM_750_800_860_890_900_1000_1200_NS::complex<double>, int, cuda::std::__4::plus<void>>::Policy500, thrust::THRUST_300102_SM_750_800_860_890_900_1000_1200_NS::complex<double> *, thrust::THRUST_300102_SM_750_800_860_890_900_1000_1200_NS::complex<double> *, int, cuda::std::__4::plus<void>, thrust::THRUST_300102_SM_750_800_860_890_900_1000_1200_NS::complex<double>, thrust::THRUST_300102_SM_750_800_860_890_900_1000_1200_NS::complex<double>>(T2, T3, T4, int, T5, T6)"
+0.0,15801250,3376,4680.5,4543.0,2976,9024,736.7,"void potrf_alg2_syrk_kernel<double, (bool)1, (bool)0, (int)5, (int)5, (int)3, (int)4, (int)4>(int, int, int, const T1 *, unsigned long, T1 *, unsigned long, bool)"
+0.0,11577507,180,64319.5,60175.5,3680,152479,47173.2,sm90_xmma_gemm_f64f64_f64f64_f64_tn_n_tilesize64x64x32_stage3_warpsize2x2x1_tensor16x8x16_aligna8_alignc8_execute_kernel__5x_cublas
+0.0,8945460,18,496970.0,1711.5,1503,1240502,573650.9,"void cub::CUB_300102_SM_750_800_860_890_900_1000_1200::detail::reduce::DeviceReduceKernel<cub::CUB_300102_SM_750_800_860_890_900_1000_1200::detail::reduce::policy_hub<thrust::THRUST_300102_SM_750_800_860_890_900_1000_1200_NS::complex<double>, unsigned int, cuda::std::__4::plus<void>>::Policy1000, thrust::THRUST_300102_SM_750_800_860_890_900_1000_1200_NS::complex<double> *, unsigned int, cuda::std::__4::plus<void>, thrust::THRUST_300102_SM_750_800_860_890_900_1000_1200_NS::complex<double>, cuda::std::__4::identity>(T2, T5 *, T3, cub::CUB_300102_SM_750_800_860_890_900_1000_1200::GridEvenShare<T3>, T4, T6)"
+0.0,8805238,1376,6399.2,6912.0,1728,11872,4433.8,"void reduce_1Block_kernel<double2, (int)64, (int)6, cublasGemvTensorStridedBatched<double2>, cublasGemvTensorStridedBatched<const double2>, cublasGemvTensorStridedBatched<double2>>(const T1 *, T1, T4, int, const T1 *, T1, T5, T6, cublasPointerMode_t, cublasLtEpilogue_t, cublasGemvTensorStridedBatched<const biasType<T6::value_type, T1>::type>)"
+0.0,8630873,320,26971.5,26688.0,24863,31488,1313.7,"void trsm_left_kernel<int, double, (int)256, (int)4, (bool)0, (bool)0, (bool)1, (bool)1, (bool)0>(cublasTrsmParams<T1, T2>, T2, const T2 *, int)"
+0.0,8193890,730,11224.5,11392.0,6528,12960,667.2,"void nrm2_kernel<double, double, double, (int)0, (int)0, (int)128>(cublasNrm2Params<int, T1, T2>)"
+0.0,7692516,60,128208.6,142575.0,38304,184158,47737.5,sm90_xmma_gemm_f64f64_f64f64_f64_tn_n_tilesize64x128x32_stage3_warpsize2x4x1_tensor16x8x16_aligna8_alignc8_execute_kernel__5x_cublas
+0.0,7155909,5,1431181.8,1850322.0,1984,1856400,806976.4,cupy_absolute__complex128_float64
+0.0,6394956,8,799369.5,798425.0,1824,1597747,852390.2,cupy_negative__float64_float64
+0.0,5268912,730,7217.7,7168.0,6784,9824,324.9,"void nrm2_kernel<double2, double, double, (int)0, (int)1, (int)128>(cublasNrm2Params<int, T1, T2>)"
+0.0,4689401,13,360723.2,1952.0,1696,1206295,560472.4,cupy_multiply__float64_float64_float64
+0.0,2700100,688,3924.6,3824.0,1792,6048,895.6,"void dot_kernel<double2, (int)64, (int)1, cublasDotParams<cublasGemvTensorStridedBatched<const double2>, cublasGemvTensorStridedBatched<double2>>>(T4)"
+0.0,2571535,1366,1882.5,1888.0,1184,2400,135.9,"void axpy_kernel_ref<double2, double2>(cublasAxpyParamsRef<T1, T1, T2>)"
+0.0,2556843,688,3716.3,3744.0,2304,5024,705.5,"void gemv2N_kernel<int, int, double2, double2, double2, double2, (int)128, (int)1, (int)4, (int)4, (int)1, (bool)0, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<const double2>, cublasGemvTensorStridedBatched<const double2>, cublasGemvTensorStridedBatched<double2>, double2>>(T13)"
+0.0,2124207,14,151729.1,1760.0,1504,528060,246204.7,"void cub::CUB_300102_SM_750_800_860_890_900_1000_1200::detail::reduce::DeviceReduceKernel<cub::CUB_300102_SM_750_800_860_890_900_1000_1200::detail::reduce::policy_hub<double, unsigned int, cuda::std::__4::plus<void>>::Policy1000, double *, unsigned int, cuda::std::__4::plus<void>, double, cuda::std::__4::identity>(T2, T5 *, T3, cub::CUB_300102_SM_750_800_860_890_900_1000_1200::GridEvenShare<T3>, T4, T6)"
+0.0,1996083,110,18146.2,14016.0,12992,38592,7769.9,sm90_xmma_gemm_cf64cf64_f64f64_cf64_cn_n_tilesize64x64x32_stage3_warpsize4x2x1_tensor16x8x16_execute_kernel__5x_cublas
+0.0,1676594,688,2436.9,2464.0,2240,2720,98.6,"void reduce_1Block_kernel<double2, (int)64, (int)6, cublasGemvTensorStridedBatched<double2>, cublasGemvTensor<double2>, cublasGemvTensor<double2>>(const T1 *, T1, T4, int, const T1 *, T1, T5, T6, cublasPointerMode_t, cublasLtEpilogue_t, cublasGemvTensorStridedBatched<const biasType<T6::value_type, T1>::type>)"
+0.0,1412720,688,2053.4,2048.0,1920,2336,68.3,"void dot_kernel<double2, (int)64, (int)1, cublasDotParams<cublasGemvTensor<const double2>, cublasGemvTensorStridedBatched<double2>>>(T4)"
+0.0,1091543,180,6064.1,4879.5,2944,14528,3168.2,sm90_xmma_gemm_f64f64_f64f64_f64_tn_n_tilesize32x32x32_stage3_warpsize2x2x1_tensor16x8x16_aligna8_alignc8_execute_kernel__5x_cublas
+0.0,1067224,662,1612.1,1600.0,1567,1888,35.6,cupy_eigsh_normalize
+0.0,1057369,683,1548.1,1536.0,1472,1760,43.6,"void axpy_kernel_val<double2, double2>(cublasAxpyParamsVal<T1, T1, T2>)"
+0.0,976059,704,1386.4,1376.0,1247,1664,66.6,cupy_copy__float64_complex128
+0.0,649946,696,933.8,928.0,895,1184,43.7,"dtrsv_init_up(int *, int)"
+0.0,643453,696,924.5,928.0,895,1248,31.8,dtrsv_init(int *)
+0.0,576507,20,28825.3,28448.0,20352,37695,8149.7,sm90_xmma_gemm_cf64cf64_f64f64_cf64_cn_n_tilesize64x32x32_stage4_warpsize4x2x1_tensor16x8x16_execute_kernel__5x_cublas
+0.0,362238,40,9056.0,9024.0,8896,9376,106.0,sm90_xmma_gemm_cf64cf64_f64f64_cf64_cn_n_tilesize16x32x64_stage3_warpsize1x2x2_tensor16x8x16_execute_kernel__5x_cublas
+0.0,360060,70,5143.7,4384.0,4064,8192,1413.6,sm90_xmma_gemm_cf64cf64_f64f64_cf64_cn_n_tilesize32x16x64_stage3_warpsize2x1x2_tensor16x8x16_execute_kernel__5x_cublas
+0.0,351645,16,21977.8,21999.5,21792,22239,139.1,sm90_xmma_gemm_f64f64_f64f64_f64_tn_n_tilesize64x64x32_stage3_warpsize2x2x1_tensor16x8x16_aligna8_alignc8_execute_split_k_kernel__5x_cublas
+0.0,303134,10,30313.4,30512.0,29056,31135,651.8,sm90_xmma_herkx_u_cf64cf64_f64f64_cf64_cn_n_tilesize32x32x32_stage3_warpsize2x2x1_tensor16x8x16_execute_kernel__5x_cublas
+0.0,299454,8,37431.8,36496.0,3584,72415,36152.4,"void trsm_left_kernel<int, double2, (int)256, (int)4, (bool)0, (bool)0, (bool)0, (bool)0, (bool)0>(cublasTrsmParams<T1, T2>, T2, const T2 *, int)"
+0.0,271358,10,27135.8,27087.0,26848,27584,219.2,"void syherk_kernel_core<int, double2, double2, (int)256, (int)4, (bool)0, (bool)1, (bool)0, (bool)1, (bool)0, (bool)1>(cublasSyherkParams<T1, T2, T3>)"
+0.0,161438,1,161438.0,161438.0,161438,161438,0.0,"void generate_seed_pseudo<rng_config<curandStateXORWOW, (curandOrdering)101>>(unsigned long long, unsigned long long, unsigned long long, curandOrdering, curandStateXORWOW *, unsigned int *)"
+0.0,135870,5,27174.0,19840.0,18751,57759,17103.7,cupy_sum
+0.0,132031,28,4715.4,4064.0,3360,6656,1391.0,sm90_xmma_gemm_f64f64_f64f64_f64_tn_n_tilesize32x32x32_stage5_warpsize2x2x1_tensor16x8x16_aligna8_alignc8_execute_kernel__5x_cublas
+0.0,78079,16,4879.9,4672.0,4608,5568,384.6,sm90_xmma_gemm_f64f64_f64f64_f64_tn_n_tilesize32x64x32_stage3_warpsize2x2x1_tensor16x8x16_aligna8_alignc8_execute_kernel__5x_cublas
+0.0,76383,4,19095.8,19087.5,19008,19200,88.0,"void syherk_kernel_core<int, double, double, (int)256, (int)4, (bool)0, (bool)0, (bool)0, (bool)1, (bool)0, (bool)1>(cublasSyherkParams<T1, T2, T3>)"
+0.0,61344,4,15336.0,15296.0,15200,15552,153.2,sm90_xmma_syrk_u_f64f64_f64f64_f64_tn_n_tilesize32x32x32_stage5_warpsize2x2x1_tensor16x8x16_aligna8_alignc8_execute_kernel__5x_cublas
+0.0,49567,18,2753.7,1680.0,1344,4480,1436.8,"void cub::CUB_300102_SM_750_800_860_890_900_1000_1200::detail::reduce::DeviceReduceSingleTileKernel<cub::CUB_300102_SM_750_800_860_890_900_1000_1200::detail::reduce::policy_hub<thrust::THRUST_300102_SM_750_800_860_890_900_1000_1200_NS::complex<double>, unsigned int, cuda::std::__4::plus<void>>::Policy1000, thrust::THRUST_300102_SM_750_800_860_890_900_1000_1200_NS::complex<double> *, thrust::THRUST_300102_SM_750_800_860_890_900_1000_1200_NS::complex<double> *, int, cuda::std::__4::plus<void>, thrust::THRUST_300102_SM_750_800_860_890_900_1000_1200_NS::complex<double>, thrust::THRUST_300102_SM_750_800_860_890_900_1000_1200_NS::complex<double>, cuda::std::__4::identity>(T2, T3, T4, T5, T6, T8)"
+0.0,45344,21,2159.2,2144.0,2080,2336,72.0,"void gemmk1_kernel<int, double2, (int)256, (int)5, (bool)0, (bool)0, (bool)0, (bool)0, cublasGemvTensorStridedBatched<const double2>, cublasGemvTensorStridedBatched<const double2>, cublasGemvTensorStridedBatched<double2>, double2, (int)0>(cublasGemmk1Params<T2, T9, T10, T11, T12, biasType<T11::value_type, T12>::type>)"
+0.0,40159,26,1544.6,1488.0,1408,1824,142.9,cupy_true_divide__complex128_float64_complex128
+0.0,30208,16,1888.0,1888.0,1632,2144,181.8,"void gen_sequenced<curandStateXORWOW, double, int, &curand_uniform_double_noargs<curandStateXORWOW>, rng_config<curandStateXORWOW, (curandOrdering)101>>(T1 *, T2 *, unsigned long, unsigned long, T3)"
+0.0,29630,4,7407.5,7327.5,7296,7679,181.6,"std::enable_if<T7, void>::type internal::gemvx::kernel<int, int, double2, double2, double2, double2, (bool)1, (bool)0, (bool)1, (bool)0, (int)7, (bool)0, cublasGemvParamsEx<int, cublasGemvTensorStridedBatched<const double2>, cublasGemvTensorStridedBatched<const double2>, cublasGemvTensorStridedBatched<double2>, double2>>(T13)"
+0.0,29600,13,2276.9,1952.0,1120,3488,748.9,cupy_multiply__float_float64_float64
+0.0,29024,21,1382.1,1408.0,1152,1504,78.8,cupy_multiply__float64_complex128_complex128
+0.0,28543,14,2038.8,1584.0,1344,3648,856.1,"void cub::CUB_300102_SM_750_800_860_890_900_1000_1200::detail::reduce::DeviceReduceSingleTileKernel<cub::CUB_300102_SM_750_800_860_890_900_1000_1200::detail::reduce::policy_hub<double, unsigned int, cuda::std::__4::plus<void>>::Policy1000, double *, double *, int, cuda::std::__4::plus<void>, double, double, cuda::std::__4::identity>(T2, T3, T4, T5, T6, T8)"
+0.0,27392,21,1304.4,1280.0,1088,1568,101.6,cupy_greater__float64_float_bool
+0.0,25599,16,1599.9,1568.0,1471,1920,154.2,cupy_prepare_array_indexing
+0.0,23040,14,1645.7,1632.0,1568,1824,66.1,cupy_any
+0.0,22463,16,1403.9,1376.0,1344,1567,63.7,cupy_random_x_mod_1
+0.0,20512,12,1709.3,1712.0,1536,1888,113.7,cupy_subtract__float64_complex128_complex128
+0.0,20351,12,1695.9,1759.5,1440,1856,133.0,cupy_multiply__complex_float64_complex128
+0.0,18848,14,1346.3,1312.0,1280,1536,75.8,potrf_alg2_reset_info(int *)
+0.0,18624,12,1552.0,1536.0,1376,1824,115.4,cupy_add__complex128_float64_complex128
+0.0,17504,14,1250.3,1376.0,960,1536,231.6,"potrf_alg2_set_info(int, int, int *)"
+0.0,16256,14,1161.1,1152.0,1120,1184,19.6,cupy_not_equal__int32_int_bool
+0.0,14240,4,3560.0,3632.0,3232,3744,225.3,cupy_take
+0.0,13664,10,1366.4,1344.0,1216,1664,164.6,cupy_sqrt__float64_float64
+0.0,12768,10,1276.8,1312.0,1056,1536,156.4,cupy_fill
+0.0,12416,8,1552.0,1568.0,1440,1664,90.5,cupy_true_divide__float64_float_float64
+0.0,11136,4,2784.0,2896.0,2400,2944,260.0,"void cub::CUB_300102_SM_750_800_860_890_900_1000_1200::detail::reduce::DeviceReduceKernel<cub::CUB_300102_SM_750_800_860_890_900_1000_1200::detail::reduce::policy_hub<double, unsigned int, nan_handling_max<double>>::Policy1000, double *, unsigned int, nan_handling_max<double>, double, cuda::std::__4::identity>(T2, T5 *, T3, cub::CUB_300102_SM_750_800_860_890_900_1000_1200::GridEvenShare<T3>, T4, T6)"
+0.0,10304,5,2060.8,2080.0,1984,2112,58.1,"void gemmk1_kernel<int, double2, (int)256, (int)5, (bool)1, (bool)0, (bool)0, (bool)0, cublasGemvTensorStridedBatched<const double2>, cublasGemvTensorStridedBatched<const double2>, cublasGemvTensorStridedBatched<double2>, double2, (int)0>(cublasGemmk1Params<T2, T9, T10, T11, T12, biasType<T11::value_type, T12>::type>)"
+0.0,9024,8,1128.0,1120.0,1088,1184,44.4,cupy_arange__int_int_int64
+0.0,8768,4,2192.0,2304.0,1728,2432,319.5,"void cub::CUB_300102_SM_750_800_860_890_900_1000_1200::detail::reduce::DeviceReduceSingleTileKernel<cub::CUB_300102_SM_750_800_860_890_900_1000_1200::detail::reduce::policy_hub<double, unsigned int, nan_handling_max<double>>::Policy1000, double *, double *, int, nan_handling_max<double>, double, double, cuda::std::__4::identity>(T2, T3, T4, T5, T6, T8)"
+0.0,8192,4,2048.0,2032.0,2016,2112,45.3,cupy_scatter_update
+0.0,6464,4,1616.0,1616.0,1472,1760,118.3,cupy_absolute__float64_float64
+0.0,5856,4,1464.0,1456.0,1344,1600,112.0,cupy_subtract__complex128_complex_complex128
+0.0,1280,1,1280.0,1280.0,1280,1280,0.0,cupy_square__float64_float64
+0.0,1152,1,1152.0,1152.0,1152,1152,0.0,cupy_add__float64_float_float64
