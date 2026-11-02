@@ -94,7 +94,7 @@ live_pod_count() { tagged_instances | awk '$3 != "shutting-down"' | grep -c . ||
 # Full TTL cost of every other slot's pod (its elapsed time is not in the ledger until its `down`).
 other_slots_committed_usd() {
   local f total=0 v
-  for f in "$STATE_DIR"/pod.env "$STATE_DIR"/pod-*.env; do
+  for f in "$STATE_DIR"/pod.env "$STATE_DIR"/pod-*.env "$STATE_DIR"/runpod.env "$STATE_DIR"/runpod-*.env; do
     [[ -f "$f" && "$f" != "$STATE" ]] || continue
     v=$( (source "$f"; [[ -n "${INSTANCE_ID:-}" ]] && awk -v t="${TTL_MIN:-0}" -v p="${PRICE_HR:-0}" 'BEGIN{printf "%.4f", t/60*p}') || true)
     [[ -n "$v" ]] && total=$(awk -v a="$total" -v b="$v" 'BEGIN{printf "%.4f", a+b}')

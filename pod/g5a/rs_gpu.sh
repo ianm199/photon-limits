@@ -10,7 +10,7 @@
 # the final certificate.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")/../.." && pwd)
-POD="$HERE/pod/bounds_pod.sh"
+POD="${POD_SCRIPT:-$HERE/pod/bounds_pod.sh}"
 REPO=$(git -C "$HERE" rev-parse --show-toplevel)
 REL=${HERE#"$REPO"/}
 case "${1:-}" in
