@@ -19,6 +19,8 @@ pub struct RecoverOptions {
     /// Target (C − shift·I)V instead of CV (solver units), so the recovered
     /// S(λ) equals shift·I on range(V).
     pub shift: f64,
+    /// Multipliers held at zero (0-based); CGLS runs on the other columns.
+    pub fixed: Vec<usize>,
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -44,6 +46,12 @@ fn bt<O: SdpOperator<f64>>(op: &O, v: &Factors<f64>, z: &Factors<f64>, q: &mut [
     out.copy_from_slice(&q[1..]);
 }
 
+fn pin(s: &mut [f64], fixed: &[usize]) {
+    for &i in fixed {
+        s[i] = 0.0;
+    }
+}
+
 /// λ (solver units) minimizing ‖S(λ)·V‖_F, by CGLS from λ₀.
 pub fn recover_dual<O: SdpOperator<f64>>(
     op: &O,
@@ -54,6 +62,9 @@ pub fn recover_dual<O: SdpOperator<f64>>(
 ) -> (Vec<f64>, RecoverStats) {
     let m = lambda0.len();
     let mut lambda = lambda0.to_vec();
+    for &i in &opts.fixed {
+        lambda[i] = 0.0;
+    }
     let mut q = vec![0.0; m + 1];
     let mut cv = v.zeros_like();
     s_times_v(op, 1.0, &vec![0.0; m], v, &mut cv, prof);
@@ -66,6 +77,7 @@ pub fn recover_dual<O: SdpOperator<f64>>(
     let residual0 = r.norm() / cv_norm;
     let mut s = vec![0.0; m];
     bt(op, v, &r, &mut q, &mut s, prof);
+    pin(&mut s, &opts.fixed);
     let mut p = s.clone();
     let mut gamma: f64 = s.iter().map(|x| x * x).sum();
     let gamma0 = gamma.max(f64::MIN_POSITIVE);
@@ -85,6 +97,7 @@ pub fn recover_dual<O: SdpOperator<f64>>(
         }
         r.axpy(-alpha, &bp);
         bt(op, v, &r, &mut q, &mut s, prof);
+        pin(&mut s, &opts.fixed);
         let g2: f64 = s.iter().map(|x| x * x).sum();
         let beta = g2 / gamma;
         gamma = g2;

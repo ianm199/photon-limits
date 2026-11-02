@@ -4,9 +4,10 @@
 //!
 //! usage: solver-recover --sdpa X.dat-s --meta X.json --v V.npy --out DIR
 //!          [--y0 Y] [--row-scaling] [--complex-native] [--max-iter N] [--tol T]
-//!          [--certifier PATH] [--strict-eps E]
+//!          [--certifier PATH] [--strict-eps E] [--zero I ...]
 //! --y0 starts CGLS from that dual (default 0). --strict-eps E targets
-//! (C − E·I)V, so F(y) = E·I on range(V) (file units).
+//! (C − E·I)V, so F(y) = E·I on range(V) (file units). --zero I (1-based,
+//! repeatable) holds y_I = 0.
 
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -59,7 +60,15 @@ fn run(raw: &[String]) -> Result<(), SolverError> {
         return Err(SolverError::Options("--strict-eps assumes block mult 1; drop --complex-native".into()));
     }
     let shift = eps / op.scaling().obj;
-    let ropts = RecoverOptions { max_iter: num("--max-iter", 5000.0)? as usize, tol: num("--tol", 1e-12)?, shift };
+    let mut fixed = Vec::new();
+    for (k, a) in raw.iter().enumerate() {
+        if a == "--zero" {
+            let i: usize = raw.get(k + 1).and_then(|s| s.parse().ok()).filter(|&i| i >= 1 && i <= m)
+                .ok_or_else(|| SolverError::Options(format!("--zero needs an index in 1..={m}")))?;
+            fixed.push(i - 1);
+        }
+    }
+    let ropts = RecoverOptions { max_iter: num("--max-iter", 5000.0)? as usize, tol: num("--tol", 1e-12)?, shift, fixed: fixed.clone() };
     let nu = meta.identity_direction_index as usize - 1;
     let (y, mut report) = recover_report(&op, &v, &y0, &problem.c, nu, meta.sense, &ropts)?;
     let y_sha = dualio::write_npy(&out.join("y_recovered.npy"), &y)?;
@@ -78,7 +87,7 @@ fn run(raw: &[String]) -> Result<(), SolverError> {
         "sdpa": sdpa_path.display().to_string(), "sdpa_sha256": meta.sdpa_sha256,
         "v": v_path.display().to_string(), "v_sha256": meta::file_sha256(&v_path)?,
         "y0_sha256": opt("--y0").map(|p| meta::file_sha256(&PathBuf::from(p))).transpose()?,
-        "strict_eps": eps, "row_scaling": flag("--row-scaling"), "y_recovered_npy_sha256": y_sha, "certificate": cert,
+        "strict_eps": eps, "zero": fixed.iter().map(|i| i + 1).collect::<Vec<_>>(), "row_scaling": flag("--row-scaling"), "y_recovered_npy_sha256": y_sha, "certificate": cert,
     });
     if let (Some(r), Some(e)) = (report.as_object_mut(), extra.as_object()) {
         r.extend(e.clone());

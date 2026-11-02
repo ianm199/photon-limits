@@ -314,7 +314,7 @@ fn dual_recovery_from_the_primal_factor() {
         let sol = alm::solve::<f64, _>(&op, &Options { tol: 1e-10, ..Options::default() }, &mut sink)
             .unwrap_or_else(|e| unreachable!("{e}"));
         let mut prof = Profile::default();
-        let ropts = solver::recover::RecoverOptions { max_iter: 500, tol: 1e-14, shift: 0.0 };
+        let ropts = solver::recover::RecoverOptions { max_iter: 500, tol: 1e-14, shift: 0.0, fixed: Vec::new() };
         let (lambda, stats) = solver::recover::recover_dual(&op, &sol.v, &vec![0.0; m.layout.m], &ropts, &mut prof);
         assert_le!(stats.residual, 1e-8, "{name}");
         let sc = op.scaling();
