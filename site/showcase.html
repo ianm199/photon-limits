@@ -350,6 +350,62 @@ table.odds td.num, table.odds th.num { text-align: right; white-space: nowrap; f
       <div class="card"><span class="big">~6% tighter</span><p>At 2 wavelengths and low loss, the full ceiling is about 6% below Princeton's shortcut. The gap seems to grow with size.</p></div>
     </div>
       </div>
+  <section class="beat hard" id="hard">
+    <div class="col">
+      <h2>Why getting bigger is hard</h2>
+      <p>The ceiling comes from solving a giant matrix problem whose size grows with the square of the pixel count. Most papers that compute the tight version stop around a thousand pixels. Princeton's group got to 57,600 by using a shortcut that combines all the pixels into about ten summary constraints. That works, but the ceiling it gives is a bit looser than the real one.</p>
+      <p>A 2026 tutorial by two of the main people in the field lists scale first among the open problems. It doesn't mention GPUs once.</p>
+    </div>
+    <figure class="fig" id="fig-wall">
+      <div class="fig-bar"><span class="fig-label">The cost wall: every published result, and where the math gets too expensive</span><button type="button" class="fig-expand" aria-expanded="false">⛶ expand</button></div>
+      <div class="stage tall" id="wall-stage">
+        <canvas id="wall-canvas" role="img" aria-label="3D chart. Left to right: problem size from 100 to a million on a log axis. Front to back: three lanes of relaxation strength. Up: compute time on a log axis from a second to years. Published results and this project's runs stand as glowing posts. A translucent cost surface rises with size and turns red above a horizontal one-day plane."></canvas>
+        <p class="fallback" id="wall-fallback" hidden>This browser could not start 3D rendering. The idea: estimated compute time for per-pixel bounds grows as n³ and crosses one CPU-day near n ≈ 11,000. One GPU moves that to about 40,000, where its memory runs out, and the sparse route to about 600,000.</p>
+      </div>
+      <div class="controls" id="wall-controls">
+        <div class="seg" role="group" aria-label="Hardware and method">
+          <button type="button" id="wall-cpu" aria-pressed="true">CPU interior point</button>
+          <button type="button" id="wall-gpu" aria-pressed="false">GPU interior point (this work)</button>
+          <button type="button" id="wall-sparse" aria-pressed="false">Sparse / few multipliers (estimated)</button>
+        </div>
+        <div class="read"><span>Per pixel hits one day at <b class="bad" id="wall-x0">n ≈ 11,000</b></span><span>Few multipliers <b class="bad" id="wall-x1">n ≈ 77,000</b></span><span>Diagonal <b class="bad" id="wall-x2">n ≈ 170,000</b></span></div>
+        <div class="note" id="wall-note">Model: 100 iterations of 115·n³ flops at 1.25 TFLOPS, calibrated to the measured 2λ CPU run.</div>
+        <div class="key"><span><i class="k-pub"></i>published (measured size)</span><span><i class="k-our"></i>this project, measured</span><span><i class="k-run"></i>running / target (projected time)</span><span><i class="k-hot"></i>model surface above one day</span></div>
+        <div class="note">Hover or tap a post for its label. The surface is a back-of-envelope model, not a measurement. Per-pixel cost is 100 iterations of 115·n³ flops, at 1.25 TFLOPS on a 32-core CPU (calibrated to the measured 2λ run) or 46 TFLOPS on one H100, whose memory ends dense storage near 5λ. The sparse surface assumes three sparse factorizations per iteration at the checker's measured 13.3 s for n = 78,401, scaled as n^1.5; that solver doesn't exist yet. The clustered and diagonal lanes are drawn at 1/300 and 1/3,000 of the per-pixel cost, and those fractions are assumptions. Only Yale reports a time, so the other published posts sit on the CPU model for their lane.</div>
+      </div>
+      <figcaption>Left to right is problem size; front to back is how tight the method is; up is how long it takes. Each glowing post is a published result, and the teal posts are this project. The translucent surface is a rough cost model, and the flat plane is one day of computing. Switch the hardware and watch where the wall crosses that plane.</figcaption>
+    </figure>
+    <div class="col">
+      <h3>Why it's stuck</h3>
+      <p>The first plan was the obvious one for a GPU person: grab the newest GPU solvers from operations research and throw hardware at it. They worked on small problems and then stalled completely past about one wavelength.</p>
+      <p>The reason turned out to be geometry. The best answer sits at the bottom of an incredibly long, flat valley. Standard solvers take small downhill steps and zig-zag forever. A faster computer just zig-zags faster. The fix was an older kind of solver that measures the curvature and jumps straight to the bottom. That kind is usually too expensive at this size, but on one GPU it runs at about 70% of the card's peak.</p>
+    </div>
+    <figure class="fig" id="fig-valley">
+      <div class="fig-bar"><span class="fig-label">Same valley, two kinds of step</span><button type="button" class="fig-expand" aria-expanded="false">⛶ expand</button></div>
+      <div class="stage tall" id="valley-stage">
+        <canvas id="valley-canvas" role="img" aria-label="3D surface with a long valley whose floor flattens as the slider moves. Two balls start at the same point. The gradient ball bounces between the walls, then creeps along the floor. The Newton ball reaches the bottom in four steps."></canvas>
+        <div class="tag3d" data-at="start">Start</div>
+        <div class="tag3d t-acc" data-at="goal">Bottom of the valley</div>
+        <p class="fallback" id="valley-fallback" hidden>This browser could not start 3D rendering. On this model valley, fixed gradient steps need about 1,000 steps at the 0.5λ setting, 6,000 at 1λ and 200,000 at 2λ. Newton steps need 4 at each.</p>
+      </div>
+      <div class="controls" id="valley-controls">
+        <div class="flat">
+          <label for="valley-flat">Flatness of the valley <span>(measured curvature ratio, smallest over largest)</span></label>
+          <div class="flat-track">
+            <input type="range" id="valley-flat" min="3" max="10.5" step="0.01" value="6.96">
+            <div class="ticks" aria-hidden="true"><span style="--p:0.324">0.5λ<br>3.7e-6</span><span style="--p:0.528">1λ<br>1.1e-7</span><span style="--p:0.933">2λ<br>1e-10</span></div>
+          </div>
+        </div>
+        <button type="button" class="btn" id="valley-both">Run both</button>
+        <button type="button" class="btn" id="valley-gd">Gradient steps</button>
+        <button type="button" class="btn" id="valley-nt">Newton steps</button>
+        <button type="button" class="btn" id="valley-reset">Reset</button>
+        <div class="read"><span>Measured <b class="fg" id="valley-rm">1.1e-7</b> → drawn <b class="fg" id="valley-rd">3.3e-4</b></span><span>Gradient <b class="warm" id="valley-gd-count">0 / 6,021 steps</b></span><span>Newton <b id="valley-nt-count">0 / 4 steps</b></span></div>
+        <div class="note">The valley is f = ½w² + r(½u² + ¼u⁴), so the curvature along the floor over the curvature across it is exactly r at the bottom. The real ratios would take tens of billions of gradient steps, so the drawn r is the square root of the measured one. Amber takes fixed gradient steps of 1.9 over the steepest curvature, just under the 2/L limit where gradient descent blows up, so it bounces and then creeps. Teal takes Newton steps with a backtracking line search. Newton divides the slope by the curvature, so r cancels. Both counts are computed in your browser from these dynamics, stopping within 0.02 of the bottom. At the measured ratio, gradient steps would need about <b class="warm" id="valley-real">2×10⁹</b>, scaled as 1/r.</div>
+      </div>
+      <figcaption>Flatten the valley with the slider and watch the step counters. The gradient ball needs more and more steps; the curvature-aware ball barely changes. The slider marks are the flatness actually measured at each problem size, exaggerated so you can see them.</figcaption>
+    </figure>
+  </section>
       <button type="button" class="switch" data-to="converter">Next: routing light, the mode converter →</button>
     </section>
 
@@ -607,62 +663,6 @@ end</code></pre>
     </section>
   </div>
 
-  <section class="beat hard" id="hard">
-    <div class="col">
-      <h2>Why this is hard</h2>
-      <p>The ceiling comes from solving a giant matrix problem whose size grows with the square of the pixel count. Most papers that compute the tight version stop around a thousand pixels. Princeton's group got to 57,600 by using a shortcut that combines all the pixels into about ten summary constraints. That works, but the ceiling it gives is a bit looser than the real one.</p>
-      <p>A 2026 tutorial by two of the main people in the field lists scale first among the open problems. It doesn't mention GPUs once.</p>
-    </div>
-    <figure class="fig" id="fig-wall">
-      <div class="fig-bar"><span class="fig-label">The cost wall: every published result, and where the math gets too expensive</span><button type="button" class="fig-expand" aria-expanded="false">⛶ expand</button></div>
-      <div class="stage tall" id="wall-stage">
-        <canvas id="wall-canvas" role="img" aria-label="3D chart. Left to right: problem size from 100 to a million on a log axis. Front to back: three lanes of relaxation strength. Up: compute time on a log axis from a second to years. Published results and this project's runs stand as glowing posts. A translucent cost surface rises with size and turns red above a horizontal one-day plane."></canvas>
-        <p class="fallback" id="wall-fallback" hidden>This browser could not start 3D rendering. The idea: estimated compute time for per-pixel bounds grows as n³ and crosses one CPU-day near n ≈ 11,000. One GPU moves that to about 40,000, where its memory runs out, and the sparse route to about 600,000.</p>
-      </div>
-      <div class="controls" id="wall-controls">
-        <div class="seg" role="group" aria-label="Hardware and method">
-          <button type="button" id="wall-cpu" aria-pressed="true">CPU interior point</button>
-          <button type="button" id="wall-gpu" aria-pressed="false">GPU interior point (this work)</button>
-          <button type="button" id="wall-sparse" aria-pressed="false">Sparse / few multipliers (estimated)</button>
-        </div>
-        <div class="read"><span>Per pixel hits one day at <b class="bad" id="wall-x0">n ≈ 11,000</b></span><span>Few multipliers <b class="bad" id="wall-x1">n ≈ 77,000</b></span><span>Diagonal <b class="bad" id="wall-x2">n ≈ 170,000</b></span></div>
-        <div class="note" id="wall-note">Model: 100 iterations of 115·n³ flops at 1.25 TFLOPS, calibrated to the measured 2λ CPU run.</div>
-        <div class="key"><span><i class="k-pub"></i>published (measured size)</span><span><i class="k-our"></i>this project, measured</span><span><i class="k-run"></i>running / target (projected time)</span><span><i class="k-hot"></i>model surface above one day</span></div>
-        <div class="note">Hover or tap a post for its label. The surface is a back-of-envelope model, not a measurement. Per-pixel cost is 100 iterations of 115·n³ flops, at 1.25 TFLOPS on a 32-core CPU (calibrated to the measured 2λ run) or 46 TFLOPS on one H100, whose memory ends dense storage near 5λ. The sparse surface assumes three sparse factorizations per iteration at the checker's measured 13.3 s for n = 78,401, scaled as n^1.5; that solver doesn't exist yet. The clustered and diagonal lanes are drawn at 1/300 and 1/3,000 of the per-pixel cost, and those fractions are assumptions. Only Yale reports a time, so the other published posts sit on the CPU model for their lane.</div>
-      </div>
-      <figcaption>Left to right is problem size; front to back is how tight the method is; up is how long it takes. Each glowing post is a published result, and the teal posts are this project. The translucent surface is a rough cost model, and the flat plane is one day of computing. Switch the hardware and watch where the wall crosses that plane.</figcaption>
-    </figure>
-    <div class="col">
-      <h3>Why it's stuck</h3>
-      <p>The first plan was the obvious one for a GPU person: grab the newest GPU solvers from operations research and throw hardware at it. They worked on small problems and then stalled completely past about one wavelength.</p>
-      <p>The reason turned out to be geometry. The best answer sits at the bottom of an incredibly long, flat valley. Standard solvers take small downhill steps and zig-zag forever. A faster computer just zig-zags faster. The fix was an older kind of solver that measures the curvature and jumps straight to the bottom. That kind is usually too expensive at this size, but on one GPU it runs at about 70% of the card's peak.</p>
-    </div>
-    <figure class="fig" id="fig-valley">
-      <div class="fig-bar"><span class="fig-label">Same valley, two kinds of step</span><button type="button" class="fig-expand" aria-expanded="false">⛶ expand</button></div>
-      <div class="stage tall" id="valley-stage">
-        <canvas id="valley-canvas" role="img" aria-label="3D surface with a long valley whose floor flattens as the slider moves. Two balls start at the same point. The gradient ball bounces between the walls, then creeps along the floor. The Newton ball reaches the bottom in four steps."></canvas>
-        <div class="tag3d" data-at="start">Start</div>
-        <div class="tag3d t-acc" data-at="goal">Bottom of the valley</div>
-        <p class="fallback" id="valley-fallback" hidden>This browser could not start 3D rendering. On this model valley, fixed gradient steps need about 1,000 steps at the 0.5λ setting, 6,000 at 1λ and 200,000 at 2λ. Newton steps need 4 at each.</p>
-      </div>
-      <div class="controls" id="valley-controls">
-        <div class="flat">
-          <label for="valley-flat">Flatness of the valley <span>(measured curvature ratio, smallest over largest)</span></label>
-          <div class="flat-track">
-            <input type="range" id="valley-flat" min="3" max="10.5" step="0.01" value="6.96">
-            <div class="ticks" aria-hidden="true"><span style="--p:0.324">0.5λ<br>3.7e-6</span><span style="--p:0.528">1λ<br>1.1e-7</span><span style="--p:0.933">2λ<br>1e-10</span></div>
-          </div>
-        </div>
-        <button type="button" class="btn" id="valley-both">Run both</button>
-        <button type="button" class="btn" id="valley-gd">Gradient steps</button>
-        <button type="button" class="btn" id="valley-nt">Newton steps</button>
-        <button type="button" class="btn" id="valley-reset">Reset</button>
-        <div class="read"><span>Measured <b class="fg" id="valley-rm">1.1e-7</b> → drawn <b class="fg" id="valley-rd">3.3e-4</b></span><span>Gradient <b class="warm" id="valley-gd-count">0 / 6,021 steps</b></span><span>Newton <b id="valley-nt-count">0 / 4 steps</b></span></div>
-        <div class="note">The valley is f = ½w² + r(½u² + ¼u⁴), so the curvature along the floor over the curvature across it is exactly r at the bottom. The real ratios would take tens of billions of gradient steps, so the drawn r is the square root of the measured one. Amber takes fixed gradient steps of 1.9 over the steepest curvature, just under the 2/L limit where gradient descent blows up, so it bounces and then creeps. Teal takes Newton steps with a backtracking line search. Newton divides the slope by the curvature, so r cancels. Both counts are computed in your browser from these dynamics, stopping within 0.02 of the bottom. At the measured ratio, gradient steps would need about <b class="warm" id="valley-real">2×10⁹</b>, scaled as 1/r.</div>
-      </div>
-      <figcaption>Flatten the valley with the slider and watch the step counters. The gradient ball needs more and more steps; the curvature-aware ball barely changes. The slider marks are the flatness actually measured at each problem size, exaggerated so you can see them.</figcaption>
-    </figure>
-  </section>
 
   <!-- Self-contained section: delete this whole <section> to remove the AI-agent part. -->
   <section class="beat" id="how">
