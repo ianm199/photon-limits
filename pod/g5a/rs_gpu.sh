@@ -31,8 +31,8 @@ case "${1:-}" in
     ;;
   start)
     INST=$2; LIMIT=$3; shift 3
-    EXTRA=$(printf '%q ' "$@")
-    "$POD" ssh "cd /workspace && TYPE=\$(curl -s -m 2 http://169.254.169.254/latest/meta-data/instance-type)
+    EXTRA=; [[ $# -gt 0 ]] && EXTRA=$(printf "%q " "$@")
+    "$POD" ssh "cd /workspace && TYPE=\$(TOK=\$(curl -s -m 2 -X PUT http://169.254.169.254/latest/api/token -H \"X-aws-ec2-metadata-token-ttl-seconds: 60\"); curl -s -m 2 -H \"X-aws-ec2-metadata-token: \$TOK\" http://169.254.169.254/latest/meta-data/instance-type)
       RUN=runs/\$(date -u +%Y%m%dT%H%M%SZ)-\$TYPE-$INST-solver-rs-gpu-f64; mkdir -p \$RUN; cp src/SOURCE_SHA \$RUN/
       export LD_LIBRARY_PATH=\$(ls -d /usr/local/cuda*/lib64 | head -1):\${LD_LIBRARY_PATH:-}
       nohup bash -c \"( while sleep 5; do nvidia-smi --query-gpu=timestamp,utilization.gpu,memory.used --format=csv,noheader; done ) > \$RUN/gpu-samples.csv & S=\\\$!

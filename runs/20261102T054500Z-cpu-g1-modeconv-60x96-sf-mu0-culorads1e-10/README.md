@@ -1,0 +1,1 @@
+Null-space polish (pod/g5a/null_polish_fast.py --zero 802) of the cuLoRADS --phase2Tol 1e-10 G1 dual (runs/20261102T011047Z-L4-g1-modeconv-60x96-culorads/y.npy), trace multiplier pinned at 0: certified 0.97864408 with no identity-direction repair, so R does not enter. Desktop, 2 s.
