@@ -10,6 +10,7 @@ Background: ../reports/Photonics agent research opportunities.md (rank 1, sectio
   tagged Project=photonics-bounds, self-terminating TTL, no IAM roles. One pod at a time.
   Run `pod/bounds_pod.sh status` after every session.
 - Do not touch other GPU hosts in the account.
+- Ian's desktop is shared: any solve or benchmark expected to run over ~2 minutes goes to a Sandbox CPU pod (e.g. c8a.4xlarge via `pod/bounds_pod.sh up <type>`), never the desktop. Local work is limited to builds, tests, tiny instances and certification. At most one GPU pod and one CPU pod at a time; both count against the $200 cap.
 - Only certified numbers are reported. Uncertified runs say "not certified".
 - certifier/ is written independently of builder/ and solver code; solver work must not edit it.
 - No emails, issues or comments to people. Draft them in docs/ for Ian.
@@ -60,3 +61,6 @@ Certifier: certifier/ at research-notes commit f0f234b, source_sha256 1e3cb43e7c
 - 2026-11-01: builder/ (SDPA writer + independent reader, CPU solves via SCS 3.3.1, Clarabel 0.11.1, CSDP 6.1.1 under builder/env.sh). G0: g0-maxeig-real, g0-maxeig-herm, g0-lp-minimax, g0-qcqp-shor pass at <=2.1e-8 rel, rebuilds byte-identical, 12 CPU duals certified.
 - 2026-11-01: G1. Original PhysicalBounds.jl runs as-is (Julia 1.12): SCS eps 1e-4 bound 0.981499, L-BFGS design 0.965906. Python port matches Julia matrices to 6e-14. CSDP on the coded SDP: certified 0.979039, so 0.981 is a loose solve. Coded constraint carries -2 b_i (should be -b_i); the 0.9659 design violates 196/800 coded constraints. Corrected g1-modeconv-60x96 (m=802, blocks 801/-801): CSDP 19 min, certified 0.978645. Questions in docs/g1-formulation-questions.md.
 - 2026-11-02: G1 SCS eps 1e-6 runs (runs/20261102T000121Z-cpu-g1-modeconv-60x96*-scs-eps1e-6) were still running at commit time, stalled near dual residual 3e-5 after 4750 iterations; they stop at the 7200 s limit and append their own ledger lines (not yet certified or committed). SCS eps 1e-4 agrees with CSDP to 5e-5 on g1-modeconv-60x96 and only to 1.7e-3 on -pbjl.
+- 2026-11-02: docs/certification-cost.md: R = 2300 on g1 means GPU duals need delta <= 4e-8; input for G2 and the solver-rs spike (messages to the spike session failed to deliver).
+- 2026-11-02: stopped the builder's leftover SCS eps 1e-6 runs (killed, no ledger lines) and reniced the solver-rs LoRADS g1 run to nice 19; desktop load was 50-65. New rule: long solves go to Sandbox CPU pods.
+- 2026-11-02: the G1 SCS eps 1e-6 runs ended at about 2150 s (iteration 11000, dual residual 3e-5) without writing y; their logs are in the run folders and the ledger records them as terminated_without_result. CSDP remains the only high-accuracy G1 solve.
