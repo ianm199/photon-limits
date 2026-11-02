@@ -2,7 +2,8 @@
 # One short-lived GPU instance in a sandbox AWS account for the photonic-bounds project.
 #
 #   bounds_pod.sh up [instance-type] [ttl-minutes]   # default g6.xlarge, 90 min
-#   bounds_pod.sh status
+#   bounds_pod.sh check [type] [ttl]                 # run `up`'s guards only; launches nothing
+#   bounds_pod.sh status                             # every slot
 #   bounds_pod.sh ssh [command...]
 #   bounds_pod.sh install                            # cuLoRADS v1.1.0 and cuHALLaR on the pod, with their self-tests
 #   bounds_pod.sh push <files...>                    # to /workspace/in/ on the pod
@@ -12,22 +13,33 @@
 #
 # The instance has no IAM role. SSH is open only to this machine's public IP. It shuts itself
 # down after the TTL and terminates on shutdown; its disk is deleted on termination.
-# Everything carries Project=photonics-bounds. State lives in pod/.secrets/pod.env (gitignored).
-# `up` refuses when ledger.jsonl total plus TTL hours x price would pass CAP_USD (default 200).
+# Everything carries Project=photonics-bounds and Slot=<slot>. State lives in pod/.secrets (gitignored).
+# BOUNDS_POD_SLOT=<name> (default "default") picks an independent pod: its own state file (pod.env for default,
+# pod-<slot>.env otherwise), SSH key, Name tag photonics-bounds-<slot>, key pair and security group. `down` only
+# touches its own slot; `status` lists every slot. At most MAX_PODS (default 2) pods may be live at once.
+# `up` refuses when ledger.jsonl total, plus the full TTL cost of every other live slot, plus this pod's TTL cost
+# would pass CAP_USD (default 200).
 # TIME_LIMIT (seconds, default 600) bounds each `solve`. DISK_GB defaults to 100.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd)"
 STATE_DIR="$HERE/.secrets"
-STATE="$STATE_DIR/pod.env"
-KEY="$STATE_DIR/pod_key"
+SLOT="${BOUNDS_POD_SLOT:-default}"
+[[ "$SLOT" =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo "BOUNDS_POD_SLOT must match [a-z0-9][a-z0-9-]*: '$SLOT'" >&2; exit 64; }
+if [[ "$SLOT" == default ]]; then
+  STATE="$STATE_DIR/pod.env"; KEY="$STATE_DIR/pod_key"; KNOWN_HOSTS="$STATE_DIR/known_hosts"
+else
+  STATE="$STATE_DIR/pod-$SLOT.env"; KEY="$STATE_DIR/pod_key-$SLOT"; KNOWN_HOSTS="$STATE_DIR/known_hosts-$SLOT"
+fi
+RUN_ERR="$STATE_DIR/run-$SLOT.err"
+MAX_PODS="${MAX_PODS:-2}"
 LEDGER="$ROOT/ledger.jsonl"
 RUNS="$ROOT/runs"
 PRICES="$HERE/prices.json"
 export AWS_PROFILE="${AWS_PROFILE:-sandbox}" AWS_REGION="${AWS_REGION:-us-east-1}"
-NAME="photonics-bounds"
-TAGS="Key=Project,Value=photonics-bounds},{Key=Owner,Value=owner@example.com},{Key=Name,Value=$NAME"
+NAME="photonics-bounds-$SLOT"
+TAGS="Key=Project,Value=photonics-bounds},{Key=Owner,Value=owner@example.com},{Key=Slot,Value=$SLOT},{Key=Name,Value=$NAME"
 AMI_PARAM="${AMI_PARAM:-/aws/service/deeplearning/ami/x86_64/base-oss-nvidia-driver-gpu-ubuntu-24.04/latest/ami-id}"
 DISK_GB="${DISK_GB:-100}"
 CAP_USD="${CAP_USD:-200}"
@@ -42,7 +54,7 @@ export AWS_REGION
 save() { printf '%s=%q\n' "$1" "$2" >> "$STATE"; }
 ip() { aws ec2 describe-instances --instance-ids "$INSTANCE_ID" --query 'Reservations[0].Instances[0].PublicIpAddress' --output text; }
 need_pod() { [[ -n "${INSTANCE_ID:-}" ]] || { echo "no pod up (run: bounds_pod.sh up)" >&2; exit 1; }; }
-SSH_OPTS=(-i "$KEY" -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$STATE_DIR/known_hosts" -o ConnectTimeout=10 -o ServerAliveInterval=30)
+SSH_OPTS=(-i "$KEY" -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="$KNOWN_HOSTS" -o ConnectTimeout=10 -o ServerAliveInterval=30)
 rsh() { ssh "${SSH_OPTS[@]}" "ubuntu@$(ip)" "$@"; }
 
 # On-demand Linux $/hr for a type, from the AWS Pricing API (list price, shared tenancy). Cached in prices.json.
@@ -67,28 +79,58 @@ price_for() {
 
 ledger_total() { [[ -s "$LEDGER" ]] && jq -s '[.[]|select(.type=="pod")|.usd]|add // 0' "$LEDGER" || echo 0; }
 
+# All slots: id, type, state, launch time, ip, slot (pods made before slots existed have no Slot tag and show as default).
 tagged_instances() {
   aws ec2 describe-instances --filters Name=tag:Project,Values=photonics-bounds \
     Name=instance-state-name,Values=pending,running,stopping,stopped,shutting-down \
-    --query 'Reservations[].Instances[].[InstanceId,InstanceType,State.Name,LaunchTime,PublicIpAddress]' --output text
+    --query 'Reservations[].Instances[].[InstanceId,InstanceType,State.Name,LaunchTime,PublicIpAddress,Tags[?Key==`Slot`]|[0].Value]' --output text \
+    | awk 'BEGIN{OFS="\t"} {if (NF < 6 || $6 == "None") $6 = "default"; print}'
+}
+live_pod_count() { tagged_instances | awk '$3 != "shutting-down"' | grep -c . || true; }
+# Full TTL cost of every other slot's pod (its elapsed time is not in the ledger until its `down`).
+other_slots_committed_usd() {
+  local f total=0 v
+  for f in "$STATE_DIR"/pod.env "$STATE_DIR"/pod-*.env; do
+    [[ -f "$f" && "$f" != "$STATE" ]] || continue
+    v=$( (source "$f"; [[ -n "${INSTANCE_ID:-}" ]] && awk -v t="${TTL_MIN:-0}" -v p="${PRICE_HR:-0}" 'BEGIN{printf "%.4f", t/60*p}') || true)
+    [[ -n "$v" ]] && total=$(awk -v a="$total" -v b="$v" 'BEGIN{printf "%.4f", a+b}')
+  done
+  echo "$total"
+}
+
+# Guards shared by `up` and `check`: auth, slot free, pod count, cap. Sets PRICE. Creates nothing.
+preflight() {
+  local TYPE="$1" TTL="$2" ALL MINE LIVE TOTAL OTHERS PROJECTED
+  aws sts get-caller-identity > /dev/null 2>&1 || { echo "AWS auth failed for profile $AWS_PROFILE (SSO expired? Ian must log in)" >&2; exit 2; }
+  ALL=$(tagged_instances)
+  MINE=$(awk -v s="$SLOT" '$6 == s && $3 != "shutting-down"' <<<"$ALL")
+  [[ -n "$MINE" ]] && { echo "slot '$SLOT' already has an instance:" >&2; echo "$MINE" >&2; exit 1; }
+  LIVE=$(live_pod_count)
+  if [[ "$LIVE" -ge "$MAX_PODS" ]]; then
+    echo "refusing: $LIVE live pods already (max $MAX_PODS):" >&2; echo "$ALL" >&2; exit 4
+  fi
+  PRICE=$(price_for "$TYPE" "$AWS_REGION")
+  TOTAL=$(ledger_total)
+  OTHERS=$(other_slots_committed_usd)
+  PROJECTED=$(awk -v t="$TOTAL" -v o="$OTHERS" -v ttl="$TTL" -v p="$PRICE" 'BEGIN{printf "%.2f", t + o + ttl/60*p}')
+  if awk -v x="$PROJECTED" -v c="$CAP_USD" 'BEGIN{exit !(x > c)}'; then
+    echo "refusing: ledger \$$TOTAL + other live slots \$$OTHERS + $TTL min x \$$PRICE/hr = \$$PROJECTED exceeds cap \$$CAP_USD" >&2; exit 3
+  fi
+  echo "slot $SLOT; price \$$PRICE/hr; ledger \$$TOTAL; other live slots \$$OTHERS; worst case after this pod \$$PROJECTED of \$$CAP_USD"
 }
 
 case "${1:-}" in
+  check)
+    TYPE="${2:-g6.xlarge}"; TTL="${3:-90}"
+    [[ -n "${INSTANCE_ID:-}" ]] && echo "slot $SLOT has a pod in its state file: $INSTANCE_ID"
+    preflight "$TYPE" "$TTL" && echo "check ok: slot $SLOT could launch $TYPE for $TTL min"
+    ;;
   up)
     TYPE="${2:-g6.xlarge}"; TTL="${3:-90}"
     [[ -n "${INSTANCE_ID:-}" ]] && { echo "already up: $INSTANCE_ID (run down first)" >&2; exit 1; }
-    aws sts get-caller-identity > /dev/null 2>&1 || { echo "AWS auth failed for profile $AWS_PROFILE (SSO expired? Ian must log in)" >&2; exit 2; }
-    OTHER=$(tagged_instances)
-    [[ -n "$OTHER" ]] && { echo "a photonics-bounds instance already exists; one pod at a time:" >&2; echo "$OTHER" >&2; exit 1; }
-    PRICE=$(price_for "$TYPE" "$AWS_REGION")
-    TOTAL=$(ledger_total)
-    PROJECTED=$(awk -v t="$TOTAL" -v ttl="$TTL" -v p="$PRICE" 'BEGIN{printf "%.2f", t + ttl/60*p}')
-    if awk -v x="$PROJECTED" -v c="$CAP_USD" 'BEGIN{exit !(x > c)}'; then
-      echo "refusing: ledger total \$$TOTAL + $TTL min x \$$PRICE/hr = \$$PROJECTED exceeds cap \$$CAP_USD" >&2; exit 3
-    fi
-    echo "price \$$PRICE/hr; ledger \$$TOTAL; worst case after this pod \$$PROJECTED of \$$CAP_USD"
+    preflight "$TYPE" "$TTL"
     : > "$STATE"
-    save AWS_REGION "$AWS_REGION"
+    save AWS_REGION "$AWS_REGION"; save SLOT "$SLOT"
     AMI=$(aws ssm get-parameter --name "$AMI_PARAM" --query Parameter.Value --output text)
     MYIP=$(curl -s https://checkip.amazonaws.com)
     VPC=$(aws ec2 describe-vpcs --filters Name=is-default,Values=true --query 'Vpcs[0].VpcId' --output text)
@@ -110,11 +152,11 @@ case "${1:-}" in
           --instance-initiated-shutdown-behavior terminate --user-data "$USERDATA" \
           --block-device-mappings "[{\"DeviceName\":\"/dev/sda1\",\"Ebs\":{\"VolumeSize\":$DISK_GB,\"VolumeType\":\"gp3\",\"DeleteOnTermination\":true}}]" \
           --tag-specifications "ResourceType=instance,Tags=[{$TAGS}]" "ResourceType=volume,Tags=[{$TAGS}]" \
-          --query 'Instances[0].InstanceId' --output text 2>"$STATE_DIR/run.err"); then
+          --query 'Instances[0].InstanceId' --output text 2>"$RUN_ERR"); then
         break
       fi
-      grep -q DryRunOperation "$STATE_DIR/run.err" && { echo "dry run ok in $SUBNET"; ID=; break; }
-      echo "$SUBNET: $(grep -oE '(InsufficientInstanceCapacity|Unsupported|[A-Za-z]+Exception|An error.*)' "$STATE_DIR/run.err" | head -1)" >&2
+      grep -q DryRunOperation "$RUN_ERR" && { echo "dry run ok in $SUBNET"; ID=; break; }
+      echo "$SUBNET: $(grep -oE '(InsufficientInstanceCapacity|Unsupported|[A-Za-z]+Exception|An error.*)' "$RUN_ERR" | head -1)" >&2
       ID=
     done
     if [[ -z "${ID:-}" ]]; then
@@ -188,14 +230,14 @@ case "${1:-}" in
     fi
     [[ -n "${KEY_NAME:-}" ]] && aws ec2 delete-key-pair --key-name "$KEY_NAME" > /dev/null && echo "deleted key pair $KEY_NAME"
     if [[ -n "${INSTANCE_ID:-}" ]]; then
-      jq -nc --arg id "$INSTANCE_ID" --arg type "${INSTANCE_TYPE:-?}" --arg region "$AWS_REGION" --arg l "${LAUNCH_TIME:-$END_NOW}" --arg t "$END_TIME" \
+      jq -nc --arg slot "${SLOT}" --arg id "$INSTANCE_ID" --arg type "${INSTANCE_TYPE:-?}" --arg region "$AWS_REGION" --arg l "${LAUNCH_TIME:-$END_NOW}" --arg t "$END_TIME" \
         --argjson price "${PRICE_HR:-0}" --argjson disk "${DISK_GB:-100}" --argjson ebs "$EBS_GB_MONTH" --argjson ipv4 "$IPV4_HR" \
         --arg src "AWS Pricing API (aws pricing get-products AmazonEC2 OnDemand Linux Shared); EBS gp3 and IPv4 at list price" '
         def secs(s): (s | sub("\\.[0-9]+"; "") | sub("\\+00:00$"; "Z") | fromdateiso8601);
         ((secs($t) - secs($l)) / 3600) as $h
         | ($h * $price) as $inst
         | (($h * $ipv4) + ($disk * $ebs * $h / 730)) as $other
-        | {type: "pod", instance_id: $id, instance_type: $type, region: $region, launched: $l, terminated: $t,
+        | {type: "pod", slot: $slot, instance_id: $id, instance_type: $type, region: $region, launched: $l, terminated: $t,
            hours: ($h * 10000 | round / 10000), usd_per_hr: $price,
            usd_instance: ($inst * 10000 | round / 10000), usd_other_est: ($other * 10000 | round / 10000),
            usd: (($inst + $other) * 10000 | round / 10000), price_source: $src}' >> "$LEDGER"
@@ -205,9 +247,12 @@ case "${1:-}" in
     rm -f "$STATE"
     ;;
   status)
-    echo "# instances (non-terminated)"; tagged_instances
-    echo "# security groups"; aws ec2 describe-security-groups --filters Name=tag:Project,Values=photonics-bounds --query 'SecurityGroups[].GroupId' --output text
-    echo "# key pairs"; aws ec2 describe-key-pairs --filters Name=tag:Project,Values=photonics-bounds --query 'KeyPairs[].KeyName' --output text
+    echo "# instances, all slots (non-terminated): id type state launched ip slot"; tagged_instances
+    echo "# security groups, all slots: id slot"
+    aws ec2 describe-security-groups --filters Name=tag:Project,Values=photonics-bounds --query 'SecurityGroups[].[GroupId,Tags[?Key==`Slot`]|[0].Value]' --output text | sed "s/\tNone$/\tdefault/"
+    echo "# key pairs, all slots: name slot"
+    aws ec2 describe-key-pairs --filters Name=tag:Project,Values=photonics-bounds --query 'KeyPairs[].[KeyName,Tags[?Key==`Slot`]|[0].Value]' --output text | sed "s/\tNone$/\tdefault/"
+    echo "# local state files (this shell's slot: $SLOT)"; ls "$STATE_DIR"/pod.env "$STATE_DIR"/pod-*.env 2>/dev/null || true
     echo "# ledger pod total: \$$(ledger_total) of \$$CAP_USD"
     ;;
   *)
