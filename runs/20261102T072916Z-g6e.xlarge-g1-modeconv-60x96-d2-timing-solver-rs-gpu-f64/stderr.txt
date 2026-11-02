@@ -1,0 +1,25 @@
+gpu: NVIDIA L40S (sync after every kernel: true)
+Command terminated by signal 2
+	Command being timed: "timeout 2700 src/solver-rs/target/release/solver-solve --sdpa in/g1-modeconv-60x96-d2-timing.dat-s --meta in/g1-modeconv-60x96-d2-timing.json --gpu --precision f64 --timed --row-scaling --max-outer 400 --patience 40 --tol 1e-9 --time-limit 1800 --certifier src/certifier/target/release/certify --certify-every 10 --out runs/20261102T072916Z-g6e.xlarge-g1-modeconv-60x96-d2-timing-solver-rs-gpu-f64 --warm-y in/warm-d2-culorads.txt"
+	User time (seconds): 660.53
+	System time (seconds): 15.49
+	Percent of CPU this job got: 96%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 11:40.51
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 3821652
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 4989
+	Minor (reclaiming a frame) page faults: 7726822
+	Voluntary context switches: 23005
+	Involuntary context switches: 8717
+	Swaps: 0
+	File system inputs: 321304
+	File system outputs: 664
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

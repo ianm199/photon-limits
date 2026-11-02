@@ -18,8 +18,7 @@ at the 0.4% level for the bound and the 2% level for the design.
 designs reach purity 0.9928 in a 2/3 λ square (1,560 pixels) and 0.9987 in a
 1 λ square (3,660 pixels). Both sit above the certified 400-pixel bound of
 0.97864. The design purities come from forward solves at the same
-discretization, so they are evaluations, not bounds. 2× side: see "Larger
-squares" for the certificate status.
+discretization, so they are evaluations, not bounds. No larger-square bound is certified yet (see "Larger squares").
 
 **The trace bound R does not survive larger squares.** A physical design can
 block the waveguide and drive the output power toward zero. At unit output
@@ -83,6 +82,7 @@ does not depend on it, but R does.
 | 1,600 | 3201 | cuLoRADS 1e-10, L40S | 1,841 s, limit | 74 / 306k | 81 | 2.1 GB | 0.978235 | 0.978233 | 32 s | none |
 | 1,560 | 3121 | cuLoRADS 1e-10, L40S | 1,843 s, limit | 66 / 180k | 80 | 2.1 GB | no valid R | not certified (see below) | failed | none |
 | 1,560 | 3121 | solver-rs f64, L40S, cold | 900 s, limit | 16 / 19,779 | 53 | 1.2 GB | no valid R | gap 0.49, not tried | — | none |
+| 1,560 | 3121 | solver-rs f64, L40S, warm from cuLoRADS dual | 387 s, stopped | 12 / 7,509 | 80 | — | no valid R | gap 0.35, not tried | — | none |
 | 3,660 | 7321 | solver-rs f64, L4 (old eigensolve) | 424 s for 1 outer, stopped | 1 / 152 | 22 | 4.2 GB | — | — | — | none |
 
 - **Sandwiches.** The 1,600-pixel strict certificate against the best
@@ -132,7 +132,7 @@ does not depend on it, but R does.
 | Side | Pixels | Best design | Certified bound |
 |---|---:|---:|---|
 | 1/3 λ | 400 | 0.96591 | 0.97864 |
-| 2/3 λ | 1,560 | 0.99284 | pending, see below |
+| 2/3 λ | 1,560 | 0.99284 | none yet, see below |
 | 1 λ | 3,660 | 0.99871 | none |
 
 - The G1 design embedded in the larger squares, with waveguide pixels set to
@@ -157,9 +157,20 @@ does not depend on it, but R does.
   δ ≤ 1e-8 and an R that nobody has. Only strictly feasible certificates
   scale here.
 
-PENDING: the 1,560-pixel certificate. solver-rs is warm-starting from the
-cuLoRADS dual on an L40S, with a 1,800 s limit, to bring k down to where the
-polish works.
+The 1,560-pixel certificate failed both ways tried, so this square has no
+bound yet:
+
+- The null polish of the cuLoRADS dual is overdetermined (k = 1,093; see
+  above).
+- solver-rs warm-started from that dual (L40S, 1,800 s limit, stopped at its
+  900 s prediction) only rebuilt its primal factor. `--warm-y` carries the
+  dual, and the factor starts fresh. The dual objective went from 0.9951 to
+  1.27, then back to about 1.003, and outer 12 had gap 0.35 after 387 s of
+  solver time. `runs/20261102T072916Z-g6e.xlarge-g1-modeconv-60x96-d2-timing-solver-rs-gpu-f64`.
+- What would work: a warm start that also takes cuLoRADS's primal factor
+  (`primal_sdp` in out.mat), or a longer solver-rs run from cold (the
+  1,600-pixel case needed about 45 outer iterations). At 219 s per outer
+  that is about 2.5 h on an L40S.
 
 ## Timing
 
@@ -206,8 +217,9 @@ Device cost per inner iteration, solver-rs f64 on the L4, from
 | scale | g6.2xlarge, 3.3 h | aux SDPs, killed cuLoRADS main, designs, CSDP probe | 3.26 |
 | scale-rs, -rs2, -rs3 | g6.xlarge ×2, g6.2xlarge | first solver-rs runs | 0.92 |
 | scale-e1, -e2, -e3 | g6e.xlarge ×3 (us-east-2) | cuLoRADS 1,600 / 1,560, one cancelled | 2.43 |
-| scale-rs-e1, -rs-e2 | g6e.xlarge ×2 (us-east-2) | solver-rs with the new eigensolve | 1.95 |
-| scale | r7a.4xlarge | failed polish at 1,560 px | ~0.25 |
+| scale-rs-e1, -rs-e2 | g6e.xlarge ×3 (us-east-2) | solver-rs with the new eigensolve | 2.48 |
+| scale | r7a.4xlarge | failed polish at 1,560 px | 0.22 |
+| total | | | 9.31 |
 
 The ledger lines are in `ledger.jsonl` under slots starting with `scale`.
 The final total is in HANDOFF.
