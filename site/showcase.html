@@ -741,11 +741,23 @@ end</code></pre>
         <div class="col"><p class="muted">Odds are estimates with a few weeks of iteration allowed. The biggest unknown isn't technical: it's whether people in the field find the result useful, which only their feedback can answer.</p></div>
       </div>
 
+
+      <div class="beat" id="narrative">
+        <div class="col">
+          <h3>From incremental progress to a large jump (Ian's narrative)</h3>
+          <p>So far this feels close, but not quite there, to proving that this approach can do incremental frontier physics: the kind of result a graduate student would be proud of. The pieces are real. The checker works, the bounds are past the published size for their kind, and the published ceiling turned out measurably too loose. It is still one careful step on someone else's problem.</p>
+          <p>If the thread keeps getting pulled, three directions could turn it into something well beyond a nice, useful paper:</p>
+        </div>
+        <div class="useful-grid">
+          <div class="ucard"><em>Much bigger in 2D</em><b>100 λ²</b><p>A design region of about 10 × 10 wavelengths, around 160,000 unknowns, about 3× past the largest published bound of any kind. It needs the sparse solver now being built, plus the sparse checker, which already handles this size in about 1.5 minutes.</p></div>
+          <div class="ucard"><em>Real devices are 3D</em><b>3D slab</b><p>A thin silicon slab about 6 × 6 × 1 µm, the footprint of a real compact component, around 380,000 unknowns. No tight bound exists at that size. It is the step that makes the numbers matter to people who build chips.</p></div>
+          <div class="ucard"><em>Learning to prove</em><b>Checker as teacher</b><p>Train a model to propose the proofs themselves, with the checker as a judge it can't fool and the bounds as its reward. Proofs in milliseconds would put "how close to the physical limit am I?" inside every design loop.</p></div>
+        </div>
+      </div>
       <div class="beat">
         <div class="col">
           <h3>The bigger bet</h3>
           <p>The hunch behind all this was that there's low-hanging fruit in science for anyone who pairs existing published work with strong GPU programming, fast analysis and relentless checking. This project supports a narrower version: in compute-limited corners of science, where methods exist in neighboring fields and code is open, that combination can reproduce, verify and scale published results within days. Re-checking published computations found real errors. The broad version, that academia mostly hasn't caught up, is less certain. The cleanest test is to run the same two-day sprint on a second field.</p>
-          <p>A natural follow-on: train a model to propose the proofs themselves, with the checker as the judge it can't fool. That's a second paper, not this one.</p>
         </div>
       </div>
     </section>
