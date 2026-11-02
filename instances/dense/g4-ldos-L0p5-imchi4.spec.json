@@ -1,0 +1,89 @@
+{
+  "name": "g4-ldos-L0p5-imchi4",
+  "family": "2D TM LDOS bound, arXiv 2504.10469 App. A, pixel-level QCQP (G4 dense form)",
+  "units": "c = eps0 = mu0 = 1, wavelength 1, omega = 2 pi",
+  "grid": {
+    "h": 0.025,
+    "cells_per_wavelength": 40,
+    "fdfd_dims": [
+      108,
+      100
+    ],
+    "pml_cells": 20,
+    "pml": "stretched coordinate, polynomial order 3, R = 1e-8, s = 1 + i sigma/omega",
+    "margin_cells": 20,
+    "flat_index": "ix * ny + iy"
+  },
+  "geometry": {
+    "L_cells": 20,
+    "L_wavelengths": 0.5,
+    "d_cells": 8,
+    "source_cell": [
+      40,
+      50
+    ],
+    "design_first_cell": [
+      48,
+      40
+    ],
+    "source_convention": "8 cells from the source cell to the nearest design pixel center; source on design row L_cells // 2"
+  },
+  "chi": [
+    5.0,
+    0.0001
+  ],
+  "design_pixel_order": "k = i * L_cells + j for design cell (x0 + i, y0 + j): i along x, j along y",
+  "G": {
+    "file": "g4-ldos-L0p5-imchi4.G.c128",
+    "dtype": "complex128 little-endian",
+    "shape": [
+      400,
+      400
+    ],
+    "order": "row-major",
+    "definition": "G[i, j] = omega^2 (M^-1)[design_i, design_j], M = -lap_h - omega^2 with PML",
+    "sha256": "cd35b663e867112b5248a90215d4acef037404027431c8112017e6e3428306cc",
+    "spot_check": {
+      "samples": 32,
+      "max_rel_err": 2.239551139823776e-15,
+      "method": "G written from LU(M^T) rows; checked against LU(M) columns"
+    }
+  },
+  "E_i": {
+    "file": "g4-ldos-L0p5-imchi4.Ei.c128",
+    "sha256": "02270a5e4a783f5d65b596ced0f8237ea0695b645ccad16fffcccdbcd0117bb9",
+    "definition": "i omega (M^-1)[design, source] / h^2 times scale"
+  },
+  "g_src": {
+    "file": "g4-ldos-L0p5-imchi4.gsrc.c128",
+    "sha256": "3092bd4042981df6c3a2e4e1aa92ef22da728aef36d9eaa52a698ebfdca60298",
+    "definition": "G0[source, design_j] = omega^2 (M^-1)[source, design_j]"
+  },
+  "scale": 0.9154555816666179,
+  "rho_vac": 0.6602479580359494,
+  "qcqp": {
+    "variable": "w = (P_1..P_N, s), complex P, real s = 1",
+    "pixel_constraint_j": "conj(P_j) (P_j / chi - (G P)_j - E_i,j s) = 0, Re and Im parts",
+    "objective": "maximize eta = 1 + scale * Re(s * (-1/2) g_src . P) / rho_vac",
+    "sdpa_real_ordering": "x = (Re P_1..Re P_N, Im P_1..Im P_N, s); SDPA constraint k = 2j-1 is Re C_j, 2j is Im C_j (j 1-based), last is the normalization",
+    "normalization": "-sum_j (cos theta Im C_j + sin theta Re C_j) + kappa |s|^2 = kappa; theta = 0 makes its (P, P) block (Im chi / |chi|^2) I + Asym(G) >= (Im chi / |chi|^2) I, positive definite for any L, and kappa > b^H A^-1 b (b its (P, s) column) makes the whole form positive definite",
+    "sense": "eta = scale * c^T y + 1 in the G4 files (sense.scale = scale, sense.offset = 1)"
+  },
+  "timing_seconds": 0.3,
+  "sdpa_instance": {
+    "name": "g4-ldos-L0p5-imchi4",
+    "sdpa_sha256": "1590ba5d5aa3c2047d84f323a1cda9ccb9128e781c52994ed71fd6e94534d558",
+    "m": 801,
+    "block_sizes": [
+      801
+    ],
+    "theta": -0.0492,
+    "kappa": 260,
+    "sense": {
+      "scale": 0.9154555816666179,
+      "offset": 1.0,
+      "note": "physical_bound = 1 + scale c^T y = eta, LDOS enhancement over vacuum including the vacuum term. F_0 holds rho_sca / (scale rho_vac); scale is the source amplitude that normalizes max|E_i| to 1 on the design"
+    },
+    "identity_direction_index": 801
+  }
+}

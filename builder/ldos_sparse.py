@@ -110,9 +110,11 @@ class Embedder:
         return self.matrix(r, c, v)
 
     def matrix(self, r, c, v):
+        # COO keeps memory proportional to nnz; a CSR per constraint would carry
+        # an n + 1 index array, which at n = 83k and 56k constraints is 37 GB.
         T = sp.coo_matrix((v, (r, c)), shape=(self.n, self.n)).tocsr()
         T.sum_duplicates()
-        return ((T + T.T) * 0.5).tocsr()
+        return ((T + T.T) * 0.5).tocoo()
 
 
 def field_sdp(fp: FieldProblem, chi: complex):

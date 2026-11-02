@@ -70,9 +70,9 @@ def choose_direction(Sre, Sim, SA, n):
     best = None
     for lk in (1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0):
         lam = ls.lambda_min(D(th) + beta * SA + 10**lk * es)
-        R = 10**lk / lam if lam > 0 else math.inf
+        R = 10**lk / lam if lam > 0 else None
         trials.append(dict(theta=th, log10_kappa=lk, lambda_min=lam, R=R))
-        if best is None or R < best[2]:
+        if R is not None and (best is None or R < best[2]):
             best = (lk, lam, R)
     kappa = 10.0 ** best[0]
     Fnu = (D(th) + beta * SA + kappa * es).tocsr()
@@ -94,10 +94,13 @@ def build_one(name, L_cells, imchi, out):
     for cr, ci in zip(Cre, Cim):
         mats.append({1: cr})
         mats.append({1: ci})
-    mats.append({1: Fnu})
+    # F_nu and its cost are divided by beta so that its entries sit on the scale
+    # of the other constraints; the identity direction is unchanged up to scale.
+    fscale = 1.0 / beta
+    mats.append({1: (Fnu * fscale).tocoo()})
     m = len(mats) - 1
     c = np.zeros(m)
-    c[-1] = kappa
+    c[-1] = kappa * fscale
     prob = SdpaProblem([n], c, mats)
     t_build = time.time() - t0
     meta = dict(
@@ -118,6 +121,7 @@ def build_one(name, L_cells, imchi, out):
             normalization="-sum_j (cos t Im C_j + sin t Re C_j) + beta sum_k A_k + kappa X_ss = kappa, "
                           "equivalent to X_ss = 1 on the feasible set",
             theta=theta, beta=beta, kappa=kappa, lambda_min_F_nu=lam, certification_cost_R=kappa / lam,
+            stored_scale_of_F_nu=1.0 / beta,
             direction_trials=trials,
             chi=[5.0, imchi], fdfd_dims=list(fp.dims), Ng=fp.Ng, design_pixels=N,
             rho_vac=fp.rho_vac, scale=fp.scale, build_seconds=round(t_build, 1),

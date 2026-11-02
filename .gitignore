@@ -6,3 +6,4 @@ runs/*/csdp.sol
 __pycache__/
 instances/g4-*.dat-s
 instances/g5b-*.dat-s
+instances/dense/*.c128

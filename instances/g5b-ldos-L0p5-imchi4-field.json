@@ -19,85 +19,86 @@
     "theta": -0.049,
     "beta": 1000000.0,
     "kappa": 1000.0,
-    "lambda_min_F_nu": 0.0019935380029262348,
-    "certification_cost_R": 501620.73586364544,
+    "lambda_min_F_nu": 0.0019935380032534496,
+    "certification_cost_R": 501620.73578131053,
+    "stored_scale_of_F_nu": 1e-06,
     "direction_trials": [
       {
         "theta": -0.004,
         "log10_kappa": 6.0,
-        "lambda_min": 0.0006156763066555149
+        "lambda_min": 0.0006156763066229233
       },
       {
         "theta": -0.002,
         "log10_kappa": 6.0,
-        "lambda_min": 0.0003988286982160663
+        "lambda_min": 0.0003988286980489246
       },
       {
         "theta": -0.001,
         "log10_kappa": 6.0,
-        "lambda_min": 0.0002494916071636628
+        "lambda_min": 0.0002494916071810161
       },
       {
         "theta": 0.0,
         "log10_kappa": 6.0,
-        "lambda_min": 3.7364531090672325e-05
+        "lambda_min": 3.736453147643189e-05
       },
       {
         "theta": 0.001,
         "log10_kappa": 6.0,
-        "lambda_min": -1.0131900538517362
+        "lambda_min": -1.0131900538557177
       },
       {
         "theta": 0.002,
         "log10_kappa": 6.0,
-        "lambda_min": -1.0149642184493264
+        "lambda_min": -1.0149642184497203
       },
       {
         "theta": -0.049,
         "log10_kappa": 6.0,
-        "lambda_min": 0.0020293696376449005
+        "lambda_min": 0.0020293696382840164
       },
       {
         "theta": -0.049,
         "log10_kappa": 1.0,
-        "lambda_min": -0.17031116926546752,
-        "R": Infinity
+        "lambda_min": -0.17031116925845524,
+        "R": null
       },
       {
         "theta": -0.049,
         "log10_kappa": 2.0,
-        "lambda_min": -0.06695411264366657,
-        "R": Infinity
+        "lambda_min": -0.06695411265236018,
+        "R": null
       },
       {
         "theta": -0.049,
         "log10_kappa": 3.0,
-        "lambda_min": 0.0019935380029262348,
-        "R": 501620.73586364544
+        "lambda_min": 0.0019935380032534496,
+        "R": 501620.73578131053
       },
       {
         "theta": -0.049,
         "log10_kappa": 4.0,
-        "lambda_min": 0.002026453459465397,
-        "R": 4934729.664424725
+        "lambda_min": 0.0020264534606122177,
+        "R": 4934729.661632037
       },
       {
         "theta": -0.049,
         "log10_kappa": 5.0,
-        "lambda_min": 0.0020291091893079784,
-        "R": 49282710.13059908
+        "lambda_min": 0.002029109189184691,
+        "R": 49282710.13359346
       },
       {
         "theta": -0.049,
         "log10_kappa": 6.0,
-        "lambda_min": 0.002029369637701408,
-        "R": 492763852.09579813
+        "lambda_min": 0.0020293696377112974,
+        "R": 492763852.0933968
       },
       {
         "theta": -0.049,
         "log10_kappa": 7.0,
-        "lambda_min": 0.002029395635457826,
-        "R": 4927575394.998831
+        "lambda_min": 0.00202939563468326,
+        "R": 4927575396.879554
       }
     ],
     "chi": [
@@ -112,7 +113,7 @@
     "design_pixels": 400,
     "rho_vac": 0.6602479580359494,
     "scale": 0.9154555816666179,
-    "build_seconds": 13.8
+    "build_seconds": 14.6
   },
   "provenance": "Built by builder/build_g5b.py. The field form equals the dense G4 form on the same grid; g5b-ldos-L0p5-imchi4-field reproduces g4-ldos-L0p5-imchi4 (CSDP 1.653091) as a check. Background rows are scaled by h^2.",
   "dims": {
@@ -128,8 +129,8 @@
     ],
     "nnz_entries": 669241
   },
-  "sha256": "4a3695aef0e25964b19f6a7fe18011788c32993fc1dd27dccf2d1c4d2dc3b2fc",
-  "sdpa_sha256": "4a3695aef0e25964b19f6a7fe18011788c32993fc1dd27dccf2d1c4d2dc3b2fc",
-  "file_bytes": 25686644,
+  "sha256": "13d05b2f7b0d176245cbe58b6e341ff5d015cdaef65419e8c8d8059e187967e7",
+  "sdpa_sha256": "13d05b2f7b0d176245cbe58b6e341ff5d015cdaef65419e8c8d8059e187967e7",
+  "file_bytes": 25941359,
   "embedding": "Complex Hermitian H = A + iB is embedded as the real symmetric [[A, -B], [B, A]]; each eigenvalue of H appears twice."
 }

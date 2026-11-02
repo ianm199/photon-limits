@@ -51,6 +51,7 @@ Certifier: certifier/ at research-notes commit f0f234b, source_sha256 1e3cb43e7c
 | G3 | Same instance on a second GPU type: FP64-bound? | pending |
 | G4 | Loss sweep 1e-1 -> 1e-4 certifies | CPU references done 2026-11-02 (L=0.5 lambda, chi=5+i*1e-1..1e-4): anchor 2504.10469 Fig. 2a eta=1.67+-0.03 (dashed 1.663); ours certified 1.6538 (8-cell source), 0.6% below, as GCD >= exact pixel dual allows. Sweep certified 1.5952, 1.6468, 1.6531, 1.6538 with R 5e4 to 1.15e6. GPU runs pending. docs/g4-ldos-anchor.md |
 | G5 | Size and rank sweep extrapolates to 100 lambda^2 | pending |
+| G6a | LDOS bound past Princeton (L = 6.5λ, 7λ), matrix-free solve + dense in-memory certificate; plan docs/g6a-frontier-plan.md | queued 2026-11-02 |
 | G6 | Ceviche benchmark bound table, 100 lambda^2 case, 3D probe | pending |
 
 ## Log
@@ -84,3 +85,6 @@ Certifier: certifier/ at research-notes commit f0f234b, source_sha256 1e3cb43e7c
 - 2026-11-02: MAX_PODS raised from 2 to 4: G5b and the solver-rs GPU test were blocked waiting for slots while G5a (g6.2xlarge) and G4 (g6.xlarge) held both. Ledger $1.76 at the change.
 - 2026-11-02: MAX_PODS raised to 6 per Ian (allow more instances freely); $200 cap unchanged.
 - 2026-11-02: Ian: after the initial gates, keep pulling interesting threads overnight within the $200 cap. Each new thread gets a HANDOFF log line saying why, a falsifier, and its spend.
+- 2026-11-02: G6a queued (Ian: push past the frontier tonight): docs/g6a-frontier-plan.md. Builder writes G matrices after G5b; certifier gets a dense in-memory complex mode; solver-rs extends its FFT operator to LDOS.
+- 2026-11-02 (builder, for G6a cert/solver): dense LDOS Green's matrices via builder/ldos_g.py. Files in instances/dense/ (G, E_i, g_src as raw LE complex128, gitignored); spec JSONs committed beside them. Written: g4-ldos-L0p5-imchi4 (N=400, linked to the G4 SDPA instance: theta -0.0492, kappa 260, sense.scale 0.915456), ldos-L1-imchi4 (N=1600), ldos-L2-imchi4 (N=6400, 655 MB, 22 s). Spot checks against an independent LU(M) column route: max rel err 1e-14. L3 and the frontier sizes (4, 6.5, 7 lambda) are for the cert pod: `builder/env.sh python3 builder/ldos_g.py --L-cells 280 --out DIR --name ldos-L7-imchi4` (row tiles through a memmap; peak memory = LU + one tile).
+- 2026-11-02 (builder, WARNING for G6a): at Im chi = 1e-4 the rotated normalization direction stops being positive definite above L = 0.5 lambda (Sym U turns indefinite). Field form: no theta gives a PD direction at L = 2; theta = 0 at L = 1 gives R = 4.6e10. Dense form: theta = 0 is PD for every L by construction ((P,P) block >= Im chi/|chi|^2 I = 4e-6 I), but R = kappa/lambda_min is about 1e9 at L = 0.5 and grows with L. Certifying within 1e-3 then needs the dual's negative eigenvalue below about 1e-12. Plan the G6a certificate direction before scaling.

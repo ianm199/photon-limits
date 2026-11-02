@@ -1,0 +1,54 @@
+{
+  "block_sizes": [
+    801
+  ],
+  "blocks": [
+    {
+      "block": 1,
+      "corrected_lambda_min_lower_bound": 0.004532896294749024,
+      "corrected_weyl_lower_bound": 6.736922929026963e-7,
+      "d_lower_bound": 0.00022524109998483022,
+      "lambda_min_estimate": -0.00019924949723856128,
+      "lambda_min_lower_bound": -0.00019925065743120574,
+      "method": "dense: faer eigvalsh estimate + faer LLT witness + verified residual",
+      "proof_slack": 1.1601926444570771e-9,
+      "size": 801
+    }
+  ],
+  "c_nu": 260.0,
+  "certified_objective": 944.1820157591068,
+  "certified_physical_bound": 865.3566964359129,
+  "certifier": {
+    "name": "certify",
+    "source_sha256": "1e3cb43e7cf8756372696fd099d6310d8961800f0cc773dea5d029a1cb866c7e",
+    "version": "0.1.0"
+  },
+  "correction": {
+    "applied": true,
+    "attempts": 1,
+    "objective_increase": 230.77640329304475,
+    "t": 0.8876015511270952,
+    "y_nu_corrected": 3.6314692913811797,
+    "y_nu_raw": 2.7438677402540845
+  },
+  "d": 0.00022524109998483022,
+  "delta": 0.00019925065743120574,
+  "identity_direction_index": 801,
+  "inputs": {
+    "meta_sha256": "4f408784a76c5b0247722846fa5f27b0479ea105d8f7e513015168fa20c46c13",
+    "sdpa_sha256": "1590ba5d5aa3c2047d84f323a1cda9ccb9128e781c52994ed71fd6e94534d558",
+    "y_sha256": "a6bb3da22ce0756ce5f1babacc069a5a13e958a5bda477ee27b7b7e72dbfa3de"
+  },
+  "lambda_min_estimate": -0.00019924949723856128,
+  "lambda_min_lower_bound": -0.00019925065743120574,
+  "m": 801,
+  "method": "lambda_min lower bounds from Cholesky witnesses with recomputed residuals; correction y' = y + t e_nu with t from Weyl's inequality; F(y') re-verified directly",
+  "physical_bound_direction": "upper",
+  "raw_objective": 713.405612466062,
+  "rigor": "rigorous: IEEE 754 binary64 round-to-nearest; every bound is checked by an exact residual computation and exact rational arithmetic (see README.md, Guarantee)",
+  "sense": {
+    "offset": "1.0",
+    "scale": "0.9154555816666179"
+  },
+  "status": "certified"
+}
