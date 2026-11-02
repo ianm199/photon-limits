@@ -15,14 +15,14 @@
   },
   {
     "step": "s3",
-    "status": "running",
+    "status": "done",
     "owner": "Background agent",
     "predicted": "smoke test ≤ $1",
-    "result": "Key saved, $80 loaded, smoke pod booting."
+    "result": "Works: launch, cap and balance guards, ssh, CUDA 13.2, self-delete within 2 s of the deadline, ledger lines. Three smoke pods cost $0.11."
   },
   {
     "step": "s4",
-    "status": "waiting",
+    "status": "next",
     "owner": "Coordinator",
     "predicted": "10 min per GPU, about $1.50",
     "result": ""

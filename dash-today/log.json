@@ -70,5 +70,13 @@
     "event": "Next steps launched",
     "result": "1,560 px cold run with checkpoints; research agent on the 1λ blocker",
     "usd": 0
+  },
+  {
+    "id": "e10",
+    "time": "2026-11-02T16:05Z",
+    "track": "RunPod",
+    "event": "Pod backend ready",
+    "result": "Smoke pods self-deleted on time; H100 SXM listed at $3.99/h, stock low",
+    "usd": 0.11
   }
 ]
