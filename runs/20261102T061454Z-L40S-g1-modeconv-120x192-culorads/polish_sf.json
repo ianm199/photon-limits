@@ -1,0 +1,39 @@
+{
+ "zeroed": [
+  3202
+ ],
+ "y_zeroed_values": [
+  -5.426906602504777e-06
+ ],
+ "blocks": [
+  {
+   "block": 1,
+   "kind": "sdp",
+   "k": 0,
+   "eig_low": [
+    7.32056953375382e-05,
+    7.786205111798199e-05
+   ]
+  },
+  {
+   "block": 2,
+   "kind": "lp",
+   "k": 0,
+   "min_live": 0.0011907555446979592,
+   "pinned_entries": 1,
+   "pinned_max_abs": 0.0
+  }
+ ],
+ "eq_residual": 0.0,
+ "cT_yhat": 0.0,
+ "t": 9.0949561126763e-13,
+ "cTy_input": 0.9614096175322474,
+ "cTy_after_zeroing": 0.9782330280000122,
+ "cTy_polished": 0.9782330280000122,
+ "margins": [
+  1e-10,
+  1e-14
+ ],
+ "seconds": 30.5,
+ "read_seconds": 18.1
+}

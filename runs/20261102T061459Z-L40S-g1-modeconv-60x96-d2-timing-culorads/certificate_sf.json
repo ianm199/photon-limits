@@ -1,0 +1,12 @@
+{
+  "certified_objective": null,
+  "certified_physical_bound": null,
+  "certifier": {
+    "name": "certify",
+    "source_sha256": "dd2c250887f39c92870f233ef1a86310a67a2182b4af7f3e9db74b702d22cbdb",
+    "version": "0.1.0"
+  },
+  "correction": null,
+  "physical_bound_direction": null,
+  "status": "refused: cannot read dual vector file: entity not found"
+}
