@@ -45,7 +45,7 @@
     "gate": "G4",
     "question": "Low-loss LDOS sweep certifies",
     "status": "running",
-    "result": "CPU side done: anchor 1.67 (paper figure) brackets our 1.714 and 1.603 (source 8 vs 9 cells); all 5 certified; R grows only 22x over 1000x less loss. GPU sweep running."
+    "result": "CPU side done (corrected 11-02): certified 1.5952, 1.6468, 1.6531, 1.6538 across Im chi 1e-1 to 1e-4; anchor consistent with Princeton (their looser bound 1.663 sits 0.6% above). An FDFD check caught an overstated eta scale. GPU sweep running."
   },
   {
     "gate": "G5a",
