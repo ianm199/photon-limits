@@ -34,6 +34,16 @@ Background: ../reports/Photonics agent research opportunities.md (rank 1, sectio
 ## Certifier
 Certifier: certifier/ as of the 2026-11-02 audit-fix commit, source_sha256 6ec1cb6c5f0b0f581957440c444262f1142ff760c0515c4cdec260c05b59a512 (reported in every result as certifier.source_sha256; certified values are bit-identical to the earlier builds on all 261 re-run certificates, and the output adds `r_dependence`). Run `certifier/bin/certify --sdpa X.dat-s --meta X.json --y Y [--trace-dual Z]`, or `certifier/bin/certify dense-ldos --spec S.json --g G.bin --y Y [--threads N] [--margin tight]` for dense LDOS instances; see certifier/README.md for the schemas and the guarantee.
 
+## Live feedback for every run
+
+Ian, 2026-11-02: nobody should go 30 minutes without knowing whether a run is on track.
+
+- Every solver, builder and certifier run longer than a minute writes a progress line to `trace.jsonl` in its run directory at least every 60 seconds: iteration, wall seconds, and the run's convergence metric.
+- Every launcher line-buffers stdout and stderr (`PYTHONUNBUFFERED=1`, `stdbuf -oL -eL`).
+- While a run is live, `pod/watch.sh` pulls its run directory every 60 seconds and prints one status line per run: last iteration, elapsed against predicted time, ETA from the recent rate, and the metric's trend.
+- A run whose trace stops growing for 3 minutes is flagged at once. A run past 2× its prediction is stopped and diagnosed from its trace.
+- Put the prediction in the run directory (`predicted_s` in `config.json`) when you launch, so the watcher can compare.
+
 ## Bench: how to prove a change
 bench/ measures cost and growth rate for every solver, certifier and builder change. Design and details: bench/README.md. Metrics schema: bench/schema/metrics-v1.schema.json (JSONL, `"schema": "bounds-bench/metrics/v1"`; one record per run with component, git sha, instance size, host, threads, per-phase seconds and shares, flops and bytes where known, peak RSS, delta, R, raw and certified bound, gap to reference). Baselines: bench/baselines/<suite>.jsonl. Suites and the size ladder: bench/ladder.json.
 1. Micro-benchmark: `bench/run <suite> --tier micro --ref HEAD`, then `bench/run <suite> --tier micro` (your working tree). Compare the phase you changed.
