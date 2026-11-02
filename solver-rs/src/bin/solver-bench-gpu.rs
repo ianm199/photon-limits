@@ -78,11 +78,23 @@ where
     let cpu_s = pc.total_nanos() as f64 * 1e-9 / reps as f64;
     Ok(json!({
         "mode": "sdpa", "instance": path, "device": name, "precision": T::NAME, "rank": rank, "reps": reps,
-        "host_gap_ms": gap_ms, "sync_each": sync_each, "setup_s": setup_s,
+        "host_gap_ms": gap_ms, "sync_each": sync_each, "setup_s": setup_s, "split_segments": gpu.split_segments(),
         "rel_diff_apply_a": rel(&ga, &ca), "rel_diff_apply_s": rel(&gs, &cs),
         "gpu_per_inner_iter_s": gpu_s, "cpu_per_inner_iter_s": cpu_s,
         "gpu_kernels_ms": kernels(&pg, reps), "cpu_kernels_ms": kernels(&pc, reps),
     }))
+}
+
+/// Row lengths of 𝒜 and 𝒜ᵀ on the host (no device needed).
+fn rows(path: &str) -> Result<serde_json::Value, String> {
+    let p = solver::sdpa::read(std::path::Path::new(path)).map_err(|e| e.to_string())?;
+    let model = solver::model::build(&p, false);
+    let op = SparseOperator::<f64>::new(&model, true).map_err(|e| e.to_string())?;
+    let sh = |(rows, nnz, longest, at): (usize, usize, usize, usize)| {
+        json!({"rows": rows, "nnz": nnz, "longest_row": longest, "longest_row_index": at, "longest_share": longest as f64 / nnz.max(1) as f64})
+    };
+    let [a, at] = op.csr_shape();
+    Ok(json!({"mode": "rows", "instance": path, "a": sh(a), "at": sh(at)}))
 }
 
 fn fft(nr: usize, nc: usize, batch: usize, reps: usize) -> Result<serde_json::Value, String> {
@@ -103,11 +115,12 @@ fn main() -> ExitCode {
                 _ => sdpa::<f32>(&a[1], r, k, g),
             }
         }
+        Some("rows") if a.len() >= 2 => rows(&a[1]),
         Some("fft") if a.len() >= 3 => match (a[1].parse(), a[2].parse()) {
             (Ok(nr), Ok(nc)) => fft(nr, nc, num("--batch", 41), num("--reps", 20)),
             _ => Err("fft NR NC must be integers".into()),
         },
-        _ => Err("usage: solver-bench-gpu sdpa X.dat-s [--rank R] [--reps K] [--precision f32|f64] [--gap-ms G] | fft NR NC [--batch B] [--reps K]".into()),
+        _ => Err("usage: solver-bench-gpu sdpa X.dat-s [--rank R] [--reps K] [--precision f32|f64] [--gap-ms G] | fft NR NC [--batch B] [--reps K] | rows X.dat-s".into()),
     };
     match res {
         Ok(v) => {

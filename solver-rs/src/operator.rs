@@ -148,6 +148,20 @@ pub(crate) struct Csr64 {
 }
 
 impl<T: Real> SparseOperator<T> {
+    /// (rows, nnz, longest row length, its index) of 𝒜 and of 𝒜ᵀ, real parts.
+    pub fn csr_shape(&self) -> [(usize, usize, usize, usize); 2] {
+        let shape = |c: &Csr<T>| {
+            let (mut len, mut at) = (0, 0);
+            for i in 0..c.ptr.len() - 1 {
+                if c.ptr[i + 1] - c.ptr[i] > len {
+                    (len, at) = (c.ptr[i + 1] - c.ptr[i], i);
+                }
+            }
+            (c.ptr.len() - 1, c.idx.len(), len, at)
+        };
+        [shape(&self.a_real), shape(&self.at_real)]
+    }
+
     /// Builds the operator. With `row_scaling`, each row is divided by its
     /// Frobenius norm and C by its own. An all-zero constraint row with
     /// bᵢ ≠ 0 is infeasible and refused.

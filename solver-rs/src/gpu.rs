@@ -5,6 +5,9 @@
 //! - compressed outer product: one thread per pattern entry (NVRTC);
 //! - 𝒜x̄ and 𝒜ᵀw: CSR SpMV, one warp per row with a fixed shuffle-tree sum
 //!   when rows average more than 16 entries, one thread per row otherwise;
+//!   a matrix whose longest row exceeds SPLIT_MIN entries is cut into fixed
+//!   segments of SEG entries, one warp per segment, then one thread per row
+//!   sums its segments in order (`SOLVER_GPU_SPLIT=0` keeps one warp per row);
 //! - S·V: one thread per (row, column) over the full-row adjacency (NVRTC);
 //! - dense blocks: X = UVᵀ and S·V as cuBLAS gemm, with gather/scatter kernels.
 //! Each sum runs in a fixed order, so results do not depend on scheduling.
@@ -77,6 +80,22 @@ extern "C" __global__ void csr_spmv_warp_SFX(const int* ptr, const int* idx, con
     for (int off = 16; off > 0; off /= 2) s += __shfl_down_sync(0xffffffff, s, off);
     if (lane == 0) y[warp] = s;
 }
+extern "C" __global__ void csr_seg_warp_SFX(const int* seg, const int* idx, const REAL* val, const REAL* x, REAL* part, int nseg) {
+    int warp = (blockIdx.x * blockDim.x + threadIdx.x) / 32;
+    int lane = threadIdx.x % 32;
+    if (warp >= nseg) return;
+    REAL s = 0;
+    for (int q = seg[warp] + lane; q < seg[warp + 1]; q += 32) s += val[q] * x[idx[q]];
+    for (int off = 16; off > 0; off /= 2) s += __shfl_down_sync(0xffffffff, s, off);
+    if (lane == 0) part[warp] = s;
+}
+extern "C" __global__ void csr_seg_sum_SFX(const int* rowseg, const REAL* part, REAL* y, int nrows) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i >= nrows) return;
+    REAL s = 0;
+    for (int k = rowseg[i]; k < rowseg[i + 1]; k++) s += part[k];
+    y[i] = s;
+}
 extern "C" __global__ void spmm_adj_SFX(const int* aptr, const int* acol, const int* apat, const REAL* s, const REAL* v, int off, int r, int n, REAL* out) {
     int t = blockIdx.x * blockDim.x + threadIdx.x;
     if (t >= n * r) return;
@@ -123,6 +142,8 @@ pub struct FuncSet {
     outer_cross: CudaFunction,
     csr_spmv: CudaFunction,
     csr_spmv_warp: CudaFunction,
+    csr_seg_warp: CudaFunction,
+    csr_seg_sum: CudaFunction,
     spmm_adj: CudaFunction,
     gather_pat: CudaFunction,
     scatter_pat: CudaFunction,
@@ -174,6 +195,8 @@ impl Device {
                 outer_cross: get("outer_cross")?,
                 csr_spmv: get("csr_spmv")?,
                 csr_spmv_warp: get("csr_spmv_warp")?,
+                csr_seg_warp: get("csr_seg_warp")?,
+                csr_seg_sum: get("csr_seg_sum")?,
                 spmm_adj: get("spmm_adj")?,
                 gather_pat: get("gather_pat")?,
                 scatter_pat: get("scatter_pat")?,
@@ -262,19 +285,62 @@ struct DevBlock<T> {
     scratch: RefCell<Option<CudaSlice<T>>>,
 }
 
+/// Segment length and the longest-row threshold for the split SpMV.
+const SEG: usize = 1024;
+const SPLIT_MIN: usize = 8 * SEG;
+
+/// A CSR matrix cut into segments of at most SEG entries that never cross a
+/// row: `seg` holds nseg + 1 entry offsets, `rowseg` the first segment of
+/// each row (rows + 1 entries).
+struct Split<T> {
+    seg: CudaSlice<i32>,
+    rowseg: CudaSlice<i32>,
+    nseg: usize,
+    part: RefCell<CudaSlice<T>>,
+}
+
 struct DevCsr<T> {
     ptr: CudaSlice<i32>,
     idx: CudaSlice<i32>,
     val: CudaSlice<T>,
     rows: usize,
     nnz: usize,
+    split: Option<Split<T>>,
+}
+
+/// Host-side segment plan for a CSR row pointer.
+fn segments(ptr: &[usize]) -> (Vec<usize>, Vec<usize>) {
+    let mut seg = vec![0];
+    let mut rowseg = vec![0];
+    for i in 0..ptr.len() - 1 {
+        let mut q = ptr[i];
+        while q < ptr[i + 1] {
+            q = (q + SEG).min(ptr[i + 1]);
+            seg.push(q);
+        }
+        rowseg.push(seg.len() - 1);
+    }
+    (seg, rowseg)
 }
 
 impl<T: GpuReal> DevCsr<T> {
     fn spmv(&self, d: &Device, x: &CudaSlice<T>, y: &mut CudaSlice<T>) -> Result<(), SolverError> {
         let rows = self.rows as i32;
-        let warp = self.nnz > 16 * self.rows;
         let fs = T::funcs(d);
+        if let Some(sp) = &self.split {
+            let nseg = sp.nseg as i32;
+            let mut part = sp.part.borrow_mut();
+            let mut l = d.stream.launch_builder(&fs.csr_seg_warp);
+            l.arg(&sp.seg).arg(&self.idx).arg(&self.val).arg(x).arg(&mut *part).arg(&nseg);
+            // SAFETY: seg holds nseg + 1 offsets into idx/val; part has nseg entries.
+            unsafe { l.launch(cfg(32 * sp.nseg)) }.map_err(|e| gerr("spmv seg", e))?;
+            let mut l = d.stream.launch_builder(&fs.csr_seg_sum);
+            l.arg(&sp.rowseg).arg(&*part).arg(y).arg(&rows);
+            // SAFETY: rowseg holds rows + 1 indices into part; y has `rows` entries.
+            unsafe { l.launch(cfg(self.rows)) }.map_err(|e| gerr("spmv sum", e))?;
+            return Ok(());
+        }
+        let warp = self.nnz > 16 * self.rows;
         let f = if warp { &fs.csr_spmv_warp } else { &fs.csr_spmv };
         let mut l = d.stream.launch_builder(f);
         l.arg(&self.ptr).arg(&self.idx).arg(&self.val).arg(x).arg(y).arg(&rows);
@@ -352,13 +418,28 @@ where
             return Err(SolverError::Options("the gpu operator has no Hermitian kernels; drop --complex-native".into()));
         }
         let host = SparseOperator::<T>::new(model, row_scaling)?;
+        let split_on = std::env::var("SOLVER_GPU_SPLIT").map(|v| v != "0").unwrap_or(true);
         let csr = |c: &crate::operator::Csr<T>| -> Result<DevCsr<T>, SolverError> {
+            let longest = c.ptr.windows(2).map(|w| w[1] - w[0]).max().unwrap_or(0);
+            let split = if split_on && longest > SPLIT_MIN {
+                let (seg, rowseg) = segments(&c.ptr);
+                let nseg = seg.len() - 1;
+                Some(Split {
+                    seg: dev.up(&to_i32(seg)?)?,
+                    rowseg: dev.up(&to_i32(rowseg)?)?,
+                    nseg,
+                    part: dev.stream.alloc_zeros::<T>(nseg.max(1)).map_err(|e| gerr("alloc", e))?.into(),
+                })
+            } else {
+                None
+            };
             Ok(DevCsr {
                 ptr: dev.up(&to_i32(c.ptr.iter().copied())?)?,
                 idx: dev.up(&to_i32(c.idx.iter().map(|&x| x as usize))?)?,
                 val: dev.up(&c.re)?,
                 rows: c.ptr.len() - 1,
                 nnz: c.idx.len(),
+                split,
             })
         };
         let a = csr(&host.a_real)?;
@@ -395,6 +476,11 @@ where
 
     pub fn device_name(&self) -> &str {
         &self.dev.name
+    }
+
+    /// Segment counts of the split SpMV for 𝒜 and 𝒜ᵀ (None: one warp or thread per row).
+    pub fn split_segments(&self) -> [Option<usize>; 2] {
+        [self.a.split.as_ref().map(|s| s.nseg), self.at.split.as_ref().map(|s| s.nseg)]
     }
 
     fn offsets(f: &Factors<T>) -> Vec<usize> {
