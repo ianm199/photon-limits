@@ -15,7 +15,7 @@ Differences from rmath/null_polish.py:
   carries. LP entries that only that variable touches stay exactly 0 and are left out of the margins.
 
 Usage: python3 null_polish_fast.py --sdpa X.dat-s --y Y --out Y2.npy [--zero NU] [--k-tol 1e-8]
-       [--margin 1e-10] [--lp-margin 1e-14]
+       [--margin 1e-10] [--lp-margin 1e-14] [--max-k 400]
 """
 import argparse
 import json
@@ -96,6 +96,8 @@ def main():
     ap.add_argument("--k-tol", type=float, default=1e-8)
     ap.add_argument("--margin", type=float, default=1e-10)
     ap.add_argument("--lp-margin", type=float, default=1e-14)
+    ap.add_argument("--max-k", type=int, default=400,
+                    help="give up when the SDP block has more near-null directions than this")
     a = ap.parse_args()
     t0 = time.time()
     m, sizes, c, vals = read_sdpa(a.sdpa)
@@ -130,6 +132,10 @@ def main():
         else:
             w, U = np.linalg.eigh(F[b])
             k = int(np.sum(w < a.k_tol))
+            if k > a.max_k:
+                print(json.dumps(dict(status="gave_up", block=b + 1, k=k, max_k=a.max_k, lambda_min=float(w[0]),
+                                      seconds=round(time.time() - t0, 1))))
+                raise SystemExit(3)
             need = max(0.0, -float(w[0])) + a.margin
             V = U[:, :k]
             Sb = S[b][:, 1:].tocsc()

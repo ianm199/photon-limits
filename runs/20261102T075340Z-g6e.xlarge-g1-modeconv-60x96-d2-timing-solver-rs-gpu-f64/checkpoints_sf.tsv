@@ -1,0 +1,5 @@
+time	checkpoint	status	certified_bound_sf	correction_applied	polish
+2026-11-02T08:24:49Z	y_000008	polish_failed			{"status": "gave_up", "block": 1, "k": 1584, "max_k": 150, "lambda_min": -0.005187537601643259, "seconds": 35.5} 
+2026-11-02T08:25:11Z	y_000016	polish_failed			{"status": "gave_up", "block": 1, "k": 1362, "max_k": 150, "lambda_min": -0.0001960186658582239, "seconds": 21.5} 
+2026-11-02T08:55:35Z	y_000024	polish_failed			{"status": "gave_up", "block": 1, "k": 1451, "max_k": 150, "lambda_min": -0.00033494960191691276, "seconds": 20.1} 
+2026-11-02T09:22:42Z	y_000032	polish_failed			{"status": "gave_up", "block": 1, "k": 1530, "max_k": 150, "lambda_min": -0.0004397124461534471, "seconds": 21.7} 

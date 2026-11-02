@@ -12,6 +12,7 @@ Usage (builder/env.sh python3 builder/modeconv_scale_design.py ...):
   transfer --case C --theta G1FILE --out FILE  G1 design mapped onto case C
   lbfgs  --case C [--theta FILE | --seed S] --out FILE   design run, prints purity
   gradcheck --case C                           adjoint gradients against central differences
+  binarize --case C --theta F --out F2         threshold, then a penalty continuation; best binary design
   blocker --case C [--theta F | --seed S]      minimize output power; prints tr(M X) of the design, a lower bound on R
 """
 
@@ -147,7 +148,7 @@ def lbfgs(p, theta0, maxiter=500, maxfun=1000):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["eval", "transfer", "lbfgs", "gradcheck", "blocker"])
+    ap.add_argument("cmd", choices=["eval", "transfer", "lbfgs", "gradcheck", "blocker", "binarize"])
     ap.add_argument("--case", choices=CASES, required=True)
     ap.add_argument("--theta")
     ap.add_argument("--seed", type=int)
@@ -163,6 +164,33 @@ def main():
         p, th = transfer(args.case, read_theta(args.theta))
         write_theta(args.out, th)
         print(json.dumps(dict(case=args.case, pixels=len(th), purity=purity(p, th), out=args.out)))
+    elif args.cmd == "binarize":
+        p = problem(args.case)
+        th0 = read_theta(args.theta)
+        t0 = time.time()
+        rows = [dict(stage="grayscale start", purity=purity(p, th0))]
+        best_th = (th0 > 0.5).astype(float)
+        best = purity(p, best_th)
+        rows.append(dict(stage="threshold 0.5", purity=best))
+        th = th0.copy()
+        for beta in [1.0, 4.0, 16.0, 64.0, 256.0, 1024.0]:
+            def fg(x, beta=beta):
+                f, g = objective(p, x)
+                return f + beta * float(np.sum(x * (1 - x))), g + beta * (1 - 2 * x)
+            res = minimize(fg, th, jac=True, method="L-BFGS-B", bounds=[(0.0, 1.0)] * len(th),
+                           options=dict(maxcor=20, maxiter=args.maxiter, maxfun=args.maxfun))
+            th = res.x
+            tb = (th > 0.5).astype(float)
+            pb = purity(p, tb)
+            rows.append(dict(stage=f"penalty beta {beta:g}", purity_relaxed=purity(p, th), purity=pb,
+                             binary_fraction=float(np.mean((th < 1e-3) | (th > 1 - 1e-3))), nit=int(res.nit)))
+            if pb > best:
+                best, best_th = pb, tb
+        out = dict(case=args.case, pixels=len(th0), start=args.theta, purity_grayscale=rows[0]["purity"],
+                   purity_binary=best, stages=rows, seconds=round(time.time() - t0, 1))
+        if args.out:
+            write_theta(args.out, best_th)
+        print(json.dumps(out))
     elif args.cmd == "blocker":
         p = problem(args.case)
         bs = CASES[args.case]["b_scale"]

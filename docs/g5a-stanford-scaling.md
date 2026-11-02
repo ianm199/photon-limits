@@ -16,7 +16,8 @@ at the 0.4% level for the bound and the 2% level for the design.
 
 **A larger design square raises the ceiling, by design alone.** Our L-BFGS-B
 designs reach purity 0.9928 in a 2/3 λ square (1,560 pixels) and 0.9987 in a
-1 λ square (3,660 pixels). Both sit above the certified 400-pixel bound of
+1 λ square (3,660 pixels). These are grayscale. Binarized (threshold plus a
+penalty continuation), they keep 0.9812 and 0.9964. Both sit above the certified 400-pixel bound of
 0.97864. The design purities come from forward solves at the same
 discretization, so they are evaluations, not bounds. No larger-square bound is certified yet (see "Larger squares").
 
@@ -83,6 +84,7 @@ does not depend on it, but R does.
 | 1,560 | 3121 | cuLoRADS 1e-10, L40S | 1,843 s, limit | 66 / 180k | 80 | 2.1 GB | no valid R | not certified (see below) | failed | none |
 | 1,560 | 3121 | solver-rs f64, L40S, cold | 900 s, limit | 16 / 19,779 | 53 | 1.2 GB | no valid R | gap 0.49, not tried | — | none |
 | 1,560 | 3121 | solver-rs f64, L40S, warm from cuLoRADS dual | 387 s, stopped | 12 / 7,509 | 80 | — | no valid R | gap 0.35, not tried | — | none |
+| 1,560 | 3121 | solver-rs f64, L40S (HEAD 5edea42), cold | 4,671 s, stopped | 37 / 107,779 | 53 | — | no valid R | failed: k 1,362-1,584 at every checkpoint | gave up | none |
 | 3,660 | 7321 | solver-rs f64, L4 (old eigensolve) | 424 s for 1 outer, stopped | 1 / 152 | 22 | 4.2 GB | — | — | — | none |
 
 - **Sandwiches.** The 1,600-pixel strict certificate against the best
@@ -129,11 +131,29 @@ does not depend on it, but R does.
 
 ## Larger squares
 
-| Side | Pixels | Best design | Certified bound |
-|---|---:|---:|---|
-| 1/3 λ | 400 | 0.96591 | 0.97864 |
-| 2/3 λ | 1,560 | 0.99284 | none yet, see below |
-| 1 λ | 3,660 | 0.99871 | none |
+| Side | Pixels | Best design, grayscale | Best design, binary | Certified bound |
+|---|---:|---:|---:|---|
+| 1/3 λ | 400 | 0.96591 | 0.96590 | 0.97864 |
+| 2/3 λ | 1,560 | 0.99284 | 0.98121 | none; relaxation ≈ 0.9980 (uncertified) |
+| 1 λ | 3,660 | 0.99871 | 0.99641 | none |
+
+At 1,600 pixels (2× resolution) the design is already near binary: grayscale
+0.943104, binary 0.943097. That binary design sandwiches with the strict
+1,600-pixel certificate, margin 0.0317.
+
+Binarization (`modeconv_scale_design.py binarize`) thresholds at 0.5, then
+runs L-BFGS-B on −purity + β Σθ(1 − θ) for β = 1, 4, ..., 1024 and keeps the
+best thresholded design. Thresholding alone loses badly in the larger
+squares: 0.572 at 1,560 px and 0.687 at 3,660 px. The penalty stages recover
+0.9812 and 0.9964. Every value was re-evaluated in the pinned builder
+environment, and each design holds only 0 and 1.
+`runs/20261102T080000Z-g6e.xlarge-g5a-designs-binarized`.
+
+**Binary designs alone beat the 400-pixel bound.** At 1,560 pixels the binary
+design reaches 0.9812, against the certified 400-pixel bound of 0.97864. The
+1,560-pixel design is a forward simulation in the same discretization, not a
+bound. So a larger square beats the published region's certified ceiling
+with a fabricable (0/1) design, at h = λ/60.
 
 - The G1 design embedded in the larger squares, with waveguide pixels set to
   1 and the rest to 0, reproduces purity 0.9659064 to 5e-15 on both. That
@@ -171,6 +191,35 @@ bound yet:
   (`primal_sdp` in out.mat), or a longer solver-rs run from cold (the
   1,600-pixel case needed about 45 outer iterations). At 219 s per outer
   that is about 2.5 h on an L40S.
+
+**Cold 1,560-pixel run, the last attempt.** solver-rs HEAD 5edea42
+(eigensolve fix, adaptive inner cap) ran on a g6e.xlarge (us-east-2) with a
+12,600 s limit. Duals were checkpointed every 8 outer iterations (about
+30 min), and each was certified R-free on the desktop as it landed. The run
+is `runs/20261102T075340Z-g6e.xlarge-g1-modeconv-60x96-d2-timing-solver-rs-gpu-f64`.
+
+- The primal converged. From outer 25 on, the primal objective held at
+  0.99797 with primal infeasibility down to 7e-10. The smallest gap was
+  1.6e-5, at outer 35.
+- The dual did not. Its relative infeasibility stayed between 4e-6 and 6e-5
+  from outer 21 to 37. ρ toggled between 168 and 336, and every inner solve
+  hit the 4,000-step cap. At checkpoint 32 both blocks of F(y) sat at
+  −4.6e-4, LP block included.
+- No checkpoint polished. Checkpoints 8, 16, 24 and 32 had 1,584, 1,362,
+  1,451 and 1,530 near-null directions, above the 150 the desktop polish
+  accepts. A polish over that many directions is overdetermined anyway.
+- I stopped it at 4,671 s of solver time (78 min of the 150 min
+  prediction), after 16 outer iterations with no gain in dual feasibility.
+- So 1,560 px has no certified bound. The relaxation value is about 0.9980.
+  That is an uncertified estimate between the converged primal 0.99797 and
+  the dual objectives of 0.9958 to 1.0007.
+- Diagnosis: the inner L-BFGS solves are not accurate enough for the
+  multiplier update to drive S to PSD. The 1,600-pixel run reached dual
+  infeasibility 9e-9 under the same settings, so this instance is harder,
+  plausibly because of the near-blocking directions that blow up R. Options:
+  a tighter inner tolerance (`--inner-tol-rho` in 658b9d4), or recovering the
+  dual from the converged primal factor by least squares on F(y)V = 0 and
+  then polishing with k ≈ 53. solver-rs does not write V today.
 
 ## Timing
 
@@ -219,7 +268,8 @@ Device cost per inner iteration, solver-rs f64 on the L4, from
 | scale-e1, -e2, -e3 | g6e.xlarge ×3 (us-east-2) | cuLoRADS 1,600 / 1,560, one cancelled | 2.43 |
 | scale-rs-e1, -rs-e2 | g6e.xlarge ×3 (us-east-2) | solver-rs with the new eigensolve | 2.48 |
 | scale | r7a.4xlarge | failed polish at 1,560 px | 0.22 |
-| total | | | 9.31 |
+| scale | g6e.xlarge, 1.56 h (us-east-2) | cold 1,560 px run plus binarization | 2.92 |
+| total | | | 12.23 |
 
 The ledger lines are in `ledger.jsonl` under slots starting with `scale`.
 The final total is in HANDOFF.
