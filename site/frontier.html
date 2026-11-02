@@ -58,6 +58,11 @@ td .sub { display: block; color: var(--muted); font-size: 13px; }
 .fig.is-open .fig-scroll { overflow: visible; }
 .fig.is-open svg { width: min(1500px, 94vw); min-width: 0; max-width: none; }
 body.lb-open { overflow: hidden; }
+.chip-stage { position: relative; height: clamp(260px, 52vw, 440px); }
+.fig.is-open .chip-stage { width: min(1500px, 94vw); height: 78vh; }
+.chip-stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.chip-tag { position: absolute; transform: translate(-50%, -100%); font: 500 11.5px var(--f-mono); color: #dfe7ee; background: rgba(11, 17, 23, 0.82); border: 1px solid #3b4856; border-radius: 3px; padding: 2px 7px; white-space: nowrap; pointer-events: none; }
+.chip-fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #c3ccd5; padding: 20px; text-align: center; margin: 0; }
 .grid2 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
 .card { background: var(--surface); border: 1px solid var(--rule); border-radius: 4px; padding: 16px 18px; min-width: 0; }
 .card p:last-child { margin-bottom: 0; }
@@ -122,6 +127,57 @@ footer { border-top: 2px solid var(--fg); padding-top: 14px; color: var(--muted)
         </svg>
       </div>
       <figcaption><b>Grey</b> dots are the largest published tight bounds; units are as each paper reports them, so the DTU point counts design variables. <b>Teal</b> is ours: filled is certified today, dashed is a target. The shaded band is the region the May 2026 tutorial calls out of reach for tight 2D bounds. Princeton's 2025 3D work reaches 64 λ³ volumes with a different constraint set and is left off this axis. Each target is a section in the table below.</figcaption>
+    </figure>
+  </section>
+
+  <section class="col">
+    <h2>What we are designing, and what we are bounding</h2>
+    <p>The Stanford problem is a <b>mode converter</b>: a tiny block of silicon on a chip that takes light arriving in one pattern and sends it out in another. Light comes in along a waveguide in its fundamental mode, a single bright lobe across the guide. It must leave in the second mode, two lobes with opposite sign. Converters like this let one waveguide carry several data channels side by side.</p>
+    <p>The designer controls only the square in the middle. Each of its 400 pixels is either silicon or glass, so there are 2<sup>400</sup> possible devices. The whole simulated region is about 1 × 1.6 wavelengths, a 61 × 97 grid at λ/60.</p>
+    <figure class="fig wide" id="fig-chip">
+      <div class="fig-bar"><span class="fig-label">Figure 2 · The mode converter, in 3D (drag to rotate)</span><button type="button" class="fig-expand" aria-expanded="false" aria-controls="fig-chip">⛶ expand</button></div>
+      <div class="chip-stage" id="chip-stage">
+        <canvas id="chip-canvas" aria-label="3D render of a silicon mode converter: input waveguide, a 20 by 20 pixel design square, and an output waveguide, with light patterns shown on each guide"></canvas>
+        <div class="chip-tag" data-at="in">Input · mode 1 (one lobe)</div>
+        <div class="chip-tag" data-at="design">Design square · 400 pixels, silicon or glass</div>
+        <div class="chip-tag" data-at="out">Output · mode 2 (two lobes)</div>
+        <p class="chip-fallback" id="chip-fallback" hidden>This browser could not start 3D rendering. Figure 3 below shows the same idea.</p>
+      </div>
+      <figcaption>The glowing bands are the light: one lobe on the input guide, two opposite-signed lobes on the output guide. The raised blocks in the square are silicon pixels; the gaps are glass. This pixel pattern is illustrative. The optimizer's real design looks similarly irregular. In the LDOS problems the output guide is replaced by a light emitter at a point, such as a quantum dot, and the square becomes a cavity around it.</figcaption>
+    </figure>
+    <p style="margin-top:14px">An <b>optimizer</b> searches those 2<sup>400</sup> patterns and returns one good design: it converts 96.6% of the light. A <b>bound</b> answers a different question: could any pattern do better, and by how much? It never names a design. It proves a ceiling that every pattern sits under. Our certified ceiling is 97.86%, so at most about 1.2 percentage points remain for any design anyone will ever find.</p>
+    <figure class="fig wide" id="fig-gap">
+      <div class="fig-bar"><span class="fig-label">Figure 3 · Every possible design sits below the certified bound</span><button type="button" class="fig-expand" aria-expanded="false" aria-controls="fig-gap">⛶ expand</button></div>
+      <div class="fig-scroll">
+        <svg viewBox="0 0 900 250" role="img" aria-label="Number line of conversion efficiency from 0.955 to 0.985 showing the best design at 0.9659, the certified bound at 0.97865, the published bound at 0.981, and the region above the bound marked impossible">
+          <rect x="0" y="0" width="900" height="250" fill="#0b1117"/>
+          <rect x="686.4" y="56" width="173.6" height="110" fill="#2a1418"/>
+          <text x="696" y="76" fill="#ff8a9b" font-family="IBM Plex Mono, monospace" font-size="12">impossible for</text>
+          <text x="696" y="92" fill="#ff8a9b" font-family="IBM Plex Mono, monospace" font-size="12">any design</text>
+          <rect x="40" y="56" width="646.4" height="110" fill="#10201f"/>
+          <text x="50" y="76" fill="#5eead4" font-family="IBM Plex Mono, monospace" font-size="12">every possible design lands here</text>
+          <line x1="40" y1="166" x2="860" y2="166" stroke="#5d6b79"/>
+          <g fill="#a3b2c0" font-family="IBM Plex Mono, monospace" font-size="12" text-anchor="middle">
+            <text x="40" y="186">0.955</text><text x="313.3" y="186">0.965</text><text x="586.7" y="186">0.975</text><text x="860" y="186">0.985</text>
+          </g>
+          <g stroke="#1c2630"><line x1="313.3" y1="56" x2="313.3" y2="166"/><line x1="586.7" y1="56" x2="586.7" y2="166"/></g>
+          <g fill="#7d8b99" opacity="0.8">
+            <circle cx="120" cy="140" r="3"/><circle cx="175" cy="128" r="3"/><circle cx="210" cy="146" r="3"/><circle cx="248" cy="120" r="3"/><circle cx="270" cy="138" r="3"/><circle cx="296" cy="126" r="3"/><circle cx="150" cy="112" r="3"/><circle cx="230" cy="104" r="3"/>
+          </g>
+          <circle cx="337.9" cy="120" r="7" fill="#e3e8ee"/>
+          <line x1="337.9" y1="128" x2="337.9" y2="166" stroke="#e3e8ee" stroke-dasharray="3 3"/>
+          <text x="337.9" y="212" fill="#e3e8ee" font-family="IBM Plex Sans, sans-serif" font-size="13" text-anchor="middle">best design found · 0.9659</text>
+          <line x1="686.4" y1="48" x2="686.4" y2="166" stroke="#2dd4bf" stroke-width="3"/>
+          <text x="686.4" y="232" fill="#5eead4" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" text-anchor="middle">certified bound · 0.97865</text>
+          <line x1="750.7" y1="110" x2="750.7" y2="166" stroke="#7d8b99" stroke-width="2" stroke-dasharray="5 4"/>
+          <text x="855" y="128" fill="#a3b2c0" font-family="IBM Plex Mono, monospace" font-size="11.5" text-anchor="end">published 0.981</text>
+          <text x="855" y="144" fill="#a3b2c0" font-family="IBM Plex Mono, monospace" font-size="11.5" text-anchor="end">(loose solve)</text>
+          <path d="M342 34 H682" stroke="#c9d4de" stroke-width="1.5" fill="none"/>
+          <path d="M342 28 V40 M682 28 V40" stroke="#c9d4de" stroke-width="1.5"/>
+          <text x="512" y="24" fill="#c9d4de" font-family="IBM Plex Mono, monospace" font-size="12" text-anchor="middle">headroom ≤ 1.27 points</text>
+        </svg>
+      </div>
+      <figcaption>Grey dots are other designs an optimizer might find, illustrative. The white dot is the best known design. <b>Teal</b> is our certified bound: no pattern of silicon and glass in that square can score above it. The dashed line is the published 0.981, which sits above the converged value because the original solver stopped early. A bigger design square adds freedom, so the ceiling can rise; G5a and G5b measure how far.</figcaption>
     </figure>
   </section>
 
@@ -211,6 +267,126 @@ footer { border-top: 2px solid var(--fg); padding-top: 14px; color: var(--muted)
   <footer>Sources: the papers linked above, the project's run ledger and certifier output in <span class="mono">~/research-notes/2026-11-photonics-agents/bounds</span>, and the deep-research report of 2026-11-01. Figure 1 positions are computed from the reported sizes on a log scale.</footer>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function () {
+  const stage = document.getElementById('chip-stage');
+  const canvas = document.getElementById('chip-canvas');
+  const fallback = document.getElementById('chip-fallback');
+  if (!window.THREE) { fallback.hidden = false; return; }
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); } catch (e) { fallback.hidden = false; return; }
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.setClearColor(0x0b1117, 1);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
+  camera.position.set(-7.5, 9.5, 12.5);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.75);
+  sun.position.set(-6, 14, 8);
+  scene.add(sun);
+
+  const H = 0.45;
+  const box = (w, h, d, color, x, y, z, opts) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.6, metalness: 0.1 }, opts || {})));
+    m.position.set(x, y, z);
+    scene.add(m);
+    return m;
+  };
+  box(18, 0.6, 9, 0x1b2430, 0, -0.3, 0);
+  box(18, 0.02, 9, 0x24384a, 0, 0.01, 0, { transparent: true, opacity: 0.9 });
+  const si = 0xa9bccd;
+  box(6.0, H, 1.0, si, -6.0, H / 2, 0);
+  box(6.0, H, 1.8, si, 6.0, H / 2, 0);
+  const frame = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(6, 0.02, 6)), new THREE.LineBasicMaterial({ color: 0x2dd4bf }));
+  frame.position.set(0, 0.03, 0);
+  scene.add(frame);
+
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const N = 20, cell = 6 / N;
+  const raw = Array.from({ length: N * N }, () => rnd());
+  const val = (i, j) => {
+    let s = 0, c = 0;
+    for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
+      const a = i + di, b = j + dj;
+      if (a >= 0 && a < N && b >= 0 && b < N) { s += raw[a * N + b]; c++; }
+    }
+    const x = (i + 0.5) / N, z = (j + 0.5) / N - 0.5;
+    const guide = Math.exp(-((z - 0.18 * Math.sin(Math.PI * 2 * x)) ** 2) / 0.02);
+    return s / c + 0.45 * guide - 0.2 * Math.abs(z);
+  };
+  const pillarGeo = new THREE.BoxGeometry(cell * 0.96, H, cell * 0.96);
+  const pillarMat = new THREE.MeshStandardMaterial({ color: si, roughness: 0.55, metalness: 0.1 });
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    if (val(i, j) < 0.62) continue;
+    const p = new THREE.Mesh(pillarGeo, pillarMat);
+    p.position.set(-3 + (i + 0.5) * cell, H / 2, -3 + (j + 0.5) * cell);
+    scene.add(p);
+  }
+
+  const waveMat = (lobes, width) => new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { t: { value: 0 }, lobes: { value: lobes } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: 'varying vec2 vUv; uniform float t; uniform float lobes;' +
+      'void main(){ float across = sin(3.14159265 * lobes * vUv.y); float along = sin(26.0 * vUv.x - t * 3.0);' +
+      ' float f = across * along; vec3 pos = vec3(0.18, 0.83, 0.75); vec3 neg = vec3(0.98, 0.55, 0.36);' +
+      ' vec3 c = f > 0.0 ? pos : neg; float a = smoothstep(0.0, 1.0, abs(f)); gl_FragColor = vec4(c * a, a * 0.95); }',
+  });
+  const plane = (len, width, x, mat) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(len, width), mat);
+    m.rotation.x = -Math.PI / 2;
+    m.position.set(x, H + 0.03, 0);
+    scene.add(m);
+    return m;
+  };
+  const inMat = waveMat(1, 1.0), outMat = waveMat(2, 1.8);
+  plane(6, 1.0, -6, inMat);
+  plane(6, 1.8, 6, outMat);
+
+  const controls = new THREE.OrbitControls(camera, canvas);
+  controls.enableDamping = true;
+  controls.target.set(0, 0, 0);
+  controls.minDistance = 6;
+  controls.maxDistance = 40;
+  controls.autoRotate = !reduce;
+  controls.autoRotateSpeed = 0.5;
+
+  const tags = Array.from(stage.querySelectorAll('.chip-tag'));
+  const anchors = { in: new THREE.Vector3(-6.5, 1.1, 0), design: new THREE.Vector3(0, 1.1, -2.4), out: new THREE.Vector3(6.5, 1.1, 0) };
+  const placeTags = () => {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    tags.forEach((el) => {
+      const v = anchors[el.dataset.at].clone().project(camera);
+      el.style.left = ((v.x + 1) / 2 * w) + 'px';
+      el.style.top = ((1 - v.y) / 2 * h) + 'px';
+      el.hidden = v.z > 1;
+    });
+  };
+  const resize = () => {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / Math.max(1, h);
+    camera.updateProjectionMatrix();
+  };
+  new ResizeObserver(resize).observe(stage);
+  resize();
+  const clock = new THREE.Clock();
+  const tick = () => {
+    const t = reduce ? 0.6 : clock.getElapsedTime();
+    inMat.uniforms.t.value = t;
+    outMat.uniforms.t.value = t;
+    controls.update();
+    renderer.render(scene, camera);
+    placeTags();
+    requestAnimationFrame(tick);
+  };
+  tick();
+})();
+</script>
 <script>
 document.querySelectorAll('.fig-expand').forEach((btn) => {
   const fig = document.getElementById(btn.getAttribute('aria-controls'));
