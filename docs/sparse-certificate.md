@@ -1,7 +1,7 @@
 # A sparse certificate for 100 λ² and 3D bounds
 
-Design note, 2026-11-02. Nothing here is implemented. The certifier crate is
-unchanged.
+Design note, 2026-11-02. The certifier now implements a variant of the proof
+below: see the proposal section at the end.
 
 ## The problem
 
@@ -140,3 +140,44 @@ The cheapest next step: build a 400-pixel PML field-form instance, write
 its F(y) from the dense Green's-form dual by back-substitution, and run the
 existing sparse certifier path on it. That tests the first two rows before
 any certifier work.
+
+## Proposal: the certifier's sparse-ldos-v1 interface (2026-11-02)
+
+The certifier side is built: `certify sparse-ldos --spec S.json --y Y`
+(certifier/README.md, "sparse-ldos mode"). This section is the format the
+sparse solver should write and read. Changes go here as proposals first.
+
+**What the solver hands over.**
+
+- The spec, `sparse-ldos-v1`: the dense-ldos spec without G, plus the grid
+  (nx, ny, inv_h2, omega_sq, and the PML as 1/s at integer and half points
+  per axis), the design square and the source cell. The certifier rebuilds
+  M from those numbers by a fixed sequence of binary64 operations, and the
+  instance is defined by the result. `certifier/scripts/make_sparse_spec.py`
+  writes the spec from an existing dense spec and its grid description.
+- y alone, in dense-ldos order (m = 2N + 1, the normalization last). No ν.
+
+**Why no ν.** The design above certifies F₀ + νLᵀL. On the 0.5λ IPM dual
+that matrix has negative eigenvalues of −3e-9 at ν = 1 while its norm is
+1.6e8, and it is positive only past ν ≈ 1e4, where rounding at u‖F‖ is far
+above the 1e-10 margin. Finsler squares the condition number. The certifier
+instead proves F ≻ 0 on null(L) from the inertia of the saddle-point matrix
+[[F + β(EᴴL + LᴴE), Lᴴ], [L, 0]] (congruent to [[F, Lᴴ], [L, 0]]): an
+unpivoted LDLᴴ witness with at most rows(L) negative pivots, and a
+double-double residual below the shift. Its condition number is the
+problem's own, so the dense IPM duals certify unchanged.
+
+**Measured.** The four dense IPM duals (0.5λ, 1λ at Im χ 1e-2 and 1e-4,
+2λ) certify the dense-ldos values bit for bit, in 0.6 to 2 s. One proof
+attempt at 7λ costs 13 s and 4.5 GB, and at 10λ (100 λ²) 31 s and 9 GB, on
+one desktop. A proof is about a dozen attempts' factorizations plus one
+residual.
+
+**What the solver should aim for.** Strict feasibility with margin above
+the certifier's proof error, as for dense-ldos: the error was 1.4e-12 at
+0.5λ and 1.1e-9 at 2λ in the equilibrated units, against margins 300x and
+13x larger. A dual that misses gets the identity correction on y_m.
+
+**Open.** The G1 family in field form (open boundary, so no PML grid) is
+not covered: the format is LDOS-only. 3D needs a vector stencil and a
+different `grid` block.

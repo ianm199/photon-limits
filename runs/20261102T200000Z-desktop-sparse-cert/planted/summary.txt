@@ -1,0 +1,8 @@
+ym-minus-0.01: sparse ["certified",1.6466648577817141,true] dense-at-y' ["certified",1.6466648577817141,false]
+ym-minus-0.0001: sparse ["certified",1.6465739592574978,true] dense-at-y' ["certified",1.6465739592574978,false]
+ym-minus-1e-06: sparse ["certified",1.6465716987392108,true] dense-at-y' ["certified",1.6482853737115633,true]
+ym-minus-1e-09: sparse ["certified",1.6465721689106945,false] dense-at-y' ["certified",1.6465721689106945,false]
+rand-1e-08: sparse ["certified",1.6465722016528808,false] dense-at-y' ["certified",1.6465722016528808,false]
+rand-1e-05: sparse ["certified",1.6468488809792928,true] dense-at-y' ["certified",1.6468488809792928,false]
+rand-0.001: sparse ["certified",1.6785318528010714,true] dense-at-y' ["certified",1.6785318528010714,false]
+negated: sparse ["certified",1646.7107710909034,true] dense-at-y' ["certified",1646.7107710909034,false]

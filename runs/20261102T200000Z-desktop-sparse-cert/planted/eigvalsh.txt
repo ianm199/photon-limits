@@ -1,0 +1,9 @@
+negated.corr.txt lambda_min 2.358838e-05  next 2.848048e-05  lambda_max 1.798e+03
+rand-0.001.corr.txt lambda_min 1.918480e-09  next 1.416922e-06  lambda_max 7.427e-01
+rand-1e-05.corr.txt lambda_min 2.455940e-11  next 1.479640e-08  lambda_max 7.082e-01
+rand-1e-08.corr.txt lambda_min 9.965453e-11  next 1.008549e-10  lambda_max 7.079e-01
+ym-minus-0.0001.corr.txt lambda_min 1.034258e-10  next 1.948515e-10  lambda_max 7.079e-01
+ym-minus-0.01.corr.txt lambda_min 2.771020e-10  next 5.011094e-09  lambda_max 7.080e-01
+ym-minus-1e-06.corr.txt lambda_min 4.206781e-13  next 7.505691e-11  lambda_max 7.079e-01
+ym-minus-1e-09.corr.txt lambda_min 9.986361e-11  next 9.997340e-11  lambda_max 7.079e-01
+base.txt lambda_min 1.000003e-10  next 1.000061e-10  lambda_max 7.079e-01

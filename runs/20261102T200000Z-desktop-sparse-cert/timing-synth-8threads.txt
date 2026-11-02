@@ -1,0 +1,66 @@
+# One sparse-ldos proof attempt per size (examples/sparse_timing.rs, 8 residual threads, desktop load 25-45).
+# Instances: verify2/env.sh python3 certifier/scripts/make_synth_sparse_spec.py L 0.01 synth/L$L.json synth/y-L$L.txt (not committed; regenerate).
+== L20
+     parse:    0.001 s  (rss 0.00 GB)
+  assemble:    0.010 s  (rss 0.02 GB)
+  symbolic:    0.006 s  (rss 0.02 GB)
+    factor:    0.053 s  (rss 0.09 GB)
+   factor2:    0.038 s  (rss 0.10 GB)
+  residual:    0.234 s  (rss 0.21 GB)
+n_saddle 22001 nnz_K 98178 factor_nnz 1124013 negatives Some(10800) error Some(7.610159271870791e-12) total 0.342 s
+== L40
+     parse:    0.005 s  (rss 0.00 GB)
+  assemble:    0.014 s  (rss 0.02 GB)
+  symbolic:    0.009 s  (rss 0.02 GB)
+    factor:    0.078 s  (rss 0.14 GB)
+   factor2:    0.074 s  (rss 0.17 GB)
+  residual:    0.403 s  (rss 0.31 GB)
+n_saddle 32321 nnz_K 143898 factor_nnz 1819207 negatives Some(15360) error Some(1.510049342308315e-11) total 0.583 s
+== L80
+     parse:    0.011 s  (rss 0.01 GB)
+  assemble:    0.036 s  (rss 0.04 GB)
+  symbolic:    0.014 s  (rss 0.04 GB)
+    factor:    0.166 s  (rss 0.29 GB)
+   factor2:    0.135 s  (rss 0.29 GB)
+  residual:    0.944 s  (rss 0.60 GB)
+n_saddle 60161 nnz_K 266538 factor_nnz 3887863 negatives Some(26880) error Some(2.390772244430629e-9) total 1.305 s
+== L120
+     parse:    0.011 s  (rss 0.01 GB)
+  assemble:    0.041 s  (rss 0.06 GB)
+  symbolic:    0.025 s  (rss 0.07 GB)
+    factor:    0.284 s  (rss 0.47 GB)
+   factor2:    0.247 s  (rss 0.47 GB)
+  residual:    1.651 s  (rss 1.04 GB)
+n_saddle 97601 nnz_K 430778 factor_nnz 6793706 negatives Some(41600) error Some(3.3998001995303856e-8) total 2.259 s
+== L160
+     parse:    0.037 s  (rss 0.01 GB)
+  assemble:    0.066 s  (rss 0.09 GB)
+  symbolic:    0.040 s  (rss 0.09 GB)
+    factor:    0.508 s  (rss 0.76 GB)
+   factor2:    0.435 s  (rss 0.76 GB)
+  residual:    3.333 s  (rss 1.70 GB)
+n_saddle 144641 nnz_K 636618 factor_nnz 11076717 negatives Some(59524) error Some(3.7178355348783876e-8) total 4.420 s
+== L200
+     parse:    0.061 s  (rss 0.01 GB)
+  assemble:    0.118 s  (rss 0.12 GB)
+  symbolic:    0.053 s  (rss 0.13 GB)
+    factor:    0.872 s  (rss 1.12 GB)
+   factor2:    0.764 s  (rss 1.12 GB)
+  residual:    6.005 s  (rss 2.48 GB)
+n_saddle 201281 nnz_K 884058 factor_nnz 16438894 negatives Some(80659) error Some(2.3809618663401457e-7) total 7.872 s
+== L280
+     parse:    0.048 s  (rss 0.02 GB)
+  assemble:    0.137 s  (rss 0.20 GB)
+  symbolic:    0.074 s  (rss 0.22 GB)
+    factor:    1.052 s  (rss 2.06 GB)
+   factor2:    1.266 s  (rss 2.06 GB)
+  residual:   12.018 s  (rss 4.49 GB)
+n_saddle 343361 nnz_K 1503738 factor_nnz 30599928 negatives Some(132515) error Some(8.056734481365358e-7) total 14.594 s
+== L400
+     parse:    0.107 s  (rss 0.04 GB)
+  assemble:    0.237 s  (rss 0.35 GB)
+  symbolic:    0.190 s  (rss 0.39 GB)
+    factor:    2.631 s  (rss 4.14 GB)
+   factor2:    2.362 s  (rss 4.14 GB)
+  residual:   29.128 s  (rss 8.99 GB)
+n_saddle 628481 nnz_K 2745258 factor_nnz 62706300 negatives Some(234342) error Some(1.6490787353564586e-6) total 34.654 s
