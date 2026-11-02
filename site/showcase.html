@@ -292,51 +292,57 @@ ul.reflist li p { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
       <div class="beat" id="compare">
         <div class="col">
           <h3>Same problem, tighter ceiling</h3>
-          <p>Princeton published ceilings for this exact problem with their shortcut. Here are theirs next to the ones proven here, at low loss.</p>
+          <p>Princeton published ceilings for this exact problem with their shortcut. Here are theirs next to the ones proven here, at low loss, with each size scaled to the proven ceiling so the gaps show.</p>
         </div>
         <figure class="fig" id="fig-compare">
           <div class="fig-bar"><span class="fig-label">Same problem, tighter ceiling · low loss, Im χ 1e-4</span><button type="button" class="fig-expand" aria-expanded="false">⛶ expand</button></div>
           <div style="overflow-x:auto">
-            <svg class="chart" viewBox="0 0 900 405" role="img" aria-label="Line chart of the ceiling on speed-up against design width, log scale. Princeton's published ceiling, with the spread from reading their figure: 1.66 ± 0.03 at 0.5λ, 4.4 ± 0.1 at 1λ, 235 ± 10 at 2λ and 782 ± 15 at 3λ. Proven here: 1.653, 4.573, 219.9 and 699.7. At 2λ the proven ceiling may drop to about 205 once a re-solve finishes. Real designs sit below the proven line; the best found at each size is pending." style="display:block;width:100%;min-width:640px;height:auto">
+            <svg class="chart" viewBox="0 0 900 400" role="img" aria-label="Band chart. Each size is scaled so the ceiling proven here is 100%. Princeton's published ceiling, with the spread from reading their figure: 100.4% at 0.5λ (1.66 ± 0.03 against 1.653), 96.2% at 1λ (4.4 ± 0.1 against 4.573), 106.9% at 2λ (235 ± 10 against 219.9) and 111.8% at 3λ (782 ± 15 against 699.7). At 2λ the proven ceiling may drop to about 205; a re-solve is running. The floor, the best real design found, is pending." style="display:block;width:100%;min-width:640px;height:auto">
           <defs><pattern id="floorhatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" stroke="#2dd4bf" stroke-opacity=".16" stroke-width="3"/></pattern></defs>
-          <rect x="0" y="0" width="900" height="405" class="c-bg"/>
-          <line x1="110" y1="350" x2="880" y2="350" class="c-grid"/><text x="100" y="354" class="c-tick" text-anchor="end">1</text>
-          <line x1="110" y1="250" x2="880" y2="250" class="c-grid"/><text x="100" y="254" class="c-tick" text-anchor="end">10</text>
-          <line x1="110" y1="150" x2="880" y2="150" class="c-grid"/><text x="100" y="154" class="c-tick" text-anchor="end">100</text>
-          <line x1="110" y1="50" x2="880" y2="50" class="c-grid"/><text x="100" y="54" class="c-tick" text-anchor="end">1,000</text>
-          <text transform="translate(26 200) rotate(-90)" class="c-axis" text-anchor="middle">ceiling on speed-up (log scale)</text>
-          <text x="200" y="372" class="c-tick c-strong" text-anchor="middle">0.5λ</text><text x="200" y="386" class="c-tick" text-anchor="middle">400 px</text>
-          <text x="380" y="372" class="c-tick c-strong" text-anchor="middle">1λ</text><text x="380" y="386" class="c-tick" text-anchor="middle">1,600</text>
-          <text x="560" y="372" class="c-tick c-strong" text-anchor="middle">2λ</text><text x="560" y="386" class="c-tick" text-anchor="middle">6,400</text>
-          <text x="740" y="372" class="c-tick c-strong" text-anchor="middle">3λ</text><text x="740" y="386" class="c-tick" text-anchor="middle">14,400</text>
-          <text x="470" y="401" class="c-axis" text-anchor="middle">design square width, Im χ = 1e-4</text>
-          <polygon points="200,328.2 380,284.0 560,115.8 740,65.5 740,350 200,350" fill="url(#floorhatch)"/>
-          <polygon points="200,327.2 380,284.7 560,111.1 740,59.8 740,61.5 560,114.8 380,286.7 200,328.8" fill="#7d8b99" fill-opacity=".45"/>
-          <polyline points="200,328.0 380,285.6 560,112.9 740,60.7" fill="none" stroke="#9aaab8" stroke-width="1.5" stroke-dasharray="5 4"/>
-          <polyline points="200,328.2 380,284.0 560,115.8 740,65.5" fill="none" stroke="#2dd4bf" stroke-width="2.5"/>
-          <circle cx="200" cy="328.0" r="4" class="c-pub"/><circle cx="380" cy="285.6" r="4" class="c-pub"/><circle cx="560" cy="112.9" r="4" class="c-pub"/><circle cx="740" cy="60.7" r="4" class="c-pub"/>
-          <circle cx="200" cy="328.2" r="5" class="c-our"/><circle cx="380" cy="284.0" r="5" class="c-our"/><circle cx="560" cy="115.8" r="5" class="c-our"/><circle cx="740" cy="65.5" r="5" class="c-our"/>
-          <circle cx="572" cy="118.8" r="3.5" fill="#0e161d" stroke="#2dd4bf" stroke-width="1.5"/>
-          <text x="200" y="294" class="c-lab c-pubt" text-anchor="middle">Princeton 1.66 ± 0.03</text>
-          <text x="200" y="310" class="c-lab c-ourt" text-anchor="middle">proven 1.653</text>
-          <text x="368" y="250" class="c-lab c-pubt" text-anchor="end">Princeton 4.4 ± 0.1</text>
-          <text x="368" y="266" class="c-lab c-ourt" text-anchor="end">proven 4.573</text>
-          <text x="392" y="302" class="c-lab c-warn">theirs below what's provable</text>
-          <text x="548" y="98" class="c-lab c-pubt" text-anchor="end">Princeton 235 ± 10</text>
-          <text x="584" y="134" class="c-lab c-ourt">proven 219.9</text>
-          <text x="584" y="150" class="c-lab c-ourd">may drop to ≈205 (re-solve running)</text>
-          <text x="584" y="166" class="c-lab c-pubt">theirs 2–11% higher</text>
-          <text x="752" y="54" class="c-lab c-pubt">Princeton 782 ± 15</text>
-          <text x="752" y="74" class="c-lab c-ourt">proven 699.7</text>
-          <text x="752" y="90" class="c-lab c-pubt">theirs 10–14% higher</text>
-          <text x="650" y="326" class="c-lab c-ourd" text-anchor="middle">real designs sit below the teal line</text>
-          <text x="650" y="342" class="c-lab c-ourd" text-anchor="middle">best design found at each size: pending</text>
+          <rect x="0" y="0" width="900" height="400" class="c-bg"/>
+          <rect x="110" y="195" width="750" height="135" fill="url(#floorhatch)"/>
+          <line x1="110" y1="60" x2="860" y2="60" class="c-grid"/><text x="100" y="64" class="c-tick" text-anchor="end">120%</text>
+          <line x1="110" y1="127.5" x2="860" y2="127.5" class="c-grid"/><text x="100" y="131.5" class="c-tick" text-anchor="end">110%</text>
+          <line x1="110" y1="262.5" x2="860" y2="262.5" class="c-grid"/><text x="100" y="266.5" class="c-tick" text-anchor="end">90%</text>
+          <line x1="110" y1="330" x2="860" y2="330" class="c-grid"/><text x="100" y="334" class="c-tick" text-anchor="end">80%</text>
+          <text x="100" y="199" class="c-tick c-strong" text-anchor="end">100%</text>
+          <text transform="translate(26 195) rotate(-90)" class="c-axis" text-anchor="middle">ceiling, relative to the one proven here</text>
+          <text x="200" y="352" class="c-tick c-strong" text-anchor="middle">0.5λ</text><text x="200" y="367" class="c-tick" text-anchor="middle">400 px</text>
+          <text x="380" y="352" class="c-tick c-strong" text-anchor="middle">1λ</text><text x="380" y="367" class="c-tick" text-anchor="middle">1,600</text>
+          <text x="560" y="352" class="c-tick c-strong" text-anchor="middle">2λ</text><text x="560" y="367" class="c-tick" text-anchor="middle">6,400</text>
+          <text x="740" y="352" class="c-tick c-strong" text-anchor="middle">3λ</text><text x="740" y="367" class="c-tick" text-anchor="middle">14,400</text>
+          <text x="485" y="392" class="c-axis" text-anchor="middle">design square width</text>
+          <polygon points="200,180.2 380,205.8 560,117.8 740,101.2 740,130.1 560,179.3 380,235.6 200,204.4" fill="#7d8b99" fill-opacity=".28"/>
+          <polyline points="200,192.2 380,220.6 560,148.6 740,115.7" fill="none" stroke="#9aaab8" stroke-width="1.6" stroke-dasharray="5 4"/>
+          <circle cx="200" cy="192.2" r="4.5" class="c-pub"/><circle cx="380" cy="220.6" r="4.5" class="c-pub"/><circle cx="560" cy="148.6" r="4.5" class="c-pub"/><circle cx="740" cy="115.7" r="4.5" class="c-pub"/>
+          <line x1="200" y1="195" x2="740" y2="195" stroke="#2dd4bf" stroke-width="3"/>
+          <circle cx="200" cy="195" r="5.5" class="c-our"/><circle cx="380" cy="195" r="5.5" class="c-our"/><circle cx="560" cy="195" r="5.5" class="c-our"/><circle cx="740" cy="195" r="5.5" class="c-our"/>
+          <line x1="560" y1="201" x2="560" y2="237" stroke="#2dd4bf" stroke-width="1.6" stroke-dasharray="4 3"/>
+          <circle cx="560" cy="241.1" r="4.5" fill="#0e161d" stroke="#2dd4bf" stroke-width="1.6"/>
+          <text x="200" y="172" class="c-lab c-pubt" text-anchor="middle">1.66 ± 0.03</text>
+          <text x="200" y="218" class="c-lab c-ourt" text-anchor="middle">1.653</text>
+          <text x="380" y="186" class="c-lab c-ourt" text-anchor="middle">4.573</text>
+          <text x="380" y="254" class="c-lab c-pubt" text-anchor="middle">4.4 ± 0.1</text>
+          <text x="380" y="268" class="c-lab c-warn" text-anchor="middle">below what's provable</text>
+          <text x="548" y="114" class="c-lab c-pubt" text-anchor="end">235 ± 10</text>
+          <text x="548" y="214" class="c-lab c-ourt" text-anchor="end">219.9</text>
+          <text x="572" y="238" class="c-lab c-ourd">may drop to ≈205</text>
+          <text x="572" y="252" class="c-lab c-ourd">re-solve running</text>
+          <text x="728" y="96" class="c-lab c-pubt" text-anchor="end">782 ± 15</text>
+          <text x="728" y="214" class="c-lab c-ourt" text-anchor="end">699.7</text>
+          <text x="728" y="160" class="c-lab c-pubt" text-anchor="end">theirs 10–14% higher</text>
+          <text x="752" y="112" class="c-lab c-pubt">Princeton's</text>
+          <text x="752" y="126" class="c-lab c-pubt">ceiling</text>
+          <text x="752" y="191" class="c-lab c-ourt">proven ceiling:</text>
+          <text x="752" y="205" class="c-lab c-ourt">nothing beats it</text>
+          <text x="485" y="300" class="c-lab c-ourd" text-anchor="middle">floor: the best real design found will mark the bottom of the band</text>
+          <text x="485" y="316" class="c-lab c-ourd" text-anchor="middle">design search running</text>
             </svg>
           </div>
           <div class="controls">
             <div class="key"><span><i class="k-pub"></i>Princeton, published (band: reading their figure)</span><span><i class="k-our"></i>proven here</span><span><i class="k-est"></i>re-solve running</span><span><i class="k-floor"></i>floor: design search running</span></div>
           </div>
-          <figcaption>The teal line is the ceiling proven here: nothing can beat it. The grey dashed line and band are Princeton's published ceiling, with the spread from reading their figure. On a log scale the gaps look small, so the labels carry the numbers. At 1λ their plotted point falls below what can be proven, while their own code gives 4.5955, within 0.5% of ours. The best possible real design lies between the floor and the teal line, and floors come from the design search now running. 4λ at low loss isn't solved yet.</figcaption>
+          <figcaption>Each size is scaled so the ceiling proven here sits at 100%, which makes the gaps visible. Nothing can beat the teal line. Grey above it means Princeton's ceiling is looser; the band is the spread from reading their figure. At 1λ their plotted point falls below what can be proven, while their own code gives 4.5955, within 0.5% of ours. The best possible real design lies between the floor and the teal line, and floors come from the design search now running. 4λ at low loss isn't solved yet.</figcaption>
         </figure>
       </div>
 
