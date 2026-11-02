@@ -1,0 +1,6 @@
+[
+ {"label": "Stanford paper, SCS (2022)", "n": 801, "seconds": null, "kind": "published", "source": "arXiv 2204.05243; SDP block size of the 60x96 mode converter"},
+ {"label": "Miller group, interior point (2025)", "n": 8400, "seconds": 10000, "kind": "published", "source": "Gertler et al., Science Advances 2025: 8400x8400 operator in slightly over 10,000 s"},
+ {"label": "Princeton, dual ascent (2025)", "n": 57600, "seconds": null, "kind": "published", "source": "arXiv 2504.10469: largest case 57,600 unknowns, in-house solver"},
+ {"label": "CSDP on Ian's desktop (ours)", "n": 801, "seconds": 1140, "kind": "cpu", "source": "g1-modeconv-60x96, CSDP 6.1.1, 19 min"}
+]

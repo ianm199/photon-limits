@@ -17,6 +17,8 @@
   .pb-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); border-radius: var(--cds-radius); box-shadow: var(--cds-shadow-popover); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); max-width: 18rem; }
   .pb-tip .k { color: var(--cds-text-secondary); }
   .pb-scroll { max-height: 26rem; overflow: auto; }
+  .pb-pick { display: inline-flex; gap: var(--cds-gap-sm); align-items: center; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-bottom: var(--cds-gap-sm); }
+  .pb-empty { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
   .pb table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); }
   .pb th { text-align: left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); position: sticky; top: 0; background: var(--color-panel); }
   .pb td { padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
@@ -75,6 +77,35 @@
           <tbody data-draw="gates-rows" data-source="gates"></tbody>
         </table>
       </div>
+    </section>
+  </div>
+
+  <div class="pb-grid">
+    <section class="pb-card" id="scaling">
+      <h2>Solve time against problem size</h2>
+      <p class="note">Certified solves by SDP block size n, on log axes. Hollow markers and dashed verticals are published sizes. The dashed curve extrapolates the Miller group's interior-point timing at n<sup>3.5</sup>.</p>
+      <div class="pb-chart" data-draw="scaling" data-source="runs size_refs"></div>
+    </section>
+
+    <section class="pb-card" id="certcost">
+      <h2>What certification costs, per run</h2>
+      <p class="note">How far each certified bound sits above the solver's own reported value. The gap is the repair cost R × δ. Log scale; smaller is better.</p>
+      <div class="pb-chart" data-draw="certcost" data-source="cert_penalty"></div>
+    </section>
+
+    <section class="pb-card" id="loss">
+      <h2>Low-loss LDOS sweep</h2>
+      <p class="note">Certified LDOS bound by material loss Im χ, lowest loss on the right. The hollow marker is the published bound read from the Princeton paper's figure.</p>
+      <div class="pb-chart" data-draw="loss-bound" data-source="loss_sweep"></div>
+      <p class="note">Certification cost R for the same problems. A dual must be feasible to about 1e-4 / R to certify within 1e-4.</p>
+      <div class="pb-chart" data-draw="loss-cost" data-source="loss_sweep"></div>
+    </section>
+
+    <section class="pb-card" id="anytime">
+      <h2>Certified bound during a solve</h2>
+      <p class="note">Rust solver checkpoints: how far each checkpoint's certified bound sits above the best certified value for the problem, against solve time. Log scale.</p>
+      <label class="pb-pick">Problem <select data-draw="anytime-pick" data-source="anytime" aria-label="Problem"></select></label>
+      <div class="pb-chart" data-draw="anytime" data-source="anytime_excess"></div>
     </section>
   </div>
 
@@ -223,6 +254,188 @@
     const d = dash.data('pods');
     if (d.status !== 'ok') { tbody.replaceChildren(); return; }
     fillRows(tbody, d.data, 'instance_id', (r) => [[r.instance_id], [r.slot], [r.instance_type], [fmtTime(r.launched)], [d3.format('.2f')(Number(r.hours)), 'n'], [d3.format('$,.2f')(Number(r.usd)), 'n']]);
+  });
+
+  dash.calc('cert_penalty', {
+    inputs: ['runs'],
+    title: 'Certification gap per run',
+    description: 'Certified bound minus the solver\'s own reported value, for runs on the Stanford, LDOS and scaling problems.',
+    fn: (runs) => runs
+      .filter((r) => r.certified_bound !== null && r.raw_bound !== null && /^g[1-9]/.test(r.instance) && !/-wid|-pbjl/.test(r.instance))
+      .map((r) => ({ id: r.id, instance: r.instance, solver: r.solver, hardware: r.hardware, penalty: Math.max(1e-10, r.certified_bound - r.raw_bound) })),
+  });
+  dash.calc('loss_sweep', {
+    inputs: ['instances', 'runs'],
+    title: 'LDOS loss sweep',
+    description: 'For each G4 LDOS problem: material loss, certification cost R, the published bound where one exists, and the best certified bound from CPU and GPU runs.',
+    fn: (instances, runs) => instances
+      .filter((i) => i.family === 'g4-ldos' && i.im_chi !== null && !/-dc/.test(i.instance))
+      .map((i) => {
+        const c = runs.filter((r) => r.instance === i.instance && r.certified_bound !== null);
+        const best = (rs) => (rs.length ? d3.min(rs, (r) => r.certified_bound) : null);
+        return { instance: i.instance, im_chi: i.im_chi, cert_cost_R: i.cert_cost_R, published: i.published,
+          best_cpu: best(c.filter((r) => !/GPU/.test(r.hardware))), best_gpu: best(c.filter((r) => /GPU/.test(r.hardware))) };
+      }),
+  });
+  dash.calc('anytime_excess', {
+    inputs: ['anytime', 'runs'],
+    title: 'Certified bound above best, per checkpoint',
+    description: 'Each Rust solver checkpoint\'s certified bound minus the lowest certified bound known for its problem, from the runs ledger or the checkpoints themselves.',
+    fn: (anytime, runs) => {
+      const bestRun = d3.rollup(runs.filter((r) => r.certified_bound !== null), (rs) => d3.min(rs, (r) => r.certified_bound), (r) => r.instance);
+      const bestAny = d3.rollup(anytime, (rs) => d3.min(rs, (r) => r.certified_bound), (r) => r.instance);
+      return anytime.map((a) => {
+        const best = Math.min(bestRun.get(a.instance) ?? Infinity, bestAny.get(a.instance) ?? Infinity);
+        return { id: a.id, run: a.run, instance: a.instance, elapsed_s: a.elapsed_s, excess: Math.max(1e-9, a.certified_bound - best) };
+      });
+    },
+  });
+
+  const logTickFmt = (v) => { const e = Math.round(Math.log10(v)); return Number.isFinite(e) && Math.abs(Math.log10(v) - e) < 1e-9 ? '1e' + e : ''; };
+  const pow10Ticks = (lo, hi) => d3.range(Math.ceil(Math.log10(lo)), Math.floor(Math.log10(hi)) + 1).map((e) => 10 ** e);
+  const frame = (el, h, mL, mB) => {
+    const W = Math.max(280, el.clientWidth);
+    const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${h}`);
+    return { svg, W, H: h, mL, mR: 16, mT: 10, mB };
+  };
+  const gridX = (f, x, ticks, fmt) => {
+    f.svg.append('g').selectAll('line').data(ticks).join('line').attr('x1', (t) => x(t)).attr('x2', (t) => x(t)).attr('y1', f.mT).attr('y2', f.H - f.mB).style('stroke', 'var(--cds-chart-grid)');
+    f.svg.append('g').selectAll('text').data(ticks).join('text').attr('x', (t) => x(t)).attr('y', f.H - f.mB + 16).attr('text-anchor', 'middle').style('fill', 'var(--color-fg-muted)').style('font-size', 'var(--cds-font-size-caption)').text(fmt);
+  };
+  const gridY = (f, y, ticks, fmt) => {
+    f.svg.append('g').selectAll('line').data(ticks).join('line').attr('x1', f.mL).attr('x2', f.W - f.mR).attr('y1', (t) => y(t)).attr('y2', (t) => y(t)).style('stroke', 'var(--cds-chart-grid)');
+    f.svg.append('g').selectAll('text').data(ticks).join('text').attr('x', f.mL - 6).attr('y', (t) => y(t) + 4).attr('text-anchor', 'end').style('fill', 'var(--color-fg-muted)').style('font-size', 'var(--cds-font-size-caption)').text(fmt);
+  };
+  const addTip = (el) => { const t = document.createElement('div'); t.className = 'pb-tip'; t.hidden = true; el.append(t); return t; };
+  const showTip = (tip, el, px, py, head, line) => {
+    const k = document.createElement('div'); k.className = 'k'; k.textContent = head;
+    const v = document.createElement('div'); v.textContent = line;
+    tip.replaceChildren(k, v); tip.hidden = false;
+    tip.style.left = Math.min(Math.max(0, px - 90), Math.max(0, el.clientWidth - 260)) + 'px';
+    tip.style.top = (py + 12) + 'px';
+  };
+  const emptyNote = (el, text) => { const p = document.createElement('p'); p.className = 'pb-empty'; p.textContent = text; el.append(p); };
+  const durFmt = (s) => (s < 60 ? d3.format('.0f')(s) + ' s' : s < 3600 ? d3.format('.0f')(s / 60) + ' min' : s < 86400 ? d3.format('.1f')(s / 3600) + ' h' : s < 3.15e7 ? d3.format('.0f')(s / 86400) + ' days' : d3.format('.0f')(s / 3.15e7) + ' yr');
+
+  dash.draw('scaling', (el) => {
+    el.replaceChildren();
+    const r = dash.data('runs'), s = dash.data('size_refs');
+    if (r.status !== 'ok' || s.status !== 'ok') return;
+    const pts = r.data.filter((d) => d.certified_bound !== null && d.seconds !== null && d.n_sdp !== null && d.certified_bound < 10);
+    const refs = s.data.map((d) => ({ ...d, n: Number(d.n), seconds: d.seconds === null ? null : Number(d.seconds) }));
+    const f = frame(el, 300, 52, 26);
+    const x = d3.scaleLog([500, 300000], [f.mL, f.W - f.mR]);
+    const y = d3.scaleLog([1, 1e10], [f.H - f.mB, f.mT]);
+    gridX(f, x, pow10Ticks(500, 300000), (t) => d3.format(',')(t));
+    const yt = [1, 60, 3600, 86400, 3.15e7, 3.15e9];
+    gridY(f, y, yt, durFmt);
+    const miller = refs.find((d) => d.n === 8400 && d.seconds);
+    if (miller) {
+      const xs = d3.range(Math.log10(500), Math.log10(300000) + 0.01, 0.05).map((l) => 10 ** l);
+      f.svg.append('path').attr('d', d3.line()(xs.map((n) => [x(n), y(Math.min(1e10, miller.seconds * (n / miller.n) ** 3.5))])))
+        .style('fill', 'none').style('stroke', 'var(--cds-chart-muted)').style('stroke-width', 2).style('stroke-dasharray', '5 4');
+    }
+    refs.filter((d) => d.seconds === null).forEach((d) => {
+      f.svg.append('line').attr('x1', x(d.n)).attr('x2', x(d.n)).attr('y1', f.mT).attr('y2', f.H - f.mB).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '4 3');
+      f.svg.append('text').attr('x', x(d.n) + 4).attr('y', f.mT + 12).style('fill', 'var(--color-fg-muted)').style('font-size', 'var(--cds-font-size-caption)').text(d.label.split(',')[0]);
+    });
+    const tip = addTip(el);
+    f.svg.append('g').selectAll('circle').data(refs.filter((d) => d.seconds !== null)).join('circle')
+      .attr('cx', (d) => x(d.n)).attr('cy', (d) => y(d.seconds)).attr('r', 6).style('fill', 'none').style('stroke', dash.colors[2]).style('stroke-width', 2)
+      .on('pointerenter', (ev, d) => showTip(tip, el, x(d.n), y(d.seconds), d.label, `n ${d3.format(',')(d.n)} · ${durFmt(d.seconds)} · ${d.source}`))
+      .on('pointerleave', () => { tip.hidden = true; });
+    f.svg.append('g').selectAll('circle').data(pts).join('circle')
+      .attr('cx', (d) => x(d.n_sdp)).attr('cy', (d) => y(Math.max(1, d.seconds))).attr('r', 5)
+      .style('fill', (d) => (/GPU/.test(d.hardware) ? dash.colors[0] : dash.colors[1]))
+      .on('pointerenter', (ev, d) => showTip(tip, el, x(d.n_sdp), y(Math.max(1, d.seconds)), `${d.instance} · ${d.hardware}`, `n ${d3.format(',')(d.n_sdp)} · ${durFmt(d.seconds)} · certified ${fmtBound(d.certified_bound)}`))
+      .on('pointerleave', () => { tip.hidden = true; });
+  });
+
+  dash.draw('certcost', (el) => {
+    el.replaceChildren();
+    const d = dash.data('cert_penalty');
+    if (d.status !== 'ok') return;
+    const rows = d.data.slice().sort((a, b) => a.penalty - b.penalty);
+    if (!rows.length) { emptyNote(el, 'No certified runs with a reported value yet.'); return; }
+    const rowH = 22;
+    const f = frame(el, 30 + rows.length * rowH + 26, 8, 26);
+    const x = d3.scaleLog([1e-10, 1e3], [f.mL, f.W - f.mR]);
+    gridX(f, x, pow10Ticks(1e-10, 1e3).filter((t, i) => i % 2 === 0), logTickFmt);
+    const tip = addTip(el);
+    const g = f.svg.append('g').selectAll('g').data(rows).join('g').attr('transform', (r, i) => `translate(0,${f.mT + i * rowH})`);
+    g.append('line').attr('x1', x(1e-10)).attr('x2', (r) => x(r.penalty)).attr('y1', 11).attr('y2', 11)
+      .style('stroke', (r) => (/GPU/.test(r.hardware) ? dash.colors[0] : dash.colors[1])).style('stroke-width', 2).style('stroke-linecap', 'round');
+    g.append('circle').attr('cx', (r) => x(r.penalty)).attr('cy', 11).attr('r', 4).style('fill', (r) => (/GPU/.test(r.hardware) ? dash.colors[0] : dash.colors[1]));
+    g.on('pointerenter', (ev, r) => showTip(tip, el, x(r.penalty), f.mT + rows.indexOf(r) * rowH, `${r.instance} · ${r.solver}`, `${r.hardware} · gap ${d3.format('.2e')(r.penalty)}`))
+      .on('pointerleave', () => { tip.hidden = true; });
+  });
+
+  const lossChart = (el, field, yLabelFmt, logY) => {
+    el.replaceChildren();
+    const d = dash.data('loss_sweep');
+    if (d.status !== 'ok') return;
+    const rows = d.data.slice().sort((a, b) => b.im_chi - a.im_chi);
+    if (!rows.length) { emptyNote(el, 'Waiting for the G4 loss-sweep problems.'); return; }
+    const f = frame(el, 220, 64, 26);
+    const x = d3.scaleLog([d3.max(rows, (r) => r.im_chi) * 2, d3.min(rows, (r) => r.im_chi) / 2], [f.mL, f.W - f.mR]);
+    gridX(f, x, rows.map((r) => r.im_chi), (t) => 'Im χ ' + logTickFmt(t));
+    const series = field === 'bound'
+      ? [['best_cpu', dash.colors[1]], ['best_gpu', dash.colors[0]], ['published', 'none']]
+      : [['cert_cost_R', dash.colors[3]]];
+    const vals = rows.flatMap((r) => series.map(([k]) => r[k])).filter((v) => v !== null && v > 0);
+    if (!vals.length) { emptyNote(el, 'No certified values yet for these problems.'); return; }
+    const [lo, hi] = d3.extent(vals);
+    const y = logY ? d3.scaleLog([lo / 3, hi * 3], [f.H - f.mB, f.mT]) : d3.scaleLinear([lo - (hi - lo) * 0.2 - 1e-6, hi + (hi - lo) * 0.2 + 1e-6], [f.H - f.mB, f.mT]);
+    gridY(f, y, logY ? pow10Ticks(lo / 3, hi * 3) : y.ticks(4), yLabelFmt);
+    const tip = addTip(el);
+    series.forEach(([k, c]) => {
+      const pts = rows.filter((r) => r[k] !== null && r[k] > 0);
+      if (c !== 'none') f.svg.append('path').attr('d', d3.line()(pts.map((r) => [x(r.im_chi), y(r[k])]))).style('fill', 'none').style('stroke', c).style('stroke-width', 2).style('stroke-linecap', 'round').style('stroke-linejoin', 'round');
+      f.svg.append('g').selectAll('circle').data(pts).join('circle').attr('cx', (r) => x(r.im_chi)).attr('cy', (r) => y(r[k])).attr('r', 5)
+        .style('fill', c === 'none' ? 'none' : c).style('stroke', c === 'none' ? dash.colors[2] : 'none').style('stroke-width', 2)
+        .on('pointerenter', (ev, r) => showTip(tip, el, x(r.im_chi), y(r[k]), `${r.instance} · ${k.replace('_', ' ')}`, d3.format('.6~g')(r[k])))
+        .on('pointerleave', () => { tip.hidden = true; });
+    });
+  };
+  dash.draw('loss-bound', (el) => lossChart(el, 'bound', (t) => d3.format('.4~f')(t), false));
+  dash.draw('loss-cost', (el) => lossChart(el, 'cost', logTickFmt, true));
+
+  dash.draw('anytime-pick', (sel) => {
+    const d = dash.data('anytime');
+    const insts = d.status === 'ok' ? Array.from(new Set(d.data.map((r) => r.instance))).sort() : [];
+    const cur = window.pbInst || (insts.includes('g1-modeconv-60x96') ? 'g1-modeconv-60x96' : insts[0] || '');
+    sel.replaceChildren(...insts.map((i) => new Option(i, i)));
+    sel.value = cur;
+    sel.onchange = () => { window.pbInst = sel.value; dash.draw('anytime'); };
+  });
+
+  dash.draw('anytime', (el) => {
+    el.replaceChildren();
+    const d = dash.data('anytime_excess');
+    if (d.status !== 'ok') return;
+    const all = d.data;
+    const insts = Array.from(new Set(all.map((r) => r.instance))).sort();
+    const inst = window.pbInst || (insts.includes('g1-modeconv-60x96') ? 'g1-modeconv-60x96' : insts[0]);
+    const rows = all.filter((r) => r.instance === inst && r.elapsed_s > 0);
+    if (!rows.length) { emptyNote(el, 'No checkpoints for this problem yet.'); return; }
+    const f = frame(el, 280, 52, 26);
+    const x = d3.scaleLog([d3.min(rows, (r) => r.elapsed_s) / 1.5, d3.max(rows, (r) => r.elapsed_s) * 1.5], [f.mL, f.W - f.mR]);
+    const y = d3.scaleLog([1e-9, Math.max(1e-2, d3.max(rows, (r) => r.excess) * 2)], [f.H - f.mB, f.mT]);
+    gridX(f, x, x.ticks(5).filter((t) => logTickFmt(t) || t === x.ticks(5)[0]), durFmt);
+    gridY(f, y, pow10Ticks(1e-9, y.domain()[1]).filter((t, i) => i % 2 === 0), logTickFmt);
+    const runs = d3.groups(rows, (r) => r.run);
+    const tip = addTip(el);
+    runs.forEach(([run, rs], i) => {
+      const c = dash.colors[i % dash.colors.length];
+      const pts = rs.slice().sort((a, b) => a.elapsed_s - b.elapsed_s);
+      f.svg.append('path').attr('d', d3.line()(pts.map((r) => [x(r.elapsed_s), y(r.excess)]))).style('fill', 'none').style('stroke', c).style('stroke-width', 2).style('stroke-linecap', 'round').style('stroke-linejoin', 'round');
+      f.svg.append('g').selectAll('circle').data(pts).join('circle').attr('cx', (r) => x(r.elapsed_s)).attr('cy', (r) => y(r.excess)).attr('r', 3).style('fill', c)
+        .on('pointerenter', (ev, r) => showTip(tip, el, x(r.elapsed_s), y(r.excess), run, `${durFmt(r.elapsed_s)} · above best by ${d3.format('.2e')(r.excess)}`))
+        .on('pointerleave', () => { tip.hidden = true; });
+      const last = pts[pts.length - 1];
+      f.svg.append('text').attr('x', Math.min(x(last.elapsed_s) + 6, f.W - f.mR - 4)).attr('y', y(last.excess) - 6).attr('text-anchor', x(last.elapsed_s) > f.W - 120 ? 'end' : 'start')
+        .style('fill', 'var(--color-fg-muted)').style('font-size', 'var(--cds-font-size-caption)').text(run);
+    });
   });
 
   dash.draw('ladder', (el) => {
