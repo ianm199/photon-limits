@@ -177,11 +177,11 @@
   },
   {
     "id": "t8",
-    "group": "today",
+    "group": "resolved",
     "question": "Do the certifier fixes leave every reported number unchanged?",
     "odds": 0.85,
-    "outcome": "open",
-    "decided_by": "Certifier fix agent: subnormals, length checks, rigorous R"
+    "outcome": "yes",
+    "decided_by": "All 6 fixes in; 261 old certificates re-ran bit-identical; G1 R now proven at 2277.9"
   },
   {
     "id": "u9",
