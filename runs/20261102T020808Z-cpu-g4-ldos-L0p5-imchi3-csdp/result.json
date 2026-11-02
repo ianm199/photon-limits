@@ -1,0 +1,17 @@
+{
+  "instance": "g4-ldos-L0p5-imchi3",
+  "sha256": "b08a4fc16a608958b922b68c58bb167d310dd31cdcf3e002cde41f4b3f1391f1",
+  "solver": "csdp",
+  "solver_version": "6.1.1 (nixpkgs fe13242)",
+  "hardware": "cpu-pod c8a.4xlarge (slot builder), OMP 3",
+  "status": "solved",
+  "wall_s": 447,
+  "iterations": 41,
+  "solver_primal_obj": 0.71274916,
+  "solver_dual_obj": 0.71274915,
+  "objective": 0.7127491520795597,
+  "physical_bound": 1.7127491520795597,
+  "certified_physical_bound": 1.7134220367233794,
+  "certificate_status": "certified",
+  "correction_t": 2.5880178608447303e-06
+}

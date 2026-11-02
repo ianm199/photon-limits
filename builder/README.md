@@ -29,7 +29,8 @@ environment lived in a scratch depot and is not part of this repo.
 ## Commands
 
 ```sh
-builder/env.sh python3 builder/build.py                 # all instances -> instances/
+builder/env.sh python3 builder/build.py                 # G0 and G1 instances -> instances/
+builder/env.sh python3 builder/build_g4.py              # G4 LDOS instances
 builder/env.sh builder/check_determinism.sh             # two fresh builds, compare sha256
 builder/env.sh python3 builder/solve_cpu.py instances/g0-maxeig-real.dat-s --solver scs
 builder/env.sh python3 builder/g0_report.py             # G0 pass table from ledger.jsonl
@@ -51,6 +52,10 @@ minutes to tens of minutes; run them in the background.
 | `trace_bound.py` | Derives the trace bound R behind the G1 identity direction |
 | `g1_trace_bounds.json` | Inputs for the G1 instances: variant, R, expected value |
 | `g0_report.py` | G0 pass check |
+| `ldos.py` | 2D TM FDFD (SC-PML) Green's function and the LDOS pixel-constraint QCQP/SDP (G4) |
+| `build_g4.py` | G4 LDOS instances: loss sweep plus the anchor bracket |
+| `ldos_design.py` | Heuristic binary LDOS designs for the G4 sandwich check |
+| `record_run.py` | Records and certifies a CSDP run made on a pod, appends the ledger line |
 | `check_determinism.sh` | Rebuild check |
 
 ## Solver choice

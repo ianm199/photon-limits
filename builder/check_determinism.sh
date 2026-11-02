@@ -8,7 +8,9 @@ root="$(dirname "$here")"
 a="$(mktemp -d)"; b="$(mktemp -d)"
 trap 'rm -rf "$a" "$b"' EXIT
 python3 "$here/build.py" --out "$a" >/dev/null
+python3 "$here/build_g4.py" --out "$a" >/dev/null
 python3 "$here/build.py" --out "$b" >/dev/null
+python3 "$here/build_g4.py" --out "$b" >/dev/null
 status=0
 for f in "$a"/*.dat-s; do
   n="$(basename "$f" .dat-s)"

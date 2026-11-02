@@ -1,0 +1,54 @@
+{
+  "block_sizes": [
+    801
+  ],
+  "blocks": [
+    {
+      "block": 1,
+      "corrected_lambda_min_lower_bound": 1.677507069049013e-9,
+      "corrected_weyl_lower_bound": 6.138894610532127e-10,
+      "d_lower_bound": 0.0038603598217301464,
+      "lambda_min_estimate": -5.798039258088274e-12,
+      "lambda_min_lower_bound": -6.854500214805579e-12,
+      "method": "dense: faer eigvalsh estimate + faer LLT witness + verified residual",
+      "proof_slack": 1.056460956717305e-12,
+      "size": 801
+    }
+  ],
+  "c_nu": 200.0,
+  "certified_objective": 0.6501160190287889,
+  "certified_physical_bound": 1.650116019028789,
+  "certifier": {
+    "name": "certify",
+    "source_sha256": "1e3cb43e7cf8756372696fd099d6310d8961800f0cc773dea5d029a1cb866c7e",
+    "version": "0.1.0"
+  },
+  "correction": {
+    "applied": true,
+    "attempts": 1,
+    "objective_increase": 0.00003215990166376831,
+    "t": 1.6079950831884154e-7,
+    "y_nu_corrected": 0.0032505800951439442,
+    "y_nu_raw": 0.0032504192956356254
+  },
+  "d": 0.0038603598217301464,
+  "delta": 6.854500214805579e-12,
+  "identity_direction_index": 801,
+  "inputs": {
+    "meta_sha256": "435149a62f18d4996dc8fbc8e299384e61dea405c368763f31916c5cf1f800de",
+    "sdpa_sha256": "11482224840cb686f56e0067748071f8f5fbc74c049c352541397dd3e13577a3",
+    "y_sha256": "cc2abae8885ed33ea93e1abcf2103292a4807f8e0dcf480971226b259b292217"
+  },
+  "lambda_min_estimate": -5.798039258088274e-12,
+  "lambda_min_lower_bound": -6.854500214805579e-12,
+  "m": 801,
+  "method": "lambda_min lower bounds from Cholesky witnesses with recomputed residuals; correction y' = y + t e_nu with t from Weyl's inequality; F(y') re-verified directly",
+  "physical_bound_direction": "upper",
+  "raw_objective": 0.6500838591271252,
+  "rigor": "rigorous: IEEE 754 binary64 round-to-nearest; every bound is checked by an exact residual computation and exact rational arithmetic (see README.md, Guarantee)",
+  "sense": {
+    "offset": "1.0",
+    "scale": "1.0"
+  },
+  "status": "certified"
+}
