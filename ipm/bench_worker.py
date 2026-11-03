@@ -112,7 +112,9 @@ def run(cfg, inst, iters):
         sc = spec["sense"]
         recs[-1]["final"] = dict(iters=len(allrecs), stop=allrecs[-1].get("stop"), dobj=allrecs[-1]["dobj"],
                                  eta_dual_raw=sc["offset"] + sc["scale"] * float(ys[-1][2 * pr.N]))
-    info = dict(kop.info, prof=getattr(kop, "prof", None))
+    lines = log.getvalue().splitlines()
+    env = json.loads(lines[0]).get("env") if lines else None
+    info = dict(kop.info, prof=getattr(kop, "prof", None), env=env)
     del pr, kop
     be.free()
     return recs, ys, info, peak[0]

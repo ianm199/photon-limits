@@ -596,16 +596,55 @@ def chol_or_none(be, A):
 
 
 class PhaseTimer:
-    """Seconds per solver phase within one iteration, synchronized with the device."""
+    """Seconds per solver phase within one iteration, synchronized with the device, and
+    the largest CuPy pool and device memory use seen at a phase boundary."""
 
     def __init__(self, be):
         self.be, self.t, self.last = be, {}, time.time()
+        self.pool_peak = self.dev_peak = 0
 
     def __call__(self, key):
         self.be.sync()
         now = time.time()
         self.t[key] = round(self.t.get(key, 0.0) + now - self.last, 3)
         self.last = now
+        if self.be.device == "gpu":
+            free, total = self.be.xp.cuda.runtime.memGetInfo()
+            self.dev_peak = max(self.dev_peak, total - free)
+            self.pool_peak = max(self.pool_peak, self.be.xp.get_default_memory_pool().total_bytes())
+
+    def mem(self):
+        if self.be.device != "gpu":
+            return {}
+        return dict(pool_peak_gb=round(self.pool_peak / 1e9, 1), dev_peak_gb=round(self.dev_peak / 1e9, 1))
+
+
+def env_info(be):
+    """Hardware, driver and library versions and the solver file's sha256, to compare runs."""
+    info = dict(solver_sha256=hashlib.sha256(open(os.path.abspath(__file__), "rb").read()).hexdigest()[:16],
+                host=os.uname().nodename, numpy=np.__version__, device=be.device)
+    if be.device != "gpu":
+        return info
+    import subprocess
+    try:
+        import cupy as cp
+        rt = cp.cuda.runtime
+        p = rt.getDeviceProperties(0)
+        name = p["name"].decode() if isinstance(p["name"], bytes) else p["name"]
+        info.update(gpu=name, gpu_mem_gb=round(p["totalGlobalMem"] / 1e9, 1), sm_count=p["multiProcessorCount"],
+                    cuda_runtime=rt.runtimeGetVersion(), driver=rt.driverGetVersion(), cupy=cp.__version__,
+                    tf32=os.environ.get("CUPY_TF32", "0"))
+        info["cublas"] = cp.cuda.cublas.getVersion(cp.cuda.device.get_cublas_handle())
+    except Exception as e:  # the stamp must never stop a solve
+        info["env_error"] = repr(e)
+    try:
+        q = "clocks.max.sm,clocks.max.mem,power.limit,power.max_limit"
+        out = subprocess.run(["nvidia-smi", f"--query-gpu={q}", "--format=csv,noheader,nounits", "-i", "0"],
+                             capture_output=True, text=True, timeout=10).stdout.strip().split(", ")
+        info.update(zip(("sm_clock_max_mhz", "mem_clock_max_mhz", "power_limit_w", "power_max_w"), out))
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return info
 
 
 def mm(A, B, low):
@@ -645,7 +684,7 @@ def solve(pr, kop, max_iter=150, tol=1e-9, ptol=1e-8, dstall=0.0, x0=1.0, s0=1.0
     ra, rb = -(s0 + pr.eps), -1.0
     theta = 1.0
     if log:
-        print(json.dumps(dict(start="scaled", **kop.info)), file=log, flush=True)
+        print(json.dumps(dict(start="scaled", env=env_info(be), **kop.info)), file=log, flush=True)
     t0 = time.time()
     hist, stall = [], 0
     Sc_next = Xc_next = None
@@ -856,7 +895,7 @@ def solve(pr, kop, max_iter=150, tol=1e-9, ptol=1e-8, dstall=0.0, x0=1.0, s0=1.0
         be.free()
         tm("update")
         rec.update(sigma=sigma, ap=ap, ad=ad, iter_s=round(time.time() - ti, 2), phase_s=tm.t,
-                   lanczos=be.lanczos_log)
+                   lanczos=be.lanczos_log, **tm.mem())
         if be.device == "gpu":
             rec["pool_gb"] = round(xp.get_default_memory_pool().total_bytes() / 1e9, 1)
         if on_iter:
@@ -1177,7 +1216,7 @@ def solve_mirror(pr, max_iter=150, tol=1e-9, ptol=1e-8, dstall=0.0, x0=1.0, s0=1
     ra, rb = -(s0 + pr.eps), -1.0
     theta = 1.0
     if log:
-        print(json.dumps(dict(start="scaled", **pr.info, **blocks[0].kop.info)), file=log, flush=True)
+        print(json.dumps(dict(start="scaled", env=env_info(be), **pr.info, **blocks[0].kop.info)), file=log, flush=True)
     t0 = time.time()
     hist, stall = [], 0
     Sc_next = Xc_next = None
@@ -1369,7 +1408,7 @@ def solve_mirror(pr, max_iter=150, tol=1e-9, ptol=1e-8, dstall=0.0, x0=1.0, s0=1
         be.free()
         tm("update")
         rec.update(sigma=sigma, ap=ap, ad=ad, iter_s=round(time.time() - ti, 2), phase_s=tm.t,
-                   lanczos=be.lanczos_log)
+                   lanczos=be.lanczos_log, **tm.mem())
         if be.device == "gpu":
             rec["pool_gb"] = round(xp.get_default_memory_pool().total_bytes() / 1e9, 1)
         if on_iter:
@@ -1461,7 +1500,8 @@ def main(argv=None):
                wall_s=round(time.time() - t0, 1), final=hist[-1],
                eta_dual_raw=sc["offset"] + sc["scale"] * float(yh[2 * N]),
                eta_primal=sc["offset"] + sc["scale"] * (prm or pr).obj_F0(X), trace_X=trX, mirror=bool(prm),
-               y_sha256=hashlib.sha256(open(os.path.join(a.out, "y.npy"), "rb").read()).hexdigest())
+               y_sha256=hashlib.sha256(open(os.path.join(a.out, "y.npy"), "rb").read()).hexdigest(),
+               env=env_info(be))
     json.dump(res, open(os.path.join(a.out, "result.json"), "w"), indent=1)
     print(json.dumps(res))
 
