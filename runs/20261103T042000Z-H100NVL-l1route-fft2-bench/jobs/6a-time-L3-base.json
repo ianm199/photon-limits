@@ -1,0 +1,1 @@
+{"inst": ["in/ldos-L3-imchi2-k.json", "in/g3/ldos-L3.G.c128"], "iters": 4, "module": "src/ipm/base/ldos_ipm_gpu.py", "solve": {"eps": 1e-8}}

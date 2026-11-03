@@ -509,6 +509,114 @@ runs/20261103T010302Z-…-L3-timing-v2-*,
 runs/20261103T012935Z-…-L3-bench-cap128,
 runs/20261103T013300Z-…-L3-bench-cap128-lowmem.
 
+### Round 2: fp64 cleanup and early TF32 (2026-11-03)
+
+**3λ now runs 4.21 s per iteration in fp64 and 2.91 s while the gap is
+above 0.99 with TF32 direction GEMMs.** Round 1's code runs 4.63 s on the
+same H100 SXM and the same real G (ae819eac). All three numbers come from
+that one pod. Every gate certifies with no correction, within 4e-9 of the
+old code. Pod cost $3.31 (H100 NVL $2.64 for development, H100 SXM $0.67
+for the headline numbers).
+
+| 3λ, H100 SXM | Seconds per iteration |
+|---|---:|
+| Round 1 (b82eb17) | 4.63 |
+| fp64 defaults now | **4.21** |
+| `--mp-gap 0.99` (TF32 GEMMs while the gap > 0.99) | **2.91** |
+| `--lowmem` (round-2 code, batch-last FFT layout) | 5.29, peak pool 38.7 GB against 50.9 GB |
+
+What changed, each checked by iterate-match against the code before it:
+
+- W = S⁻¹ comes from cuSOLVER `potri` (triangular inverse and product)
+  instead of `potrs`. 0.64 → 0.38 s at 3λ. It is slower at 2λ (0.19
+  against 0.14 s), and matches `potrs` to 1e-13 over 6 iterations at 1λ.
+- The Schur matrix is factored in place with `dpotrf`. The solves use the
+  Fortran view of the factor, so nothing copies it. 0.41 → 0.22 s, and
+  2 matrix units less memory at the peak. Matches to 1.6e-13.
+- The low-rank remainder is applied with one product per K product
+  instead of one per 1024-column chunk. Thin GEMMs of rank 104–136 were as
+  slow as the FFTs. At 2λ the profile went 0.76 → 0.06 s.
+- `--mp-gap g` runs the three direction GEMMs in complex64 on TF32 tensor
+  cores while the relative gap is above g. One TF32 CGEMM takes 0.16–0.19 s
+  at 3λ against 0.59 s for the ZGEMM, with relative error 3e-4. The solver
+  sets `CUPY_TF32=1` itself.
+
+Tried and dropped, each measured: a 12-vector Lanczos basis (restarts,
+more matvecs), a looser predictor Lanczos tolerance (no change: one
+33-vector cycle converges either way), keeping CuPy's memory pool instead
+of freeing it (no change), and a batch-last FFT layout (2× faster padding
+at 2λ, but `kmul` 0.148 s against 0.099 s at 3λ). The FFT chunk size does
+not matter (512 to 4096 all 0.098 ± 0.003 s).
+
+**Gates** (H100 NVL, full solves, each certified by `certify dense-ldos` on
+the pod, no correction):
+
+| Case | fp64 default: iterations, certified | `--mp-gap 0.99`: iterations, certified | Old code (round 1 table) |
+|---|---|---|---|
+| 1λ, Im χ 1e-2, ε 1e-10 | 87, 3.8100939959 | 81, 3.8100939958 | 86, 3.8100939961 |
+| 1λ, Im χ 1e-4, ε 2e-11 | 61, 4.5733051363 | 60, 4.5733051361 | 62, 4.5733051356 |
+| 2λ, Im χ 1e-2, ε 1e-8 | 72, 12.6933907665 | 70, 12.6933907667 | 72, 12.6933907671 |
+| 2λ, Im χ 1e-4, ε 1e-12 | 97, 205.1162950 | 90 (stop: lost definiteness), 205.1162955 | 94, 205.1162954 |
+
+`--mp-gap 0.5` at 2λ Im χ 1e-2: 73 iterations, 12.6933907650. TF32 for the
+whole solve (gap thresholds 1e-2 and 1e-3, where the gap never falls below
+the threshold) stalls at iteration 67, with pinf stuck near 3. The 3e-4
+product error then sets a floor on primal feasibility. TF32 is only safe
+while the iterates are far from optimal. At low loss the gap drops below
+0.99 within about 9 iterations, so `--mp-gap` buys little there. The 2λ
+low-loss default takes 97 iterations against 94. That is 3% more. It
+reaches gap 5e-6 by iteration 86 in both codes, then the primal crawls (pinf
+0.01–0.04), and the iteration where the dual-stall test fires varies by a
+few.
+
+**A bug the full solves caught and iterate-match did not.** The Schur
+solve reused the name `low` for its triangle flag, which overwrote the
+mixed-precision switch. Every run then did its direction GEMMs in complex64,
+and every 2λ solve stalled at iteration 67. The 6-iteration iterate-match
+at 1λ ran before that code existed, so it could not catch it. Full 2λ solves
+take about a minute on the warm worker. Run one after every change to the
+iteration, not only the iterate-match.
+
+**Projections** (n³ scaling from the 3λ SXM numbers; H200 has the same
+fp64 rate; 70% efficiency on 8 GPUs; the share of iterations above gap
+0.99 was 60% at 2λ Im χ 1e-2, 40% at 1λ and 10% at 2λ low loss):
+
+| Case | Hardware | Seconds per iteration | Iterations | Cost (round 1 → now) |
+|---|---|---:|---:|---:|
+| 4λ, Im χ 1e-4 (low loss) | 1 × H200, `--lowmem` (3λ peak 38.7 GB scales to 122 GB) | about 28 | 110–130 | $7–8 → about $7 |
+| 5λ, Im χ 1e-2 | 2 × H200 | about 50 (64 fp64, 45 TF32) | about 125 | $26 → about $19 |
+| 7λ, Im χ 1e-2 | 8 × H200 | about 99 (121 fp64, 84 TF32) | 80–130 | $125–205 → $93–150 |
+
+Low-loss runs gain little from this round, because `--lowmem` costs about
+18% and TF32 applies to few iterations. Im χ 1e-2 runs gain about 25%.
+
+**Lessons** for the next speed work on this solver:
+
+- Time each phase before optimizing. The phase timers moved the target
+  twice: Lanczos after round 1, the thin low-rank GEMMs in round 2. Neither
+  showed in the flop count.
+- Measure layout choices at the size that matters. Batch-last won at 2λ
+  and lost at 3λ.
+- Keep a quantity exact by rebuilding it from its source, not by
+  accumulating updates (S from y in round 1).
+- Library calls copy silently (`solve_triangular`, `cholesky`). Check the
+  layout each one wants.
+- Use a warm worker on a cached G, iterate-match for exact changes, and a
+  full 2λ solve for anything that touches the trajectory. One edit-to-number
+  cycle took 5–60 s this round.
+
+**Next.** The three direction GEMMs are still 39% of an fp64 iteration
+(1.77 s). Lanczos step lengths are 15% (0.67 s, 4 × 33 matvecs at about
+5 ms, latency-bound). K products and the Schur build are 15%. Ideas, in
+order: a custom Lanczos with fewer kernel launches per matvec; fp32 or TF32
+FFTs during the TF32 phase; dropping the dense K once A and A* read the
+Toeplitz kernel. Also: whether the low-loss late primal crawl can be cut,
+which is iterations rather than seconds.
+
+Runs: runs/20261103T042000Z-H100NVL-l1route-fft2-* (bench jobs, full solves
+and certificates), runs/20261103T051200Z-H100SXM-l1route-fft3-bench. The 3λ
+G is cached at instances/dense/ldos-L3.G.c128 (gitignored, sha ae819eac).
+
 ## 7λ design: the dense route
 
 Ian chose dense first for 6.5λ and 7λ. A separate agent builds the sparse

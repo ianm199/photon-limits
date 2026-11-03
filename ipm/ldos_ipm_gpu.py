@@ -24,9 +24,10 @@ from ldos_ipm import load_instance, sdpa_y  # noqa: E402
 
 
 class Backend:
-    def __init__(self, device):
-        self.device = device
+    def __init__(self, device, winv="potri"):
+        self.device, self.winv = device, winv
         self.lanczos_log = []           # (matvecs, seconds) per Lanczos call
+        self.lanczos_v0 = {}            # last Ritz vector per factor, the start of the next call
         if device == "gpu":
             import cupy as cp
             import cupyx
@@ -48,10 +49,13 @@ class Backend:
         return self.xp.linalg.cholesky(A)
 
     def chol_inv(self, Lc):
-        """S^-1 from the lower Cholesky factor Lc of S, by potrs against the identity."""
+        """S^-1 from the lower Cholesky factor Lc of S: potri on a copy of the factor
+        (triangular inverse and product, about n^3/3) or potrs against the identity (n^3)."""
         xp, n = self.xp, Lc.shape[0]
         if self.device == "cpu":
             return self.sl.cho_solve((Lc, True), np.eye(n, dtype=Lc.dtype), check_finite=False)
+        if self.winv == "potri":
+            return self._potri(Lc)
         from cupy.cuda import device
         from cupy_backends.cuda.libs import cublas, cusolver
         assert Lc.flags.c_contiguous and Lc.dtype == xp.complex128
@@ -64,6 +68,58 @@ class Backend:
         if int(info[0]) != 0:
             raise RuntimeError(f"potrs info {int(info[0])}")
         return W
+
+    def _cusolver_lib(self):
+        import ctypes
+        if not hasattr(self, "_csl"):
+            path = next(l.split()[-1] for l in open("/proc/self/maps") if "libcusolver.so" in l)
+            self._csl = ctypes.CDLL(path)
+        return self._csl
+
+    def _potri(self, Lc):
+        import ctypes
+        from cupy.cuda import device
+        xp, n = self.xp, Lc.shape[0]
+        assert Lc.flags.c_contiguous and Lc.dtype == xp.complex128
+        lib, h = self._cusolver_lib(), ctypes.c_void_p(device.get_cusolver_handle())
+        A = Lc.copy()
+        # Read in column-major order, A is U = Lc^T with U^H U = conj(S). potri on the upper
+        # triangle leaves upper(conj(S)^-1) there, which in C order is the lower triangle of S^-1.
+        up, lw = ctypes.c_int(1), ctypes.c_int()
+        st = lib.cusolverDnZpotri_bufferSize(h, up, ctypes.c_int(n), ctypes.c_void_p(A.data.ptr),
+                                             ctypes.c_int(n), ctypes.byref(lw))
+        assert st == 0, f"potri_bufferSize status {st}"
+        work = xp.empty(max(lw.value, 1), dtype=xp.complex128)
+        info = xp.zeros(1, dtype=xp.int32)
+        st = lib.cusolverDnZpotri(h, up, ctypes.c_int(n), ctypes.c_void_p(A.data.ptr), ctypes.c_int(n),
+                                  ctypes.c_void_p(work.data.ptr), lw, ctypes.c_void_p(info.data.ptr))
+        del work
+        if st != 0 or int(info[0]) != 0:
+            raise RuntimeError(f"potri status {st} info {int(info[0])}")
+        # fill the upper triangle from the lower, tile by tile
+        for i0 in range(0, n, CHUNK):
+            i1 = min(n, i0 + CHUNK)
+            T = A[i0:i1, i0:i1]
+            T[...] = xp.tril(T) + xp.tril(T, -1).conj().T
+            for j0 in range(i1, n, CHUNK):
+                j1 = min(n, j0 + CHUNK)
+                A[i0:i1, j0:j1] = A[j0:j1, i0:i1].conj().T
+        return A
+
+    def potrf_inplace(self, M):
+        """Cholesky of the real symmetric C-ordered M in place. Afterwards M.T, read as a
+        Fortran-ordered array, holds the lower factor L (M = L L^T) in its lower triangle.
+        Returns False, with M destroyed, when M is not positive definite."""
+        from cupy.cuda import device
+        from cupy_backends.cuda.libs import cublas, cusolver
+        xp, n = self.xp, M.shape[0]
+        assert M.flags.c_contiguous and M.dtype == xp.float64
+        h, lo = device.get_cusolver_handle(), cublas.CUBLAS_FILL_MODE_LOWER
+        lw = cusolver.dpotrf_bufferSize(h, lo, n, M.data.ptr, n)
+        work = xp.empty(lw, dtype=xp.float64)
+        info = xp.zeros(1, dtype=xp.int32)
+        cusolver.dpotrf(h, lo, n, M.data.ptr, n, work.data.ptr, lw, info.data.ptr)
+        return int(info[0]) == 0
 
     def mm_h(self, A, B):
         """A @ B^H without materializing B^H."""
@@ -90,7 +146,7 @@ class Backend:
         f = fft.ifft2 if inverse else fft.fft2
         return f(a, axes=(-2, -1), overwrite_x=True, **kw)
 
-    def lanczos_min(self, Lc, D):
+    def lanczos_min(self, Lc, D, key=None):
         """Smallest eigenvalue of L^-1 D L^-H, applied implicitly (two triangular
         solves and one GEMV per Lanczos step), so no n x n temporary is formed."""
         xp, n = self.xp, D.shape[0]
@@ -111,7 +167,11 @@ class Backend:
         else:
             from scipy.sparse.linalg import LinearOperator
         op = LinearOperator((n, n), matvec=mv, dtype=D.dtype)
-        lam = self.spla.eigsh(op, k=1, which="SA", tol=1e-6, maxiter=5000, return_eigenvectors=False)
+        v0 = self.lanczos_v0.get(key) if key else None
+        lam, vec = self.spla.eigsh(op, k=1, which="SA", tol=1e-6, maxiter=5000, v0=v0,
+                                   return_eigenvectors=True)
+        if key:
+            self.lanczos_v0[key] = vec[:, 0].copy()
         lam = float(self.asnumpy(lam).ravel()[0])
         self.lanczos_log.append((nmv[0], round(time.time() - t0, 3)))
         return lam - 1e-6 * abs(lam)
@@ -297,7 +357,7 @@ class ToeplitzK:
     randomized range finder against the dense K, so products match the GEMM to
     roundoff."""
 
-    def __init__(self, pr, G, tol=1e-14, chunk=1024, sample=192):
+    def __init__(self, pr, G, tol=1e-14, chunk=1024, sample=192, profile=False):
         be, xp, N = pr.be, pr.be.xp, pr.N
         L = int(round(np.sqrt(N)))
         assert L * L == N, "ToeplitzK needs a square design region"
@@ -315,27 +375,45 @@ class ToeplitzK:
         self.kf = be.fft2(xp.asarray(kp.copy()))
         self.kfc = be.fft2(xp.asarray(np.conj(kp)))
         self.U = self.Vh = self.Uc = self.Vhc = None
+        self.profile, self.prof, self._pt = False, {}, None
         U, Vh, lr = self._lowrank(float(np.linalg.norm(G)), tol, sample)
         self.U, self.Vh, self.Uc, self.Vhc = U, Vh, xp.conj(U), xp.conj(Vh)
         self.info = dict(gop="fft", L=L, fft_size=self.P, chunk=chunk, lr_tol=tol, **lr,
                          setup_s=round(time.time() - t0, 2), **self.check())
+        self.profile = profile
+
+    def _mark(self, key):
+        """Accumulate synchronized seconds per part when profiling."""
+        if not self.profile:
+            return
+        self.be.sync()
+        now = time.time()
+        if key is not None and self._pt is not None:
+            self.prof[key] = round(self.prof.get(key, 0.0) + now - self._pt, 4)
+        self._pt = now
 
     def _t(self, Zc, conj_g):
         """T Zc, or conj(T) Zc, for a C-contiguous N x cc block."""
         xp, L, N, cc = self.xp, self.L, self.N, Zc.shape[1]
+        self._mark(None)
         B = xp.zeros((cc, self.P, self.P), dtype=xp.complex128)
+        self._mark("t.zeros")
         B[:, :L, :L] = Zc.reshape(L, L, cc).transpose(2, 0, 1)
+        self._mark("t.pad")
         B = self.be.fft2(B)
         B *= self.kfc if conj_g else self.kf
         B = self.be.fft2(B, inverse=True)
-        return xp.ascontiguousarray(B[:, :L, :L].transpose(1, 2, 0)).reshape(N, cc)
+        self._mark("t.fft")
+        Y = xp.ascontiguousarray(B[:, :L, :L].transpose(1, 2, 0)).reshape(N, cc)
+        self._mark("t.unpad")
+        return Y
 
-    def _g(self, Zc, conj_g):
-        """G Zc, or conj(G) Zc."""
+    def _g(self, Zc, conj_g, Rc):
+        """G Zc, or conj(G) Zc, with Rc = Vh Zc (conj(Vh) Zc) formed by the caller at full width."""
         Y = self._t(Zc, conj_g)
         if self.U is not None:
-            U, Vh = (self.Uc, self.Vhc) if conj_g else (self.U, self.Vh)
-            Y += U @ (Vh @ Zc)
+            Y += (self.Uc if conj_g else self.U) @ Rc
+            self._mark("lowrank")
         return Y
 
     def _delta(self, Z):
@@ -377,13 +455,18 @@ class ToeplitzK:
         """K Z (or K conj(Z)) for Z with n rows, any strides."""
         xp, N, c = self.xp, self.N, Z.shape[1]
         out = xp.empty((N, c), dtype=xp.complex128)
+        self._mark(None)
+        # remainder coefficients for all columns in one product: Vh Z, or Vh conj(Z) = conj(conj(Vh) Z)
+        R = xp.conj(self.Vhc @ Z[:N]) if conj_in else self.Vh @ Z[:N]
+        self._mark("lowrank.R")
         for c0 in range(0, c, self.chunk):
             c1 = min(c, c0 + self.chunk)
             Zc = xp.ascontiguousarray(Z[:N, c0:c1])
             zs = Z[N, c0:c1]
             if conj_in:
                 Zc, zs = Zc.conj(), xp.conj(zs)
-            Y = self._g(Zc, False)
+            self._mark("k.in")
+            Y = self._g(Zc, False, R[:, c0:c1])
             Y *= -1
             Y += self.inv_chi * Zc
             Y -= self.pr.E[:, None] * zs[None, :]
@@ -400,14 +483,19 @@ class ToeplitzK:
         xp, N, c = self.xp, self.N, Z.shape[1]
         out = xp.empty((N + 1, c), dtype=xp.complex128)
         Ec = xp.conj(self.pr.E)
+        self._mark(None)
+        R = (self.Vhc * rowscale[None, :]) @ Z
+        self._mark("lowrank.R")
         for c0 in range(0, c, self.chunk):
             c1 = min(c, c0 + self.chunk)
             Zc = xp.ascontiguousarray(rowscale[:, None] * Z[:, c0:c1])
-            Y = self._g(Zc, True)
+            self._mark("kh.in")
+            Y = self._g(Zc, True, R[:, c0:c1])
             Y *= -1
             Y += np.conj(self.inv_chi) * Zc
             out[:N, c0:c1] = Y
             out[N, c0:c1] = -(Ec @ Zc)
+            self._mark("kh.out")
             del Y, Zc
         return out
 
@@ -440,9 +528,9 @@ def herm_(Y):
     return Y
 
 
-def max_step(be, Lc, D):
+def max_step(be, Lc, D, key=None):
     if be.device == "gpu" or D.shape[0] >= 2500:
-        lam = be.lanczos_min(Lc, D)
+        lam = be.lanczos_min(Lc, D, key)
         return np.inf if lam >= 0 else -1.0 / lam
     T = be.tri(Lc, D)
     T = be.tri(Lc, T.conj().T)
@@ -517,6 +605,14 @@ class PhaseTimer:
         self.last = now
 
 
+def mm(A, B, low):
+    """A @ B, in complex64 (TF32 tensor cores when CUPY_TF32=1) when low is set."""
+    if not low:
+        return A @ B
+    C = A.astype(np.complex64) @ B.astype(np.complex64)
+    return C.astype(A.dtype)
+
+
 def axpy_rows(Y, u, Z):
     """Y += u[:, None] * Z in row chunks, without an n x n temporary."""
     for i0 in range(0, Y.shape[0], CHUNK):
@@ -532,7 +628,8 @@ def outer_rows(Y, u, v):
 
 
 def solve(pr, kop, max_iter=150, tol=1e-9, ptol=1e-8, dstall=0.0, x0=1.0, s0=1.0, tau=0.95,
-          log=None, time_limit=None, on_iter=None, lowmem=False, schur_host=False, start="scaled", nz=None,
+          log=None, time_limit=None, on_iter=None, lowmem=False, schur_host=False, schur_copy=False, mp_gap=0.0,
+          start="scaled", nz=None,
           sigma_floor=0.0, dualfeas_mult=2.0):
     be = pr.be
     xp = be.xp
@@ -587,6 +684,8 @@ def solve(pr, kop, max_iter=150, tol=1e-9, ptol=1e-8, dstall=0.0, x0=1.0, s0=1.0
         if time_limit and time.time() - t0 > time_limit:
             rec["stop"] = "time_limit"
             break
+        low = bool(mp_gap) and gap > mp_gap
+        rec["mp"] = low
         tm("residuals")
         try:
             Sc = Sc_next if Sc_next is not None else be.chol(S)
@@ -603,9 +702,16 @@ def solve(pr, kop, max_iter=150, tol=1e-9, ptol=1e-8, dstall=0.0, x0=1.0, s0=1.0
         tm("w")
         M, P2, axw = pr.schur(X, W, kop, keep_p2=not lowmem, xw=bool(theta))
         tm("schur")
-        Mc, reg_used = None, None
+        Mc, reg_used, Ml = None, None, None
         dmax = float(xp.abs(xp.diag(M)).max())
-        for reg in (0.0, 1e-15, 1e-13, 1e-11):
+        if be.device == "gpu" and not schur_copy:
+            if be.potrf_inplace(M):
+                Ml, reg_used = M.T, 0.0       # Fortran-ordered lower factor
+            else:
+                del M
+                be.free()
+                M, _, _ = pr.schur(X, W, kop, keep_p2=False)
+        for reg in (() if Ml is not None else (0.0, 1e-15, 1e-13, 1e-11)):
             try:
                 Mr = M if reg == 0.0 else M + reg * dmax * xp.eye(m)
                 Mc = be.chol(Mr)
@@ -615,7 +721,7 @@ def solve(pr, kop, max_iter=150, tol=1e-9, ptol=1e-8, dstall=0.0, x0=1.0, s0=1.0
                 continue
         del M
         be.free()
-        if Mc is None:
+        if Mc is None and Ml is None:
             rec["stop"] = "schur_not_pd"
             break
         rec["schur_reg"] = reg_used
@@ -623,18 +729,25 @@ def solve(pr, kop, max_iter=150, tol=1e-9, ptol=1e-8, dstall=0.0, x0=1.0, s0=1.0
         if schur_host and be.device == "gpu":
             # Keep the Schur factor in host RAM; two potrs solves per iteration on the CPU.
             import scipy.linalg as hsl
-            Mc_host = be.asnumpy(Mc.T)      # upper factor U = L^T, already Fortran-ordered
-            del Mc
-            Mc = None
+            # Fortran-ordered: the lower factor L (in place) or the upper factor U = L^T (copy)
+            Mf, mlow = (Ml, True) if Ml is not None else (Mc.T, False)
+            Mc_host = be.asnumpy(Mf)
+            del Mc, Ml, Mf
+            Mc = Ml = None
             be.free()
 
             def msolve(r):
-                return xp.asarray(hsl.cho_solve((Mc_host, False), be.asnumpy(r), check_finite=False))
+                return xp.asarray(hsl.cho_solve((Mc_host, mlow), be.asnumpy(r), check_finite=False))
         else:
-            Mu = Mc.T       # Fortran-ordered upper factor U = L^T, so solve_triangular does not copy it
+            # Fortran-ordered factor, so solve_triangular does not copy it
+            Mf, mlow = (Ml, True) if Ml is not None else (Mc.T, False)
+            del Mc, Ml
+            Mc = Ml = None
+            t1, t2 = ("N", "T") if mlow else ("T", "N")
 
             def msolve(r):
-                return be.sl.solve_triangular(Mu, be.sl.solve_triangular(Mu, r, lower=False, trans="T"), lower=False)
+                z = be.sl.solve_triangular(Mf, r, lower=mlow, trans=t1)
+                return be.sl.solve_triangular(Mf, z, lower=mlow, trans=t2)
         tm("schur_chol")
 
         AW = pr.A(W)
@@ -646,17 +759,21 @@ def solve(pr, kop, max_iter=150, tol=1e-9, ptol=1e-8, dstall=0.0, x0=1.0, s0=1.0
             axf = pr.A_herm_outer(X[:, N], phiW) + pr.A_herm_outer(X @ xp.conj(phi), W[N])
             base = base - theta * (ra * axw + rb * axf)
             del axf, axw
+        tm("aw_base")
 
-        def direction(sigma, Hc):
+        def direction(sigma, Hc, tag):
             rhs = sigma * mu * AW + base
             if Hc is not None:
                 rhs = rhs - pr.A(Hc)    # Hc = Herm(dXa dSa W), formed by the caller
             dy = msolve(rhs)
+            tm(tag + ".msolve")
             dS = pr.At(dy)
+            tm(tag + ".At")
             # U = dS W. A*(dy) = Pd + Pd^H + dy_m e_s e_s^T with Pd = [diag(gam) K; 0],
             # so Pd W = [gam o (K W); 0] and Pd^H W = K^H diag(conj gam) W[:N].
             gam = 0.5 * (dy[:N] - 1j * dy[N:2 * N])
             U = kop.khmul(W[:N], xp.conj(gam))
+            tm(tag + ".khmul")
             axpy_rows(U[:N], gam, P2 if P2 is not None else kop.kmul(W))
             U[N] += dy[2 * N] * W[N]
             if theta:
@@ -665,7 +782,10 @@ def solve(pr, kop, max_iter=150, tol=1e-9, ptol=1e-8, dstall=0.0, x0=1.0, s0=1.0
                     U[i0:i0 + CHUNK] += (theta * ra) * W[i0:i0 + CHUNK]
                 U[N] += (theta * rb) * phiW
                 outer_rows(U[:N], (theta * rb) * xp.conj(pr.f), W[N])
-            dX = herm_(X @ U)
+            tm(tag + ".uterms")
+            dX = mm(X, U, low)
+            tm(tag + ".gemm")
+            herm_(dX)
             dX *= -1
             dX += sigma * mu * W
             dX -= X
@@ -673,7 +793,7 @@ def solve(pr, kop, max_iter=150, tol=1e-9, ptol=1e-8, dstall=0.0, x0=1.0, s0=1.0
                 dX -= Hc
             return dX, dy, dS, U
 
-        dXa, dya, dSa, Ua = direction(0.0, None)
+        dXa, dya, dSa, Ua = direction(0.0, None, "pred")
         tm("predictor")
 
         def factors():
@@ -682,8 +802,8 @@ def solve(pr, kop, max_iter=150, tol=1e-9, ptol=1e-8, dstall=0.0, x0=1.0, s0=1.0
             return be.chol(X), be.chol(S)
 
         fX, fS = factors()
-        ap = min(1.0, max_step(be, fX, dXa))
-        ad = min(1.0, max_step(be, fS, dSa))
+        ap = min(1.0, max_step(be, fX, dXa, "X"))
+        ad = min(1.0, max_step(be, fS, dSa, "S"))
         if lowmem:
             del fX, fS
             be.free()
@@ -693,19 +813,21 @@ def solve(pr, kop, max_iter=150, tol=1e-9, ptol=1e-8, dstall=0.0, x0=1.0, s0=1.0
         sigma = min(1.0, (mu_aff / mu) ** 3)
         if sigma_floor and len(hist) > 1 and min(hist[-2].get("ap", 1), hist[-2].get("ad", 1)) < 0.2:
             sigma = max(sigma, sigma_floor)
-        Hc = herm_(dXa @ Ua)
+        Hc = mm(dXa, Ua, low)
+        tm("hc.gemm")
+        herm_(Hc)
         del dXa, dSa, dya, Ua
         be.free()
         tm("corr")
-        dX, dy, dS, U = direction(sigma, Hc)
-        del Hc, W, Mc, U, P2
+        dX, dy, dS, U = direction(sigma, Hc, "corr")
+        del Hc, W, U, P2
         if not schur_host:
-            del Mu
+            del Mf
         be.free()
         tm("corrector")
         fX, fS = factors()
-        ap = min(1.0, tau * max_step(be, fX, dX))
-        ad = min(1.0, tau * max_step(be, fS, dS))
+        ap = min(1.0, tau * max_step(be, fX, dX, "X"))
+        ad = min(1.0, tau * max_step(be, fS, dS, "S"))
         del Xc, Sc, fX, fS
         be.free()
         tm("steps")
@@ -768,6 +890,10 @@ def main(argv=None):
                     help="multiple of the smallest feasible c for the dual-feasible start")
     ap.add_argument("--sigma-floor", type=float, default=0.0,
                     help="centering floor after an iteration whose step was below 0.2")
+    ap.add_argument("--winv", choices=["potrs", "potri"], default="potri", help="how W = S^-1 is formed")
+    ap.add_argument("--mp-gap", type=float, default=0.0,
+                    help="direction GEMMs in complex64 on TF32 tensor cores while the relative gap is above this (0: never)")
+    ap.add_argument("--schur-copy", action="store_true", help="factor the Schur matrix out of place")
     ap.add_argument("--schur-host", action="store_true",
                     help="keep the Schur factor in host RAM and solve with it on the CPU")
     ap.add_argument("--lowmem", action="store_true",
@@ -781,7 +907,9 @@ def main(argv=None):
                     help="also save every dual iterate from this iteration on as y_itNNN.npy (NNN = trace record)")
     a = ap.parse_args(argv)
     os.makedirs(a.out, exist_ok=True)
-    be = Backend(a.device)
+    if a.mp_gap:
+        os.environ.setdefault("CUPY_TF32", "1")     # read when CuPy is first imported
+    be = Backend(a.device, winv=a.winv)
     if a.managed and a.device == "gpu":
         import cupy as cp
         # Unified memory: matrices that do not fit in HBM page out to host RAM.
@@ -803,7 +931,8 @@ def main(argv=None):
 
     with open(os.path.join(a.out, "trace.jsonl"), "w") as log:
         X, y, hist = solve(pr, kop, max_iter=a.max_iter, tol=a.tol, ptol=a.ptol, dstall=a.dstall, x0=a.x0, s0=a.s0,
-                           log=log, time_limit=a.time_limit, on_iter=save_y, lowmem=a.lowmem, schur_host=a.schur_host,
+                           log=log, time_limit=a.time_limit, on_iter=save_y, lowmem=a.lowmem, schur_host=a.schur_host, schur_copy=a.schur_copy,
+                           mp_gap=a.mp_gap,
                            start=a.start, nz=spec["normalization"], sigma_floor=a.sigma_floor,
                            dualfeas_mult=a.dualfeas_mult)
     yh = be.asnumpy(y)
