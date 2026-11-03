@@ -294,3 +294,104 @@ in the figure, not in our instance.** Confidence 0.85. Falsifier: a stated
   its 0.6% agreement.
 
 Spend: c8a.8xlarge, slot audit, 34 min, $0.98.
+
+## Follow-up 2: why the Fig. 2a 1λ point sits at 4.37
+
+Question: Fig. 2a of arXiv 2504.10469 plots about 4.37 at 1λ (χ = 5 + 1e-4 i,
+d = 0.2λ, λ/40). The certified pixel-level optimum for that setup is
+4.5733051, and dolphindes gives 4.5955. Which of three explanations holds: a
+numerical slip in GCD, a different setting for that one point, or something in
+the published code?
+
+**Verdict: no stated setting and no public code reproduces the point. The
+code that made the figure is not public, so a slip in that code and a
+one-point setting change remain open.** The public GCD cannot report 4.37 at
+the stated setup. A curve-wide change of d, Re χ or Im χ fits the 1λ and 0.5λ
+points poorly. A change to the 1λ point alone, such as a design square one
+pixel short, fits both. The page's claim stands. The 1λ
+point is not a valid ceiling for the setup the paper states. Confidence 0.9.
+Falsifier: a released script or data file for Fig. 2a that produces 4.37
+under the stated setup.
+
+- **The figure predates dolphindes' GCD.** arXiv lists one version of the
+  paper, submitted 14 Apr 2025. On that date, github.com/physical-design-bounds/dolphindes
+  had 9 commits and only a BFGS optimizer. It had no QCQP limits code and no
+  LDOS example. Its first GCD commit is ec2d8a6 (13 Jun 2025). No branch holds
+  a Fig. 2a script or data. The verlan notebooks use a 3λ, χ = 4 example. The
+  journal version (Opt. Express 34, 7337, 2026) was not checked, because
+  Optica serves a bot challenge to scripted downloads. Confidence 0.95.
+  Falsifier: a pre-April-2025 release of the GCD code somewhere else.
+- **Later fixes do not touch this setup.** PR #55 ("gcd_bug_fixes", 30 Jul
+  2026) changes how GCD normalizes its new constraint. PR #51 fixes the
+  Hessian of the PSD-boundary penalty. Both affect convergence. Neither can
+  move a bound below the pixel dual. The December 2025 "area scaling" commits
+  are for the polar grid.
+- **Explanation 1, a numerical slip in the public GCD: ruled out for the
+  public code.** audit/princeton_gcd_psd.py runs dolphindes 759ef85 GCD with
+  the LDOS_gcd notebook settings: 10 constraints, 50 iterations, gcd_tol 1e-2,
+  Hilbert–Schmidt metric, dense QCQP. Every dual evaluation gets an
+  independent fp64 Cholesky of Z, plus an exact smallest eigenvalue at each new
+  low, at each value below 4.5733, and at every 10th evaluation.
+  - At 1λ (pod): 4646 evaluations, 960 eigen-checked. Cholesky never failed
+    and no eigenvalue was negative. The smallest λ_min/λ_max was 1.1e-8. The
+    lowest reported value was η = 25.22. The run stopped at the iteration cap
+    with η = 25.26, more than 5× the pixel optimum. Its gcd.log prints raw
+    LDOS; η = value / 0.787831.
+  - At 0.5λ: 1031 evaluations, no indefinite Z. The final η is 1.6842 on the
+    desktop and 1.6855 on the pod, against 1.687 read from the figure. The
+    stated setup reproduces the figure at 0.5λ. The endpoint moves 0.1% with
+    BLAS rounding.
+  - So the public GCD with notebook settings lands far above 4.57 at 1λ. The
+    paper says its GCD ran "until the dual bound converged". That run used
+    other settings or other code, and that code is the only place a slip could
+    have happened. Confidence that the public GCD cannot produce 4.37: 0.9.
+    Falsifier: a run of the public code that reports a value below 4.5733.
+- **Explanation 2, a different setting for that one point: no single knob
+  fits.** Each instance below was rebuilt with audit/ldos_spec_knobs.py
+  (ln R = -30) and solved with ipm/ldos_ipm.py at λ/40 unless stated. The
+  table gives the pixel-level SDP optimum, which is the lowest value a GCD
+  could reach.
+
+  | Change from the stated setup | η (pixel SDP) |
+  |---|---|
+  | none | 4.5733 |
+  | d = 7 cells (0.175λ) | 5.3798 |
+  | d = 9 cells (0.225λ) | 3.9739 |
+  | d = 10 cells (0.25λ) | 3.5187 |
+  | Im χ = 1e-3 | 4.4582 |
+  | Re χ = 4 | 3.1317 |
+  | L = 39 cells (0.975λ) | 4.0675 |
+  | λ/20 grid | about 5.9 (not converged; primal 5.88) |
+
+  - Im χ = 1e-3 is ruled out: its optimum, 4.458, sits above 4.37.
+  - A coarser grid and a closer dipole raise η, so both are ruled out.
+  - d = 9 or 10 cells, Re χ = 4, and a 39-cell design all sit below 4.37. A
+    GCD that stopped 7–40% above the optimum could print 4.37 for any of them.
+    Princeton's 2λ and 3λ points sit 14% above ours, so a 7% overshoot is
+    possible.
+  - Applied to the whole curve, each of these changes also lowers the 0.5λ
+    optimum: 1.5822 for d = 9 cells, 1.5383 for Re χ = 4, and 1.6193 for a
+    design one cell short (19 cells). The stated setup reproduces the
+    figure's 0.5λ point (GCD 1.684 against 1.687, from an optimum of 1.6531).
+    Matching 1.687 from 1.58 or 1.54 would need GCD to sit 7–10% above the
+    optimum at 0.5λ, where it sits 2% above at the stated setup. So a curve-wide
+    d or Re χ change fits poorly. A change to the 1λ point alone fits both
+    points. A design side truncated to 39 cells is one way to get that, for
+    example int() of a float L slightly below 1. This is a guess with
+    confidence 0.2. Nothing in the paper or the repo supports it.
+  - Im χ = 1e-3 barely moves 0.5λ (1.6525), which leaves it ruled out by its
+    1λ optimum alone.
+  - Not tested: a finer grid (λ/60 is n = 3600, about 11× the cost). The PML
+    was already shown not to matter.
+- **Explanation 3, notebooks and history: nothing for Fig. 2a.** The figure
+  in the arXiv source (figures/scaling.pdf) is a 5400×1800 raster inside an
+  Illustrator file, so it carries no exact curve data.
+- **Runs.** runs/20261102T235201Z-desktop-princeton-1l (desktop GCD checks,
+  controls, the 0.5λ knob solves). runs/20261103T001722Z-c8a.16xlarge-princeton-1l-gcd-L1-hs (full
+  1λ GCD). runs/20261103T002922Z-c8a.16xlarge-princeton-1l-*-x1e5 (knob
+  sweep). runs/20261103T001722Z-c8a.16xlarge-princeton-1l-d9 (d = 9 cells).
+  The other first-pass runs used the default IPM start and stalled near a
+  relative gap of 0.1. Their README.txt files say so. The 1λ knob instances
+  converge only from large starting scales (--x0 1e5 --s0 1e3).
+
+Spend: c8a.16xlarge, slot princeton, 30 min, $1.76.

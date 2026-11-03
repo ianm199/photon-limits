@@ -1,0 +1,1 @@
+First pass with the default IPM start (x0 = s0 = 1): stalled near relative gap 0.05-0.15 or killed at ~210 iterations. Not a result; the converged rerun is runs/20261103T002922Z-c8a.16xlarge-princeton-1l-rechi4-x1e5.
