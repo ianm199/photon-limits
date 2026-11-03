@@ -24,7 +24,7 @@ ones resume from `state.npz` in chunks).
         --g research/memory/inst/sym-L21.G.c128 --out research/memory/inst --name symavg-L21-imchi2
 
 The same with `--L-cells 41` and κ 1337.8408527603092 gives the 1.025λ
-instance. `--L-cells 30` and κ 834.9376485537708, without `symmetrize`, give
+instance. `--L-cells 30` and κ 834.9376485537708, without the mirror step, give
 the 0.75λ instance of the completion test. The κ values are the builder's
 θ = 0 rule, printed by `ldos_g.py --kappa-for`.
 

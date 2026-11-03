@@ -7,7 +7,39 @@ $0 of pod spend. Prototypes are in `research/memory/`; runs are in
 "Measured" means a run in this note or in a doc it cites. "Estimate" means
 operation counts.
 
-## Summary
+## Scorecard after the overnight runs (2026-11-03, afternoon)
+
+Other sessions ran plan steps 1–3 overnight in the real solvers
+(docs/overnight-2026-11-03.md; `ipm/ldos_ipm_gpu.py --mirror`, `completion/`).
+Both reformulations held up as exact. My cost model for the completion IPM
+was wrong by about 30×, and the mirror speedup fell short of its falsifier.
+
+| Prediction in this note | Confidence given | Outcome | Verdict |
+|---|---:|---|---|
+| The symmetry reduction is exact | 0.9 | Iterate-match with exact step lengths to 1e-11–1e-13 at 21, 41 and 81 cells. Mirror and full certify the same values: 4.2121299642 (41 cells), 12.898994810 (81), 20.868937293 (121), all with no correction | held |
+| Symmetry cuts per-iteration cost at least 3× at n ≥ 6,000 | 0.9 | One H100, 3λ: 2.04 s against 3.86 s, 1.9×. Peak memory 31.0 against 55.5 GB. The n³ phases shrank 4–6×. The Schur build and the Lanczos step lengths did not shrink | **falsified** (1.9×, not 3×) |
+| The completion IPM certifies the dense value at 2λ | 0.5 | 12.693390764 in 58 iterations against 71. Then 4λ on one H100: 27.601783903 in 68 iterations against 95, 41 GB on the device against 134.6 GB on an H200 | held, and beyond: 4λ |
+| The primal drift is the method's open risk | — | The drift is the Newton-solve defect A(dX) − Rp. Up to 3 steps of refinement of dy against the exact operator hold pinf near 1e-10. A primal guard returns the best dual | resolved |
+| The Schur Cholesky dominates the completion iteration, so 7λ runs at about 6 s per iteration on one H100, about $2 per bound | 0.5 | At 4λ the Schur Cholesky is 2.0 s of 43 s (5%). Sparse block solves dominate (passes 18.8 s, Schur build 6.0 s), and they are bound by per-supernode launches and bandwidth, not flops. Projection from the 4λ phases: about 180 s per iteration at 7λ with symmetry, $16–22 on one H100 | **refuted** (about 30× off) |
+| The chordal extension stays near 170 entries per row | 0.9 | The stored extension with leaf amalgamation is 1.70× the synthetic factor at 4λ, inside the 2× falsifier | held |
+| The 0.75λ emulation's slower path (114 against 80 iterations) | — | The real completion IPM is faster than dense at every size: 58 against 60, 63 against 87, 58 against 71, 68 against 95. A coarse ("wide") amalgamation crawls at 2λ and 4λ. So the emulation's slow path came from its extension or its coordinate round trips | emulation artifact |
+| Low-rank IPMs cannot follow the path | 0.85 | Not tested past 0.5λ | open |
+
+What the corrections change:
+
+- **7λ tight is still affordable, at about 10× my estimate.** The measured
+  projection is $16–22 on one H100 with symmetry added to the completion IPM
+  (confidence 0.5 within 2×). That is against $125–205 on 8 × H200 for the
+  dense route.
+- **The lever is the block-solve cost, not flops.** The overnight log ranks a
+  cheaper corrector first: the predictor pass is 3 S-solves and 2 X̂-solves per
+  column, 23% of the iteration. Second come batched or graph-captured solves
+  over the small supernodes. Mirror symmetry in the completion IPM comes third.
+- **Symmetry pays less where work is not n³.** On the dense GPU IPM the gain
+  is 1.9× at 3λ. In the completion IPM it halves the solves and cuts the Schur
+  Cholesky 8×, so it should give at least 2× there too. Not measured.
+
+## Summary as written before the overnight runs
 
 The tight bound needs a second-order method. The only one that converges on
 our near-degenerate optimum is the HKM interior-point method. Today it holds
@@ -41,7 +73,8 @@ today.
 3. **Together they leave one dense object, the Schur matrix.** At 7λ it is
    49 GB with symmetry, so one 80 GB GPU holds the whole solve. Estimated
    cost: 6 s per iteration and about $2 per 7λ bound, against $125–205 on
-   8 × H200 for today's dense plan. 10λ needs about 205 GB on 2 × H200, about
+   8 × H200 for today's dense plan. [Refuted by the 4λ run: about 180 s per
+   iteration and $16–22; see the scorecard.] 10λ needs about 205 GB on 2 × H200, about
    $10. A first 3D slab looks feasible on one GPU. That last estimate carries
    confidence 0.3, because the 3D field form has a dense surface block and is
    not built.
@@ -384,7 +417,9 @@ size).
 
 ## Plan
 
-Each step names its falsifier. Steps 1 and 2 are independent.
+Status 2026-11-03: steps 1–3 done overnight (scorecard above). Step 4 is
+open; the completion IPM has no mirror mode yet, and its block solves come
+first. Each step names its falsifier. Steps 1 and 2 are independent.
 
 1. **Symmetric ladder (builder, $0–3).** Build odd-cell instances at 1, 2 and
    3λ (41, 81, 121 cells), mirror-averaged. Certify each with sym_ipm.py on the
@@ -409,14 +444,14 @@ Each step names its falsifier. Steps 1 and 2 are independent.
 
 ## Confidence
 
-| Claim | Confidence | Falsifier |
-|---|---:|---|
-| The HKM path runs through full-rank X, so low-rank IPMs cannot follow it | 0.85 | a 1λ or 2λ path with a 1e-6 trace tail at rank below n/10 before gap 1e-4 |
-| The symmetry reduction is exact and cuts per-iteration cost at least 3× at n ≥ 6,000 | 0.9 | step 1 or 2 of the plan |
-| The chordal extension stays near 170 entries per row through 10λ | 0.9 (measured to 10λ) | a real field-form pattern whose CHOLMOD factor is more than 2× this synthetic one |
-| The completion IPM certifies the dense value at 2λ | 0.5 | F3's falsifier |
-| 7λ with symmetry and completion runs under 30 s per iteration on one H100 | 0.5 | plan step 4 |
-| A first 3D slab fits one GPU with symmetry and completion | 0.3 | a measured 3D field-form pattern whose surface clique exceeds 50k per irrep |
+| Claim | Confidence | Falsifier | Outcome (2026-11-03) |
+|---|---:|---|---|
+| The HKM path runs through full-rank X, so low-rank IPMs cannot follow it | 0.85 | a 1λ or 2λ path with a 1e-6 trace tail at rank below n/10 before gap 1e-4 | open |
+| The symmetry reduction is exact and cuts per-iteration cost at least 3× at n ≥ 6,000 | 0.9 | step 1 or 2 of the plan | exact; cost cut 1.9× at 3λ, so the cost half failed |
+| The chordal extension stays near 170 entries per row through 10λ | 0.9 (measured to 10λ) | a real field-form pattern whose CHOLMOD factor is more than 2× this synthetic one | held (1.70× at 4λ with leaf amalgamation) |
+| The completion IPM certifies the dense value at 2λ | 0.5 | F3's falsifier | held; 4λ too |
+| 7λ with symmetry and completion runs under 30 s per iteration on one H100 | 0.5 | plan step 4 | refuted by projection from 4λ: about 180 s |
+| A first 3D slab fits one GPU with symmetry and completion | 0.3 | a measured 3D field-form pattern whose surface clique exceeds 50k per irrep | open; the 7λ miss lowers this to 0.2 |
 
 ## What happened to the 2026-11-02 list
 
