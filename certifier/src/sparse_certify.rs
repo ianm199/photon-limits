@@ -79,6 +79,10 @@ const BETAS: [f64; 5] = [0.0625, 0.25, 0.015625, 1.0, 0.00390625];
 /// Bisection steps on sigma, between the largest shift that failed the
 /// inertia count and the first that passed.
 const BISECT: usize = 5;
+/// Shift reductions tried when the double-double witness has more negative
+/// pivots than the binary64 factorization that chose the shift.
+const DD_RETRIES: usize = 2;
+const DD_BACKOFF: f64 = 16.0;
 /// Growth steps (factor 16 each, from 2^-30 of max(|y_nu|, 1/kappa)) and
 /// bisection steps of the correction search.
 const GROW_STEPS: i32 = 16;
@@ -87,8 +91,9 @@ const BISECT_T: usize = 6;
 /// Tries to prove F(y) > 0 on null(L) at the coefficient vector `coef`
 /// (coef[0] = -1, coef[1..] = y). For each beta: the first shift
 /// scale 2^(-20 - 2j) whose factorization has at most rows(L) negative
-/// pivots, raised by bisection toward the last shift that had more, then
-/// the residual at that shift. The first proof wins.
+/// pivots in binary64, raised by bisection toward the last shift that had
+/// more, then the double-double witness and its residual at that shift. The
+/// first proof wins.
 fn prove(
     spec: &SparseSpec,
     m: &[Vec<(usize, f64, f64)>],
@@ -165,7 +170,22 @@ fn prove(
                 }
             }
         }
-        let Some(a) = attempt(&sad, f, lo, true)? else {
+        // The proof's witness is the double-double factorization. Its pivot
+        // count can differ from the binary64 one that chose lo; then the
+        // shift drops by DD_BACKOFF a few times.
+        let mut proof_attempt = None;
+        for b in 0..=DD_RETRIES {
+            let sigma = lo / DD_BACKOFF.powi(b as i32);
+            let Some(a) = attempt(&sad, f, sigma, true)? else {
+                continue;
+            };
+            let inertia_ok = a.negatives <= sad.m_c;
+            proof_attempt = Some(a);
+            if inertia_ok {
+                break;
+            }
+        }
+        let Some(a) = proof_attempt else {
             continue;
         };
         log(
@@ -435,8 +455,8 @@ fn run(
         "method".into(),
         json!(
             "sparse-ldos: field form z = (u, P, s) with L z = 0; F(y) proven positive definite on \
-             null(L) from the inertia of [[F + beta (E^H L + L^H E), L^H], [L, 0]]: LDL^H witness of K - sigma I, \
-             at most rows(L) negative pivots, verified residual plus assembly error below sigma"
+             null(L) from the inertia of [[F + beta (E^H L + L^H E), L^H], [L, 0]]: double-double LDL^H witness of \
+             K - sigma I, at most rows(L) negative pivots, verified residual plus assembly error below sigma"
         ),
     );
     rep.insert("rigor".into(), json!(RIGOR));

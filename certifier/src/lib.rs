@@ -3,6 +3,7 @@
 pub mod assemble;
 pub mod bound;
 pub mod certify;
+pub mod dd_ldl;
 pub mod dense_assemble;
 pub mod dense_bound;
 pub mod dense_certify;

@@ -424,3 +424,162 @@ fn real_l0p5_operator_matches_dense_g() {
     }
     assert!(worst < 1e-13, "G column mismatch {worst:e}");
 }
+
+/// dense-ldos's eigenvalue estimate of the G-form matrix at y with y_m = t
+/// (faer eigvalsh at this size; an oracle, not a proof).
+fn lambda_est(inst: &Inst, y: &[f64], t: f64) -> f64 {
+    let mut v = y.to_vec();
+    let m = v.len();
+    v[m - 1] = t;
+    dense(inst, &v).json["lambda_min_estimate"]
+        .as_f64()
+        .expect("estimate")
+}
+
+/// Duals on both sides of the feasibility threshold in y_m, found by
+/// bisection on dense-ldos's eigenvalue estimate. Every dual estimated
+/// infeasible by more than the estimate's tolerance must not certify
+/// unchanged; duals feasible by a clear margin must certify unchanged; at
+/// the threshold itself (near-singular F on null(L)) any unchanged
+/// certificate must sit where the estimate is not clearly negative.
+#[test]
+fn threshold_duals_just_inside_and_outside() {
+    let inst = build(0.01, 1100.0);
+    let y0 = strict_dual(&inst, 7);
+    let m = y0.len();
+    let (mut lo, mut hi) = (y0[m - 1] / 1024.0, y0[m - 1]);
+    assert!(
+        lambda_est(&inst, &y0, lo) < 0.0,
+        "start below the threshold"
+    );
+    assert!(
+        lambda_est(&inst, &y0, hi) > 0.0,
+        "start above the threshold"
+    );
+    for _ in 0..80 {
+        let mid = 0.5 * (lo + hi);
+        if !(mid > lo && mid < hi) {
+            break;
+        }
+        if lambda_est(&inst, &y0, mid) < 0.0 {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    let t_star = hi;
+    // The estimate's own error: the spread of the estimate across one ulp
+    // step of y_m, padded.
+    let scale = lambda_est(&inst, &y0, y0[m - 1]).abs();
+    let tol = 1e-12 * scale.max(1.0);
+    let mut inside_ok = 0;
+    for k in 2..=13 {
+        let rel = 10f64.powi(-k);
+        for (side, t) in [
+            ("outside", t_star * (1.0 - rel)),
+            ("inside", t_star * (1.0 + rel)),
+        ] {
+            let mut y = y0.clone();
+            y[m - 1] = t;
+            let est = lambda_est(&inst, &y0, t);
+            let s = sparse(&inst, &y, 2);
+            let unchanged = s.status() == "certified" && !applied(&s);
+            eprintln!(
+                "{side} rel {rel:.0e}: estimate {est:.3e}, status {}, corrected {}, shift {}, error {}",
+                s.status(),
+                applied(&s),
+                s.json["shift"],
+                s.json["proof_error_bound"]
+            );
+            if est < -tol {
+                assert!(
+                    !unchanged,
+                    "{side} rel {rel:e}: infeasible dual certified unchanged"
+                );
+            }
+            if unchanged {
+                assert!(
+                    est >= -tol,
+                    "{side} rel {rel:e}: certified where the estimate is {est:e}"
+                );
+            }
+            if s.status() == "certified" && applied(&s) {
+                let yc = y_corrected(&s, &y);
+                let ec = lambda_est(&inst, &y0, yc[m - 1]);
+                assert!(
+                    ec >= -tol,
+                    "{side} rel {rel:e}: corrected y' has estimate {ec:e}"
+                );
+            }
+            if side == "inside" && est > 1e-6 * scale {
+                assert!(
+                    unchanged,
+                    "inside rel {rel:e}: feasible by {est:e} but not certified unchanged"
+                );
+                inside_ok += 1;
+            }
+        }
+    }
+    for t in [t_star, lo] {
+        let mut y = y0.clone();
+        y[m - 1] = t;
+        let s = sparse(&inst, &y, 2);
+        let est = lambda_est(&inst, &y0, t);
+        if s.status() == "certified" && !applied(&s) {
+            assert!(
+                est >= -tol,
+                "threshold dual certified unchanged at estimate {est:e}"
+            );
+        }
+    }
+    assert_ge!(inside_ok, 3);
+}
+
+/// The double-double witness against a matrix it does not factor: the
+/// residual bound must see a diagonal change of delta.
+#[test]
+fn dd_residual_sees_a_shifted_matrix() {
+    use certify::dense_assemble::Coefs;
+    use certify::sparse_bound::{
+        Factorizer, HermCsc, Layout, assemble, equilibrate, residual_bound_dd, shifted,
+    };
+    let inst = build(0.01, 1100.0);
+    let y = strict_dual(&inst, 3);
+    let spec = parse_sparse_spec(&std::fs::read(inst.sparse()).expect("spec")).expect("parse");
+    let mrows = helmholtz(&spec).expect("operator");
+    let mut coef = vec![-1.0];
+    coef.extend_from_slice(&y);
+    let co = Coefs::new(&spec.dense, &coef).expect("coefs");
+    let mut sad = assemble(&spec, &mrows, &co, 0.0625).expect("assemble");
+    equilibrate(&mut sad).expect("equilibrate");
+    let lay = Layout {
+        ng: sad.ng,
+        nd: sad.nd,
+    };
+    let fz1 = Factorizer::new(&sad.k, &lay, &sad.pix_of, 1).expect("symbolic");
+    let fz4 = Factorizer::new(&sad.k, &lay, &sad.pix_of, 4).expect("symbolic");
+    let sigma = sad.scale * (2.0f64).powi(-30);
+    let (val, _) = shifted(&sad.k, sigma).expect("shift");
+    let w = fz1.factor_dd(&val).expect("dd");
+    let w4 = fz4.factor_dd(&val).expect("dd");
+    assert_eq!(w.d, w4.d, "dd pivots depend on the thread count");
+    assert_eq!(w.d_lo, w4.d_lo);
+    assert_eq!(w.x.val, w4.x.val);
+    assert_eq!(w.x_lo, w4.x_lo);
+    let h = |v: Vec<c64>| HermCsc {
+        n: sad.k.n,
+        col_ptr: sad.k.col_ptr.clone(),
+        row: sad.k.row.clone(),
+        val: v,
+    };
+    let r0 = residual_bound_dd(&h(val.clone()), &w, 2).expect("residual");
+    for delta in [1e-13, 1e-10, 1e-6] {
+        let (v2, _) = shifted(&sad.k, sigma + delta * sad.scale).expect("shift");
+        let r = residual_bound_dd(&h(v2), &w, 2).expect("residual");
+        eprintln!("delta {delta:e}: residual {r:e} (unshifted {r0:e})");
+        assert!(
+            r >= 0.99 * delta * sad.scale,
+            "delta {delta:e}: residual {r:e} misses the shift"
+        );
+    }
+}

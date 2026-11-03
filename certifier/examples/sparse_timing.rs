@@ -1,5 +1,6 @@
 //! Times the parts of one sparse-ldos proof attempt: operator, assembly,
-//! symbolic analysis, one numeric LDL^H, and the verified residual.
+//! symbolic analysis, one binary64 LDL^H (an inertia count), the
+//! double-double LDL^H witness, and its verified residual.
 //! Not part of the certificate.
 //!
 //! cargo run --release --example sparse_timing -- SPEC.json Y [threads] [beta]
@@ -10,7 +11,7 @@ use certify::dense_assemble::Coefs;
 use certify::dense_bound::peak_rss_gb;
 use certify::inputs::parse_dual;
 use certify::sparse_bound::{
-    Factorizer, HermCsc, Layout, assemble, attempt, equilibrate, residual_bound, shifted,
+    Factorizer, HermCsc, Layout, assemble, attempt, equilibrate, residual_bound_dd, shifted,
 };
 use certify::sparse_input::{helmholtz, parse_sparse_spec};
 
@@ -54,16 +55,15 @@ fn main() {
     let r = attempt(&sad, &fz, sigma, false).expect("attempt");
     lap("factor", &mut t0);
     let (val, _) = shifted(&sad.k, sigma).expect("shift");
-    let lv = fz.factor(&val).expect("factor");
-    let w = fz.extract(&lv).expect("extract");
-    lap("factor2", &mut t0);
+    let w = fz.factor_dd(&val).expect("dd factor");
+    lap("dd factor", &mut t0);
     let h = HermCsc {
         n: sad.k.n,
         col_ptr: sad.k.col_ptr.clone(),
         row: sad.k.row.clone(),
         val,
     };
-    let res = residual_bound(&h, &w, threads).expect("residual");
+    let res = residual_bound_dd(&h, &w, threads).expect("residual");
     lap("residual", &mut t0);
     let r2: Option<f64> = Some(res);
     println!(

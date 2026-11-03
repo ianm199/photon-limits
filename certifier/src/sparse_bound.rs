@@ -12,8 +12,11 @@
 //! positive eigenvalues (n = dimension of the field variable), Z^H F(y) Z is
 //! positive definite.
 //!
-//! The witness: H~ = fl(K~ - sigma I) is factored by faer as X D X^H
-//! (unpivoted supernodal LDL^H in the node ordering of `Factorizer::new`). X D X^H has the
+//! The witness: H~ = fl(K~ - sigma I) is factored as X D X^H, unpivoted
+//! supernodal LDL^H in the node ordering of `Factorizer::new`, in
+//! double-double (`dd_ldl`), so X and D are unevaluated sums of two binary64
+//! numbers. faer's binary64 factorization of the same matrix only steers the
+//! shift search. X D X^H has the
 //! inertia of D by Sylvester's law, so at most m_c of its eigenvalues are
 //! negative when D has at most m_c negative entries. Weyl gives
 //! lambda_i(K) >= lambda_i(X D X^H) + sigma - ||K - sigma I - X D X^H||, and
@@ -356,6 +359,23 @@ pub fn equilibrate(sad: &mut Saddle) -> Result<(), CertError> {
             }
         })
         .collect();
+    congruence(sad, &s)
+}
+
+/// Replaces K~ by S K~ S for a diagonal S of powers of two (s[i] in the
+/// original ordering). Each entry and its error bound scale exactly, so
+/// S K S has the inertia of K and the error bounds stay valid; a product
+/// that would leave the normal range is refused.
+pub fn congruence(sad: &mut Saddle, s: &[f64]) -> Result<(), CertError> {
+    let n = sad.k.n;
+    if s.len() != n
+        || s.iter()
+            .any(|&x| !(x > 0.0 && x.is_finite() && x == (2.0f64).powi(x.log2().round() as i32)))
+    {
+        return Err(CertError::Numerical(
+            "scaling must be positive powers of two".into(),
+        ));
+    }
     let mut norm = SymNormAcc::new(n);
     let mut scale = 0.0f64;
     for c in 0..n {
@@ -791,26 +811,114 @@ fn add_term(acc: &mut RowAcc, i: usize, x: &Split, q: &Q) {
     acc.cnt[i] += 1;
 }
 
-/// Rigorous upper bound on ||X D X^H - P H P^T||_2, H given by its lower
-/// triangle in the original ordering, X unit lower with strict part `w.x`.
+/// Rigorous upper bound on ||X D X^H - P H P^T||_2 for a double-double
+/// witness (`residual_entries_dd`): the smaller of `SymNormAcc` on |R~| plus
+/// the entry errors, and the Collatz-Wielandt bound on rho(|R~| + error).
+pub fn residual_bound_dd(h: &HermCsc, w: &WitnessDd, threads: usize) -> Result<f64, CertError> {
+    let n = h.n;
+    let entries = residual_entries_dd(h, w, threads)?;
+    let mut res = SymNormAcc::new(n);
+    let mut errn = SymNormAcc::new(n);
+    let mut trip: Vec<(usize, usize, f64)> = Vec::with_capacity(entries.len());
+    for e in &entries {
+        let r = e.re.abs() + e.im.abs();
+        res.add(e.i, e.j, r);
+        errn.add(e.i, e.j, e.err);
+        trip.push((e.i, e.j, r + e.err));
+    }
+    let rho = spectral_bound(n, &trip)?;
+    let plain = res.bound()? + errn.bound()?;
+    Ok(plain.min(rho))
+}
+
+/// One lower entry (i >= j, permuted ordering) of the computed residual
+/// R~ = fl(X D X^H - P H P^T), with `err` bounding |R_ij - R~_ij| where R~_ij
+/// = re + i im and R_ij is the exact residual entry.
+#[derive(Clone, Copy, Debug)]
+pub struct ResEntry {
+    pub i: usize,
+    pub j: usize,
+    pub re: f64,
+    pub im: f64,
+    pub err: f64,
+}
+
+/// q = d conj(x_j) for a double-double pair d = dh + dl, x_j = xh + xl:
+/// `q` holds dh conj(xh) exactly as hi + lo, `b` = fl(dh conj(xl) +
+/// dl conj(xh)), and `rest` bounds |q_exact - (q + b)|_1.
+struct QDd {
+    q: Q,
+    b: c64,
+    rest: f64,
+}
+
+impl QDd {
+    fn new(dh: f64, dl: f64, xh: &Split, xl: c64) -> Self {
+        let q = Q::new(dh, xh);
+        let b = c64::new(dh * xl.re + dl * xh.re, -(dh * xl.im) - dl * xh.im);
+        let xl1 = xl.re.abs() + xl.im.abs();
+        // Each part of b is two products and one sum: error at most
+        // gamma_2 of their moduli. The omitted dl conj(xl) adds |dl| |xl|_1.
+        let rest = 2.0 * 2.0 * U * (dh.abs() * xl1 + dl.abs() * xh.m1) + dl.abs() * xl1;
+        Self { q, b, rest }
+    }
+}
+
+/// Adds x_i q for x_i = xh + xl and q from `QDd`: the hi-hi part as
+/// `add_term`, the products xh b and xl q_hi rounded once into the low
+/// parts, their magnitudes into `pm` and the omitted terms
+/// xh (q - q_hi - q_lo - b) + xl (q - q_hi) into `er`.
+#[inline]
+fn add_term_dd(
+    acc: &mut RowAcc,
+    pm: &mut [f64],
+    er: &mut [f64],
+    i: usize,
+    xh: &Split,
+    xl: c64,
+    qd: &QDd,
+) {
+    add_term(acc, i, xh, &qd.q);
+    let (b, q) = (qd.b, &qd.q);
+    acc.lo_re[i] += (xh.re * b.re - xh.im * b.im) + (xl.re * q.rh - xl.im * q.ih);
+    acc.lo_im[i] += (xh.re * b.im + xh.im * b.re) + (xl.re * q.ih + xl.im * q.rh);
+    let xl1 = xl.re.abs() + xl.im.abs();
+    let b1 = b.re.abs() + b.im.abs();
+    let qh1 = q.rh.abs() + q.ih.abs();
+    let ql1 = q.rl.abs() + q.il.abs();
+    pm[i] += xh.m1 * b1 + xl1 * qh1;
+    er[i] += xh.m1 * qd.rest + xl1 * (ql1 + b1 + qd.rest);
+}
+
+/// The lower entries of R = X D X^H - P H P^T for a double-double witness
+/// X = X_hi + X_lo, D = D_hi + D_lo, H given by its lower triangle in the
+/// original ordering, each with a rigorous bound on its rounding.
 ///
-/// Each lower entry R_ij (i >= j) is -h_ij + sum_{k <= j} x_ik d_k
-/// conj(x_jk), x_jj = 1, accumulated per real part as s + low: q = d_k
-/// conj(x_jk) is exact as hi + lo (TwoProduct); the products of x_ik with
-/// q's hi parts are exact (TwoProduct), their leading parts summed by
-/// TwoSum into s, and every error term plus the products with q's lo parts
-/// (each below u of its term) summed plainly into low.
+/// Each R_ij (i >= j) is -h_ij + sum_k x_ik d_k conj(x_jk), x_jj = 1. Per
+/// term, q = d_k conj(x_jk) splits as d_hi conj(x_hi) (exact as hi + lo by
+/// TwoProduct), b = fl(d_hi conj(x_lo) + d_lo conj(x_hi)), and a remainder
+/// bounded by `QDd::rest`. x_hi times q's hi parts is exact by TwoProduct,
+/// its leading parts summed by TwoSum into s; every error term, x_hi times
+/// q's lo parts, x_hi b and x_lo q_hi (each rounded once) go plainly into
+/// low; x_hi times the remainder and x_lo times (q_lo + b + remainder) are
+/// omitted and bounded.
 ///
-/// Error per real part, with N terms and M = sum |x_ik|_1 |q|_1 + |h_ij|_1:
-/// the final fl(s + low) costs u |v|; the products with q lo, 2 u^2 M; the
-/// plain sum of low, whose parts total at most (2N + 4) u M (TwoProduct and
-/// TwoSum errors are at most u of their inputs, which the partial sums
-/// bound by M), gamma_{4N} of that. We charge 2 u |v| + gamma_bound(4N + 8)
-/// (2N + 8) u M per part, plus 16 (N + 1) 2^-1074 for underflow in the
-/// TwoProducts. Columns are processed independently and in parallel; each
-/// entry's value depends only on its own fixed summation order.
+/// Error per entry, with N terms, M = sum |x_hi|_1 |d_hi conj(x_hi)|_1 +
+/// |h_ij|_1, PM the moduli of the once-rounded dd products and ER the
+/// omitted terms: the final fl(s + low) costs u |v| per part; the products,
+/// u PM; the plain sum of low, whose items total at most (2N + 8) u M + PM
+/// (1 + u) and each pass through at most 4N + 7 additions, gamma_{6N + 16}
+/// of that; and ER. We charge 2 u |v| + 2 (gamma_bound(6N + 16) ((2N + 8)
+/// u M + 2 PM) + 2 u PM + 2 ER) plus 64 (N + 1) 2^-1074 for underflow.
+/// docs/certifier-sharpening.md has the derivation. Columns are processed
+/// independently and in parallel; each entry's value depends only on its
+/// own fixed summation order.
 #[allow(clippy::needless_range_loop)]
-pub fn residual_bound(h: &HermCsc, w: &Witness, threads: usize) -> Result<f64, CertError> {
+pub fn residual_entries_dd(
+    h: &HermCsc,
+    w: &WitnessDd,
+    threads: usize,
+) -> Result<Vec<ResEntry>, CertError> {
     let n = h.n;
     let x = &w.x;
     if x.n != n || w.d.len() != n {
@@ -818,8 +926,10 @@ pub fn residual_bound(h: &HermCsc, w: &Witness, threads: usize) -> Result<f64, C
     }
     const BIG: f64 = 1e280;
     let big = |v: f64| v.abs() >= BIG || !v.is_finite();
-    if w.d.iter().any(|&v| big(v))
-        || x.val.iter().any(|v| big(v.re) || big(v.im))
+    if w.d.iter().chain(&w.d_lo).any(|&v| big(v))
+        || w.d_lo.len() != n
+        || w.x_lo.len() != x.val.len()
+        || x.val.iter().chain(&w.x_lo).any(|v| big(v.re) || big(v.im))
         || h.val.iter().any(|v| big(v.re) || big(v.im))
     {
         return Err(CertError::Numerical(
@@ -891,8 +1001,10 @@ pub fn residual_bound(h: &HermCsc, w: &Witness, threads: usize) -> Result<f64, C
     let parts = crate::par::par_map(
         bounds.len() - 1,
         threads,
-        |t| -> Result<Vec<(usize, usize, f64, f64)>, CertError> {
+        |t| -> Result<Vec<ResEntry>, CertError> {
             let mut acc = RowAcc::new(n);
+            let mut pm = vec![0.0f64; n];
+            let mut er = vec![0.0f64; n];
             let mut out = Vec::new();
             for j in bounds[t]..bounds[t + 1] {
                 for &(i, v) in &hp[j] {
@@ -905,30 +1017,34 @@ pub fn residual_bound(h: &HermCsc, w: &Witness, threads: usize) -> Result<f64, C
                 let dj = w.d[j];
                 acc.touch(j);
                 acc.add_re(j, dj);
+                acc.lo_re[j] += w.d_lo[j];
+                pm[j] += w.d_lo[j].abs();
                 acc.mag[j] += dj.abs();
                 acc.cnt[j] += 1;
                 let one = Split::new(c64::new(1.0, 0.0));
-                let qj = Q::new(dj, &one);
+                let qj = QDd::new(dj, w.d_lo[j], &one, c64::new(0.0, 0.0));
                 for q in x.col_ptr[j]..x.col_ptr[j + 1] {
                     let i = x.row[q];
                     acc.touch(i);
-                    add_term(&mut acc, i, &xs[q], &qj);
+                    add_term_dd(&mut acc, &mut pm, &mut er, i, &xs[q], w.x_lo[q], &qj);
                 }
                 for &(k, pos) in &row_k[row_ptr[j]..row_ptr[j + 1]] {
-                    let qv = Q::new(w.d[k], &xs[pos]);
+                    let qv = QDd::new(w.d[k], w.d_lo[k], &xs[pos], w.x_lo[pos]);
                     // rows i >= j of column k start at pos (x_jk itself).
                     for pq in pos..x.col_ptr[k + 1] {
                         let i = x.row[pq];
                         acc.touch(i);
-                        add_term(&mut acc, i, &xs[pq], &qv);
+                        add_term_dd(&mut acc, &mut pm, &mut er, i, &xs[pq], w.x_lo[pq], &qv);
                     }
                 }
                 let touched = std::mem::take(&mut acc.touched);
                 for &i in &touched {
                     let nterm = acc.cnt[i] as usize + 1;
-                    let g = gamma_bound(4 * nterm + 8)?;
-                    let low_err = g * (2 * nterm + 8) as f64 * U * acc.mag[i];
-                    let under = 16.0 * (nterm as f64 + 1.0) * TINY;
+                    let g = gamma_bound(6 * nterm + 16)?;
+                    let low_err = g * ((2 * nterm + 8) as f64 * U * acc.mag[i] + 2.0 * pm[i])
+                        + 2.0 * U * pm[i]
+                        + 2.0 * er[i];
+                    let under = 32.0 * (nterm as f64 + 1.0) * TINY;
                     let vr = acc.s_re[i] + acc.lo_re[i];
                     let vi = acc.s_im[i] + acc.lo_im[i];
                     let r = vr.abs() + vi.abs();
@@ -936,12 +1052,20 @@ pub fn residual_bound(h: &HermCsc, w: &Witness, threads: usize) -> Result<f64, C
                     if !r.is_finite() || !e.is_finite() {
                         return Err(CertError::Numerical("non-finite residual".into()));
                     }
-                    out.push((i, j, r, e));
+                    out.push(ResEntry {
+                        i,
+                        j,
+                        re: vr,
+                        im: vi,
+                        err: e,
+                    });
                     acc.s_re[i] = 0.0;
                     acc.lo_re[i] = 0.0;
                     acc.s_im[i] = 0.0;
                     acc.lo_im[i] = 0.0;
                     acc.mag[i] = 0.0;
+                    pm[i] = 0.0;
+                    er[i] = 0.0;
                     acc.cnt[i] = 0;
                     acc.mark[i] = false;
                 }
@@ -951,19 +1075,11 @@ pub fn residual_bound(h: &HermCsc, w: &Witness, threads: usize) -> Result<f64, C
             Ok(out)
         },
     );
-    let mut res = SymNormAcc::new(n);
-    let mut errn = SymNormAcc::new(n);
-    let mut trip: Vec<(usize, usize, f64)> = Vec::new();
+    let mut all = Vec::new();
     for part in parts {
-        for (i, j, r, e) in part? {
-            res.add(i, j, r);
-            errn.add(i, j, e);
-            trip.push((i, j, r + e));
-        }
+        all.extend(part?);
     }
-    let rho = spectral_bound(n, &trip)?;
-    let plain = res.bound()? + errn.bound()?;
-    Ok(plain.min(rho))
+    Ok(all)
 }
 
 /// fl(K~ - sigma I) values and the bound on the diagonal rounding.
@@ -993,8 +1109,10 @@ pub struct Attempt {
     pub proven: bool,
 }
 
-/// Factors fl(K~ - sigma I) and checks the inertia argument. Returns None
-/// when faer fails.
+/// Factors fl(K~ - sigma I). Without `with_residual`: binary64 LDL^H, whose
+/// negative pivots only steer the shift search. With it: the double-double
+/// witness of `Factorizer::factor_dd`, its negative pivots and its verified
+/// residual, which is the proof. Returns None when a factorization fails.
 pub fn attempt(
     sad: &Saddle,
     fz: &Factorizer,
@@ -1002,20 +1120,33 @@ pub fn attempt(
     with_residual: bool,
 ) -> Result<Option<Attempt>, CertError> {
     let (val, e_shift) = shifted(&sad.k, sigma)?;
-    let Some(lv) = fz.factor(&val) else {
+    if !with_residual {
+        let Some(lv) = fz.factor(&val) else {
+            return Ok(None);
+        };
+        let w = fz.extract(&lv)?;
+        let negatives =
+            w.d.iter()
+                .filter(|x| {
+                    !matches!(
+                        (**x).partial_cmp(&0.0),
+                        Some(std::cmp::Ordering::Greater | std::cmp::Ordering::Equal)
+                    )
+                })
+                .count();
+        return Ok(Some(Attempt {
+            sigma,
+            negatives,
+            residual: f64::NAN,
+            total_err: f64::NAN,
+            proven: false,
+        }));
+    }
+    let Ok(w) = fz.factor_dd(&val) else {
         return Ok(None);
     };
-    let w = fz.extract(&lv)?;
-    let negatives =
-        w.d.iter()
-            .filter(|x| {
-                !matches!(
-                    (**x).partial_cmp(&0.0),
-                    Some(std::cmp::Ordering::Greater | std::cmp::Ordering::Equal)
-                )
-            })
-            .count();
-    if negatives > sad.m_c || !with_residual {
+    let negatives = w.negatives();
+    if negatives > sad.m_c {
         return Ok(Some(Attempt {
             sigma,
             negatives,
@@ -1030,7 +1161,7 @@ pub fn attempt(
         row: sad.k.row.clone(),
         val,
     };
-    let residual = residual_bound(&h, &w, fz.threads)?;
+    let residual = residual_bound_dd(&h, &w, fz.threads)?;
     // Rounded-up sum of the three error terms (each nonnegative): the
     // floating sum times (1 + 4u) exceeds the exact sum.
     let total_err = (sad.err_norm + e_shift + residual) * (1.0 + 4.0 * U);
@@ -1091,5 +1222,163 @@ pub fn spectral_bound(n: usize, trip: &[(usize, usize, f64)]) -> Result<f64, Cer
         Ok(b)
     } else {
         Err(CertError::Numerical("non-finite norm bound".into()))
+    }
+}
+
+/// A double-double witness in the permuted ordering: X = X_hi + X_lo unit
+/// lower (strict parts in `x` and `x_lo`, same pattern), D = d + d_lo, and
+/// inv_perm[old] = new.
+pub struct WitnessDd {
+    pub x: HermCsc,
+    pub x_lo: Vec<c64>,
+    pub d: Vec<f64>,
+    pub d_lo: Vec<f64>,
+    pub inv_perm: Vec<usize>,
+}
+
+impl WitnessDd {
+    /// Negative pivots: d + d_lo < 0 exactly. fl(d + d_lo) has the sign of
+    /// the exact sum, and is zero only when the sum is.
+    pub fn negatives(&self) -> usize {
+        self.d
+            .iter()
+            .zip(&self.d_lo)
+            .filter(|&(&h, &l)| {
+                !matches!(
+                    (h + l).partial_cmp(&0.0),
+                    Some(std::cmp::Ordering::Greater | std::cmp::Ordering::Equal)
+                )
+            })
+            .count()
+    }
+}
+
+impl Factorizer {
+    fn supernodal(
+        &self,
+    ) -> Result<
+        &faer::sparse::linalg::cholesky::supernodal::SymbolicSupernodalCholesky<usize>,
+        CertError,
+    > {
+        match self.symbolic.raw() {
+            SymbolicCholeskyRaw::Supernodal(sn) => Ok(sn),
+            SymbolicCholeskyRaw::Simplicial(_) => {
+                Err(CertError::Numerical("expected a supernodal factor".into()))
+            }
+        }
+    }
+
+    /// The forward permutation (new -> old) and its inverse.
+    fn perms(&self, n: usize) -> Result<(Vec<usize>, Vec<usize>), CertError> {
+        let mut fwd: Vec<usize> = (0..n).collect();
+        if let Some(p) = self.symbolic.perm() {
+            fwd = p.arrays().0.to_vec();
+        }
+        let mut inv = vec![usize::MAX; n];
+        for (new, &old) in fwd.iter().enumerate() {
+            if old >= n || inv[old] != usize::MAX {
+                return Err(CertError::Numerical("invalid permutation".into()));
+            }
+            inv[old] = new;
+        }
+        Ok((fwd, inv))
+    }
+
+    /// LDL^H of the matrix with this pattern and values `val`, computed in
+    /// double-double by `dd_ldl` on this symbolic structure, as a witness.
+    pub fn factor_dd(&self, val: &[c64]) -> Result<WitnessDd, CertError> {
+        let n = self.col_ptr.len() - 1;
+        let sn = self.supernodal()?;
+        let (_, inv) = self.perms(n)?;
+        let mut a: crate::dd_ldl::PermLower = vec![Vec::new(); n];
+        for j in 0..n {
+            for q in self.col_ptr[j]..self.col_ptr[j + 1] {
+                let (pr, pc) = (inv[self.row[q]], inv[j]);
+                let v = val[q];
+                if pr >= pc {
+                    a[pc].push((pr, v));
+                } else {
+                    a[pr].push((pc, v.conj()));
+                }
+            }
+        }
+        let ns = sn.n_supernodes();
+        let mut begin = Vec::with_capacity(ns + 1);
+        let mut pat_ptr = vec![0usize];
+        let mut pat = Vec::new();
+        for s in 0..ns {
+            let node = sn.supernode(s);
+            begin.push(node.start());
+            pat.extend_from_slice(node.pattern());
+            pat_ptr.push(pat.len());
+        }
+        begin.push(n);
+        let st = crate::dd_ldl::Structure {
+            n,
+            begin,
+            pat_ptr,
+            pat,
+        };
+        let fac = crate::dd_ldl::factor(&st, &a, self.threads)?;
+        let mut d = vec![0.0f64; n];
+        let mut d_lo = vec![0.0f64; n];
+        let mut col_ptr = Vec::with_capacity(n + 1);
+        let mut row = Vec::new();
+        let mut xv = Vec::new();
+        let mut xl = Vec::new();
+        col_ptr.push(0);
+        for s in 0..ns {
+            let (b, e) = (st.begin[s], st.begin[s + 1]);
+            let nc = e - b;
+            let p = &st.pat[st.pat_ptr[s]..st.pat_ptr[s + 1]];
+            let nr = nc + p.len();
+            let blk = &fac.blocks[s];
+            if blk.len() != nr * nc {
+                return Err(CertError::Numerical("unexpected supernode layout".into()));
+            }
+            for jj in 0..nc {
+                let z = blk[jj * nr + jj];
+                d[b + jj] = z.re.h;
+                d_lo[b + jj] = z.re.l;
+                let mut push = |r: usize, z: crate::dd_ldl::Zd| -> Result<(), CertError> {
+                    if !(z.re.finite() && z.im.finite()) {
+                        return Err(CertError::Numerical("non-finite factor entry".into()));
+                    }
+                    row.push(r);
+                    xv.push(c64::new(z.re.h, z.im.h));
+                    xl.push(c64::new(z.re.l, z.im.l));
+                    Ok(())
+                };
+                for ii in jj + 1..nc {
+                    push(b + ii, blk[jj * nr + ii])?;
+                }
+                for (q, &r) in p.iter().enumerate() {
+                    if r < e || r >= n {
+                        return Err(CertError::Numerical(
+                            "supernode row outside lower triangle".into(),
+                        ));
+                    }
+                    push(r, blk[jj * nr + nc + q])?;
+                }
+                col_ptr.push(row.len());
+            }
+        }
+        if col_ptr.len() != n + 1 {
+            return Err(CertError::Numerical(
+                "factor does not cover the matrix".into(),
+            ));
+        }
+        Ok(WitnessDd {
+            x: HermCsc {
+                n,
+                col_ptr,
+                row,
+                val: xv,
+            },
+            x_lo: xl,
+            d,
+            d_lo,
+            inv_perm: inv,
+        })
     }
 }
