@@ -1,0 +1,53 @@
+[     8.70 s, rss 0.7 GB] read inputs: n_px = 6400, complex size 6401
+[    11.21 s, rss 1.2 GB] allocated work matrix
+[    29.00 s, rss 1.2 GB] factor at s0 = -2.927e-3: ok
+[    41.51 s, rss 1.3 GB] block Krylov estimate after 48 vectors
+[    41.60 s, rss 1.3 GB] inverse iteration estimate lambda_min = 2.699099e-4
+[    55.70 s, rss 1.3 GB] factor at s = 2.699098464e-4: ok
+[    70.50 s, rss 1.3 GB] factor at s = 2.701734302e-4: failed
+[   152.60 s, rss 1.3 GB] residual: computed 1.013e-12, rounding 6.848e-13 (rho(|L||L|^T) <= 3.084e3)
+[   152.60 s, rss 1.3 GB] F_nu: lambda_min estimate 2.699099e-4, proven >= 2.699098e-4
+[   169.70 s, rss 1.3 GB] factor at s0 = -1.218e-5: ok
+[   225.21 s, rss 1.3 GB] block Krylov estimate after 192 vectors
+[   225.30 s, rss 1.3 GB] inverse iteration estimate lambda_min = 1.870408e-8
+[   234.62 s, rss 1.3 GB] factor at s = 1.084152186e-8: failed
+[   247.10 s, rss 1.3 GB] factor at s = -4.419635450e-8: ok
+[   269.10 s, rss 1.3 GB] factor at s = -1.667741632e-8: ok
+[   279.80 s, rss 1.3 GB] factor at s = -2.917947228e-9: ok
+[   289.91 s, rss 1.3 GB] factor at s = 3.961787317e-9: ok
+[   302.10 s, rss 1.3 GB] factor at s = 7.401654589e-9: ok
+[   312.41 s, rss 1.3 GB] factor at s = 9.121588226e-9: ok
+[   324.40 s, rss 1.3 GB] factor at s = 9.981555044e-9: ok
+[   336.20 s, rss 1.3 GB] factor at s = 1.041153845e-8: failed
+[   346.80 s, rss 1.3 GB] factor at s = 1.019654675e-8: failed
+[   357.91 s, rss 1.3 GB] factor at s = 1.008905090e-8: failed
+[   370.20 s, rss 1.3 GB] factor at s = 1.003530297e-8: failed
+[   383.90 s, rss 1.3 GB] factor at s = 1.000842901e-8: failed
+[   399.30 s, rss 1.3 GB] factor at s = 9.994992025e-9: ok
+[   413.00 s, rss 1.3 GB] factor at s = 1.000171052e-8: failed
+[   500.00 s, rss 1.3 GB] residual: computed 8.499e-15, rounding 2.847e-15 (rho(|L||L|^T) <= 1.282e1)
+[   500.00 s, rss 1.3 GB] F(y): lambda_min estimate 1.000171e-8, proven >= 9.994972e-9
+[   500.00 s, rss 1.3 GB] done; peak rss 1.3 GB
+	Command being timed: "src/certifier/target/release/certify dense-ldos --spec in/ldos-L2-imchi2-k.json --g in/ldos-L2.G.c128 --threads 16 --y runs/20261103T004334Z-H100SXM-l1route-fft-L2-imchi2-old/y.npy"
+	User time (seconds): 447.20
+	System time (seconds): 16.56
+	Percent of CPU this job got: 92%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 8:20.98
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1367300
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 6693159
+	Voluntary context switches: 71734
+	Involuntary context switches: 276454
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 200
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

@@ -380,6 +380,135 @@ iteration counts unchanged:
 | 6.5 | 8 × H200 | about 96 | 100–130 | 2.7–3.5 h | $115–150 |
 | 7 | 8 × H200 | about 150 | 100–130 | 4.2–5.4 h | $180–230 |
 
+## FFT products in the solver (2026-11-03)
+
+**3λ now runs 4.62 s per iteration on one H100 SXM, down from 9.05 s.** Both
+numbers come from the same pod. Every gate certifies the same bound as the
+old code, to 1e-9 relative, in the same number of iterations or one fewer,
+with one exception: 1λ Im χ 1e-2 took one more (87 against 86). The original
+H100 gate also took 87 there. Pod cost $3.75 (slot ipm-fft, 0.94 h).
+
+**How.** G = T + U Vᴴ. T is the symmetric block-Toeplitz part of G, applied
+by zero-padded 2D FFTs. U Vᴴ is the remainder G − T, which PML reflections
+make smooth over the region, so it has low rank. Rank for a tail below
+1e-14 ‖G‖_F: 69 at 1λ and 104 at 2λ. The solver finds U Vᴴ at startup against the dense K and checks
+kmul and khmul against the GEMM on a random block. The check gives 2e-15
+at 1λ and 4e-15 at 2λ, so the products equal the GEMM to roundoff.
+`--gop dense` keeps the GEMM path. The iteration was also restructured
+around K products:
+
+- U = dS·W is formed from K products: A*(dy)·W = [γ ∘ (K W); 0] + Kᴴ diag(γ̄) W[:N].
+  dX = −Herm(X U) + σμW − X and the corrector term Herm(dXa Ua) then cost
+  one GEMM each. The old code needed two.
+- The dual residual stays at θ·R0, with R0 = A*(y0) − S0 − C (diagonal
+  plus the s row and column). θ shrinks by (1 − ad) at each step, and each
+  new S is built from y as A*(y) − C − θ·R0. A(Herm(X Rd W)) then comes
+  from diagonals of K X W and K W X, with no product.
+- W = S⁻¹ comes from one cuSOLVER `potrs` against the identity. The old
+  code used a TRSM plus a GEMM.
+- The Schur triangular solves use the Fortran-ordered transpose of the
+  factor, so `solve_triangular` no longer copies it.
+
+Per iteration, that takes about 14.5 GEMM-equivalents down to about 5,
+plus 6 FFT K products.
+
+**Gates.** Run on H100 SXM, old code (`git show 5c12c64:ipm/ldos_ipm_gpu.py`)
+against new, on the same G and spec, with each dual certified by
+`certify dense-ldos` on the pod CPU. None needed a correction.
+
+| Case | Old: iterations, certified | New: iterations, certified | λ_min lower bound (new) |
+|---|---|---|---:|
+| 1λ, Im χ 1e-2, ε 1e-10 | 86, 3.8100939961 | 87, 3.8100939962 | 9.7e-11 |
+| 1λ, Im χ 1e-4, ε 2e-11 | 62, 4.5733051356 | 61, 4.5733051354 | 1.6e-11 |
+| 2λ, Im χ 1e-2, ε 1e-8 | 72, 12.693390767 | 71, 12.693390779 | 1.0e-8 |
+| 2λ, Im χ 1e-4, ε 1e-12, X₀ 1e5 | 94, η 205.1162954 (cert lost when the pod ended) | 92, **205.1162948** | 7.9e-13 |
+
+The 2λ low-loss rows use the desktop G (a39a4b88). The published 205.11629
+came from a pod-built G (a010951f), so the bounds agree to 1e-9 there and
+are not bit-comparable.
+
+**3λ timing** (H100 SXM, Im χ 1e-2, iterations 1–5 from a 1000·I start):
+
+| Code | Seconds per iteration |
+|---|---:|
+| Old (5c12c64) | 9.05 |
+| New, `--gop dense` (restructure only) | 8.0 |
+| New, FFT products | **4.62** |
+| New, FFT products, `--lowmem` | 5.32 |
+
+Phases of one FFT iteration at 3λ (5.1 s, from the `phase_s` trace field):
+W 0.62, Schur build 0.51, Schur Cholesky 0.42, predictor 1.14, step-length
+Lanczos 0.68 (4 calls × 33 matvecs), corrector term 0.64, corrector 0.77,
+update and Cholesky of X and S 0.29. Three ZGEMMs, `potrs` and three
+Cholesky factorizations make up about 2.8 s. Most of the rest is
+elementwise work and Lanczos.
+
+The 3λ timing ran on a G that was only partly written, because the builder
+on this pod was too slow to finish (the sha did not match ae819eac). The
+remainder rank was therefore capped at 128 (`bench_worker.py
+--lr-rank-cap`). Time per iteration does not depend on the values of G, but
+it does depend on that rank. The uncapped run on the same broken G, with
+rank 1596, took 5.27 s. Falsifier for the cap: a real 3λ G whose remainder
+needs rank above about 200 for 1e-14. The 1λ-to-2λ trend (69 to 104)
+predicts about 130.
+
+**`--lowmem` changed meaning.** It now recomputes the X and S factors and
+K·W and keeps the Schur factor on the GPU. `--schur-host` keeps the factor
+in host RAM as before. At 2λ the old host path ran 16 s per iteration under
+pod CPU contention (certifiers and the G builder), against 1.14 s in an
+earlier uncontended run. That run (`*-L2-imchi2-fftlow`) hit its time limit
+and is not a result. 4λ memory with the new `--lowmem` has not been measured.
+The GPU-resident Schur factor adds 2 matrix units (21 GB) over the old peak
+of 140 GB, so the H200 may need `--schur-host`.
+
+**Claims checked on the way** (confidence before the test, then the verdict):
+
+- The remainder G − T is low rank (0.6): confirmed at 1λ and 2λ (69, 104).
+- FFT products match the GEMM to ≤ 1e-13 (0.85): confirmed, 2e-15 and
+  4e-15. The startup check caught a conjugation bug in Qᴴ Δ on its first
+  run (error 8e-7).
+- The structured residual θ·R0 tracks the computed Rd to roundoff (0.9):
+  **refuted** in the first version, which updated S as S + ad·dS. After θ
+  reached 0, roundoff accumulated in S with nothing correcting it, and
+  dinf grew to 1e-10 at 2λ. The old code holds 7.7e-16. That raised the 2λ
+  dual by 1.5e-8 relative (12.6933909535). Building S from y fixed it: dinf
+  9e-18 at 1λ, and every gate matches.
+- 3λ at or below 5.2 s per iteration (0.65): confirmed, 4.62 s.
+
+**Projections** (per-iteration time scaled as n³ from the 3λ 4.62 s,
+fp64 peak the same on H100 and H200, 70% efficiency on 8 GPUs):
+
+| Case | Hardware | Seconds per iteration | Iterations | Wall | Cost |
+|---|---|---:|---:|---:|---:|
+| 4λ, Im χ 1e-4 (low loss) | 1 × H200 | 26–30 (old: 83) | 110–130 | 0.8–1.1 h solve, about 1.4 h with G build and certifier | $7–8 (old about $18) |
+| 5λ | 2 × H200 | about 71 | about 125 | about 2.5 h | about $26 (old about $53) |
+| 6.5λ | 8 × H200 | about 85 | 80–130 | 1.9–3.1 h | $80–130 (old $165–270) |
+| 7λ | 8 × H200 | about 133 | 80–130 | 3.0–4.8 h | $125–205 (old $250–410) |
+
+6.5λ and 7λ still need distributed dense algebra. Memory is about 10–11
+matrix units, against 10–13 before: Rd and the triangular inverse of the
+S factor no longer take a unit each.
+
+**Fast loop.** `ipm/bench_worker.py` loads one instance once, then reruns
+a few iterations every time the solver file changes. It writes
+`bench.jsonl` lines with per-iteration seconds, phase times and Lanczos
+matvec counts: 34 s per cycle at 3λ on a warm pod. Every trace line now
+carries `phase_s`, `lanczos` and `rd_err`.
+
+**Next levers, by measured share.** Step-length Lanczos, 0.68 s (13%):
+fewer vectors per cycle, or a looser tolerance with the Cholesky backtrack
+as the guard. Predictor overhead, about 0.4 s above its one GEMM: A(W) and
+the R0 terms in row chunks. Mixed precision for the early iterations, not
+yet started. Dropping the dense K, since A and A* could read the Toeplitz
+kernel. A 3λ G cached off the pod, so the next timing session skips the
+build.
+
+Runs: runs/20261103T004334Z-H100SXM-l1route-fft-*,
+runs/20261103T010534Z-H100SXM-l1route-fft-*,
+runs/20261103T010302Z-…-L3-timing-v2-*,
+runs/20261103T012935Z-…-L3-bench-cap128,
+runs/20261103T013300Z-…-L3-bench-cap128-lowmem.
+
 ## 7λ design: the dense route
 
 Ian chose dense first for 6.5λ and 7λ. A separate agent builds the sparse

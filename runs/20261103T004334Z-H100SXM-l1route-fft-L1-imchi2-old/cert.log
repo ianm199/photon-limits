@@ -1,0 +1,30 @@
+[     0.60 s, rss 0.1 GB] read inputs: n_px = 1600, complex size 1601
+[     0.79 s, rss 0.1 GB] allocated work matrix
+[    15.89 s, rss 0.1 GB] residual: computed 4.967e-13, rounding 2.451e-13 (rho(|L||L|^T) <= 1.104e3)
+[    15.89 s, rss 0.1 GB] F_nu: lambda_min estimate 2.632638e-4, proven >= 2.632628e-4
+[    28.19 s, rss 0.2 GB] residual: computed 1.113e-15, rounding 6.843e-16 (rho(|L||L|^T) <= 3.082e0)
+[    28.20 s, rss 0.2 GB] F(y): lambda_min estimate 1.000002e-10, proven >= 9.720455e-11
+[    28.20 s, rss 0.2 GB] done; peak rss 0.2 GB
+	Command being timed: "src/certifier/target/release/certify dense-ldos --spec in/ldos-L1-imchi2.json --g in/ldos-L1.G.c128 --threads 16 --y runs/20261103T004334Z-H100SXM-l1route-fft-L1-imchi2-old/y.npy"
+	User time (seconds): 8.55
+	System time (seconds): 0.43
+	Percent of CPU this job got: 31%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:28.29
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 162572
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 128276
+	Voluntary context switches: 1226
+	Involuntary context switches: 6590
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 32
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

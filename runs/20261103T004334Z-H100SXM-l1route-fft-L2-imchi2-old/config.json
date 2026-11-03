@@ -1,0 +1,1 @@
+{"solver": "src/ipm/ldos_ipm_gpu_before.py", "spec": "ldos-L2-imchi2-k.json", "predicted_s": 200, "time_limit_s": 400, "max_iter": 150, "args": "--eps 1e-8 --dstall 1e-10 "}
