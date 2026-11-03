@@ -1,0 +1,99 @@
+{
+ "format": "ldos-design-field-v1",
+ "name": "field-sym-L81-imchi2",
+ "N": 6561,
+ "L_cells": 81,
+ "chi": {
+  "re": 5.0,
+  "im": 0.01
+ },
+ "rho_vac": 0.6602482881805872,
+ "scale": 0.915456270790354,
+ "coordinates": "w' = (E_D (pixel order k = i * L_cells + j), s); P = U w'",
+ "pixel_constraint": "conj(u_j . w') (v_j . w') = 0, Re and Im parts, v_j = u_j / chi - e_j",
+ "objective": "eta = 1 + scale * Re(conj(s) * (-1/2) r . w') / rho_vac",
+ "layout": {
+  "nx": 169,
+  "ny": 161,
+  "src": [
+   40,
+   80
+  ],
+  "design_first_cell": [
+   48,
+   40
+  ]
+ },
+ "build": {
+  "N": 6561,
+  "n_q": 320,
+  "grid_cells": 27209,
+  "background_cells": 20648,
+  "nnz_U": 134241,
+  "seconds": 0.76
+ },
+ "files": {
+  "U_rowptr": {
+   "file": "field-sym-L81-imchi2.U_rowptr.bin",
+   "dtype": "<i8",
+   "len": 6562,
+   "sha256": "a66de17724d05042331b50a23f289cadb13107cee91dfa320002da3e301bdc49"
+  },
+  "U_col": {
+   "file": "field-sym-L81-imchi2.U_col.bin",
+   "dtype": "<i8",
+   "len": 134241,
+   "sha256": "413dcbaa36b505ad5b1370ca02b3df8761e17a4b4016a9f0b63cacdaa0ffb3f8"
+  },
+  "U_val": {
+   "file": "field-sym-L81-imchi2.U_val.bin",
+   "dtype": "<c16",
+   "len": 134241,
+   "sha256": "0a8bd02ebb211ee50bd185221ffe57540590a87fb09a30aaf5cd7f647a62a1d5"
+  },
+  "r_idx": {
+   "file": "field-sym-L81-imchi2.r_idx.bin",
+   "dtype": "<i8",
+   "len": 321,
+   "sha256": "c3bb6360ece6195e03fbc0a1597809cd53e9dbd42b5bafc6701bdac5bd28a3d5"
+  },
+  "r_val": {
+   "file": "field-sym-L81-imchi2.r_val.bin",
+   "dtype": "<c16",
+   "len": 321,
+   "sha256": "d27012011ceea414f2d90190997f3c03b165141d735952fa3aae6b9f36ddc377"
+  },
+  "xy": {
+   "file": "field-sym-L81-imchi2.xy.bin",
+   "dtype": "<i8",
+   "len": 13122,
+   "sha256": "ab159c4d5903e65dbb2649324d10411e6dd652c5465705cd211ebd5fb70fd5d1"
+  }
+ },
+ "normalization": {
+  "theta": 0.0,
+  "w_re": 0.0,
+  "w_im": 1.0,
+  "kappa": 3101.37065174143
+ },
+ "sense": {
+  "scale": 0.9154562707903556,
+  "offset": 1.0
+ },
+ "dense_spec": {
+  "name": "sym-L81-imchi0.01",
+  "g_sha256": "9cfb6f07ec0e5821d6b1d526996d72458369bee85d7ce7f3aa9d4d6ca33b177d"
+ },
+ "dense_check": {
+  "AG_minus_I_max": 2.249674586481021e-14,
+  "A_Ei_plus_a_max": 5.527324911904622e-13,
+  "A_Ei_plus_a_rel": 3.8829760734278296e-14,
+  "rG_minus_g_rel": 8.001704767509178e-15,
+  "rE_plus_rs": 4.7337701770295486e-15,
+  "Ei_vs_spec_max": 2.955154266671959e-15,
+  "scale_rel": 1.8191306237926306e-15,
+  "rho_vac_rel": 2.8585899814503355e-15,
+  "G_norm_max": 0.015408300741946705,
+  "A_norm_max": 161.11389382774044
+ }
+}

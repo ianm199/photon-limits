@@ -1,0 +1,89 @@
+{
+ "n": 25922,
+ "N": 25921,
+ "supernodes": 859,
+ "nnz_lower_Eprime": 1597215,
+ "nnz_full_Eprime": 3181388,
+ "per_row": 122.5,
+ "max_clique": 706,
+ "symbolic_s": 3.81,
+ "argv": [
+  "--inst",
+  "in/field-sym-L161-imchi2.json",
+  "--out",
+  "runs/20261103T2045Z-H100SXM-completion-L161m-batch-full",
+  "--time-limit",
+  "2200",
+  "--device",
+  "gpu",
+  "--eps",
+  "2e-8",
+  "--x0",
+  "1000",
+  "--s0",
+  "1000",
+  "--relax",
+  "leaf",
+  "--block",
+  "4096",
+  "--mirror",
+  "--batch-solves"
+ ],
+ "mirror": {
+  "blocks": [
+   {
+    "n": 13042,
+    "N": 13041,
+    "supernodes": 859,
+    "nnz_lower_Eprime": 1597215,
+    "nnz_full_Eprime": 3181388,
+    "per_row": 122.5,
+    "max_clique": 706
+   },
+   {
+    "n": 12880,
+    "N": 13041,
+    "supernodes": 826,
+    "nnz_lower_Eprime": 1567016,
+    "nnz_full_Eprime": 3121152,
+    "per_row": 121.7,
+    "max_clique": 718
+   }
+  ],
+  "asym_U": 4.2818563375889714e-08,
+  "asym_r": 1.2257459733279434e-08
+ },
+ "batch": [
+  {
+   "heights": 12,
+   "batched_supernodes": 849,
+   "big_supernodes": 10,
+   "buckets": 39
+  },
+  {
+   "heights": 11,
+   "batched_supernodes": 816,
+   "big_supernodes": 10,
+   "buckets": 42
+  }
+ ],
+ "iters": 78,
+ "wall_s": 1146.2,
+ "final": {
+  "it": 77,
+  "pobj": 29.218078784494658,
+  "dobj": 29.218054180402024,
+  "pinf": 0.014875848489344678,
+  "dinf": 2.0865490279432754e-13,
+  "gap": 4.1395850312177825e-07,
+  "mu": 6.427604403789608e-11,
+  "wall": 1145.3,
+  "stop": "primal_guard"
+ },
+ "eta_dual_raw": 27.747845524088213,
+ "eta_best_raw": 27.747845524088213,
+ "best_it": 77,
+ "eta_primal": 27.432479938298595,
+ "y_sha256": "3451bf472414436f1d3aaeaa8568c50c37016f84a6a842830e42f2972b7e73b1",
+ "done": true
+}

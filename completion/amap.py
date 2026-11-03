@@ -18,7 +18,7 @@ class AMap:
         V = pr.V.tocsr()
         rnz = np.diff(U.indptr)
         Q = np.nonzero(rnz > q_min_row_nnz)[0]
-        inQ = np.zeros(n, bool)
+        inQ = np.zeros(max(n, N), bool)          # indexed by constraint row and by coordinate
         inQ[Q] = True
         keys = sym.colof.astype(np.int64) * n + sym.E.indices.astype(np.int64)
 
@@ -47,14 +47,15 @@ class AMap:
         self.posQQ = pos(qa.ravel(), qb.ravel()).reshape(len(Q), len(Q))
         self.UQ = U[Q][:, Q].toarray()
         self.VQ = V[Q][:, Q].toarray()
-        self.pos_ss = int(pos(np.array([N]), np.array([N]))[0])
+        self.has_s = getattr(pr, "has_s", True)
+        self.pos_ss = int(pos(np.array([n - 1]), np.array([n - 1]))[0]) if self.has_s else None
         self.N = N
 
     def __call__(self, d):
         c = self.M @ d
         XQ = d[self.posQQ]
         c[self.Q] += np.sum((self.VQ @ XQ) * np.conj(self.UQ), axis=1)
-        return np.concatenate([c.real, c.imag, [d[self.pos_ss].real]])
+        return np.concatenate([c.real, c.imag, [d[self.pos_ss].real if self.has_s else 0.0]])
 
     def adjoint_data(self, y, sym):
         """A*(y) = Herm(Uᴴ diag(a - ib) V) + t e_s e_sᵀ as data on E'. The coefficient of
@@ -65,5 +66,6 @@ class AMap:
         Y = (self.M.T @ gam)[sym.tpos]
         Y[self.posQQ] += (self.UQ.conj().T * gam[self.Q][None, :]) @ self.VQ
         d = sym.herm(Y)
-        d[self.pos_ss] += y[2 * N]
+        if self.has_s:
+            d[self.pos_ss] += y[2 * N]
         return d

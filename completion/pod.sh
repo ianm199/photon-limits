@@ -18,7 +18,7 @@ TYPE=${TYPE:-c8a.16xlarge}
 
 case "${1:-}" in
   setup)
-    files=("$HERE/cipm.py" "$HERE/chordal.py" "$HERE/devops.py" "$HERE/amap.py" "$HERE/field.py")
+    files=("$HERE/cipm.py" "$HERE/chordal.py" "$HERE/devops.py" "$HERE/amap.py" "$HERE/field.py" "$HERE/mirror.py")
     for name in ${2:?}; do files+=("$BOUNDS/instances/field/$name".json "$BOUNDS/instances/field/$name".*.bin); done
     "$POD" ssh "sudo mkdir -p /workspace && sudo chown ubuntu /workspace && mkdir -p /workspace/in /workspace/runs"
     "$POD" push "${files[@]}"

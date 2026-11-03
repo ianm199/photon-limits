@@ -1,0 +1,4 @@
+/workspace/venv/lib/python3.12/site-packages/scipy/sparse/_compressed.py:114: ComplexWarning: Casting complex values to real discards the imaginary part
+  self.data = self.data.astype(newdtype, copy=False)
+/workspace/in/cipm.py:153: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=3.25e-13).
+  Sinv = spla.LinearOperator((n, n), matvec=lambda v: fS.solve(v), dtype=np.complex128)

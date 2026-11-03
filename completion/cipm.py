@@ -53,14 +53,17 @@ LANCZOS_MIN_N = 2500
 
 def field_pattern(pr):
     """Pattern E of every constraint, C and S in field coordinates."""
-    n, N = pr.n, pr.N
+    n = pr.n
     Ub = sp.csr_matrix(pr.U, dtype=float, copy=True)
     Ub.data[:] = 1.0
-    Pi = sp.csr_matrix((np.ones(N), (np.arange(N), np.arange(N))), shape=(N, n))
-    Vb = ((Ub + Pi) != 0).astype(float)
+    Pb = sp.csr_matrix(pr.P, dtype=float, copy=True)
+    Pb.data[:] = 1.0
+    Vb = ((Ub + Pb) != 0).astype(float)
     P = Ub.T @ Vb + Vb.T @ Ub + Ub.T @ Ub
     F0 = sp.csr_matrix((np.ones(pr.F0.nnz), pr.F0.indices, pr.F0.indptr), shape=pr.F0.shape)
     P = P + F0 + sp.identity(n)
+    if not getattr(pr, "plain", True):
+        P = P + (abs(pr.Id) != 0).astype(float)
     P = (P != 0).astype(float)
     return P.tocsc()
 
@@ -112,6 +115,8 @@ class CompletionIPM:
         self.Cnorm = float(np.linalg.norm(self.Cd))
 
     def max_step_X(self, d, dd):
+        if getattr(self.dev, "_cbuckets", None) is not None:
+            return self.dev.max_step_cliques_batched(d, dd)
         if self.dev.xp is np:
             return max_step_cliques(self.sym, d, dd)
         return self.dev.max_step_cliques(d, dd)
@@ -168,31 +173,65 @@ class CompletionIPM:
 
 def solve(ipm, max_iter=150, tol=1e-9, ptol=1e-5, dstall=0.0, xi=1.0, zeta=1.0, log=None, tau=0.95,
           time_limit=None, on_iter=None, pinf_guard=0.0, refine=0, refine_rel=1e-3, refine_abs=3e-11, state=None):
-    """x and S are data on E' (S is zero off E)."""
-    pr, sym, dev = ipm.pr, ipm.sym, ipm.dev
-    n, m = pr.n, pr.m
+    """x and S are data on E' (S is zero off E). `ipm` is one CompletionIPM, or a list of them
+    for a block-diagonal problem (completion/mirror.py): the blocks share y and the Schur
+    matrix, and x, S and every direction are lists with one entry per block."""
+    multi = isinstance(ipm, (list, tuple))
+    ips = list(ipm) if multi else [ipm]
+    pr0 = ips[0].pr
+    n = sum(ip.pr.n for ip in ips)
+    m, bvec = pr0.m, pr0.b
+    nb = len(ips)
+    rng = range(nb)
+
+    def tot(vals):                       # sum over blocks; one block returns its value as is
+        return vals[0] if nb == 1 else sum(vals[1:], vals[0])
+
+    def A(xs):
+        return tot([ips[i].A(xs[i]) for i in rng])
+
+    def At(yv):
+        return [ip.At(yv) for ip in ips]
+
+    def ip_(as_, bs):
+        return tot([ips[i].ip(as_[i], bs[i]) for i in rng])
+
+    def nrm(ds):
+        if nb == 1:
+            return np.linalg.norm(ds[0])
+        return float(np.sqrt(sum(np.linalg.norm(d) ** 2 for d in ds)))
+
+    Cd = [ip.Cd for ip in ips]
+    Cnorm = ips[0].Cnorm if nb == 1 else nrm(Cd)
     if state is None:
-        x, S = ipm.start(xi, zeta)
+        st = [ip.start(xi, zeta) for ip in ips]
+        x, S = [t[0] for t in st], [t[1] for t in st]
         y = np.zeros(m)
         it0, best, pmin = 0, None, None
     else:
         x, S, y, it0, best, pmin = state
+        if not multi:
+            x, S = [x], [S]
     t0 = time.time()
     hist = []
     out = dict(state=None)
     stall = 0
     LS = LD = None                      # factors of the current iterate, from the last backoff checks
+
+    def pack(v):
+        return v if multi else v[0]
+
     for it in range(it0, max_iter):
         tm = Timer()
         PROGRESS["it"] = it
         t1 = time.time()
-        Rp = pr.b - ipm.A(x)
-        Rd = ipm.At(y) - S - ipm.Cd
-        mu = ipm.ip(S, x) / n
-        pobj = ipm.ip(ipm.Cd, x)
-        dobj = float(pr.b @ y)
-        pinf = np.linalg.norm(Rp) / (1 + np.linalg.norm(pr.b))
-        dinf = np.linalg.norm(Rd) / (1 + ipm.Cnorm)
+        Rp = bvec - A(x)
+        Rd = [a - s_ - c for a, s_, c in zip(At(y), S, Cd)]
+        mu = ip_(S, x) / n
+        pobj = ip_(Cd, x)
+        dobj = float(bvec @ y)
+        pinf = np.linalg.norm(Rp) / (1 + np.linalg.norm(bvec))
+        dinf = nrm(Rd) / (1 + Cnorm)
         gap = abs(pobj - dobj) / (1 + abs(pobj) + abs(dobj))
         tm.add("residuals", t1)
         rec = dict(it=it, pobj=pobj, dobj=dobj, pinf=pinf, dinf=dinf, gap=gap, mu=mu, wall=round(time.time() - t0, 2))
@@ -220,73 +259,80 @@ def solve(ipm, max_iter=150, tol=1e-9, ptol=1e-5, dstall=0.0, xi=1.0, zeta=1.0, 
             emit()
             break
         if time_limit and time.time() - t0 > time_limit:
-            out["state"] = (x, S, y, it, best, pmin)
+            out["state"] = (pack(x), pack(S), y, it, best, pmin)
             rec["stop"] = "time_limit"
             emit()
             break
         t1 = time.time()
         if LS is None:
-            LS = dev.factor_S(S)
+            LS = [ips[i].dev.factor_S(S[i]) for i in rng]
         tm.add("chol_S", t1)
-        if LS is None:
+        if any(L_ is None for L_ in LS):
             rec["stop"] = "lost_definiteness_S"
             emit()
             break
         t1 = time.time()
         if LD is None:
-            LD = dev.factor_X(x)
+            LD = [ips[i].dev.factor_X(x[i]) for i in rng]
         tm.add("inv_factor_X", t1)
-        if LD is None:
+        if any(L_ is None for L_ in LD):
             rec["stop"] = "lost_completability_X"
             emit()
             break
         t1 = time.time()
-        AW = dev.schur(LD, LS)
+        dev0 = ips[0].dev
+        AW = dev0.schur(LD[0], LS[0])
+        for i in range(1, nb):
+            AW = AW + ips[i].dev.schur(LD[i], LS[i], into=dev0)
         tm.add("schur_build", t1)
         t1 = time.time()
-        reg = dev.factor_schur()
-        dev.sync()
+        reg = dev0.factor_schur()
+        dev0.sync()
         tm.add("chol_schur", t1)
         if reg is None:
             rec["stop"] = "schur_not_pd"
             emit()
             break
         rec["schur_reg"] = reg
-        msolve = dev.msolve
+        msolve = dev0.msolve
+
+        def pass_xgw(G):
+            return [ips[i].dev.pass_xgw(LD[i], LS[i], ips[i].dev.make_G(G[i]))[0] for i in rng]
+
         t1 = time.time()
         if dinf > 1e-12:
-            XRdW, _ = dev.pass_xgw(LD, LS, dev.make_G(Rd))
-            base = -pr.b - ipm.A(XRdW)
-            del XRdW
+            base = -bvec - A(pass_xgw(Rd))
         else:
-            base = -pr.b.copy()
+            base = -bvec.copy()
         tm.add("pass_rhs", t1)
         t1 = time.time()
         dya = msolve(base)
-        dSa = ipm.At(dya) + Rd
-        hK1, Hc, Wd = dev.pass_predictor(LD, LS, dev.make_G(dSa))
-        dXa = -x - hK1
-        del hK1
+        dSa = [a + r for a, r in zip(At(dya), Rd)]
+        pp = [ips[i].dev.pass_predictor(LD[i], LS[i], ips[i].dev.make_G(dSa[i])) for i in rng]
+        dXa = [-x[i] - pp[i][0] for i in rng]
+        Hc = [t[1] for t in pp]
+        Wd = [t[2] for t in pp]
+        del pp
         tm.add("pass_predictor", t1)
         t1 = time.time()
-        ap = min(1.0, ipm.max_step_X(x, dXa))
+        ap = min(1.0, min(ips[i].max_step_X(x[i], dXa[i]) for i in rng))
         tm.add("step_X", t1)
         t1 = time.time()
-        ad = min(1.0, ipm.max_step_S(S, dSa))
+        ad = min(1.0, min(ips[i].max_step_S(S[i], dSa[i]) for i in rng))
         tm.add("step_S", t1)
-        mu_aff = ipm.ip(S + ad * dSa, x + ap * dXa) / n
+        mu_aff = ip_([S[i] + ad * dSa[i] for i in rng], [x[i] + ap * dXa[i] for i in rng]) / n
         sigma = min(1.0, (mu_aff / mu) ** 3)
         del dXa
         t1 = time.time()
-        rhs = sigma * mu * AW + base - ipm.A(Hc)
+        rhs = sigma * mu * AW + base - A(Hc)
         dy = msolve(rhs)
-        dS = ipm.At(dy) + Rd
-        K, _ = dev.pass_xgw(LD, LS, dev.make_G(dS))
-        dX = sigma * mu * Wd - x - K - Hc
+        dS = [a + r for a, r in zip(At(dy), Rd)]
+        K = pass_xgw(dS)
+        dX = [sigma * mu * Wd[i] - x[i] - K[i] - Hc[i] for i in rng]
         del K, Hc
         tm.add("pass_corrector", t1)
-        defect = ipm.A(x + dX) - pr.b                 # A(dX) - Rp = rhs - Op(dy)
-        rec["defect"] = float(np.linalg.norm(defect) / (1 + np.linalg.norm(pr.b)))
+        defect = A([x[i] + dX[i] for i in rng]) - bvec      # A(dX) - Rp = rhs - Op(dy)
+        rec["defect"] = float(np.linalg.norm(defect) / (1 + np.linalg.norm(bvec)))
         for _r in range(refine):
             cur = rec["defect_refined"][-1] if _r else rec["defect"]
             if cur <= max(refine_rel * pinf, refine_abs):
@@ -296,34 +342,38 @@ def solve(ipm, max_iter=150, tol=1e-9, ptol=1e-5, dstall=0.0, xi=1.0, zeta=1.0, 
             t1 = time.time()
             ddy = msolve(defect)
             dy = dy + ddy
-            dSr = ipm.At(ddy)
-            dS = dS + dSr
-            K, _ = dev.pass_xgw(LD, LS, dev.make_G(dSr))
-            dX = dX - K
-            defect = ipm.A(x + dX) - pr.b
-            rec.setdefault("defect_refined", []).append(float(np.linalg.norm(defect) / (1 + np.linalg.norm(pr.b))))
+            dSr = At(ddy)
+            dS = [dS[i] + dSr[i] for i in rng]
+            K = pass_xgw(dSr)
+            dX = [dX[i] - K[i] for i in rng]
+            defect = A([x[i] + dX[i] for i in rng]) - bvec
+            rec.setdefault("defect_refined", []).append(float(np.linalg.norm(defect) / (1 + np.linalg.norm(bvec))))
             tm.add("refine", t1)
         del Wd
         t1 = time.time()
-        ap = min(1.0, tau * ipm.max_step_X(x, dX))
+        ap = min(1.0, tau * min(ips[i].max_step_X(x[i], dX[i]) for i in rng))
         tm.add("step_X", t1)
         t1 = time.time()
-        ad = min(1.0, tau * ipm.max_step_S(S, dS))
+        ad = min(1.0, tau * min(ips[i].max_step_S(S[i], dS[i]) for i in rng))
         tm.add("step_S", t1)
         t1 = time.time()
         LS = LD = None
         for _ in range(8):
-            xn = sym.herm(x + ap * dX)
-            LD = dev.factor_X(xn)
-            if LD is not None:
+            xn = [ips[i].sym.herm(x[i] + ap * dX[i]) for i in rng]
+            LD = [ips[i].dev.factor_X(xn[i]) for i in rng]
+            if all(L_ is not None for L_ in LD):
                 break
             ap *= 0.7
         for _ in range(8):
-            Sn = S + ad * dS
-            LS = dev.factor_S(Sn)
-            if LS is not None:
+            Sn = [S[i] + ad * dS[i] for i in rng]
+            LS = [ips[i].dev.factor_S(Sn[i]) for i in rng]
+            if all(L_ is not None for L_ in LS):
                 break
             ad *= 0.7
+        if any(L_ is None for L_ in LD):
+            LD = None
+        if any(L_ is None for L_ in LS):
+            LS = None
         tm.add("backoff", t1)
         x, S = xn, Sn
         y = y + ad * dy
@@ -341,7 +391,7 @@ def solve(ipm, max_iter=150, tol=1e-9, ptol=1e-5, dstall=0.0, xi=1.0, zeta=1.0, 
     out["best"] = best
     if hist[-1].get("stop") not in (None, "converged", "dual_converged", "time_limit") and best is not None:
         y = best[1]                     # the run ended on a guard: return the best dual-feasible iterate
-    return x, y, S, hist, out
+    return pack(x), y, pack(S), hist, out
 
 
 def main(argv=None):
@@ -368,30 +418,58 @@ def main(argv=None):
     ap.add_argument("--time-limit", type=float)
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--lanczos-min-n", type=int, default=LANCZOS_MIN_N)
+    ap.add_argument("--batch-solves", action="store_true",
+                    help="batch the small supernodes of each elimination-tree level in the block solves (fewer GPU launches)")
+    ap.add_argument("--inplace-schur", action="store_true",
+                    help="GPU: factor the Schur matrix in place with cuSOLVER (no copy; needed when it is over a third of the card)")
+    ap.add_argument("--mirror", action="store_true",
+                    help="solve the even/odd blocks of a mirror-symmetric instance (odd L_cells; completion/mirror.py)")
     args = ap.parse_args(argv)
     os.makedirs(args.out, exist_ok=True)
     globals()["LANCZOS_MIN_N"] = args.lanczos_min_n
     meta, U, r = F.load(args.inst)
-    pr = F.FieldProblem(meta, U, r, args.eps)
     nz = meta["normalization"]
+    Nfull = meta["N"]
     t0 = time.time()
-    sym = Supernodal(field_pattern(pr), order=args.order, relax=None if args.relax == "none" else args.relax)
-    info = dict(n=pr.n, N=pr.N, supernodes=sym.ns, nnz_lower_Eprime=sym.nnz_lower, nnz_full_Eprime=len(sym.E.data),
-                per_row=round(sym.nnz_lower / pr.n, 1), max_clique=sym.max_clique, symbolic_s=round(time.time() - t0, 2),
-                argv=list(argv) if argv is not None else sys.argv[1:])
+    relax = None if args.relax == "none" else args.relax
+    if args.mirror:
+        from mirror import Mirror
+        mi = Mirror(meta, U, r, args.eps)
+        probs, expand = mi.blocks, mi.expand
+    else:
+        probs, expand = [F.FieldProblem(meta, U, r, args.eps)], (lambda v: v)
+    syms = [Supernodal(field_pattern(p_), order=args.order, relax=relax) for p_ in probs]
+    blocks = [dict(n=p_.n, N=p_.N, supernodes=sy.ns, nnz_lower_Eprime=sy.nnz_lower, nnz_full_Eprime=len(sy.E.data),
+                   per_row=round(sy.nnz_lower / p_.n, 1), max_clique=sy.max_clique) for p_, sy in zip(probs, syms)]
+    info = dict(blocks[0], symbolic_s=round(time.time() - t0, 2), argv=list(argv) if argv is not None else sys.argv[1:])
+    if args.mirror:
+        info.update(n=sum(b_["n"] for b_ in blocks), N=Nfull, mirror=dict(blocks=blocks, asym_U=mi.asym_U, asym_r=mi.asym_r))
     print(json.dumps(info), flush=True)
-    ipm = CompletionIPM(pr, sym, block=args.block, device=args.device)
+    ipms = [CompletionIPM(p_, sy, block=args.block, device=args.device) for p_, sy in zip(probs, syms)]
+    if args.inplace_schur:
+        for ip_ in ipms:
+            ip_.dev.inplace_schur = True
+    if args.batch_solves:
+        info["batch"] = [ip_.dev.use_batched_solves() | ip_.dev.use_batched_cliques() for ip_ in ipms]
+    ipm = ipms if args.mirror else ipms[0]
+    pr = probs[0]
     st = os.path.join(args.out, "state.npz")
     state = None
     if args.resume:
         z = np.load(st, allow_pickle=True)
-        S = z["S"]
         best = (float(z["best_dobj"]), z["best_y"], int(z["best_it"])) if z["best_it"] >= 0 else None
         pmin = float(z["pmin"]) if z["pmin"] >= 0 else None
-        state = (z["x"], S, z["y"], int(z["it"]), best, pmin)
+        if args.mirror:
+            xs_, Ss_ = [z[f"x{i}"] for i in range(len(ipms))], [z[f"S{i}"] for i in range(len(ipms))]
+        else:
+            xs_, Ss_ = z["x"], z["S"]
+        state = (xs_, Ss_, z["y"], int(z["it"]), best, pmin)
+
+    def full_sdpa(v):
+        return F.sdpa_y(expand(v), Nfull, nz)
 
     def save_y(it, y, best):
-        np.save(os.path.join(args.out, "y_last.npy"), F.sdpa_y(y, pr.N, nz))
+        np.save(os.path.join(args.out, "y_last.npy"), full_sdpa(y))
 
     t0 = time.time()
     tpath = os.path.join(args.out, "trace.jsonl")
@@ -408,19 +486,22 @@ def main(argv=None):
                                    refine_rel=args.refine_rel, refine_abs=args.refine_abs, state=state)
     if out["state"] is not None:
         xs, Ss, ys_, its, best, pmin = out["state"]
-        np.savez(st, x=xs, S=Ss, y=ys_, it=its,
-                 best_dobj=best[0] if best else 0.0, best_y=best[1] if best else np.zeros(1),
-                 best_it=best[2] if best else -1, pmin=pmin if pmin is not None else -1.0)
-    np.save(os.path.join(args.out, "y.npy"), F.sdpa_y(y, pr.N, nz))
+        arrs = ({f"x{i}": v for i, v in enumerate(xs)} | {f"S{i}": v for i, v in enumerate(Ss)}) if args.mirror \
+            else dict(x=xs, S=Ss)
+        np.savez(st, y=ys_, it=its, best_dobj=best[0] if best else 0.0, best_y=best[1] if best else np.zeros(1),
+                 best_it=best[2] if best else -1, pmin=pmin if pmin is not None else -1.0, **arrs)
+    np.save(os.path.join(args.out, "y.npy"), full_sdpa(y))
     best = out["best"]
     if best is not None:
-        np.save(os.path.join(args.out, "y_best.npy"), F.sdpa_y(best[1], pr.N, nz))
+        np.save(os.path.join(args.out, "y_best.npy"), full_sdpa(best[1]))
     sc = meta["sense"]
+    xl = x if args.mirror else [x]
+    pobj0 = sum(ip_.ip(ip_.F0d, xv) for ip_, xv in zip(ipms, xl))
     res = dict(info, iters=hist[-1]["it"] + 1, wall_s=round(time.time() - t0, 1), final=hist[-1],
-               eta_dual_raw=sc["offset"] + sc["scale"] * y[2 * pr.N],
-               eta_best_raw=(sc["offset"] + sc["scale"] * best[1][2 * pr.N]) if best else None,
+               eta_dual_raw=sc["offset"] + sc["scale"] * y[-1],
+               eta_best_raw=(sc["offset"] + sc["scale"] * best[1][-1]) if best else None,
                best_it=best[2] if best else None,
-               eta_primal=sc["offset"] + sc["scale"] * ipm.ip(ipm.F0d, x),
+               eta_primal=sc["offset"] + sc["scale"] * pobj0,
                y_sha256=hashlib.sha256(open(os.path.join(args.out, "y.npy"), "rb").read()).hexdigest(),
                done=out["state"] is None)
     hb.set()

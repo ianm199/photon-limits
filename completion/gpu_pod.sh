@@ -18,7 +18,7 @@ PY=/workspace/venv/bin/python
 
 case "${1:-}" in
   setup)
-    files=("$HERE/cipm.py" "$HERE/chordal.py" "$HERE/devops.py" "$HERE/amap.py" "$HERE/worker.py" "$HERE/field.py")
+    files=("$HERE/cipm.py" "$HERE/chordal.py" "$HERE/devops.py" "$HERE/amap.py" "$HERE/worker.py" "$HERE/field.py" "$HERE/mirror.py")
     for name in ${2:?}; do files+=("$BOUNDS/instances/field/$name".json "$BOUNDS/instances/field/$name".*.bin); done
     "$POD" ssh "mkdir -p /workspace/in /workspace/runs /workspace/q"
     "$POD" push "${files[@]}"

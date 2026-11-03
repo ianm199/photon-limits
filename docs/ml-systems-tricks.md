@@ -418,8 +418,15 @@ size).
 ## Plan
 
 Status 2026-11-03: steps 1–3 done overnight (scorecard above). Step 4 is
-open; the completion IPM has no mirror mode yet, and its block solves come
-first. Each step names its falsifier. Steps 1 and 2 are independent.
+half done (afternoon, $3.12 of pods). `completion/` now has `--mirror`,
+`--batch-solves` (level-batched block solves and batched clique step lengths)
+and `--inplace-schur`. The mirror completion IPM certifies, R-free with no
+correction, 1.6830279113634 (21 cells), 4.2121299641604 (41), 12.898994811 (81)
+and **27.747845524 at 161 cells (4.025λ) on one H100 in 78 iterations and
+19 minutes**. At 4λ on one H100, iterations 1–3: 39.9 s per iteration as
+before, 13.9 s with mirror and batched solves, 11.1 s with every mode. The
+7λ projection from the 4λ phases is 60–100 s per iteration, $4–10 per run
+(estimate). The 7λ run waits for Ian. Run list in HANDOFF, 2026-11-03. Each step names its falsifier. Steps 1 and 2 are independent.
 
 1. **Symmetric ladder (builder, $0–3).** Build odd-cell instances at 1, 2 and
    3λ (41, 81, 121 cells), mirror-averaged. Certify each with sym_ipm.py on the

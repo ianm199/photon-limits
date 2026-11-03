@@ -1,0 +1,1 @@
+cipm.py --inst in/field-sym-L81-imchi2.json --out runs/20261103T200726Z-c8a.8xlarge-completion-L81mirror --time-limit 3600 --eps 1e-8 --x0 1000 --s0 1000 --dstall 1e-9 --mirror (threads 6, c8a.8xlarge)

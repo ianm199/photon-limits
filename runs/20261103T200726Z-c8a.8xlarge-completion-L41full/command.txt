@@ -1,0 +1,1 @@
+cipm.py --inst in/field-sym-L41-imchi2.json --out runs/20261103T200726Z-c8a.8xlarge-completion-L41full --time-limit 900 --eps 1e-10 --x0 1000 --s0 1000 (threads 2, c8a.8xlarge)

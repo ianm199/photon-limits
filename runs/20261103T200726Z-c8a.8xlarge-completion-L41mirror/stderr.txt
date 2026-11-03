@@ -1,0 +1,2 @@
+/workspace/venv/lib/python3.12/site-packages/scipy/sparse/_compressed.py:114: ComplexWarning: Casting complex values to real discards the imaginary part
+  self.data = self.data.astype(newdtype, copy=False)

@@ -1,0 +1,43 @@
+{
+ "n": 1601,
+ "N": 1600,
+ "supernodes": 168,
+ "nnz_lower_Eprime": 189565,
+ "nnz_full_Eprime": 377529,
+ "per_row": 118.4,
+ "max_clique": 438,
+ "symbolic_s": 0.08,
+ "argv": [
+  "--inst",
+  "instances/field/field-L1-imchi2.json",
+  "--eps",
+  "1e-10",
+  "--x0",
+  "1000",
+  "--s0",
+  "1000",
+  "--out",
+  "./runs/20261103T1500Z-desktop-cext-profile-L1",
+  "--time-limit",
+  "60"
+ ],
+ "iters": 14,
+ "wall_s": 63.4,
+ "final": {
+  "it": 13,
+  "pobj": -6.662211992539815,
+  "dobj": 179663.49834808556,
+  "pinf": 1386.2269545137417,
+  "dinf": 83625713.90614457,
+  "gap": 0.9999944342765034,
+  "mu": 173663.47825560597,
+  "wall": 63.32,
+  "stop": "time_limit"
+ },
+ "eta_dual_raw": 164475.0849796975,
+ "eta_best_raw": null,
+ "best_it": null,
+ "eta_primal": -5.099245536088906,
+ "y_sha256": "f403aba93636154f05aa85657b9024c6d72d682be9a7a11e3edf92d13bb86c66",
+ "done": false
+}

@@ -1,0 +1,110 @@
+{
+ "n": 25922,
+ "N": 25921,
+ "supernodes": 859,
+ "nnz_lower_Eprime": 1597215,
+ "nnz_full_Eprime": 3181388,
+ "per_row": 122.5,
+ "max_clique": 706,
+ "symbolic_s": 3.84,
+ "argv": [
+  "--inst",
+  "in/field-sym-L161-imchi2.json",
+  "--out",
+  "runs/20261103T2025Z-H100SXM-completion-t161m-batch",
+  "--time-limit",
+  "400",
+  "--device",
+  "gpu",
+  "--eps",
+  "2e-8",
+  "--x0",
+  "1000",
+  "--s0",
+  "1000",
+  "--relax",
+  "leaf",
+  "--block",
+  "4096",
+  "--max-iter",
+  "4",
+  "--mirror",
+  "--batch-solves"
+ ],
+ "mirror": {
+  "blocks": [
+   {
+    "n": 13042,
+    "N": 13041,
+    "supernodes": 859,
+    "nnz_lower_Eprime": 1597215,
+    "nnz_full_Eprime": 3181388,
+    "per_row": 122.5,
+    "max_clique": 706
+   },
+   {
+    "n": 12880,
+    "N": 13041,
+    "supernodes": 826,
+    "nnz_lower_Eprime": 1567016,
+    "nnz_full_Eprime": 3121152,
+    "per_row": 121.7,
+    "max_clique": 718
+   }
+  ],
+  "asym_U": 4.2818563375889714e-08,
+  "asym_r": 1.2257459733279434e-08
+ },
+ "batch": [
+  {
+   "heights": 12,
+   "batched_supernodes": 849,
+   "big_supernodes": 10,
+   "buckets": 39
+  },
+  {
+   "heights": 11,
+   "batched_supernodes": 816,
+   "big_supernodes": 10,
+   "buckets": 42
+  }
+ ],
+ "iters": 4,
+ "wall_s": 69.7,
+ "final": {
+  "it": 3,
+  "pobj": -1.5002216867614937,
+  "dobj": 141698.4953136729,
+  "pinf": 10282.928277937946,
+  "dinf": 4861559919.498162,
+  "gap": 0.9999929428865604,
+  "mu": 919486.708963208,
+  "wall": 47.96,
+  "schur_reg": 0.0,
+  "defect": 5.549020583076938e-06,
+  "sigma": 0.6871525354367669,
+  "ap": 0.026675725823380368,
+  "ad": 0.09104807843956199,
+  "phase_s": {
+   "residuals": 0.321,
+   "chol_S": 0.0,
+   "inv_factor_X": 0.0,
+   "schur_build": 1.537,
+   "chol_schur": 0.316,
+   "pass_rhs": 0.651,
+   "pass_predictor": 1.95,
+   "step_X": 3.869,
+   "step_S": 2.074,
+   "pass_corrector": 1.026,
+   "backoff": 2.142
+  },
+  "iter_s": 13.886,
+  "peak_rss_gb": 3.097
+ },
+ "eta_dual_raw": 210672.7483576046,
+ "eta_best_raw": null,
+ "best_it": null,
+ "eta_primal": 6.494130576327993,
+ "y_sha256": "5d81f43b5fc06b4be1579b3d3a58c7c9e61661b0fa2b8507f1adc8065d9a8c2f",
+ "done": true
+}

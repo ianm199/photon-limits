@@ -1,0 +1,67 @@
+{
+  "c_nu": 1337.8408527603092,
+  "certified_objective": 3.5087740803973913,
+  "certified_physical_bound": 4.2121299641603525,
+  "certifier": {
+    "name": "certify",
+    "source_sha256": "5ef669548e1d32260310962b0537f56e026ec05991ed2d9f4f1eed649b92950d",
+    "version": "0.1.0"
+  },
+  "correction": {
+    "applied": false,
+    "attempts": 0,
+    "objective_increase": 0.0,
+    "t": 0.0,
+    "y_nu_corrected": 0.0026227141091990794,
+    "y_nu_raw": 0.0026227141091990794
+  },
+  "grid": [
+    129,
+    121
+  ],
+  "identity_direction_index": 3363,
+  "inputs": {
+    "spec_sha256": "8a138aa53fbd0573f5bc035e606a4472d5469020fe853de0b662bf53f7eac3e0",
+    "y_sha256": "d7e01a7500781472940f3adc72d72227591996895c2de3662b73fc6927bea3c1"
+  },
+  "m": 3363,
+  "method": "sparse-ldos: field form z = (u, P, s) with L z = 0; F(y) proven positive definite on null(L) from the inertia of [[F + beta (E^H L + L^H E), L^H], [L, 0]]: double-double LDL^H witness of K - sigma I, at most rows(L) negative pivots, verified residual plus assembly error below sigma",
+  "mode": "sparse-ldos",
+  "n_px": 1681,
+  "physical_bound_direction": "upper",
+  "proof": {
+    "assembly_error": 6.882126667096942e-14,
+    "factor_nnz": 1804126,
+    "l_row_scale": 0.00006103515625,
+    "saddle_size": 32900,
+    "scale": 1.6456502921053608,
+    "shifts": [
+      {
+        "beta": 0.0625,
+        "error_bound": 6.901786944978202e-14,
+        "negative_pivots": 15609,
+        "proven": true,
+        "residual": 1.8266905113906762e-18,
+        "sigma": 1.4054290685444735e-9
+      }
+    ]
+  },
+  "proof_error_bound": 6.901786944978202e-14,
+  "r_dependence": {
+    "c_nu_y_nu": 3.5087740803973913,
+    "note": "row nu is a constraint of the instance (metadata), so no trace bound R enters",
+    "r_free": true,
+    "row_nu_role": "constraint",
+    "trace_bound": {
+      "status": "not checked"
+    }
+  },
+  "raw_objective": 3.5087740803973913,
+  "rigor": "rigorous: IEEE 754 binary64 round-to-nearest; every bound is checked by an exact residual computation and exact rational arithmetic (see README.md, Guarantee)",
+  "sense": {
+    "offset": "1.0",
+    "scale": "0.9154564786902889"
+  },
+  "shift": 1.4054290685444735e-9,
+  "status": "certified"
+}

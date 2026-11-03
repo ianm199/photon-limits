@@ -1,0 +1,58 @@
+{
+ "n": 401,
+ "N": 400,
+ "supernodes": 24,
+ "nnz_lower_Eprime": 32182,
+ "nnz_full_Eprime": 63963,
+ "per_row": 80.3,
+ "max_clique": 173,
+ "symbolic_s": 0.03,
+ "argv": [
+  "--inst",
+  "in/field-L0p5-imchi2.json",
+  "--out",
+  "runs/20261103T2025Z-H100SXM-completion-g05-batch",
+  "--time-limit",
+  "300",
+  "--device",
+  "gpu",
+  "--eps",
+  "1e-10",
+  "--x0",
+  "1000",
+  "--s0",
+  "1000",
+  "--relax",
+  "leaf",
+  "--block",
+  "4096",
+  "--batch-solves"
+ ],
+ "batch": [
+  {
+   "heights": 5,
+   "batched_supernodes": 23,
+   "big_supernodes": 1,
+   "buckets": 14
+  }
+ ],
+ "iters": 62,
+ "wall_s": 27.6,
+ "final": {
+  "it": 61,
+  "pobj": 0.7062845885366209,
+  "dobj": 0.7062845893392528,
+  "pinf": 1.4390388247963594e-11,
+  "dinf": 4.712408414341096e-14,
+  "gap": 3.3268760010390306e-10,
+  "mu": 2.0015376686340744e-12,
+  "wall": 23.04,
+  "stop": "converged"
+ },
+ "eta_dual_raw": 1.6465721695557338,
+ "eta_best_raw": 1.6465721695557338,
+ "best_it": 61,
+ "eta_primal": 1.6465716540238557,
+ "y_sha256": "189dc8e46f41b2d925f584921072672e1aedabc7a064a768d1ce0f03471b7bd9",
+ "done": true
+}

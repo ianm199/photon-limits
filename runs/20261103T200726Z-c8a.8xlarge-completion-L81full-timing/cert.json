@@ -1,0 +1,39 @@
+{
+  "c_nu": 3101.37065174143,
+  "certified_objective": null,
+  "certified_physical_bound": null,
+  "certifier": {
+    "name": "certify",
+    "source_sha256": "5ef669548e1d32260310962b0537f56e026ec05991ed2d9f4f1eed649b92950d",
+    "version": "0.1.0"
+  },
+  "correction": null,
+  "grid": [
+    169,
+    161
+  ],
+  "identity_direction_index": 13123,
+  "inputs": {
+    "spec_sha256": "b326ad8e1497b3ca402a7a66da8c36e7b0c01910d727f455335a30faab6dc86b",
+    "y_sha256": "8b401289a0e9a645fcebf44da7ad19ca64e86c51e398096d66944f5154294723"
+  },
+  "m": 13123,
+  "mode": "sparse-ldos",
+  "n_px": 6561,
+  "physical_bound_direction": null,
+  "proof": {
+    "assembly_error": 5.547244956237483e-13,
+    "factor_nnz": 3752026,
+    "l_row_scale": 0.00006103515625,
+    "saddle_size": 60980,
+    "scale": 1.6456502921053608,
+    "shifts": []
+  },
+  "r_dependence": null,
+  "raw_objective": 401203.34552259674,
+  "sense": {
+    "offset": "1.0",
+    "scale": "0.9154562707903556"
+  },
+  "status": "refused: verification failed: no shift proved F(y') positive definite on null(L) after 16 corrections"
+}

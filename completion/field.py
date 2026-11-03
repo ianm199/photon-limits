@@ -65,21 +65,55 @@ class FieldProblem:
         b = np.zeros(self.m)
         b[2 * N] = 1.0
         self.b = b
+        self.P = Pi.tocsr()
+        self.plain = True                               # P = [I 0]: row j selects coordinate j
+        self.has_s = True
+
+    @classmethod
+    def block(cls, chi, U, P, F0, Id, eps, has_s):
+        """One diagonal block of a symmetry-reduced problem (completion/mirror.py): N orbit
+        constraints conj(u_j . w)(v_j . w) with v_j = u_j / chi - p_j, p_j row j of the
+        selector P, on n block coordinates. Only a block with has_s holds s (its last coordinate)
+        and the normalization multiplier t."""
+        self = cls.__new__(cls)
+        N, n = U.shape
+        self.N, self.n, self.m = N, n, 2 * N + 1
+        self.chi = chi
+        self.U = U.tocsr()
+        self.P = P.tocsr()
+        self.plain = False
+        self.has_s = has_s
+        self.V = (self.U / chi - self.P).tocsr()
+        self.Uh = self.U.conj().T.tocsr()
+        self.Vh = self.V.conj().T.tocsr()
+        self.es = sp.csr_matrix(([1.0], ([n - 1], [n - 1])), shape=(n, n)) if has_s else sp.csr_matrix((n, n))
+        self.F0 = F0.tocsr()
+        self.Id = Id.tocsr()
+        self.C = (self.F0 + eps * self.Id).tocsr()
+        b = np.zeros(self.m)
+        if has_s:
+            b[2 * N] = 1.0
+        self.b = b
+        return self
+
+    def sel(self, Y):
+        """P Y for a dense Y with n rows."""
+        return Y[:self.N] if self.plain else np.asarray(self.P @ Y)
 
     def A(self, H):
         """(Re diag(V H U^H), Im diag(V H U^H), Re H_ss) for a dense Hermitian H.
         With V = U/chi - Pi: diag(V H U^H) = diag(U H U^H)/chi - diag((H U^H)[:N])."""
         N = self.N
         Y = H @ self.Uh                        # n x N
-        d = np.asarray(self.U.multiply(Y.T).sum(axis=1)).ravel() / self.chi - np.diagonal(Y)
-        return np.concatenate([d.real, d.imag, [H[N, N].real]])
+        d = np.asarray(self.U.multiply(Y.T).sum(axis=1)).ravel() / self.chi - np.diagonal(self.sel(Y))
+        return np.concatenate([d.real, d.imag, [H[-1, -1].real if self.has_s else 0.0]])
 
     def A_sparse(self, H):
         """Same for a sparse Hermitian H (only entries on the pattern of V^T U-bar matter)."""
         N = self.N
         HUh = (H @ self.Uh).tocsr()
         d = np.asarray(self.V.multiply(HUh.T).sum(axis=1)).ravel()
-        return np.concatenate([d.real, d.imag, [H[N, N].real]])
+        return np.concatenate([d.real, d.imag, [H[-1, -1].real if self.has_s else 0.0]])
 
     def At(self, y):
         N = self.N
@@ -90,14 +124,15 @@ class FieldProblem:
     def projections(self, H):
         """V H U^H, V H V^H, U H U^H (N x N) and V H e_s, U H e_s, from one sparse product
         pair: Y = H U^H, Z = U Y, and V = U/chi - Pi."""
-        N, chi = self.N, self.chi
+        chi = self.chi
         Y = H @ self.Uh
         Z = np.asarray(self.U @ Y)                      # U H U^H
-        Yd = Y[:N]                                      # Pi H U^H
+        Yd = self.sel(Y)                                # P H U^H
+        PHP = self.sel(self.sel(H).conj().T).conj().T
         Hvu = Z / chi - Yd
-        Hvv = Z / abs(chi) ** 2 - Yd.conj().T / chi - Yd / np.conj(chi) + H[:N, :N]
-        Hus = np.asarray(self.U @ H[:, N])
-        Hvs = Hus / chi - H[:N, N]
+        Hvv = Z / abs(chi) ** 2 - Yd.conj().T / chi - Yd / np.conj(chi) + PHP
+        Hus = np.asarray(self.U @ H[:, -1])
+        Hvs = Hus / chi - self.sel(H[:, -1:])[:, 0]
         return Hvu, Hvv, Z, Hvs, Hus
 
     def schur(self, X, W):
@@ -134,12 +169,15 @@ class FieldProblem:
         M[:2 * N, :2 * N] *= 0.25
         del R1, I1, R2, I2, R3, I3
         # t row: W[s, i] -> e_s^T W conj(u_i) = conj(U W e_s)_i, (K X)[i, s] -> V X e_s.
+        if not self.has_s:
+            M[:, 2 * N] = M[2 * N, :] = 0.0
+            return M, np.concatenate([dW.real, dW.imag, [0.0]])
         u = np.conj(Wus) * Xvs
         v = np.conj(Wvs) * Xus
         M[:N, 2 * N] = (u + v).real / 2
         M[N:2 * N, 2 * N] = (-1j * u + 1j * v).real / 2
         M[2 * N, :2 * N] = M[:2 * N, 2 * N]
-        s = N
+        s = self.n - 1
         M[2 * N, 2 * N] = (X[s, s] * W[s, s]).real
         AW = np.concatenate([dW.real, dW.imag, [W[s, s].real]])
         return M, AW
