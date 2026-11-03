@@ -10,3 +10,8 @@ instances/dense/*.c128
 instances/field-research/*.dat-s
 instances/field/*.bin
 .cache/
+
+# Proof bundles: large inputs and tarballs live outside git; outputs/ and blobs/ are per-checkout.
+bundles/dist/
+bundles/*/outputs/
+bundles/*/blobs/
