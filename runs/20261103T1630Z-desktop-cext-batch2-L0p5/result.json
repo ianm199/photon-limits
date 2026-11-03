@@ -1,0 +1,56 @@
+{
+ "n": 401,
+ "N": 400,
+ "supernodes": 24,
+ "nnz_lower_Eprime": 32182,
+ "nnz_full_Eprime": 63963,
+ "per_row": 80.3,
+ "max_clique": 173,
+ "symbolic_s": 0.02,
+ "argv": [
+  "--inst",
+  "instances/field/field-L0p5-imchi2.json",
+  "--eps",
+  "1e-10",
+  "--x0",
+  "1000",
+  "--s0",
+  "1000",
+  "--out",
+  "./runs/20261103T1630Z-desktop-cext-batch2-L0p5",
+  "--batch-solves",
+  "--lanczos-min-n",
+  "0",
+  "--relax",
+  "leaf"
+ ],
+ "batch": [
+  {
+   "heights": 5,
+   "batched_supernodes": 23,
+   "big_supernodes": 1,
+   "buckets": 14,
+   "clique_buckets": 5,
+   "big_cliques": 0
+  }
+ ],
+ "iters": 66,
+ "wall_s": 21.0,
+ "final": {
+  "it": 65,
+  "pobj": 0.7062845882051534,
+  "dobj": 0.7062845893415509,
+  "pinf": 1.4938509002370862e-11,
+  "dinf": 5.886689643941019e-14,
+  "gap": 4.710321022947817e-10,
+  "mu": 2.8338979818935616e-12,
+  "wall": 20.95,
+  "stop": "converged"
+ },
+ "eta_dual_raw": 1.646572169557838,
+ "eta_best_raw": 1.646572169557838,
+ "best_it": 65,
+ "eta_primal": 1.6465716537205555,
+ "y_sha256": "d26ba38b115d4bfa909a8c285212d8f74419a89f28d48be118c6b2a76612fc5c",
+ "done": true
+}

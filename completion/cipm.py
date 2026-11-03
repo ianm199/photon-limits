@@ -136,10 +136,13 @@ class CompletionIPM:
     def ip(self, d1, d2):
         return float(np.real(np.vdot(d1, d2)))
 
-    def max_step_S(self, Sd, Dd):
+    def max_step_S(self, Sd, Dd, LS=None):
         """Largest alpha with S + alpha D PSD: dense below LANCZOS_MIN_N, else Lanczos on the
-        pencil (D, S) with CHOLMOD solves."""
+        pencil (D, S): with the device factor LS of S when batched solves are on, else with
+        CHOLMOD solves."""
         n = self.pr.n
+        if n >= LANCZOS_MIN_N and LS is not None and self.dev.device_lanczos:
+            return self.dev.max_step_S_lanczos(LS, Dd)
         S, D = self.as_sparse_E(Sd), self.as_sparse_E(Dd)
         if n < LANCZOS_MIN_N:
             try:
@@ -318,7 +321,7 @@ def solve(ipm, max_iter=150, tol=1e-9, ptol=1e-5, dstall=0.0, xi=1.0, zeta=1.0, 
         ap = min(1.0, min(ips[i].max_step_X(x[i], dXa[i]) for i in rng))
         tm.add("step_X", t1)
         t1 = time.time()
-        ad = min(1.0, min(ips[i].max_step_S(S[i], dSa[i]) for i in rng))
+        ad = min(1.0, min(ips[i].max_step_S(S[i], dSa[i], LS[i]) for i in rng))
         tm.add("step_S", t1)
         mu_aff = ip_([S[i] + ad * dSa[i] for i in rng], [x[i] + ap * dXa[i] for i in rng]) / n
         sigma = min(1.0, (mu_aff / mu) ** 3)
@@ -354,7 +357,7 @@ def solve(ipm, max_iter=150, tol=1e-9, ptol=1e-5, dstall=0.0, xi=1.0, zeta=1.0, 
         ap = min(1.0, tau * min(ips[i].max_step_X(x[i], dX[i]) for i in rng))
         tm.add("step_X", t1)
         t1 = time.time()
-        ad = min(1.0, tau * min(ips[i].max_step_S(S[i], dS[i]) for i in rng))
+        ad = min(1.0, tau * min(ips[i].max_step_S(S[i], dS[i], LS[i]) for i in rng))
         tm.add("step_S", t1)
         t1 = time.time()
         LS = LD = None
@@ -420,6 +423,10 @@ def main(argv=None):
     ap.add_argument("--lanczos-min-n", type=int, default=LANCZOS_MIN_N)
     ap.add_argument("--batch-solves", action="store_true",
                     help="batch the small supernodes of each elimination-tree level in the block solves (fewer GPU launches)")
+    ap.add_argument("--batch-factors", action="store_true",
+                    help="with --batch-solves: the inverse factor of X̂ through the batch buckets (pays only where launches cost more than fp64)")
+    ap.add_argument("--device-lanczos", action="store_true",
+                    help="dual step length by Lanczos with the device factor of S instead of CHOLMOD on the host")
     ap.add_argument("--inplace-schur", action="store_true",
                     help="GPU: factor the Schur matrix in place with cuSOLVER (no copy; needed when it is over a third of the card)")
     ap.add_argument("--mirror", action="store_true",
@@ -451,6 +458,9 @@ def main(argv=None):
             ip_.dev.inplace_schur = True
     if args.batch_solves:
         info["batch"] = [ip_.dev.use_batched_solves() | ip_.dev.use_batched_cliques() for ip_ in ipms]
+    for ip_ in ipms:
+        ip_.dev.batch_factors = args.batch_factors and args.batch_solves
+        ip_.dev.device_lanczos = args.device_lanczos
     ipm = ipms if args.mirror else ipms[0]
     pr = probs[0]
     st = os.path.join(args.out, "state.npz")

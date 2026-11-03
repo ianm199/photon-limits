@@ -1,0 +1,1 @@
+cipm.py --inst in/field-L2-imchi4.json --out runs/20261103T2120Z-c8a.8xlarge-completion-ll2full --time-limit 4200 --eps 1e-12 --x0 1e5 --s0 1e3 --dstall 1e-9 (threads 6, c8a.8xlarge)

@@ -1,0 +1,16 @@
+/workspace/venv/lib/python3.12/site-packages/scipy/sparse/_compressed.py:114: ComplexWarning: Casting complex values to real discards the imaginary part
+  self.data = self.data.astype(newdtype, copy=False)
+/workspace/in/cipm.py:155: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=6.14e-13).
+  Sinv = spla.LinearOperator((n, n), matvec=lambda v: fS.solve(v), dtype=np.complex128)
+/workspace/in/cipm.py:155: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=8.72e-14).
+  Sinv = spla.LinearOperator((n, n), matvec=lambda v: fS.solve(v), dtype=np.complex128)
+/workspace/in/cipm.py:155: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=1.36e-14).
+  Sinv = spla.LinearOperator((n, n), matvec=lambda v: fS.solve(v), dtype=np.complex128)
+/workspace/in/cipm.py:155: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=1.15e-15).
+  Sinv = spla.LinearOperator((n, n), matvec=lambda v: fS.solve(v), dtype=np.complex128)
+/workspace/in/cipm.py:155: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=3.92e-16).
+  Sinv = spla.LinearOperator((n, n), matvec=lambda v: fS.solve(v), dtype=np.complex128)
+/workspace/in/cipm.py:155: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=2.81e-16).
+  Sinv = spla.LinearOperator((n, n), matvec=lambda v: fS.solve(v), dtype=np.complex128)
+/workspace/in/cipm.py:155: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=1.95e-16).
+  Sinv = spla.LinearOperator((n, n), matvec=lambda v: fS.solve(v), dtype=np.complex128)

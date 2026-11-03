@@ -56,10 +56,13 @@ before an H100 is involved.
 2. **Small GPU (L4 g6.xlarge about $0.80/h, or a small Runpod card).** The same
    0.5λ and 21-cell solves with `--device gpu` catch CuPy-only behavior: batched
    linalg, complex sparse products, failed-Cholesky errors, raw cuSOLVER calls.
-   Launch overhead comes from host-side dispatch, so before/after ratios of the
-   solve phases at 1λ–2λ should carry over to the H100 (untested).
-3. **H100, last and short.** Only fp64 throughput (Schur Cholesky, large
-   products) and memory fit at 4λ–7λ need it.
+   Its timings do not predict the H100's for anything that trades launches for
+   fp64 work. `--batch-solves` adds padding, gathers and explicit inverses to
+   save launches: at 2λ mirror on an A10G (fp64 about 1/64 of fp32) it ran
+   12.8 s per iteration against 9.0 plain, and on the CPU at 1λ 2.5 against 1.8,
+   while on the H100 at 4λ the same solves ran 2.8× faster.
+3. **H100, last and short.** fp64 throughput, launch-bound trade-offs like the
+   one above, and memory fit at 4λ–7λ need it.
 
 ## Settings that matter
 
@@ -86,6 +89,12 @@ before an H100 is involved.
   place of 1,716. It also gathers every clique block straight from E' data for
   batched Cholesky and eigenvalue calls in the primal step length. Results move
   by about 1e-15 relative per solve.
+- `--batch-factors` (with `--batch-solves`) builds the inverse factor of X̂ through
+  the batch buckets, and `--device-lanczos` takes the dual step length by Lanczos
+  with the device factor of S instead of CHOLMOD on the host. Both reproduce the
+  default to roundoff. Both lost on the A10G (backoff 1.0 → 2.9 s, dual step
+  0.8 → 1.9 s at 2λ mirror) and have not been timed on the H100, so they are off
+  by default.
 - `--inplace-schur` (GPU) factors the Schur matrix in place with cuSOLVER
   dpotrf/dpotrs. `cupy.linalg.cholesky` copies its input, which does not fit
   when the Schur matrix is over a third of the card (7λ with `--mirror`: 49.5 GB).

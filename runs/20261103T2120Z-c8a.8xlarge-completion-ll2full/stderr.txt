@@ -1,0 +1,20 @@
+/workspace/venv/lib/python3.12/site-packages/scipy/sparse/_compressed.py:114: ComplexWarning: Casting complex values to real discards the imaginary part
+  self.data = self.data.astype(newdtype, copy=False)
+/workspace/in/cipm.py:155: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=1.24e-12).
+  Sinv = spla.LinearOperator((n, n), matvec=lambda v: fS.solve(v), dtype=np.complex128)
+/workspace/in/cipm.py:155: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=5.50e-13).
+  Sinv = spla.LinearOperator((n, n), matvec=lambda v: fS.solve(v), dtype=np.complex128)
+/workspace/in/cipm.py:155: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=1.35e-13).
+  Sinv = spla.LinearOperator((n, n), matvec=lambda v: fS.solve(v), dtype=np.complex128)
+/workspace/in/cipm.py:155: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=2.99e-14).
+  Sinv = spla.LinearOperator((n, n), matvec=lambda v: fS.solve(v), dtype=np.complex128)
+/workspace/in/cipm.py:155: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=1.31e-14).
+  Sinv = spla.LinearOperator((n, n), matvec=lambda v: fS.solve(v), dtype=np.complex128)
+/workspace/in/cipm.py:155: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=4.17e-15).
+  Sinv = spla.LinearOperator((n, n), matvec=lambda v: fS.solve(v), dtype=np.complex128)
+/workspace/in/cipm.py:155: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=7.23e-16).
+  Sinv = spla.LinearOperator((n, n), matvec=lambda v: fS.solve(v), dtype=np.complex128)
+/workspace/in/cipm.py:155: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=8.36e-17).
+  Sinv = spla.LinearOperator((n, n), matvec=lambda v: fS.solve(v), dtype=np.complex128)
+/workspace/in/cipm.py:155: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=1.83e-17).
+  Sinv = spla.LinearOperator((n, n), matvec=lambda v: fS.solve(v), dtype=np.complex128)

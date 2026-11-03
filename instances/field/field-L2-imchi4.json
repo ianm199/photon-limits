@@ -1,0 +1,99 @@
+{
+ "format": "ldos-design-field-v1",
+ "name": "field-L2-imchi4",
+ "N": 6400,
+ "L_cells": 80,
+ "chi": {
+  "re": 5.0,
+  "im": 0.0001
+ },
+ "rho_vac": 0.6602480982386049,
+ "scale": 0.9154561378854231,
+ "coordinates": "w' = (E_D (pixel order k = i * L_cells + j), s); P = U w'",
+ "pixel_constraint": "conj(u_j . w') (v_j . w') = 0, Re and Im parts, v_j = u_j / chi - e_j",
+ "objective": "eta = 1 + scale * Re(conj(s) * (-1/2) r . w') / rho_vac",
+ "layout": {
+  "nx": 168,
+  "ny": 160,
+  "src": [
+   40,
+   80
+  ],
+  "design_first_cell": [
+   48,
+   40
+  ]
+ },
+ "build": {
+  "N": 6400,
+  "n_q": 316,
+  "grid_cells": 26880,
+  "background_cells": 20480,
+  "nnz_U": 130904,
+  "seconds": 0.42
+ },
+ "files": {
+  "U_rowptr": {
+   "file": "field-L2-imchi4.U_rowptr.bin",
+   "dtype": "<i8",
+   "len": 6401,
+   "sha256": "bd1ddb8cf180af056d699698ae37c417723f9bff2d3f78bc550f2ce629f20bea"
+  },
+  "U_col": {
+   "file": "field-L2-imchi4.U_col.bin",
+   "dtype": "<i8",
+   "len": 130904,
+   "sha256": "891b50e9e56502a3a1af1f1bce91ed1df3807f3014ff29a0d88b16487110cb52"
+  },
+  "U_val": {
+   "file": "field-L2-imchi4.U_val.bin",
+   "dtype": "<c16",
+   "len": 130904,
+   "sha256": "8fc79610151d09ad2bb8f24456c98413961d665fde802fa642e541ea966d9220"
+  },
+  "r_idx": {
+   "file": "field-L2-imchi4.r_idx.bin",
+   "dtype": "<i8",
+   "len": 317,
+   "sha256": "0643180990ef43fdb5bb3a757cf41adc97094364a0a8fb433f16cb7fea1d922d"
+  },
+  "r_val": {
+   "file": "field-L2-imchi4.r_val.bin",
+   "dtype": "<c16",
+   "len": 317,
+   "sha256": "f225e9bb9b4d3ed07a61a809d87baad7757d8e9b639c72e22a1295bab7c32c10"
+  },
+  "xy": {
+   "file": "field-L2-imchi4.xy.bin",
+   "dtype": "<i8",
+   "len": 12800,
+   "sha256": "e142fc955f95449ec05345d41a60706ebc059e812be351185b7a5e4ccce6ba81"
+  }
+ },
+ "normalization": {
+  "theta": 0.0,
+  "w_re": 0.0,
+  "w_im": 1.0,
+  "kappa": 79689.31116077714
+ },
+ "sense": {
+  "scale": 0.9154561378854231,
+  "offset": 1.0
+ },
+ "dense_spec": {
+  "name": "ldos-L2-imchi0.0001",
+  "g_sha256": "a39a4b8813ef12b7572977ab2948710b20a3a03b3b3650f3c86a4b27e243d647"
+ },
+ "dense_check": {
+  "AG_minus_I_max": 1.8783717808139267e-14,
+  "A_Ei_plus_a_max": 2.0740538063923517e-13,
+  "A_Ei_plus_a_rel": 1.456948356070379e-14,
+  "rG_minus_g_rel": 7.684994369645229e-15,
+  "rE_plus_rs": 1.0934428697813142e-14,
+  "Ei_vs_spec_max": 3.579070444418269e-15,
+  "scale_rel": 0.0,
+  "rho_vac_rel": 3.363048004490994e-16,
+  "G_norm_max": 0.015408300907993472,
+  "A_norm_max": 161.11389382774044
+ }
+}

@@ -1,0 +1,53 @@
+{
+ "n": 401,
+ "N": 400,
+ "supernodes": 40,
+ "nnz_lower_Eprime": 30187,
+ "nnz_full_Eprime": 59973,
+ "per_row": 75.3,
+ "max_clique": 178,
+ "symbolic_s": 0.02,
+ "argv": [
+  "--inst",
+  "instances/field/field-L0p5-imchi2.json",
+  "--eps",
+  "1e-10",
+  "--x0",
+  "1000",
+  "--s0",
+  "1000",
+  "--out",
+  "./runs/20261103T1610Z-desktop-cext-allflags-L0p5",
+  "--batch-solves",
+  "--inplace-schur"
+ ],
+ "batch": [
+  {
+   "heights": 5,
+   "batched_supernodes": 39,
+   "big_supernodes": 1,
+   "buckets": 14,
+   "clique_buckets": 5,
+   "big_cliques": 0
+  }
+ ],
+ "iters": 58,
+ "wall_s": 19.6,
+ "final": {
+  "it": 57,
+  "pobj": 0.7062845883585607,
+  "dobj": 0.7062845893424913,
+  "pinf": 1.18067777831519e-11,
+  "dinf": 5.748590009797205e-14,
+  "gap": 4.0783518779645355e-10,
+  "mu": 2.453662169536786e-12,
+  "wall": 19.47,
+  "stop": "converged"
+ },
+ "eta_dual_raw": 1.6465721695586986,
+ "eta_best_raw": 1.6465721695586986,
+ "best_it": 57,
+ "eta_primal": 1.6465716538612334,
+ "y_sha256": "ac0f44bc7d74aa2e78ad55ee134a4cd434ce71ff153d1dff693805b25cd53e63",
+ "done": true
+}

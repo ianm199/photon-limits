@@ -426,7 +426,10 @@ and **27.747845524 at 161 cells (4.025λ) on one H100 in 78 iterations and
 19 minutes**. At 4λ on one H100, iterations 1–3: 39.9 s per iteration as
 before, 13.9 s with mirror and batched solves, 11.1 s with every mode. The
 7λ projection from the 4λ phases is 60–100 s per iteration, $4–10 per run
-(estimate). The 7λ run waits for Ian. Run list in HANDOFF, 2026-11-03. Each step names its falsifier. Steps 1 and 2 are independent.
+(estimate). The 7λ run waits for Ian. Low loss (Im χ 1e-4, ε 1e-12, X₀ 1e5)
+certifies on the CPU: 1λ 4.5732850007 (the dense IPM's ε 2e-11 certificate is
+2e-5 higher), 2λ 205.11629419 (dense 205.1162948), and the symmetric 81-cell
+instance 217.95470913 with `--mirror`. Run list in HANDOFF, 2026-11-03. Each step names its falsifier. Steps 1 and 2 are independent.
 
 1. **Symmetric ladder (builder, $0–3).** Build odd-cell instances at 1, 2 and
    3λ (41, 81, 121 cells), mirror-averaged. Certify each with sym_ipm.py on the

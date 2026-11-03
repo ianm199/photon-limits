@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# cipm.py --device gpu on one Runpod GPU (slot BOUNDS_POD_SLOT, default completion-gpu).
+# cipm.py --device gpu on one GPU pod (slot BOUNDS_POD_SLOT, default completion-gpu): Runpod by
+# default, or an AWS Sandbox GPU with POD_SCRIPT=pod/bounds_pod.sh (g6.xlarge L4 is its default).
 #
 #   completion/gpu_pod.sh setup "field-L0p5-imchi2 field-L4-imchi2"   # code, instances, venv, in the background
 #   completion/gpu_pod.sh worker                                       # warm worker on /workspace/q
@@ -11,7 +12,7 @@ set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 BOUNDS=$(cd "$HERE/.." && pwd)
 export BOUNDS_POD_SLOT=${BOUNDS_POD_SLOT:-completion-gpu}
-POD="$BOUNDS/pod/runpod_pod.sh"
+POD="${POD_SCRIPT:-$BOUNDS/pod/runpod_pod.sh}"
 STAMP=${STAMP:-$(date -u +%Y%m%dT%H%M%SZ)}
 HW=${HW:-H100SXM}
 PY=/workspace/venv/bin/python
@@ -20,13 +21,14 @@ case "${1:-}" in
   setup)
     files=("$HERE/cipm.py" "$HERE/chordal.py" "$HERE/devops.py" "$HERE/amap.py" "$HERE/worker.py" "$HERE/field.py" "$HERE/mirror.py")
     for name in ${2:?}; do files+=("$BOUNDS/instances/field/$name".json "$BOUNDS/instances/field/$name".*.bin); done
-    "$POD" ssh "mkdir -p /workspace/in /workspace/runs /workspace/q"
+    "$POD" ssh 'S=$([ "$(id -u)" = 0 ] || echo sudo); $S mkdir -p /workspace && $S chown "$(id -un)" /workspace && mkdir -p /workspace/in /workspace/runs /workspace/q'
     "$POD" push "${files[@]}"
     "$POD" ssh 'cat > /workspace/setup.sh <<"EOS"
 set -e
 export DEBIAN_FRONTEND=noninteractive
-apt-get update -q >/dev/null
-apt-get install -y -q python3 python3-venv python3-dev build-essential libsuitesparse-dev pkg-config jq >/dev/null
+S=$([ "$(id -u)" = 0 ] || echo sudo)
+$S apt-get update -q >/dev/null
+$S DEBIAN_FRONTEND=noninteractive apt-get install -y -q python3 python3-venv python3-dev build-essential libsuitesparse-dev pkg-config jq >/dev/null
 python3 -m venv /workspace/venv
 /workspace/venv/bin/pip install -q numpy scipy packaging cython meson-python meson ninja setuptools wheel
 CFLAGS="-I/usr/include/suitesparse" /workspace/venv/bin/pip install -q --no-build-isolation scikit-sparse==0.5.0

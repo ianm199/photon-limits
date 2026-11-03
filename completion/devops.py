@@ -10,6 +10,8 @@ runs the same code on the CPU, which is how it is checked against cipm.py.
 
 from __future__ import annotations
 
+import os
+
 import numpy as np
 import scipy.sparse as sp
 
@@ -51,6 +53,8 @@ class DevOps:
         self.M = None
         self.generic_factors = False          # True runs the device factor code on numpy (tests)
         self.batch = None                     # BatchPlan when block solves batch the small supernodes
+        self.batch_factors = False            # inverse factor of X̂ through the batch plan's buckets
+        self.device_lanczos = False           # dual step length from the device factor of S
         self._prep = []                       # [(factor list, its batch blocks)], most recent last
 
     # ---- transfers -----------------------------------------------------------
@@ -118,6 +122,62 @@ class DevOps:
         Z /= D[:, None]
         self._bwd(L, Z, True)
         return Z[self.iperm]
+
+    def max_step_S_lanczos(self, LS, Dd, steps=80, tol=1e-7, seed=0):
+        """Largest alpha with S + alpha D PSD, S = L Lᴴ from factor_S: Lanczos with full
+        reorthogonalization for the smallest eigenvalue of L⁻¹ D L⁻ᴴ, on the device. The
+        backoff Cholesky still checks the step."""
+        xp, n = self.xp, self.pr.n
+        G = self.make_G(Dd)
+        pb = self._prepared(LS) if self.batch is not None else None
+
+        def op(v):
+            if pb is not None:
+                Z = xp.zeros((n + 1, 1), dtype=xp.complex128)
+                Z[:-1, 0] = v
+                self.batch.bwd(self, LS, pb, Z)
+                w = Z[:-1][self.iperm]
+            else:
+                Z = xp.ascontiguousarray(v[:, None].astype(xp.complex128))
+                self._bwd(LS, Z, False)
+                w = Z[self.iperm]
+            u = self.apply_G(G, w)[self.perm]
+            if pb is not None:
+                Z = xp.zeros((n + 1, 1), dtype=xp.complex128)
+                Z[:-1] = u
+                self.batch.fwd(self, LS, pb, Z)
+                return Z[:-1, 0]
+            Z = xp.ascontiguousarray(u)
+            self._fwd(LS, Z, False)
+            return Z[:, 0]
+
+        rng = np.random.default_rng(seed)
+        q = self.up(rng.standard_normal(n) + 1j * rng.standard_normal(n))
+        q /= xp.linalg.norm(q)
+        Q = [q]
+        a, b = [], []
+        theta_old = None
+        theta = 0.0
+        for j in range(steps):
+            w = op(Q[-1])
+            aj = float(xp.real(xp.vdot(Q[-1], w)))
+            a.append(aj)
+            Qm = xp.stack(Q, axis=1)
+            w = w - Qm @ (Qm.conj().T @ w)
+            w = w - Qm @ (Qm.conj().T @ w)
+            bj = float(xp.linalg.norm(w))
+            Tm = np.diag(a) + np.diag(b, 1) + np.diag(b, -1)
+            theta = float(np.linalg.eigvalsh(Tm)[0])
+            if bj < 1e-14 * max(1.0, abs(theta)):
+                break
+            if j >= 10 and j % 5 == 0:
+                if theta_old is not None and abs(theta - theta_old) <= tol * abs(theta):
+                    break
+                theta_old = theta
+            b.append(bj)
+            Q.append(w / bj)
+        lam = theta - 1e-6 * abs(theta)
+        return np.inf if lam >= 0 else -1.0 / lam
 
     def use_batched_solves(self, kmax=64, amax=1024):
         self.batch = BatchPlan(self, kmax, amax)
@@ -372,7 +432,7 @@ class DevOps:
 
     def use_batched_cliques(self, cmax=256):
         """Clique blocks gathered straight from E' data (every clique is a principal block of
-        X on E'), cliques up to cmax padded into power-of-two buckets for batched Cholesky and
+        X on E'), cliques up to cmax padded into buckets close to their sizes for batched Cholesky and
         eigenvalue calls. Padding is the identity in X and zero in the direction."""
         from chordal import positions
         xp, sym = self.xp, self.sym
@@ -383,7 +443,7 @@ class DevOps:
             a, b = np.meshgrid(c, c, indexing="ij")
             pm = positions(sym, a.ravel(), b.ravel()).reshape(len(c), len(c))
             if len(c) <= cmax:
-                cp = 1 << int(np.ceil(np.log2(max(4, len(c)))))
+                cp = _pad(len(c), 32)
                 groups.setdefault(cp, []).append(pm)
             else:
                 big.append(xp.asarray(pm))
@@ -541,6 +601,13 @@ class DevOps:
     def factor_X(self, d):
         """Inverse factor (L, D) of the max-determinant completion of d, on the device; None if a
         clique block is not PD."""
+        if self.batch is not None and self.batch_factors:
+            out = self.batch.factor_X(self, d)
+            if out is None:
+                return None
+            L, D, pb = out
+            self._prep = (self._prep + [(L, pb)])[-4:]
+            return L, D
         if self.xp is np and not self.generic_factors:
             return self.sym.inverse_factor(d)
         xp, sym = self.xp, self.sym
@@ -570,12 +637,22 @@ class DevOps:
         return L, Dv
 
 
+def _pad(v, q):
+    """Bucket size for v: v itself up to q, else the next multiple of q. Padding is wasted fp64
+    work (cubic in the block size), so buckets stay close to the true sizes."""
+    if v <= 0:
+        return 0
+    if v <= q:
+        return 1 << int(np.ceil(np.log2(v))) if v < q else q
+    return q * int(np.ceil(v / q))
+
+
 class BatchPlan:
     """Level-batched block solves. Supernodes at the same height of the elimination tree
     are independent in both sweeps: the forward sweep needs every descendant done (all
     lower), the backward sweep every ancestor (all higher), and updates within a height
     land only on ancestor rows. Small supernodes (k <= kmax, |alpha| <= amax) of one
-    height are padded into buckets of power-of-two sizes and solved by batched
+    height are padded into buckets close to their true sizes and solved by batched
     products with the inverses of their diagonal blocks; the updates to ancestor rows
     are summed by one sparse 0/1 scatter matrix per bucket. Larger supernodes keep the
     per-supernode path. Padding indexes the extra zero row n of the right-hand side.
@@ -598,9 +675,9 @@ class BatchPlan:
             big = [int(s) for s in ss if not (sym.k[s] <= kmax and len(sym.alpha[s]) <= amax)]
             groups = {}
             for s in small:
-                kp = 1 << int(np.ceil(np.log2(max(1, sym.k[s]))))
+                kp = _pad(int(sym.k[s]), 16)
                 a = len(sym.alpha[s])
-                ap = 0 if a == 0 else 1 << int(np.ceil(np.log2(a)))
+                ap = _pad(a, 64)
                 groups.setdefault((kp, ap), []).append(int(s))
             buckets = []
             for (kp, ap), mem in sorted(groups.items()):
@@ -624,6 +701,107 @@ class BatchPlan:
             self.levels.append((buckets, big))
         self.info = dict(heights=len(self.levels), batched_supernodes=nb_super, big_supernodes=ns - nb_super,
                          buckets=sum(len(b) for b, _ in self.levels))
+        self._clique_maps(dev)
+
+    def _clique_maps(self, dev):
+        """Positions in E' data of every clique block {f..f+k} u alpha, laid out as the padded
+        (kp + ap) square of its bucket: padding reads slot m (zero) off the diagonal and slot
+        m + 1 (one) on it. Big supernodes get their unpadded |C| square."""
+        from chordal import positions
+        xp, sym = dev.xp, dev.sym
+        m = len(sym.E.data)
+        perm = sym.perm
+
+        def pmap(s):
+            c = perm[np.concatenate([np.arange(sym.f[s], sym.f[s] + sym.k[s]), sym.alpha[s]])]
+            a, b = np.meshgrid(c, c, indexing="ij")
+            return positions(sym, a.ravel(), b.ravel()).reshape(len(c), len(c))
+
+        for buckets, big in self.levels:
+            for b in buckets:
+                kp, ap = b["kp"], b["ap"]
+                P = np.full((len(b["members"]), kp + ap, kp + ap), m, dtype=np.int64)
+                P[:, np.arange(kp + ap), np.arange(kp + ap)] = m + 1
+                for i, s in enumerate(b["members"]):
+                    k, a = int(sym.k[s]), len(sym.alpha[s])
+                    pm = pmap(s)
+                    ix = np.concatenate([np.arange(k), kp + np.arange(a)])
+                    P[i][np.ix_(ix, ix)] = pm
+                b["cmap"] = xp.asarray(P)
+            self._big_maps = getattr(self, "_big_maps", {})
+            for s in big:
+                self._big_maps[s] = xp.asarray(pmap(s))
+
+    def factor_X(self, dev, d):
+        """Batched inverse factor of the max-determinant completion (chordal.inverse_factor per
+        clique, all cliques of a bucket at once). Returns (L, D, prepared) with L holding only
+        the big supernodes' blocks and `prepared` the buckets' (inverse diagonal block, L21)
+        that fwd/bwd use, or None if a clique block is not PD."""
+        xp = dev.xp
+        sym = dev.sym
+        n = sym.n
+        one = xp.asarray(np.array([0.0, 1.0], dtype=np.complex128))
+        dg = xp.concatenate([dev.up(d), one])
+        D = xp.empty(n + 1)
+        L = [None] * sym.ns
+        out = []
+
+        def chol(A):
+            if xp is np:
+                return np.linalg.cholesky(A)
+            import cupyx
+            with cupyx.errstate(linalg="raise"):
+                return xp.linalg.cholesky(A)
+
+        def H(A):
+            return xp.conj(xp.swapaxes(A, -1, -2))
+
+        try:
+            for buckets, big in self.levels:
+                lev = []
+                for b in buckets:
+                    kp, ap = b["kp"], b["ap"]
+                    Y = dg[b["cmap"]]
+                    Ykk = Y[:, :kp, :kp]
+                    if ap:
+                        Lci = xp.linalg.inv(chol(Y[:, kp:, kp:]))
+                        Z = H(Lci) @ (Lci @ Y[:, kp:, :kp])
+                        Sm = Ykk - Y[:, :kp, kp:] @ Z
+                    else:
+                        Sm = Ykk
+                    Sm = 0.5 * (Sm + H(Sm))
+                    Up = chol(Sm[:, ::-1, ::-1])[:, ::-1, ::-1]       # Sm = Up Upᴴ, Up upper
+                    dU = xp.diagonal(Up, axis1=1, axis2=2)
+                    lam = xp.conj(1.0 / dU)                            # diag of Lt = Up⁻ᴴ
+                    D[b["rows"]] = xp.abs(lam) ** 2
+                    Li = lam[:, :, None] * H(Up)                       # inv(L11), L11 = Up⁻ᴴ diag(1/lam)
+                    L21 = -(Z @ xp.linalg.inv(Li)) if ap else None
+                    lev.append((Li, L21))
+                out.append(lev)
+                for s in big:
+                    k, f = dev.k[s], dev.f[s]
+                    Yb = dg[self._big_maps[s]]
+                    mm = Yb.shape[0]
+                    if mm > k:
+                        Lc = chol(Yb[k:, k:])
+                        Zb = dev.tri(Lc, Yb[k:, :k], lower=True)
+                        Zb = dev.tri(Lc, Zb, lower=True, trans="C")
+                        Smb = Yb[:k, :k] - Yb[:k, k:] @ Zb
+                    else:
+                        Smb = Yb[:k, :k]
+                    Rr = chol(xp.ascontiguousarray((0.5 * (Smb + Smb.conj().T))[::-1, ::-1]))
+                    Upb = xp.ascontiguousarray(Rr[::-1, ::-1])
+                    Lt = dev.tri(Upb, xp.eye(k, dtype=xp.complex128), lower=False).conj().T
+                    lamb = xp.diagonal(Lt).copy()
+                    L11 = Lt / lamb[None, :]
+                    D[f:f + k] = xp.abs(lamb) ** 2
+                    L[s] = xp.concatenate([L11, -Zb @ L11], axis=0) if mm > k else L11
+        except Exception as e:  # noqa: BLE001
+            if os.environ.get("CIPM_DEBUG"):
+                import traceback
+                traceback.print_exc()
+            return None
+        return L, D[:n], out
 
     def prepare(self, dev, L):
         """Padded inverses of the diagonal blocks and padded off-diagonal blocks, per bucket."""
