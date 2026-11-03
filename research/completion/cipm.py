@@ -98,13 +98,14 @@ def heartbeat(path, every=30.0):
 
 
 class CompletionIPM:
-    def __init__(self, pr, sym, block=512, device="cpu"):
+    def __init__(self, pr, sym, block=512, device="cpu", Epat=None):
         self.pr, self.sym, self.b = pr, sym, block
         self.dev = DevOps(pr, sym, block=block, device=device)
+        self.split = self.dev.setup_split(Epat if Epat is not None else field_pattern(pr))
         self.Cd = sym.from_sparse(pr.C)
         self.F0d = sym.from_sparse(pr.F0)
-        self.Uh = pr.Uh.tocsc()
         self.amap = AMap(pr, sym)
+        self.Cnorm = float(np.linalg.norm(self.Cd))
 
     def max_step_X(self, d, dd):
         if self.dev.xp is np:
@@ -116,99 +117,16 @@ class CompletionIPM:
         return self.amap(d)
 
     def At(self, y):
-        return self.pr.At(y)
+        return self.amap.adjoint_data(y, self.sym)
 
     def ip(self, d1, d2):
         return float(np.real(np.vdot(d1, d2)))
 
-    # ---- solves ---------------------------------------------------------------
-    def _eye_cols(self, j0, j1):
+    def max_step_S(self, Sd, Dd):
+        """Largest alpha with S + alpha D PSD: dense below LANCZOS_MIN_N, else Lanczos on the
+        pencil (D, S) with CHOLMOD solves."""
         n = self.pr.n
-        Z = np.zeros((n, j1 - j0), dtype=np.complex128)
-        Z[np.arange(j0, j1), np.arange(j1 - j0)] = 1.0
-        return Z
-
-    def schur(self, LD, LS):
-        pr, sym = self.pr, self.sym
-        N, n, chi, b = pr.N, pr.n, pr.chi, self.b
-        U = pr.U
-        M = np.empty((2 * N + 1, 2 * N + 1))
-        e = self._eye_cols(N, N + 1)
-        xs = sym.xhat_solve(LD, e)[:, 0]
-        ws = sym.chol_solve(LS, e)[:, 0]
-        Xus, Wus = U @ xs, U @ ws
-        Xvs, Wvs = Xus / chi - xs[:N], Wus / chi - ws[:N]
-        dW = np.empty(N, dtype=np.complex128)
-
-        def proj(Y, w):
-            Yu, Ye = Y[:, :w], Y[:, w:]
-            Huu = U @ Yu
-            Hvu = Huu / chi - Yu[:N]
-            Yv = Yu / np.conj(chi) - Ye
-            Huv = U @ Yv
-            Hvv = Huv / chi - Yv[:N]
-            return Hvu, Hvv, Huu, Huv
-
-        for j0 in range(0, N, b):
-            j1 = min(N, j0 + b)
-            w = j1 - j0
-            R = np.hstack([self.Uh[:, j0:j1].toarray(), self._eye_cols(j0, j1)])
-            Xvu, Xvv, Xuu, Xuv = proj(sym.xhat_solve(LD, R), w)
-            Wvu, Wvv, Wuu, Wuv = proj(sym.chol_solve(LS, R), w)
-            dW[j0:j1] = Wvu[np.arange(j0, j1), np.arange(w)]
-            T1 = Xvu * np.conj(Wuv)
-            T1t = np.conj(Xuv) * Wvu
-            T2 = Xvv * np.conj(Wuu)
-            T3 = Xuu * np.conj(Wvv)
-            M[:N, j0:j1] = 0.25 * (T1.real + T1t.real + T2.real + T3.real)
-            M[N:2 * N, N + j0:N + j1] = 0.25 * (T2.real + T3.real - T1.real - T1t.real)
-            M[:N, N + j0:N + j1] = 0.25 * (T1.imag + T1t.imag - T2.imag + T3.imag)
-            M[N:2 * N, j0:j1] = 0.25 * (T1.imag + T1t.imag + T2.imag - T3.imag)
-        u = np.conj(Wus) * Xvs
-        v = np.conj(Wvs) * Xus
-        M[:N, 2 * N] = (u + v).real / 2
-        M[N:2 * N, 2 * N] = (-1j * u + 1j * v).real / 2
-        M[2 * N, :2 * N] = M[:2 * N, 2 * N]
-        M[2 * N, 2 * N] = (xs[N] * ws[N]).real
-        AW = np.concatenate([dW.real, dW.imag, [ws[N].real]])
-        return M, AW
-
-    def pass_xgw(self, LD, LS, G, want_W=False):
-        """herm(X̂ G W) on E' for a sparse Hermitian G; optionally W on E'."""
-        sym, n, b = self.sym, self.pr.n, self.b
-        K = np.empty(len(sym.E.data), dtype=np.complex128)
-        Wd = np.empty_like(K) if want_W else None
-        G = sp.csr_matrix(G)
-        for j0 in range(0, n, b):
-            j1 = min(n, j0 + b)
-            w = sym.chol_solve(LS, self._eye_cols(j0, j1))
-            if want_W:
-                sym.gather_cols(w, j0, j1, Wd)
-            sym.gather_cols(sym.xhat_solve(LD, G @ w), j0, j1, K)
-        return sym.herm(K), (sym.herm(Wd) if want_W else None)
-
-    def pass_predictor(self, LD, LS, dSa):
-        """K1 = X̂ dSa W, K2 = X̂ dSa W dSa W, K3 = W dSa X̂ dSa W on E', and W on E'.
-        Returns herm(K1), herm(-K1 - K2/2 - K3/2) = herm(dXa dSa W), W."""
-        sym, n, b = self.sym, self.pr.n, self.b
-        m = len(sym.E.data)
-        K1, K23, Wd = (np.empty(m, dtype=np.complex128) for _ in range(3))
-        G = sp.csr_matrix(dSa)
-        for j0 in range(0, n, b):
-            j1 = min(n, j0 + b)
-            w = sym.chol_solve(LS, self._eye_cols(j0, j1))
-            sym.gather_cols(w, j0, j1, Wd)
-            a = G @ w
-            k1 = sym.xhat_solve(LD, a)
-            sym.gather_cols(k1, j0, j1, K1)
-            ww = sym.chol_solve(LS, np.hstack([G @ k1, a]))
-            k3, wa = ww[:, :j1 - j0], ww[:, j1 - j0:]
-            k2 = sym.xhat_solve(LD, G @ wa)
-            sym.gather_cols(0.5 * (k2 + k3), j0, j1, K23)
-        return sym.herm(K1), sym.herm(-K1 - K23), sym.herm(Wd)
-
-    def max_step_S(self, S, LS, D):
-        n = self.pr.n
+        S, D = self.sym.as_sparse(Sd), self.sym.as_sparse(Dd)
         if n < LANCZOS_MIN_N:
             try:
                 return F.max_step_dense(np.linalg.cholesky(S.toarray()), D.toarray())
@@ -216,7 +134,10 @@ class CompletionIPM:
                 return 0.0
         Dop = spla.LinearOperator((n, n), matvec=lambda v: D @ v, dtype=np.complex128)
         Sop = spla.LinearOperator((n, n), matvec=lambda v: S @ v, dtype=np.complex128)
-        fS = cho_factor(S.tocsc(), lower=True, order="metis")      # C solves for single vectors
+        try:
+            fS = cho_factor(S.tocsc(), lower=True, order="metis")
+        except Exception:  # noqa: BLE001
+            return 0.0
         Sinv = spla.LinearOperator((n, n), matvec=lambda v: fS.solve(v), dtype=np.complex128)
         lam = spla.eigsh(Dop, k=1, M=Sop, Minv=Sinv, which="SA", tol=1e-6, ncv=40, maxiter=5000,
                          return_eigenvectors=False)[0]
@@ -225,21 +146,21 @@ class CompletionIPM:
 
     def start(self, xi, zeta):
         """X̂0 = xi T⁻¹T⁻ᴴ = xi Id⁻¹ (the dense solver's xi I; Id⁻¹ is its own maxdet
-        completion because Id has pattern E) and S0 = zeta Id."""
-        pr, sym = self.pr, self.sym
+        completion because Id has pattern E) and S0 = zeta Id, as data on E'."""
+        pr, sym, dev = self.pr, self.sym, self.dev
         Idd = sym.from_sparse(pr.Id)
-        dev = self.dev
         LI = dev.upload_chol(sym.cholesky(Idd))
         x = dev.xp.empty(len(sym.E.data), dtype=np.complex128)
         for j0 in range(0, pr.n, self.b):
             j1 = min(pr.n, j0 + self.b)
             dev.gather_cols(dev.chol_solve(LI, dev.eye_cols(j0, j1)), j0, j1, x)
-        return xi * dev.down(dev.herm(x)), (zeta * pr.Id).astype(np.complex128).tocsr()
+        return xi * dev.down(dev.herm(x)), zeta * Idd
 
 
 def solve(ipm, max_iter=150, tol=1e-9, ptol=1e-5, dstall=0.0, xi=1.0, zeta=1.0, log=None, tau=0.95,
           time_limit=None, on_iter=None, pinf_guard=0.0, refine=0, refine_rel=1e-3, refine_abs=3e-11, state=None):
-    pr, sym = ipm.pr, ipm.sym
+    """x and S are data on E' (S is zero off E)."""
+    pr, sym, dev = ipm.pr, ipm.sym, ipm.dev
     n, m = pr.n, pr.m
     if state is None:
         x, S = ipm.start(xi, zeta)
@@ -251,19 +172,18 @@ def solve(ipm, max_iter=150, tol=1e-9, ptol=1e-5, dstall=0.0, xi=1.0, zeta=1.0, 
     hist = []
     out = dict(state=None)
     stall = 0
-    LS_next = LD_next = None            # factors of the accepted iterate, from the backoff checks
+    LS = LD = None                      # factors of the current iterate, from the last backoff checks
     for it in range(it0, max_iter):
         tm = Timer()
         PROGRESS["it"] = it
         t1 = time.time()
         Rp = pr.b - ipm.A(x)
-        Rd = (ipm.At(y) - S - pr.C).tocsr()
-        Sd = sym.from_sparse(S)
-        mu = ipm.ip(Sd, x) / n
+        Rd = ipm.At(y) - S - ipm.Cd
+        mu = ipm.ip(S, x) / n
         pobj = ipm.ip(ipm.Cd, x)
         dobj = float(pr.b @ y)
         pinf = np.linalg.norm(Rp) / (1 + np.linalg.norm(pr.b))
-        dinf = sp.linalg.norm(Rd) / (1 + sp.linalg.norm(pr.C))
+        dinf = np.linalg.norm(Rd) / (1 + ipm.Cnorm)
         gap = abs(pobj - dobj) / (1 + abs(pobj) + abs(dobj))
         tm.add("residuals", t1)
         rec = dict(it=it, pobj=pobj, dobj=dobj, pinf=pinf, dinf=dinf, gap=gap, mu=mu, wall=round(time.time() - t0, 2))
@@ -296,24 +216,23 @@ def solve(ipm, max_iter=150, tol=1e-9, ptol=1e-5, dstall=0.0, xi=1.0, zeta=1.0, 
             emit()
             break
         t1 = time.time()
-        LS = LS_next if LS_next is not None else sym.cholesky(Sd)
+        if LS is None:
+            LS = dev.factor_S(S)
         tm.add("chol_S", t1)
         if LS is None:
             rec["stop"] = "lost_definiteness_S"
             emit()
             break
         t1 = time.time()
-        LD = LD_next if LD_next is not None else sym.inverse_factor(x)
-        LS_next = LD_next = None
+        if LD is None:
+            LD = dev.factor_X(x)
         tm.add("inv_factor_X", t1)
         if LD is None:
             rec["stop"] = "lost_completability_X"
             emit()
             break
-        dev = ipm.dev
         t1 = time.time()
-        LSg, LDg = dev.upload_chol(LS), dev.upload_inv(LD)
-        AW = dev.schur(LDg, LSg)
+        AW = dev.schur(LD, LS)
         tm.add("schur_build", t1)
         t1 = time.time()
         reg = dev.factor_schur()
@@ -327,7 +246,7 @@ def solve(ipm, max_iter=150, tol=1e-9, ptol=1e-5, dstall=0.0, xi=1.0, zeta=1.0, 
         msolve = dev.msolve
         t1 = time.time()
         if dinf > 1e-12:
-            XRdW, _ = dev.pass_xgw(LDg, LSg, Rd)
+            XRdW, _ = dev.pass_xgw(LD, LS, dev.make_G(Rd))
             base = -pr.b - ipm.A(XRdW)
             del XRdW
         else:
@@ -335,30 +254,25 @@ def solve(ipm, max_iter=150, tol=1e-9, ptol=1e-5, dstall=0.0, xi=1.0, zeta=1.0, 
         tm.add("pass_rhs", t1)
         t1 = time.time()
         dya = msolve(base)
-        dSa = (ipm.At(dya) + Rd).tocsr()
-        hK1, Hc, Wd = dev.pass_predictor(LDg, LSg, dSa)
+        dSa = ipm.At(dya) + Rd
+        hK1, Hc, Wd = dev.pass_predictor(LD, LS, dev.make_G(dSa))
         dXa = -x - hK1
         del hK1
         tm.add("pass_predictor", t1)
         t1 = time.time()
-        try:
-            ap = min(1.0, ipm.max_step_X(x, dXa))
-        except np.linalg.LinAlgError:
-            rec["stop"] = "clique_not_pd"
-            emit()
-            break
+        ap = min(1.0, ipm.max_step_X(x, dXa))
         tm.add("step_X", t1)
         t1 = time.time()
-        ad = min(1.0, ipm.max_step_S(S, LS, dSa))
+        ad = min(1.0, ipm.max_step_S(S, dSa))
         tm.add("step_S", t1)
-        mu_aff = ipm.ip(sym.from_sparse(S + ad * dSa), x + ap * dXa) / n
+        mu_aff = ipm.ip(S + ad * dSa, x + ap * dXa) / n
         sigma = min(1.0, (mu_aff / mu) ** 3)
         del dXa
         t1 = time.time()
         rhs = sigma * mu * AW + base - ipm.A(Hc)
         dy = msolve(rhs)
-        dS = (ipm.At(dy) + Rd).tocsr()
-        K, _ = dev.pass_xgw(LDg, LSg, dS)
+        dS = ipm.At(dy) + Rd
+        K, _ = dev.pass_xgw(LD, LS, dev.make_G(dS))
         dX = sigma * mu * Wd - x - K - Hc
         del K, Hc
         tm.add("pass_corrector", t1)
@@ -373,9 +287,9 @@ def solve(ipm, max_iter=150, tol=1e-9, ptol=1e-5, dstall=0.0, xi=1.0, zeta=1.0, 
             t1 = time.time()
             ddy = msolve(defect)
             dy = dy + ddy
-            dSr = ipm.At(ddy).tocsr()
-            dS = (dS + dSr).tocsr()
-            K, _ = dev.pass_xgw(LDg, LSg, dSr)
+            dSr = ipm.At(ddy)
+            dS = dS + dSr
+            K, _ = dev.pass_xgw(LD, LS, dev.make_G(dSr))
             dX = dX - K
             defect = ipm.A(x + dX) - pr.b
             rec.setdefault("defect_refined", []).append(float(np.linalg.norm(defect) / (1 + np.linalg.norm(pr.b))))
@@ -385,19 +299,20 @@ def solve(ipm, max_iter=150, tol=1e-9, ptol=1e-5, dstall=0.0, xi=1.0, zeta=1.0, 
         ap = min(1.0, tau * ipm.max_step_X(x, dX))
         tm.add("step_X", t1)
         t1 = time.time()
-        ad = min(1.0, tau * ipm.max_step_S(S, LS, dS))
+        ad = min(1.0, tau * ipm.max_step_S(S, dS))
         tm.add("step_S", t1)
         t1 = time.time()
+        LS = LD = None
         for _ in range(8):
             xn = sym.herm(x + ap * dX)
-            LD_next = sym.inverse_factor(xn)
-            if LD_next is not None:
+            LD = dev.factor_X(xn)
+            if LD is not None:
                 break
             ap *= 0.7
         for _ in range(8):
-            Sn = (S + ad * dS).tocsr()
-            LS_next = sym.cholesky(sym.from_sparse(Sn))
-            if LS_next is not None:
+            Sn = S + ad * dS
+            LS = dev.factor_S(Sn)
+            if LS is not None:
                 break
             ad *= 0.7
         tm.add("backoff", t1)
@@ -461,7 +376,7 @@ def main(argv=None):
     state = None
     if args.resume:
         z = np.load(st, allow_pickle=True)
-        S = sp.csr_matrix((z["S_data"], z["S_indices"], z["S_indptr"]), shape=(pr.n, pr.n))
+        S = z["S"]
         best = (float(z["best_dobj"]), z["best_y"], int(z["best_it"])) if z["best_it"] >= 0 else None
         pmin = float(z["pmin"]) if z["pmin"] >= 0 else None
         state = (z["x"], S, z["y"], int(z["it"]), best, pmin)
@@ -484,8 +399,7 @@ def main(argv=None):
                                    refine_rel=args.refine_rel, refine_abs=args.refine_abs, state=state)
     if out["state"] is not None:
         xs, Ss, ys_, its, best, pmin = out["state"]
-        Ss = Ss.tocsr()
-        np.savez(st, x=xs, S_data=Ss.data, S_indices=Ss.indices, S_indptr=Ss.indptr, y=ys_, it=its,
+        np.savez(st, x=xs, S=Ss, y=ys_, it=its,
                  best_dobj=best[0] if best else 0.0, best_y=best[1] if best else np.zeros(1),
                  best_it=best[2] if best else -1, pmin=pmin if pmin is not None else -1.0)
     np.save(os.path.join(args.out, "y.npy"), F.sdpa_y(y, pr.N, nz))

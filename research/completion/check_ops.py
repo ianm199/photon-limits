@@ -62,17 +62,18 @@ res["clique_step"] = [a1, brute]
 # 4. Schur build and passes against dense formulas (X = Xh, W = S^-1)
 ipm = CompletionIPM(pr, sym, block=64)
 W = np.linalg.inv(S)
-M, AW = ipm.schur(LD, LS)
+AW = ipm.dev.schur(LD, LS)
+M = ipm.dev.M
 Md, AWd = pr.schur(Xh, W)
 res["schur_err"] = float(np.abs(M - Md).max() / np.abs(Md).max())
 res["AW_err"] = float(np.abs(AW - AWd).max() / np.abs(AWd).max())
 G = sp.csr_matrix(Dd * (mask & (np.abs(S) > 0)))
-K, Wd = ipm.pass_xgw(LD, LS, G, want_W=True)
+K, Wd = ipm.dev.pass_xgw(LD, LS, ipm.dev.make_G(sym.from_sparse(G)), want_W=True)
 Kd = Xh @ G.toarray() @ W
 Kd = 0.5 * (Kd + Kd.conj().T)
 res["pass_xgw_err"] = float(np.abs(K - sym.from_sparse(sp.csr_matrix(Kd * mask))).max() / np.abs(Kd).max())
 res["pass_W_err"] = float(np.abs(Wd - sym.from_sparse(sp.csr_matrix(W * mask))).max() / np.abs(W).max())
-h1, Hc, Wd2 = ipm.pass_predictor(LD, LS, G)
+h1, Hc, Wd2 = ipm.dev.pass_predictor(LD, LS, ipm.dev.make_G(sym.from_sparse(G)))
 dXa = -Xh - 0.5 * (Xh @ G.toarray() @ W + W @ G.toarray() @ Xh)
 Hd = dXa @ G.toarray() @ W
 Hd = 0.5 * (Hd + Hd.conj().T)
@@ -80,3 +81,17 @@ res["pass_Hc_err"] = float(np.abs(Hc - sym.from_sparse(sp.csr_matrix(Hd * mask))
 # 5. A(X) on E' equals dense A
 res["A_err"] = float(np.abs(ipm.A(d) - pr.A(Xh)).max() / np.abs(pr.A(Xh)).max())
 print(json.dumps(res, indent=1))
+# 6. A* map against scipy
+yv = rng.standard_normal(pr.m)
+res["At_err"] = float(np.abs(ipm.At(yv) - sym.from_sparse(pr.At(yv))).max() / np.abs(sym.from_sparse(pr.At(yv))).max())
+print(json.dumps({k: res[k] for k in ("At_err",)}))
+# 7. the device factor code (run on numpy) against the host factors
+dev = ipm.dev
+dev.generic_factors = True
+LSg = dev.factor_S(sym.from_sparse(Ssp))
+LDg = dev.factor_X(d)
+B2 = rng.standard_normal((n, 5)) + 1j * rng.standard_normal((n, 5))
+res7 = dict(dev_chol_err=float(np.abs(dev.chol_solve(LSg, B2) - sym.chol_solve(LS, B2)).max() / np.abs(sym.chol_solve(LS, B2)).max()),
+            dev_inv_err=float(np.abs(dev.xhat_solve(LDg, B2) - sym.xhat_solve(LD, B2)).max() / np.abs(sym.xhat_solve(LD, B2)).max()),
+            dev_notpd=[dev.factor_S(sym.from_sparse(Ssp) * -1.0) is None, dev.factor_X(-d) is None])
+print(json.dumps(res7))

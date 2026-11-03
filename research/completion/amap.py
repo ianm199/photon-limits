@@ -55,3 +55,15 @@ class AMap:
         XQ = d[self.posQQ]
         c[self.Q] += np.sum((self.VQ @ XQ) * np.conj(self.UQ), axis=1)
         return np.concatenate([c.real, c.imag, [d[self.pos_ss].real]])
+
+    def adjoint_data(self, y, sym):
+        """A*(y) = Herm(Uᴴ diag(a - ib) V) + t e_s e_sᵀ as data on E'. The coefficient of
+        X[b, a] in A(X)_j is the coefficient of (a, b) in Uᴴ diag(γ) V, so the sparse part is
+        Mᵀγ read through the transpose map."""
+        N = self.N
+        gam = y[:N] - 1j * y[N:2 * N]
+        Y = (self.M.T @ gam)[sym.tpos]
+        Y[self.posQQ] += (self.UQ.conj().T * gam[self.Q][None, :]) @ self.VQ
+        d = sym.herm(Y)
+        d[self.pos_ss] += y[2 * N]
+        return d

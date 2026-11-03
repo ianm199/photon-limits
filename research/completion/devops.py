@@ -44,6 +44,7 @@ class DevOps:
         self.Uh = pr.Uh.tocsc()
         self.chi = pr.chi
         self.M = None
+        self.generic_factors = False          # True runs the device factor code on numpy (tests)
 
     # ---- transfers -----------------------------------------------------------
     def dsparse(self, A):
@@ -57,9 +58,11 @@ class DevOps:
         return a if self.xp is np else a.get()
 
     def upload_chol(self, L):
-        return [self.up(b) for b in L]
+        return L if self.xp is np else [self.up(b) for b in L]
 
     def upload_inv(self, LD):
+        if self.xp is np:
+            return LD
         L, D = LD
         return [self.up(b) for b in L], self.up(D)
 
@@ -199,18 +202,18 @@ class DevOps:
 
     # ---- passes ---------------------------------------------------------------------
     def pass_xgw(self, LD, LS, G, want_W=False):
-        """herm(X̂ G W) on E' for a sparse Hermitian G (host); optionally W on E'. Host arrays out."""
+        """herm(X̂ G W) on E' for G from make_G; optionally W on E'. Host arrays out."""
         xp, n, b = self.xp, self.pr.n, self.b
         m = len(self.sym.E.data)
         K = xp.empty(m, dtype=xp.complex128)
         Wd = xp.empty(m, dtype=xp.complex128) if want_W else None
-        Gd = self.dsparse(G)
+        Gd = G
         for j0 in range(0, n, b):
             j1 = min(n, j0 + b)
             w = self.chol_solve(LS, self.eye_cols(j0, j1))
             if want_W:
                 self.gather_cols(w, j0, j1, Wd)
-            self.gather_cols(self.xhat_solve(LD, Gd @ w), j0, j1, K)
+            self.gather_cols(self.xhat_solve(LD, self.apply_G(Gd, w)), j0, j1, K)
         return self.down(self.herm(K)), (self.down(self.herm(Wd)) if want_W else None)
 
     def pass_predictor(self, LD, LS, dSa):
@@ -218,19 +221,19 @@ class DevOps:
         xp, n, b = self.xp, self.pr.n, self.b
         m = len(self.sym.E.data)
         K1, K23, Wd = (xp.empty(m, dtype=xp.complex128) for _ in range(3))
-        G = self.dsparse(dSa)
+        G = dSa
         for j0 in range(0, n, b):
             j1 = min(n, j0 + b)
             w = self.chol_solve(LS, self.eye_cols(j0, j1))
             self.gather_cols(w, j0, j1, Wd)
-            a = G @ w
+            a = self.apply_G(G, w)
             del w
             k1 = self.xhat_solve(LD, a)
             self.gather_cols(k1, j0, j1, K1)
-            ww = self.chol_solve(LS, xp.concatenate([G @ k1, a], axis=1))
+            ww = self.chol_solve(LS, xp.concatenate([self.apply_G(G, k1), a], axis=1))
             del k1, a
             k3, wa = ww[:, :j1 - j0], ww[:, j1 - j0:]
-            k2 = self.xhat_solve(LD, G @ wa)
+            k2 = self.xhat_solve(LD, self.apply_G(G, wa))
             self.gather_cols(0.5 * (k2 + k3), j0, j1, K23)
             del ww, k2, k3, wa
         hK1 = self.herm(K1)
@@ -285,3 +288,128 @@ class DevOps:
             lam = float(xp.linalg.eigvalsh(0.5 * (T + T.conj().T))[0])
             lam_min = min(lam_min, lam)
         return np.inf if lam_min >= 0 else -1.0 / lam_min
+
+    # ---- sparse Hermitian operators given as data on E' ----------------------------------
+    def setup_split(self, Epat, dense_row_nnz=64):
+        """G = (rows/cols outside the dense boundary block, as CSR) + (the dense block D x D).
+        Epat is the pattern every S-like matrix lives on."""
+        sym, n = self.sym, self.pr.n
+        P = sp.csr_matrix(Epat)
+        P.sort_indices()
+        deg = np.diff(P.indptr)
+        D = np.nonzero(deg > dense_row_nnz)[0]
+        inD = np.zeros(n, bool)
+        inD[D] = True
+        keys = sym.colof.astype(np.int64) * n + sym.E.indices.astype(np.int64)
+
+        def pos(a, b, missing_ok=False):
+            k = b.astype(np.int64) * n + a.astype(np.int64)
+            p = np.minimum(np.searchsorted(keys, k), len(keys) - 1)
+            hit = keys[p] == k
+            if missing_ok:
+                return np.where(hit, p, len(keys))     # the zero slot make_G appends
+            assert hit.all(), "pattern outside E'"
+            return p
+
+        r = np.repeat(np.arange(n), deg)
+        c = P.indices
+        keep = ~(inD[r] & inD[c])
+        r, c = r[keep], c[keep]
+        R = sp.csr_matrix((np.arange(1, len(r) + 1, dtype=float), (r, c)), shape=(n, n))
+        R.sort_indices()
+        order = R.data.astype(np.int64) - 1
+        self._rest_pos = self.up(pos(r[order], c[order]))
+        self._rest_indices = R.indices.copy()
+        self._rest_indptr = R.indptr.copy()
+        da, db = np.meshgrid(D, D, indexing="ij")
+        self._posDD = self.up(pos(da.ravel(), db.ravel(), missing_ok=True).reshape(len(D), len(D)))
+        self._D = self.up(D)
+        return dict(dense_block=len(D), rest_nnz=len(r))
+
+    def make_G(self, d):
+        dg = self.xp.concatenate([self.up(d), self.xp.zeros(1, dtype=self.xp.complex128)])
+        n = self.pr.n
+        data = dg[self._rest_pos]
+        if self.xp is np:
+            Gs = sp.csr_matrix((data, self._rest_indices, self._rest_indptr), shape=(n, n))
+        else:
+            Gs = self.sp.csr_matrix((data, self.up(self._rest_indices), self.up(self._rest_indptr)), shape=(n, n))
+        return Gs, dg[self._posDD]
+
+    def apply_G(self, G, w):
+        Gs, Gd = G
+        out = Gs @ w
+        out[self._D] += Gd @ w[self._D]
+        return out
+
+    # ---- per-supernode factors on the device ---------------------------------------------
+    def _chol(self, A):
+        xp = self.xp
+        if xp is np:
+            return np.linalg.cholesky(A)
+        import cupyx
+        with cupyx.errstate(linalg="raise"):
+            return xp.linalg.cholesky(A)
+
+    def factor_S(self, d):
+        """Supernodal multifrontal Cholesky of S (data on E'), as blocks on the device; None if not PD."""
+        if self.xp is np and not self.generic_factors:
+            return self.sym.cholesky(d)
+        xp, sym = self.xp, self.sym
+        if not hasattr(self, "_pos"):
+            self._pos = [xp.asarray(p) for p in sym.pos]
+            self._rel = [xp.asarray(r) for r in sym.rel]
+        dg = self.up(d)
+        L = [None] * sym.ns
+        upd = {}
+        try:
+            for s in range(sym.ns):
+                k = self.k[s]
+                B = dg[self._pos[s]].reshape(k, -1).T
+                m = B.shape[0]
+                F = xp.zeros((m, m), dtype=xp.complex128)
+                F[:, :k] = B
+                F[:k, k:] = B[k:].conj().T
+                for r, Uc in upd.pop(s, ()):
+                    F[r[:, None], r[None, :]] += Uc
+                L11 = self._chol(F[:k, :k])
+                if m > k:
+                    L21 = self.tri(L11, F[k:, :k].conj().T, lower=True).conj().T
+                    L[s] = xp.concatenate([L11, L21], axis=0)
+                    upd.setdefault(int(sym.par[s]), []).append((self._rel[s], F[k:, k:] - L21 @ L21.conj().T))
+                else:
+                    L[s] = L11
+        except Exception:  # noqa: BLE001  (cupy raises LinAlgError on a failed potrf)
+            return None
+        return L
+
+    def factor_X(self, d):
+        """Inverse factor (L, D) of the max-determinant completion of d, on the device; None if a
+        clique block is not PD."""
+        if self.xp is np and not self.generic_factors:
+            return self.sym.inverse_factor(d)
+        xp, sym = self.xp, self.sym
+        dg = self.up(d)
+        L = [None] * sym.ns
+        Dv = xp.empty(sym.n)
+        try:
+            for s, Y in self._cliques(dg):
+                k, f = self.k[s], self.f[s]
+                m = Y.shape[0]
+                if m > k:
+                    Lc = self._chol(Y[k:, k:])
+                    Z = self.tri(Lc, Y[k:, :k], lower=True)
+                    Z = self.tri(Lc, Z, lower=True, trans="C")
+                    Sm = Y[:k, :k] - Y[:k, k:] @ Z
+                else:
+                    Sm = Y[:k, :k]
+                Rr = self._chol(xp.ascontiguousarray((0.5 * (Sm + Sm.conj().T))[::-1, ::-1]))
+                Up = xp.ascontiguousarray(Rr[::-1, ::-1])
+                Lt = self.tri(Up, xp.eye(k, dtype=xp.complex128), lower=False).conj().T
+                lam = xp.diagonal(Lt).copy()
+                L11 = Lt / lam[None, :]
+                Dv[f:f + k] = xp.abs(lam) ** 2
+                L[s] = xp.concatenate([L11, -Z @ L11], axis=0) if m > k else L11
+        except Exception:  # noqa: BLE001
+            return None
+        return L, Dv
