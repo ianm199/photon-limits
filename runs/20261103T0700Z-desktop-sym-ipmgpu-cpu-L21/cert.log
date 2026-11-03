@@ -1,0 +1,14 @@
+copying path '/nix/store/an9g93vg5b02j74y38zfajswa0f10p2z-stdenv-linux' from 'https://cache.numtide.com'...
+building '/nix/store/m8n71ys8snwv535pxg8w6s9cwi9hxgdm-nix-shell-env.drv'...
+these 2 paths will be fetched (0.0 KiB download, 7.2 MiB unpacked):
+  /nix/store/kwyi4bq5s2qgwbhz6cs4gjy57c2zdxws-bash-interactive-5.3p20
+  /nix/store/lgiispyin8621zdwxgl9x89cbnvdkxd6-bash-interactive-5.3p20-man
+copying path '/nix/store/lgiispyin8621zdwxgl9x89cbnvdkxd6-bash-interactive-5.3p20-man' from 'https://cache.numtide.com'...
+copying path '/nix/store/kwyi4bq5s2qgwbhz6cs4gjy57c2zdxws-bash-interactive-5.3p20' from 'https://cache.numtide.com'...
+[     0.00 s, rss 0.0 GB] read inputs: n_px = 441, complex size 442
+[     0.00 s, rss 0.0 GB] allocated work matrix
+[     0.04 s, rss 0.0 GB] residual: computed 8.427e-13, rounding 1.475e-13 (rho(|L||L|^T) <= 6.644e2)
+[     0.04 s, rss 0.0 GB] F_nu: lambda_min estimate 3.621491e-4, proven >= 3.621485e-4
+[     0.08 s, rss 0.0 GB] residual: computed 2.102e-16, rounding 1.666e-16 (rho(|L||L|^T) <= 7.501e-1)
+[     0.08 s, rss 0.0 GB] F(y): lambda_min estimate 1.000001e-10, proven >= 9.932055e-11
+[     0.08 s, rss 0.0 GB] done; peak rss 0.0 GB

@@ -935,6 +935,519 @@ def solve(pr, kop, max_iter=150, tol=1e-9, ptol=1e-8, dstall=0.0, x0=1.0, s0=1.0
     return X, y, hist
 
 
+# ---------------------------------------------------------------------------------------
+# Mirror symmetry (--mirror). With an odd number of design rows and an instance that is
+# invariant under the row mirror j -> Lc - 1 - j, the SDP is invariant under
+# X -> Pi X Pi^T, so X and S can be taken block diagonal in the even/odd basis:
+# X = Q_e X_e Q_e^T + Q_o X_o Q_o^T. Even basis: (e_j + e_p(j))/sqrt2 for each mirror
+# pair, e_j for each pixel on the axis, and s; odd basis: (e_j - e_p(j))/sqrt2 per pair.
+# Constraints j and p(j) agree on such X, so one constraint per orbit remains:
+# (R_e X_e c_e + R_o X_o c_o)_o = 0 with R_b = K[orbits] Q_b and c_b = Q_b^T e_o.
+# Every term of the full solver keeps its row-times-column shape in each block, so the
+# Schur matrix is Problem.schur summed over the two blocks. The full dual is
+# y_j = y_p(j) = yhat_o / 2 for a pair orbit and yhat_o for an axis pixel.
+
+
+def mirror_perm(N):
+    Lc = int(round(N ** 0.5))
+    assert Lc * Lc == N and Lc % 2 == 1, "--mirror needs an odd square design region"
+    k = np.arange(N)
+    i, j = divmod(k, Lc)
+    return i * Lc + (Lc - 1 - j)
+
+
+class MirrorBlock:
+    """One irreducible block. groups: (full rows, block columns, value) triples of Q_b,
+    rows disjoint across groups. cidx, ccoef: c_b,o = ccoef[o] e_cidx[o] (ccoef 0: absent)."""
+
+    def __init__(self, xp, kind, n, groups, cidx, ccoef, s, N):
+        self.xp, self.kind, self.n, self.N, self.s = xp, kind, n, N, s
+        self.groups = [(xp.asarray(r), xp.asarray(c), float(v)) for r, c, v in groups]
+        self.cidx, self.ccoef = xp.asarray(cidx), xp.asarray(ccoef)
+        sel = np.nonzero(np.asarray(ccoef) != 0)[0]
+        self.sel, self.rows = xp.asarray(sel), xp.asarray(np.asarray(cidx)[sel])
+        self.R = self.kop = self.phi = None
+
+    def expand(self, Z):
+        """Q_b Z (n_full x c) for Z with n_b rows."""
+        xp = self.xp
+        Zf = xp.zeros((self.N + 1, Z.shape[1]), dtype=Z.dtype)
+        for r, c, v in self.groups:
+            Zf[r] = v * Z[c]
+        return Zf
+
+    def contract(self, V):
+        """Q_b^T V (n_b x c) for V with n_full rows."""
+        xp = self.xp
+        out = xp.zeros((self.n,) + V.shape[1:], dtype=V.dtype)
+        for r, c, v in self.groups:
+            out[c] += v * V[r]
+        return out
+
+    def colC(self, H):
+        """H C_b (n_b x No)."""
+        return H[:, self.cidx] * self.ccoef[None, :]
+
+
+class MirrorDenseK:
+    """Products with R_b by GEMM against the stored dense R_b."""
+
+    def __init__(self, be, blk):
+        self.be, self.blk = be, blk
+        self.info = dict(gop="dense")
+
+    def kmul(self, Z, conj_in=False):
+        return self.blk.R @ (Z.conj() if conj_in else Z)
+
+    def kxkh(self, P):
+        return self.be.mm_h(P, self.blk.R)
+
+    def khmul(self, Z, rowscale):
+        return self.be.mh_m(self.blk.R, rowscale[:, None] * Z)
+
+
+class MirrorFFTK:
+    """Products with R_b = K[orbits] Q_b through the full-grid ToeplitzK: expand the block
+    columns to symmetric (or antisymmetric) full vectors, apply K, keep the orbit rows."""
+
+    def __init__(self, base, blk, orbits, chunk=2048):
+        self.base, self.blk, self.orbits, self.chunk = base, blk, orbits, chunk
+        self.info = base.info
+
+    def kmul(self, Z, conj_in=False):
+        xp, b = self.base.xp, self.blk
+        out = xp.empty((len(self.orbits), Z.shape[1]), dtype=xp.complex128)
+        for c0 in range(0, Z.shape[1], self.chunk):
+            c1 = min(Z.shape[1], c0 + self.chunk)
+            Zf = b.expand(Z[:, c0:c1])
+            out[:, c0:c1] = self.base.kmul(Zf, conj_in=conj_in)[self.orbits]
+            del Zf
+        return out
+
+    def kxkh(self, P):
+        return self.kmul(P.T, conj_in=True)
+
+    def khmul(self, Z, rowscale):
+        xp, b, N = self.base.xp, self.blk, self.base.N
+        rs = xp.zeros(N, dtype=xp.complex128)
+        rs[self.orbits] = rowscale
+        out = xp.empty((b.n, Z.shape[1]), dtype=xp.complex128)
+        for c0 in range(0, Z.shape[1], self.chunk):
+            c1 = min(Z.shape[1], c0 + self.chunk)
+            Zf = xp.zeros((N, c1 - c0), dtype=xp.complex128)
+            Zf[self.orbits] = Z[:, c0:c1]
+            out[:, c0:c1] = b.contract(self.base.khmul(Zf, rs))
+            del Zf
+        return out
+
+
+class MirrorProblem:
+    """The mirror-reduced problem: two blocks, m = 2 No + 1 constraints. Built from the full
+    Problem (whose dense K it reads once and then drops) and its K-product operator."""
+
+    def __init__(self, pr, kop, gop="fft"):
+        be, xp, N = pr.be, pr.be.xp, pr.N
+        p = mirror_perm(N)
+        pairs = np.array([j for j in range(N) if j < p[j]])
+        fixed = np.array([j for j in range(N) if j == p[j]])
+        orbits = np.concatenate([pairs, fixed])
+        Np, Nf = len(pairs), len(fixed)
+        No = Np + Nf
+        self.be, self.N, self.No, self.Np, self.Nf, self.eps = be, N, No, Np, Nf, pr.eps
+        self.p, self.orbits = p, orbits
+        r2 = 1 / np.sqrt(2)
+        ne, no = Np + Nf + 1, Np
+        ar = np.arange(Np)
+        even = MirrorBlock(xp, "even", ne, [(pairs, ar, r2), (p[pairs], ar, r2), (fixed, Np + np.arange(Nf), 1.0),
+                                            (np.array([N]), np.array([ne - 1]), 1.0)],
+                           np.concatenate([ar, Np + np.arange(Nf)]), np.concatenate([np.full(Np, r2), np.ones(Nf)]),
+                           ne - 1, N)
+        odd = MirrorBlock(xp, "odd", no, [(pairs, ar, r2), (p[pairs], ar, -r2)],
+                          np.concatenate([ar, np.zeros(Nf, dtype=np.int64)]), np.concatenate([np.full(Np, r2), np.zeros(Nf)]),
+                          None, N)
+        self.blocks = [even, odd]
+        orb = xp.asarray(orbits)
+        Ko = pr.K[orb]                                   # No x n
+        for b in self.blocks:
+            b.R = xp.ascontiguousarray(b.contract(Ko.T).T)   # K[orbits] Q_b
+            b.kop = MirrorDenseK(be, b) if gop == "dense" else MirrorFFTK(kop, b, orb)
+        del Ko
+        phi = xp.zeros(N + 1, dtype=xp.complex128)
+        phi[:N] = pr.f
+        even.phi = even.contract(phi)
+        po = odd.contract(phi)
+        assert float(xp.abs(po).max()) <= 1e-12 * float(xp.abs(even.phi).max()), "objective not mirror invariant"
+        self.n, self.m, self.dims = ne + no, 2 * No + 1, [ne, no]
+        b = np.zeros(self.m)
+        b[-1] = 1.0
+        self.b = xp.asarray(b)
+        w = np.concatenate([np.full(Np, 2.0), np.ones(Nf)])
+        self.pw = xp.asarray(np.concatenate([w, w, [1.0]]))   # pinf weights: a pair orbit is two full constraints
+        self.nc = 1 + float(xp.sqrt(2 * xp.sum(xp.abs(pr.f) ** 2) + self.n * pr.eps ** 2))
+        info = dict(mirror=True, No=No, pairs=Np, axis=Nf, block_dims=[ne, no])
+        self.info = info
+
+    def full_y(self, yh):
+        """Reduced (a, b, t) (host array) to the full internal (a, b, t)."""
+        N, No, Np = self.N, self.No, self.Np
+        a, bb = np.zeros(N), np.zeros(N)
+        sc = np.concatenate([np.full(Np, 0.5), np.ones(No - Np)])
+        o = self.orbits
+        a[o], bb[o] = yh[:No] * sc, yh[No:2 * No] * sc
+        a[self.p[o]], bb[self.p[o]] = yh[:No] * sc, yh[No:2 * No] * sc
+        return np.concatenate([a, bb, [yh[2 * No]]])
+
+    def A(self, Hs):
+        xp, No = self.be.xp, self.No
+        d = xp.zeros(No, dtype=xp.complex128)
+        for b, H in zip(self.blocks, Hs):
+            HC = b.colC(H)
+            for i0 in range(0, No, CHUNK):
+                i1 = min(No, i0 + CHUNK)
+                d[i0:i1] += xp.sum(b.R[i0:i1] * HC[:, i0:i1].T, axis=1)
+            del HC
+        s = self.blocks[0].s
+        return xp.concatenate([d.real, d.imag, xp.real(Hs[0][s:s + 1, s])])
+
+    def At(self, y):
+        xp, No = self.be.xp, self.No
+        gam = 0.5 * (y[:No] - 1j * y[No:2 * No])
+        out = []
+        for b in self.blocks:
+            g = b.ccoef[b.sel] * gam[b.sel]
+            S = xp.zeros((b.n, b.n), dtype=xp.complex128)
+            Rs = b.R[b.sel]
+            S[b.rows] = g[:, None] * Rs
+            for i0 in range(0, len(g), CHUNK):
+                i1 = min(len(g), i0 + CHUNK)
+                S[:, b.rows[i0:i1]] += (g[i0:i1, None] * Rs[i0:i1]).conj().T
+            del Rs
+            out.append(S)
+        s = self.blocks[0].s
+        out[0][s, s] += y[2 * No]
+        return out
+
+    def sub_C(self, Rs):
+        """R -= C in place, C_b = F0_b + eps I."""
+        xp = self.be.xp
+        e = self.blocks[0]
+        Rs[0][e.s, :] -= e.phi
+        Rs[0][:, e.s] -= xp.conj(e.phi)
+        for R in Rs:
+            R[xp.arange(R.shape[0]), xp.arange(R.shape[0])] -= self.eps
+
+    def add_R0(self, Rs, ra, rb):
+        """R += ra I + rb F0 in place, block by block."""
+        xp = self.be.xp
+        e = self.blocks[0]
+        for R in Rs:
+            R[xp.arange(R.shape[0]), xp.arange(R.shape[0])] += ra
+        Rs[0][e.s, :] += rb * e.phi
+        Rs[0][:, e.s] += rb * xp.conj(e.phi)
+
+    def obj_F0(self, Xs):
+        xp, e = self.be.xp, self.blocks[0]
+        X = Xs[0]
+        return float(xp.real(xp.vdot(e.phi, X[e.s, :]) + xp.vdot(xp.conj(e.phi), X[:, e.s])))
+
+    def diag_prod(self, P, Z):
+        """d_o = (P Z)_oo, P No x n_b, Z n_b x No."""
+        xp, No = self.be.xp, self.No
+        d = xp.empty(No, dtype=xp.complex128)
+        for i0 in range(0, No, CHUNK):
+            i1 = min(No, i0 + CHUNK)
+            d[i0:i1] = xp.sum(P[i0:i1] * Z[:, i0:i1].T, axis=1)
+        return d
+
+    def A_herm_outer(self, a, bvec):
+        """A(Herm(a b^T)) in the even block (a, b of length n_e)."""
+        xp, e = self.be.xp, self.blocks[0]
+        ca, cb = a[e.cidx] * e.ccoef, bvec[e.cidx] * e.ccoef
+        d = 0.5 * ((e.R @ a) * cb + (e.R @ xp.conj(bvec)) * xp.conj(ca))
+        return xp.concatenate([d.real, d.imag, xp.real(a[e.s:e.s + 1] * bvec[e.s:e.s + 1])])
+
+    def schur(self, Xs, Ws, keep_p2=True, xw=False):
+        """Problem.schur summed over the blocks: T1 = sum_b (R X C) o (R W C)^T,
+        T2 = sum_b (R X R^H) o (C^T W C)^T, T3 = sum_b (C^T X C) o (R W R^H)^T."""
+        xp, No = self.be.xp, self.No
+        M = xp.zeros((2 * No + 1, 2 * No + 1))
+        RR, RI, IR, II = M[:No, :No], M[:No, No:2 * No], M[No:2 * No, :No], M[No:2 * No, No:2 * No]
+        P2s, u, v = [], None, None
+        axd = xp.zeros(No, dtype=xp.complex128) if xw else None
+        axs = 0.0
+        for b, X, W in zip(self.blocks, Xs, Ws):
+            P1 = b.kop.kmul(X)
+            P2 = b.kop.kmul(W)
+            XC, WC = b.colC(X), b.colC(W)
+            if b.s is not None:
+                s = b.s
+                u = (W[s, b.cidx] * b.ccoef) * P1[:, s]
+                v = xp.conj(P2[:, s]) * (X[b.cidx, s] * b.ccoef)
+                if xw:
+                    axs = float(xp.real(xp.sum(X[s, :] * W[:, s])))
+            if xw:
+                axd += 0.5 * (self.diag_prod(P1, WC) + self.diag_prod(P2, XC))
+            T = b.colC(P1) * b.colC(P2).T
+            T += T.T.copy()
+            RR += T.real
+            II -= T.real
+            RI += T.imag
+            IR += T.imag
+            del T
+            CWC = WC[b.cidx] * b.ccoef[:, None]
+            CXC = XC[b.cidx] * b.ccoef[:, None]
+            del XC, WC
+            T = b.kop.kxkh(P1)
+            del P1
+            T *= CWC.T
+            del CWC
+            RR += T.real
+            II += T.real
+            RI -= T.imag
+            IR += T.imag
+            del T
+            T = b.kop.kxkh(P2)
+            T = T.T * CXC
+            del CXC
+            RR += T.real
+            II += T.real
+            RI += T.imag
+            IR -= T.imag
+            del T
+            P2s.append(P2 if keep_p2 else None)
+            del P2
+            self.be.free()
+        M[:2 * No, :2 * No] *= 0.25
+        M[:No, 2 * No] = (u + v).real / 2
+        M[No:2 * No, 2 * No] = (-1j * u + 1j * v).real / 2
+        M[2 * No, :2 * No] = M[:2 * No, 2 * No]
+        s = self.blocks[0].s
+        M[2 * No, 2 * No] = float(xp.real(Xs[0][s, s] * Ws[0][s, s]))
+        axw = xp.concatenate([axd.real, axd.imag, xp.asarray([axs])]) if xw else None
+        return M, P2s, axw
+
+
+def solve_mirror(pr, max_iter=150, tol=1e-9, ptol=1e-8, dstall=0.0, x0=1.0, s0=1.0, tau=0.95,
+                 log=None, time_limit=None, on_iter=None, schur_copy=False):
+    """solve() for a MirrorProblem: the same iteration (scaled start, HKM, Mehrotra corrector,
+    dual residual kept at theta R0), with X, S, W and the directions as lists of blocks."""
+    be = pr.be
+    xp = be.xp
+    n, m, No = pr.n, pr.m, pr.No
+    blocks = pr.blocks
+    nbk = len(blocks)
+    X = [x0 * xp.eye(d, dtype=xp.complex128) for d in pr.dims]
+    S = [s0 * xp.eye(d, dtype=xp.complex128) for d in pr.dims]
+    y = xp.zeros(m)
+    ra, rb = -(s0 + pr.eps), -1.0
+    theta = 1.0
+    if log:
+        print(json.dumps(dict(start="scaled", **pr.info, **blocks[0].kop.info)), file=log, flush=True)
+    t0 = time.time()
+    hist, stall = [], 0
+    Sc_next = Xc_next = None
+    nb = 1 + float(xp.linalg.norm(pr.b))
+    nc = pr.nc
+    es = blocks[0].s
+
+    def vd(A, B):
+        return sum(float(xp.real(xp.vdot(a, b))) for a, b in zip(A, B))
+
+    for it in range(max_iter):
+        ti = time.time()
+        tm = PhaseTimer(be)
+        be.lanczos_log = []
+        Rp = pr.b - pr.A(X)
+        Rd = pr.At(y)
+        for r, s_ in zip(Rd, S):
+            r -= s_
+        pr.sub_C(Rd)
+        mu = vd(X, S) / n
+        pobj = pr.obj_F0(X) + pr.eps * sum(float(xp.real(xp.trace(x))) for x in X)
+        dobj = float(pr.b @ y)
+        pinf = float(xp.sqrt(xp.sum(pr.pw * Rp ** 2))) / nb
+        dinf = float(np.sqrt(sum(float(xp.linalg.norm(r)) ** 2 for r in Rd))) / nc
+        gap = abs(pobj - dobj) / (1 + abs(pobj) + abs(dobj))
+        rec = dict(it=it, pobj=pobj, dobj=dobj, pinf=pinf, dinf=dinf, gap=gap, mu=mu,
+                   wall=round(time.time() - t0, 2))
+        pr.add_R0(Rd, -theta * ra, -theta * rb)
+        rec["rd_err"] = float(np.sqrt(sum(float(xp.linalg.norm(r)) ** 2 for r in Rd))) / nc
+        del Rd
+        if hist and log:
+            print(json.dumps(hist[-1]), file=log, flush=True)
+        hist.append(rec)
+        if gap < tol and dinf < tol and pinf < ptol:
+            rec["stop"] = "converged"
+            break
+        if dstall and len(hist) > 4 and dinf < tol and abs(hist[-4]["dobj"] - dobj) < dstall * (1 + abs(dobj)):
+            rec["stop"] = "dual_converged"
+            break
+        if time_limit and time.time() - t0 > time_limit:
+            rec["stop"] = "time_limit"
+            break
+        rec["mp"] = False
+        tm("residuals")
+        try:
+            Sc = Sc_next if Sc_next is not None else [be.chol(s_) for s_ in S]
+            Xc = Xc_next if Xc_next is not None else [be.chol(x) for x in X]
+        except be.LinAlgError:
+            rec["stop"] = "lost_definiteness"
+            break
+        Sc_next = Xc_next = None
+        W = [be.chol_inv(c) for c in Sc]
+        be.free()
+        tm("w")
+        M, P2s, axw = pr.schur(X, W, keep_p2=True, xw=bool(theta))
+        tm("schur")
+        Mc, reg_used, Ml = None, None, None
+        dmax = float(xp.abs(xp.diag(M)).max())
+        if be.device == "gpu" and not schur_copy:
+            if be.potrf_inplace(M):
+                Ml, reg_used = M.T, 0.0
+            else:
+                del M
+                be.free()
+                M, _, _ = pr.schur(X, W, keep_p2=False)
+        for reg in (() if Ml is not None else (0.0, 1e-15, 1e-13, 1e-11)):
+            try:
+                Mr = M if reg == 0.0 else M + reg * dmax * xp.eye(m)
+                Mc = be.chol(Mr)
+                reg_used = reg
+                break
+            except be.LinAlgError:
+                continue
+        del M
+        be.free()
+        if Mc is None and Ml is None:
+            rec["stop"] = "schur_not_pd"
+            break
+        rec["schur_reg"] = reg_used
+        Mf, mlow = (Ml, True) if Ml is not None else (Mc.T, False)
+        del Mc, Ml
+        t1, t2 = ("N", "T") if mlow else ("T", "N")
+
+        def msolve(r):
+            z = be.sl.solve_triangular(Mf, r, lower=mlow, trans=t1)
+            return be.sl.solve_triangular(Mf, z, lower=mlow, trans=t2)
+        tm("schur_chol")
+
+        AW = pr.A(W)
+        base = -pr.b
+        if theta:
+            e = blocks[0]
+            phiW = e.phi @ W[0]
+            axf = pr.A_herm_outer(X[0][:, es], phiW) + pr.A_herm_outer(X[0] @ xp.conj(e.phi), W[0][es])
+            base = base - theta * (ra * axw + rb * axf)
+            del axf, axw
+        tm("aw_base")
+
+        def direction(sigma, Hc, tag):
+            rhs = sigma * mu * AW + base
+            if Hc is not None:
+                rhs = rhs - pr.A(Hc)
+            dy = msolve(rhs)
+            tm(tag + ".msolve")
+            dS = pr.At(dy)
+            tm(tag + ".At")
+            gam = 0.5 * (dy[:No] - 1j * dy[No:2 * No])
+            dX, Us = [], []
+            for bi, b in enumerate(blocks):
+                g = b.ccoef * gam
+                U = b.kop.khmul(W[bi][b.cidx], xp.conj(g))      # Pd^H W
+                tm(tag + ".khmul")
+                Pd = xp.zeros((b.n, b.n), dtype=xp.complex128)   # Pd W: rows cidx get g (R W)
+                Pd[b.rows] = g[b.sel, None] * P2s[bi][b.sel]
+                U += Pd
+                del Pd
+                if bi == 0:
+                    U[es] += dy[2 * No] * W[0][es]
+                if theta:
+                    for i0 in range(0, b.n, CHUNK):
+                        U[i0:i0 + CHUNK] += (theta * ra) * W[bi][i0:i0 + CHUNK]
+                    if bi == 0:
+                        U[es] += (theta * rb) * phiW
+                        outer_rows(U, (theta * rb) * xp.conj(b.phi), W[0][es])
+                tm(tag + ".uterms")
+                d = mm(X[bi], U, False)
+                tm(tag + ".gemm")
+                herm_(d)
+                d *= -1
+                d += sigma * mu * W[bi]
+                d -= X[bi]
+                if Hc is not None:
+                    d -= Hc[bi]
+                dX.append(d)
+                Us.append(U)
+            if theta:
+                pr.add_R0(dS, theta * ra, theta * rb)
+            return dX, dy, dS, Us
+
+        dXa, dya, dSa, Ua = direction(0.0, None, "pred")
+        tm("predictor")
+        ap = min(1.0, min(max_step(be, Xc[i], dXa[i], f"X{i}") for i in range(nbk)))
+        ad = min(1.0, min(max_step(be, Sc[i], dSa[i], f"S{i}") for i in range(nbk)))
+        tm("steps")
+        mu_aff = (vd(X, S) + ad * vd(X, dSa) + ap * vd(dXa, S) + ap * ad * vd(dXa, dSa)) / n
+        sigma = min(1.0, (mu_aff / mu) ** 3)
+        Hc = []
+        for i in range(nbk):
+            h = mm(dXa[i], Ua[i], False)
+            herm_(h)
+            Hc.append(h)
+        del dXa, dSa, dya, Ua
+        be.free()
+        tm("corr")
+        dX, dy, dS, U = direction(sigma, Hc, "corr")
+        del Hc, W, U, P2s, Mf
+        be.free()
+        tm("corrector")
+        ap = min(1.0, tau * min(max_step(be, Xc[i], dX[i], f"X{i}") for i in range(nbk)))
+        ad = min(1.0, tau * min(max_step(be, Sc[i], dS[i], f"S{i}") for i in range(nbk)))
+        del Xc, Sc
+        be.free()
+        tm("steps")
+        for _ in range(8):
+            Xn = []
+            for x, d in zip(X, dX):
+                t = d * ap
+                t += x
+                herm_(t)
+                Xn.append(t)
+            Xc_next = [chol_or_none(be, x) for x in Xn]
+            if all(c is not None for c in Xc_next):
+                break
+            Xc_next = None
+            ap *= 0.7
+        for _ in range(8):
+            Sn = pr.At(y + ad * dy)
+            pr.sub_C(Sn)
+            pr.add_R0(Sn, -theta * (1.0 - ad) * ra, -theta * (1.0 - ad) * rb)
+            Sc_next = [chol_or_none(be, s_) for s_ in Sn]
+            if all(c is not None for c in Sc_next):
+                break
+            Sc_next = None
+            ad *= 0.7
+        X, S = Xn, Sn
+        y = y + ad * dy
+        theta *= 1.0 - ad
+        del dX, dS
+        be.free()
+        tm("update")
+        rec.update(sigma=sigma, ap=ap, ad=ad, iter_s=round(time.time() - ti, 2), phase_s=tm.t,
+                   lanczos=be.lanczos_log)
+        if be.device == "gpu":
+            rec["pool_gb"] = round(xp.get_default_memory_pool().total_bytes() / 1e9, 1)
+        if on_iter:
+            on_iter(it, y)
+        stall = stall + 1 if min(ap, ad) < 1e-3 else 0
+        if stall >= 4:
+            rec["stop"] = "stalled"
+            break
+    if log:
+        print(json.dumps(hist[-1]), file=log, flush=True)
+    return X, y, hist
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--spec", required=True)
@@ -970,6 +1483,8 @@ def main(argv=None):
     ap.add_argument("--lr-tol", type=float, default=1e-14,
                     help="low-rank remainder tail, relative to ||G||_F (--gop fft)")
     ap.add_argument("--fft-chunk", type=int, default=1024, help="columns per batched FFT (--gop fft)")
+    ap.add_argument("--mirror", action="store_true",
+                    help="solve the mirror-reduced two-block problem (odd design rows, mirror-invariant instance)")
     ap.add_argument("--keep-from", type=int, default=0,
                     help="also save every dual iterate from this iteration on as y_itNNN.npy (NNN = trace record)")
     a = ap.parse_args(argv)
@@ -989,28 +1504,44 @@ def main(argv=None):
     del G
     N = pr.N
     nz = spec["normalization"]
+    prm = None
+    if a.mirror:
+        assert not (a.lowmem or a.schur_host or a.mp_gap or a.start != "scaled"), "--mirror supports the default options only"
+        prm = MirrorProblem(pr, kop, gop=a.gop)
+        pr.K = None
+        be.free()
+        print(json.dumps(prm.info), flush=True)
+
+    def full_y(y):
+        yh = be.asnumpy(y)
+        return prm.full_y(yh) if prm is not None else yh
 
     def save_y(it, y):
-        ys = sdpa_y(be.asnumpy(y), N, nz["kappa"], nz["w_re"], nz["w_im"])
+        ys = sdpa_y(full_y(y), N, nz["kappa"], nz["w_re"], nz["w_im"])
         np.save(os.path.join(a.out, "y_last.npy"), ys)
         if a.keep_from and it + 1 >= a.keep_from:
             np.save(os.path.join(a.out, f"y_it{it + 1:03d}.npy"), ys)
 
     with open(os.path.join(a.out, "trace.jsonl"), "w") as log:
-        X, y, hist = solve(pr, kop, max_iter=a.max_iter, tol=a.tol, ptol=a.ptol, dstall=a.dstall, x0=a.x0, s0=a.s0,
-                           log=log, time_limit=a.time_limit, on_iter=save_y, lowmem=a.lowmem, schur_host=a.schur_host, schur_copy=a.schur_copy,
-                           mp_gap=a.mp_gap,
-                           start=a.start, nz=spec["normalization"], sigma_floor=a.sigma_floor,
-                           dualfeas_mult=a.dualfeas_mult)
-    yh = be.asnumpy(y)
+        if prm is not None:
+            X, y, hist = solve_mirror(prm, max_iter=a.max_iter, tol=a.tol, ptol=a.ptol, dstall=a.dstall, x0=a.x0,
+                                      s0=a.s0, log=log, time_limit=a.time_limit, on_iter=save_y,
+                                      schur_copy=a.schur_copy)
+        else:
+            X, y, hist = solve(pr, kop, max_iter=a.max_iter, tol=a.tol, ptol=a.ptol, dstall=a.dstall, x0=a.x0,
+                               s0=a.s0, log=log, time_limit=a.time_limit, on_iter=save_y, lowmem=a.lowmem,
+                               schur_host=a.schur_host, schur_copy=a.schur_copy, mp_gap=a.mp_gap,
+                               start=a.start, nz=spec["normalization"], sigma_floor=a.sigma_floor,
+                               dualfeas_mult=a.dualfeas_mult)
+    yh = full_y(y)
     ys = sdpa_y(yh, N, nz["kappa"], nz["w_re"], nz["w_im"])
     np.save(os.path.join(a.out, "y.npy"), ys)
     sc = spec["sense"]
-    trX = float(be.xp.real(be.xp.trace(X)))
+    trX = sum(float(be.xp.real(be.xp.trace(x))) for x in (X if prm is not None else [X]))
     res = dict(spec=os.path.abspath(a.spec), device=a.device, N=N, eps=a.eps, iters=len(hist), **kop.info,
                wall_s=round(time.time() - t0, 1), final=hist[-1],
                eta_dual_raw=sc["offset"] + sc["scale"] * float(yh[2 * N]),
-               eta_primal=sc["offset"] + sc["scale"] * pr.obj_F0(X), trace_X=trX,
+               eta_primal=sc["offset"] + sc["scale"] * (prm or pr).obj_F0(X), trace_X=trX, mirror=bool(prm),
                y_sha256=hashlib.sha256(open(os.path.join(a.out, "y.npy"), "rb").read()).hexdigest())
     json.dump(res, open(os.path.join(a.out, "result.json"), "w"), indent=1)
     print(json.dumps(res))

@@ -1,0 +1,1 @@
+{"solver": "ipm/ldos_ipm_gpu.py", "spec": "in/inst/symavg-L41-imchi2.dense.json", "eps": 1e-10, "predicted_s": 150, "time_limit_s": 300, "args": "--max-iter 300"}

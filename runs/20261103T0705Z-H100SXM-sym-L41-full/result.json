@@ -1,0 +1,85 @@
+{
+ "spec": "/workspace/in/inst/symavg-L41-imchi2.dense.json",
+ "device": "gpu",
+ "N": 1681,
+ "eps": 1e-10,
+ "iters": 76,
+ "gop": "fft",
+ "L": 41,
+ "fft_size": 82,
+ "chunk": 1024,
+ "lr_tol": 1e-14,
+ "lr_rank": 48,
+ "lr_sample": 192,
+ "lr_s0_rel": 1.750899964301724e-06,
+ "lr_tail_rel": 6.734046480473078e-15,
+ "setup_s": 0.46,
+ "kmul_rel_err": 1.6040584081090172e-15,
+ "khmul_rel_err": 2.8985063908308856e-15,
+ "wall_s": 7.1,
+ "final": {
+  "it": 75,
+  "pobj": 3.508774061971516,
+  "dobj": 3.50877408043538,
+  "pinf": 4.466929387959713e-09,
+  "dinf": 8.969555507361902e-18,
+  "gap": 2.30293145027532e-09,
+  "mu": 1.0972799215026531e-11,
+  "wall": 6.26,
+  "rd_err": 8.969555507361902e-18,
+  "mp": false,
+  "schur_reg": 0.0,
+  "sigma": 0.9945070379094727,
+  "ap": 1.8005077002748695e-06,
+  "ad": 0.0045590860149914226,
+  "iter_s": 0.07,
+  "phase_s": {
+   "residuals": 0.002,
+   "w": 0.005,
+   "schur": 0.011,
+   "schur_chol": 0.002,
+   "aw_base": 0.0,
+   "pred.msolve": 0.001,
+   "pred.At": 0.0,
+   "pred.khmul": 0.002,
+   "pred.uterms": 0.0,
+   "pred.gemm": 0.001,
+   "predictor": 0.001,
+   "steps": 0.029,
+   "hc.gemm": 0.001,
+   "corr": 0.001,
+   "corr.msolve": 0.001,
+   "corr.At": 0.001,
+   "corr.khmul": 0.003,
+   "corr.uterms": 0.0,
+   "corr.gemm": 0.001,
+   "corrector": 0.001,
+   "update": 0.007
+  },
+  "lanczos": [
+   [
+    5,
+    0.004
+   ],
+   [
+    9,
+    0.007
+   ],
+   [
+    14,
+    0.011
+   ],
+   [
+    9,
+    0.007
+   ]
+  ],
+  "pool_gb": 0.6,
+  "stop": "stalled"
+ },
+ "eta_dual_raw": 4.212129964193524,
+ "eta_primal": 4.212077764233819,
+ "trace_X": 570022.3126231583,
+ "mirror": false,
+ "y_sha256": "5ee18bac5a45c8d30cb45fd50ebd7faf84541dc28d1085dcc70b6eec94d19c00"
+}

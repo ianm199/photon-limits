@@ -9,7 +9,8 @@ appended to O/results.jsonl, one line per job. Write O/stop to end the worker.
    "module": "src/ipm/ldos_ipm_gpu.py",            # reloaded when its file changes
    "backend": {"winv": "potri"},                    # Backend keyword arguments
    "kop": {"gop": "fft", "lr_rank_cap": 128},       # K products; the cap truncates the remainder
-   "solve": {"eps": 1e-8, "x0": 1000, "s0": 1000}}  # solve keyword arguments; eps sets the problem
+   "solve": {"eps": 1e-8, "x0": 1000, "s0": 1000},  # solve keyword arguments; eps sets the problem
+   "mirror": false}                                 # true: the mirror-reduced problem (solve_mirror)
 
   {"type": "match", "inst": [...], "iters": 5, "a": {module, backend, kop, solve}, "b": {...}}
 
@@ -66,7 +67,8 @@ def run(cfg, inst, iters):
     pr = mod.Problem(be, G, E, g, chi, spec["rho_vac"], eps)
     kc = dict(cfg.get("kop", {}))
     cap = kc.pop("lr_rank_cap", 0)
-    if kc.pop("gop", "fft") == "fft":
+    gop = kc.pop("gop", "fft")
+    if gop == "fft":
         kop = mod.ToeplitzK(pr, G, **kc)
         if cap and kop.U.shape[1] > cap:
             kop.U, kop.Vh = kop.U[:, :cap].copy(), kop.Vh[:cap].copy()
@@ -90,7 +92,14 @@ def run(cfg, inst, iters):
     try:
         sv.setdefault("x0", 1000.0)
         sv.setdefault("s0", 1000.0)
-        mod.solve(pr, kop, max_iter=iters + 1, log=log, on_iter=lambda it, y: ys.append(be.asnumpy(y)), **sv)
+        if cfg.get("mirror"):
+            prm = mod.MirrorProblem(pr, kop, gop=gop)
+            pr.K = None
+            be.free()
+            mod.solve_mirror(prm, max_iter=iters + 1, log=log,
+                             on_iter=lambda it, y: ys.append(prm.full_y(be.asnumpy(y))), **sv)
+        else:
+            mod.solve(pr, kop, max_iter=iters + 1, log=log, on_iter=lambda it, y: ys.append(be.asnumpy(y)), **sv)
     finally:
         mod.PhaseTimer.__call__ = orig
     allrecs = [json.loads(l) for l in log.getvalue().splitlines()[1:]]

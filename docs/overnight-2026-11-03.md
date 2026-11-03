@@ -39,3 +39,24 @@ ceiling for the night is $180 (HANDOFF "Rules").
 The repo cleanup (status table, flag rule, archive dead routes, one builder,
 a 2-minute check script), structured for the eventual open-source libraries
 (G7). It starts once `ipm/`, `gcd/` and `research/memory/` are quiet.
+
+## Progress
+- 2026-11-03 07:00Z, mirror symmetry (step 2). `ipm/ldos_ipm_gpu.py --mirror` (default off) solves the
+  two-block even/odd problem with the same iteration, FFT or dense K products. Iterate-match against the
+  full solver with exact step lengths (`ipm/mirror_match.py --exact-steps`): 21 iterations to 1e-11 on
+  the desktop CPU at 21 cells, and on one H100 21 iterations at 41 cells (steps to 1e-12, y to 2e-13) and
+  16 at 81 cells (steps to 2e-13). With its own warm-started Lanczos the full solver can miss the
+  extreme eigenvalue of the other parity (iteration 4 at 41 cells: −8.59 against −10.08 exact) and leans
+  on the Cholesky backoff; the mirror solver found it. Certified on the full mirror-averaged odd-cell
+  instances, `certify dense-ldos`, no correction: 41 cells (1.025λ, ε 1e-10) mirror **4.2121299642**
+  (198 iterations), full 4.2121299642 (76 iterations); 81 cells (2.025λ, ε 1e-8) mirror
+  **12.898994810** (114), full 12.898994810 (114). Mirror and full agree to 5e-12 relative. The 41-cell
+  gap in iterations is the step-length path, not the reduction: the full solver with exact steps takes
+  190 iterations there. Runs: runs/20261103T0700Z-desktop-sym-*, runs/20261103T0650Z-H100SXM-sym-*,
+  runs/20261103T0705Z-H100SXM-sym-L{41,81}-*. Pod sym-a (H100), spend so far about $1.5.
+- 2026-11-03 07:00Z, 3λ timing (121 cells, Im χ 1e-2, one H100, warm worker, 4 timed iterations):
+  full 3.86 s per iteration and 55.5 GB pool peak; mirror 2.04 s and 31.0 GB (FFT K products), 2.11 s
+  with dense R. That is 1.9×, short of the 3× hoped for. The n³ phases shrank 4–6× (GEMMs 0.54 → 0.12 s,
+  Schur Cholesky 0.23 → 0.04 s, W 0.36 → 0.15 s). The Schur build (0.57 s, K products cost the same
+  number of full-grid FFT columns) and the Lanczos step lengths (0.38 s, latency-bound, twice as many
+  calls) did not shrink.
