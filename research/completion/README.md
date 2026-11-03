@@ -34,8 +34,10 @@ The 4λ instance is `sparse-ipm/build_field.py --L-cells 160` plus
   Schur system degrades (0.5λ: pinf 0.4 at the end).
 - `--pinf-guard 100` (default): past gap 1e-6, a 100× rise in pinf stops the run
   and y.npy is the best dual-feasible iterate.
-- `--relax wide` merges supernodes across the elimination tree (414 instead of
-  3,092 at 4λ, for 1.4× the stored entries). Use it on the GPU, where each
-  supernode costs kernel launches per block solve.
+- `--relax leaf` merges small supernodes across the elimination tree (1,724
+  instead of 3,092 at 4λ, no larger cliques). Use it on the GPU, where each
+  supernode costs kernel launches per block solve. `--relax wide` (414 at 4λ)
+  also merges into the large cliques, and the method then crawls from gap
+  about 3e-2 at 2λ and 4λ; do not use it.
 - Threads: numpy and scipy each load their own OpenBLAS, so the thread count
   doubles. Keep `OMP_NUM_THREADS` at or below half the cores.
