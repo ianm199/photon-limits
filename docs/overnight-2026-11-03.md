@@ -142,3 +142,32 @@ a 2-minute check script), structured for the eventual open-source libraries
   crawl comes from the wide extension's merged large cliques (confidence 0.85; why is open). Runs:
   runs/20261103T0855Z-H100SXM-completion-L4-imchi2-eps2e-8, runs/20261103T0928Z-H100SXM-completion-L2-*,
   runs/20261103T0938Z-H100SXM-completion-L2-leaf-gpu. Next: 4λ with `--relax leaf` on a fresh pod.
+- 2026-11-03 10:35Z, **step 3 passed: 4λ end to end on one H100 certifies 27.601783903**
+  (`certify sparse-ldos`, certifier 6478382b, no correction; the dense IPM's certificate on the same
+  problem is 27.601783939, 1.3e-9 relative higher). Completion IPM with `--relax leaf`, Im χ 1e-2,
+  ε 2e-8, X₀ = S₀ = 1000 I: dual feasible at iteration 41 (dense 71), stopped by the primal guard at
+  iteration 67, **68 iterations against 95**, 2,908 s wall (predicted 3,500). Mean 43.1 s per
+  iteration (median 40.4), about 41 GB on the device, 4.3 GB host RSS. The dense GPU IPM needed an
+  H200 for 4λ (20.3 s per iteration with `--lowmem`, 134.6 GB). Mean phases per iteration: block-solve
+  passes 18.8 s (predictor 10.0, corrector 5.3, right side 3.5), Schur build 6.0, refinement 4.4,
+  dual step length 4.4 (CPU Lanczos), clique step lengths 4.2, next-iterate factors 2.3, **Schur
+  Cholesky 2.0** (5% of the iteration). Run: runs/20261103T0950Z-H100SXM-completion-L4-imchi2-eps2e-8-leaf.
+  Pod `completion-gpu` down 10:33:44Z, $3.38.
+- 2026-11-03 10:35Z, projections from measured scaling, not measured. Per-phase factors from 4λ to
+  7λ: solves and passes n × nnz(L) (10.1×; the 7λ fill is chordal_fill's 1.28e7 scaled 1.70× as at
+  4λ), Schur Cholesky m³ (28.7×), clique work Σ|C|³ (about 5.4×), the rest about 3–5×.
+  - One H100, no symmetry: about 400 s per iteration at 7λ, but the 197 GB Schur matrix does not fit
+    one GPU (3 H100 or out-of-core).
+  - With mirror symmetry added to the completion IPM (solves halve, Schur Cholesky 8× fewer flops,
+    Schur 49 GB, in-place potrf needed): about 180 s per iteration. At 80–110 iterations that is
+    4–5.5 h and $16–22 on one H100. Confidence 0.5 within 2×.
+  - CPU (c8a.16xlarge, 16 threads, ladder fit N^1.99 from 3λ): 4λ about 620 s per iteration and
+    45 GB; 7λ about 1.6 h per iteration and over 200 GB.
+  - docs/ml-systems-tricks.md estimated 6 s per iteration at 7λ on the assumption that the Schur
+    Cholesky dominates. Measured at 4λ it is 5%. The block solves dominate, and they are bound by
+    kernel launches per supernode and bandwidth, not flops. The levers in order: a cheaper corrector
+    (the predictor pass is 3 S-solves and 2 X̂-solves per column, 23% of the iteration), batched
+    or graph-captured solves over the small supernodes, then mirror symmetry.
+- 2026-11-03 10:35Z, night total for this work **$15.10** of the $25 (mirror fork $3.12; completion
+  CPU pod $2.91; four H100 sessions $0.56 + $1.04 + $4.09 + $3.38). Ledger pod total $161.70. No pod
+  of this work is live: Runpod lists no photonics-bounds pod, and AWS shows only the gcd slots.
