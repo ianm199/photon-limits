@@ -1,0 +1,5 @@
+{"phase": "setup_start", "n_px": 67600, "grid": [348, 340], "vac": 0.7878299162416544, "eps": 1e-05, "init_d": "/workspace/runs/gcd-L6.5-imchi1e-2-a10/d_it0002.npy", "wall": 8.41, "rss_gb": 2.601}
+{"phase": "setup_done", "wall": 13.75, "rss_gb": 2.601}
+{"phase": "gcd", "it": 1, "dual": 40.92237050975244, "eta": 51.94315380275575, "wall": 562.3, "rss_gb": 2.601}
+{"phase": "gcd", "it": 2, "dual": 38.89494197241036, "eta": 49.3697194921955, "wall": 1349.32, "rss_gb": 2.793}
+{"phase": "checkpoint", "it": 2, "wall": 1349.32, "rss_gb": 2.793}

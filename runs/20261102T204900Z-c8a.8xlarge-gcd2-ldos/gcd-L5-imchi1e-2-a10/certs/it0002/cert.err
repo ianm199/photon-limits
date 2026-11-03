@@ -1,0 +1,127 @@
+[    0.03 s,   0.02 GB] operator built
+[    0.10 s,   0.12 GB] beta 0.0625: assembled K, n 201281, nnz 884058
+[    0.15 s,   0.13 GB] symbolic analysis done
+[   10.63 s,   1.12 GB] beta 0.0625: no shift passed the inertia count
+[   10.69 s,   1.12 GB] beta 0.25: assembled K, n 201281, nnz 884058
+[   21.29 s,   1.13 GB] beta 0.25: no shift passed the inertia count
+[   21.35 s,   1.13 GB] beta 0.015625: assembled K, n 201281, nnz 884058
+[   31.91 s,   1.13 GB] beta 0.015625: no shift passed the inertia count
+[   31.97 s,   1.13 GB] beta 1: assembled K, n 201281, nnz 884058
+[   42.50 s,   1.13 GB] beta 1: no shift passed the inertia count
+[   42.55 s,   1.13 GB] beta 0.00390625: assembled K, n 201281, nnz 884058
+[   53.01 s,   1.13 GB] beta 0.00390625: no shift passed the inertia count
+[   53.01 s,   1.13 GB] correction attempt 1: y_nu' = 4.214150414926616e-10
+[   53.06 s,   1.13 GB] beta 0.0625: assembled K, n 201281, nnz 884058
+[   63.46 s,   1.13 GB] beta 0.0625: no shift passed the inertia count
+[   63.52 s,   1.13 GB] beta 0.25: assembled K, n 201281, nnz 884058
+[   73.89 s,   1.13 GB] beta 0.25: no shift passed the inertia count
+[   73.95 s,   1.13 GB] beta 0.015625: assembled K, n 201281, nnz 884058
+[   84.27 s,   1.13 GB] beta 0.015625: no shift passed the inertia count
+[   84.33 s,   1.13 GB] beta 1: assembled K, n 201281, nnz 884058
+[   94.64 s,   1.13 GB] beta 1: no shift passed the inertia count
+[   94.70 s,   1.13 GB] beta 0.00390625: assembled K, n 201281, nnz 884058
+[  105.06 s,   1.13 GB] beta 0.00390625: no shift passed the inertia count
+[  105.06 s,   1.13 GB] correction attempt 2: y_nu' = 4.214150473797617e-10
+[  105.12 s,   1.13 GB] beta 0.0625: assembled K, n 201281, nnz 884058
+[  115.60 s,   1.13 GB] beta 0.0625: no shift passed the inertia count
+[  115.65 s,   1.13 GB] beta 0.25: assembled K, n 201281, nnz 884058
+[  126.15 s,   1.13 GB] beta 0.25: no shift passed the inertia count
+[  126.21 s,   1.13 GB] beta 0.015625: assembled K, n 201281, nnz 884058
+[  136.71 s,   1.13 GB] beta 0.015625: no shift passed the inertia count
+[  136.77 s,   1.13 GB] beta 1: assembled K, n 201281, nnz 884058
+[  147.37 s,   1.13 GB] beta 1: no shift passed the inertia count
+[  147.43 s,   1.13 GB] beta 0.00390625: assembled K, n 201281, nnz 884058
+[  158.16 s,   1.13 GB] beta 0.00390625: no shift passed the inertia count
+[  158.16 s,   1.13 GB] correction attempt 3: y_nu' = 4.2141514157336353e-10
+[  158.22 s,   1.13 GB] beta 0.0625: assembled K, n 201281, nnz 884058
+[  169.04 s,   1.13 GB] beta 0.0625: no shift passed the inertia count
+[  169.10 s,   1.13 GB] beta 0.25: assembled K, n 201281, nnz 884058
+[  179.95 s,   1.13 GB] beta 0.25: no shift passed the inertia count
+[  180.01 s,   1.13 GB] beta 0.015625: assembled K, n 201281, nnz 884058
+[  190.85 s,   1.13 GB] beta 0.015625: no shift passed the inertia count
+[  190.91 s,   1.13 GB] beta 1: assembled K, n 201281, nnz 884058
+[  201.57 s,   1.13 GB] beta 1: no shift passed the inertia count
+[  201.62 s,   1.13 GB] beta 0.00390625: assembled K, n 201281, nnz 884058
+[  212.34 s,   1.13 GB] beta 0.00390625: no shift passed the inertia count
+[  212.34 s,   1.13 GB] correction attempt 4: y_nu' = 4.214166486709932e-10
+[  212.39 s,   1.13 GB] beta 0.0625: assembled K, n 201281, nnz 884058
+[  223.06 s,   1.13 GB] beta 0.0625: no shift passed the inertia count
+[  223.12 s,   1.13 GB] beta 0.25: assembled K, n 201281, nnz 884058
+[  233.85 s,   1.13 GB] beta 0.25: no shift passed the inertia count
+[  233.90 s,   1.13 GB] beta 0.015625: assembled K, n 201281, nnz 884058
+[  244.47 s,   1.13 GB] beta 0.015625: no shift passed the inertia count
+[  244.53 s,   1.13 GB] beta 1: assembled K, n 201281, nnz 884058
+[  254.98 s,   1.13 GB] beta 1: no shift passed the inertia count
+[  255.04 s,   1.13 GB] beta 0.00390625: assembled K, n 201281, nnz 884058
+[  265.53 s,   1.13 GB] beta 0.00390625: no shift passed the inertia count
+[  265.53 s,   1.13 GB] correction attempt 5: y_nu' = 4.214407622330679e-10
+[  265.59 s,   1.13 GB] beta 0.0625: assembled K, n 201281, nnz 884058
+[  279.46 s,   2.49 GB] beta 0.0625: sigma 8.784e-11, 80640 negative pivots (limit 80640), error 1.228e-8
+[  279.52 s,   2.49 GB] beta 0.25: assembled K, n 201281, nnz 884058
+[  293.42 s,   2.51 GB] beta 0.25: sigma 8.412e-11, 80640 negative pivots (limit 80640), error 1.533e-8
+[  293.48 s,   2.51 GB] beta 0.015625: assembled K, n 201281, nnz 884058
+[  307.36 s,   2.51 GB] beta 0.015625: sigma 8.784e-11, 80640 negative pivots (limit 80640), error 1.102e-8
+[  307.42 s,   2.51 GB] beta 1: assembled K, n 201281, nnz 884058
+[  321.94 s,   2.54 GB] beta 1: sigma 2.344e-11, 80640 negative pivots (limit 80640), error 1.332e-8
+[  322.00 s,   2.54 GB] beta 0.00390625: assembled K, n 201281, nnz 884058
+[  335.81 s,   2.54 GB] beta 0.00390625: sigma 8.784e-11, 80640 negative pivots (limit 80640), error 1.294e-8
+[  335.81 s,   2.54 GB] correction attempt 6: y_nu' = 4.2182657922626264e-10
+[  335.87 s,   2.54 GB] beta 0.0625: assembled K, n 201281, nnz 884058
+[  347.69 s,   2.55 GB] beta 0.0625: sigma 1.988e-9, 80640 negative pivots (limit 80640), error 4.755e-8
+[  347.75 s,   2.55 GB] beta 0.25: assembled K, n 201281, nnz 884058
+[  359.71 s,   2.55 GB] beta 0.25: sigma 1.903e-9, 80640 negative pivots (limit 80640), error 8.810e-9
+[  359.77 s,   2.55 GB] beta 0.015625: assembled K, n 201281, nnz 884058
+[  372.78 s,   2.55 GB] beta 0.015625: sigma 1.988e-9, 80640 negative pivots (limit 80640), error 4.677e-9
+[  372.85 s,   2.55 GB] beta 1: assembled K, n 201281, nnz 884058
+[  388.05 s,   2.55 GB] beta 1: sigma 5.303e-10, 80640 negative pivots (limit 80640), error 5.168e-9
+[  388.11 s,   2.55 GB] beta 0.00390625: assembled K, n 201281, nnz 884058
+[  404.33 s,   2.55 GB] beta 0.00390625: sigma 1.988e-9, 80640 negative pivots (limit 80640), error 5.254e-9
+[  404.33 s,   2.55 GB] correction attempt 7: y_nu' = 4.279996511173787e-10
+[  404.39 s,   2.55 GB] beta 0.0625: assembled K, n 201281, nnz 884058
+[  419.08 s,   2.55 GB] beta 0.0625: sigma 7.613e-9, 80640 negative pivots (limit 80640), error 2.963e-9, proven
+[  419.08 s,   2.55 GB] correction attempt 8: y_nu' = 4.2306119360448585e-10
+[  419.14 s,   2.55 GB] beta 0.0625: assembled K, n 201281, nnz 884058
+[  433.29 s,   2.55 GB] beta 0.0625: sigma 5.155e-9, 80640 negative pivots (limit 80640), error 5.415e-9
+[  433.35 s,   2.55 GB] beta 0.25: assembled K, n 201281, nnz 884058
+[  447.73 s,   2.55 GB] beta 0.25: sigma 4.937e-9, 80640 negative pivots (limit 80640), error 2.177e-8
+[  447.79 s,   2.55 GB] beta 0.015625: assembled K, n 201281, nnz 884058
+[  462.31 s,   2.55 GB] beta 0.015625: sigma 5.155e-9, 80640 negative pivots (limit 80640), error 2.707e-8
+[  462.37 s,   2.55 GB] beta 1: assembled K, n 201281, nnz 884058
+[  477.62 s,   2.56 GB] beta 1: sigma 1.375e-9, 80640 negative pivots (limit 80640), error 2.161e-8
+[  477.68 s,   2.56 GB] beta 0.00390625: assembled K, n 201281, nnz 884058
+[  492.85 s,   2.56 GB] beta 0.00390625: sigma 5.155e-9, 80640 negative pivots (limit 80640), error 3.782e-8
+[  492.85 s,   2.56 GB] correction attempt 9: y_nu' = 4.247073461087835e-10
+[  492.91 s,   2.56 GB] beta 0.0625: assembled K, n 201281, nnz 884058
+[  506.53 s,   2.56 GB] beta 0.0625: sigma 6.402e-9, 80640 negative pivots (limit 80640), error 3.239e-9, proven
+[  506.53 s,   2.56 GB] correction attempt 10: y_nu' = 4.2374305229750037e-10
+[  506.59 s,   2.56 GB] beta 0.0625: assembled K, n 201281, nnz 884058
+[  521.12 s,   2.56 GB] beta 0.0625: sigma 5.871e-9, 80640 negative pivots (limit 80640), error 6.446e-8
+[  521.17 s,   2.56 GB] beta 0.25: assembled K, n 201281, nnz 884058
+[  535.74 s,   2.56 GB] beta 0.25: sigma 5.622e-9, 80640 negative pivots (limit 80640), error 1.379e-8
+[  535.80 s,   2.56 GB] beta 0.015625: assembled K, n 201281, nnz 884058
+[  550.63 s,   2.56 GB] beta 0.015625: sigma 5.871e-9, 80640 negative pivots (limit 80640), error 3.516e-8
+[  550.70 s,   2.56 GB] beta 1: assembled K, n 201281, nnz 884058
+[  567.86 s,   2.56 GB] beta 1: sigma 1.566e-9, 80640 negative pivots (limit 80640), error 8.583e-8
+[  567.92 s,   2.56 GB] beta 0.00390625: assembled K, n 201281, nnz 884058
+[  584.14 s,   2.56 GB] beta 0.00390625: sigma 5.871e-9, 80640 negative pivots (limit 80640), error 3.567e-8
+[  584.14 s,   2.56 GB] correction attempt 11: y_nu' = 4.2418352857983784e-10
+[  584.20 s,   2.56 GB] beta 0.0625: assembled K, n 201281, nnz 884058
+[  595.96 s,   2.56 GB] beta 0.0625: sigma 6.131e-9, 80640 negative pivots (limit 80640), error 6.004e-9, proven
+[  595.96 s,   2.56 GB] correction attempt 12: y_nu' = 4.239537553125884e-10
+[  596.02 s,   2.56 GB] beta 0.0625: assembled K, n 201281, nnz 884058
+[  607.26 s,   2.56 GB] beta 0.0625: sigma 6.131e-9, 80640 negative pivots (limit 80640), error 7.745e-9
+[  607.32 s,   2.56 GB] beta 0.25: assembled K, n 201281, nnz 884058
+[  619.28 s,   2.56 GB] beta 0.25: sigma 5.871e-9, 80640 negative pivots (limit 80640), error 2.514e-9, proven
+[  619.28 s,   2.56 GB] correction attempt 13: y_nu' = 4.2384612215873876e-10
+[  619.34 s,   2.56 GB] beta 0.0625: assembled K, n 201281, nnz 884058
+[  631.23 s,   2.56 GB] beta 0.0625: sigma 5.871e-9, 80640 negative pivots (limit 80640), error 6.676e-8
+[  631.29 s,   2.56 GB] beta 0.25: assembled K, n 201281, nnz 884058
+[  643.26 s,   2.56 GB] beta 0.25: sigma 5.622e-9, 80640 negative pivots (limit 80640), error 1.436e-8
+[  643.32 s,   2.56 GB] beta 0.015625: assembled K, n 201281, nnz 884058
+[  655.42 s,   2.56 GB] beta 0.015625: sigma 5.871e-9, 80640 negative pivots (limit 80640), error 2.382e-8
+[  655.48 s,   2.56 GB] beta 1: assembled K, n 201281, nnz 884058
+[  668.26 s,   2.56 GB] beta 1: sigma 1.566e-9, 80640 negative pivots (limit 80640), error 8.786e-8
+[  668.32 s,   2.56 GB] beta 0.00390625: assembled K, n 201281, nnz 884058
+[  680.45 s,   2.56 GB] beta 0.00390625: sigma 5.871e-9, 80640 negative pivots (limit 80640), error 3.679e-8
+[  680.45 s,   2.56 GB] done
+680.46 2688300

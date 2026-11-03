@@ -1,0 +1,14 @@
+[    0.04 s,   0.04 GB] operator built
+[    0.15 s,   0.17 GB] beta 0.0625: assembled K, n 304241, nnz 1333218
+[    0.22 s,   0.20 GB] symbolic analysis done
+[   23.66 s,   3.90 GB] beta 0.0625: sigma 6.685e-9, 118320 negative pivots (limit 118320), error 1.234e-7
+[   23.76 s,   3.90 GB] beta 0.25: assembled K, n 304241, nnz 1333218
+[   50.52 s,   3.98 GB] beta 0.25: sigma 6.402e-9, 118320 negative pivots (limit 118320), error 2.416e-7
+[   50.65 s,   3.98 GB] beta 0.015625: assembled K, n 304241, nnz 1333218
+[   74.34 s,   4.00 GB] beta 0.015625: sigma 6.685e-9, 118320 negative pivots (limit 118320), error 1.162e-8
+[   74.43 s,   4.00 GB] beta 1: assembled K, n 304241, nnz 1333218
+[  100.71 s,   4.00 GB] beta 1: sigma 1.784e-9, 118320 negative pivots (limit 118320), error 6.210e-8
+[  100.80 s,   4.00 GB] beta 0.00390625: assembled K, n 304241, nnz 1333218
+[  124.62 s,   4.01 GB] beta 0.00390625: sigma 6.685e-9, 118320 negative pivots (limit 118320), error 1.196e-8
+[  124.62 s,   4.01 GB] correction attempt 1: y_nu' = 5.283682840106211e-10
+[  124.72 s,   4.01 GB] beta 0.0625: assembled K, n 304241, nnz 1333218

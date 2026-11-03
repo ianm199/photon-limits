@@ -1,0 +1,8 @@
+{"phase": "setup_start", "n_px": 40000, "grid": [288, 280], "vac": 0.7878307666929903, "wall": 4.52, "rss_gb": 1.658}
+{"phase": "setup_done", "wall": 6.3, "rss_gb": 1.658}
+{"phase": "gcd", "it": 1, "dual": 41.76760027902162, "eta": 53.015954751736714, "wall": 331.39, "rss_gb": 1.658}
+{"phase": "gcd", "it": 2, "dual": 31.181279546578928, "eta": 39.57865174200534, "wall": 905.51, "rss_gb": 1.658}
+{"phase": "checkpoint", "it": 2, "wall": 905.51, "rss_gb": 1.658}
+{"phase": "gcd", "it": 3, "dual": 30.17264591667602, "eta": 38.298384871828695, "wall": 1375.69, "rss_gb": 1.658}
+{"phase": "gcd", "it": 4, "dual": 29.92855719888057, "eta": 37.988561077030674, "wall": 1822.43, "rss_gb": 1.819}
+{"phase": "checkpoint", "it": 4, "wall": 1822.43, "rss_gb": 1.819}

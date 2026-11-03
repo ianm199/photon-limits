@@ -1,0 +1,20 @@
+{"phase": "setup_start", "n_px": 67600, "grid": [348, 340], "vac": 0.7878299162416544, "eps": 0.0001, "init_d": "/workspace/runs/gcd-L6.5-imchi1e-2-eps1e-5/d_it0002.npy", "wall": 8.65, "rss_gb": 2.6}
+{"phase": "setup_done", "wall": 13.95, "rss_gb": 2.6}
+{"phase": "gcd", "it": 1, "dual": 41.231360521833786, "eta": 52.33535776164498, "wall": 687.1, "rss_gb": 2.6}
+{"phase": "checkpoint", "it": 1, "wall": 687.1, "rss_gb": 2.6}
+{"phase": "gcd", "it": 2, "dual": 40.7204977352155, "eta": 51.68691477149381, "wall": 1397.99, "rss_gb": 2.764}
+{"phase": "checkpoint", "it": 2, "wall": 1397.99, "rss_gb": 2.764}
+{"phase": "gcd", "it": 3, "dual": 40.06601272913014, "eta": 50.8561707332278, "wall": 2201.4, "rss_gb": 3.079}
+{"phase": "checkpoint", "it": 3, "wall": 2201.41, "rss_gb": 3.079}
+{"phase": "gcd", "it": 4, "dual": 39.45297079125893, "eta": 50.07803077530931, "wall": 3057.35, "rss_gb": 3.079}
+{"phase": "checkpoint", "it": 4, "wall": 3057.35, "rss_gb": 3.079}
+{"phase": "gcd", "it": 5, "dual": 39.108161028777026, "eta": 49.6403604668158, "wall": 3579.4, "rss_gb": 3.079}
+{"phase": "gcd", "it": 6, "dual": 38.80183041294979, "eta": 49.25153210486607, "wall": 3981.64, "rss_gb": 3.079}
+{"phase": "checkpoint", "it": 6, "wall": 3981.64, "rss_gb": 3.079}
+{"phase": "gcd", "it": 7, "dual": 38.63276798992373, "eta": 49.036939564597255, "wall": 4486.5, "rss_gb": 3.079}
+{"phase": "gcd", "it": 8, "dual": 38.39579084003196, "eta": 48.736142216075294, "wall": 4952.57, "rss_gb": 3.079}
+{"phase": "checkpoint", "it": 8, "wall": 4952.57, "rss_gb": 3.079}
+{"phase": "gcd", "it": 9, "dual": 38.12527449144538, "eta": 48.39277324390288, "wall": 5567.77, "rss_gb": 3.079}
+{"phase": "checkpoint", "it": 9, "wall": 5567.77, "rss_gb": 3.079}
+{"phase": "gcd", "it": 10, "dual": 37.78886294328144, "eta": 47.96576286865742, "wall": 6221.73, "rss_gb": 3.079}
+{"phase": "checkpoint", "it": 10, "wall": 6221.73, "rss_gb": 3.079}

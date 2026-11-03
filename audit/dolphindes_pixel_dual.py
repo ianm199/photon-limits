@@ -1,4 +1,5 @@
 """Pixel-level dual with dolphindes for the 2504.10469 Fig. 2a setup (chi = 5+1e-4j, d = 0.2, 40 px/lambda).
+Adapted from dolphindes (MIT License, Copyright (c) 2025 DolphinDes contributors, git 759ef85; full notice in gcd/DOLPHINDES_LICENSE).
 Mirrors examples/limits/LDOS_gcd.ipynb: global constraints, then Newton iterative splitting to pixel level."""
 import json, sys, time
 import numpy as np, scipy.sparse as sp

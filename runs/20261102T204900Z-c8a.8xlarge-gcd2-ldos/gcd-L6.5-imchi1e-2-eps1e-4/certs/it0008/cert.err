@@ -1,0 +1,17 @@
+[    0.04 s,   0.04 GB] operator built
+[    0.15 s,   0.17 GB] beta 0.0625: assembled K, n 304241, nnz 1333218
+[    0.22 s,   0.20 GB] symbolic analysis done
+[   19.18 s,   3.90 GB] beta 0.0625: sigma 2.561e-8, 118320 negative pivots (limit 118320), error 2.592e-8
+[   19.27 s,   3.90 GB] beta 0.25: assembled K, n 304241, nnz 1333218
+[   38.15 s,   3.96 GB] beta 0.25: sigma 2.452e-8, 118320 negative pivots (limit 118320), error 2.539e-7
+[   38.24 s,   3.96 GB] beta 0.015625: assembled K, n 304241, nnz 1333218
+[   57.01 s,   3.97 GB] beta 0.015625: sigma 2.561e-8, 118320 negative pivots (limit 118320), error 1.226e-7
+[   57.10 s,   3.97 GB] beta 1: assembled K, n 304241, nnz 1333218
+[   77.40 s,   3.97 GB] beta 1: sigma 7.135e-9, 118320 negative pivots (limit 118320), error 4.600e-8
+[   77.50 s,   3.97 GB] beta 0.00390625: assembled K, n 304241, nnz 1333218
+[   96.48 s,   3.97 GB] beta 0.00390625: sigma 2.561e-8, 118320 negative pivots (limit 118320), error 7.534e-8
+[   96.48 s,   3.97 GB] correction attempt 1: y_nu' = 5.214473809810765e-10
+[   96.57 s,   3.97 GB] beta 0.0625: assembled K, n 304241, nnz 1333218
+[  115.24 s,   3.98 GB] beta 0.0625: sigma 2.561e-8, 118320 negative pivots (limit 118320), error 2.512e-8, proven
+[  115.24 s,   3.98 GB] done
+115.26 4173772

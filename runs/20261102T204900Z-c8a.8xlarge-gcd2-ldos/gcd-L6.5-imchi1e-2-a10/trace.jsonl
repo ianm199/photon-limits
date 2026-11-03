@@ -1,0 +1,5 @@
+{"phase": "setup_start", "n_px": 67600, "grid": [348, 340], "vac": 0.7878299162416544, "wall": 7.26, "rss_gb": 2.601}
+{"phase": "setup_done", "wall": 10.97, "rss_gb": 2.601}
+{"phase": "gcd", "it": 1, "dual": 58.628190500201946, "eta": 74.41731938777845, "wall": 584.51, "rss_gb": 2.601}
+{"phase": "gcd", "it": 2, "dual": 40.68674672663646, "eta": 51.644074295544314, "wall": 1388.72, "rss_gb": 2.601}
+{"phase": "checkpoint", "it": 2, "wall": 1388.73, "rss_gb": 2.601}
