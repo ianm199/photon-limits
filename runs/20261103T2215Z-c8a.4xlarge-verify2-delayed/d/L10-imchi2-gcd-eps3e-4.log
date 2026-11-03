@@ -1,0 +1,19 @@
+[    0.13 s] grid 488 x 480, 160000 pixels, n = 394241, constraints 234240
+[    4.13 s] exact F entries
+[    4.35 s] 1969267 scalar entries in the lower triangle, 394241 nodes
+[    4.42 s] scale exponents u +2 [+2, +2], lambda -11 [-11, -4], P +4 [+4, +4], s -3
+[    4.53 s] equilibrated; assembly error bound 8.668e-31
+[    5.52 s] 394241 nodes, 787513 lower blocks, factor 10266045 blocks
+[   52.00 s] smallest positive eigenvalue estimate 1.1991e-07; witness shift 5.9957e-08
+[  177.43 s] pivot scan 0: smallest 2.03e-07 at ('grid', 212723), {'<1e-4': 444, '<1e-5': 34, '<1e-6': 3, '<1e-7': 0, '<1e-8': 0}, factor 10266045 blocks, 0 nodes delayed
+[  303.51 s] pivot scan 1: smallest 2.89e-08 at ('grid', 88172), {'<1e-4': 449, '<1e-5': 9, '<1e-6': 2, '<1e-7': 1, '<1e-8': 0}, factor 10300063 blocks, 34 nodes delayed
+[  430.23 s] pivot scan 2: smallest 5.11e-07 at ('grid', 77160), {'<1e-4': 437, '<1e-5': 7, '<1e-6': 2, '<1e-7': 0, '<1e-8': 0}, factor 10305666 blocks, 43 nodes delayed
+[  557.59 s] pivot scan 3: smallest 3.96e-07 at ('grid', 175896), {'<1e-4': 449, '<1e-5': 6, '<1e-6': 2, '<1e-7': 0, '<1e-8': 0}, factor 10308458 blocks, 50 nodes delayed
+[  684.85 s] pivot scan 4: smallest 1.12e-06 at ('grid', 162960), {'<1e-4': 455, '<1e-5': 4, '<1e-6': 0, '<1e-7': 0, '<1e-8': 0}, factor 10308912 blocks, 56 nodes delayed
+[  811.18 s] pivot scan 5: smallest 3.90e-06 at ('grid', 175903), {'<1e-4': 446, '<1e-5': 1, '<1e-6': 0, '<1e-7': 0, '<1e-8': 0}, factor 10309298 blocks, 60 nodes delayed
+[  938.69 s] pivot scan 6: smallest 4.52e-06 at ('grid', 175906), {'<1e-4': 443, '<1e-5': 1, '<1e-6': 0, '<1e-7': 0, '<1e-8': 0}, factor 10309582 blocks, 61 nodes delayed
+[ 1065.79 s] pivot scan 7: smallest 2.02e-06 at ('grid', 175908), {'<1e-4': 447, '<1e-5': 1, '<1e-6': 0, '<1e-7': 0, '<1e-8': 0}, factor 10309866 blocks, 62 nodes delayed
+[ 1192.70 s] pivot scan 8: smallest 5.18e-06 at ('grid', 175910), {'<1e-4': 447, '<1e-5': 1, '<1e-6': 0, '<1e-7': 0, '<1e-8': 0}, factor 10310150 blocks, 63 nodes delayed
+[ 1192.71 s] double-double witness at sigma = 5.9957e-08
+[ 1193.51 s] growth {'max_abs_X': 5480001.385061567, 'max_abs_D': 14644365.565319896, 'max_abs_D_at': 'grid (366, 231)', 'max_abs_X_at': 'row grid (366, 211), column grid (366, 230)', 'smallest_pivot_eigenvalue': 5.180947482585907e-06, 'at': 'grid (366, 230)', 'pivots_below_1e-6': 0}
+[ 1210.97 s] residual bound 7.386e-09, assembly 8.668e-31, sigma 5.996e-08: proven

@@ -203,6 +203,21 @@ eigenvalue (scipy `eigsh` on SuperLU, which pivots), times
 `--sigma-fraction` (default 1/2). If D then has more than m_c negative
 eigenvalues, σ drops by 4, at most twice. The estimate only picks σ.
 
+**Delayed pivots.** Unpivoted elimination in nested-dissection order meets a
+few nearly singular pivot blocks: an interior subdomain whose local problem
+has an eigenvalue near σ. One such block multiplies the factor's entries by
+its inverse, and the residual's terms then reach about 1e19, past what
+double-double can bound below σ (the 7λ and 10λ GCD duals failed this way).
+So the double-double factorization is a scan as well. Every node whose pivot
+block has an eigenvalue below `--delay-tol` (default 1e-5, equilibrated
+units) moves to the end of the order, just before s, and the factorization is
+repeated, up to `--delay-rounds` times (default 4). The last factorization is
+the witness. Binary64 cannot do this scan: at 5λ it placed the smallest pivot
+eigenvalue above 1e-6 where double-double finds 3.5e-7. At 5λ, delaying 7
+nodes cut the largest factor entry from 1.4e7 to 4.7e5 and the error bound
+from 6.5e-9 to 4.1e-12. The ordering is untrusted, so none of this enters the
+proof.
+
 ### Double-double error model
 
 IEEE binary64, round to nearest, u = 2⁻⁵³. TwoSum(a, b) gives s + e = a + b
@@ -271,38 +286,40 @@ the fill and the same element growth, so it was removed.
 
 ### Results
 
-Gate, on the final code (runs/20261103T2200Z-c8a.4xlarge-verify2-gate,
-`results/sparse_gate.jsonl`): the same accept and the same binary64 bound as
-certifier/ on every case, with no correction on either side.
+Every case on the final code (runs/20261103T2215Z-c8a.4xlarge-verify2-delayed,
+c8a.4xlarge with 16 threads; `results/sparse_gate.jsonl`). Each one has the
+same accept and the same binary64 bound as certifier/, with no correction on
+either side. Wall times include Lanczos and every delay round.
 
-| Size | Bundle | certifier/ | verify2 sparse | Same | Shift σ | Error bound | Margin | Wall, 16 threads |
-|---|---|---:|---:|---|---:|---:|---:|---:|
-| 0.5λ | ldos-L0p5-imchi2-tight | 1.6465721695572666 | 1.6465721695572666 | yes | 1.52e-09 | 2.4e-23 | 6.3e13 | 12 s |
-| 1λ | ldos-L1-imchi2-tight | 3.810093995839194 | 3.810093995839194 | yes | 6.01e-09 | 1.2e-19 | 5.2e10 | 13 s |
-| 2λ | ldos-L2-imchi2-tight | 12.693390763829061 | 12.693390763829061 | yes | 6.45e-08 | 8.9e-14 | 7.3e5 | 16 s |
-| 4λ | ldos-L4-imchi2-completion | 27.60178390307106 | 27.60178390307106 | yes | 4.72e-08 | 9.9e-13 | 4.8e4 | 32 s |
-| 5λ | ldos-L5-imchi2-gcd | 35.22764478035901 | 35.22764478035901 | yes | 2.21e-08 | 6.5e-09 | 3.4 | 45 s |
+| Case | Bundle | certifier/ | verify2 sparse | Same | Shift σ | Error bound | Margin | Delayed nodes | Wall |
+|---|---|---:|---:|---|---:|---:|---:|---:|---:|
+| 0.5λ | ldos-L0p5-imchi2-tight | 1.6465721695572666 | 1.6465721695572666 | yes | 1.52e-09 | 2.4e-23 | 6.32e+13 | 0 | 12 s |
+| 1λ | ldos-L1-imchi2-tight | 3.810093995839194 | 3.810093995839194 | yes | 6.01e-09 | 1.1e-19 | 5.24e+10 | 0 | 13 s |
+| 2λ | ldos-L2-imchi2-tight | 12.693390763829061 | 12.693390763829061 | yes | 6.45e-08 | 9.5e-14 | 6.76e+05 | 9 | 35 s |
+| 4λ | ldos-L4-imchi2-completion | 27.60178390307106 | 27.60178390307106 | yes | 4.72e-08 | 9.9e-13 | 4.77e+04 | 3 | 48 s |
+| 5λ | ldos-L5-imchi2-gcd | 35.22764478035901 | 35.22764478035901 | yes | 2.21e-08 | 4.1e-12 | 5.34e+03 | 7 | 93 s |
+| 7λ first GCD | ldos-L7-imchi2-gcd-first | 50.85566361276596 | 50.85566361276596 | yes | 8.81e-08 | 2.2e-11 | 3.97e+03 | 15 | 301 s |
+| 7λ ε 1e-4 | ldos-L7-imchi2-gcd-eps1e-4 | 46.33206854509644 | 46.33206854509644 | yes | 9.39e-08 | 2.2e-11 | 4.18e+03 | 21 | 346 s |
+| 7λ ε 1e-5 | ldos-L7-imchi2-gcd-eps1e-5 | 43.68692110280283 | 43.68692110280283 | yes | 1.65e-08 | 1.2e-10 | 137 | 31 | 186 s |
+| 10λ ε 3e-4 | ldos-L10-imchi2-gcd-eps3e-4 | 67.31666035403556 | 67.31666035403556 | yes | 6.00e-08 | 7.4e-09 | 8.12 | 63 | 1211 s |
+| 10λ ε 1e-4 | ldos-L10-imchi2-gcd-eps1e-4 | 59.632339585071165 | 59.632339585071165 | yes | 5.42e-08 | 5.0e-10 | 109 | 53 | 826 s |
 
 Planted duals (`test_sparse_planted.py`, `results/sparse_planted.jsonl`), 12 of
-12 pass: the six planted duals that certifier/ could only certify through a
-correction, the negated dual, and y_m scaled by 0.5, 0.999, 1 − 1e-6 and 0 are
-refused; in each case the exact count of D's negative eigenvalues exceeds m_c.
-The two planted duals certifier/ certified unchanged (rand-1e-08,
-ym-minus-1e-09) certify here to the same value.
+12 pass on the final code. These are refused: the six planted duals that
+certifier/ could only certify through a correction, the negated dual, and y_m
+scaled by 0.5, 0.999, 1 − 1e-6 and 0. In each case the exact count of D's
+negative eigenvalues exceeds m_c. The two planted duals certifier/ certified
+unchanged (rand-1e-08, ym-minus-1e-09) certify here to the same value.
 
-The largest proof this mode confirms independently is 5λ (40,000 pixels),
-35.22764478035901.
+The largest proof this mode confirms independently is 10λ (160,000 pixels):
+59.632339585071165 and 67.31666035403556.
 
 ### Limits
 
-7λ and 10λ do not prove with this witness. On the 7λ ε 1e-5 dual (43.69),
-runs/20261103T2110Z-c8a.8xlarge-verify2-sparse: σ = 1.53e-9 against an error
-bound of 4.48e-8. The unpivoted block factorization has element growth far
-above certifier/'s (largest |X| 3.6e8, 23 pivot blocks with an eigenvalue
-below 1e-6, smallest 4.8e-9); the terms reach about 1e19, so even
-double-double rounding exceeds σ. At 5λ the same growth (largest |X| 1.4e7,
-terms about 8e19 at one interior grid point) leaves a margin of 3.4 (29 with
-`--beta 0.0625 --lam-offset 4`). Shifting σ between 0.3 and 0.6 of the
-estimate and adding the β congruence did not change the growth. The levers
-left are pivoting across nodes (delaying a near-singular pivot block) and a
-triple-double residual; neither is built.
+- The 10λ ε 3e-4 margin is 8. The 10λ ε 1e-4 margin is 109. The error bound
+  is dominated by the residual's double-double rounding on the rows next to
+  the remaining small pivots (eigenvalues 1e-5 to 1e-4). A larger
+  `--delay-tol` or a triple-double residual would widen it.
+- The double-double factorization runs on one thread and is repeated once per
+  delay round. Time is about 2 minutes per round at 10λ.
+- This mode never corrects y. A dual that certifier/ corrects is refused here.

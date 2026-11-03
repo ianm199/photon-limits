@@ -1,0 +1,12 @@
+[    0.19 s] grid 288 x 280, 40000 pixels, n = 120641, constraints 80640
+[    1.19 s] exact F entries
+[    1.27 s] 602067 scalar entries in the lower triangle, 120641 nodes
+[    1.29 s] scale exponents u +3 [+2, +3], lambda -12 [-12, -5], P +5 [+4, +5], s -3
+[    1.33 s] equilibrated; assembly error bound 4.228e-31
+[    1.90 s] 120641 nodes, 240713 lower blocks, factor 3068837 blocks
+[    8.86 s] smallest positive eigenvalue estimate 4.4190e-08; witness shift 2.2095e-08
+[   10.77 s] pivot scan 0: smallest 2.97e-06 at ('grid', 35403), {'<1e-4': 68, '<1e-5': 3, '<1e-6': 0, '<1e-7': 0, '<1e-8': 0}, factor 3068837 blocks, 0 nodes delayed
+[   11.91 s] pivot scan 1: smallest 1.08e-05 at ('pixel', 501), {'<1e-4': 66, '<1e-5': 0, '<1e-6': 0, '<1e-7': 0, '<1e-8': 0}, factor 3070645 blocks, 3 nodes delayed
+[   37.87 s] double-double witness at sigma = 2.2095e-08
+[   38.10 s] growth {'max_abs_X': 13550952.451842837, 'max_abs_D': 99839685.22312379, 'max_abs_D_at': 'grid (183, 210)', 'max_abs_X_at': 'row grid (183, 210), column grid (182, 210)', 'smallest_pivot_eigenvalue': 3.525929059833288e-07, 'at': 'grid (182, 210)', 'pivots_below_1e-6': 1}
+[   48.26 s] residual bound 6.460e-09, assembly 4.228e-31, sigma 2.210e-08: proven

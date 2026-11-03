@@ -193,7 +193,7 @@ def nested_dissection(nx, ny):
 
 # ---------------------------------------------------------------- the proof
 
-def prove(spec_path, y_path, threads, t0, u_offset=-2, lam_offset=6, return_matrix=False, sigma_fraction=0.5, beta=0.0):
+def prove(spec_path, y_path, threads, t0, u_offset=-2, lam_offset=6, return_matrix=False, sigma_fraction=0.5, beta=0.0, delay_tol=1e-5, delay_rounds=4):
     import numba
     from sparse_kernels import etree_counts, factor_dd, residual_rowsums
     numba.set_num_threads(threads)
@@ -380,46 +380,87 @@ def prove(spec_path, y_path, threads, t0, u_offset=-2, lam_offset=6, return_matr
     np.add.at(cnt, (inv, e_off[lo_] // 4), 1)
     if cnt.max(initial=0) > 1 or np.bincount(bn_r[dg] * 4 + e_off[dg] // 4, minlength=4 * nn).max() > 1:
         raise Refused("internal: a block entry was assembled twice")
-    Hrp = np.zeros(nn + 1, np.int64)
-    np.add.at(Hrp, br + 1, 1)
-    Hrp = np.cumsum(Hrp)
-    rord = np.lexsort((bc, br))
-    Hci = bc[rord]
-    Hv_rows = Hv[rord]
-    cord = np.lexsort((br, bc))
-    Hcp = np.zeros(nn + 1, np.int64)
-    np.add.at(Hcp, bc + 1, 1)
-    Hcp = np.cumsum(Hcp)
-    Hri = br[cord]
-    Hv_cols = Hv[cord]
     del E, Es
     for A in (Hd, Hv):
         h, l = A[:, 0::2], A[:, 1::2]
         if np.any(np.abs(l) > U * np.abs(h)):
             raise Refused("internal: an assembled double-double is not normalized")
+    m_c = Ng
 
-    parent, lnz = etree_counts(nn, Hrp, Hci)
-    Lp = np.zeros(nn + 1, np.int64)
-    Lp[1:] = np.cumsum(lnz)
-    nnzL = int(Lp[-1])
-    log(t0, f"{nn} nodes, {len(uk)} lower blocks, factor {nnzL} blocks ({nnzL * 136 / 1e9:.2f} GB in double-double)")
+    def structure(order):
+        """Block structure with the nodes renumbered: order[i] is eliminated i-th."""
+        perm = np.empty(nn, np.int64)
+        perm[order] = np.arange(nn)
+        r, c = perm[br], perm[bc]
+        flip = r < c
+        V = Hv.copy()
+        V[flip] = herm_blocks(Hv[flip])
+        rr, cc = np.where(flip, c, r), np.where(flip, r, c)
+        st = dict(Hd=Hd[order])
+        st["Hrp"] = np.concatenate([[0], np.cumsum(np.bincount(rr, minlength=nn))])
+        ro = np.lexsort((cc, rr))
+        st["Hci"], st["Hv_rows"] = cc[ro], V[ro]
+        st["Hcp"] = np.concatenate([[0], np.cumsum(np.bincount(cc, minlength=nn))])
+        co = np.lexsort((rr, cc))
+        st["Hri"], st["Hv_cols"] = rr[co], V[co]
+        st["parent"], st["lnz"] = etree_counts(nn, st["Hrp"], st["Hci"])
+        st["Lp"] = np.concatenate([[0], np.cumsum(st["lnz"])])
+        st["nnzL"] = int(st["Lp"][-1])
+        return st
+
+    order = np.arange(nn)
+    st = structure(order)
+    log(t0, f"{nn} nodes, {len(uk)} lower blocks, factor {st['nnzL']} blocks")
 
     # Choose sigma from a shift-invert Lanczos estimate of the smallest positive
     # eigenvalue of S' (SuperLU with pivoting). Only chooses sigma; never evidence.
-    m_c = Ng
-    est = smallest_positive_eigenvalue(Hrp, Hci, Hv_rows, Hd, nn)
+    est = smallest_positive_eigenvalue(st["Hrp"], st["Hci"], st["Hv_rows"], st["Hd"], nn)
     if not est or not est > 0:
         raise Refused("no positive eigenvalue estimate near zero")
     sigma = est * sigma_fraction
     tried = [(est, None)]
     log(t0, f"smallest positive eigenvalue estimate {est:.4e}; witness shift {sigma:.4e}")
 
+    # Delayed pivots: the double-double factorization at sigma finds pivot
+    # blocks with an eigenvalue below delay_tol; those nodes move to the end
+    # (before s) and the ordering is rebuilt. The last factorization is the
+    # witness. Binary64 misses these pivots: at 5λ it put the smallest above
+    # 1e-6 where double-double gives 3.5e-7. Only chooses the ordering.
+    delayed = []
+    for rnd in range(delay_rounds + 1):
+        Li = np.zeros(st["nnzL"], np.int64)
+        Lx = np.zeros((st["nnzL"], 16))
+        D = np.zeros((nn, 16))
+        lnz2 = factor_dd(nn, st["Hrp"], st["Hci"], st["Hv_rows"], st["Hd"], sigma, st["parent"], st["Lp"], Li, Lx, D)
+        minabs = pivot_min_eigenvalues(D)
+        hist = {f"<1e-{k}": int(np.sum(minabs < 10.0 ** -k)) for k in (4, 5, 6, 7, 8)}
+        log(t0, f"pivot scan {rnd}: smallest {minabs[:-1].min():.2e} at {where_node[order[int(np.argmin(minabs[:-1]))]]}, "
+                f"{hist}, factor {st['nnzL']} blocks, {len(delayed)} nodes delayed")
+        bad = order[np.nonzero(minabs < delay_tol)[0]]
+        bad = bad[bad != nn - 1]
+        if rnd == delay_rounds or len(bad) == 0:
+            break
+        delayed = list(dict.fromkeys(delayed + [int(x) for x in bad]))
+        dset = set(delayed)
+        order = np.array([k for k in order if k not in dset and k != nn - 1] + delayed + [nn - 1], np.int64)
+        st = structure(order)
+    where_node = [where_node[k] for k in order]
+    Hrp, Hci, Hv_rows, Hd = st["Hrp"], st["Hci"], st["Hv_rows"], st["Hd"]
+    Hcp, Hri, Hv_cols = st["Hcp"], st["Hri"], st["Hv_cols"]
+    parent, lnz, Lp, nnzL = st["parent"], st["lnz"], st["Lp"], st["nnzL"]
+    tried.append(("delayed", len(delayed)))
+    witness = (sigma, Li, Lx, D, lnz2)
+
     attempts = []
     for attempt in range(3):
-        Li = np.zeros(nnzL, np.int64)
-        Lx = np.zeros((nnzL, 16))
-        D = np.zeros((nn, 16))
-        lnz2 = factor_dd(nn, Hrp, Hci, Hv_rows, Hd, sigma, parent, Lp, Li, Lx, D)
+        if witness is not None and witness[0] == sigma:
+            _, Li, Lx, D, lnz2 = witness
+        else:
+            Li = np.zeros(nnzL, np.int64)
+            Lx = np.zeros((nnzL, 16))
+            D = np.zeros((nn, 16))
+            lnz2 = factor_dd(nn, Hrp, Hci, Hv_rows, Hd, sigma, parent, Lp, Li, Lx, D)
+        witness = None
         log(t0, f"double-double witness at sigma = {sigma:.4e}")
         for A in (Lx, D):
             if not np.all(np.isfinite(A)):
@@ -429,8 +470,7 @@ def prove(spec_path, y_path, threads, t0, u_offset=-2, lam_offset=6, return_matr
                 raise Refused("witness entries are not normalized double-doubles below 2^500")
         neg = exact_negatives(D)
         rec = {"sigma": sigma, "negative_eigenvalues_of_D": neg, "allowed": m_c}
-        a_, b_, c_ = D[:, 0], D[:, 12], np.hypot(D[:, 8], D[:, 10])
-        lam_small = np.abs(np.abs((a_ + b_) / 2) - np.sqrt(((a_ - b_) / 2) ** 2 + c_ ** 2))
+        lam_small = pivot_min_eigenvalues(D)
         ksm = int(np.argmin(lam_small))
         xmax = np.abs(Lx[:, 0::2]).max(axis=1)
         kx = int(np.argmax(xmax)) if len(xmax) else 0
@@ -489,6 +529,17 @@ def prove(spec_path, y_path, threads, t0, u_offset=-2, lam_offset=6, return_matr
                         attempts=attempts, sigma=sigma, tried=tried)
         break
     raise Refused(f"no proof: {attempts[-1]}")
+
+
+def herm_blocks(B):
+    """Conjugate transpose of each 2x2 complex double-double block (rows of 16)."""
+    out = np.empty_like(B)
+    for r in range(2):
+        for c in range(2):
+            d, o = 4 * (2 * r + c), 4 * (2 * c + r)
+            out[:, d], out[:, d + 1] = B[:, o], B[:, o + 1]
+            out[:, d + 2], out[:, d + 3] = -B[:, o + 2], -B[:, o + 3]
+    return out
 
 
 def two_sum_np(a, b):
@@ -589,6 +640,12 @@ def smallest_positive_eigenvalue(Hrp, Hci, Hv, Hd, nn):
     return None
 
 
+def pivot_min_eigenvalues(D):
+    """Smallest |eigenvalue| of each Hermitian 2x2 pivot block, from hi parts (diagnostic)."""
+    a, b, c = D[:, 0], D[:, 12], np.hypot(D[:, 8], D[:, 10])
+    return np.abs(np.abs((a + b) / 2) - np.sqrt(((a - b) / 2) ** 2 + c ** 2))
+
+
 def exact_negatives(D):
     """Negative eigenvalues of the Hermitian 2x2 blocks [[d11, conj d21], [d21, d22]], exactly."""
     a = D[:, 0]
@@ -620,6 +677,9 @@ def main():
     ap.add_argument("--threads", type=int, default=min(16, os.cpu_count() or 1))
     ap.add_argument("--beta", type=float, default=0.0, help="congruence weight, a power of two (0: none)")
     ap.add_argument("--u-offset", type=int, default=-2)
+    ap.add_argument("--delay-tol", type=float, default=1e-5,
+                    help="move nodes whose binary64 pivot block has an eigenvalue below this to the end")
+    ap.add_argument("--delay-rounds", type=int, default=4)
     ap.add_argument("--lam-offset", type=int, default=6)
     ap.add_argument("--sigma-fraction", type=float, default=0.5,
                     help="witness shift as a fraction of the smallest positive eigenvalue estimate")
@@ -629,7 +689,7 @@ def main():
            "inputs": {"spec_sha256": sha256(a.spec), "y_sha256": sha256(a.y)},
            "correction": {"applied": False}}
     try:
-        p = prove(a.spec, a.y, a.threads, t0, sigma_fraction=a.sigma_fraction, beta=a.beta, u_offset=a.u_offset, lam_offset=a.lam_offset)
+        p = prove(a.spec, a.y, a.threads, t0, sigma_fraction=a.sigma_fraction, beta=a.beta, u_offset=a.u_offset, lam_offset=a.lam_offset, delay_tol=a.delay_tol, delay_rounds=a.delay_rounds)
         sense = p["spec"]["sense"]
         scale, offset = Fraction(sense["scale"]), Fraction(sense["offset"])
         phys = scale * p["obj"] + offset
@@ -639,7 +699,7 @@ def main():
                    physical_bound_direction="upper" if scale > 0 else "lower",
                    n_px=p["N"], grid_points=p["Ng"], nodes=p["nn"], lower_blocks=p["nlower"],
                    factor_blocks=p["nnzL"], shift=p["sigma"], attempts=p["attempts"],
-                   lanczos_estimate=p["tried"][0][0])
+                   lanczos_estimate=p["tried"][0][0], delayed_nodes=p["tried"][-1][1])
     except Refused as e:
         res.update(status=f"refused: {e}", certified_objective=None, certified_physical_bound=None)
         res["correction"]["applied"] = None
