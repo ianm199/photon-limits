@@ -266,3 +266,130 @@ Both are worth about 2×. Neither matters until σ approaches 1e-11.
 - 2026-11-03 14:45Z: gates pass: cargo test, planted duals, new threshold
   and witness tests, 13 re-certifications with identical values, check.sh
   10 of 10, verify2 agrees on the 1λ SDPA form.
+
+## Independent review (2026-11-03)
+
+A second agent reviewed commits 500b11c, e4ce655 and 62bffd2 and tried to
+break the witness. It did not write the change.
+
+**Verdict: sound with caveats.** No certified bound can be wrong through
+the double-double witness. One per-entry bound in the derivation is
+incomplete under underflow. The gap is at most about 1e-31 in ‖R‖ at 10λ,
+and every proven shift is above 1e-13, so it cannot flip a certificate. The
+two 10λ certificates reproduce bit for bit with the committed source.
+
+### Findings
+
+| # | Severity | Finding | Evidence |
+|---|---|---|---|
+| 1 | Low | The entry bound charges underflow as 2^-1074 per product. That misses an underflow inside a factor that is then multiplied again. When q = d_k conj(x_jk) underflows, TwoProduct is inexact by a few 2^-1074. The error is then multiplied by x_ik, which can be up to 1e280. The same happens to b = fl(d_h conj(x_l) + d_l conj(x_h)) and to the d_l x_l product inside `rest`. | `dd_residual_underflow_gap_stays_far_below_any_shift`: x_20 = 9e279, d_0 = 7e-301, x_10 = 3e-10. The entry (2, 1) exceeds its bound by 6.9e-44. |
+| 2 | Low | The log line after the double-double retry prints the bisection shift `lo`, not the shift that was proven. The JSON `shifts` entry is correct. | `sparse_certify.rs`, `prove`, the `log` call after the `DD_RETRIES` loop. |
+| 3 | Info | `residual_entries_dd` does not check that `inv_perm` is a permutation of length n. A repeated index folds two rows of H into one entry, and the residual would then prove a false inequality. Today only `factor_dd` builds a `WitnessDd`, from `perms()`, which validates it. | Code reading. |
+| 4 | Info | The proof assumes gradual underflow: TwoSum exactness, and the sign of fl(d_h + d_l). No dependency sets FTZ or DAZ (grep of faer, faer-traits, gemm, nano-gemm, private-gemm-x86, pulp and rayon for mxcsr and flush-to-zero). Nothing checks it at run time. | Code reading; grep of `~/.cargo/registry`. |
+
+**Why finding 1 cannot flip a certificate.** Every value is capped below
+1e280 in modulus. So one term's missing error is at most about
+10 × 1e280 × 2^-1074 ≈ 5e-43. An entry has at most n terms, and a row
+has at most n entries. The missing part of ‖R‖₂ is then below n² × 5e-43,
+which is 2e-31 at n = 628,481. A proof needs σ above the assembly error.
+`assemble` gives every F entry at least gamma_bound(6) times its
+magnitude. At 10λ that error is 3.5e-13, and σ is 1.4e-8 to 1.9e-8.
+
+**Fix options for finding 1** (not applied; the certifier logic is
+unchanged by this review):
+
+- Refuse nonzero witness values below about 2^-470 in modulus. Every
+  two-factor product is then normal and TwoProduct is exact, and only the
+  last product of each term can underflow. That product's error is the
+  2^-1075 the derivation already charges.
+- Or charge c · 2^-1074 · (1 + |x_ih|₁ + |x_il|₁) per term in `under`.
+
+Findings 3 and 4 need one cheap check each. Validate `inv_perm` inside
+`residual_entries_dd`. Assert at startup that `f64::MIN_POSITIVE / 2.0` is
+nonzero.
+
+### What was checked
+
+- **The term identity.** Expanding x_i d conj(x_j) gives the same five
+  pieces. The omitted pieces x_ih δ + x_il (q_al + b + δ) match `er`, and
+  `rest` covers γ_2 for b. |zw|₁ ≤ |z|₁|w|₁ holds.
+- **The rounding terms.** PM equals the sum of the moduli of the eight
+  once-rounded products. The TwoSum, TwoProduct and x_ih q_al items need
+  about (2N + 3) u M, and the code charges (2N + 8) u M. Each low item
+  passes through at most 4N + 4 additions. The derivation says 4N + 7, and
+  the code charges gamma_bound(6N + 16). gamma_bound(k) = 2ku is at least
+  γ_k while ku ≤ 0.01. The final fl(s + low) is covered by 2u|v|₁.
+- **Conjugation and indices.** `Q::new` gives d conj(x), and `QDd::b` gives
+  d_h conj(x_l) + d_l conj(x_h). The real and imaginary parts in `add_term`
+  and `add_term_dd` are right. `hp` maps upper entries to the lower
+  triangle with a conjugate. Column k is walked from x_jk itself, so it
+  covers every row i ≥ j. The pattern must be strictly lower, sorted and
+  in range, and all three are enforced. The diagonal term adds d_h exactly
+  and d_l to low.
+- **Overflow.** A product that overflows becomes Inf or NaN, and that
+  reaches the entry's value or its error bound. The entry is then refused.
+  A split above 2^996 gives NaN and is refused the same way. A q that
+  large always comes with an overflowing diagonal entry, so the tests reach
+  only the product overflows.
+- **Inertia.** X is unit lower, so Sylvester's law applies. A zero pivot
+  counts as nonnegative, and σ still makes the bound strict. The saddle
+  argument (Haynsworth, In(K) = In(ZᴴFZ) + (r, r, m_c − r)) and the β
+  congruence T = [[I, 0], [βE, I]] are right. `negatives()` matches the
+  exact rational sign on subnormal, signed-zero and NaN pairs.
+- **What runs in binary64.** Equilibration uses exact powers of two and
+  refuses results outside the normal range. The shift rounding is
+  2u max|h_jj| + 2^-1074. `SymNormAcc` charges 2 min(Frobenius, max row
+  sum). Collatz–Wielandt rounds up, and the final sum is multiplied by
+  (1 + 4u). The F(y) entry errors in `assemble` predate this change and
+  were not re-derived.
+- **The fallback and the trust boundary.** The binary64 factorization only
+  chooses σ. Its `Attempt` is never `proven`. The double-double retry only
+  lowers σ, and a proof at any σ is valid. The witness reaches only the
+  pivot count and the residual of that same witness.
+- **Thread determinism.** Each entry's summation order is fixed. Entries are
+  emitted in column order for every partition. The 16-thread re-runs below
+  match the earlier 16-thread runs bit for bit, from different builds.
+
+### Re-certification with the committed source
+
+The certifier was built from `git archive` of HEAD (62bffd2), with source
+sha256 5ef66954…. The earlier runs report 34b399d8…. Each run used
+16 threads at nice 15, one at a time. Inputs are
+runs/20261103T1209Z-desktop-certifier-sharpening/L10 and
+L10-eps1e-4-it26.
+
+| Case | Certified physical bound | Correction | σ | Proof error | Wall | Peak RSS |
+|---|---|---|---:|---:|---:|---:|
+| 10λ GCD ε 3e-4, iteration 11 | 67.316660354035563 | none | 1.890912425011864e-8 | 6.61682205256278e-13 | 58.8 s | 10.4 GB |
+| 10λ GCD ε 1e-4, iteration 26 | 59.632339585071165 | none | 1.3962744544696915e-8 | 6.934152980593424e-13 | 61.8 s | 10.5 GB |
+
+σ, the residual, the assembly error and the pivot count (234,240, equal to
+the limit) match the earlier certificates exactly.
+
+### New tests
+
+All pass. `cargo test --release` in certifier/ passes in full.
+
+- `sparse_dd_residual.rs`:
+  - `dd_residual_low_parts_larger_than_high_parts`: low parts 3× and 1000×
+    the high parts, and zero high parts with nonzero low parts.
+  - `dd_residual_extreme_but_normal_scales`: factor entries near 1e130 with
+    pivots near 1e-150.
+  - `dd_residual_refuses_out_of_range_witnesses`: NaN, ±Inf and the 1e280
+    cap in each array, plus wrong lengths and malformed rows.
+  - `dd_residual_refuses_overflow_inside_the_products`.
+  - `dd_residual_bound_sees_a_witness_for_a_different_matrix`: an exact
+    integer factorization with one entry of H changed by 2^-45 to 2^-10.
+    The bound must be between ε and 4ε.
+  - `dd_negatives_match_the_exact_sign_of_each_pivot`.
+  - `dd_residual_underflow_gap_stays_far_below_any_shift`: pins finding 1
+    below 1e-40.
+- `sparse_tests.rs`, `badly_scaled_and_extreme_duals_are_refused_or_sound`:
+  14 duals. They include y scaled by 2^±20 and 2^±60, single entries of
+  ±1e200 and ±1e3, a subnormal entry, and y times 5e-324; ±Inf entries are
+  refused. Results: 9 certified (6 corrected), 5 refused. Every certified y'
+  passes dense-ldos with no correction and the same objective.
+
+Not reviewed: the conversion of the 10λ GCD iterates to y.npy
+(convert.json), the F(y) entry error model in `assemble`, and faer's
+symbolic analysis. Only its supernode layout is checked, by `factor_dd`.
