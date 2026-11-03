@@ -120,3 +120,14 @@ a 2-minute check script), structured for the eventual open-source libraries
   predictor pass 25 s) on a shared 22-CPU container at load 43. Moving the per-supernode factors and
   A* to the device and to precomputed maps next. Pod `completion-gpu` down twice so far, $1.60 total.
   Step 1 and 3 spend so far $4.51; with the mirror fork's $3.12, $7.63 of the $25.
+- 2026-11-03 08:55Z, step 3 running: 4λ (N = 25,600, Im χ 1e-2, ε 2e-8, X₀ = S₀ = 1000 I) end to end
+  on one H100 at **20.5 s per iteration**, about 43 GB on the device. Phases of iteration 1: Schur
+  build 2.4 s, Schur Cholesky 2.0, passes 7.7, clique step lengths 1.9, dual step length 5.0 (Lanczos
+  with CHOLMOD on the pod's 22 shared CPUs), residuals 0.6, next-iterate factors 1.0. The dense GPU
+  IPM needed an H200 for 4λ (20.3 s per iteration with `--lowmem`, 134.6 GB peak). What got it from
+  99 s to 20.5 s: S and the residuals as data on E' with A and A* as precomputed maps, the S factor
+  and the X̂ inverse factor on the device and reused from the backoff checks, the pass operator split
+  into a stencil SpMM plus one dense boundary-block GEMM, and S on its own pattern E (1.5e6 entries,
+  not E' at 1.3e7) inside the dual step Lanczos. Iterate-match on the H100 at 0.5λ after each
+  change: 64 iterations, 1.6465721695544. Run: runs/20261103T0855Z-H100SXM-completion-L4-imchi2-eps2e-8
+  (predicted 2,500 s, limit 5,000 s). Pod `completion-gpu`, up 08:46Z, TTL 110 min.

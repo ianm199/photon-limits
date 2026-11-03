@@ -45,7 +45,7 @@ import scipy.sparse.linalg as spla  # noqa: E402
 from sksparse.cholmod import cho_factor  # noqa: E402
 
 import sparse_ipm as F  # noqa: E402
-from chordal import Supernodal, max_step_cliques  # noqa: E402
+from chordal import Supernodal, max_step_cliques, positions  # noqa: E402
 from amap import AMap  # noqa: E402
 from devops import DevOps  # noqa: E402
 
@@ -101,7 +101,12 @@ class CompletionIPM:
     def __init__(self, pr, sym, block=512, device="cpu", Epat=None):
         self.pr, self.sym, self.b = pr, sym, block
         self.dev = DevOps(pr, sym, block=block, device=device)
-        self.split = self.dev.setup_split(Epat if Epat is not None else field_pattern(pr))
+        Epat = Epat if Epat is not None else field_pattern(pr)
+        self.split = self.dev.setup_split(Epat)
+        P = sp.csr_matrix(Epat)
+        P.sort_indices()
+        self._Eind, self._Eptr = P.indices.copy(), P.indptr.copy()
+        self._Epos = positions(sym, np.repeat(np.arange(pr.n), np.diff(P.indptr)), P.indices)
         self.Cd = sym.from_sparse(pr.C)
         self.F0d = sym.from_sparse(pr.F0)
         self.amap = AMap(pr, sym)
@@ -119,6 +124,11 @@ class CompletionIPM:
     def At(self, y):
         return self.amap.adjoint_data(y, self.sym)
 
+    def as_sparse_E(self, d):
+        """CSR on the pattern E (where S-like matrices live) from data on E'."""
+        n = self.pr.n
+        return sp.csr_matrix((d[self._Epos], self._Eind, self._Eptr), shape=(n, n))
+
     def ip(self, d1, d2):
         return float(np.real(np.vdot(d1, d2)))
 
@@ -126,7 +136,7 @@ class CompletionIPM:
         """Largest alpha with S + alpha D PSD: dense below LANCZOS_MIN_N, else Lanczos on the
         pencil (D, S) with CHOLMOD solves."""
         n = self.pr.n
-        S, D = self.sym.as_sparse(Sd), self.sym.as_sparse(Dd)
+        S, D = self.as_sparse_E(Sd), self.as_sparse_E(Dd)
         if n < LANCZOS_MIN_N:
             try:
                 return F.max_step_dense(np.linalg.cholesky(S.toarray()), D.toarray())

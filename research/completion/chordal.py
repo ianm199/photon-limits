@@ -378,3 +378,13 @@ def max_step_cliques(sym, d, dd):
         if lam < 0:
             best = min(best, -1.0 / lam)
     return best
+
+
+def positions(sym, a, b):
+    """Positions in E' data of the entries X[a, b] (all must lie on E')."""
+    n = sym.n
+    keys = sym.colof.astype(np.int64) * n + sym.E.indices.astype(np.int64)
+    k = np.asarray(b, dtype=np.int64) * n + np.asarray(a, dtype=np.int64)
+    p = np.minimum(np.searchsorted(keys, k), len(keys) - 1)
+    assert (keys[p] == k).all(), "entry outside E'"
+    return p
