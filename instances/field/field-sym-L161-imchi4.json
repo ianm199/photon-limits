@@ -1,0 +1,84 @@
+{
+ "format": "ldos-design-field-v1",
+ "name": "field-sym-L161-imchi4",
+ "N": 25921,
+ "L_cells": 161,
+ "chi": {
+  "re": 5.0,
+  "im": 0.0001
+ },
+ "rho_vac": 0.660248089567255,
+ "scale": 0.9154560861218917,
+ "coordinates": "w' = (E_D (pixel order k = i * L_cells + j), s); P = U w'",
+ "pixel_constraint": "conj(u_j . w') (v_j . w') = 0, Re and Im parts, v_j = u_j / chi - e_j",
+ "objective": "eta = 1 + scale * Re(conj(s) * (-1/2) r . w') / rho_vac",
+ "layout": {
+  "nx": 249,
+  "ny": 241,
+  "src": [
+   40,
+   120
+  ],
+  "design_first_cell": [
+   48,
+   40
+  ]
+ },
+ "build": {
+  "N": 25921,
+  "n_q": 640,
+  "grid_cells": 60009,
+  "background_cells": 34088,
+  "nnz_U": 537281,
+  "seconds": 1.24
+ },
+ "files": {
+  "U_rowptr": {
+   "file": "field-sym-L161-imchi4.U_rowptr.bin",
+   "dtype": "<i8",
+   "len": 25922,
+   "sha256": "5446ae286e8319eb784a6d31c59baee7921cd74c34ad1e1e1ed9ab702100de47"
+  },
+  "U_col": {
+   "file": "field-sym-L161-imchi4.U_col.bin",
+   "dtype": "<i8",
+   "len": 537281,
+   "sha256": "b7f2d1e1e7c7e9e1a1f800deab5fe3beacf1c0b048f27222b7a6cced3d49ccf3"
+  },
+  "U_val": {
+   "file": "field-sym-L161-imchi4.U_val.bin",
+   "dtype": "<c16",
+   "len": 537281,
+   "sha256": "71012426d63a6705a7d7b35546d1a7d95b67ca4912bab090eca049c00de86cee"
+  },
+  "r_idx": {
+   "file": "field-sym-L161-imchi4.r_idx.bin",
+   "dtype": "<i8",
+   "len": 641,
+   "sha256": "94d04ffdcd4d6251c3d08c839e9d9c8be720e36c9fb8267bb530096a1696651b"
+  },
+  "r_val": {
+   "file": "field-sym-L161-imchi4.r_val.bin",
+   "dtype": "<c16",
+   "len": 641,
+   "sha256": "7ce92ca152271c38385418fcee44c42b2bb67b05b787a783c45cf6e6eab3e7db"
+  },
+  "xy": {
+   "file": "field-sym-L161-imchi4.xy.bin",
+   "dtype": "<i8",
+   "len": 51842,
+   "sha256": "ce4fb146c9a5019d231eabc12aeff1fcf80f6d4853ec6c5e01538c5fb852ddc9"
+  }
+ },
+ "sense": {
+  "scale": 0.9154560861218917,
+  "offset": 1.0
+ },
+ "normalization": {
+  "theta": 0.0,
+  "w_re": 0.0,
+  "w_im": 1.0,
+  "kappa": 1100.0,
+  "note": "placeholder: no dense spec, so y is not tied to a certifiable instance"
+ }
+}

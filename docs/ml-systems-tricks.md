@@ -23,7 +23,7 @@ was wrong by about 30×, and the mirror speedup fell short of its falsifier.
 | The Schur Cholesky dominates the completion iteration, so 7λ runs at about 6 s per iteration on one H100, about $2 per bound | 0.5 | At 4λ the Schur Cholesky is 2.0 s of 43 s (5%). Sparse block solves dominate (passes 18.8 s, Schur build 6.0 s), and they are bound by per-supernode launches and bandwidth, not flops. Projection from the 4λ phases: about 180 s per iteration at 7λ with symmetry, $16–22 on one H100 | **refuted** (about 30× off) |
 | The chordal extension stays near 170 entries per row | 0.9 | The stored extension with leaf amalgamation is 1.70× the synthetic factor at 4λ, inside the 2× falsifier | held |
 | The 0.75λ emulation's slower path (114 against 80 iterations) | — | The real completion IPM is faster than dense at every size: 58 against 60, 63 against 87, 58 against 71, 68 against 95. A coarse ("wide") amalgamation crawls at 2λ and 4λ. So the emulation's slow path came from its extension or its coordinate round trips | emulation artifact |
-| Low-rank IPMs cannot follow the path | 0.85 | Not tested past 0.5λ | open |
+| Low-rank IPMs cannot follow the path | 0.85 | 1λ: X needs ≥ 1,583 of 1,601 eigenpairs to gap 1.8e-3, below n/10 only at gap 2.2e-7 | held at 0.5λ and 1λ |
 
 What the corrections change:
 
@@ -150,9 +150,13 @@ records the Schur matrix's spectrum. The run reproduces the certified value
   Loraine-style low-rank preconditioners assume such a set.
 - Falsifier for the claim "a low-rank IPM cannot follow this path"
   (confidence 0.85): a 1λ or 2λ path whose X has a 1e-6 trace tail at rank
-  below n/10 before the gap reaches 1e-4. Only 0.5λ was measured. The S*
-  spectrum at 1λ and 2λ has more tiny eigenvalues (138 below 1e-6 at 1λ;
-  docs/inner-solve-prior-art.md), which points the same way.
+  below n/10 before the gap reaches 1e-4. It did not fire at 1λ
+  (2026-11-03, n = 1,601, 89 iterations, certified value 3.8100940
+  reproduced): X needs at least 1,583 of 1,601 eigenpairs through iteration 70
+  (gap 1.8e-3), 1,444 at iteration 73 (gap 6e-5), and drops below n/10 only at
+  iteration 77 (gap 2.2e-7). The Schur condition number rises from 1e6 at
+  iteration 20 to 5e14 at the end
+  (runs/20261103T2250Z-c8a.4xlarge-memory-pathspectra-L1).
 
 ### F2. Mirror symmetry is exact and pays 3–4× [measured, certified]
 
@@ -456,7 +460,7 @@ instance 217.95470913 with `--mirror`. Run list in HANDOFF, 2026-11-03. Each ste
 
 | Claim | Confidence | Falsifier | Outcome (2026-11-03) |
 |---|---:|---|---|
-| The HKM path runs through full-rank X, so low-rank IPMs cannot follow it | 0.85 | a 1λ or 2λ path with a 1e-6 trace tail at rank below n/10 before gap 1e-4 | open |
+| The HKM path runs through full-rank X, so low-rank IPMs cannot follow it | 0.85 | a 1λ or 2λ path with a 1e-6 trace tail at rank below n/10 before gap 1e-4 | held at 1λ (falsifier did not fire) |
 | The symmetry reduction is exact and cuts per-iteration cost at least 3× at n ≥ 6,000 | 0.9 | step 1 or 2 of the plan | exact; cost cut 1.9× at 3λ, so the cost half failed |
 | The chordal extension stays near 170 entries per row through 10λ | 0.9 (measured to 10λ) | a real field-form pattern whose CHOLMOD factor is more than 2× this synthetic one | held (1.70× at 4λ with leaf amalgamation) |
 | The completion IPM certifies the dense value at 2λ | 0.5 | F3's falsifier | held; 4λ too |
