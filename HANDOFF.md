@@ -1,8 +1,57 @@
 # Photonic bounds on GPU: handoff
 
 Goal: certified performance bounds for photonic design problems, computed with GPU
-low-rank SDP solvers (cuLoRADS, cuHALLaR), checked by an independent fp64 certifier.
+interior-point and few-constraint solvers and checked by an independent fp64 certifier.
 Background: ../reports/Photonics agent research opportunities.md (rank 1, section 3).
+
+## Status
+
+Active code is what new work uses and extends. Reference code stays importable because a
+certified result or a current doc's reproduce command depends on it; do not extend it.
+Archived code does not run as part of any current route.
+
+| Directory | Status | What it is |
+|---|---|---|
+| builder/ | active | Instance builders (SDPA files, dense LDOS G and specs, mode converter) and CPU reference solves |
+| certifier/ | active | Independent fp64 certifier in Rust: SDPA, `dense-ldos` and `sparse-ldos` modes |
+| verify2/ | active | Second checker for SDPA certificates, written independently of certifier/ |
+| ipm/ | active | Tight dense interior point: ldos_ipm_gpu.py (GPU or CPU), ldos_ipm.py (CPU reference), sdpa_ipm.py (SDPA files) |
+| research/completion/ | active | Completion interior point in field coordinates; certified 4λ on one H100 |
+| gcd/ | active | Fast GCD (Princeton's few-constraint method) on CPU, or on GPU through cuDSS; stock calibration scripts |
+| pod/ | active | AWS and Runpod pod lifecycle, spend ledger, run watcher |
+| bench/ | active | Cost and growth-rate harness |
+| sparse-ipm/ | reference | Field-form instance builder (build_field.py, sparse_spec.py) and the dense-X field IPM |
+| research/memory/ | reference | Memory-wall prototypes; builds the mirror-averaged odd-cell instances |
+| rmath/ | reference | R reduction, null-space polish and strict-feasibility studies behind the G1 and G4 certificates |
+| audit/ | reference | Correctness audit scripts, Princeton checks, certifier repros |
+| solver-rs/ | reference | Low-rank Burer–Monteiro solver; stalls on LDOS past 0.5λ |
+| dash/, dash-today/, site/ | reference | Published dashboards and pages with their data snapshots |
+| instances/ | data | Instance files and metadata, content-hashed; large binaries are gitignored |
+| runs/, ledger.jsonl | data | One folder per run, one ledger line per run or pod |
+
+Canonical commands, from this directory:
+
+    # Build an instance: dense LDOS at 1λ (40 cells), Im χ 1e-2; κ comes from the build log
+    pod/py.sh builder/ldos_g.py --L-cells 40 --imchi 1e-2 --out instances/dense --name ldos-L1 --kappa-for 1e-2
+    pod/py.sh ipm/make_spec.py --src instances/dense/ldos-L1.spec.json --imchi 1e-2 --kappa K --out S.json
+    # The same instance in field form, for the completion IPM and sparse-ldos
+    sparse-ipm/run.sh sparse-ipm/build_field.py --L-cells 40 --imchi 1e-2 --out sparse-ipm/instances --name field-L1-imchi2 --dense-spec S.json
+    sparse-ipm/run.sh sparse-ipm/sparse_spec.py --inst sparse-ipm/instances/field-L1-imchi2.json --out sparse-ipm/instances/field-L1-imchi2.sparse-spec.json
+
+    # Solve tight on GPU (--device cpu for the CPU path); --mirror, --lowmem, --mp-gap 0.99 select modes
+    python ipm/ldos_ipm_gpu.py --spec S.json --g instances/dense/ldos-L1.G.c128 --eps 1e-10 --out RUN
+
+    # Solve with the completion IPM (CPU; --device gpu --relax leaf --block 4096 on a GPU)
+    research/completion/run.sh research/completion/cipm.py --inst sparse-ipm/instances/field-L1-imchi2.json \
+        --eps 1e-10 --x0 1000 --s0 1000 --out RUN
+
+    # Solve with fast GCD (CPU; --gpu on a GPU pod), then convert and certify its multipliers
+    DOLPHINDES_SRC=DIR gcd/py.sh gcd/fast.py 1 1e-2 RUN --ls fast --inner newton --max-c 600 --time-limit 60
+    MARGIN=1e-4 gcd/cert_local.sh RUN 1e-2 final
+
+    # Certify
+    certifier/bin/certify dense-ldos --spec S.json --g instances/dense/ldos-L1.G.c128 --y RUN/y.npy
+    certifier/bin/certify sparse-ldos --spec sparse-ipm/instances/field-L1-imchi2.sparse-spec.json --y RUN/y.npy
 
 ## Rules
 - GPU spend cap: $200 total. Track every pod in ledger.jsonl. Ask Ian before exceeding.
@@ -25,14 +74,6 @@ Background: ../reports/Photonics agent research opportunities.md (rank 1, sectio
 - Image runpod/base:1.6.0-cuda1320-ubuntu2404 (CUDA 13.2 devel with NVRTC, cuBLAS, cuFFT; sshd; root login on a public TCP port). For solver-rs: `POD_SCRIPT=$PWD/pod/runpod_pod.sh pod/g5a/rs_gpu.sh setup <instance>`.
 - TTL: Runpod has no pod lifetime setting. The start command launches /usr/local/bin/bounds-ttl, which sleeps to an absolute deadline (TTL_DEADLINE_EPOCH) and calls the GraphQL `podTerminate` mutation with the pod-scoped RUNPOD_API_KEY that Runpod injects into every pod. That key is refused by the REST API and by `myself`, and works for GraphQL pod calls. The account key is not on the pod. `up` checks over ssh that the timer runs and the key can read its pod and terminate pods (POD_NOT_FOUND on a nonexistent id), and deletes the pod when that fails. `TTL_KEY_MODE=account` puts the account key on the pod as the env var TTL_API_KEY instead; it is then visible in GET /pods.
 - Risks: billing starts when the pod is created, so image pull and boot count against the TTL. If the terminate call keeps failing, the timer retries every 15 s for an hour. A `down` that finds the pod gone bills to the recorded terminate time, else to the TTL deadline, and says which in the ledger `note`. Stock for cheap GPUs flickers; `up` fails cleanly with "no instances currently available".
-
-## Layout
-- builder/     instance builder (photonics problem -> SDPA .dat-s + metadata JSON) and CPU reference solves
-- certifier/   independent fp64 certifier (SDPA file + dual vector -> certified bound)
-- pod/         GPU pod lifecycle and solver runner
-- instances/   generated .dat-s files + .json metadata, content-hashed
-- runs/        one folder per run: <timestamp>-<hardware>-<instance>-<solver>
-- ledger.jsonl one line per run: instance hash, solver, hardware, status, bound, certified bound, $ spent
 
 ## Certifier
 Certifier: certifier/ as of the 2026-11-02 certslack commit, source_sha256 6478382b4699ee269ccd68bac3c2cd08707079b1393e6ba5d30e58fe6d016c23 (reported in every result as certifier.source_sha256; file mode unchanged since the audit-fix build 6ec1cb6c, the bench fixtures give the same six bounds; dense-ldos has the bisected shift and compensated residual of the certslack commit). Field-form LDOS: `certifier/bin/certify sparse-ldos --spec S.json --y Y [--threads N]`, spec from certifier/scripts/make_sparse_spec.py. Run `certifier/bin/certify --sdpa X.dat-s --meta X.json --y Y [--trace-dual Z]`, or `certifier/bin/certify dense-ldos --spec S.json --g G.bin --y Y [--threads N] [--margin tight]` for dense LDOS instances; see certifier/README.md for the schemas and the guarantee.
