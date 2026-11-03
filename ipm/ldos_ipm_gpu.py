@@ -69,16 +69,20 @@ class Backend:
         xp, n = self.xp, Lc.shape[0]
         assert Lc.flags.c_contiguous and Lc.dtype == xp.complex128
         lib, h = self._cusolver_lib(), ctypes.c_void_p(device.get_cusolver_handle())
-        A = Lc.copy()
+        # a copy of the factor with rows padded to a multiple of 64: potri runs about 12% faster
+        ld = (n + 63) // 64 * 64
+        Ab = xp.empty((n, ld), dtype=xp.complex128)
+        A = Ab[:, :n]
+        A[...] = Lc
         # Read in column-major order, A is U = Lc^T with U^H U = conj(S). potri on the upper
         # triangle leaves upper(conj(S)^-1) there, which in C order is the lower triangle of S^-1.
         up, lw = ctypes.c_int(1), ctypes.c_int()
         st = lib.cusolverDnZpotri_bufferSize(h, up, ctypes.c_int(n), ctypes.c_void_p(A.data.ptr),
-                                             ctypes.c_int(n), ctypes.byref(lw))
+                                             ctypes.c_int(ld), ctypes.byref(lw))
         assert st == 0, f"potri_bufferSize status {st}"
         work = xp.empty(max(lw.value, 1), dtype=xp.complex128)
         info = xp.zeros(1, dtype=xp.int32)
-        st = lib.cusolverDnZpotri(h, up, ctypes.c_int(n), ctypes.c_void_p(A.data.ptr), ctypes.c_int(n),
+        st = lib.cusolverDnZpotri(h, up, ctypes.c_int(n), ctypes.c_void_p(A.data.ptr), ctypes.c_int(ld),
                                   ctypes.c_void_p(work.data.ptr), lw, ctypes.c_void_p(info.data.ptr))
         del work
         if st != 0 or int(info[0]) != 0:
@@ -91,22 +95,39 @@ class Backend:
             for j0 in range(i1, n, CHUNK):
                 j1 = min(n, j0 + CHUNK)
                 A[i0:i1, j0:j1] = A[j0:j1, i0:i1].conj().T
-        return A
+        W = xp.ascontiguousarray(A)
+        del A, Ab
+        return W
 
     def potrf_inplace(self, M):
-        """Cholesky of the real symmetric C-ordered M in place. Afterwards M.T, read as a
-        Fortran-ordered array, holds the lower factor L (M = L L^T) in its lower triangle.
+        """Cholesky of the real symmetric M in place, M stored by rows with row stride ld >= n
+        (rows padded to a multiple of 64 run about 10% faster). Afterwards M.T, read as a
+        Fortran-ordered array with leading dimension ld, holds the lower factor L (M = L L^T).
         Returns False, with M destroyed, when M is not positive definite."""
         from cupy.cuda import device
         from cupy_backends.cuda.libs import cublas, cusolver
         xp, n = self.xp, M.shape[0]
-        assert M.flags.c_contiguous and M.dtype == xp.float64
+        assert M.strides[1] == 8 and M.dtype == xp.float64
+        ld = M.strides[0] // 8
         h, lo = device.get_cusolver_handle(), cublas.CUBLAS_FILL_MODE_LOWER
-        lw = cusolver.dpotrf_bufferSize(h, lo, n, M.data.ptr, n)
+        lw = cusolver.dpotrf_bufferSize(h, lo, n, M.data.ptr, ld)
         work = xp.empty(lw, dtype=xp.float64)
         info = xp.zeros(1, dtype=xp.int32)
-        cusolver.dpotrf(h, lo, n, M.data.ptr, n, work.data.ptr, lw, info.data.ptr)
+        cusolver.dpotrf(h, lo, n, M.data.ptr, ld, work.data.ptr, lw, info.data.ptr)
         return int(info[0]) == 0
+
+    def tri_factor(self, M, r, trans):
+        """Solve L z = r (trans "N") or L^T z = r ("T") for real r, with L the lower factor that
+        potrf_inplace left in M, by one-column cuBLAS trsm on M's own leading dimension."""
+        from cupy.cuda import device
+        from cupy_backends.cuda.libs import cublas
+        n, ld = M.shape[0], M.strides[0] // 8
+        z = self.xp.array(r, dtype=self.xp.float64, copy=True)
+        one = np.array(1.0)
+        op = cublas.CUBLAS_OP_N if trans == "N" else cublas.CUBLAS_OP_T
+        cublas.dtrsm(device.get_cublas_handle(), cublas.CUBLAS_SIDE_LEFT, cublas.CUBLAS_FILL_MODE_LOWER, op,
+                     cublas.CUBLAS_DIAG_NON_UNIT, n, 1, one.ctypes.data, M.data.ptr, ld, z.data.ptr, n)
+        return z
 
     def mm_h(self, A, B):
         """A @ B^H without materializing B^H."""
@@ -324,7 +345,11 @@ class Problem:
           IR = Im(T1 + T1^T + T2 - T3) / 4      II = Re(-T1 - T1^T + T2 + T3) / 4
         Returns M, P2 = K W (None unless keep_p2) and, with xw, A(Herm(X W))."""
         xp, N = self.be.xp, self.N
-        M = xp.empty((2 * N + 1, 2 * N + 1))
+        m = 2 * N + 1
+        if self.be.device == "gpu":
+            M = xp.empty((m, (m + 63) // 64 * 64))[:, :m]     # rows padded for dpotrf
+        else:
+            M = xp.empty((m, m))
         RR, RI, IR, II = M[:N, :N], M[:N, N:2 * N], M[N:2 * N, :N], M[N:2 * N, N:2 * N]
         s = N
         P1 = kop.kmul(X)
@@ -648,14 +673,45 @@ def env_info(be):
 
 
 def mm(A, B, low):
-    """A @ B, in complex64 (TF32 tensor cores when CUPY_TF32=1) when low is set."""
+    """A @ B; with low set, in complex64 on TF32 tensor cores (mm_tf32)."""
     if low:
-        C = A.astype(np.complex64) @ B.astype(np.complex64)
-        return C.astype(A.dtype)
+        if isinstance(A, np.ndarray):
+            return (A.astype(np.complex64) @ B.astype(np.complex64)).astype(A.dtype)
+        return mm_tf32(A, B)
     if (not isinstance(A, np.ndarray) and B.shape[1] % 64 and A.dtype == B.dtype == np.complex128
             and A.flags.c_contiguous and B.flags.c_contiguous):
         return mm_aligned(A, B)
     return A @ B
+
+
+def mm_tf32(A, B, bw=1024):
+    """A @ B for C-ordered complex128 operands, computed in complex64 with TF32 tensor cores
+    (cublasGemmEx, CUBLAS_COMPUTE_32F_FAST_TF32). A is cast once into a complex64 buffer with
+    rows padded to a multiple of 64; columns of B and of the result pass through two bw-wide
+    complex64 buffers. Extra memory is half an n x n matrix, against 1.5 matrices for casting
+    both operands and the result."""
+    import cupy as cp
+    from cupy.cuda import device
+    from cupy_backends.cuda.libs import cublas
+    m, k = A.shape
+    n = B.shape[1]
+    lda = (k + 63) // 64 * 64
+    A32 = cp.empty((m, lda), dtype=cp.complex64)
+    A32[:, :k] = A
+    C = cp.empty((m, n), dtype=cp.complex128)
+    Bb = cp.empty((k, bw), dtype=cp.complex64)
+    Cb = cp.empty((m, bw), dtype=cp.complex64)
+    one, zero = np.array(1.0, dtype=np.complex64), np.array(0.0, dtype=np.complex64)
+    h, c32f, tf32 = device.get_cublas_handle(), 4, 77    # CUDA_C_32F, CUBLAS_COMPUTE_32F_FAST_TF32
+    for j0 in range(0, n, bw):
+        j1 = min(n, j0 + bw)
+        w = j1 - j0
+        Bb[:, :w] = B[:, j0:j1]
+        # row-major Cb = A Bb as the column-major product Cb^T = Bb^T A^T
+        cublas.gemmEx(h, cublas.CUBLAS_OP_N, cublas.CUBLAS_OP_N, w, m, k, one.ctypes.data,
+                      Bb.data.ptr, c32f, bw, A32.data.ptr, c32f, lda, zero.ctypes.data, Cb.data.ptr, c32f, bw, tf32, -1)
+        C[:, j0:j1] = Cb[:, :w]
+    return C
 
 
 def mm_aligned(A, B, bw=1024):
@@ -808,16 +864,23 @@ def solve(pr, kop, max_iter=150, tol=1e-9, ptol=1e-8, dstall=0.0, x0=1.0, s0=1.0
 
             def msolve(r):
                 return xp.asarray(hsl.cho_solve((Mc_host, mlow), be.asnumpy(r), check_finite=False))
-        else:
-            # Fortran-ordered factor, so solve_triangular does not copy it
-            Mf, mlow = (Ml, True) if Ml is not None else (Mc.T, False)
+        elif Ml is not None:
+            # lower factor in place in the row-padded Schur buffer
+            Mf = Ml.T
             del Mc, Ml
             Mc = Ml = None
-            t1, t2 = ("N", "T") if mlow else ("T", "N")
 
             def msolve(r):
-                z = be.sl.solve_triangular(Mf, r, lower=mlow, trans=t1)
-                return be.sl.solve_triangular(Mf, z, lower=mlow, trans=t2)
+                return be.tri_factor(Mf, be.tri_factor(Mf, r, "N"), "T")
+        else:
+            # Fortran-ordered upper factor U = L^T, so solve_triangular does not copy it
+            Mf = Mc.T
+            del Mc, Ml
+            Mc = Ml = None
+
+            def msolve(r):
+                z = be.sl.solve_triangular(Mf, r, lower=False, trans="T")
+                return be.sl.solve_triangular(Mf, z, lower=False, trans="N")
         tm("schur_chol")
 
         AW = pr.A(W)
@@ -1483,8 +1546,6 @@ def main(argv=None):
                     help="also save every dual iterate from this iteration on as y_itNNN.npy (NNN = trace record)")
     a = ap.parse_args(argv)
     os.makedirs(a.out, exist_ok=True)
-    if a.mp_gap:
-        os.environ.setdefault("CUPY_TF32", "1")     # read when CuPy is first imported
     be = Backend(a.device)
     spec, G, E, g, chi = load_instance(a.spec, a.g)
     t0 = time.time()

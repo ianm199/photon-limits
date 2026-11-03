@@ -734,6 +734,72 @@ and the Lanczos `trsm` may lose to the same stride, which is not tested.
 Runs: runs/20261103T193000Z-H100SXM-l1route-gemm-align (ipm/bench_gemm_align.py
 results, blocked variants, in-place check), pod cost $0.39.
 
+### Round 4: aligned factorizations, TF32 that fits at 4λ (2026-11-03)
+
+**3λ now runs 3.60 s per iteration in fp64 and 2.35 s in the TF32 phase on
+an H100 SXM. 4λ on one H200 runs 18.5 s with `--lowmem`, and 12.15 s in
+the TF32 phase, which now fits with 9 GB of margin.** All 7 gate solves
+certify with no correction. The fp64 ones are bit-identical to round 3.
+Pod cost $2.97.
+
+Kernel stride check at 3λ on the H100 SXM (`ipm/bench_lapack_align.py`,
+contiguous ld = n against rows padded to a multiple of 64):
+
+| Kernel | ld = n | Padded |
+|---|---:|---:|
+| `zpotri` (W) | 0.368 s | 0.324 s |
+| `dpotrf`, Schur matrix (m 28801) | 0.226 s | 0.203 s |
+| `zpotrf`, X and S factors | 0.106 s | 0.099 s |
+| one-column `ztrsm` (Lanczos) | 1.83 ms | 1.82 ms |
+| TF32 CGEMM: CuPy `@` / `gemmEx` / `gemmEx` padded | 0.154 / 0.171 / 0.152 s | |
+
+Changes:
+
+- `potri` works on a row-padded copy of the factor, which the old code
+  copied anyway, and the Schur matrix is built in a row-padded buffer.
+  The in-place `dpotrf` reads its leading dimension from the strides, and
+  the Schur solves call `dtrsm` on that buffer. The X/S `zpotrf` (7 ms)
+  and the Lanczos `trsm`, which latency bounds and stride does not affect,
+  stay as they were.
+- `mm_tf32` casts A once into a row-padded complex64 buffer and passes
+  columns of B and of the result through 1024-wide buffers, with
+  `cublasGemmEx` and explicit TF32 compute. That is half a matrix of extra
+  memory instead of 1.5. `--mp-gap` no longer depends on `CUPY_TF32`.
+
+| 3λ, H100 SXM, same pod | Before (6a653d0) | Now |
+|---|---:|---:|
+| fp64 | 3.68 | **3.60** (W 0.379 → 0.344, Schur Cholesky 0.223 → 0.201) |
+| `--mp-gap 0.99` | 2.44 | **2.35** (pool peak 54.3 → 51.0 GB) |
+| `--lowmem`, fp64 | | 4.31 (pool peak 38.7 GB) |
+
+Round 3 measured 3.90 s fp64, so most of today's 3λ gain is the aligned
+direction GEMMs: `perf_table.py` now shows 71% of fp64 peak, up from 60%.
+
+| 4λ, H200 | Seconds per iteration (round 3 → now) | Device peak (round 3 → now) |
+|---|---:|---:|
+| `--lowmem`, fp64 | 20.3 → **18.5** | 134.6 → 134.6 GB |
+| `--lowmem`, TF32 phase | 12.5 → **12.15** | 142.8 (the cap) → **134.5 GB** |
+| full memory, fp64 | 17.4 → 15.6 | 142.9 GB (the cap) |
+| full memory, TF32 phase | out of memory → 9.3 | 142.9 GB (the cap) |
+
+**Gates** (H100 SXM, full solves, `certify dense-ldos`, no correction):
+1λ Im χ 1e-2 87 iterations 3.8100939961 (TF32 88, 3.8100939961); 1λ Im χ 1e-4
+61, 4.5733051356 (TF32 60, 4.5733051355); 2λ Im χ 1e-2 70, 12.6933907653
+(TF32 74, 12.6933907648); 2λ low loss with `--dstall 1e-8` 83, 205.1162967.
+The TF32 iteration counts move by a few with each change to the TF32
+product. Round 3's 59 at 1λ was one of those swings, not a trend.
+Iterate-match against 6a653d0 is bit-identical at 1λ (6 iterations) and 2λ
+(20).
+
+**The 4λ low-loss run** now projects to 18.5 s × 95–110 iterations, which
+is 29–34 min of solve. With G, setup and the certifier that comes to about
+50 min and $4.5 on one H200 (`--lowmem --dstall 1e-8 --x0 1e5 --s0 1e3`).
+`--mp-gap 0.99` adds little at low loss.
+
+Runs: runs/20261103T193500Z-H100SXM-l1route-align4 (kernel check),
+runs/20261103T201400Z-H100SXM-l1route-r4-* (3λ timing, gates, certificates),
+runs/20261103T200700Z-H200-l1route-r4-L4-bench (4λ timing, memory samples).
+
 ## 7λ design: the dense route
 
 Ian chose dense first for 6.5λ and 7λ. A separate agent builds the sparse

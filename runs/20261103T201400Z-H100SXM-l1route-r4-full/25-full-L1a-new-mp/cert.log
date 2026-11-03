@@ -1,0 +1,7 @@
+[     0.10 s, rss 0.1 GB] read inputs: n_px = 1600, complex size 1601
+[     0.12 s, rss 0.1 GB] allocated work matrix
+[     1.79 s, rss 0.1 GB] residual: computed 4.967e-13, rounding 2.451e-13 (rho(|L||L|^T) <= 1.104e3)
+[     1.79 s, rss 0.1 GB] F_nu: lambda_min estimate 2.632638e-4, proven >= 2.632628e-4
+[     2.97 s, rss 0.1 GB] residual: computed 2.642e-15, rounding 6.843e-16 (rho(|L||L|^T) <= 3.082e0)
+[     2.97 s, rss 0.1 GB] F(y): lambda_min estimate 1.000002e-10, proven >= 9.720299e-11
+[     2.98 s, rss 0.1 GB] done; peak rss 0.1 GB
