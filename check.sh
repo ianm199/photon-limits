@@ -7,7 +7,7 @@
 #
 # Four lanes run side by side, each on a few threads:
 #   tight       ipm/ldos_ipm_gpu.py --device cpu: 0.5λ solved and certified; 1λ iterate-match
-#   completion  research/completion/cipm.py: 0.5λ solved and certified; 1λ iterate-match
+#   completion  completion/cipm.py: 0.5λ solved and certified; 1λ iterate-match
 #   gcd         builder/check_agree.py, then gcd/fast.py at 0.5λ and 1λ, each certified
 #   reference   ipm mirror iterate-match at 21 cells; the stored 1λ tight dual re-certified
 #               in dense-ldos and sparse-ldos mode
@@ -112,19 +112,19 @@ lane_completion() {
   export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4
   local t r=$OUT/completion-L0p5
   t=$SECONDS
-  research/completion/run.sh research/completion/cipm.py --inst $F05.json --eps 1e-10 --x0 1000 --s0 1000 \
+  completion/run.sh completion/cipm.py --inst $F05.json --eps 1e-10 --x0 1000 --s0 1000 \
     --out $r > $r.log 2>&1
   $CERT sparse-ldos --spec $F05.sparse-spec.json --y $r/y.npy --threads 8 --out $r/cert.json > $r/cert.log 2>&1
   pod/py.sh check/expect.py "completion 0.5λ certified" $r/cert.json --ref $REF05 | record completion $t
   r=$OUT/completion-L1
   t=$SECONDS
   if [ "$MODE" = --full ]; then
-    OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 research/completion/run.sh research/completion/cipm.py --inst $F1.json \
+    OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 completion/run.sh completion/cipm.py --inst $F1.json \
       --eps 1e-10 --x0 1000 --s0 1000 --out $r > $r.log 2>&1
     $CERT sparse-ldos --spec $F1.sparse-spec.json --y $r/y.npy --threads 8 --out $r/cert.json > $r/cert.log 2>&1
     pod/py.sh check/expect.py "completion 1λ certified" $r/cert.json --ref $REF1 | record completion $t
   else
-    research/completion/run.sh research/completion/cipm.py --inst $F1.json --eps 1e-10 --x0 1000 --s0 1000 \
+    completion/run.sh completion/cipm.py --inst $F1.json --eps 1e-10 --x0 1000 --s0 1000 \
       --max-iter $GOLDEN_ITERS --out $r > $r.log 2>&1
     golden "completion 1λ iterate-match" $r/trace.jsonl check/golden/completion-L1-imchi2.jsonl | record completion $t
   fi

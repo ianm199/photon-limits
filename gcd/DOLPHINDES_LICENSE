@@ -1,7 +1,11 @@
 The following license covers code adapted from dolphindes
-(github.com/physical-design-bounds/dolphindes, commit 759ef85ab2a29c628a4481619f7b52aff583a50f)
-in gcd/gcd_run.py (_GaaInv_perimeter, adapted from dolphindes/maxwell/maxwell_fdfd.py get_GaaInv,
-and the problem setup from examples/limits/LDOS_gcd.ipynb).
+(github.com/physical-design-bounds/dolphindes, commit 759ef85ab2a29c628a4481619f7b52aff583a50f):
+- gcd/gcd_run.py, gcd/calib_run.py and gcd/fast_setup.py: _GaaInv_perimeter, adapted from
+  dolphindes/maxwell/maxwell_fdfd.py get_GaaInv, and the problem setup from
+  examples/limits/LDOS_gcd.ipynb;
+- gcd/fast.py and gcd/variants.py: the run_gcd loop and its inner solve, from cvxopt/gcd.py,
+  cvxopt/optimization.py and cvxopt/_base_qcqp.py;
+- audit/dolphindes_pixel_dual.py and audit/princeton_gcd_psd.py.
 
 MIT License
 

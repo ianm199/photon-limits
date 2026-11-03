@@ -19,7 +19,8 @@
 # touches its own slot; `status` lists every slot. At most MAX_PODS (default 8) pods may be live at once.
 # `up` refuses when ledger.jsonl total, plus the full TTL cost of every other live slot, plus this pod's TTL cost
 # would pass CAP_USD (default 200).
-# TIME_LIMIT (seconds, default 600) bounds each `solve`. DISK_GB defaults to 100.
+# TIME_LIMIT (seconds, default 600) bounds each `solve`. DISK_GB defaults to 100. BOUNDS_POD_OWNER sets the
+# Owner tag (default: git user.email); AWS_PROFILE and AWS_REGION default to sandbox and us-east-1.
 # pod/watch.sh prints one status line per live run on every pod, every 60 s (`watch.sh --once` for a snapshot).
 set -euo pipefail
 
@@ -40,7 +41,8 @@ RUNS="$ROOT/runs"
 PRICES="$HERE/prices.json"
 export AWS_PROFILE="${AWS_PROFILE:-sandbox}" AWS_REGION="${AWS_REGION:-us-east-1}"
 NAME="photonics-bounds-$SLOT"
-TAGS="Key=Project,Value=photonics-bounds},{Key=Owner,Value=owner@example.com},{Key=Slot,Value=$SLOT},{Key=Name,Value=$NAME"
+OWNER="${BOUNDS_POD_OWNER:-$(git -C "$ROOT" config user.email 2>/dev/null || echo unknown)}"
+TAGS="Key=Project,Value=photonics-bounds},{Key=Owner,Value=$OWNER},{Key=Slot,Value=$SLOT},{Key=Name,Value=$NAME"
 AMI_PARAM="${AMI_PARAM:-/aws/service/deeplearning/ami/x86_64/base-oss-nvidia-driver-gpu-ubuntu-24.04/latest/ami-id}"
 DISK_GB="${DISK_GB:-100}"
 CAP_USD="${CAP_USD:-200}"

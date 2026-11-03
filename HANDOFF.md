@@ -6,7 +6,7 @@ Background: ../reports/Photonics agent research opportunities.md (rank 1, sectio
 
 ## Status
 
-Active code is what new work uses and extends. Reference code stays importable because a
+README.md sketches the libraries and how they fit. Active code is what new work uses and extends. Reference code stays importable because a
 certified result or a current doc's reproduce command depends on it; do not extend it.
 Archived code does not run as part of any current route.
 
@@ -16,7 +16,7 @@ Archived code does not run as part of any current route.
 | certifier/ | active | Independent fp64 certifier in Rust: SDPA, `dense-ldos` and `sparse-ldos` modes |
 | verify2/ | active | Second checker for SDPA certificates, written independently of certifier/ |
 | ipm/ | active | Tight dense interior point: ldos_ipm_gpu.py (GPU or CPU), ldos_ipm.py (CPU reference), sdpa_ipm.py (SDPA files) |
-| research/completion/ | active | Completion interior point in field coordinates; certified 4λ on one H100 |
+| completion/ | active | Completion interior point in field coordinates; certified 4λ on one H100 |
 | gcd/ | active | Fast GCD (Princeton's few-constraint method) on CPU, or on GPU through cuDSS; stock calibration scripts |
 | pod/ | active | AWS and Runpod pod lifecycle, spend ledger, run watcher |
 | bench/ | active | Cost and growth-rate harness |
@@ -43,7 +43,7 @@ Canonical commands, from this directory:
     python ipm/ldos_ipm_gpu.py --spec S.json --g instances/dense/ldos-L1.G.c128 --eps 1e-10 --out RUN
 
     # Solve with the completion IPM (CPU; --device gpu --relax leaf --block 4096 on a GPU)
-    research/completion/run.sh research/completion/cipm.py --inst instances/field/field-L1-imchi2.json \
+    completion/run.sh completion/cipm.py --inst instances/field/field-L1-imchi2.json \
         --eps 1e-10 --x0 1000 --s0 1000 --out RUN
 
     # Solve with fast GCD (CPU; --gpu on a GPU pod), then convert and certify its multipliers

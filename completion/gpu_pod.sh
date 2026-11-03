@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # cipm.py --device gpu on one Runpod GPU (slot BOUNDS_POD_SLOT, default completion-gpu).
 #
-#   research/completion/gpu_pod.sh setup "field-L0p5-imchi2 field-L4-imchi2"   # code, instances, venv, in the background
-#   research/completion/gpu_pod.sh worker                                       # warm worker on /workspace/q
-#   research/completion/gpu_pod.sh job TAG PREDICTED_S LIMIT_S instance [cipm flags...]
-#   research/completion/gpu_pod.sh check
+#   completion/gpu_pod.sh setup "field-L0p5-imchi2 field-L4-imchi2"   # code, instances, venv, in the background
+#   completion/gpu_pod.sh worker                                       # warm worker on /workspace/q
+#   completion/gpu_pod.sh job TAG PREDICTED_S LIMIT_S instance [cipm flags...]
+#   completion/gpu_pod.sh check
 #
 # Certification happens on the desktop (certify sparse-ldos needs only the spec and y).
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
-BOUNDS=$(cd "$HERE/../.." && pwd)
+BOUNDS=$(cd "$HERE/.." && pwd)
 export BOUNDS_POD_SLOT=${BOUNDS_POD_SLOT:-completion-gpu}
 POD="$BOUNDS/pod/runpod_pod.sh"
 STAMP=${STAMP:-$(date -u +%Y%m%dT%H%M%SZ)}

@@ -80,7 +80,7 @@ has scale 1 and offset 0.
 Complex Hermitian data is embedded as `[[Re, -Im], [Im, Re]]`. Each
 eigenvalue of the complex matrix appears twice in the real one.
 
-## LDOS instances in three forms
+## Public API: LDOS instances in three forms
 
 Every LDOS solver reads its instance from here. The dense and field forms are
 congruent views of the same SDP, so a dual y certifies in either.
@@ -90,7 +90,7 @@ congruent views of the same SDP, so a dual y certifies in either.
 | Dense G | `pod/py.sh builder/ldos_g.py --L-cells 40 --imchi 1e-2 --out instances/dense --name ldos-L1 --kappa-for 1e-2` | |
 | Dense spec | `pod/py.sh builder/ldos_dense_spec.py --src instances/dense/ldos-L1.spec.json --imchi 1e-2 --kappa K --out ipm/specs/ldos-L1-imchi2.json` | ipm/, `certify dense-ldos` |
 | Mirror average (odd `--L-cells`) | `pod/py.sh builder/ldos_mirror.py --spec S.dense.json --g S.G.c128 --out DIR --name symavg-L41-imchi2` | `ipm/ldos_ipm_gpu.py --mirror` |
-| Field form | `env/sparse.sh builder/ldos_field.py --L-cells 40 --imchi 1e-2 --out instances/field --name field-L1-imchi2 --dense-spec ipm/specs/ldos-L1-imchi2.json` | research/completion/ |
+| Field form | `env/sparse.sh builder/ldos_field.py --L-cells 40 --imchi 1e-2 --out instances/field --name field-L1-imchi2 --dense-spec ipm/specs/ldos-L1-imchi2.json` | completion/ |
 | Field spec | `env/sparse.sh builder/ldos_field_spec.py --inst instances/field/field-L1-imchi2.json --out instances/field/field-L1-imchi2.sparse-spec.json` | `certify sparse-ldos` |
 | SDPA files (G4, G5b) | `builder/env.sh python3 builder/build_g4.py`, `build_g5b.py` | CSDP, verify2, `certify --sdpa` |
 

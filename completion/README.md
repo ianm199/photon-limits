@@ -1,9 +1,25 @@
-# research/completion: completion interior-point method in field coordinates
+# completion: completion interior-point method in field coordinates
 
 The HKM method of ipm/ldos_ipm.py with the primal X stored only on a chordal
 extension E' of the design-field pattern (docs/sparse-ldos-ipm.md,
 docs/ml-systems-tricks.md idea 2). Nothing n × n is formed. The dense objects
 are the Schur matrix and column blocks of right-hand sides.
+
+## Public API
+
+    completion/run.sh completion/cipm.py --inst instances/field/NAME.json --out RUN --eps 1e-10 --x0 1000 --s0 1000
+        [--device gpu --relax leaf --block 4096] [--time-limit S --resume]
+
+It writes RUN/y.npy (SDPA convention; `certify sparse-ldos` with the instance's
+.sparse-spec.json, or `dense-ldos`), y_best.npy (the best dual-feasible iterate, kept by
+the primal guard), y_last.npy, result.json and trace.jsonl. Instances come from
+builder/ldos_field.py.
+
+Python: `field.load(path)` and `field.FieldProblem(meta, U, r, eps)` give the problem;
+`chordal.Supernodal(cipm.field_pattern(pr), order, relax)` the chordal extension;
+`cipm.CompletionIPM(pr, sym, block, device)` and `cipm.solve(ipm, ...)` the method.
+
+## Files
 
 | File | What it does |
 |---|---|
@@ -18,13 +34,13 @@ are the Schur matrix and column blocks of right-hand sides.
 
 ## Runs
 
-    research/completion/run.sh research/completion/check_ops.py --inst instances/field/field-L1-imchi2.json [--relax wide]
-    research/completion/run.sh research/completion/cipm.py --inst instances/field/field-L1-imchi2.json \
-        --eps 1e-10 --x0 1000 --s0 1000 --out RUN [--relax wide] [--time-limit 100 --resume]
+    completion/run.sh completion/check_ops.py --inst instances/field/field-L1-imchi2.json [--relax leaf]
+    completion/run.sh completion/cipm.py --inst instances/field/field-L1-imchi2.json \
+        --eps 1e-10 --x0 1000 --s0 1000 --out RUN [--relax leaf] [--time-limit 100 --resume]
     certifier/bin/certify sparse-ldos --spec instances/field/field-L1-imchi2.sparse-spec.json --y RUN/y.npy
 
 On a GPU pod: `gpu_pod.sh setup "<instances>"`, `gpu_pod.sh worker`, then
-`gpu_pod.sh job TAG PREDICTED_S LIMIT_S <instance> --relax wide --block 4096 ...`.
+`gpu_pod.sh job TAG PREDICTED_S LIMIT_S <instance> --relax leaf --block 4096 ...`.
 The 4λ instance is `builder/ldos_field.py --L-cells 160` plus
 `builder/ldos_field_spec.py`; its binaries are gitignored.
 

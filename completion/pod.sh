@@ -2,15 +2,15 @@
 # Runs cipm.py on a CPU pod (slot BOUNDS_POD_SLOT, default completion). Certification happens
 # on the desktop (certify sparse-ldos needs only the sparse spec and y).
 #
-#   research/completion/pod.sh setup "field-L1-imchi2 field-L2-imchi2"   # code, instances, venv with CHOLMOD
-#   JOBS="tag:instance:threads:limit_s:predicted_s[:extra]" research/completion/pod.sh start
-#   research/completion/pod.sh check
+#   completion/pod.sh setup "field-L1-imchi2 field-L2-imchi2"   # code, instances, venv with CHOLMOD
+#   JOBS="tag:instance:threads:limit_s:predicted_s[:extra]" completion/pod.sh start
+#   completion/pod.sh check
 #
 # Jobs in one JOBS string run in parallel; separate jobs with spaces. A tag starting with "seq"
 # joins the previous job's chain and runs after it. extra: solver flags with commas for spaces.
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
-BOUNDS=$(cd "$HERE/../.." && pwd)
+BOUNDS=$(cd "$HERE/.." && pwd)
 export BOUNDS_POD_SLOT=${BOUNDS_POD_SLOT:-completion}
 POD="$BOUNDS/pod/bounds_pod.sh"
 STAMP=${STAMP:-$(date -u +%Y%m%dT%H%M%SZ)}

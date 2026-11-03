@@ -69,7 +69,7 @@ a 2-minute check script), structured for the eventual open-source libraries
   Projection, not measured: about 2.5× at 4λ, with the mirror peak near 90 GB, so 4λ on one 80 GB H100
   needs a low-memory mode for the mirror path too. Pod sym-a down at 07:25:55Z, ledger line written,
   $3.12 (ledger total $132.75). Instance builds and G sha256s: runs/20261103T0650Z-H100SXM-sym-match.
-- 2026-11-03 07:45Z, step 1 (completion IPM, CPU): `research/completion/` stores X only on the
+- 2026-11-03 07:45Z, step 1 (completion IPM, CPU): `completion/` stores X only on the
   chordal extension E' (supernodal, metis order, relaxed amalgamation), applies X̂ through its
   max-determinant inverse factor, and factors S supernodally on the same structure; nothing n × n
   is formed. Operators match dense algebra to 1e-15 (`check_ops.py`). The primal drift is the
@@ -90,7 +90,7 @@ a 2-minute check script), structured for the eventual open-source libraries
   **3.8100939958** (`sparse-ldos`, no correction). Runs:
   runs/20261103T0805Z-desktop-completion-L1-imchi2-eps1e-10-wide. The 2λ gate runs on CPU pod
   `completion` (c8a.16xlarge, 8 threads, 40 s per iteration), with a 16-thread timing ladder beside it.
-- 2026-11-03 08:15Z, step 3 setup (H100 pod `completion-gpu`, up 08:09Z). `research/completion/devops.py`
+- 2026-11-03 08:15Z, step 3 setup (H100 pod `completion-gpu`, up 08:09Z). `completion/devops.py`
   runs the block solves, Schur build, passes and Schur Cholesky on numpy or CuPy; per-clique factors
   and step lengths stay on the host or run per clique on the device. Iterate-match at 0.5λ (wide), GPU
   against the desktop CPU: 64 iterations both, step lengths agree to 1e-6 through iteration 35, GPU
