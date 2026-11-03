@@ -6,8 +6,8 @@ Background: ../reports/Photonics agent research opportunities.md (rank 1, sectio
 
 ## Rules
 - GPU spend cap: $200 total. Track every pod in ledger.jsonl. Ask Ian before exceeding.
-- Overnight 2026-11-03 (Ian asleep): the ledger pod total must stay under $165 (it was $123.61 at
-  the start). Each new thread gets about $10 with a stated reason and falsifier. No 8-GPU or
+- Overnight 2026-11-03 (Ian asleep): the ledger pod total must stay under $180 (it was $123.61 at
+  the start; raised from $165 for the symmetry and matrix-completion work, which Ian okayed). Each new thread gets about $10 with a stated reason and falsifier. No 8-GPU or
   multi-node runs, no H200 runs. A thread that hits its budget stops and reports.
 - Pods: a sandbox AWS account (profile `sandbox`), fresh short-lived instances via pod/bounds_pod.sh,
   tagged Project=photonics-bounds, self-terminating TTL, no IAM roles. One pod at a time.
