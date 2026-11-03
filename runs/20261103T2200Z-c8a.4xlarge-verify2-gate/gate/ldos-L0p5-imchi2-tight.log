@@ -1,0 +1,10 @@
+[    0.15 s] grid 108 x 100, 400 pixels, n = 11201, constraints 10800
+[    0.16 s] exact F entries
+[    0.18 s] 55587 scalar entries in the lower triangle, 11201 nodes
+[    0.18 s] scale exponents u +2 [-1, +3], lambda -11 [-12, -4], P +4 [+4, +5], s +0
+[    0.18 s] equilibrated; assembly error bound 6.247e-32
+[    0.59 s] 11201 nodes, 22193 lower blocks, factor 290351 blocks (0.04 GB in double-double)
+[    1.14 s] smallest positive eigenvalue estimate 3.0361e-09; witness shift 1.5180e-09
+[    4.19 s] double-double witness at sigma = 1.5180e-09
+[    4.21 s] growth {'max_abs_X': 375.3005836129504, 'max_abs_D': 2799.8131737405106, 'max_abs_D_at': 'grid (72, 75)', 'max_abs_X_at': 'row grid (72, 75), column grid (71, 75)', 'smallest_pivot_eigenvalue': 2.8337903551500787e-07, 'at': 's 0', 'pivots_below_1e-6': 1}
+[   11.83 s] residual bound 2.419e-23, assembly 6.247e-32, sigma 1.518e-09: proven
