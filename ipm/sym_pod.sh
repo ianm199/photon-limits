@@ -21,8 +21,8 @@ PY=/workspace/venv/bin/python
 case "${1:-}" in
   setup)
     tar -C "$BOUNDS" -czf /tmp/sym-src.tgz --exclude=target --exclude=__pycache__ \
-      ipm/ldos_ipm.py ipm/ldos_ipm_gpu.py ipm/bench_worker.py ipm/mirror_match.py ipm/make_spec.py \
-      builder/ldos.py builder/ldos_g.py research/memory/sym_ipm.py \
+      ipm/ldos_ipm.py ipm/ldos_ipm_gpu.py ipm/bench_worker.py ipm/mirror_match.py builder/ldos_dense_spec.py \
+      builder/ldos.py builder/ldos_g.py builder/ldos_mirror.py \
       certifier/src certifier/Cargo.toml certifier/Cargo.lock
     "$POD" ssh "mkdir -p /workspace/in /workspace/runs /workspace/src /workspace/q"
     "$POD" push /tmp/sym-src.tgz
@@ -49,8 +49,8 @@ until $PY -c 'import scipy' 2>/dev/null; do sleep 5; done"
 t0=\$(date +%s)
 $PY -I src/builder/ldos_g.py --L-cells $L --imchi 1e-2 --out in/inst --name sym-L$L --kappa-for 1e-2 > in/inst/sym-L$L.build.log 2>&1
 k=\$(grep '\"spec\": \"sym-L$L-imchi2\"' in/inst/sym-L$L.build.log | jq -r .kappa)
-$PY -I src/ipm/make_spec.py --src in/inst/sym-L$L.spec.json --imchi 1e-2 --kappa \$k --out in/inst/sym-L$L-imchi2.dense.json
-$PY -I src/research/memory/sym_ipm.py symmetrize --spec in/inst/sym-L$L-imchi2.dense.json --g in/inst/sym-L$L.G.c128 --out in/inst --name symavg-L$L-imchi2 >> in/inst/sym-L$L.build.log
+$PY -I src/builder/ldos_dense_spec.py --src in/inst/sym-L$L.spec.json --imchi 1e-2 --kappa \$k --out in/inst/sym-L$L-imchi2.dense.json
+$PY -I src/builder/ldos_mirror.py --spec in/inst/sym-L$L-imchi2.dense.json --g in/inst/sym-L$L.G.c128 --out in/inst --name symavg-L$L-imchi2 >> in/inst/sym-L$L.build.log
 rm -f in/inst/sym-L$L.G.c128
 echo \"{\\\"L\\\": $L, \\\"kappa\\\": \$k, \\\"seconds\\\": \$((\$(date +%s) - t0))}\" >> in/inst/BUILT"
     done

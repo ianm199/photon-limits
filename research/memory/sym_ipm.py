@@ -280,26 +280,9 @@ def solve(pr, max_iter=150, tol=1e-9, ptol=1e-8, x0=1.0, s0=1.0, tau=0.95, log=N
     return X, y, S, hist
 
 
-def symmetrize(spec_path, g_path, out_dir, name):
-    spec, G, E, g, chi = L.load_instance(spec_path, g_path)
-    N = G.shape[0]
-    p = mirror_perm(N)
-    Gs = 0.5 * (G + G[np.ix_(p, p)])
-    Gs = 0.5 * (Gs + Gs.T)  # reciprocity
-    Es, gs = 0.5 * (E + E[p]), 0.5 * (g + g[p])
-    os.makedirs(out_dir, exist_ok=True)
-    gp = os.path.join(out_dir, name + ".G.c128")
-    Gs.astype("<c16").tofile(gp)
-    s = dict(spec)
-    s["name"] = name
-    s["g_file"] = os.path.abspath(gp)
-    s["g_sha256"] = hashlib.sha256(open(gp, "rb").read()).hexdigest()
-    s["incident_field"] = dict(re=Es.real.tolist(), im=Es.imag.tolist())
-    s["source_coupling"] = dict(re=gs.real.tolist(), im=gs.imag.tolist())
-    s["provenance"] = f"research/memory/sym_ipm.py symmetrize of {spec_path}: mirror average, max change G {np.abs(Gs - G).max() / np.abs(G).max():.2e}, E {np.abs(Es - E).max() / np.abs(E).max():.2e}"
-    sp = os.path.join(out_dir, name + ".dense.json")
-    json.dump(s, open(sp, "w"), indent=1)
-    print(json.dumps(dict(spec=sp, g=gp, provenance=s["provenance"])))
+# The mirror-averaged instance comes from the builder (same arithmetic, file names in g_file).
+sys.path.insert(0, os.path.join(HERE, "..", "..", "builder"))
+from ldos_mirror import symmetrize  # noqa: E402,F401
 
 
 def main():

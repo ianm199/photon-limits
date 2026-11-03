@@ -15,7 +15,7 @@ What changes against the dense solver:
 The cost per iteration is two dense Cholesky factorizations (X, n complex;
 the Schur matrix, 2N + 1 real) plus about 5n sparse solves.
 
-  sparse-ipm/run.sh archive/sparse-ipm/sparse_ipm.py --inst sparse-ipm/instances/field-L0p5-imchi2.json \
+  env/sparse.sh archive/sparse-ipm/sparse_ipm.py --inst instances/field/field-L0p5-imchi2.json \
       --eps 1e-10 --x0 1000 --s0 1000 --out DIR
 """
 

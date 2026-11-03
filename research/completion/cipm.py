@@ -20,7 +20,7 @@ the Newton-solve defect A(dX) - Rp, which the code measures every iteration
 the gap is below 1e-6 and pinf exceeds g times its minimum. The run always
 saves `y_best.npy`: the lowest dual objective among dual-feasible iterates.
 
-  research/completion/run.sh research/completion/cipm.py --inst sparse-ipm/instances/field-L0p5-imchi2.json \
+  research/completion/run.sh research/completion/cipm.py --inst instances/field/field-L0p5-imchi2.json \
       --eps 1e-10 --x0 1000 --s0 1000 --out DIR
 """
 

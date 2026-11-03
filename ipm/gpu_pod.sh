@@ -17,7 +17,7 @@ HW=${HW:-H100SXM}
 case "${1:-}" in
   setup)
     tar -C "$BOUNDS" -czf /tmp/ipm-gpu-src.tgz --exclude=target --exclude=__pycache__ \
-      ipm/ldos_ipm.py ipm/ldos_ipm_gpu.py ipm/make_spec.py ipm/remap_kappa.py builder/ldos.py builder/ldos_g.py \
+      ipm/ldos_ipm.py ipm/ldos_ipm_gpu.py builder/ldos_dense_spec.py ipm/remap_kappa.py builder/ldos.py builder/ldos_g.py \
       certifier/src certifier/Cargo.toml certifier/Cargo.lock
     files=(/tmp/ipm-gpu-src.tgz "$HERE"/specs/*.json)
     for L in ${2:-}; do files+=("$BOUNDS/instances/dense/ldos-$L.G.c128"); done

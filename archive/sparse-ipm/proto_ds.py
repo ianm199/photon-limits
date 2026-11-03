@@ -5,7 +5,7 @@ short-step rates (gap 0.86 to 0.015 in 150 iterations at 0.5 lambda from a near-
 start). It is kept for its operator checks (congruence with the dense form, the Schur
 matrix and the F_r row against brute-force traces) and as the record of that test.
 
-  pod/py.sh archive/sparse-ipm/proto_ds.py --inst sparse-ipm/instances/field-L0p5-imchi2.json \
+  pod/py.sh archive/sparse-ipm/proto_ds.py --inst instances/field/field-L0p5-imchi2.json \
       --eps 1e-10 [--check-dense ipm/specs/ldos-L0p5-imchi2.json]
 """
 

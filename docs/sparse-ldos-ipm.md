@@ -1,6 +1,6 @@
 # Sparse field-form interior-point solver for LDOS bounds
 
-2026-11-02. Owner: sparse-ipm thread. Code in `sparse-ipm/`. Pod slot
+2026-11-02. Owner: sparse-ipm thread. Code: archive/sparse-ipm/ (the solver), builder/ldos_field.py (the instance). Pod slot
 `sparse-ipm`.
 
 The formulation section was written before the code. The Result section
@@ -70,7 +70,7 @@ and the same objective t. They are the same SDP, and the same y certifies
 both. The primal matrices are related by X_f = T⁻¹ X_d T⁻ᴴ.
 
 The identities hold in floating point to the accuracy of the sparse solves.
-`sparse-ipm/build_field.py --dense-spec` checks them against the dense
+`builder/ldos_field.py --dense-spec` checks them against the dense
 instance files the certified runs used:
 
 | Instance | N | max ‖AG − I‖ | ‖AE_i + a‖ / ‖a‖ | ‖r_D G − g‖ / ‖g‖ | E_i, scale, ρ_vac vs spec |
@@ -274,7 +274,7 @@ reach for this method on any single node. Confidence 0.6.
 
 The solver writes y in the dense-ldos order (m = 2N + 1, normalization last),
 which is the `sparse-ldos-v1` format of docs/sparse-certificate.md.
-`sparse-ipm/sparse_spec.py` writes the matching `sparse-ldos-v1` spec from
+`builder/ldos_field_spec.py` writes the matching `sparse-ldos-v1` spec from
 builder/ldos.py's grid and PML. `certify sparse-ldos` accepted every y above
 and gave the same bound as `dense-ldos` on the G files, bit for bit. No change
 to the certificate design is needed.

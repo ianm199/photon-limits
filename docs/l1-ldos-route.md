@@ -70,7 +70,7 @@ Certificates (certifier source_sha256 dd2c2508…, unchanged):
   3.810093995839194 (λ_min ≥ 9.65e-11). File mode on
   g5b-ldos-L1-imchi2.dat-s certifies 3.8100939958391926 (λ_min ≥ 3.4e-11).
   builder/build_g4.py wrote the file. The dense spec comes from
-  instances/dense/ldos-L1 through `ipm/make_spec.py`. The two inputs agree.
+  instances/dense/ldos-L1 through `builder/ldos_dense_spec.py`. The two inputs agree.
 - LDOS 1λ, Im χ 1e-4: dense mode with κ = 16,964 certifies 4.573305135206519.
   File mode with κ = 15,000 certifies 4.5733051352065175. With κ = 1100 the
   certifier refuses, because F_ν is then not positive definite.

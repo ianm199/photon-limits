@@ -23,7 +23,7 @@ With --dense-spec it also checks A G = I, A E_i + a = 0, r_D G = g and
 r_D E_i + r_s = 0 against the dense instance files, and copies the dense
 spec's normalization and sense so that y is interchangeable.
 
-Usage: pod/py.sh sparse-ipm/build_field.py --L-cells 20 --imchi 1e-2 --out DIR
+Usage: pod/py.sh builder/ldos_field.py --L-cells 20 --imchi 1e-2 --out DIR
        [--name NAME] [--dense-spec ipm/specs/ldos-L0p5-imchi2.json]
 """
 
@@ -42,7 +42,7 @@ import scipy.sparse as sp
 import scipy.sparse.linalg as spla
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "builder"))
+sys.path.insert(0, HERE)
 import ldos  # noqa: E402  (problem definition only: grid, PML, operator)
 
 OMEGA = ldos.OMEGA

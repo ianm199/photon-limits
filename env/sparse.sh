@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Runs a sparse-ipm script with Python, numpy, scipy and scikit-sparse (CHOLMOD).
-# Desktop: nix shell (nixpkgs pinned as in builder/env.sh) with SuiteSparse; scikit-sparse is built once into sparse-ipm/.pylib.
-# Pod (no nix): uses /workspace/venv, set up by archive/sparse-ipm/pod.sh setup.
+# Python with numpy, scipy and scikit-sparse (CHOLMOD): the field builder, the completion IPM and fast GCD.
+# Desktop: nix shell (nixpkgs pinned as in builder/env.sh) with SuiteSparse; scikit-sparse is built once into env/.pylib.
+# Pod (no nix): uses /workspace/venv, which the pod setup scripts create.
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 if [[ -x /workspace/venv/bin/python ]] && ! command -v nix >/dev/null; then

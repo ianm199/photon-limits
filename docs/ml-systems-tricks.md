@@ -395,7 +395,7 @@ Each step names its falsifier. Steps 1 and 2 are independent.
    seconds per iteration against the 2.1–2.5 s floor. Pass: at least 3× at 3λ
    and the same certified value. Then 4λ low loss and 5λ on one H200.
 3. **Completion IPM on the CPU (new owner).** Field coordinates from
-   sparse-ipm/build_field.py, CHOLMOD for S, our own supernodal maxdet
+   builder/ldos_field.py, CHOLMOD for S, our own supernodal maxdet
    completion and projected products, X carried on E′ only. Gates: 0.5λ, 1λ
    and 2λ certified values within 1e-9 of the dense ones. Test the drift
    fixes first: refinement of the Schur solve, and X in P coordinates.

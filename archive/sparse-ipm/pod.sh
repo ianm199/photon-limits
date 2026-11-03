@@ -17,8 +17,8 @@ TYPE=${TYPE:-c8a.16xlarge}
 
 case "${1:-}" in
   setup)
-    files=("$HERE/sparse_ipm.py" "$BOUNDS/sparse-ipm/run.sh")
-    for name in ${2:?}; do files+=("$BOUNDS/sparse-ipm/instances/$name".*); done
+    files=("$HERE/sparse_ipm.py" "$BOUNDS/env/sparse.sh")
+    for name in ${2:?}; do files+=("$BOUNDS/instances/field/$name".*); done
     "$POD" ssh "sudo mkdir -p /workspace && sudo chown ubuntu /workspace && mkdir -p /workspace/in /workspace/runs"
     "$POD" push "${files[@]}"
     "$POD" ssh 'set -e

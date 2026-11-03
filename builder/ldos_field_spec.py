@@ -2,11 +2,11 @@
 
 Format: docs/sparse-certificate.md, "Proposal: the certifier's sparse-ldos-v1
 interface", and certifier/README.md "sparse-ldos mode". The grid, PML and
-source come from builder/ldos.py, the same definition build_field.py uses. The
+source come from builder/ldos.py, the same definition ldos_field.py uses. The
 incident field, rho_vac, scale and normalization come from the instance JSON
 (which copies them from the dense spec when one was given).
 
-  pod/py.sh sparse-ipm/sparse_spec.py --inst sparse-ipm/instances/field-L1-imchi2.json --out S.json
+  pod/py.sh builder/ldos_field_spec.py --inst instances/field/field-L1-imchi2.json --out S.json
 """
 
 from __future__ import annotations
@@ -19,11 +19,9 @@ import sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "builder"))
-import ldos  # noqa: E402
-
 sys.path.insert(0, HERE)
-from build_field import grid_layout  # noqa: E402
+import ldos  # noqa: E402
+from ldos_field import grid_layout  # noqa: E402
 
 
 def cvec(z):
@@ -52,8 +50,8 @@ def main():
         d = json.load(open(a.dense_spec))
         E = np.array(d["incident_field"]["re"]) + 1j * np.array(d["incident_field"]["im"])
     else:
-        import build_field
-        E = build_field.build(geom)["E_i"]
+        import ldos_field
+        E = ldos_field.build(geom)["E_i"]
     N = meta["N"]
     spec = {
         "format": "sparse-ldos-v1",
@@ -70,7 +68,7 @@ def main():
         "normalization": {k: meta["normalization"][k] for k in ("w_re", "w_im", "kappa")},
         "sense": meta["sense"],
         "identity_direction_index": 2 * N + 1,
-        "provenance": f"sparse-ipm/sparse_spec.py from {os.path.basename(a.inst)}",
+        "provenance": f"builder/ldos_field_spec.py from {os.path.basename(a.inst)}",
     }
     json.dump(spec, open(a.out, "w"))
 

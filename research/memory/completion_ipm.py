@@ -16,7 +16,7 @@ our near-degenerate optimum before anyone builds the sparse version:
 A(X), <C, X> and <X, S> do not change under completion, so primal residuals,
 objective and mu are those of the stored entries.
 
-Usage: sparse-ipm/run.sh research/memory/completion_ipm.py --spec S --g G --out DIR
+Usage: env/sparse.sh research/memory/completion_ipm.py --spec S --g G --out DIR
        [--eps 1e-10 --x0 1000 --s0 1000 --max-iter 150 --order nesdis]
 """
 

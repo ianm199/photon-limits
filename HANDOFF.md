@@ -12,7 +12,7 @@ Archived code does not run as part of any current route.
 
 | Directory | Status | What it is |
 |---|---|---|
-| builder/ | active | Instance builders (SDPA files, dense LDOS G and specs, mode converter) and CPU reference solves |
+| builder/ | active | Every instance: SDPA files, dense LDOS G and specs, mirror-averaged and field-form LDOS, mode converter; CPU reference solves |
 | certifier/ | active | Independent fp64 certifier in Rust: SDPA, `dense-ldos` and `sparse-ldos` modes |
 | verify2/ | active | Second checker for SDPA certificates, written independently of certifier/ |
 | ipm/ | active | Tight dense interior point: ldos_ipm_gpu.py (GPU or CPU), ldos_ipm.py (CPU reference), sdpa_ipm.py (SDPA files) |
@@ -20,8 +20,8 @@ Archived code does not run as part of any current route.
 | gcd/ | active | Fast GCD (Princeton's few-constraint method) on CPU, or on GPU through cuDSS; stock calibration scripts |
 | pod/ | active | AWS and Runpod pod lifecycle, spend ledger, run watcher |
 | bench/ | active | Cost and growth-rate harness |
-| sparse-ipm/ | reference | Field-form instance builder (build_field.py, sparse_spec.py), its CHOLMOD Python environment (run.sh) and the field instances |
-| research/memory/ | reference | Memory-wall prototypes; builds the mirror-averaged odd-cell instances |
+| env/ | active | env/sparse.sh: Python with CHOLMOD (scikit-sparse) for the field builder, the completion IPM and fast GCD |
+| research/memory/ | reference | Memory-wall prototypes (sym_ipm.py, completion_ipm.py, path_spectra.py) and the odd-cell instance specs behind the mirror certificates |
 | rmath/ | reference | R reduction, null-space polish and strict-feasibility studies behind the G1 and G4 certificates |
 | audit/ | reference | Correctness audit scripts, Princeton checks, certifier repros |
 | archive/ | archived | solver-rs (low-rank Burer–Monteiro), the cuLoRADS and G5a pod wrappers, the dense-X field IPM; one line each on why in archive/README.md |
@@ -33,16 +33,16 @@ Canonical commands, from this directory:
 
     # Build an instance: dense LDOS at 1λ (40 cells), Im χ 1e-2; κ comes from the build log
     pod/py.sh builder/ldos_g.py --L-cells 40 --imchi 1e-2 --out instances/dense --name ldos-L1 --kappa-for 1e-2
-    pod/py.sh ipm/make_spec.py --src instances/dense/ldos-L1.spec.json --imchi 1e-2 --kappa K --out S.json
-    # The same instance in field form, for the completion IPM and sparse-ldos
-    sparse-ipm/run.sh sparse-ipm/build_field.py --L-cells 40 --imchi 1e-2 --out sparse-ipm/instances --name field-L1-imchi2 --dense-spec S.json
-    sparse-ipm/run.sh sparse-ipm/sparse_spec.py --inst sparse-ipm/instances/field-L1-imchi2.json --out sparse-ipm/instances/field-L1-imchi2.sparse-spec.json
+    pod/py.sh builder/ldos_dense_spec.py --src instances/dense/ldos-L1.spec.json --imchi 1e-2 --kappa K --out S.json
+    # The same instance in field form, for the completion IPM and sparse-ldos (builder/README.md lists every form)
+    env/sparse.sh builder/ldos_field.py --L-cells 40 --imchi 1e-2 --out instances/field --name field-L1-imchi2 --dense-spec S.json
+    env/sparse.sh builder/ldos_field_spec.py --inst instances/field/field-L1-imchi2.json --out instances/field/field-L1-imchi2.sparse-spec.json
 
     # Solve tight on GPU (--device cpu for the CPU path); --mirror, --lowmem, --mp-gap 0.99 select modes
     python ipm/ldos_ipm_gpu.py --spec S.json --g instances/dense/ldos-L1.G.c128 --eps 1e-10 --out RUN
 
     # Solve with the completion IPM (CPU; --device gpu --relax leaf --block 4096 on a GPU)
-    research/completion/run.sh research/completion/cipm.py --inst sparse-ipm/instances/field-L1-imchi2.json \
+    research/completion/run.sh research/completion/cipm.py --inst instances/field/field-L1-imchi2.json \
         --eps 1e-10 --x0 1000 --s0 1000 --out RUN
 
     # Solve with fast GCD (CPU; --gpu on a GPU pod), then convert and certify its multipliers
@@ -51,7 +51,7 @@ Canonical commands, from this directory:
 
     # Certify
     certifier/bin/certify dense-ldos --spec S.json --g instances/dense/ldos-L1.G.c128 --y RUN/y.npy
-    certifier/bin/certify sparse-ldos --spec sparse-ipm/instances/field-L1-imchi2.sparse-spec.json --y RUN/y.npy
+    certifier/bin/certify sparse-ldos --spec instances/field/field-L1-imchi2.sparse-spec.json --y RUN/y.npy
 
 ## Rules
 - GPU spend cap: $200 total. Track every pod in ledger.jsonl. Ask Ian before exceeding.

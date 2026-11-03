@@ -9,8 +9,8 @@ ones resume from `state.npz` in chunks).
 | path_spectra.py | Is X, or X − μS⁻¹, low rank along the HKM path? | pod/py.sh |
 | mirror_check.py | Is an instance, or a dual y, invariant under the design-row mirror? | pod/py.sh |
 | sym_ipm.py | Mirror-reduced two-block HKM; `symmetrize` writes the mirror-averaged instance | pod/py.sh |
-| chordal_fill.py | Chordal fill of the design-field pattern, 1λ to 10λ | sparse-ipm/run.sh (CHOLMOD) |
-| completion_ipm.py | Dense emulation of an SDPA-C style completion IPM in field coordinates | sparse-ipm/run.sh |
+| chordal_fill.py | Chordal fill of the design-field pattern, 1λ to 10λ | env/sparse.sh (CHOLMOD) |
+| completion_ipm.py | Dense emulation of an SDPA-C style completion IPM in field coordinates | env/sparse.sh |
 
 ## Rebuilding the instances
 
@@ -18,9 +18,9 @@ ones resume from `state.npz` in chunks).
 2–4 BLAS threads:
 
     pod/py.sh builder/ldos_g.py --L-cells 21 --imchi 1e-2 --out research/memory/inst --name sym-L21 --kappa-for 1e-2
-    pod/py.sh ipm/make_spec.py --src research/memory/inst/sym-L21.spec.json --imchi 1e-2 \
+    pod/py.sh builder/ldos_dense_spec.py --src research/memory/inst/sym-L21.spec.json --imchi 1e-2 \
         --kappa 663.4175741762443 --out research/memory/inst/sym-L21-imchi2.dense.json
-    pod/py.sh research/memory/sym_ipm.py symmetrize --spec research/memory/inst/sym-L21-imchi2.dense.json \
+    pod/py.sh builder/ldos_mirror.py --spec research/memory/inst/sym-L21-imchi2.dense.json \
         --g research/memory/inst/sym-L21.G.c128 --out research/memory/inst --name symavg-L21-imchi2
 
 The same with `--L-cells 41` and κ 1337.8408527603092 gives the 1.025λ

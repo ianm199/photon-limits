@@ -1,6 +1,6 @@
 """Dense checks of chordal.py and the completion IPM operators on a small instance.
 
-  research/completion/run.sh research/completion/check_ops.py --inst sparse-ipm/instances/field-L0p5-imchi2.json
+  research/completion/run.sh research/completion/check_ops.py --inst instances/field/field-L0p5-imchi2.json
 """
 import argparse, json, os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))

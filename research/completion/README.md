@@ -11,21 +11,22 @@ are the Schur matrix and column blocks of right-hand sides.
 | amap.py | A and A* on E' data: one sparse matrix plus one dense boundary-block product |
 | devops.py | The work that scales with n right-hand sides, on numpy or CuPy: block solves, Schur build, passes, Schur Cholesky, device factors |
 | cipm.py | The solver: HKM with Mehrotra corrector, iterative refinement against the primal drift, primal guard, resume |
+| field.py | Instance loader and the SDP operators in field coordinates (A, A*, Schur matrix), the SDPA y conversion |
 | check_ops.py | Dense checks of every operator and factor against numpy on a small instance |
 | worker.py | Warm worker for GPU pods: runs cipm.py jobs dropped into a queue directory |
 | pod.sh, gpu_pod.sh | CPU pod (bounds_pod.sh) and Runpod GPU (runpod_pod.sh) launchers |
 
 ## Runs
 
-    research/completion/run.sh research/completion/check_ops.py --inst sparse-ipm/instances/field-L1-imchi2.json [--relax wide]
-    research/completion/run.sh research/completion/cipm.py --inst sparse-ipm/instances/field-L1-imchi2.json \
+    research/completion/run.sh research/completion/check_ops.py --inst instances/field/field-L1-imchi2.json [--relax wide]
+    research/completion/run.sh research/completion/cipm.py --inst instances/field/field-L1-imchi2.json \
         --eps 1e-10 --x0 1000 --s0 1000 --out RUN [--relax wide] [--time-limit 100 --resume]
-    certifier/bin/certify sparse-ldos --spec sparse-ipm/instances/field-L1-imchi2.sparse-spec.json --y RUN/y.npy
+    certifier/bin/certify sparse-ldos --spec instances/field/field-L1-imchi2.sparse-spec.json --y RUN/y.npy
 
 On a GPU pod: `gpu_pod.sh setup "<instances>"`, `gpu_pod.sh worker`, then
 `gpu_pod.sh job TAG PREDICTED_S LIMIT_S <instance> --relax wide --block 4096 ...`.
-The 4λ instance is `sparse-ipm/build_field.py --L-cells 160` plus
-`sparse-ipm/sparse_spec.py`; its binaries are gitignored.
+The 4λ instance is `builder/ldos_field.py --L-cells 160` plus
+`builder/ldos_field_spec.py`; its binaries are gitignored.
 
 ## Settings that matter
 

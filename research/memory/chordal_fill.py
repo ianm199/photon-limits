@@ -13,7 +13,7 @@ diagonally dominant matrix with the pattern, and reports:
   chol_flops    sum of column counts squared (real-equivalent: x4 for complex)
   solve_flops   2 nnz_L per right-hand side (x4 for complex)
 
-Usage: sparse-ipm/run.sh research/memory/chordal_fill.py --L 1 2 3 4 5 7 10
+Usage: env/sparse.sh research/memory/chordal_fill.py --L 1 2 3 4 5 7 10
 """
 
 import argparse

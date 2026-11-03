@@ -79,3 +79,30 @@ has scale 1 and offset 0.
 
 Complex Hermitian data is embedded as `[[Re, -Im], [Im, Re]]`. Each
 eigenvalue of the complex matrix appears twice in the real one.
+
+## LDOS instances in three forms
+
+Every LDOS solver reads its instance from here. The dense and field forms are
+congruent views of the same SDP, so a dual y certifies in either.
+
+| Form | Command | Read by |
+|---|---|---|
+| Dense G | `pod/py.sh builder/ldos_g.py --L-cells 40 --imchi 1e-2 --out instances/dense --name ldos-L1 --kappa-for 1e-2` | |
+| Dense spec | `pod/py.sh builder/ldos_dense_spec.py --src instances/dense/ldos-L1.spec.json --imchi 1e-2 --kappa K --out ipm/specs/ldos-L1-imchi2.json` | ipm/, `certify dense-ldos` |
+| Mirror average (odd `--L-cells`) | `pod/py.sh builder/ldos_mirror.py --spec S.dense.json --g S.G.c128 --out DIR --name symavg-L41-imchi2` | `ipm/ldos_ipm_gpu.py --mirror` |
+| Field form | `env/sparse.sh builder/ldos_field.py --L-cells 40 --imchi 1e-2 --out instances/field --name field-L1-imchi2 --dense-spec ipm/specs/ldos-L1-imchi2.json` | research/completion/ |
+| Field spec | `env/sparse.sh builder/ldos_field_spec.py --inst instances/field/field-L1-imchi2.json --out instances/field/field-L1-imchi2.sparse-spec.json` | `certify sparse-ldos` |
+| SDPA files (G4, G5b) | `builder/env.sh python3 builder/build_g4.py`, `build_g5b.py` | CSDP, verify2, `certify --sdpa` |
+
+Cross-checks that tie the forms together:
+
+- `ldos_field.py --dense-spec` checks A G = I, A E_i + a = 0, r_D G = g and
+  r_D E_i + r_s = 0 against the dense files (2e-14 at 0.5λ to 2λ).
+- `ldos_mirror.py` reproduces research/memory/inst/symavg-L21-imchi2.G.c128
+  byte for byte (sha256 028ad0ac…).
+- Fast GCD runs Princeton's dolphindes on its own FDFD model, and
+  gcd/make_spec_and_y.py builds the sparse-ldos spec its multipliers certify
+  against with its own copy of the grid and PML. `builder/check_agree.py`
+  compares that spec with the builder's: grid, PML and layout are identical,
+  and E_i, ρ_vac and the objective scale agree to 6e-15 at 0.5λ and 1λ.
+  check.sh runs it.

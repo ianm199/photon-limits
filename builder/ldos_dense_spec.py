@@ -1,6 +1,6 @@
 """Writes a dense-ldos-v1 certifier spec from a builder spec in instances/dense/.
 
-  make_spec.py --src instances/dense/ldos-L1.spec.json --imchi 1e-2 --kappa 1100 --out S.json
+  ldos_dense_spec.py --src instances/dense/ldos-L1.spec.json --imchi 1e-2 --kappa 1100 --out S.json
 
 theta = 0 (w_re = 0, w_im = 1), the normalization of the G5b files above 0.5 lambda.
 """
@@ -31,7 +31,7 @@ def main():
         "name": f"{s['name']}-imchi{a.imchi:g}",
         "n_px": N,
         "g_sha256": s["G"]["sha256"],
-        "g_file": os.path.join(d, s["G"]["file"]),
+        "g_file": os.path.relpath(os.path.join(d, s["G"]["file"]), os.path.dirname(os.path.abspath(a.out))),
         "chi": {"re": 5.0, "im": a.imchi},
         "incident_field": {"re": [float(v) for v in E.real], "im": [float(v) for v in E.imag]},
         "source_coupling": {"re": [float(v) for v in g.real], "im": [float(v) for v in g.imag]},
@@ -39,7 +39,7 @@ def main():
         "normalization": {"theta": 0.0, "w_re": 0.0, "w_im": 1.0, "kappa": a.kappa},
         "sense": {"scale": s["scale"], "offset": 1.0},
         "identity_direction_index": 2 * N + 1,
-        "provenance": f"ipm/make_spec.py from {a.src}",
+        "provenance": f"builder/ldos_dense_spec.py from {a.src}",
     }
     json.dump(out, open(a.out, "w"))
 
