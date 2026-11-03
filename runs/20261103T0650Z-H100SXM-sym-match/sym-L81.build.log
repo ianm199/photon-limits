@@ -1,0 +1,3 @@
+{"spec": "sym-L81-imchi2", "kappa": 3101.370651741429, "seconds": 1.1}
+{"name": "sym-L81", "N": 6561, "seconds": 74.0, "spot_max_rel_err": 1.236752767346363e-14, "G_sha256": "95d68534cd5550e4127ee101c14ef38bb037df134b39820b84c753c7b1e7857a", "scale": 0.9154562707903554, "rho_vac": 0.6602482881805881}
+{"spec": "in/inst/symavg-L81-imchi2.dense.json", "g": "in/inst/symavg-L81-imchi2.G.c128", "provenance": "research/memory/sym_ipm.py symmetrize of in/inst/sym-L81-imchi2.dense.json: mirror average, max change G 2.88e-09, E 6.74e-09"}

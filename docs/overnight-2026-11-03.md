@@ -60,3 +60,12 @@ a 2-minute check script), structured for the eventual open-source libraries
   Schur Cholesky 0.23 → 0.04 s, W 0.36 → 0.15 s). The Schur build (0.57 s, K products cost the same
   number of full-grid FFT columns) and the Lanczos step lengths (0.38 s, latency-bound, twice as many
   calls) did not shrink.
+- 2026-11-03 07:26Z, 3λ certified and step 2 closed. 121 cells (3.025λ, Im χ 1e-2, ε 1e-8), one H100,
+  `certify dense-ldos`, no correction: mirror **20.868937293** (120 iterations, 227 s, λ_min ≥ 9.9988e-9),
+  full 20.868937293 (85 iterations, 320 s); they agree to 3e-11 relative. As at 41 cells the full
+  solver's shorter path comes from its Lanczos step lengths. Per-iteration ratio by size (warm worker,
+  H100): 1λ 0.09 s against 0.08 (latency-bound), 2λ 0.45 against 0.60 (the certifier was running on the
+  pod CPU), 3λ 2.04 against 3.86. Pool peak 9.2 against 14.3 GB at 2λ, 31.0 against 55.5 GB at 3λ.
+  Projection, not measured: about 2.5× at 4λ, with the mirror peak near 90 GB, so 4λ on one 80 GB H100
+  needs a low-memory mode for the mirror path too. Pod sym-a down at 07:25:55Z, ledger line written,
+  $3.12 (ledger total $132.75). Instance builds and G sha256s: runs/20261103T0650Z-H100SXM-sym-match.

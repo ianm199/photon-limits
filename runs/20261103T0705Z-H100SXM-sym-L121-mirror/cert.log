@@ -1,0 +1,52 @@
+[     5.22 s, rss 3.3 GB] read inputs: n_px = 14641, complex size 14642
+[     6.59 s, rss 6.4 GB] allocated work matrix
+[    14.65 s, rss 6.5 GB] factor at s0 = -4.876e-3: ok
+[    15.83 s, rss 6.6 GB] block Krylov estimate after 56 vectors
+[    15.83 s, rss 6.5 GB] inverse iteration estimate lambda_min = 2.504788e-4
+[    21.95 s, rss 6.5 GB] factor at s = 2.504788235e-4: ok
+[    28.13 s, rss 6.5 GB] factor at s = 2.507234317e-4: failed
+[   209.04 s, rss 6.7 GB] residual: computed 2.488e-12, rounding 1.142e-12 (rho(|L||L|^T) <= 5.145e3)
+[   209.04 s, rss 6.7 GB] F_nu: lambda_min estimate 2.504788e-4, proven >= 2.504788e-4
+[   215.16 s, rss 6.7 GB] factor at s0 = -2.070e-5: ok
+[   219.40 s, rss 6.8 GB] block Krylov estimate after 192 vectors
+[   219.41 s, rss 6.7 GB] inverse iteration estimate lambda_min = 2.934953e-8
+[   224.79 s, rss 6.7 GB] factor at s = 8.065809320e-9: ok
+[   229.83 s, rss 6.7 GB] factor at s = 2.934952968e-8: failed
+[   234.84 s, rss 6.7 GB] factor at s = 1.870766950e-8: failed
+[   240.04 s, rss 6.7 GB] factor at s = 1.338673941e-8: failed
+[   245.39 s, rss 6.7 GB] factor at s = 1.072627436e-8: failed
+[   250.72 s, rss 6.7 GB] factor at s = 9.396041842e-9: ok
+[   255.95 s, rss 6.7 GB] factor at s = 1.006115810e-8: failed
+[   261.21 s, rss 6.7 GB] factor at s = 9.728599973e-9: ok
+[   266.49 s, rss 6.7 GB] factor at s = 9.894879038e-9: ok
+[   272.01 s, rss 6.7 GB] factor at s = 9.978018571e-9: ok
+[   277.48 s, rss 6.7 GB] factor at s = 1.001958834e-8: failed
+[   283.02 s, rss 6.7 GB] factor at s = 9.998803454e-9: ok
+[   288.50 s, rss 6.7 GB] factor at s = 1.000919590e-8: failed
+[   293.73 s, rss 6.7 GB] factor at s = 1.000399967e-8: failed
+[   519.64 s, rss 6.7 GB] residual: computed 1.185e-15, rounding 4.841e-15 (rho(|L||L|^T) <= 2.180e1)
+[   519.64 s, rss 6.7 GB] F(y): lambda_min estimate 1.000400e-8, proven >= 9.998783e-9
+[   519.64 s, rss 6.7 GB] done; peak rss 6.7 GB
+	Command being timed: "src/certifier/target/release/certify dense-ldos --spec in/inst/symavg-L121-imchi2.dense.json --g in/inst/symavg-L121-imchi2.G.c128 --threads 208 --y runs/20261103T0705Z-H100SXM-sym-L121-mirror/y.npy"
+	User time (seconds): 11167.51
+	System time (seconds): 94.43
+	Percent of CPU this job got: 2165%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 8:40.10
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 6994336
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 11533049
+	Voluntary context switches: 617290
+	Involuntary context switches: 1270907
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 160
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
