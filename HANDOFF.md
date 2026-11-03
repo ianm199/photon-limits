@@ -80,6 +80,7 @@ Suites: certifier-synth-herm, certifier-synth-ldos (SDPA path, synthetic n = 250
 | G5 | Size and rank sweep extrapolates to 100 lambda^2 | pending |
 | G6a | LDOS bound past Princeton (L = 6.5λ, 7λ), matrix-free solve + dense in-memory certificate; plan docs/g6a-frontier-plan.md | step 2 (dense certifier) built 2026-11-02: conformance PASS on all 9 G4 duals; E1 projects 45-55 min at 7λ on r7a.24xlarge (at the 45-min line); E2 at Im χ = 1e-2 passes with plain fp64 only if c·y ≲ 125 at 7λ, unknown until a dense 1-2λ dual exists; no pod run, $0. docs/g6a-dense-certifier.md |
 | G6 | Ceviche benchmark bound table, 100 lambda^2 case, 3D probe | pending |
+| G7 | Open-source toolkit: anyone with a compute budget reproduces our bounds and pushes past them; plan docs/g7-open-release.md | goal set 2026-11-02 |
 
 ## Log
 - 2026-11-01: repo created; Ian approved $200 cap and fresh Sandbox g6.xlarge pods.
