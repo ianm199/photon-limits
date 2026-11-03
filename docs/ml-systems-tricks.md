@@ -1,557 +1,492 @@
-# ML-systems and mixed-precision tricks for the bounds pipeline
+# Breaking the memory wall of the tight LDOS bound
 
-2026-11-02. Research and design only. No code changed, no pods launched.
-Sources were checked on 2026-11-02; the list at the end marks which ones I
-opened and which I cite from memory. Prices come from the AWS Pricing API
-(us-east-1, on-demand Linux), queried on 2026-11-02.
+2026-11-03. Replaces the 2026-11-02 version of this note, which was written
+before the structured interior-point method (IPM) existed. Desktop runs only,
+$0 of pod spend. Prototypes are in `research/memory/`; runs are in
+`runs/20261103T01*-desktop-memory-*` and `runs/20261103T02*-desktop-memory-*`.
+"Measured" means a run in this note or in a doc it cites. "Estimate" means
+operation counts.
 
 ## Summary
 
-- **The G6a certificate is accuracy-bound.** The builder found that the dense
-  form's identity direction needs θ = 0 above L = 0.5λ, which gives R about
-  1e9 at 0.5λ and more at larger L (HANDOFF, 2026-11-02, builder warning).
-  The certificate loses R × slack. At 7λ, a 1e-3 relative bound allows a
-  total slack of about 2.3/R in eigenvalue units: 2.3e-9 at R = 1e9. Any trick
-  that buys speed with witness accuracy fails that budget. The useful tricks
-  buy accuracy cheaply or remove memory.
-- **Top three, all on the certificate path:**
-  1. A blocked, multithreaded dense certificate with a fixed reduction order.
-     The existing code paths are single-threaded scalar loops and would take
-     days at n = 78,401.
-  2. An error-free residual using the Ozaki scheme with fp64 slices. It cuts
-     the residual's rounding bound from about 1e-8, which is over budget, to
-     about 1e-13. It also makes the threaded residual deterministic.
-  3. A translation-invariant G stored as a kernel table and recomputed on
-     demand. G drops from 98 GB to about 5 MB. The certificate needs RAM for
-     the factor only. The solver gets an exact FFT operator for its fp64 end
-     game.
-- With those three, the 7λ certificate projects to 30–50 minutes on a CPU
-  pod for about $4–6. 160,000 pixels in the dense LDOS form projects to 2–4
-  hours for $17–31 on a 768 GB pod. At that size the certificate stops being
-  the wall. The solver's δ ≤ 2.3/R end game and the growth of R become the
-  wall.
-- The solver tricks matter less at 7λ. Removing syncs and host round trips
-  fixes the 5.3 ms against 0.9 ms gap, which pays on G1–G5 sweeps. PrecGD
-  targets the low-loss stall. A block LOBPCG seeded with the primal factor
-  replaces dense eigensolves for λ_min.
-- Five candidates do not transfer: a low-precision Cholesky witness,
-  bf16/fp8 storage of G in the end game, NVMe streaming for the solver,
-  multi-GPU certification at 7λ, and Shampoo/SOAP. The arithmetic is in
-  "Tricks that do not transfer".
+The tight bound needs a second-order method. The only one that converges on
+our near-degenerate optimum is the HKM interior-point method. Today it holds
+the primal X, the dual slack S and about eight more dense n × n matrices, plus
+a dense Schur matrix of twice that size. That is 1.0–1.1 TB at 7λ. Two exact
+reformulations remove almost all of it, and both passed a cheap falsifier
+today.
 
-## The precision budget sets the rules
+1. **Mirror symmetry.** Our square, grid and source are symmetric about the
+   design's horizontal midline once the design has an odd number of cell
+   rows. An invariant SDP has an invariant optimum, so X and S split into an
+   even block and an odd block of size n/2 each. The method does a quarter of
+   the flops and holds about half the memory (a quarter for the Schur
+   matrix). The reduced solver takes the full solver's steps to 6 digits and
+   runs 3.2× faster at n = 1,682. Its dual certifies 1.6830279114 (0.525λ)
+   and 4.2121299642 (1.025λ) on the full instances, R-free and with no
+   correction.
+2. **Matrix completion in field coordinates.** In the design-field form
+   (docs/sparse-ldos-ipm.md), every constraint, the objective and S touch X
+   only on a sparse pattern: the 13-point stencil plus one dense boundary-ring
+   block. An SDPA-C style IPM stores X only on a chordal extension of that
+   pattern. It uses the maximum-determinant completion wherever the step
+   needs more, and that completion has a sparse inverse factor. The chordal
+   extension holds 164 entries per row at 7λ: 0.2 GB against 98 GB for a
+   dense X. A dense emulation of this method at 0.5λ certifies 1.6465721696
+   R-free, the same value as the dense IPM. At 0.75λ it certifies
+   2.6906825466 against the dense 2.6906825466, but it needs 114 iterations
+   against 80. In both runs the primal drifts after the dual converges, the
+   same defect the sparse field-form IPM showed, and the drift starts earlier
+   at the larger size.
+3. **Together they leave one dense object, the Schur matrix.** At 7λ it is
+   49 GB with symmetry, so one 80 GB GPU holds the whole solve. Estimated
+   cost: 6 s per iteration and about $2 per 7λ bound, against $125–205 on
+   8 × H200 for today's dense plan. 10λ needs about 205 GB on 2 × H200, about
+   $10. A first 3D slab looks feasible on one GPU. That last estimate carries
+   confidence 0.3, because the 3D field form has a dense surface block and is
+   not built.
+4. **Low-rank IPMs are refuted for this problem.** Along the 0.5λ path, X
+   needs at least 398 of its 401 eigenpairs for a 1e-6 trace tail in the
+   first 53 of 62 iterations. X − μS⁻¹ is just as full. X drops below rank 20
+   only once the gap is below 1e-6. So a low-rank factor cannot carry the IPM,
+   and matrix-free Schur products cost as much as building the matrix.
+   Burer–Monteiro with second-order steps, low-rank IPMs (Loraine,
+   Chiu–Zhang, Bellavia–Gondzio–Porcelli) and sketching IPMs all assume what
+   this path does not have.
+5. **ML-systems tricks are second order once the memory is gone.** Ozaki-II
+   ZGEMM emulation (4–5.6× native on B200), an fp32 Schur Cholesky with
+   iterative refinement (works while the Schur condition number is below
+   about 1e7, which held for 54 of 62 iterations at 0.5λ), and tiled
+   out-of-core GEMMs (compute-bound at 7λ, unlike the solver streaming the
+   old note rejected). On H100/H200 each buys at most 2–5× in time. None
+   moves the memory wall the way the two reformulations do.
 
-The certifier proves λ_min(F(y)) ≥ −δ' and raises y_ν to cover it. The
-certified bound pays R × δ', where R = c_ν / λ_min(F_ν). The proof slack
-inside δ' has four parts. Each must stay under the budget.
+**Recommendation, in order.** (1) Build odd-cell instances and put the
+two-block structure into the dense GPU IPM. That is the cheapest exact win,
+4× fewer flops on the code that already certifies 4λ. (2) Build the
+completion IPM in field coordinates on the CPU at 1λ–2λ, with a primal-drift
+guard. Port its Schur build and Cholesky to one GPU, then run 7λ with
+symmetry. (3) Keep Princeton's GCD as the cheap screening tier and cross-check
+(0.3–2% loose, 4.5 GB at 7λ). Details and the order of work are in "Plan".
 
-| R, measured | Instance | Source |
-|---:|---|---|
-| 2,300 | g1-modeconv-60x96 | certification-cost.md |
-| 1.15e6 | g4-ldos-L0p5-imchi4 (θ = −0.049) | instances/g4-ldos-L0p5-imchi4.json |
-| about 1e9 | dense LDOS, θ = 0, L = 0.5λ, Im χ = 1e-4 | builder warning in HANDOFF |
-| 1.37e8 / 4.6e10 | field form L = 2, Im χ = 1e-2 / L = 1, Im χ = 1e-4 | instances/g5b-*.json |
+## Where the memory goes today
 
-The budget at 7λ: Princeton's dashed bound is about 2,140 at 6λ
-(g5b-princeton-reference.md). With sense.scale near 0.92, 1e-3 of η is about
-2.3 in objective units. So the total slack must stay below 2.3/R. That is
-2.3e-9 at R = 1e9 and 2.3e-10 at R = 1e10. R at 7λ is not yet known.
+| L | n = N + 1 | One complex n × n matrix | Real Schur matrix (2N + 1)² | Dense IPM peak (10–11 matrix units) |
+|---:|---:|---:|---:|---:|
+| 3λ | 14,401 | 3.3 GB | 6.6 GB | 64 GB measured on one H100 |
+| 4λ | 25,601 | 10.5 GB | 21 GB | 140 GB measured on one H200 |
+| 7λ | 78,401 | 98 GB | 197 GB | 1.0–1.1 TB |
+| 10λ (100 λ²) | 160,001 | 410 GB | 819 GB | 4.1–4.5 TB |
+| 3D slab, 4λ × 4λ × 0.3λ at λ/30, vector field | about 389,000 | 2.4 TB | 540 GB (m ≈ 260k) | about 25 TB |
 
-| Slack source at n = 78,401 (complex) | Size | Within 2.3e-9? |
+Sources: docs/l1-ldos-route.md ("7λ design", "FFT products"),
+docs/sparse-ldos-ipm.md ("3D thin slab"). The FFT products removed the dense
+G from the iteration. X, S, W = S⁻¹, the directions, the corrector term and
+GEMM outputs remain. Each iteration costs about 5 ZGEMM-equivalents, 6 FFT
+products and three Cholesky factorizations. The iteration count is 62–130 on
+the measured ladder and 170 on the symmetric 1.025λ instance below.
+
+## What the falsifiers found
+
+### F1. X is full rank along the IPM path [measured]
+
+`research/memory/path_spectra.py` reruns ipm/ldos_ipm.py's iteration at 0.5λ,
+Im χ 1e-2, ε 1e-10, X₀ = S₀ = 1000·I. At every iteration it records how many
+eigenpairs of X, and of X − μS⁻¹, a rank-r representation needs. It also
+records the Schur matrix's spectrum. The run reproduces the certified value
+1.6465721696 in 62 iterations
+(runs/20261103T0100Z-desktop-memory-pathspectra-L0p5).
+
+| Iteration | Gap | Rank of X for a 1e-6 trace tail | Same, 1e-10 | Rank of X − μS⁻¹, 1e-6 of tr X | Schur condition | Schur eigenvalues above 1e-6 of max |
+|---:|---:|---:|---:|---:|---:|---:|
+| 5 | 1.0 | 401 | 401 | 400 | 2.4e3 | 801 |
+| 30 | 1.0 | 401 | 401 | 399 | 6.4e4 | 801 |
+| 45 | 0.32 | 400 | 401 | 399 | 3.1e4 | 801 |
+| 50 | 1.4e-2 | 400 | 401 | 395 | 1.5e4 | 801 |
+| 55 | 1.2e-6 | 193 | 400 | 11 | 2.8e8 | 67 |
+| 57 | 5.0e-8 | 3 | 398 | 3 | 1.5e10 | 9 |
+| 61 | 8.6e-10 | 3 | 345 | 3 | 5.1e11 | 9 |
+
+- X needs at least 398 of 401 eigenpairs through iteration 52 (gap 7e-4) and
+  393 at iteration 53. It drops to 14 at iteration 56 (gap 2e-7) and to the
+  optimum's rank, 3, at 57. Even then a 1e-10 trace tail needs 345 of 401.
+- X − μS⁻¹ is not low rank either. It needs at least 386 eigenpairs through
+  iteration 51 (gap 5e-3). So "μS⁻¹ plus a low-rank correction", which would
+  let a sparse S carry the primal, fails as well.
+- The Schur matrix has no small set of outlying eigenvalues until the end.
+  Loraine-style low-rank preconditioners assume such a set.
+- Falsifier for the claim "a low-rank IPM cannot follow this path"
+  (confidence 0.85): a 1λ or 2λ path whose X has a 1e-6 trace tail at rank
+  below n/10 before the gap reaches 1e-4. Only 0.5λ was measured. The S*
+  spectrum at 1λ and 2λ has more tiny eigenvalues (138 below 1e-6 at 1λ;
+  docs/inner-solve-prior-art.md), which points the same way.
+
+### F2. Mirror symmetry is exact and pays 3–4× [measured, certified]
+
+**The current instances are not symmetric.** `research/memory/mirror_check.py`
+mirrors the design rows j → Lc − 1 − j. G is invariant to 8e-10 (LU roundoff).
+The incident field and the source row move by 10%, because the source sits on
+row Lc/2 of an even Lc, half a cell off the axis. The certified 0.5λ and 1λ
+duals are 26–54% asymmetric. builder/ldos_g.py with an odd `--L-cells` puts the
+source on the axis. Then E_i and g are invariant to 3e-9.
+
+**The reduced solver.** `research/memory/sym_ipm.py` writes X = Q diag(X_e,
+X_o) Qᵀ in the even/odd basis. One constraint per mirror orbit remains. Each
+orbit constraint keeps the row-times-column shape of the pixel constraint in
+each block, so the Schur matrix is the ldos_ipm.py Hadamard construction summed
+over two blocks. A pair-orbit multiplier maps back as y_j = y_p(j) = ŷ/2. The
+instance is mirror-averaged first (`symmetrize`; it changes G by 4e-10 to
+6e-10 and E by 2e-9), so the certified instance is exactly invariant.
+
+| Instance | Solver | n (blocks) | m | Iterations | Seconds per iteration | Certified η, R-free, no correction |
+|---|---|---|---:|---:|---:|---:|
+| 21 cells (0.525λ), Im χ 1e-2, ε 1e-10 | full | 442 | 883 | 55 | 0.199 | 1.6830279113644 |
+| | reduced | 442 (232 + 210) | 463 | 57 | 0.077 | **1.6830279113576** |
+| 41 cells (1.025λ), Im χ 1e-2, ε 1e-10 | full, first 16 iterations | 1,682 | 3,363 | | 6.0 | |
+| | reduced | 1,682 (862 + 820) | 1,723 | 170 | 1.85 | **4.2121299642** |
+
+- At 1.025λ the full and reduced runs agree to 6 digits in both step lengths
+  and to 9 digits in the dual objective for all 16 compared iterations. So the
+  reduction changes the cost and not the path.
+- The speedup is 3.2× at n = 1,682 on 4 desktop threads, against 4× for the
+  n³ parts. The Schur Cholesky gains 8×.
+- The 1.025λ instance took 170 iterations, against 85 at 40 cells. The full
+  solver takes the same steps, so that is the instance. It is not the
+  reduction.
+- Every certificate used `certify dense-ldos` (source 6478382b…) on the full,
+  mirror-averaged instance. The λ_min lower bounds are 9.93e-11 and 9.68e-11
+  against ε = 1e-10.
+- Runs: runs/20261103T0130Z-desktop-memory-sym-L21-{full,sym},
+  runs/20261103T0140Z-desktop-memory-sym-L41-{full,sym}. Instances:
+  research/memory/inst/symavg-L{21,41}-imchi2.* (gitignored binaries; rebuild
+  with the commands in research/memory/README.md).
+
+### F3. A completion IPM certifies at 0.5λ; the primal drifts late [measured, certified]
+
+**Fill.** `research/memory/chordal_fill.py` builds the design-field pattern
+(13-point stencil, a dense block on the outer two rings and s) and factors it
+with CHOLMOD's nested dissection
+(runs/20261103T0150Z-desktop-memory-chordal-fill.jsonl):
+
+| L | n | Dense block | nnz of the chordal extension (factor) | Per row | Largest clique | Complex GB | Dense X GB |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1λ | 1,601 | 305 | 1.48e5 | 92 | 310 | 0.002 | 0.04 |
+| 3λ | 14,401 | 945 | 2.06e6 | 143 | 952 | 0.033 | 3.3 |
+| 5λ | 40,001 | 1,585 | 6.45e6 | 161 | 1,591 | 0.10 | 25.6 |
+| 7λ | 78,401 | 2,225 | 1.28e7 | 164 | 2,225 | 0.21 | 98 |
+| 10λ | 160,001 | 3,185 | 2.73e7 | 171 | 3,215 | 0.44 | 410 |
+
+The largest clique is the boundary-ring block. One sparse factorization costs
+1.4e10 flops at 7λ, and one solve costs 2.6e7 flops per right-hand side (times
+4 for complex).
+
+**Numerics.** `research/memory/completion_ipm.py` emulates the method densely.
+It builds T⁻¹ = [[G, E_i], [0, 1]], the map from P coordinates to field
+coordinates. It reads the pattern of S_f = Tᴴ S_d T off a random dual point:
+everything off the pattern is below 1.3e-15 of the maximum. After every
+update, it replaces X_f by the max-determinant completion of X_f on the
+chordal extension, using the clique formula for the sparse inverse factor.
+The primal step length is the largest that keeps every maximal clique block
+positive definite. That is exactly the condition for completability. The
+completion self-check matches X on the extension to 5e-16, and its inverse
+vanishes off the extension to 4e-17.
+
+| Case | Dense IPM | Completion emulation |
 |---|---|---|
-| Margin rule 2^-30 · max\|F(y)\| | 9.3e-10 · max\|F\| | Yes if max\|F\| ≲ 1, but it uses about 40% of the budget |
-| Assembly rounding, a few terms per entry | about u · \|\|F\|\|, about 1e-15 | Yes |
-| fp64 residual rounding bound γ_k(\|H\| + \|L\|\|L\|ᴴ) | Measured 1.16e-12 total proof slack at n = 801 (G4 certificate). It grows as n^1.75 to n². Projection: 3e-9 to 1.2e-8 | **No** |
-| True residual of an fp64 witness | about 1e-14 to 1e-13 · \|\|F\|\| | Yes |
-| True residual of an fp32 witness | at least u₃₂ · \|\|F\|\| = 6e-8 · \|\|F\|\|, typically √n times that | **No**, 25× over before any growth |
-| TF32 / bf16 / FP8 witness | 5e-4 / 4e-3 / 6e-2 · \|\|F\|\| | No, by 5–8 orders |
+| 0.5λ (20 cells), Im χ 1e-2, ε 1e-10; E′ 47k of 161k entries | dual feasible at iteration 35; converged at 62; certified 1.6465721695573 | dual feasible at 33; dual objective converged to 10 digits by 57; certified **1.6465721695529**, no correction, λ_min ≥ 9.94e-11 |
+| 0.75λ (30 cells), Im χ 1e-2, ε 1e-10; E′ 143k of 812k | dual feasible at 48; converged at 80; certified 2.6906825466463, λ_min ≥ 9.83e-11 | dual feasible at 71; dual objective within 3e-10 of the dense one by 106; best dual (114) certifies **2.6906825466436**, no correction, λ_min ≥ 9.83e-11 |
 
-Two conclusions follow. The witness factor must have fp64-quality backward
-error. The residual check must be more accurate than plain fp64 summation.
+- Both duals converge to the dense value, and both certificates sit 3–4e-12
+  below the dense ones.
+- The primal does not hold. At 0.5λ, pinf is 5e-10 at iteration 48, 1.6e-5 at
+  55 and 4.4 at 63, where the Schur matrix stops being positive definite. At
+  0.75λ it passes 1e-6 at iteration 100 (gap 3e-4), reaches 0.8 at 110, and a
+  clique block loses definiteness at 114. In both runs the dual converged
+  first, but at 0.75λ the margin was a few iterations. The sparse field-form
+  IPM showed the same drift at 2λ (pinf 1e-6 at iteration 50, 0.96 at 69;
+  docs/sparse-ldos-ipm.md). Field coordinates carry κ(T) = 4.5e3 at 0.5λ and
+  6.1e3 at 0.75λ, and the emulation also pays two dense transforms per
+  iteration. So these runs cannot tell how much of the drift belongs to the
+  method.
+- The path changes. Completion replaces the off-pattern entries of X, so the
+  direction differs from the dense one. At 0.5λ that cost nothing. At 0.75λ the
+  infeasible phase ran 71 iterations against 48, with primal steps of about
+  0.03 against 0.04–0.07.
+- Falsifier for "the completion IPM certifies the dense value at 2λ"
+  (confidence 0.5): a field-coordinate implementation whose primal drift stops
+  the run before the dual gap reaches 1e-8, under a guard that returns the
+  best dual. Fixes to try first: iterative refinement of the Schur solve
+  against the exact 𝒜, and carrying X in P coordinates on the pattern, as
+  docs/sparse-ldos-ipm.md proposes.
 
-The margin rule sits in the certifier's correction step. At R = 1e9 it costs
-about 0.9 · max|F| in objective units. That is small against η ≈ 2,000, and
-fatal against η ≈ 1.65 at 0.5λ. The certifier owner should tie the margin
-to the target slack.
+## Ranked ideas
 
-## Ranked tricks
+Times assume 100–170 iterations, fp64 Cholesky at about 35 TFLOPS sustained
+per H100 or H200 (half the tensor-core peak), and $3.99 per H100 SXM hour and
+$5.3 per H200 hour (Runpod, from the ledger). "Unit" means one complex n × n
+matrix.
 
-Effort: S is under a day of agent work, M is one to three days, L is longer.
-"Rigor" says what the trick does to the certificate's guarantee.
+| # | Idea | Memory at 7λ / 10λ / 3D slab | Time and cost at 7λ / 10λ / 3D slab | Certificate risk | Confidence | Falsifier | Status |
+|---:|---|---|---|---|---:|---|---|
+| — | Today: dense HKM, FFT products | 1.0–1.1 TB / 4.1–4.5 TB / about 25 TB | 133 s per iteration on 8 × H200, $125–205 / out of reach / out of reach | none | measured to 4λ | | baseline |
+| 1 | Mirror symmetry on the dense IPM | 0.45–0.5 TB / 2.0–2.3 TB / about 6 TB (order-4 group) | about 66 s per iteration on 4 × H200, $40–65 / out of reach / out of reach | None for validity: the expanded y is certified on the full instance. The instance must be exactly invariant, so the ladder is rebuilt with odd cell counts and the values move | 0.9 for 4× flops at 7λ | reduced and full iterates diverge before gap 1e-6, or a per-iteration gain below 2.5× at n ≥ 6,000 | F2 passed at 0.525λ and 1.025λ |
+| 2 | Completion IPM in field coordinates | Schur 197 GB + 1 GB / 819 GB + 2 GB / 540 GB + about 160 GB for the dense surface clique | about 20 s per iteration on 2 × H200, $6–10 / about 41 s on 8 × H200, $50–85 / about 50 s on 8 × H200, $60–100 | None for validity: sparse-ldos certifies y. Risk to tightness: primal drift may stop the run early, so ε or the stopping dual is worse | 0.5 that it certifies the dense value at 2λ; 0.5 for the 7λ time | F3's falsifier | F3 passed at 0.5λ and 0.75λ (certified); drift open |
+| 3 | 1 + 2 together | Schur 49 GB / 205 GB / about 34 GB + 10 GB cliques | about 6 s per iteration on one H100, under $2 / about 23 s on 2 × H200, $7–12 / estimate minutes per iteration on one H200, under $30 | as 1 and 2 | 0.5 for 7λ on one 80 GB GPU; 0.3 for the slab | the 7λ Schur build plus Cholesky above 30 s per iteration on one H100 | not built |
+| 4 | Out-of-core tiles for the Schur Cholesky or the dense GEMMs | GPU holds 3 tiles; host RAM holds the rest | Schur Cholesky at 7λ: about 640 GB of PCIe traffic against 26 s of compute, so roughly balanced at 25 GB/s. Dense ZGEMM at 7λ: about 300 GB of traffic against 78 s of compute | none | 0.5 | a tiled potrf on one H200 with the factor in host RAM running below half of in-core speed | estimate |
+| 5 | Ozaki-II ZGEMM/DGEMM emulation | none | 1.4× (GH200 DGEMM) to 4–5.6× (B200 ZGEMM) on the GEMM share | none: Newton directions only, the certifier stays fp64 | 0.5 | an emulated-GEMM iteration whose dual residual or step lengths differ from fp64 before gap 1e-8 | literature |
+| 6 | fp32 Schur Cholesky with fp64 iterative refinement | none on Hopper; makes RTX PRO 6000 / L40S usable | 60× on L40S-class fp32 vs fp64 while the Schur condition is below about 1e7. That was 54 of 62 iterations at 0.5λ; condition reached 5e11 at the end | none | 0.4 | refinement needing more than 5 steps at any iteration with Schur condition below 1e7 | F1 measured the condition numbers |
+| 7 | Aggregated constraints inside the completion IPM (MoE analogue) | Schur k × k: kilobytes | a sparse-solve-bound iteration; tightness of GCD-like constraint families, 0.3–2% at k = 100–300 | looser bound by design | 0.4 | an aggregated IPM at k = 300 more than 2% above the tight value at 2λ | not built |
 
-| # | Trick | Stage | Expected gain | Effort | Rigor | Owner |
-|---:|---|---|---|---|---|---|
-| 1 | Blocked, threaded dense certificate with a fixed tile order | certificate factor and residual | Days to about 30–50 min at 7λ on 96 cores | M | Neutral. Same per-tile γ bounds; the witness stays untrusted | certifier |
-| 2 | Ozaki-scheme error-free residual (fp64 slices, exact slice products) | residual check | Rounding bound about 1e-8 to about 1e-13; deterministic under threads; about 6× a plain fp64 residual | M | Tightens. Adds about 200 lines of slicing code to the trusted base | certifier |
-| 3 | Translation-invariant G as a kernel table; recompute instead of store | G storage, F assembly, solver operator | G 98 GB to 5 MB; certificate RAM about 300 GB to 98 GB; solver G apply 7.4e12 to 8.6e9 flops per inner iteration (r = 50) | M | Neutral if the table is the instance. Physics fidelity needs a check against the PML G | builder, solver-rs, certifier |
-| 4 | PrecGD right preconditioner (VᴴV + ηI)⁻¹ in the inner solve | solver, low-loss stall | If the stall comes from κ(X*): lowloss-4 inner iterations 5,165 to the low hundreds. Unknown otherwise | S | None | solver-rs |
-| 5 | Device-resident inner loop: no per-kernel sync, line search and L-BFGS on the device, CUDA Graph capture, merge-path SpMV | solver, G1–G5 sizes | G1 5.3 ms to 0.3–0.9 ms per inner iteration; G1 end to end 226 s to about 20 s with a device f64 polish | M | None | solver-rs |
-| 6 | Block LOBPCG for λ_min, seeded with the primal factor V, fp64 matvecs | in-solve λ_min, certifier shift | A dense eigensolve at 78k (about 5e15 flops) becomes tens of matvecs | S–M | None. An estimate only picks the shift | solver-rs, certifier |
-| 7 | Draft operator: a cheap approximate G for the f32 phase, exact G for the polish | solver | Only needed if trick 3 is rejected: FFT draft is about 5× cheaper than a sparse-LU apply of the PML G | S | None | solver-rs |
-| 8 | Coarse-to-fine and L-continuation warm starts | solver outer loop | 2–5× fewer outer iterations (guess) | S | None | solver-rs |
-| 9 | Several sweep instances per GPU | G4/G5 sweep throughput | 3–5× throughput where kernels are launch-bound | S | None | solver-rs |
-| 10 | Ozaki fp64 emulation on tensor cores (cuBLAS ADP, GEMMul8) | dense GEMMs off-CPU, witness on GPU | Pays only past 160k pixels or on GPU-only hosts | L | Neutral for the witness | later |
+### 1. Mirror symmetry
 
-### 1. Blocked, threaded, fixed-order dense certificate
+- **What it saves.** n³ becomes 2(n/2)³: 4× fewer flops in every GEMM and X/S
+  factorization. The Schur matrix becomes (m/2)², 4× less memory, and its
+  Cholesky 8× fewer flops. Units of X type halve. FFT products still apply:
+  K applied to Q_e X_e is a full-grid convolution.
+- **What it needs.** An odd number of design rows, so the source lies on the
+  axis, and a mirror-averaged G, E_i and g. The existing even-cell ladder
+  (1λ 3.8100940, 2λ 12.693391, ...) is a different instance family. The
+  1.025λ value (4.2121) sits 10.6% above the 1λ value. The design grew by one
+  row and column and the source moved half a cell; how the 10.6% splits
+  between them is not measured. So the symmetric ladder has to be rebuilt,
+  and re-anchored against Princeton's convention.
+- **3D.** A source beside a slab, at mid-height and mid-width, has two mirror
+  planes, a group of order 4. Four blocks of n/4 give 16× fewer flops and 4×
+  less memory per unit.
+- **Certifier.** No change. The certifier checks the expanded y on the full
+  instance. A block certifier would be 4× faster, but sparse-ldos already
+  proves 7λ in about 30 s.
 
-**Source.** Tiled Cholesky and GEMM with static tile schedules: SLATE
-(Gates et al., SC19) and PLASMA/DPLASMA. ML runtimes use the same idea for
-deterministic reductions: fix the tile-to-thread map and the reduction order.
+### 2. Completion IPM in field coordinates
 
-**Mapping.** The certifier today has two matrix paths (certifier/src/bound.rs):
+- **Mechanism.** Fukuda, Kojima, Murota and Nakata (SIOPT 2001) and Nakata et
+  al. (Math. Prog. 2003) run the primal-dual IPM with X known only on a chordal
+  pattern E′ and use the maximum-determinant completion X̂ in the search
+  direction. X̂⁻¹ = L D Lᴴ has the sparsity of E′. Every product X̂ v is two
+  sparse triangular solves. SDPA-C 7.3 (Yamashita and Nakata, 2015) solves
+  max-cut with n = m = 12,000 in about 6,000 s, about 13× faster than SDPA.
+  Its largest case, SpinGlass25 (n = 15,625), needed 48 GB.
+- **Per iteration at 7λ (estimate).** The Schur build needs X̂ Uᴴ, X̂ Vᴴ, S⁻¹ Uᴴ
+  and S⁻¹ Vᴴ, about 4N right-hand sides through two sparse factors:
+  3e13 flops. The pattern part of X̂ dS S⁻¹ adds about 2e13. The Hadamard
+  products stream in column blocks, about 10 GB of buffers. The dense Schur
+  Cholesky, (2N)³/3 = 1.3e15 flops, is about 95% of the work. Today's dense
+  iteration is about 2e16.
+- **What blocks it.** (a) The primal drift in F3. (b) No library computes the
+  max-determinant completion or the projected inverse for complex Hermitian
+  supernodal factors. chompack does it for real ones, so this is our code
+  (Rust/faer, or CuPy with cuDSS). (c) The Schur matrix is still dense m × m,
+  which is why idea 1 matters.
+- **3D.** The eliminated exterior couples the whole slab surface, about 1e5
+  vector unknowns at 4λ × 4λ × 0.3λ. So the chordal extension has one dense
+  clique of that size, 160 GB complex. The block is a Dirichlet-to-Neumann map
+  and is likely H-matrix compressible, but that is untested.
 
-- n ≤ 1000: faer dense LLT plus a dense eigensolve for the estimate.
-- n > 1000: AMD ordering, faer supernodal LLT with `Par::Seq`, bisection on
-  the shift, and `residual_bound`, a scalar column loop that also sums
-  |l_ik l_jk| for the bound.
+### 3. Low-rank IPMs and second-order Burer–Monteiro: refuted here
 
-faer is built without rayon. At n = 78,401 complex, one factor is
-(4/3)n³ = 6.4e14 real flops. The residual is about the same, plus the
-|L||L|ᴴ sum. Single-threaded faer at about 50 GFLOP/s takes about 3.6 h per
-attempt, and bisection makes several attempts. The scalar residual loop at
-1–2 GFLOP/s takes 4–7 days. The G6a plan's "minutes to tens of minutes on 96
-cores" holds only for a rewritten dense mode.
+- F1 shows the central path at 0.5λ runs through full-rank X. A method that
+  keeps X = V Vᴴ of small rank leaves the central path, and the central path
+  is what gets the IPM across the curvature gap.
+- Chiu and Zhang (arXiv 2407.14013) keep the Newton system well-conditioned
+  for low-rank optima and reach 1e-11 at n = 1,000. They assume strict
+  complementarity and tangent-space injectivity: m ≥ n r* − r*(r*−1)/2 in the
+  real case. With m ≈ 2n that allows r* ≤ 2. Our optimum has rank 3–5, and our
+  complementarity is weak (S* gaps of 1e-7 to 1e-11).
+- Loraine (Habibi, Kočvara, Stingl, OMS 2024) uses PCG with a low-rank
+  preconditioner. Its regime is LMI size ≪ number of variables (814,726
+  variables at size 1,276), the opposite of ours. On a tail of small
+  eigenvalues it needed a larger rank estimate and a looser tolerance (1e-4).
+- Riemannian trust region (ManiSDP) and Newton-CG on the factor still need
+  about √κ CG steps per Newton step against our curvature gap
+  (docs/inner-solve-prior-art.md). No paper reports second-order
+  Burer–Monteiro convergence on a near-degenerate optimum.
+- Matrix-free Schur products cost as much as the matrix. H v = 𝒜(X 𝒜*(v) W)
+  costs n³ with dense X, or about 6N sparse solves in completion form. Building
+  the whole Schur matrix costs about the same 4–6N solves. So PCG pays only if
+  it converges in one or two steps, and F1's Schur condition numbers (1e4 to
+  5e11) rule that out without a preconditioner nobody has.
 
-The dense mode should do four things:
+### 4. Out-of-core tiles
 
-- Factor the witness with faer `Par::rayon`, or with an own tiled right-looking
-  Cholesky. Determinism of the witness affects only byte-identical output.
-  Pin the thread count and tile map if byte-identical output stays a goal.
-- Compute the residual with an own tiled kernel. Each tile sums in a fixed
-  order, so the γ_k bound per entry holds as now.
-- Pick the shift from a cheap estimate (trick 6). Each failed attempt costs
-  up to 6.4e14 flops. A Cholesky that hits a negative pivot at column k has
-  spent only about (k/n)³ of the full cost, so abort early.
-- Assemble F(y) straight into the factor buffer and factor in place.
-  Regenerate F tiles during the residual pass (trick 3).
+The old note rejected NVMe and host-RAM streaming for the Burer–Monteiro
+solver, because each G entry was reused only about 400 times per pass. Dense
+IPM kernels reuse each entry about b times for tile size b. A tiled
+right-looking Cholesky of the 7λ Schur matrix (157k, tiles of 16k) moves about
+n³/(3b) words, about 640 GB. At 25 GB/s that takes 26 s, against 26 s of
+compute on one H200. So the Schur matrix of idea 2 alone (197 GB) can live in
+host RAM next to one GPU. CUDA managed memory ran 2.2× slower at 1.2×
+oversubscription at 4λ. That was page faulting, not a tiled algorithm.
+Confidence 0.5.
 
-**Gain.** r7a.24xlarge has 96 Zen 4 cores (EPYC 9R14, up to 3.7 GHz). Peak
-fp64 is about 5 TFLOPS (estimate: 96 × 3.3 GHz × 16 flops per cycle). Zen 4
-issues two multiplies and two adds per cycle, so the README's no-FMA rule
-costs no peak. Witness at 50% of peak: about 4 min. Plain residual at 30%:
-about 7 min. With trick 2 the residual is about 6× that.
+### 5–6. Precision tricks for the Newton system
 
-**Rigor.** Unchanged. The bound is per entry and does not depend on which
-thread computed it.
+- The certificate never sees the Newton system. A direction computed with
+  emulated or lower-precision arithmetic changes the path. It cannot make an
+  invalid bound valid, and the certifier still proves λ_min(F(y)) in fp64
+  with a compensated residual.
+- **Ozaki-II.** GH200 emulated DGEMM reaches 80.2 TFLOPS against 56.9–62.0
+  native (arXiv 2504.08009). Emulated ZGEMM reaches 99–136 TFLOPS on GH200 and
+  4.0–5.6× native on B200 (arXiv 2512.08321). B300 has about 1.2 TFLOPS of
+  native fp64, so emulation is the only fp64 path there. cuBLAS's own fp64
+  emulation lost at our skinny shapes on H100/A100 (docs/gpu-performance-plan.md),
+  so the gain needs square GEMMs.
+- **fp32 Schur Cholesky with refinement.** On H100 fp32 non-tensor and fp64
+  tensor peaks are both about 67 TFLOPS, so there is no gain there. On L40S or
+  RTX PRO 6000 the fp64 rate is 1/64 of fp32. F1 shows the Schur condition
+  number below 1e5 for 42 of 62 iterations, below 1e7 for 54, and above 1e8
+  in the last 7. A
+  hybrid that switches to an emulated-fp64 factor at condition 1e7 would run
+  most iterations on a $1–2 per hour card. The 7λ symmetric Schur matrix
+  (49 GB) fits the RTX PRO 6000's 96 GB.
 
-### 2. Error-free residual with the Ozaki scheme
+### 7. What the MoE idea maps to
 
-**Source.** Ozaki, Ogita, Oishi and Rump (Numer. Algorithms 59, 2012) split
-each matrix into slices whose products are exact in fp64. The scheme was
-built for verified computing. Mukunoki et al. (ISC 2020) moved it onto tensor
-cores and showed that it is reproducible. Ozaki-II (arXiv 2504.08009) and
-NVIDIA's ADP (arXiv 2511.13778, cuBLAS in CUDA 13.0 Update 2) are the current
-GPU forms.
+GCD is the MoE analogue. It activates a few generalized constraints, each a
+learned combination of pixel multipliers, and reaches 0.3–2% of the tight
+value with about 200 of them (docs/gcd-calibration.md). With ideas 1 and 2 the
+per-pixel Schur matrix fits up to 10λ, so aggregation is needed only past
+that, or in 3D. Two combinations are worth keeping:
 
-**Mapping.** Scale each row of L by a power of two. Split it into 4 slices of
-17 bits. A slice product sums 2n = 156,802 products of 34-bit integers, so
-every partial sum fits in 53 bits and every slice GEMM is exact in any order.
-Keep the pairs with p + q ≤ 5. Hermitian symmetry leaves 6 distinct lower-
-triangle GEMMs. The dropped pairs and the last slice give a truncation bound
-from the slice magnitudes. The final sum of a few exact terms and −H costs a
-few u per entry. The γ_n factor, which grows with n, disappears.
+- **Aggregated constraints in the completion IPM.** k constraints give a
+  k × k Schur matrix. It is built as Dᵀ H D from the same streamed Hadamard
+  blocks, so memory is a few GB at any 2D size. The open question is the
+  basis. GCD grows it adaptively, and an IPM does not warm start, so the basis
+  has to come from a cheap GCD run first.
+- **GCD as the screening tier.** It runs at 7λ in 4.5 GB for $2–4. It tells
+  the IPM where the bound sits, it is a validity cross-check, and it gives a
+  certified fallback.
 
-**Gain.** The rounding bound falls from 3e-9–1.2e-8 (projected) to about the
-true residual, 1e-14–1e-13 · ||F||. That fits a budget of 2.3e-9 at R = 1e9,
-and down to about R = 1e11. Cost: 6 × 6.4e14 = 3.8e15 flops, about 40 min at
-1.5 TFLOPS sustained on r7a.24xlarge, or about 20 min on Zen 5 (r8a.24xlarge,
-$7.67/h). Exact slice products make the threaded result independent of
-scheduling, so trick 1 keeps byte-identical output for free.
-
-**Rigor.** Tighter bound, same proof. The trusted base gains the slicing
-code. It keeps IEEE fp64 add and multiply. A compensated dot product
-(Ogita, Rump and Oishi, SISC 2005) is the alternative. It costs about 4× with
-FMA or about 10× with Dekker splitting, and the README excludes FMA today.
-
-**GPU variant, rejected for now.** Ozaki-II on int8 tensor cores computes the
-same exact products about 10–100× faster. It would add GPU integer GEMM
-hardware and library correctness to the trusted base. At 7λ the CPU residual
-takes under an hour, so the trust cost buys nothing yet.
-
-### 3. Translation-invariant G: recompute instead of store
-
-**Source.** FlashAttention (Dao et al., arXiv 2205.14135) recomputes attention
-tiles in fast memory instead of storing the n² matrix. Activation
-checkpointing (Chen et al., arXiv 1604.06174) trades recompute for memory.
-
-**Mapping.** The G6a plan stores G (98 GB), assembles F(y) (98 GB) and holds
-the factor (98 GB). The builder's ldos_g.py writes G from LU columns of the
-PML grid operator M. That G is nearly translation-invariant. It differs from
-a shift-invariant kernel only through the PML box, at about 1.5e-6 relative
-(G4 metadata: rho_vac and G0 move 1.5e-6 with a larger margin and PML).
-
-Define the G6a instance by a kernel table instead: G_ij = g(x_i − x_j).
-Take g from one point-source solve on a box of side 2L plus margins, and
-symmetrize it. The table holds (2·280 − 1)² ≈ 313,600 complex values, about
-5 MB in fp64, with its own sha256. Then:
-
-- **Certifier.** Every F(y) entry is −½(d_i G_ij + conj(d_j G_ij)) plus
-  diagonal terms, so a tile is a few flops per entry from the table, by exact
-  indexing. Memory is the factor alone: 98 GB full, or 49 GB packed lower.
-  The residual pass regenerates each F tile. The 768 GB pod becomes an
-  r7a.12xlarge (384 GB, $3.65/h) or smaller.
-- **Solver.** G·V is r FFT convolutions on a 560 × 560 grid. Per inner
-  iteration (three G applies, r = 50) that is about 8.6e9 flops against
-  7.4e12 for a dense complex GEMM. Measured cuFFT on the L4 was 136 µs per
-  convolution at 389k points (solver-rs-gpu.md), so about 16 ms per inner
-  iteration in f32. FFTs are bandwidth-bound, so fp64 costs a few times more
-  on the L4 instead of 64×. The fp64 end game, which needs an exact operator,
-  stays on the GPU.
-- **Builder.** ldos_g.py needs 78,400 LU solves and a 98 GB file at 7λ. The
-  table needs one solve.
-- **λ_min.** F(y)·v is two convolutions, so Lanczos and LOBPCG are cheap
-  (trick 6).
-
-The dense fallback is worse on every axis. A dense fp32 complex G is 49 GB
-and does not fit an L4 (24 GB) or an L40S (48 GB). A dense fp64 end game on
-96 CPU cores costs about 3 s per inner iteration, so 8 h per 10^4 iterations.
-
-**Why recomputing from the Hankel kernel needs a change.** solver-rs's g1 operator uses a
-Hankel-function kernel from the integral-equation discretization. The G4 and
-G6a instances use the FDFD lattice with a PML. Those are different matrices.
-An operator that is 1e-6 off leaves δ about 1e-6 · |d| · ||G|| in the dual,
-which R ≥ 1e9 turns into a useless bound. The fast operator must be exact
-for whatever G the certifier checks. The kernel table makes that true.
-
-**Rigor.** Neutral. The table is the instance, read as binary64 values, and
-assembly by indexing adds no error. Two risks need checking:
-
-- Passivity: λ_min(Asym G_table) must stay above −4e-6 so that F_ν stays
-  positive definite at θ = 0. The certifier refuses otherwise.
-- Physics: the bound must agree with the PML instance at small L.
-
-### 4. PrecGD for the low-loss stall
-
-**Source.** ScaledGD (Tong, Ma and Chi, JMLR 2021, arXiv 2005.08898)
-preconditions the factor gradient by (VᵀV)⁻¹. Its rate does not depend on
-κ(X*). PrecGD (Zhang, Fattahi and Zhang, JMLR 24, 2023, arXiv 2206.03345)
-uses (VᵀV + ηI)⁻¹ with η tied to the residual. It keeps a linear rate when
-the rank is overparameterized. The paper is about Burer–Monteiro with a
-global optimality certificate, which is our setting.
-
-**Mapping.** Use V ↦ ∇L(V)(VᴴV + ηI)⁻¹ as the initial inverse Hessian in
-L-BFGS, or as a per-iteration change of variables. Cost: an r × r Gram
-matrix and solve, O(nr² + r³), far below one operator apply. The exact
-quartic line search works along any direction, so it is unchanged.
-
-**Gain.** solver-rs-decision.md measured inner iterations rising 81 to 5,165
-on lowloss-4 as δ_loss goes 1e-1 to 1e-4. There the trace bound R ≈ 10 · tr X*
-grows as 1/δ_loss, which points to an ill-conditioned X*. If κ(X*) drives the
-stall, PrecGD should flatten that curve. The guarantees assume restricted
-strong convexity, which the ALM subproblem lacks, so the transfer is a
-hypothesis. Log κ(VᴴV) in the trace to tell the two causes apart.
-
-**What it does not fix.** The f32 floor. In f32, S(w)·V carries an absolute
-error of about 6e-8 · Σ|w_i||A_i|. That caps δ near 1e-7 (G1: 6.5e-4 / 2,300
-= 2.8e-7) whatever the preconditioner does.
-
-### 5. Device-resident inner loop
-
-**Source.** CUDA Graphs. Since CUDA 12.4, conditional WHILE nodes run loops
-without returning to the host (NVIDIA blog, updated 2025-02 for 12.8).
-cudarc 0.19.10 exposes graph capture through `begin_capture`/`end_capture`.
-Merge-path SpMV: Merrill and Garland, SC16.
-
-**Mapping.** Each inner iteration crosses the bus several times. The host
-uploads V and D, downloads q₁ and q₂, solves the cubic, runs the L-BFGS
-two-loop recursion and uploads the new direction. Each crossing costs a sync.
-Ordered by likelihood, the causes of 5.3 ms in the solve against 0.9 ms in
-the benchmark:
-
-1. A sync after every kernel. Another session has `SOLVER_GPU_SYNC=0` in
-   progress (uncommitted in gpu.rs).
-2. GPU clocks dropping during host gaps. Test with `nvidia-smi -lgc` to lock
-   them.
-3. Pageable host memory in the per-call copies.
-
-cudarc's event tracking is not a cause. It activates only in multi-stream
-mode, and solver-rs uses the default stream.
-
-The SpMV is separate. 𝒜 holds 1.29M entries, about 10 MB, so the L4's
-300 GB/s should read it in about 35 µs. It takes 630 µs. G1 has 802 rows of
-about 1,600 entries. One warp per row gives 802 warps against 2,784 resident
-slots on 58 SMs, so the kernel is latency-bound. A merge-path split with a
-fixed two-stage reduction keeps the result deterministic and should land
-near 50–80 µs.
-
-**Gain.** At G1 size, 5.3 ms falls to 0.9 ms or below, and to about 0.35 ms
-with the SpMV fix. The GPU phase of the G1 run (11,258 inner iterations)
-drops from about 60 s to 4–10 s. The 149 s host polish then dominates. On
-G1, f64 kernels are bandwidth-bound and cost about 2× f32 on the L4, so a
-device f64 polish takes about 8 s. End to end: 226 s to about 20 s.
-
-**At 7λ it barely matters.** An inner iteration there costs 16–50 ms of FFT
-work. Launch overhead of about 15 kernels × 5 µs is under 1%.
-
-### 6. Block LOBPCG for λ_min, seeded with V
-
-**Source.** LOBPCG (Knyazev, SISC 2001). Block Krylov methods (Musco and
-Musco, arXiv 1504.05477) converge on eigenvalue clusters, where single-vector
-Lanczos stalls.
-
-**Mapping.** Near the optimum, complementary slackness puts about r
-eigenvalues of F(y) near zero, spanned by the primal factor V. Seeding a block
-of size r + 8 with orth(V) starts the method inside that cluster. Matvecs
-must be fp64: R · δ needs λ_min to about 1e-10, and fp32 resolves about 1e-7.
-The certifier can run its own randomly seeded block Krylov for the shift
-estimate, which keeps it independent of the solver.
-
-**Gain.** At 78k a dense eigensolve costs about 10n³ ≈ 5e15 flops. With
-trick 3 a matvec costs about 6e7 flops.
-
-### 7. Draft operator for the f32 phase
-
-**Source.** Speculative decoding (Leviathan, Kalman and Matias, arXiv
-2211.17192): a cheap draft model proposes and the exact model checks.
-
-**Mapping.** This is needed only if G6a keeps the PML G. Run the f32 phase
-on the FFT kernel, which is 1e-6 off. Run the polish on the exact operator:
-G = ω² R M⁻¹ Rᵀ from a cached sparse LU of M. M has 132,480 cells at 7λ and
-about 3.5e7 factor entries, so each column solve costs about 2.8e8 flops.
-With r = 50 and three applies, that is about 4e10 flops per inner iteration,
-roughly 5× the FFT route and CPU-bound. The polish only needs to remove a
-1e-6 operator error, so it starts close.
-
-### 8. Coarse-to-fine and L-continuation warm starts
-
-**Source.** Full multigrid and continuation in numerical PDEs. Progressive
-resizing in ML training is the same idea.
-
-**Mapping.** The G6a pass condition already requires a λ/30 solve. Solve
-λ/30 first (210² = 44,100 pixels), interpolate the per-pixel multipliers and
-V to λ/40, and continue. In the same way, warm-start 7λ from 6.5λ. The risk:
-per-pixel multipliers may be rough, so interpolation may help little. The
-gain is a guess until measured.
-
-### 9. Several instances per GPU
-
-G1-size kernels are launch- and latency-bound. The planted cases run at
-0.13–0.37 ms per inner iteration, all launch overhead. A G4 loss sweep
-(5 instances) or a G5 size ladder can run as concurrent processes on one L4,
-or as one batched launch. This is ML throughput batching. Expected gain is
-3–5× until the SMs fill. It costs only runner changes.
-
-### 10. Ozaki fp64 emulation on tensor cores, later
-
-cuBLAS FP64 emulation (CUDA 13.0 Update 2) runs only on Blackwell int8
-tensor cores. NVIDIA reports up to 2.3× native FP64 on GB200 and 13× on the
-RTX PRO 6000 (blog, 2025-10-24). It reaches no AWS g6/g6e/p5 GPU through
-cuBLAS. GEMMul8, from the Ozaki-II authors, covers older NVIDIA GPUs. Ozaki-II
-measured 7.4–9.8 TFLOPS of emulated DGEMM on an RTX 4090. An L40S (same
-AD102 die) should land near 10 TFLOPS against 1.4 native. An L4 has about a
-third of the int8 throughput, so near 3 TFLOPS against 0.47.
-
-This route is the way to run a dense fp64 witness or a dense-G fp64 polish on
-L4/L40S hosts. The witness is untrusted, so an emulation error only weakens
-the bound. Nothing at 7λ needs it. It becomes relevant past 160k pixels, or
-for a non-translation-invariant G (the G1 family) that must be applied
-densely.
+Rejected forms of the idea: piecewise-constant spatial clusters (+3.5% at
+2,708 constraints; docs/gcd-calibration.md, `aref`) and tiles (worse at every
+size).
 
 ## Tricks that do not transfer
 
-**Low-precision Cholesky witness with an fp64 residual** (Haidar et al.,
-SC18; Higham and Pranesh, SISC 2021; cuSOLVER IRS). The residual check stays
-rigorous with any factor. The bound, though, pays the factor's true backward
-error. That is at least u₃₂ · ||F|| = 6e-8 for fp32, against a budget of
-2.3e-9 at R = 1e9. Higham and Pranesh make fp16 Cholesky succeed by adding a
-shift of order u_low · ||A||. In a preconditioner that shift is harmless. In
-our certificate the shift is slack. cuSOLVER IRS covers gesv and gels only,
-with no posv. It refines solutions to linear systems and leaves the
-factor's backward error unchanged.
+- **Low-rank X in any form: refuted by F1.** This covers the low-rank IPM,
+  low-rank plus μS⁻¹, Loraine and Zhang–Lavaei preconditioners, and matrix-free
+  PCG.
+- **Sketching IPMs.** Huang, Jiang, Song et al. (FOCS 2022, arXiv 2101.08208)
+  is a complexity result with no implementation. Hutchinson or Nyström
+  estimates of the Schur matrix still need one sparse solve per probe per
+  constraint, so they cost more than the exact build.
+- **Warm starts across L, multigrid on the multipliers.** The waste audit
+  found that IPM start points other than the scale do not cut iterations, and
+  smaller-L primals are not centered (docs/l1-ldos-route.md). No source shows
+  a multigrid IPM for SDP.
+- **Low-precision witnesses for the certificate.** As in the old note: the
+  witness needs fp64-quality backward error. The certifier work since then
+  (bisected shift, compensated residual, sparse-ldos) has made the certificate
+  cheap: 13 s per attempt and 4.5 GB at 7λ in sparse-ldos, or 45–55 min dense.
+  It is no longer the wall.
+- **8-GPU dense distribution as the plan of record.** It works (cuSOLVERMp,
+  SLATE; SDPARA factored Schur matrices with m = 2.33M on TSUBAME), but ideas
+  1–3 make it unnecessary up to 10λ.
 
-The only rigorous low-precision route I found is a deflated witness.
-Lift W = F − sI to W' = W + c · UUᴴ, with U = orth(V). W' is well-conditioned
-if the (r + 1)-th eigenvalue of F has a gap. W' then takes an fp32 factor,
-checked against a coarse residual. By the Schur complement, W ⪰ 0 exactly
-when c⁻¹I − UᴴW'⁻¹U ⪰ 0. That is an r × r check. Mixed-precision iterative
-refinement gives W'⁻¹U to fp64 accuracy in O(n²r) work. The catch: the coarse
-residual of the fp32 factor is still an O(n³) product with a rigorous bound.
-The scheme pays only if that product runs on trusted fast hardware, as in the
-GPU variant of trick 2. It also needs a spectral gap nobody has measured.
-This is research for 3D, not for G6a.
+## Plan
 
-**bf16 or fp8 storage of G** (Micikevicius et al., arXiv 2209.05433, and
-weight-only quantization in LLM inference). The certified dual is checked
-against the exact G. A stored-G error ΔG leaves ΔF(y) = Herm(D̃ ΔG) in the
-dual, with norm about u_store · |d| · ||G||. That is 4e-3 for bf16. Even fp32
-storage, at 6e-8, is over budget at R = 1e9. Low-precision G works only in
-the exploration phase. Trick 3 makes it moot by shrinking G to 5 MB.
+Each step names its falsifier. Steps 1 and 2 are independent.
 
-**NVMe or host-RAM streaming of G for the solver** (ZeRO-Infinity, arXiv
-2104.07857; FlexGen, arXiv 2303.06865). These work in ML because a large
-batch reuses each weight many times. Here each G entry gets 8r flops per
-inner iteration, about 400 at r = 50, against 8 bytes in fp32. An L4 at
-30 TFLOPS would need about 600 GB/s from storage. NVMe gives 2–10 GB/s and
-PCIe about 25 GB/s. Streaming 49 GB per apply takes 2–25 s, so 10^4 inner
-iterations take 6–70 h. For the certificate, one or two streaming passes are
-fine. With trick 3 they are unnecessary.
-
-**Multi-GPU certification at 7λ** (cuSOLVERMg, cuSOLVERMp, SLATE, FSDP/ZeRO
-sharding). The witness can run anywhere. The residual is trusted code and
-dominates the cost. Option by option:
-
-- AWS lists no on-demand 2 × H100 shape. p5.4xlarge (1 × H100, 80 GB) shows
-  no on-demand price; it appears to be capacity blocks only. The 98 GB
-  complex factor does not fit one H100 anyway.
-- p5.48xlarge (8 × H100) costs $55.04/h. cuSOLVERMp would factor the witness
-  in seconds. That saves about 4 min of a 30–50 min job and costs more than
-  the whole CPU run.
-- L4 and L40S run fp64 at 1/64 rate: 0.47 and 1.4 TFLOPS. Eight L40S
-  (g6e.48xlarge, $30.13/h) roughly match one 96-core CPU at 4× the price.
-- cuSOLVERMg is deprecated in favour of cuSOLVERMp, per the cuSOLVER docs.
-
-**Tensor-parallel dense G across 4 L4s** (Megatron-style row sharding,
-arXiv 1909.08053). A g6.12xlarge (4 × L4, 96 GB, $4.60/h) holds an fp32
-complex G at 12.3 GB per GPU. That gives about 90 ms per inner iteration at
-r = 50. It is the fallback if trick 3 is rejected, but it cannot run the fp64
-end game, so it only moves the f32 phase.
-
-**Shampoo and SOAP** (arXiv 1802.09568, 2409.11321). Their left
-preconditioner is an n × n matrix, which is 78k² here. Their right
-preconditioner, r × r, is what PrecGD supplies with a better-founded choice.
-
-**Nyström-preconditioned CG** (Frangella, Tropp and Udell, SIMAX 2023, arXiv
-2110.02820). It pays only if the end game becomes Newton-CG. Then the
-ρ · A_Vᴴ A_V term of the ALM Hessian has a few huge eigenvalues, the
-fast-decay case Nyström targets. It does not help with LᵀL in the field form.
-That spectrum is Laplacian-like with no fast decay, and multigrid is the
-tool there. Revisit if trick 4 fails to reach δ ≤ 2.3/R.
-
-**Iterative refinement for the SDP itself** (Gleixner, Steffy and Wolter,
-INFORMS JoC 2016 for LP; Mohammadisiahroudi et al., arXiv 2312.11253 for
-SDO). Our warm-started f64 polish already plays this role. A scaled
-correction SDP solved in f32 would need the O(1/δ) entries of F(y) and its
-O(1) near-null part resolved together. f32 cannot do that.
-
-## First experiments for the top three
-
-**E1. Certificate scaling (trick 1).** Owner: certifier.
-
-- Run: time the current certifier on dense synthetic Hermitian blocks at
-  n = 1,000, 2,000 and 4,000, with F(y) shifted so λ_min ≈ 1e-12. Time the
-  existing sparse-supernodal path and `residual_bound` separately. Then time
-  faer's dense LLT with `Par::rayon` and a 64 × 64-tile fixed-order residual
-  prototype on the same blocks. Fit n³ and extrapolate to 78,401.
-- Pass: the blocked path projects to 45 min or less on 96 cores, and its bound
-  matches the current path's to 1e-14 relative at n = 1,000.
-- Fail: the projection is over 2 h. Then a GPU witness (p5.48xlarge) or
-  Ozaki-II becomes worth its cost.
-- Falsifier for the "days" claim: the current residual projects under 6 h.
-- Cost: $0. Each run is under 2 minutes on the desktop. Use a c8a.4xlarge
-  ($0.86/h, about 30 min) if any run exceeds that.
-
-**E2. Residual slack scaling and the Ozaki residual (trick 2).** Owner:
-certifier, with the builder's dense instances.
-
-- Run: certify the builder's dense L = 0.5, 1 and 2 instances (n = 401, 1,601
-  and 6,401 complex) with a y whose F(y) has λ_min near 1e-12. Use the G4
-  dual at L = 0.5 and a y_ν-shifted y elsewhere. Record each slack part
-  separately: margin, assembly, rounding bound, true residual. Do it with the
-  γ_n residual and with a 4-slice Ozaki residual. Also record R at θ = 0 for
-  each L.
-- Pass:
-  - the γ_n rounding bound grows as n^1.5 or faster, which confirms it is
-    over budget at 78k;
-  - the Ozaki bound stays within 10× of the true residual at every n;
-  - R × (Ozaki slack) extrapolated to 7λ stays under 1e-3 of η, using the
-    measured R trend.
-- Fail: R × (true fp64 residual) is already over budget at 7λ. Then no
-  residual trick helps, and R reduction (formulation) comes first.
-- Cost: $0 locally; about $0.50 if L = 2 needs a c8a.4xlarge.
-
-**E3. Kernel-table instance against the PML instance (trick 3).** Owners:
-builder, then solver-rs.
-
-- Run: the builder writes kernel-table versions of the L = 0.5λ and 1λ LDOS
-  instances, plus the SDPA embedding at L = 0.5λ so CSDP and the current
-  certifier run unchanged. Compare:
-  - max |G_table − G_PML| / max |G_PML| (expected about 1e-6);
-  - λ_min(Asym G_table);
-  - the certified bound from CSDP at 0.5λ, and from solver-rs f64 at 1λ, on
-    both instances.
-  solver-rs then checks its FFT apply against the dense table matrix.
-- Pass:
-  - bounds agree to 1e-4 relative at both L;
-  - λ_min(Asym G_table) > −4e-6, so F_ν stays positive definite at θ = 0;
-  - the FFT apply matches the dense table to 1e-13 relative.
-- Fail: the bounds differ by more than 1e-3, or passivity breaks. Then keep
-  the PML G with the LU route (trick 7), and give the certifier a G
-  streamed from disk.
-- Cost: CSDP at L = 0.5 took 7–8 min per instance on a c8a.4xlarge. Two
-  instances plus the L = 1 solver-rs runs fit in about 1 h: about $0.90.
-
-**Next after these.** Trick 4: lowloss-4 at δ_loss = 1e-1 to 1e-4 and G4
-L = 0.5, f64, with and without PrecGD. Pass: inner iterations at
-δ_loss = 1e-4 fall 4× or more at an unchanged certified bound (±1e-6
-relative). Cost: $0 for the tiny fixtures, about $0.10 on a c8a.xlarge for G4.
+1. **Symmetric ladder (builder, $0–3).** Build odd-cell instances at 1, 2 and
+   3λ (41, 81, 121 cells), mirror-averaged. Certify each with sym_ipm.py on the
+   CPU at 1λ–2λ, and on one H100 at 3λ. Falsifier: any certified reduced dual
+   off the full solver's certificate by more than 1e-9 relative.
+2. **Two-block GPU IPM (l1-route owner).** Generalize ldos_ipm_gpu.py's K
+   products and Schur build to a list of blocks, as sym_ipm.py does. Measure 3λ
+   seconds per iteration against the 2.1–2.5 s floor. Pass: at least 3× at 3λ
+   and the same certified value. Then 4λ low loss and 5λ on one H200.
+3. **Completion IPM on the CPU (new owner).** Field coordinates from
+   sparse-ipm/build_field.py, CHOLMOD for S, our own supernodal maxdet
+   completion and projected products, X carried on E′ only. Gates: 0.5λ, 1λ
+   and 2λ certified values within 1e-9 of the dense ones. Test the drift
+   fixes first: refinement of the Schur solve, and X in P coordinates.
+4. **Completion plus symmetry on one GPU.** Schur build from cuDSS or batched
+   sparse solves, cuSOLVER potrf of the 49 GB Schur matrix. Run 7λ Im χ 1e-2
+   first, with a GCD run on the same symmetric instance as the ceiling to beat
+   (on the even-cell instance GCD certifies 50.855664). Falsifier: above 30 s
+   per iteration on one H100.
+5. **Later.** Ozaki ZGEMM, an fp32 Schur factor with refinement, out-of-core
+   Schur tiles at 10λ, and the 3D field form with its surface block.
 
 ## Confidence
 
 | Claim | Confidence | Falsifier |
 |---|---:|---|
-| The current certifier paths need days at n = 78,401 | 0.75 | E1 projects the current residual under 6 h |
-| The fp64 γ_n residual bound exceeds 2.3/R at 7λ for R ≥ 1e9 | 0.6 | E2 measures growth slower than n^1.2, or R at 7λ below 1e8 |
-| An fp32 witness cannot certify within 1e-3 at R ≥ 1e9 | 0.9 | An fp32 factor of a shifted G4 F(y) whose true residual is below 1e-10 · \|\|F\|\| |
-| The kernel-table instance bounds agree with PML to 1e-4 | 0.7 | E3 |
-| The 7λ certificate takes 30–50 min on r7a.24xlarge with tricks 1–3 | 0.5 | E1 and E2 timings extrapolated |
-| PrecGD cuts the lowloss-4 inner iterations 4× or more | 0.35 | The trick-4 experiment |
-| The 5.3 ms gap is mostly syncs and clocks, and the device loop reaches 1.2 ms or less | 0.6 | One nsys run on the L4 (about 20 min, $0.30) |
+| The HKM path runs through full-rank X, so low-rank IPMs cannot follow it | 0.85 | a 1λ or 2λ path with a 1e-6 trace tail at rank below n/10 before gap 1e-4 |
+| The symmetry reduction is exact and cuts per-iteration cost at least 3× at n ≥ 6,000 | 0.9 | step 1 or 2 of the plan |
+| The chordal extension stays near 170 entries per row through 10λ | 0.9 (measured to 10λ) | a real field-form pattern whose CHOLMOD factor is more than 2× this synthetic one |
+| The completion IPM certifies the dense value at 2λ | 0.5 | F3's falsifier |
+| 7λ with symmetry and completion runs under 30 s per iteration on one H100 | 0.5 | plan step 4 |
+| A first 3D slab fits one GPU with symmetry and completion | 0.3 | a measured 3D field-form pattern whose surface clique exceeds 50k per irrep |
+
+## What happened to the 2026-11-02 list
+
+- Blocked threaded certificate, compensated residual: done by the certifier
+  agent. dense-ldos projects to 45–55 min at 7λ, and its proof slack is about
+  1e-12 (HANDOFF, certslack).
+- Kernel-table G: superseded. The solver uses exact FFT products of the
+  Toeplitz part plus a low-rank remainder. The field-form certifier needs no G.
+- PrecGD, device-resident Burer–Monteiro loop, LOBPCG: the low-rank solver
+  stalls on the curvature gap for reasons none of these fix
+  (docs/inner-solve-prior-art.md). PrecGD and LOBPCG were falsified.
 
 ## Sources
 
-Checked 2026-11-02. "Opened" means I read the page or abstract today. Others
-are cited from memory and should be checked before anyone quotes a number
-from them.
+"Opened" means the abstract or text was read on 2026-11-03, by me or by a
+literature subagent whose report is summarized here. "From memory" means not
+re-read today.
 
 Opened:
 
-- NVIDIA, "Unlocking Tensor Core Performance with Floating Point Emulation in
-  cuBLAS", 2025-10-24.
-  https://developer.nvidia.com/blog/unlocking-tensor-core-performance-with-floating-point-emulation-in-cublas/
-- Schwarz et al., "Guaranteed DGEMM Accuracy While Using Reduced Precision
-  Tensor Cores Through Extensions of the Ozaki Scheme", arXiv 2511.13778.
-- Ozaki, Uchino, Imamura, "Ozaki Scheme II", arXiv 2504.08009. Complex
-  follow-up arXiv 2512.08321; FP8 variant and GEMMul8, arXiv 2603.10634.
-- Zhang, Fattahi, Zhang, "Preconditioned Gradient Descent for Overparameterized
-  Nonconvex Burer–Monteiro Factorization with Global Optimality Certification",
-  JMLR 24 (2023), arXiv 2206.03345.
-- cuSOLVER documentation: IRS covers gesv and gels; cuSolverMg is deprecated
-  with a 1-D block-cyclic layout; cuSOLVERMp is recommended.
-  https://docs.nvidia.com/cuda/cusolver/
-- NVIDIA, "Dynamic Control Flow in CUDA Graphs with Conditional Nodes"
-  (search result and summary; CUDA 12.4, updated for 12.8).
-  https://developer.nvidia.com/blog/dynamic-control-flow-in-cuda-graphs-with-conditional-nodes
-- Rump, "Verification of positive definiteness", BIT 46 (2006); Jansson,
-  Chaykin, Keil, "Rigorous error bounds for the optimal value in semidefinite
-  programming", SIAM J. Optim. (2007), doi 10.1137/050622870 (abstract
-  pages only).
-- Mohammadisiahroudi et al., iterative refinement for SDO, arXiv 2312.11253
+- Habibi, Kočvara, Stingl, "Loraine – an interior-point solver for low-rank
+  semidefinite programming", Optim. Methods Softw. 39(6), 2024,
+  doi 10.1080/10556788.2023.2250522; preprint hal-04076509.
+- Chiu, Zhang, "Well-conditioned primal-dual interior-point method for
+  accurate low-rank SDP", arXiv 2407.14013.
+- Zhang, Lavaei, "Modified interior-point method for large-and-sparse
+  low-rank SDPs", CDC 2017, arXiv 1703.10973; "Sparse SDPs with guaranteed
+  near-linear time complexity via dualized clique tree conversion", Math.
+  Prog. 2021, arXiv 1710.03475.
+- Yamashita, Nakata, "Fast implementation for semidefinite programs with
+  positive matrix completion", Optim. Methods Softw. 2015, arXiv 1310.6919.
+- Andersen, Dahl, Vandenberghe, "Implementation of nonsymmetric
+  interior-point methods for linear optimization over sparse matrix cones",
+  Math. Prog. Comp. 2, 2010.
+- Eltved, Dahl, Andersen, "On the robustness and scalability of semidefinite
+  relaxation for optimal power flow problems", Optim. Eng. 2019,
+  arXiv 1806.08620.
+- Aguirre, Cifuentes, Guigues, Monteiro, Nascimento, Sujanani, "cuHALLaR",
+  arXiv 2505.13719.
+- Wang, Hu, "Solving low-rank SDPs via manifold optimization" (ManiSDP),
+  arXiv 2303.01722.
+- Ding, Udell, "On the simplicity and conditioning of low rank semidefinite
+  programs", arXiv 2002.10673.
+- Bellavia, Gondzio, Porcelli, "A relaxed interior point method for low-rank
+  SDP problems with applications to matrix completion", arXiv 1909.06099
   (abstract only).
-- cudarc 0.19.10 source in the local cargo registry: `CudaGraph`, and event
-  tracking only in multi-stream mode.
-- AWS Pricing API, us-east-1 on-demand: r7a.24xlarge $7.30, r7a.12xlarge
-  $3.65, r7a.8xlarge $2.43, r8a.24xlarge $7.67, g6e.12xlarge $10.49,
-  g6e.48xlarge $30.13, g6.12xlarge $4.60, p4d.24xlarge $21.96, p5.48xlarge
-  $55.04; p5.4xlarge has no on-demand price.
+- Huang, Jiang, Song, Tao, Zhang, "Solving SDP faster: a robust IPM framework
+  and efficient implementation", FOCS 2022, arXiv 2101.08208.
+- Toh, "Solving large scale semidefinite programs via an iterative solver on
+  the augmented systems", SIOPT 14, 2004 (abstract).
+- Fujisawa et al., SDPARA at SC'12 (m > 1.48M); IPDPS 2014 (m = 2.33M) search
+  result only.
+- Ozaki, Uchino, Imamura, "Ozaki Scheme II", arXiv 2504.08009. Uchino, Ma,
+  Imamura, Ozaki, Gutsche, Ozaki-II ZGEMM, arXiv 2512.08321. Schwarz et al.,
+  cuBLAS emulated fp64, arXiv 2511.13778.
+- NVIDIA product pages: H200 fp64 34/67 TFLOPS; HGX B200 296 TFLOPS per 8
+  GPUs; HGX B300 10 TFLOPS per 8 GPUs.
+- Chao, Amaolo, Molesky, Rodriguez, arXiv 2504.10469 (abstract); dolphindes
+  docs (mirror and rotational symmetry in its polar solver).
 
 From memory:
 
-- Dao et al., FlashAttention, arXiv 2205.14135. Chen et al., sublinear memory
-  (checkpointing), arXiv 1604.06174.
-- Ozaki, Ogita, Oishi, Rump, Numer. Algorithms 59 (2012). Mukunoki, Ozaki,
-  Ogita, Imamura, ISC 2020. Ogita, Rump, Oishi, "Accurate sum and dot
-  product", SISC 2005.
-- Haidar, Tomov, Dongarra, Higham, SC18. Higham and Pranesh, SISC 2021.
-  Higham and Mary, Acta Numerica 2022.
-- Gates et al., SLATE, SC19. Merrill and Garland, merge-based SpMV, SC16.
-- Tong, Ma, Chi, ScaledGD, JMLR 2021, arXiv 2005.08898. Gupta, Koren, Singer,
-  Shampoo, arXiv 1802.09568. Vyas et al., SOAP, arXiv 2409.11321. Frangella,
-  Tropp, Udell, Nyström PCG, SIMAX 2023, arXiv 2110.02820.
-- Knyazev, LOBPCG, SISC 2001. Musco and Musco, block Krylov, arXiv
-  1504.05477.
-- Rajbhandari et al., ZeRO (arXiv 1910.02054) and ZeRO-Infinity (arXiv
-  2104.07857). Zhao et al., FSDP, arXiv 2304.11277. Shoeybi et al.,
-  Megatron-LM, arXiv 1909.08053. Sheng et al., FlexGen, arXiv 2303.06865.
-- Micikevicius et al., FP8 formats, arXiv 2209.05433. Leviathan, Kalman,
-  Matias, speculative decoding, arXiv 2211.17192. Gleixner, Steffy, Wolter,
-  INFORMS JoC 2016.
+- Fukuda, Kojima, Murota, Nakata, "Exploiting sparsity in semidefinite
+  programming via matrix completion I", SIOPT 11, 2001; Nakata et al., part II,
+  Math. Prog. 95, 2003.
+- Vandenberghe, Andersen, "Chordal graphs and semidefinite optimization",
+  Found. Trends Optim. 2015 (the clique formula for the maxdet completion's
+  inverse factor; verified numerically in completion_ipm.py's self-check).
+- Gatermann, Parrilo, "Symmetry groups, semidefinite programs, and sums of
+  squares", J. Pure Appl. Algebra 192, 2004; de Klerk, EJOR 201, 2010.
+- Toh, Kojima, SIOPT 12, 2002 (conjugate residual on the Schur system).
+- Haidar, Tomov, Dongarra, Higham, SC18; Carson, Higham, GMRES-IR (mixed
+  precision refinement).

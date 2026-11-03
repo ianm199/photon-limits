@@ -1,0 +1,28 @@
+{
+ "cond_T": 6085.136614950448,
+ "nnz_E": 48805,
+ "nnz_Eprime": 143281,
+ "dense": 811801,
+ "max_clique": 268,
+ "n_cliques": 348,
+ "off_pattern_Sf": 2.0053415397451653e-15,
+ "check_agree_on_Eprime": 4.634899145529565e-16,
+ "check_inverse_off_Eprime": 3.1007150268987646e-17,
+ "best_dual_it": 114,
+ "iters": 14,
+ "wall_s": 20.5,
+ "final": {
+  "it": 114,
+  "pobj": 2.7590999786291857,
+  "dobj": 1.846824203243049,
+  "pinf": 16.33582850372195,
+  "dinf": 9.648546545453499e-18,
+  "gap": 0.16273423360525363,
+  "mu": 1.4547930489603952e-12,
+  "wall": 19.94,
+  "stop": "primal_clique_not_pd"
+ },
+ "eta_dual_raw": 2.690682546643616,
+ "eta_primal": 3.5258196701198306,
+ "y_sha256": "d47d35d559005fa2e814a0981b579938f2bd2e782507ea5070cda5d6384cde37"
+}

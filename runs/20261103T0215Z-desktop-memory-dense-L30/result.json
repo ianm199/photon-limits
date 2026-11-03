@@ -1,0 +1,22 @@
+{
+ "spec": "./research/memory/inst/ldos-L30-imchi2.dense.json",
+ "N": 900,
+ "eps": 1e-10,
+ "iters": 80,
+ "wall_s": 89.9,
+ "final": {
+  "it": 79,
+  "pobj": 1.846824200975102,
+  "dobj": 1.846824203245983,
+  "pinf": 5.871997063231072e-10,
+  "dinf": 9.620892164834465e-18,
+  "gap": 4.838200144531777e-10,
+  "mu": 2.521969273454132e-12,
+  "wall": 89.92,
+  "stop": "converged"
+ },
+ "eta_dual_raw": 2.690682546646302,
+ "eta_primal": 2.690676045497309,
+ "trace_X": 70992.86613279856,
+ "y_sha256": "133157c758a1af504df4eb698c7deea7bf6c90f197ff2e1c744545fc06ba9734"
+}
