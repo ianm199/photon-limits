@@ -147,7 +147,7 @@ runs/20261102T213748Z-c8a.16xlarge-sparse-ipm-L2p5-imchi2-eps3e-8.
 ## First design: dual scaling, falsified
 
 The plan was a DSDP-style dual-only method, because it needs only S, which is
-sparse. `sparse-ipm/proto_ds.py` implements it with dense algebra at 0.5λ.
+sparse. `archive/sparse-ipm/proto_ds.py` implements it with dense algebra at 0.5λ.
 Its operators check against brute-force traces: the congruence S_f = Tᴴ S_d T
 to 3e-16, the Schur matrix to 6e-12, the gradient to 4e-16.
 
@@ -170,7 +170,7 @@ side of a primal-dual method rescales it.
 
 ## What runs: HKM with a sparse dual slack
 
-`sparse-ipm/sparse_ipm.py` is ipm/ldos_ipm.py's algorithm (HKM direction,
+`archive/sparse-ipm/sparse_ipm.py` is ipm/ldos_ipm.py's algorithm (HKM direction,
 Mehrotra corrector, infeasible start) in field coordinates:
 
 - S is a scipy sparse matrix with the design-field pattern. CHOLMOD

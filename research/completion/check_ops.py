@@ -5,10 +5,9 @@
 import argparse, json, os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.join(HERE, "..", "..", "sparse-ipm"))
 import numpy as np
 import scipy.sparse as sp
-import sparse_ipm as F
+import field as F
 from chordal import Supernodal, max_step_cliques
 from cipm import CompletionIPM, field_pattern
 

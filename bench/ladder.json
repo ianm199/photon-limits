@@ -187,7 +187,7 @@
         "fast": [
           {
             "id": "maxcut-50",
-            "sdpa": "solver-rs/fixtures/maxcut-50.dat-s",
+            "sdpa": "archive/solver-rs/fixtures/maxcut-50.dat-s",
             "rank": 20,
             "reps": 40000,
             "size": {
@@ -197,7 +197,7 @@
           },
           {
             "id": "maxcut-100",
-            "sdpa": "solver-rs/fixtures/maxcut-100.dat-s",
+            "sdpa": "archive/solver-rs/fixtures/maxcut-100.dat-s",
             "rank": 20,
             "reps": 20000,
             "size": {
@@ -207,7 +207,7 @@
           },
           {
             "id": "maxcut-200",
-            "sdpa": "solver-rs/fixtures/maxcut-200.dat-s",
+            "sdpa": "archive/solver-rs/fixtures/maxcut-200.dat-s",
             "rank": 20,
             "reps": 10000,
             "size": {
@@ -217,7 +217,7 @@
           },
           {
             "id": "maxcut-400",
-            "sdpa": "solver-rs/fixtures/maxcut-400.dat-s",
+            "sdpa": "archive/solver-rs/fixtures/maxcut-400.dat-s",
             "rank": 20,
             "reps": 5000,
             "size": {
@@ -227,7 +227,7 @@
           },
           {
             "id": "phase-50",
-            "sdpa": "solver-rs/fixtures/phase-50.dat-s",
+            "sdpa": "archive/solver-rs/fixtures/phase-50.dat-s",
             "rank": 20,
             "reps": 20000,
             "complex_native": true,
@@ -238,7 +238,7 @@
           },
           {
             "id": "phase-100",
-            "sdpa": "solver-rs/fixtures/phase-100.dat-s",
+            "sdpa": "archive/solver-rs/fixtures/phase-100.dat-s",
             "rank": 20,
             "reps": 10000,
             "complex_native": true,
@@ -249,7 +249,7 @@
           },
           {
             "id": "phase-200",
-            "sdpa": "solver-rs/fixtures/phase-200.dat-s",
+            "sdpa": "archive/solver-rs/fixtures/phase-200.dat-s",
             "rank": 20,
             "reps": 5000,
             "complex_native": true,
@@ -260,7 +260,7 @@
           },
           {
             "id": "phase-400",
-            "sdpa": "solver-rs/fixtures/phase-400.dat-s",
+            "sdpa": "archive/solver-rs/fixtures/phase-400.dat-s",
             "rank": 20,
             "reps": 2000,
             "complex_native": true,

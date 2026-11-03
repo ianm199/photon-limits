@@ -15,11 +15,11 @@ Short answer:
 
 - Instance `g1-modeconv-60x96.dat-s` (sha256 `478da787...`), `cuLoRADS-1.1.0 --phase2Tol 1e-10`, the same arguments
   as the G2 L4 run. Every dual is rescaled by 1/1000 and certified with `certifier/bin/certify`
-  (`pod/g2a/certify_run.py`).
+  (`archive/culorads/g2a/certify_run.py`).
 - Instance `g1-modeconv-120x192.dat-s` (n = 3201, 781 MB), `--phase2Tol 1e-7 --timeSecLimit 300`. These runs
   measure speed only. The solver stops early, so they have no bound and no certificate.
 - `nvidia-smi --query-gpu=utilization.gpu,utilization.memory,memory.used,power.draw,clocks.sm -l 2` ran next to
-  each solve (`pod/g3/run_sampled.sh`, `gpu-util-mem.csv` in each run folder). `utilization.gpu` is the percent of time
+  each solve (`archive/culorads/g3/run_sampled.sh`, `gpu-util-mem.csv` in each run folder). `utilization.gpu` is the percent of time
   a kernel was running. `utilization.memory` is the percent of time the memory interface was reading or writing.
   Both are time fractions and say nothing about how much of peak throughput a kernel reached.
 - Pods: L4 on g6.xlarge ($0.8048/h, EPYC 7R13), L40S on g6e.xlarge ($1.861/h, EPYC 7R13), A10G on g5.xlarge
@@ -146,13 +146,13 @@ iterations). That is a different and easier problem, so read $0.5 as an order-of
 - `bounds_pod.sh down` exits with "is shutting-down, not terminated" after its 5 minute wait on 3 of 4 pods here. The
   pod is already gone. Key pair, security group and ledger line remain undone. Re-run `down` with
   `END_TIME_OVERRIDE=<UTC time the terminate was issued>`. The default would bill to the TTL.
-- `pkill -f` from a `bounds_pod.sh ssh` command line matches its own shell. `pod/g3/run_sampled.sh` stores a PID instead.
+- `pkill -f` from a `bounds_pod.sh ssh` command line matches its own shell. `archive/culorads/g3/run_sampled.sh` stores a PID instead.
 
 ## Runs and spend
 
 Run folders: `runs/20261102T040615Z-L40S-...`, `...T042739Z-L40S-...`, `...T044237Z-A10G-...`, `...T045111Z-A10G-...`,
 `...T050642Z-L4-...`, `...T051431Z-L4-...` (n = 801); `...T052210Z-L4-g1-modeconv-120x192-...`,
-`...T053640Z-L40S-...`, `...T055615Z-A10G-...` (n = 3201). `pod/g3/summarize.py` builds the first table.
+`...T053640Z-L40S-...`, `...T055615Z-A10G-...` (n = 3201). `archive/culorads/g3/summarize.py` builds the first table.
 
 Five pods in slot `g3`, $2.25 in total (L40S $1.07 and $0.41, L4 $0.32, A10G $0.30 and $0.15), against a $6 budget.
 All terminated; no g3 key pairs or security groups remain in us-east-1 or us-east-2.

@@ -48,10 +48,10 @@ jq -s "$NSDP"'
 
 # Anytime certified bound: every solver-rs run folder with checkpoint certificates and timing.
 : > "$out/.anytime.jsonl"
-find "$root/solver-rs/runs" -name certify.jsonl | sort | while read -r cert; do
+find "$root/archive/solver-rs/runs" -name certify.jsonl | sort | while read -r cert; do
   dir="$(dirname "$cert")"
   [ -f "$dir/timing.jsonl" ] || continue
-  run="${dir#"$root/solver-rs/runs/"}"
+  run="${dir#"$root/archive/solver-rs/runs/"}"
   inst="$(jq -r '.instance // .sdpa // .input // empty' "$dir/config.json" 2>/dev/null | xargs -r basename | sed 's/\.dat-s$//' || true)"
   jq -c -n --arg run "$run" --arg inst "$inst" \
      --slurpfile c "$cert" --slurpfile t "$dir/timing.jsonl" '

@@ -1,7 +1,7 @@
 """Builds a component from a git ref or from the working tree into bench's own cache.
 
 Building outside the component's directory keeps bench from touching
-certifier/ or solver-rs/ while other agents edit them, and lets a baseline
+certifier/ or archive/solver-rs/ while other agents edit them, and lets a baseline
 pin committed code while the working tree moves.
 
   ref "worktree"  the component directory as it is on disk now
@@ -24,7 +24,7 @@ from common import BOUNDS, CACHE, sh, tree_sha256
 
 COMPONENTS = {
     "certifier": {"dir": "certifier", "bins": ["certify"], "examples": ["dense_synth"], "features": None},
-    "solver-rs": {"dir": "solver-rs", "bins": ["solver-solve", "solver-bench"], "features": None},
+    "solver-rs": {"dir": "archive/solver-rs", "bins": ["solver-solve", "solver-bench"], "features": None},
 }
 
 RUSTFLAGS = "-C force-frame-pointers=yes"

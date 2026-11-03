@@ -1,6 +1,6 @@
 """Completion interior-point method for the LDOS SDP in design-field coordinates.
 
-The HKM method of ipm/ldos_ipm.py and sparse-ipm/sparse_ipm.py, with the primal
+The HKM method of ipm/ldos_ipm.py and archive/sparse-ipm/sparse_ipm.py, with the primal
 X stored only on a chordal extension E' of the design-field pattern E
 (Fukuda-Kojima-Murota-Nakata; SDPA-C). Wherever the step needs the full X it
 uses the maximum-determinant completion X̂, applied through its sparse inverse
@@ -36,7 +36,6 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.join(HERE, "..", "..", "sparse-ipm"))
 
 import numpy as np  # noqa: E402
 import scipy.linalg as sla  # noqa: E402
@@ -44,7 +43,7 @@ import scipy.sparse as sp  # noqa: E402
 import scipy.sparse.linalg as spla  # noqa: E402
 from sksparse.cholmod import cho_factor  # noqa: E402
 
-import sparse_ipm as F  # noqa: E402
+import field as F  # noqa: E402
 from chordal import Supernodal, max_step_cliques, positions  # noqa: E402
 from amap import AMap  # noqa: E402
 from devops import DevOps  # noqa: E402

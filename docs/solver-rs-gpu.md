@@ -1,6 +1,6 @@
 # solver-rs on the GPU (task 3)
 
-2026-11-02, one NVIDIA L4 (g6.xlarge, driver 595.112.07). Code: `solver-rs/src/gpu.rs`,
+2026-11-02, one NVIDIA L4 (g6.xlarge, driver 595.112.07). Code: `archive/solver-rs/src/gpu.rs`,
 built with `cargo build --release --features gpu`. Runs: `runs/20261102T0343*-g6.xlarge-*`
 and `runs/20261102T0346*-g6.xlarge-*`.
 

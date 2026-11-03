@@ -5,7 +5,7 @@
 #   bounds_pod.sh check [type] [ttl]                 # run `up`'s guards only; launches nothing
 #   bounds_pod.sh status                             # every slot
 #   bounds_pod.sh ssh [command...]
-#   bounds_pod.sh install                            # cuLoRADS v1.1.0 and cuHALLaR on the pod, with their self-tests
+#   bounds_pod.sh install                            # cuLoRADS v1.1.0 and cuHALLaR on the pod, with their self-tests (archived route, archive/culorads)
 #   bounds_pod.sh push <files...>                    # to /workspace/in/ on the pod
 #   bounds_pod.sh solve <culorads|cuhallar> <instance.dat-s> <run-label> [extra solver args]
 #   bounds_pod.sh pull                               # pod runs into runs/
@@ -187,7 +187,7 @@ case "${1:-}" in
   install)
     need_pod
     rsh "sudo mkdir -p /workspace && sudo chown ubuntu /workspace && mkdir -p /workspace/in /workspace/runs /workspace/logs"
-    rsync -az -e "ssh ${SSH_OPTS[*]}" "$HERE/remote/" "ubuntu@$(ip):/workspace/bin/"
+    rsync -az -e "ssh ${SSH_OPTS[*]}" "$ROOT/archive/culorads/remote/" "ubuntu@$(ip):/workspace/bin/"
     rsh "SOLVERS=${SOLVERS:-both} bash /workspace/bin/install.sh" 2>&1 | tee "$STATE_DIR/install.$(date -u +%Y%m%dT%H%M%SZ).log"
     ;;
   solve)
@@ -199,7 +199,7 @@ case "${1:-}" in
       rsh "mkdir -p /workspace/in"
       rsync -az -e "ssh ${SSH_OPTS[*]}" "$INSTANCE" "ubuntu@$(ip):/workspace/in/$BASE"
     fi
-    rsync -az -e "ssh ${SSH_OPTS[*]}" "$HERE/remote/" "ubuntu@$(ip):/workspace/bin/"
+    rsync -az -e "ssh ${SSH_OPTS[*]}" "$ROOT/archive/culorads/remote/" "ubuntu@$(ip):/workspace/bin/"
     ARGS=; [[ $# -gt 0 ]] && ARGS=$(printf '%q ' "$@")
     rsh "TIME_LIMIT=$TIME_LIMIT bash /workspace/bin/solve.sh $SOLVER /workspace/in/$(printf %q "$BASE") $(printf %q "$LABEL") $ARGS" 2>&1 | tee -a "$STATE_DIR/solve.log"
     ;;

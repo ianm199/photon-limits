@@ -26,16 +26,16 @@ case "${1:-}" in
     tmp=$(mktemp -d)
     mkdir -p "$tmp/bounds"
     if [ "$ref" = worktree ]; then
-      tar -C "$BOUNDS" -cf - --exclude=target --exclude=target-dev --exclude=runs certifier solver-rs | tar -C "$tmp/bounds" -xf -
+      tar -C "$BOUNDS" -cf - --exclude=target --exclude=target-dev --exclude=runs certifier archive/solver-rs | tar -C "$tmp/bounds" -xf -
     else
-      for c in certifier solver-rs; do
+      for c in certifier archive/solver-rs; do
         git -C "$BOUNDS" archive "$ref" -- "$c" | tar -C "$tmp/bounds" -xf -
       done
     fi
     tar -C "$BOUNDS" -cf - --exclude=.cache --exclude=results --exclude=__pycache__ bench | tar -C "$tmp/bounds" -xf -
     sha=$(git -C "$BOUNDS" rev-parse HEAD)
     dc=$(git -C "$BOUNDS" status --porcelain -- certifier | grep -q . && echo true || echo false)
-    ds=$(git -C "$BOUNDS" status --porcelain -- solver-rs | grep -q . && echo true || echo false)
+    ds=$(git -C "$BOUNDS" status --porcelain -- archive/solver-rs | grep -q . && echo true || echo false)
     [ "$ref" = worktree ] || { sha=$(git -C "$BOUNDS" rev-parse "$ref"); dc=false; ds=false; }
     printf '{"certifier": {"git_sha": "%s", "ref": "%s", "dirty": %s}, "solver-rs": {"git_sha": "%s", "ref": "%s", "dirty": %s}}\n' \
       "$sha" "$ref" "$dc" "$sha" "$ref" "$ds" > "$tmp/bounds/bench-source.json"
@@ -50,7 +50,7 @@ case "${1:-}" in
       sudo sysctl -q kernel.perf_event_paranoid=1 || true
       command -v cargo >/dev/null || { curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal >/dev/null; }
       . "$HOME/.cargo/env"
-      for c in certifier solver-rs; do (cd bounds/$c && cargo build --release -q); done
+      for c in certifier archive/solver-rs; do (cd bounds/$c && cargo build --release -q); done
       command -v perf >/dev/null && echo "perf: $(perf --version)" || echo "perf: unavailable (phases fall back to total wall)"'
     ;;
   sync)

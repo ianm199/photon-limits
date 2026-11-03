@@ -3,7 +3,7 @@
 2026-11-01, updated 2026-11-02 with the main session's G1/G2 results and two
 CPU pod experiments ($0.04 in all). Ian approved first class on 2026-11-02.
 Design in `solver-design.md`. Full tables in `solver-rs-conformance.md`.
-Runs in `solver-rs/runs/` and `runs/*-solver-rs-polish-*`.
+Runs in `archive/solver-rs/runs/` and `runs/*-solver-rs-polish-*`.
 
 ## Recommendation, revised 2026-11-02
 
@@ -17,7 +17,7 @@ their main value. Both falsifiers I named fired:
 - **cuLoRADS with tight tolerance passes G2 alone.** With `--phase2Tol 1e-10`
   it certifies 0.978666 in 361 s on the L4. With 1e-8 it certifies 0.978709.
   The earlier "83,849" came from reading cuLoRADS's dual without its 1000×
-  rescale (`pod/CONVENTIONS.md`). Rescaled, the default-tolerance run
+  rescale (`archive/culorads/CONVENTIONS.md`). Rescaled, the default-tolerance run
   certifies 83.85. That is still useless, but not five orders off.
 - **The weighted identity direction does not shrink R.** The relaxation
   contains points with tr X = 2278 (α² = 1770), so R_X alone is about 2300
@@ -156,12 +156,12 @@ product G·V. On small sparse problems, L-BFGS vector work and the dense
 eigensolve dominate. Both are cheap on a GPU.
 
 The dense GEMM path for dense blocks cut the G1 outer product 4× and S·V
-2.5×. Evidence: `solver-rs/runs/bench-g1.jsonl`.
+2.5×. Evidence: `archive/solver-rs/runs/bench-g1.jsonl`.
 
 ## Complex-native saving
 
 All four kernels at matched rank: r complex columns against 2r real ones.
-Best of 3 runs. Evidence: `solver-rs/runs/bench-phase.jsonl`.
+Best of 3 runs. Evidence: `archive/solver-rs/runs/bench-phase.jsonl`.
 
 | n (complex) | rank | flops ratio | time ratio, f64 | factor memory | operator memory |
 |---:|---:|---:|---:|---:|---:|
@@ -280,5 +280,5 @@ What solver-rs buys over cuLoRADS:
    `g1-formulation-questions.md`. A bounds expert should check both. The
    second also gives the block Hermitian structure, which is where
    complex-native pays.
-2. **Ledger.** Pod runs are ledgered. Desktop CPU runs in `solver-rs/runs/`
+2. **Ledger.** Pod runs are ledgered. Desktop CPU runs in `archive/solver-rs/runs/`
    are not, which matches the builder's practice for desktop solves.

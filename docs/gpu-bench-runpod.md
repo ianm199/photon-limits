@@ -134,7 +134,7 @@ toolchain, so the HANDOFF rule (copy, don't rebuild) holds.
   - `…-solver-bench-gpu` (fixed rank)
   - `…-solver-rs-nsys` (`prof.nsys-rep`, `stats_*.csv`)
   - `…-solver-rs-ncu` (the refusal)
-- Each solve folder has `summary-bench.json` from `pod/gpu_bench/summarize.py`.
-- Driver: `pod/gpu_bench/remote.sh` (setup, solve, bench, nsys, ncu).
+- Each solve folder has `summary-bench.json` from `archive/gpu_bench/summarize.py`.
+- Driver: `archive/gpu_bench/remote.sh` (setup, solve, bench, nsys, ncu).
 - Pod cost: H100 19 min $1.30, A100 12 min $0.35, L40S 12 min $0.21. The
   total is $1.86.

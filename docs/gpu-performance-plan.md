@@ -159,7 +159,7 @@ exact in fp64. It halves the 5.2 GB per two-loop.
 
 1. **Hot-row fix** (solver session). cuSPARSE CSR ALG2 through cudarc's
    cusparse sys bindings would be a deterministic drop-in at 0.36 ms against
-   34 ms on the H100. Rerun pod/gpu_bench on L40S, A100 and H100 after it lands.
+   34 ms on the H100. Rerun archive/gpu_bench on L40S, A100 and H100 after it lands.
    That run checks the post-fix baselines above.
 2. **Device-resident inner loop (item 1), right after the hot-row fix.** It is
    the largest remaining term on every GPU after the fix. Item 3 and the whole

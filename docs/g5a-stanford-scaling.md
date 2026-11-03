@@ -280,7 +280,7 @@ The final total is in HANDOFF.
   `build [--timing-R]`. R values live in `builder/modeconv_scale_cases.json`.
 - `builder/modeconv_scale_design.py`: `eval`, `transfer`, `lbfgs`, `blocker`,
   `gradcheck`.
-- `pod/g5a/`: `rs_gpu.sh` (one solver-rs solve per pod),
+- `archive/g5a/`: `rs_gpu.sh` (one solver-rs solve per pod),
   `culorads_pod.sh`, `gpu_queue.sh`, `run_info.py`, `null_polish_fast.py`
   (with `--zero` to pin the trace multiplier) and `polish.sh`.
 - Runs: `runs/20261102T02*` to `runs/20261102T07*` with `g5a`, `120x192`,

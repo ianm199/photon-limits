@@ -1,7 +1,7 @@
 # solver-rs: matrix-free Green's operator for the g1 family
 
-2026-11-02. Code: `solver-rs/src/green.rs` (physics), `solver-rs/src/green_op.rs`
-(SDP), `solver-rs/scripts/export_green.py` (description export, run under
+2026-11-02. Code: `archive/solver-rs/src/green.rs` (physics), `archive/solver-rs/src/green_op.rs`
+(SDP), `archive/solver-rs/scripts/export_green.py` (description export, run under
 `builder/env.sh`, builder code unchanged). Runs: `runs/20261102T02*-c8a.4xlarge-*`.
 
 ## What it computes

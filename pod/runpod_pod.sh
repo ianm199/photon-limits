@@ -7,7 +7,7 @@
 #   runpod_pod.sh status                           # every photonics-bounds pod, balance, local slots
 #   runpod_pod.sh ssh [command...]
 #   runpod_pod.sh push <files...>                  # to /workspace/in/ on the pod
-#   runpod_pod.sh install                          # cuLoRADS and cuHALLaR, same remote/install.sh as the AWS pods
+#   runpod_pod.sh install                          # cuLoRADS and cuHALLaR (archived route, archive/culorads/remote)
 #   runpod_pod.sh pull                             # pod runs into runs/
 #   runpod_pod.sh down                             # delete the pod, write the ledger line
 #
@@ -236,7 +236,7 @@ case "${1:-}" in
   install)
     need_pod
     rsh "mkdir -p /workspace/in /workspace/runs /workspace/logs"
-    rsync -az -e "ssh ${SSH_OPTS[*]}" "$HERE/remote/" "root@$PUBLIC_IP:/workspace/bin/"
+    rsync -az -e "ssh ${SSH_OPTS[*]}" "$ROOT/archive/culorads/remote/" "root@$PUBLIC_IP:/workspace/bin/"
     rsh "SOLVERS=${SOLVERS:-both} bash /workspace/bin/install.sh" 2>&1 | tee "$STATE_DIR/install.$(date -u +%Y%m%dT%H%M%SZ).log"
     ;;
   pull)

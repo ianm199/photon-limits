@@ -8,7 +8,7 @@ The hot-row fix (dc130be) passed its falsifier. Wall time per inner iteration is
 2. **Use a structured operator.** Each pixel constraint is a row of G, and the dense normalization row is a low-rank Gram matrix, so each inner iteration becomes two fp64 GEMMs.
    - Falsifier: G extracted from the G1 file must match the sparse operator to 1e-13.
 
-After step 2, rerun the three-GPU benchmark with pod/gpu_bench/remote.sh. That run decides whether we move off the L40S.
+After step 2, rerun the three-GPU benchmark with archive/gpu_bench/remote.sh. That run decides whether we move off the L40S.
 
 The 1560 px inner-solve failure, which matches L1, belongs to the inner-solve research agent. Its route lands in docs/l1-ldos-route.md.
 

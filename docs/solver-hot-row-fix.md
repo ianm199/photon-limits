@@ -25,7 +25,7 @@ Pick whichever is cleanest:
 
 1. Micro-benchmark that kernel at n = 801 and n = 3201, before and after.
 2. Falsifier: splitting the row must cut that kernel's time about 10×. If it doesn't, the diagnosis is wrong.
-3. Repeat the 300 s L40S benchmark (`pod/gpu_bench/remote.sh`) and report ms per inner iteration before and after. Then rerun the A100 and H100, since the fix may make them worth it again.
+3. Repeat the 300 s L40S benchmark (`archive/gpu_bench/remote.sh`) and report ms per inner iteration before and after. Then rerun the A100 and H100, since the fix may make them worth it again.
 4. Check whether solver-ldos has the same hot-row shape, likely in its normalization row.
 
 ## Result (solver-rs dc130be, AWS g6e.xlarge L40S, 2026-11-02)
@@ -40,7 +40,7 @@ Micro-benchmark (`solver-bench-gpu sdpa --precision f64 --reps 30`, `runs/micro/
 | 3201 | 41 | 35.1 ms | 1.51 ms | 41.1 → 7.55 ms |
 | 3201 | 81 | 35.1 ms | 1.51 ms | 45.5 → 12.0 ms |
 
-300 s cold solve (`pod/gpu_bench/remote.sh solve 300`, runs/20261102T171055Z-… before, runs/20261102T171636Z-… after):
+300 s cold solve (`archive/gpu_bench/remote.sh solve 300`, runs/20261102T171055Z-… before, runs/20261102T171636Z-… after):
 
 | | before | after |
 |---|---|---|
