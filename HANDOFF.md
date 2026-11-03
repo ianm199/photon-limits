@@ -20,6 +20,7 @@ Archived code does not run as part of any current route.
 | gcd/ | active | Fast GCD (Princeton's few-constraint method) on CPU, or on GPU through cuDSS; stock calibration scripts |
 | pod/ | active | AWS and Runpod pod lifecycle, spend ledger, run watcher |
 | bench/ | active | Cost and growth-rate harness |
+| check.sh, check/ | active | The pre-commit regression check and its golden traces |
 | env/ | active | env/sparse.sh: Python with CHOLMOD (scikit-sparse) for the field builder, the completion IPM and fast GCD |
 | research/memory/ | reference | Memory-wall prototypes (sym_ipm.py, completion_ipm.py, path_spectra.py) and the odd-cell instance specs behind the mirror certificates |
 | rmath/ | reference | R reduction, null-space polish and strict-feasibility studies behind the G1 and G4 certificates |
@@ -71,6 +72,11 @@ Canonical commands, from this directory:
   old path and its flag are deleted in the same piece of work. A loser is deleted, with one line in the
   relevant doc saying why. Flags that stay select a real mode (memory, precision, symmetry, device) or set
   a parameter. The list for ipm/ldos_ipm_gpu.py is in docs/l1-ldos-route.md, "Solver options".
+- Every solver or builder change runs `./check.sh` before its commit (about 1 minute on the desktop, CPU only:
+  all three solvers certify 0.5λ, the two interior-point solvers iterate-match 1λ, fast GCD certifies 1λ).
+  A change to an iteration also runs `./check.sh --full` (about 4 minutes, niced; 1λ solved and certified
+  by all three). A failing check blocks the commit. After an intended change to the first iterations,
+  rewrite check/golden/ with `./check.sh --write-golden` in the same commit and say why in its message.
 
 ### Runpod pods
 - Launch: `BOUNDS_POD_SLOT=<slot> pod/runpod_pod.sh up ["NVIDIA H100 80GB HBM3"] [ttl-min]`, then `ssh`, `push`, `pull`, `down`, `status`, `check` (guards only), `gpus` (secure-cloud ids, $/hr, stock). Same slot, cap and ledger rules as `bounds_pod.sh`: state in pod/.secrets/runpod-<slot>.env, pod name photonics-bounds-<slot>, ledger lines carry `"provider":"runpod"`. Each script counts the other's live slots against the $200 cap. The H100 SXM is $3.99/hr secure on-demand.
