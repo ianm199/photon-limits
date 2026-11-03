@@ -1,5 +1,7 @@
 # solver-rs on the GPU (task 3)
 
+> Archived 2026-11-03 with solver-rs (now archive/solver-rs): its inner L-BFGS stalls on LDOS past 0.5λ (docs/inner-solve-prior-art.md). Current solvers: ipm/, completion/, gcd/ (README.md).
+
 2026-11-02, one NVIDIA L4 (g6.xlarge, driver 595.112.07). Code: `archive/solver-rs/src/gpu.rs`,
 built with `cargo build --release --features gpu`. Runs: `runs/20261102T0343*-g6.xlarge-*`
 and `runs/20261102T0346*-g6.xlarge-*`.

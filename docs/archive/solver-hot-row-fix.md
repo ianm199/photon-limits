@@ -1,6 +1,8 @@
 # solver-rs: split the hot SpMV row
 
-The RunPod GPU benchmark (docs/gpu-bench-runpod.md, commit 3224c7d) found one bottleneck. Fix it next, without stopping an in-flight run.
+> Archived 2026-11-03 with solver-rs (now archive/solver-rs): its inner L-BFGS stalls on LDOS past 0.5λ (docs/inner-solve-prior-art.md). Current solvers: ipm/, completion/, gcd/ (README.md).
+
+The RunPod GPU benchmark (docs/archive/gpu-bench-runpod.md, commit 3224c7d) found one bottleneck. Fix it next, without stopping an in-flight run.
 
 ## Finding
 

@@ -1,5 +1,7 @@
 # solver-rs: matrix-free Green's operator for the g1 family
 
+> Archived 2026-11-03 with solver-rs (now archive/solver-rs): its inner L-BFGS stalls on LDOS past 0.5λ (docs/inner-solve-prior-art.md). Current solvers: ipm/, completion/, gcd/ (README.md).
+
 2026-11-02. Code: `archive/solver-rs/src/green.rs` (physics), `archive/solver-rs/src/green_op.rs`
 (SDP), `archive/solver-rs/scripts/export_green.py` (description export, run under
 `builder/env.sh`, builder code unchanged). Runs: `runs/20261102T02*-c8a.4xlarge-*`.

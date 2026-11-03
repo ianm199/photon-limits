@@ -1,5 +1,7 @@
 # solver-rs inner step on L40S, A100 and H100 (Runpod)
 
+> Archived 2026-11-03 with solver-rs (now archive/solver-rs): its inner L-BFGS stalls on LDOS past 0.5λ (docs/inner-solve-prior-art.md). Current solvers: ipm/, completion/, gcd/ (README.md). GPU choice for the current solvers: docs/l1-ldos-route.md and docs/gcd-fast.md.
+
 2026-11-02. solver-rs 188ffb2, f64, instance g1-modeconv-120x192 (n = 3201,
 20.5M entries, sha256 84904720…). Question: are faster GPUs worth paying for, or
 is the code the lever?

@@ -1,5 +1,7 @@
 # solver-rs design
 
+> Archived 2026-11-03 with solver-rs (now archive/solver-rs): its inner L-BFGS stalls on LDOS past 0.5λ (docs/inner-solve-prior-art.md). Current solvers: ipm/, completion/, gcd/ (README.md).
+
 `solver-rs` is a Rust low-rank SDP solver for the bounds project. It exists to
 test one question: does a solver that knows photonic structure beat running
 cuLoRADS on the SDPA file? This document fixes the algorithm, the operator
@@ -149,7 +151,7 @@ complex entry costs one complex multiply-add per rank column (8 flops on
 n×r). The embedding costs four real entries per complex entry on 2n×2r, 16
 flops. The expected saving is 2× in flops and 2× in factor memory, plus a
 smaller Pataki cap (r² ≤ m against r(r+1)/2 ≤ m on twice the dimension).
-`docs/solver-rs-decision.md` reports the measured saving.
+`docs/archive/solver-rs-decision.md` reports the measured saving.
 
 ## Precision
 

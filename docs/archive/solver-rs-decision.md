@@ -1,8 +1,10 @@
 # solver-rs: make it first class?
 
+> Archived 2026-11-03 with solver-rs (now archive/solver-rs): its inner L-BFGS stalls on LDOS past 0.5λ (docs/inner-solve-prior-art.md). Current solvers: ipm/, completion/, gcd/ (README.md).
+
 2026-11-01, updated 2026-11-02 with the main session's G1/G2 results and two
 CPU pod experiments ($0.04 in all). Ian approved first class on 2026-11-02.
-Design in `solver-design.md`. Full tables in `solver-rs-conformance.md`.
+Design in `docs/archive/solver-design.md`. Full tables in `docs/archive/solver-rs-conformance.md`.
 Runs in `archive/solver-rs/runs/` and `runs/*-solver-rs-polish-*`.
 
 ## Recommendation, revised 2026-11-02
@@ -46,16 +48,16 @@ iterates were re-certified on the desktop and matched the pods' results to
 - The "plateau" near 0.97917–0.97932 in the runs above was mostly a stopping
   artifact. Those runs used residual tolerance 1e-6 and stopped on
   "converged" while δ ≈ 2e-8. Rerun at tolerance 1e-9 (c8a.4xlarge,
-  `solver-rs-matrix-free.md`), a cold f64 run certifies **0.9786467** (1.8e-6
+  `docs/archive/solver-rs-matrix-free.md`), a cold f64 run certifies **0.9786467** (1.8e-6
   above CSDP) in 171 s on one core. The polish of the 1e-8 cuLoRADS dual
   certifies 0.9786461. Bound and polish runs should use tolerance 1e-9.
 - Fix shipped: the warm-start dual is now iteration 0 of the best-iterate
   tracking. A polish can no longer return a worse predicted bound than it was
   given (test `polish_keeps_a_good_input`).
 
-The matrix-free Green's operator (`solver-rs-matrix-free.md`) reproduces the
+The matrix-free Green's operator (`docs/archive/solver-rs-matrix-free.md`) reproduces the
 file-based G1 bound: 0.9786470 cold, against 0.9786467 from the file. Its
-operator agrees with the SDPA file to 1e-15 (GPU results: `solver-rs-gpu.md`). But its per-iteration cost is
+operator agrees with the SDPA file to 1e-15 (GPU results: `docs/archive/solver-rs-gpu.md`). But its per-iteration cost is
 60–350× a stored dense G_design at 400–6,400 pixels, because every apply
 re-solves the waveguide background. So the matrix-free case for solver-rs now
 rests on the field formulation (`sparse-certificate.md`), not on the Green's
@@ -82,7 +84,7 @@ operator.
 
 ## Conformance
 
-Summary of `solver-rs-conformance.md`, which covers 16 instances. CSDP's y
+Summary of `docs/archive/solver-rs-conformance.md`, which covers 16 instances. CSDP's y
 goes through the same certifier as ours.
 
 | Case | solver-rs f64 certified, rel. to reference | CSDP certified, rel. | LoRADS / cuLoRADS (not certified unless stated) |
@@ -113,7 +115,7 @@ difference is the certifier's proof slack.
 
 So the solver can stop when the predicted certified bound reaches the target,
 then confirm with one certifier call. This is option 4 of
-`certification-cost.md`, and it needs no new data. The same prediction
+`docs/archive/certification-cost.md`, and it needs no new data. The same prediction
 explains why G1's anytime bound oscillates between 0.9797 and 0.9817: δ moves
 between 4.5e-7 and 1.3e-6, and R = 2300 multiplies it. The running best is
 the anytime certified bound.

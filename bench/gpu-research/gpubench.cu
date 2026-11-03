@@ -1,4 +1,4 @@
-// Micro-benchmarks for docs/gpu-performance-plan.md. One JSON object per line on stdout.
+// Micro-benchmarks for docs/archive/gpu-performance-plan.md. One JSON object per line on stdout.
 //
 //   gemm      fp64 GEMM at solver-rs shapes, native and cuBLAS fixed-point emulation (Ozaki), plus f32
 //             outer:  X(n x n) = U V^T, k = r            (today's dense-block outer product)

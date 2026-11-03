@@ -1,6 +1,8 @@
 # solver-rs: next two steps
 
-The hot-row fix (dc130be) passed its falsifier. Wall time per inner iteration is now mostly on the host: about 18.4 ms on the L40S at n = 3201, against 8.5 ms of device work. docs/gpu-performance-plan.md (368195c) has the measurements behind the order below.
+> Archived 2026-11-03 with solver-rs (now archive/solver-rs): its inner L-BFGS stalls on LDOS past 0.5λ (docs/inner-solve-prior-art.md). Current solvers: ipm/, completion/, gcd/ (README.md).
+
+The hot-row fix (dc130be) passed its falsifier. Wall time per inner iteration is now mostly on the host: about 18.4 ms on the L40S at n = 3201, against 8.5 ms of device work. docs/archive/gpu-performance-plan.md (368195c) has the measurements behind the order below.
 
 1. **Move the L-BFGS inner loop onto the device.** A device two-loop step measured 0.13 to 0.25 ms, against 5.5 to 7.8 ms on one host thread.
    - Falsifier: the host gap per inner iteration on an H100 stays above 1 ms after the move.

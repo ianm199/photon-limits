@@ -59,10 +59,12 @@ correction (R never enters).
   exact pixel-level Shor relaxation. The audit (docs/correctness-audit.md,
   commit dbdd8a2) found their setup identical to ours. Their own code,
   dolphindes, gives 4.5955 for it, which sits above our optimum as a valid
-  dual must. Their Fig. 2a point, about 4.37, sits below both. The audit's
-  explanation (confidence 0.85) is that their GCD accepted a multiplier at
-  which the dual matrix was slightly indefinite. Our 0.5λ value matched
-  theirs (1.6538 against 1.66 ± 0.03).
+  dual must. Their Fig. 2a point, about 4.37, sits below both. No stated
+  setting and no public code reproduces it. A change to the 1λ point alone,
+  such as a design square one pixel short, fits both published points
+  (docs/correctness-audit.md, "Follow-up 2: why the Fig. 2a 1λ point sits at
+  4.37", confidence 0.9). Our 0.5λ value matched theirs (1.6538 against
+  1.66 ± 0.03).
 
 Certificates (certifier source_sha256 dd2c2508…, unchanged):
 

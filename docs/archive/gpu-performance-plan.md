@@ -1,7 +1,9 @@
 # GPU performance plan for solver-rs
 
+> Archived 2026-11-03 with solver-rs (now archive/solver-rs): its inner L-BFGS stalls on LDOS past 0.5λ (docs/inner-solve-prior-art.md). Current solvers: ipm/, completion/, gcd/ (README.md). GPU choice for the current solvers: docs/l1-ldos-route.md and docs/gcd-fast.md.
+
 2026-11-02. Scope: what to build after the hot-row SpMV fix
-(solver-hot-row-fix.md), in what order, and on which GPU. No solver-rs source
+(docs/archive/solver-hot-row-fix.md), in what order, and on which GPU. No solver-rs source
 changed. Micro-benchmarks: bench/gpu-research/gpubench.cu, run on Runpod H100
 SXM, A100 SXM and RTX PRO 6000 Blackwell Server (the L40S had no stock all
 session). Results: runs/20261102T171905Z-H100-80GB-HBM3-gpu-research,

@@ -1,5 +1,7 @@
 # PrecGD in solver-rs (ml-systems-tricks #4)
 
+> Archived 2026-11-03 with solver-rs (now archive/solver-rs): its inner L-BFGS stalls on LDOS past 0.5λ (docs/inner-solve-prior-art.md). Current solvers: ipm/, completion/, gcd/ (README.md).
+
 2026-11-02, desktop, $0. Flag `--precgd` (with `--precgd-eta`) in `solver-solve`
 and `solver-ldos`; off by default.
 

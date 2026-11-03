@@ -328,7 +328,7 @@ Confidence 0.5.
   native (arXiv 2504.08009). Emulated ZGEMM reaches 99–136 TFLOPS on GH200 and
   4.0–5.6× native on B200 (arXiv 2512.08321). B300 has about 1.2 TFLOPS of
   native fp64, so emulation is the only fp64 path there. cuBLAS's own fp64
-  emulation lost at our skinny shapes on H100/A100 (docs/gpu-performance-plan.md),
+  emulation lost at our skinny shapes on H100/A100 (docs/archive/gpu-performance-plan.md),
   so the gain needs square GEMMs.
 - **fp32 Schur Cholesky with refinement.** On H100 fp32 non-tensor and fp64
   tensor peaks are both about 67 TFLOPS, so there is no gain there. On L40S or
