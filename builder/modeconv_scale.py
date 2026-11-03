@@ -49,6 +49,8 @@ CASES = {
     "120x192": dict(name="g1-modeconv-120x192", n=120, d_size=1 / 3, b_scale=512.0),
     "60x96-d2": dict(name="g1-modeconv-60x96-d2", n=60, d_size=2 / 3, b_scale=512.0),
     "60x96-d3": dict(name="g1-modeconv-60x96-d3", n=60, d_size=1.0, b_scale=512.0),
+    "30x48-d2": dict(name="g1-modeconv-30x48-d2", n=30, d_size=2 / 3, b_scale=256.0),
+    "30x48-d3": dict(name="g1-modeconv-30x48-d3", n=30, d_size=1.0, b_scale=256.0),
 }
 
 
