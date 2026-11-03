@@ -27,8 +27,15 @@ from scipy.optimize import minimize
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "builder"))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from modeconv_scale_design import log_transmission, objective, problem, purity, read_theta, write_theta  # noqa: E402
+from modeconv_scale_design import log_transmission, objective, problem, purity, read_theta, solve, write_theta  # noqa: E402
 from transmission import reference_power, straight_waveguide, transmission  # noqa: E402
+
+
+def stored_ratio(p, th):
+    """S = ||y||^2 / ||z_t||^2, the quantity the --cap row of builder/modeconv_floor.py bounds."""
+    _, z, zt = solve(p, th)
+    y = th * z
+    return float(np.vdot(y, y).real / np.vdot(zt, zt).real)
 
 
 def penalized(p, tau, p_ref, beta, bin_beta=0.0):
@@ -83,7 +90,8 @@ def main():
         rows.append(dict(stage=f"floor beta {beta:g}", purity=purity(p, th), T=transmission(p, th, p_ref)))
     best_gray = th.copy()
     out = dict(case=a.case, tau=a.tau, start=start, pixels=len(th), P_ref=p_ref,
-               purity_gray=purity(p, best_gray), T_gray=transmission(p, best_gray, p_ref))
+               purity_gray=purity(p, best_gray), T_gray=transmission(p, best_gray, p_ref),
+               S_gray=stored_ratio(p, best_gray))
     write_theta(a.out, best_gray)
     if a.binarize:
         best, best_th = -1.0, None
@@ -95,7 +103,8 @@ def main():
             if Tb >= a.tau and pb > best:
                 best, best_th = pb, tb
         if best_th is not None:
-            out |= dict(purity_binary=purity(p, best_th), T_binary=transmission(p, best_th, p_ref))
+            out |= dict(purity_binary=purity(p, best_th), T_binary=transmission(p, best_th, p_ref),
+                        S_binary=stored_ratio(p, best_th))
             write_theta(a.out.replace(".txt", "-binary.txt"), best_th)
         else:
             out |= dict(purity_binary=None, T_binary=None)

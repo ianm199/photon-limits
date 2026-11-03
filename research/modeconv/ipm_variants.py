@@ -33,6 +33,7 @@ def main():
     ap.add_argument("--d-size", required=True)
     ap.add_argument("--tau", type=float, default=0.1)
     ap.add_argument("--b-scale", type=float)
+    ap.add_argument("--cap", type=float)
     ap.add_argument("--x0", type=float, default=100.0)
     ap.add_argument("--max-iter", type=int, default=250)
     ap.add_argument("--variant", nargs="+", default=["base"])
@@ -41,7 +42,7 @@ def main():
     a = ap.parse_args()
     a.phase = True
     d, _, _, _, K = mf.setup(a)
-    m_, sizes, c, ent = mf.arrays(d, K, True, "main")
+    m_, sizes, c, ent = mf.arrays(d, K, True, "main", cap=a.cap)
     full = sdpa_ipm.Problem(m_, sizes, c, ent, fix_zero=[m_])
     blk = block_ipm.Block(full.n, full.m, full.R, full.k, full.U, full.D, full.F0)
     pr = block_ipm.Problem([blk], full.b, full.AL, full.f0, eps=1e-9)

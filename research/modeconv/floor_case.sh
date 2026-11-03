@@ -7,9 +7,10 @@
 #
 # Env: BUILD_PY (default "builder/env.sh python3"), PY (default pod/py.sh), CERT (default
 # certifier/bin/certify), THREADS (default 8), TIME_LIMIT (s per solve, default 3000), MAIN_X0
-# (default 100), AUX_X0 (default 10), AUX_Z (an aux dual already padded with z_nu = 0, e.g. from a
+# (default 100), MAX_ITER (main solve, default 200), AUX_X0 (default 10), AUX_Z (an aux dual already padded with z_nu = 0, e.g. from a
 # smaller tau of the same case; skips the aux solve), NO_AUX=1 (no aux solve and no --trace-dual: the
-# certificate is a bound only if it is R-free), NO_PHASE=1 (drop the phase rows).
+# certificate is a bound only if it is R-free), NO_PHASE=1 (drop the phase rows), CAP=M (design-class cap
+# ||y||^2 <= M ||z_t||^2).
 # Writes OUTDIR/NAME/{build.json,inst/,main/,aux/,z_main.npy,cert.json,summary.json}.
 set -euo pipefail
 OUT=${1:?outdir}; NAME=${2:?name}; N=${3:?n}; D=${4:?d-size}; TAU=${5:?tau}; EPS=${6:-1e-9}
@@ -19,8 +20,10 @@ CERT=${CERT:-certifier/bin/certify}
 THREADS=${THREADS:-8}
 TIME_LIMIT=${TIME_LIMIT:-3000}
 MAIN_X0=${MAIN_X0:-100}
+MAX_ITER=${MAX_ITER:-200}
 AUX_X0=${AUX_X0:-10}
 PHASE=--phase; [[ -n "${NO_PHASE:-}" ]] && PHASE=
+[[ -n "${CAP:-}" ]] && PHASE="$PHASE --cap $CAP"
 export OMP_NUM_THREADS=$THREADS OPENBLAS_NUM_THREADS=$THREADS PYTHONUNBUFFERED=1
 R="$OUT/$NAME"
 mkdir -p "$R"
@@ -30,7 +33,7 @@ $BUILD_PY builder/modeconv_floor.py build --n "$N" --d-size "$D" --tau "$TAU" $P
 M=$(jq '.dims.m' "$R/inst/$NAME.json")
 t1=$(date +%s)
 $PY ipm/sdpa_ipm.py --sdpa "$R/inst/$NAME.dat-s" --out "$R/main" --fix-zero "$M" --eps "$EPS" \
-  --x0 "$MAIN_X0" --s0 "$MAIN_X0" --max-iter 200 --time-limit "$TIME_LIMIT" > "$R/main.log" 2>&1 || true
+  --x0 "$MAIN_X0" --s0 "$MAIN_X0" --max-iter "$MAX_ITER" --time-limit "$TIME_LIMIT" > "$R/main.log" 2>&1 || true
 t2=$(date +%s)
 TD=(--trace-dual "$R/z_main.npy")
 if [[ -n "${NO_AUX:-}" ]]; then
@@ -54,7 +57,8 @@ jq -n --slurpfile b "$R/build.json" --slurpfile m "$R/main/result.json" --slurpf
   --slurpfile c "$R/cert.json" --arg eps "$EPS" \
   --argjson s "{\"build\":$((t1 - t0)),\"main\":$((t2 - t1)),\"aux\":$((t3 - t2)),\"cert\":$((t4 - t3))}" '{
   name: $b[0].files.main.name, sha256: $b[0].files.main.sha256, pixels: $b[0].design_pixels, n: $b[0].N,
-  tau: $b[0].tau, K: $b[0].K, phase_equalities: $b[0].phase_equalities, eps: ($eps | tonumber), seconds: $s,
+  tau: $b[0].tau, K: $b[0].K, phase_equalities: $b[0].phase_equalities, cap: $b[0].cap, eps: ($eps | tonumber),
+  seconds: $s,
   main: {iters: $m[0].iters, stop: $m[0].final.stop, dual_raw: $m[0].dual_raw, primal: $m[0].primal_unshifted,
          trace_X: $m[0].trace_X, pinf: $m[0].final.pinf, y_sha256: $m[0].y_sha256},
   aux: ($a[0] | {iters, stop: .final.stop, dual_raw, from, y_sha256}),

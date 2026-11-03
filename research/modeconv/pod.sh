@@ -16,7 +16,7 @@ case "${1:-}" in
   setup)
     tar -C "$BOUNDS" -czf /tmp/modeconv-src.tgz --exclude=target --exclude=__pycache__ \
       builder/modeconv.py builder/modeconv_scale.py builder/modeconv_scale_design.py builder/modeconv_floor.py \
-      builder/build.py builder/trace_bound.py builder/sdpa_write.py ipm/sdpa_ipm.py ipm/ldos_ipm.py \
+      builder/build.py builder/trace_bound.py builder/sdpa_write.py ipm/sdpa_ipm.py ipm/ldos_ipm.py ipm/block_ipm.py \
       research/modeconv certifier/src certifier/tests certifier/Cargo.toml certifier/Cargo.lock \
       runs/20261102T022000Z-g6.2xlarge-g5a-designs-lbfgs/b-seed0.txt \
       runs/20261102T022000Z-g6.2xlarge-g5a-designs-lbfgs/b-seed1.txt \

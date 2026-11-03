@@ -143,6 +143,7 @@ def main():
     ap.add_argument("--d-size", required=True)
     ap.add_argument("--tau", type=float, required=True)
     ap.add_argument("--b-scale", type=float)
+    ap.add_argument("--cap", type=float)
     ap.add_argument("--kind", choices=["main", "aux"], default="main")
     ap.add_argument("--out", required=True)
     ap.add_argument("--eps", type=float, default=1e-9)
@@ -156,7 +157,7 @@ def main():
     a.phase = True
     t0 = time.time()
     d, d_size, b_scale, p_ref, K = mf.setup(a)
-    m_, sizes, c, ent = mf.arrays(d, K, True, a.kind)
+    m_, sizes, c, ent = mf.arrays(d, K, True, a.kind, cap=a.cap)
     fix = [m_] if a.kind == "main" else []
     eps = a.eps if a.kind == "main" else 0.0
     full = sdpa_ipm.Problem(m_, sizes, c, ent, fix_zero=fix, eps=0.0)
@@ -176,7 +177,7 @@ def main():
                                          on_iter=lambda it, mu: np.save(os.path.join(a.out, "y_last.npy"), expand(mu)))
     y = expand(mu)
     np.save(os.path.join(a.out, "y.npy"), y)
-    res = dict(kind=a.kind, n=a.n, d_size=a.d_size, tau=a.tau, K=K, P_ref=p_ref, b_scale=b_scale, eps=eps,
+    res = dict(kind=a.kind, n=a.n, d_size=a.d_size, tau=a.tau, cap=a.cap, K=K, P_ref=p_ref, b_scale=b_scale, eps=eps,
                corr_min=a.corr_min, center=a.center, **info,
                setup_s=round(t_setup, 1), iters=len(hist), wall_s=round(time.time() - t0, 1), final=hist[-1],
                dual_raw=float(b @ mu), trace_X=float(sum(np.trace(x) for x in X)),
