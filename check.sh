@@ -5,13 +5,17 @@
 #   ./check.sh --full           # about 4 minutes, niced: full 1λ solves instead of 1λ iterate-match
 #   ./check.sh --write-golden   # rewrite check/golden/ from this run (after an intended change)
 #
-# Four lanes run side by side, each on a few threads:
+# Five lanes run side by side, each on a few threads:
 #   tight       ipm/ldos_ipm_gpu.py --device cpu: 0.5λ solved and certified; 1λ iterate-match
 #   completion  completion/cipm.py: 0.5λ solved and certified; 1λ iterate-match
 #   gcd         builder/check_agree.py, then gcd/fast.py at 0.5λ and 1λ, each certified
 #   reference   ipm mirror iterate-match at 21 cells; the stored 1λ tight dual re-certified
 #               in dense-ldos and sparse-ldos mode
-# Known values, Im χ 1e-2: 0.5λ 1.6465721696, 1λ 3.8100939958 (docs/l1-ldos-route.md).
+#   modeconv    mode converter, 2/3λ square at λ/20 with the phase equalities and a 0.1
+#               transmission floor: built, solved by ipm/sdpa_ipm.py, certified R-free with
+#               the trace bound proven by the aux dual (docs/modeconv-frontier.md)
+# Known values, Im χ 1e-2: 0.5λ 1.6465721696, 1λ 3.8100939958 (docs/l1-ldos-route.md);
+# mode converter 0.9967174244.
 # IPM duals must certify with no correction within 1e-8 of them. GCD duals must certify at
 # or above them, within 1% at 0.5λ and 6% at 1λ (4% with --full).
 #
@@ -32,6 +36,7 @@ T0=$SECONDS
 
 REF05=1.6465721696
 REF1=3.8100939958
+REFMC=0.9967174244
 D05_SPEC=ipm/specs/ldos-L0p5-imchi2.json
 D05_G=instances/dense/g4-ldos-L0p5-imchi4.G.c128
 D1_SPEC=ipm/specs/ldos-L1-imchi2.json
@@ -168,7 +173,15 @@ lane_reference() {
   pod/py.sh check/expect.py "stored 1λ dual, sparse-ldos" $OUT/stored-L1-sparse.json --ref $REF1 | record reference $t
 }
 
-lane_tight & lane_completion & lane_gcd & lane_reference &
+lane_modeconv() {
+  local t=$SECONDS
+  THREADS=4 MAIN_X0=100 BUILD_PY=pod/py.sh research/modeconv/floor_case.sh $OUT modeconv-t20-d2-t0.1 20 2/3 0.1 1e-9 \
+    > $OUT/modeconv.log 2>&1
+  pod/py.sh check/expect.py "mode converter 2/3λ floor certified" $OUT/modeconv-t20-d2-t0.1/cert.json --ref $REFMC \
+    --trace-verified | record modeconv $t
+}
+
+lane_tight & lane_completion & lane_gcd & lane_reference & lane_modeconv &
 wait
 
 echo
@@ -176,5 +189,5 @@ jq -r '[(if .ok then "pass" else "FAIL" end), .check, (.bound // .worst // .wors
         "\(.s) s"] | @tsv' "$OUT/results.jsonl" | column -t -s $'\t'
 n=$(wc -l < "$OUT/results.jsonl")
 bad=$(jq -s 'map(select(.ok | not)) | length' "$OUT/results.jsonl")
-echo "$((n - bad)) of $n checks passed in $((SECONDS - T0)) s (expected 10); logs in $OUT"
-[ "$bad" -eq 0 ] && [ "$n" -eq 10 ]
+echo "$((n - bad)) of $n checks passed in $((SECONDS - T0)) s (expected 11); logs in $OUT"
+[ "$bad" -eq 0 ] && [ "$n" -eq 11 ]
