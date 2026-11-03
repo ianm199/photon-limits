@@ -196,7 +196,7 @@ ul.reflist li p { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
       <button type="button" class="pick" data-tab="emitter" aria-controls="panel-emitter" aria-current="true">
         <span class="pick-k">Problem 1</span>
         <span class="pick-t">Making light: the emitter</span>
-        <span class="pick-d">Past the published frontier for the tightest bounds: 14,401 proven, 25,601 running.</span>
+        <span class="pick-d">Past the published frontier for the tightest bounds: proven up to 25,601.</span>
       </button>
       <button type="button" class="pick" data-tab="converter" aria-controls="panel-converter" aria-current="false">
         <span class="pick-k">Problem 2</span>
@@ -234,7 +234,7 @@ ul.reflist li p { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
           <div><em>Best real design, 1λ square</em><b>3.55×</b><span>faster emission</span></div>
           <div><em>Proven ceiling</em><b class="acc">3.81×</b><span>no structure can beat it</span></div>
           <div><em>Design reaches</em><b>93%</b><span>of the physical limit</span></div>
-          <div><em>Largest proven square</em><b class="acc">3λ</b><span>14,401 unknowns, 20.7× ceiling</span></div>
+          <div><em>Largest proven square</em><b class="acc">4λ</b><span>25,601 unknowns, 27.6× ceiling</span></div>
         </div>
     <figure class="fig" id="fig-toy">
       <div class="fig-bar"><span class="fig-label">Drag the slider: how big can the problem get?</span><button type="button" class="fig-expand" aria-expanded="false">⛶ expand</button></div>
@@ -262,12 +262,12 @@ ul.reflist li p { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
       <div class="beat" id="frontier">
         <div class="col">
           <h3>Past the published frontier</h3>
-      <p>The tightest version of these bounds uses one constraint per pixel. The largest published case of that kind is <span class="hi">8,400</span> unknowns and took about 10,000 seconds on a CPU. This project has it proven at <span class="hi">14,401</span>, in about 1,170 seconds on one GPU, with every number checked by two independent verifiers. Princeton's shortcut goes bigger, but it gives up some tightness to get there.</p>
+      <p>The tightest version of these bounds uses one constraint per pixel. The largest published case of that kind is <span class="hi">8,400</span> unknowns and took about 10,000 seconds on a CPU. This project has it proven at <span class="hi">25,601</span>, in 2.2 hours on one GPU, with every number checked by two independent verifiers. 14,401 took about 1,170 seconds. Princeton's shortcut goes bigger, but it gives up some tightness to get there.</p>
         </div>
     <figure class="fig" id="fig-standing">
       <div class="fig-bar"><span class="fig-label">Largest proven bounds by problem size, published vs this project</span><button type="button" class="fig-expand" aria-expanded="false">⛶ expand</button></div>
       <div style="overflow-x:auto">
-        <svg viewBox="0 0 900 300" role="img" aria-label="Log-scale chart: published tight per-pixel bounds stop at 8,400 (Stanford 801, DTU 1,849, Yale 8,400). This project's certified per-pixel bounds reach 1,601, 6,401 and 14,401, with 25,601 running. Princeton's looser shortcut reaches 57,600." style="display:block;width:100%;min-width:620px;height:auto">
+        <svg viewBox="0 0 900 300" role="img" aria-label="Log-scale chart: published tight per-pixel bounds stop at 8,400 (Stanford 801, DTU 1,849, Yale 8,400). This project's certified per-pixel bounds reach 1,601, 6,401, 14,401 and 25,601. Princeton's looser shortcut reaches 57,600." style="display:block;width:100%;min-width:620px;height:auto">
           <rect x="0" y="0" width="900" height="300" fill="#0e161d"/>
           <rect x="560.3" y="40" width="300" height="200" fill="#0f2a27" opacity="0.55"/>
           <text x="854" y="58" fill="#5eead4" font-family="IBM Plex Mono, monospace" font-size="11.5" text-anchor="end">beyond the largest published tight bound</text>
@@ -279,13 +279,12 @@ ul.reflist li p { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
           <line x1="560.3" y1="40" x2="560.3" y2="240" stroke="#ff8a9b" stroke-width="1.5" stroke-dasharray="5 4"/>
           <g fill="#7d8b99"><circle cx="294.9" cy="115" r="7"/><circle cx="389.4" cy="115" r="7"/><circle cx="560.3" cy="115" r="7"/><circle cx="777.7" cy="200" r="7"/></g>
           <g fill="#c9d4de" font-family="IBM Plex Mono, monospace" font-size="11" text-anchor="middle"><text x="294.9" y="96">Stanford 801</text><text x="389.4" y="80">DTU 1,849</text><text x="530" y="96">Yale 8,400</text><text x="777.7" y="226">Princeton 57,600</text></g>
-          <g fill="#2dd4bf"><circle cx="373.1" cy="115" r="6"/><circle cx="529.6" cy="115" r="6"/><circle cx="621.2" cy="115" r="9"/></g>
-          <circle cx="686.2" cy="115" r="8" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="3 2"/>
-          <g fill="#5eead4" font-family="IBM Plex Mono, monospace" font-size="11" text-anchor="middle"><text x="373.1" y="140">1,601</text><text x="500" y="140">6,401</text><text x="621.2" y="148" font-size="12.5" font-weight="600">14,401</text><text x="700" y="96">25,601 running</text></g>
+          <g fill="#2dd4bf"><circle cx="373.1" cy="115" r="6"/><circle cx="529.6" cy="115" r="6"/><circle cx="621.2" cy="115" r="6"/><circle cx="686.2" cy="115" r="9"/></g>
+          <g fill="#5eead4" font-family="IBM Plex Mono, monospace" font-size="11" text-anchor="middle"><text x="373.1" y="140">1,601</text><text x="500" y="140">6,401</text><text x="621.2" y="140">14,401</text><text x="700" y="96" font-size="12.5" font-weight="600">25,601</text></g>
           <text x="564" y="236" fill="#ff8a9b" font-family="IBM Plex Mono, monospace" font-size="10.5">published tight limit</text>
         </svg>
       </div>
-      <figcaption>Grey points are the largest published bounds; teal points are proven by this project. The top lane is the tightest kind of bound, and everything right of the dashed line is new territory for it. Princeton's shortcut, in the bottom lane, reaches 57,600 by combining pixels into about ten constraints, which costs some tightness: at 2 wavelengths this project's ceiling is about 6% lower. The largest low-loss case here so far is 6,401; the 14,401 case uses moderate loss.</figcaption>
+      <figcaption>Grey points are the largest published bounds; teal points are proven by this project. The top lane is the tightest kind of bound, and everything right of the dashed line is new territory for it. Princeton's shortcut, in the bottom lane, reaches 57,600 by combining pixels into about ten constraints, which costs some tightness: at 2 and 3 wavelengths and low loss this project's ceiling is about 12% lower. Low-loss bounds here reach 14,401; the 25,601 case uses moderate loss.</figcaption>
     </figure>
       </div>
 
@@ -343,7 +342,7 @@ ul.reflist li p { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
       <p>Every number below is checked by a separate program written just to verify the solver's answer down to the rounding error, so a buggy solver can waste time but can't fake a result.</p>
         </div>
     <div class="punch">
-      <div class="card"><span class="big">14,400 px</span><p>The full one-constraint-per-pixel version, solved and proven in 19.5 minutes on one GPU. Most published work stops near 1,000; the largest is 8,400.</p></div>
+      <div class="card"><span class="big">25,600 px</span><p>The full one-constraint-per-pixel version, solved and proven in 2.2 hours on one H200 (14,400 px took 19.5 minutes on an H100). Most published work stops near 1,000; the largest is 8,400.</p></div>
       <div class="card"><span class="big">15×</span><p>One H100 against a 32-core CPU on the same problem, with identical proven answers.</p></div>
       <div class="card"><span class="big">~12% tighter</span><p>At 2 and 3 wavelengths and low loss, the proven ceiling sits about 12–13% below Princeton's published one: 205.1 against 235, and 687.2 against 782.</p></div>
     </div>
@@ -634,7 +633,7 @@ end</code></pre>
         <div class="col"><h3>Also meaningful so far</h3></div>
         <div class="useful-grid">
           <div class="ucard"><em>Checking published work</em><b>2 of 2</b><p>Both published bounds re-derived here had problems: a loose solve plus a coding bug in Stanford's, and a plotted point below what's provable in Princeton's. A tool that catches this before publication is useful to every group in the field.</p></div>
-          <div class="ucard"><em>Tightest bounds, bigger</em><b>14,401</b><p>The one-constraint-per-pixel version, proven past the largest published case of its kind (8,400), in 19.5 minutes on one GPU.</p></div>
+          <div class="ucard"><em>Tightest bounds, bigger</em><b>25,601</b><p>The one-constraint-per-pixel version, proven at 3× the largest published case of its kind (8,400), in 2.2 hours on one GPU.</p></div>
           <div class="ucard"><em>Why solvers got stuck</em><b>A mechanism</b><p>The tutorial pointed to fast first-order solvers for scale. They stall on these problems because the answer sits in an extremely flat valley. A GPU interior-point method doesn't stall. That tells other groups where not to spend a year.</p></div>
         </div>
       </div>
@@ -730,7 +729,7 @@ end</code></pre>
             <thead><tr><th>Next result</th><th>Why it matters</th><th class="num">Odds</th></tr></thead>
             <tbody>
               <tr><td>Proven low-loss ceilings at 2λ and 3λ, tighter than Princeton's</td><td>Turns the tightness gap from a hint into a result</td><td class="num">Done</td></tr>
-              <tr><td>4λ tightest bound (25,601)</td><td>Pushes further past the published per-pixel frontier; running now</td><td class="num">85%</td></tr>
+              <tr><td>4λ tightest bound (25,601)</td><td>Pushes further past the published per-pixel frontier</td><td class="num">Done</td></tr>
               <tr><td>A proven bound past 57,600 pixels</td><td>Past every published size, using Princeton's method plus this checker</td><td class="num">70%</td></tr>
               <tr><td>A "how much do cheaper bounds give up" curve</td><td>Tells the field when the expensive version is worth it</td><td class="num">85%</td></tr>
               <tr><td>Real designs under each ceiling</td><td>Shows how close devices can get to the limit as they grow</td><td class="num">70%</td></tr>
@@ -775,8 +774,7 @@ end</code></pre>
               <div class="rlab"><b>Emitter · tight</b><span>one constraint per pixel</span></div>
               <div class="rtrack">
                 <div class="rbar none" style="width:0%"><span>no published case at scale</span></div>
-                <div class="rbar ours" style="width:71.9%"><span>this project · 14,401</span></div>
-                <div class="rbar pend" style="width:80.3%"><span>25,601 running</span></div>
+                <div class="rbar ours" style="width:80.3%"><span>this project · 25,601</span></div>
               </div>
             </div>
             <div class="rrow">
@@ -804,7 +802,7 @@ end</code></pre>
               <div class="rlab"><b>Any problem · tight</b><span>largest anywhere</span></div>
               <div class="rtrack">
                 <div class="rbar pub" style="width:64.1%"><span>Yale 2025 · 8,400</span></div>
-                <div class="rbar ours" style="width:71.9%"><span>this project · 14,401</span></div>
+                <div class="rbar ours" style="width:80.3%"><span>this project · 25,601</span></div>
               </div>
             </div>
             <div class="raxis"><span style="left:0%">100</span><span style="left:33.3%">1,000</span><span style="left:66.7%">10,000</span><span style="left:100%">100,000</span></div>
@@ -1012,7 +1010,7 @@ window.figResizers = window.figResizers || [];
     { L: 1, ceil: '3.81', cpu: 'about 3 min (measured)', gpu: 'seconds (measured)' },
     { L: 2, ceil: '12.69', cpu: '28 min (measured)', gpu: '108 s (measured)' },
     { L: 3, ceil: '20.69', cpu: 'about 5 h (estimated)', gpu: '19.5 min (measured)' },
-    { L: 4, ceil: 'running', cpu: 'about 1–2 days (estimated)', gpu: 'about 2–3 h on an H200 (running)' },
+    { L: 4, ceil: '27.60', cpu: 'about 1–2 days (estimated)', gpu: '2.2 h on an H200 (measured)' },
     { L: 7, ceil: 'target', cpu: 'weeks (estimated)', gpu: 'needs 8 GPUs, about 1 TB of memory (estimated)' },
   ];
   const slider = document.getElementById('toy-L');
@@ -1156,7 +1154,7 @@ window.figResizers = window.figResizers || [];
     const LAM = 1.6;
     const Ls = [0.5, 1, 2, 3, 4, 7];
     // Proven emission speed-up ceilings at Im chi 1e-2. A bigger square can do at least as well as a smaller one, so 4 and 7 wavelengths are at least 20.69.
-    const CEIL = [1.65, 3.81, 12.69, 20.69, null, null];
+    const CEIL = [1.65, 3.81, 12.69, 20.69, 27.60, null];
     let pulseRate = 0.4;
     const waveMat = new THREE.ShaderMaterial({
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
@@ -1228,10 +1226,10 @@ window.figResizers = window.figResizers || [];
       S.anchors.square = new THREE.Vector3(0, 0.1, h);
       document.getElementById('toy-sq-tag').textContent = 'Design square · ' + L + 'λ';
       const c = CEIL[idx];
-      const shown = c == null ? 20.69 : c;
-      waveMat.uniforms.amp.value = 0.25 + 0.75 * Math.sqrt(shown / 20.69);
+      const shown = c == null ? 27.60 : c;
+      waveMat.uniforms.amp.value = 0.25 + 0.75 * Math.sqrt(shown / 27.60);
       pulseRate = 0.32 * shown;
-      document.getElementById('toy-em-tag').textContent = c == null ? 'Light source · at least 20.7× faster (proving now)' : 'Light source · up to ' + c.toFixed(2) + '× faster';
+      document.getElementById('toy-em-tag').textContent = c == null ? 'Light source · at least 27.6× faster (not proven yet)' : 'Light source · up to ' + c.toFixed(2) + '× faster';
       S.controls.target.set(-0.1 * LAM, 0, 0);
       camGoal = 2.6 + 1.75 * s;
       if (!camDist || reduce) camDist = camGoal;
@@ -1613,7 +1611,7 @@ window.figResizers = window.figResizers || [];
       { n: 1601, lane: 0, t: 4.7, kind: 'ours', title: 'Mine · 1,601 (1λ)', body: 'Measured and proven: 4.7 s on one H100.' },
       { n: 6401, lane: 0, t: 108, kind: 'ours', title: 'Mine · 6,401 (2λ)', body: 'Measured and proven: 108 s on one H100. A 32-core CPU took 28 min.' },
       { n: 14401, lane: 0, t: 1170, kind: 'ours', title: 'Mine · 14,401 (3λ)', body: 'Measured and proven: 19.5 min on one H100.' },
-      { n: 25601, lane: 0, t: 1e4, kind: 'run', title: 'Running · 25,601 (4λ)', body: 'Running now on one H200. Height is projected: about 100 iterations at the measured 88–121 s each.' },
+      { n: 25601, lane: 0, t: 7920, kind: 'ours', title: 'Mine · 25,601 (4λ)', body: 'Measured and proven: 2.2 h on one H200.' },
       { n: 78401, lane: 0, t: 2.7e4, kind: 'run', title: 'Target · 78,401 (7λ)', body: 'Past one card\'s memory. Height is projected: about 270 s per iteration on 8 × H200.' },
     ];
     const pubMats = [], ourMats = [], ringMats = [];
