@@ -102,6 +102,18 @@ Ian, 2026-11-02: nobody should go 30 minutes without knowing whether a run is on
 - A run whose trace stops growing for 3 minutes is flagged at once. A run past 2× its prediction is stopped and diagnosed from its trace.
 - Put the prediction in the run directory (`predicted_s` in `config.json`) when you launch, so the watcher can compare.
 
+## Loop discipline
+
+Measured on 2026-11-03 across five sessions: in a typical 2-hour session, 25–30 minutes went to tool calls blocked on waits (until-loops and long foreground runs hitting the 10-minute tool cap), and 30–45 minutes to model round trips between 160–250 small tool calls. Thread oversubscription and cold pods cost the rest. Rules:
+
+- **Never block a tool call on a wait.** Launch anything longer than about a minute in the background, rely on the completion notification, and keep working. No `until`/`sleep` loops longer than a minute.
+- **Batch your checks.** Gather logs, status, results and git state in one tool call, not five. Each call costs 10–15 s of model time.
+- **Pin threads.** Set `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS` and `MKL_NUM_THREADS` so jobs × threads ≤ cores. Five 6-thread jobs with unpinned BLAS on one pod finished nothing in 20 minutes.
+- **The desktop is shared** and usually sits at load 15–20 on 32 cores. Runs over about 30 s go to a pod. Never leave multi-core background jobs on the desktop.
+- **One warm pod per session.** Set up the environment and cache instances once, then run every experiment on it through a job queue (the `ipm/bench_worker.py` pattern). A fresh pod costs 6–10 minutes of setup.
+- **Shrink before scaling.** Find the smallest case that shows the effect in seconds, and time each phase before optimizing. Full-size runs confirm; they don't explore.
+- **Predict, then stop.** Write `predicted_s`; a run past 2× its prediction is stopped and diagnosed from its trace, not waited on.
+
 ## Bench: how to prove a change
 bench/ measures cost and growth rate for every solver, certifier and builder change. Design and details: bench/README.md. Metrics schema: bench/schema/metrics-v1.schema.json (JSONL, `"schema": "bounds-bench/metrics/v1"`; one record per run with component, git sha, instance size, host, threads, per-phase seconds and shares, flops and bytes where known, peak RSS, delta, R, raw and certified bound, gap to reference). Baselines: bench/baselines/<suite>.jsonl. Suites and the size ladder: bench/ladder.json.
 1. Micro-benchmark: `bench/run <suite> --tier micro --ref HEAD`, then `bench/run <suite> --tier micro` (your working tree). Compare the phase you changed.
