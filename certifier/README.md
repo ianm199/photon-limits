@@ -594,35 +594,50 @@ binary64 at these margins.
    error: dense-ldos's error model for the F entries, gamma bounds for the
    sums with the beta and L terms (L itself is exact). ||K~ - K||_2 is
    bounded by `SymNormAcc`.
-4. **Witness.** faer's unpivoted supernodal LDL^H of fl(K~ - sigma I),
-   single-threaded, in a node ordering: AMD on the grid graph, with each
-   grid point's u_k, then P_j, then lambda_k consecutive, and s last. So
-   lambda_k's zero diagonal has received u_k's update before it is a pivot.
-   faer is not trusted.
-5. **Inertia.** X D X^H, with X the unit lower factor and D the real part of
-   faer's diagonal, has the inertia of D (Sylvester). The certifier counts
-   the negative entries of D. If there are at most m_c, then X D X^H has at
-   least n nonnegative eigenvalues.
+4. **Witness.** An unpivoted supernodal LDL^H of fl(K~ - sigma I) computed
+   in double-double arithmetic (`dd_ldl.rs`), on faer's symbolic structure
+   for a node ordering: AMD on the grid graph, with each grid point's u_k,
+   then P_j, then lambda_k consecutive, and s last. So lambda_k's zero
+   diagonal has received u_k's update before it is a pivot. Every entry of
+   X and D is an unevaluated sum hi + lo of two binary64 numbers. Neither
+   faer nor `dd_ldl.rs` is trusted.
+5. **Inertia.** X D X^H, with X the unit lower factor and D its diagonal,
+   has the inertia of D (Sylvester). The certifier counts the d_k = hi + lo
+   below zero, from fl(hi + lo), which has the sign of the exact sum. If
+   there are at most m_c, then X D X^H has at least n nonnegative
+   eigenvalues.
 6. **Residual.** R = X D X^H - P H~ P^T, H~ = fl(K~ - sigma I), is
-   recomputed entry by entry over the filled pattern in double-double:
-   q = d_k conj(x_jk) exactly by TwoProduct, the leading products of x_ik
-   with q exactly by TwoProduct and summed by TwoSum, and all error terms
-   and the products with q's low parts summed plainly. The rounding bound
-   per entry is 2u|R~_ij| plus terms of order u^2 (see
-   `sparse_bound.rs::residual_bound`). ||R||_2 is bounded by the smaller of
-   `SymNormAcc` and a Collatz-Wielandt bound on rho(|R~| + error), with
-   weights from power iteration (any positive weights are valid).
+   recomputed entry by entry over the filled pattern: for each term,
+   q = d_hi conj(x_hi) exactly by TwoProduct, the leading products of
+   x_hi with q exactly by TwoProduct and summed by TwoSum, the error terms
+   and the first-order low-part products x_hi (d_lo conj(x_hi) +
+   d_hi conj(x_lo)) and x_lo q_hi summed plainly, and the second-order
+   rest bounded from the actual magnitudes. The rounding bound per entry is
+   2u|R~_ij| plus terms of order u^2 (`sparse_bound.rs::residual_entries_dd`;
+   derivation in docs/certifier-sharpening.md). ||R||_2 is bounded by the
+   smaller of `SymNormAcc` and a Collatz-Wielandt bound on
+   rho(|R~| + error), with weights from power iteration (any positive
+   weights are valid).
 7. **Weyl.** lambda_i(K) >= lambda_i(X D X^H) + sigma - ||K - sigma I -
    X D X^H||. When the assembly error, the shift rounding and the residual
    bound sum below sigma, K has at least n positive eigenvalues.
 
 **Shift and weight.** For each beta in 1/16, 1/4, 1/64, 1, 1/256, the
-certifier tries sigma = scale 2^(-20 - 2j) downward until the negative
-pivots number at most m_c, bisects 5 times toward the last sigma that had
-more, and computes the residual there. The backward error of the unpivoted
-factorization depends on beta, unpredictably, by up to 100x; the first
-beta that proves wins. Inertia counts cost one factorization each; only the
-final sigma pays for a residual.
+certifier tries sigma = scale 2^(-20 - 2j) downward until faer's binary64
+LDL^H has at most m_c negative pivots, bisects 5 times toward the last
+sigma that had more, and builds the double-double witness there. If the
+witness has more than m_c negative pivots, sigma drops by 16, at most twice.
+The binary64 counts only choose sigma; the proof uses the double-double
+witness alone. Each inertia count costs one binary64 factorization; only the
+final sigma pays for the double-double factorization and the residual.
+
+**Why double-double.** The unpivoted factorization of K - sigma I has
+element growth: max_i (|X||D||X^H|)_ii reached 4.8e7 at 7λ and 1.5e8 at
+10λ, roughly 1/sigma. A binary64 witness then has a residual of about
+u times the growth, 1.6e-8 at 7λ and 3.1e-8 at 10λ, which is the size of
+sigma itself. In double-double the residual is of order u^2 times the
+growth, and the proof error is the assembly error (2e-13 to 4e-13).
+docs/certifier-sharpening.md has the measurements.
 
 **Correction.** If no proof succeeds at y, y_m is raised by
 t = 2^-30 max(|y_m|, 1/kappa) 16^i until a proof at y' succeeds, then t is
@@ -631,7 +646,7 @@ proven directly; the search only picks where to look.
 
 The trusted base adds `sparse_input.rs`, `sparse_bound.rs::{assemble,
 equilibrate, residual_bound, spectral_bound, shifted, attempt}` and
-`sparse_certify.rs::run`.
+`sparse_certify.rs::run`. `dd_ldl.rs` and faer only produce the witness.
 
 ### Output
 
@@ -641,8 +656,9 @@ to sit below `shift`), and `proof` (and `corrected_proof` after a
 correction): the saddle size, the factor's nonzeros, the assembly error, the
 L scaling, and every (beta, sigma) tried with its negative-pivot count and
 error bound. The output is deterministic and independent of `--threads`,
-which parallelizes only the residual: faer factors single-threaded, and the
-residual's entries each have a fixed summation order.
+which parallelizes the double-double factorization and the residual: every
+entry of both has a fixed operation order whatever the thread count, and
+faer's binary64 inertia counts run single-threaded.
 
 ### Conformance and cost
 
