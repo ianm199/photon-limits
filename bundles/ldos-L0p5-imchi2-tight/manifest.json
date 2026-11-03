@@ -1,0 +1,73 @@
+{
+  "format": "photonics-bounds-bundle-v1",
+  "name": "ldos-L0p5-imchi2-tight",
+  "claim": {
+    "text": "LDOS emitter, 0.5λ design square (400 pixels), Im χ 1e-2: tight interior-point dual, field form",
+    "shown": "1.65",
+    "where": "showcase: emitter ladder, 0.5λ, tightest method"
+  },
+  "source_certificates": [
+    {
+      "path": "runs/20261102T200000Z-desktop-sparse-cert/L0p5-imchi2.json",
+      "copy": "source/runs_20261102T200000Z-desktop-sparse-cert_L0p5-imchi2.json",
+      "status": "certified",
+      "certified_physical_bound": 1.6465721695572666,
+      "certifier_source_sha256": "8bd3d6166fb11bce48a9c21a7765519e05c26859eadfbe16754bd46fe2216328"
+    }
+  ],
+  "files": [
+    {
+      "role": "spec",
+      "name": "spec.json",
+      "sha256": "d4ca57f7b41bbd1891e3921f01cfc428c87cf226fe79c74ce2126b4da3eade11",
+      "bytes": 26934,
+      "location": "bundle",
+      "origin": "runs/20261102T200000Z-desktop-sparse-cert/specs/L0p5-imchi2.json"
+    },
+    {
+      "role": "y",
+      "name": "y.npy",
+      "sha256": "3d919d65b4b15e349dd69977a45b3a23c6caaff34babbcc183760b4869050e1a",
+      "bytes": 6536,
+      "location": "bundle",
+      "origin": "runs/20261102T165500Z-desktop-l1route-L0p5-imchi2-eps1e-10-ipm/y.npy"
+    }
+  ],
+  "checks": [
+    {
+      "id": "certify",
+      "tool": "certify",
+      "args": [
+        "sparse-ldos",
+        "--spec",
+        "{spec}",
+        "--y",
+        "{y}"
+      ],
+      "expect": {
+        "status": "certified",
+        "certified_physical_bound": 1.6465721695572666,
+        "certified_objective": 0.7062845893409269,
+        "correction_applied": false
+      },
+      "exit_code": 0,
+      "wall_s": 2,
+      "tool_source_sha256": "5ef669548e1d32260310962b0537f56e026ec05991ed2d9f4f1eed649b92950d"
+    }
+  ],
+  "tools": {
+    "certifier": {
+      "git_commit": "8b5a5221ee0a44ab6af59becd37034910c4c66a2",
+      "tree_clean": true,
+      "command": "certifier/bin/certify"
+    },
+    "verify2": {
+      "git_commit": "dbdd8a2686644d3d5ed6ad8a9f48f41f2b89acac",
+      "tree_clean": true,
+      "command": "verify2/env.sh python3 verify2/verify2.py"
+    }
+  },
+  "created": "2026-11-03T19:57:42Z",
+  "host": "desktop",
+  "source_matches": true
+}

@@ -1,0 +1,67 @@
+{
+  "c_nu": 100000000000.0,
+  "certified_objective": 64.047152891692193,
+  "certified_physical_bound": 59.632339585071165,
+  "certifier": {
+    "name": "certify",
+    "source_sha256": "5ef669548e1d32260310962b0537f56e026ec05991ed2d9f4f1eed649b92950d",
+    "version": "0.1.0"
+  },
+  "correction": {
+    "applied": false,
+    "attempts": 0,
+    "objective_increase": 0.0,
+    "t": 0.0,
+    "y_nu_corrected": 6.404715289169219e-10,
+    "y_nu_raw": 6.404715289169219e-10
+  },
+  "grid": [
+    488,
+    480
+  ],
+  "identity_direction_index": 320001,
+  "inputs": {
+    "spec_sha256": "a95561e6b573439c9e3bc69edd639a46bbc112db3ac8d018deb9df77bdddef94",
+    "y_sha256": "b69c6f826b22103078e681479ea520aa66578a5f3f32e7a1a1862548840db252"
+  },
+  "m": 320001,
+  "method": "sparse-ldos: field form z = (u, P, s) with L z = 0; F(y) proven positive definite on null(L) from the inertia of [[F + beta (E^H L + L^H E), L^H], [L, 0]]: double-double LDL^H witness of K - sigma I, at most rows(L) negative pivots, verified residual plus assembly error below sigma",
+  "mode": "sparse-ldos",
+  "n_px": 160000,
+  "physical_bound_direction": "upper",
+  "proof": {
+    "assembly_error": 3.3086909366692617e-13,
+    "factor_nnz": 62706300,
+    "l_row_scale": 0.00006103515625,
+    "saddle_size": 628481,
+    "scale": 1.6456502921053606,
+    "shifts": [
+      {
+        "beta": 0.0625,
+        "error_bound": 6.934152980593424e-13,
+        "negative_pivots": 234240,
+        "proven": true,
+        "residual": 3.623239961961349e-13,
+        "sigma": 1.3962744544696915e-8
+      }
+    ]
+  },
+  "proof_error_bound": 6.934152980593424e-13,
+  "r_dependence": {
+    "c_nu_y_nu": 64.047152891692193,
+    "note": "row nu is a constraint of the instance (metadata), so no trace bound R enters",
+    "r_free": true,
+    "row_nu_role": "constraint",
+    "trace_bound": {
+      "status": "not checked"
+    }
+  },
+  "raw_objective": 64.047152891692193,
+  "rigor": "rigorous: IEEE 754 binary64 round-to-nearest; every bound is checked by an exact residual computation and exact rational arithmetic (see README.md, Guarantee)",
+  "sense": {
+    "offset": "1",
+    "scale": "0.9154558311783535"
+  },
+  "shift": 1.3962744544696915e-8,
+  "status": "certified"
+}

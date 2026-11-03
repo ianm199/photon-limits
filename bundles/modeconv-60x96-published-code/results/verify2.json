@@ -1,0 +1,51 @@
+{
+  "block_sizes": [
+    801,
+    -801
+  ],
+  "blocks": [
+    {
+      "assembly_err": 2.9801376843308326e-13,
+      "est": -1.9426261099351798e-08,
+      "kind": "sdp",
+      "lower_bound": -1.9426584496263242e-08,
+      "n": 801,
+      "remainder": 0.0,
+      "residual_F": 2.1628026322239614e-14,
+      "shift": -1.942626459454261e-08,
+      "shift_err": 2.599258782519785e-16,
+      "slices": 4,
+      "sum2_err": 1.3529430520832195e-27,
+      "w": 21
+    },
+    {
+      "est": -1.9429885350380594e-08,
+      "exact": true,
+      "kind": "lp",
+      "lower_bound": -1.9429885350380594e-08
+    }
+  ],
+  "c_nu": 1600.0,
+  "certified_objective": 0.9790383848265026,
+  "certified_physical_bound": 0.9790383848265026,
+  "correction": {
+    "applied": true,
+    "attempts": 1,
+    "d": 0.9999998999998995,
+    "lambda_min_lower_after": 2.9429885350380598e-15,
+    "t": 1.942988829336913e-08,
+    "y_nu_corrected": 2.9429885350380598e-15,
+    "y_nu_raw": -1.9429885350380594e-08
+  },
+  "lambda_min_lower": -1.9429885350380594e-08,
+  "m": 802,
+  "nu": 802,
+  "parse_s": 0.51,
+  "raw_objective": 0.9790072970052333,
+  "sdpa": "./bundles/dist/blobs/b4c150df21fa77cdd76c5a17feae7188a2455d550eac46bf38abab1f82389aff.dat-s",
+  "sha256": "b4c150df21fa77cdd76c5a17feae7188a2455d550eac46bf38abab1f82389aff",
+  "status": "certified",
+  "wall_s": 1.52,
+  "y": "./bundles/modeconv-60x96-published-code/inputs/y.txt",
+  "y_nu": -1.9429885350380594e-08
+}

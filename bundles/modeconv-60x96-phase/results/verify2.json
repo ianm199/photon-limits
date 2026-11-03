@@ -1,0 +1,45 @@
+{
+  "block_sizes": [
+    801,
+    -801
+  ],
+  "blocks": [
+    {
+      "assembly_err": 3.7263540295435016e-13,
+      "est": 1.0007245078965223e-10,
+      "kind": "sdp",
+      "lower_bound": 9.967432111691927e-11,
+      "n": 801,
+      "remainder": 0.0,
+      "residual_F": 2.1489450795835843e-14,
+      "shift": 1.000687415040399e-10,
+      "shift_err": 2.955333704377995e-16,
+      "slices": 4,
+      "sum2_err": 1.4512581852658467e-27,
+      "w": 21
+    },
+    {
+      "est": 8.083985579789612e-14,
+      "exact": true,
+      "kind": "lp",
+      "lower_bound": 8.083985579789612e-14
+    }
+  ],
+  "c_nu": 2300.0,
+  "certified_objective": 0.977067725989005,
+  "certified_physical_bound": 0.977067725989005,
+  "correction": {
+    "applied": false
+  },
+  "lambda_min_lower": 8.083985579789612e-14,
+  "m": 1202,
+  "nu": 1202,
+  "parse_s": 0.74,
+  "raw_objective": 0.977067725989005,
+  "sdpa": "./bundles/dist/blobs/262cc20670d165a3ae36b641e19bb279dfb2b632af5b9a70592c19d375e49892.dat-s",
+  "sha256": "262cc20670d165a3ae36b641e19bb279dfb2b632af5b9a70592c19d375e49892",
+  "status": "certified",
+  "wall_s": 2.1,
+  "y": "./bundles/modeconv-60x96-phase/inputs/y.npy",
+  "y_nu": 8.083985579789612e-14
+}

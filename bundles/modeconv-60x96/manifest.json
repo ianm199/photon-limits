@@ -1,0 +1,102 @@
+{
+  "format": "photonics-bounds-bundle-v1",
+  "name": "modeconv-60x96",
+  "claim": {
+    "text": "Stanford mode converter, 60x96 grid, corrected formulation: CSDP dual",
+    "shown": "0.9786",
+    "where": "showcase: mode converter, corrected bound"
+  },
+  "source_certificates": [
+    {
+      "path": "rmath/results/sf/g1-20261102T000121Z-cpu-g1-modeconv-60x96-csdp-np.cert.json",
+      "copy": "source/rmath_results_sf_g1-20261102T000121Z-cpu-g1-modeconv-60x96-csdp-np.cert.json",
+      "status": "certified",
+      "certified_physical_bound": 0.9786440515511001,
+      "certifier_source_sha256": "dd2c250887f39c92870f233ef1a86310a67a2182b4af7f3e9db74b702d22cbdb"
+    }
+  ],
+  "files": [
+    {
+      "role": "sdpa",
+      "name": "sdpa.dat-s",
+      "sha256": "478da78751575740ece05f9699f7853e2fbf924158d0bbccd2a45271fffa33fd",
+      "bytes": 45160081,
+      "location": "blob",
+      "origin": "instances/g1-modeconv-60x96.dat-s"
+    },
+    {
+      "role": "meta",
+      "name": "meta.json",
+      "sha256": "ea38498a310775353689bd53896bb0665026db260ecc63e4e0f667bd727155d9",
+      "bytes": 3322,
+      "location": "bundle",
+      "origin": "instances/g1-modeconv-60x96.json"
+    },
+    {
+      "role": "y",
+      "name": "y.npy",
+      "sha256": "29c2b273536b7a3c00fecfd8af497f53daa5b51d2cd67853a6c9361b6d47aba4",
+      "bytes": 6544,
+      "location": "bundle",
+      "origin": "rmath/results/sf/g1-20261102T000121Z-cpu-g1-modeconv-60x96-csdp-np.npy"
+    }
+  ],
+  "checks": [
+    {
+      "id": "certify",
+      "tool": "certify",
+      "args": [
+        "--sdpa",
+        "{sdpa}",
+        "--meta",
+        "{meta}",
+        "--y",
+        "{y}"
+      ],
+      "expect": {
+        "status": "certified",
+        "certified_physical_bound": 0.97864405155110013,
+        "certified_objective": 0.97864405155110013,
+        "correction_applied": false
+      },
+      "exit_code": 0,
+      "wall_s": 1,
+      "tool_source_sha256": "5ef669548e1d32260310962b0537f56e026ec05991ed2d9f4f1eed649b92950d"
+    },
+    {
+      "id": "verify2",
+      "tool": "verify2",
+      "args": [
+        "--sdpa",
+        "{sdpa}",
+        "--meta",
+        "{meta}",
+        "--y",
+        "{y}"
+      ],
+      "expect": {
+        "status": "certified",
+        "certified_physical_bound": 0.9786440515511001,
+        "certified_objective": 0.9786440515511001,
+        "correction_applied": false
+      },
+      "exit_code": 0,
+      "wall_s": 2
+    }
+  ],
+  "tools": {
+    "certifier": {
+      "git_commit": "8b5a5221ee0a44ab6af59becd37034910c4c66a2",
+      "tree_clean": true,
+      "command": "certifier/bin/certify"
+    },
+    "verify2": {
+      "git_commit": "dbdd8a2686644d3d5ed6ad8a9f48f41f2b89acac",
+      "tree_clean": false,
+      "command": "verify2/env.sh python3 verify2/verify2.py"
+    }
+  },
+  "created": "2026-11-03T20:13:43Z",
+  "host": "desktop",
+  "source_matches": false
+}

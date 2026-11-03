@@ -1,0 +1,118 @@
+{
+  "format": "photonics-bounds-bundle-v1",
+  "name": "ldos-L1-imchi4-princeton",
+  "claim": {
+    "text": "LDOS emitter, 1λ, Im χ 1e-4 (Princeton's setup): tight interior-point dual, field form and dense",
+    "shown": "4.573",
+    "where": "showcase: low-loss chart, 1λ, the Princeton comparison"
+  },
+  "source_certificates": [
+    {
+      "path": "runs/20261102T202804Z-c8a.16xlarge-sparse-ipm-L1-imchi4-eps2e-11/cert-sparse.json",
+      "copy": "source/runs_20261102T202804Z-c8a.16xlarge-sparse-ipm-L1-imchi4-eps2e-11_cert-sparse.json",
+      "status": "certified",
+      "certified_physical_bound": 4.573305135201875,
+      "certifier_source_sha256": "6478382b4699ee269ccd68bac3c2cd08707079b1393e6ba5d30e58fe6d016c23"
+    },
+    {
+      "path": "runs/20261102T202804Z-c8a.16xlarge-sparse-ipm-L1-imchi4-eps2e-11/cert-dense.json",
+      "copy": "source/runs_20261102T202804Z-c8a.16xlarge-sparse-ipm-L1-imchi4-eps2e-11_cert-dense.json",
+      "status": "certified",
+      "certified_physical_bound": 4.573305135201875,
+      "certifier_source_sha256": "8bd3d6166fb11bce48a9c21a7765519e05c26859eadfbe16754bd46fe2216328"
+    }
+  ],
+  "files": [
+    {
+      "role": "spec",
+      "name": "spec.json",
+      "sha256": "8c62bccfece97acde3c6c1aa514cdab84abdd8ed11792630c29c884c1aef88f0",
+      "bytes": 77859,
+      "location": "bundle",
+      "origin": "instances/field/field-L1-imchi4.sparse-spec.json"
+    },
+    {
+      "role": "y",
+      "name": "y.npy",
+      "sha256": "c25ba4a1d6930e0405959ddd872ced4421693b9f60c69097545fbd93d0c7f8ed",
+      "bytes": 25736,
+      "location": "bundle",
+      "origin": "runs/20261102T202804Z-c8a.16xlarge-sparse-ipm-L1-imchi4-eps2e-11/y_last.npy"
+    },
+    {
+      "role": "dense_spec",
+      "name": "dense_spec.json",
+      "sha256": "f3257538ecd9436a4654985c6d7420559d92271c4f267f0172b0d08bb516c513",
+      "bytes": 142121,
+      "location": "bundle",
+      "origin": "ipm/specs/ldos-L1-imchi4-k.json"
+    },
+    {
+      "role": "g",
+      "name": "g.c128",
+      "sha256": "61c850aad8034d2a55e5d2c38840bbd3540dcf4d5004765d070e2bffc69d9a2c",
+      "bytes": 40960000,
+      "location": "blob",
+      "origin": "instances/dense/ldos-L1.G.c128"
+    }
+  ],
+  "checks": [
+    {
+      "id": "certify",
+      "tool": "certify",
+      "args": [
+        "sparse-ldos",
+        "--spec",
+        "{spec}",
+        "--y",
+        "{y}"
+      ],
+      "expect": {
+        "status": "certified",
+        "certified_physical_bound": 4.573305135201875,
+        "certified_objective": 3.9033048965421787,
+        "correction_applied": false
+      },
+      "exit_code": 0,
+      "wall_s": 2,
+      "tool_source_sha256": "5ef669548e1d32260310962b0537f56e026ec05991ed2d9f4f1eed649b92950d"
+    },
+    {
+      "id": "certify-dense",
+      "tool": "certify",
+      "args": [
+        "dense-ldos",
+        "--spec",
+        "{dense_spec}",
+        "--g",
+        "{g}",
+        "--y",
+        "{y}"
+      ],
+      "expect": {
+        "status": "certified",
+        "certified_physical_bound": 4.573305135201875,
+        "certified_objective": 3.9033048965421787,
+        "correction_applied": false
+      },
+      "exit_code": 0,
+      "wall_s": 2,
+      "tool_source_sha256": "5ef669548e1d32260310962b0537f56e026ec05991ed2d9f4f1eed649b92950d"
+    }
+  ],
+  "tools": {
+    "certifier": {
+      "git_commit": "8b5a5221ee0a44ab6af59becd37034910c4c66a2",
+      "tree_clean": true,
+      "command": "certifier/bin/certify"
+    },
+    "verify2": {
+      "git_commit": "dbdd8a2686644d3d5ed6ad8a9f48f41f2b89acac",
+      "tree_clean": true,
+      "command": "verify2/env.sh python3 verify2/verify2.py"
+    }
+  },
+  "created": "2026-11-03T19:57:47Z",
+  "host": "desktop",
+  "source_matches": true
+}

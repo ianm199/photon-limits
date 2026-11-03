@@ -1,0 +1,73 @@
+{
+  "format": "photonics-bounds-bundle-v1",
+  "name": "ldos-L2-imchi2-tight",
+  "claim": {
+    "text": "LDOS emitter, 2λ (6,400 pixels), Im χ 1e-2: completion interior-point dual, field form",
+    "shown": "12.69",
+    "where": "showcase: emitter ladder, 2λ"
+  },
+  "source_certificates": [
+    {
+      "path": "runs/20261103T0751Z-c8a.16xlarge-completion-L2-solve/cert-sparse-y.json",
+      "copy": "source/runs_20261103T0751Z-c8a.16xlarge-completion-L2-solve_cert-sparse-y.json",
+      "status": "certified",
+      "certified_physical_bound": 12.693390763829062,
+      "certifier_source_sha256": "6478382b4699ee269ccd68bac3c2cd08707079b1393e6ba5d30e58fe6d016c23"
+    }
+  ],
+  "files": [
+    {
+      "role": "spec",
+      "name": "spec.json",
+      "sha256": "e6c68f3fcec07b2fdfdf8d068c13438b8664236f54b3b2299b5e1f5a6a595f98",
+      "bytes": 282309,
+      "location": "bundle",
+      "origin": "instances/field/field-L2-imchi2.sparse-spec.json"
+    },
+    {
+      "role": "y",
+      "name": "y.npy",
+      "sha256": "c2f7705a3184fc327fb16cf50a03b9fe248fff393c2394e0cdc600d9addb5121",
+      "bytes": 102536,
+      "location": "bundle",
+      "origin": "runs/20261103T0751Z-c8a.16xlarge-completion-L2-solve/y.npy"
+    }
+  ],
+  "checks": [
+    {
+      "id": "certify",
+      "tool": "certify",
+      "args": [
+        "sparse-ldos",
+        "--spec",
+        "{spec}",
+        "--y",
+        "{y}"
+      ],
+      "expect": {
+        "status": "certified",
+        "certified_physical_bound": 12.693390763829062,
+        "certified_objective": 12.773294404731584,
+        "correction_applied": false
+      },
+      "exit_code": 0,
+      "wall_s": 2,
+      "tool_source_sha256": "5ef669548e1d32260310962b0537f56e026ec05991ed2d9f4f1eed649b92950d"
+    }
+  ],
+  "tools": {
+    "certifier": {
+      "git_commit": "8b5a5221ee0a44ab6af59becd37034910c4c66a2",
+      "tree_clean": true,
+      "command": "certifier/bin/certify"
+    },
+    "verify2": {
+      "git_commit": "dbdd8a2686644d3d5ed6ad8a9f48f41f2b89acac",
+      "tree_clean": true,
+      "command": "verify2/env.sh python3 verify2/verify2.py"
+    }
+  },
+  "created": "2026-11-03T19:57:51Z",
+  "host": "desktop",
+  "source_matches": true
+}

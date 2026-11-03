@@ -1,0 +1,46 @@
+{
+  "name": "g1-modeconv-60x96-im",
+  "description": "Upper bound on mode-conversion purity |c^H z_t|^2 / ||z_t||^2 for the 2D mode converter of Angeris, Diamandis, Vuckovic, Boyd (arXiv 2204.05243, Sec. 4.2): 1 x 1.6 wavelength domain, h = 1/60 (61 x 97 grid points), waveguide contrast 10 of width 1/4, 20 x 20 pixel design square of side 1/3 with contrast in [0, 10], mode-1 line source at x = 0, purity into mode 2 on the line x = 1.6. Dual of SDP (4.4)/(eq:sdp) with a redundant trace constraint. Adds Im(conj(y_i) z_i) = 0 per pixel (one real theta per pixel); rmath/build_g1_im.py.",
+  "source": "arXiv 2204.05243 Sec. 3 (homogenization, SDP relaxation, dual eq:sdp-dual), Sec. 4 and App. A; problem data from cvxgrp/PhysicalBounds.jl commit d211344 paper/mode-converter.jl and src/construct_sdp.jl, cvxgrp/WaveOperators.jl commit 2a5c2f4, ported to Python in builder/modeconv.py",
+  "sense": {
+    "scale": 1.0,
+    "offset": 0.0,
+    "note": "physical_bound = lambda_Q + R mu = upper bound on purity (between 0 and 1)"
+  },
+  "identity_direction_index": 1202,
+  "expected": {
+    "value": null,
+    "source": "research instance, rmath"
+  },
+  "formulation": {
+    "variables": "y_1..y_800 = lambda_i >= 0; y_801..y_1200 free multipliers of Im(conj(y_i) z_i) = 0; y_1201 = lambda_Q; y_1202 = mu >= 0",
+    "sdp_variable": "X approximates x x^T with x = (y_re, y_im, alpha): y = theta .* z is the design-region polarization in real coordinates [Re; Im], alpha the Charnes-Cooper excitation scale",
+    "constraint_i": "x^T A_i x = y_i^2 + y_i (G_d y)_i - 1 b_i y_i alpha <= 0",
+    "b_factor": 1.0,
+    "b_scale": 256.0,
+    "trace_bound_R": 2300.0,
+    "trace_bound_note": "trace bound of g1-modeconv-60x96, valid because the equalities shrink the feasible set",
+    "embedding": "real coordinates [Re; Im] with operators [[Re G, -Im G], [Im G, Re G]] (PhysicalBounds.to_real); theta is relaxed independently for the real and imaginary coordinate as in the paper's Sec. 4.1"
+  },
+  "provenance": "Built by builder/build.py from builder/modeconv.py. Python port matches the Julia matrices to 6e-14 relative (G_design, G_target, b_design, b_target). 400 design pixels.",
+  "dims": {
+    "m": 1202,
+    "block_sizes": [
+      801,
+      -801
+    ],
+    "n_per_block": [
+      801,
+      801
+    ],
+    "block_kind": [
+      "sdp",
+      "lp"
+    ],
+    "nnz_entries": 1925604
+  },
+  "sha256": "262cc20670d165a3ae36b641e19bb279dfb2b632af5b9a70592c19d375e49892",
+  "sdpa_sha256": "262cc20670d165a3ae36b641e19bb279dfb2b632af5b9a70592c19d375e49892",
+  "file_bytes": 68495062,
+  "embedding": "Complex Hermitian H = A + iB is embedded as the real symmetric [[A, -B], [B, A]]; each eigenvalue of H appears twice."
+}

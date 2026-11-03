@@ -1,0 +1,73 @@
+{
+  "format": "photonics-bounds-bundle-v1",
+  "name": "ldos-L5-imchi2-gcd",
+  "claim": {
+    "text": "LDOS emitter, 5λ (40,000 pixels), Im χ 1e-2: GCD multipliers converted to a field-form dual",
+    "shown": "35.23",
+    "where": "showcase: emitter ladder, 5λ (first GCD runs)"
+  },
+  "source_certificates": [
+    {
+      "path": "runs/20261102T204900Z-c8a.8xlarge-gcd2-ldos/gcd-L5-imchi1e-2-eps1e-5/certs/it0021/cert.json",
+      "copy": "source/runs_20261102T204900Z-c8a.8xlarge-gcd2-ldos_gcd-L5-imchi1e-2-eps1e-5_certs_it0021_cert.json",
+      "status": "certified",
+      "certified_physical_bound": 35.22764478035901,
+      "certifier_source_sha256": "8bd3d6166fb11bce48a9c21a7765519e05c26859eadfbe16754bd46fe2216328"
+    }
+  ],
+  "files": [
+    {
+      "role": "spec",
+      "name": "spec.json",
+      "sha256": "669628389986fe7ef9641f9af0dfa8ef44c58f48629bf4996de55a191f26ba63",
+      "bytes": 1719566,
+      "location": "blob",
+      "origin": "runs/20261102T204900Z-c8a.8xlarge-gcd2-ldos/gcd-L5-imchi1e-2-eps1e-5/certs/it0021/spec.json"
+    },
+    {
+      "role": "y",
+      "name": "y.npy",
+      "sha256": "322a5153bcf9bc8c1b42c4f69b091aaad1bc9a5806f0a88a143bbda3db3d765f",
+      "bytes": 640136,
+      "location": "bundle",
+      "origin": "runs/20261102T204900Z-c8a.8xlarge-gcd2-ldos/gcd-L5-imchi1e-2-eps1e-5/certs/it0021/y.npy"
+    }
+  ],
+  "checks": [
+    {
+      "id": "certify",
+      "tool": "certify",
+      "args": [
+        "sparse-ldos",
+        "--spec",
+        "{spec}",
+        "--y",
+        "{y}"
+      ],
+      "expect": {
+        "status": "certified",
+        "certified_physical_bound": 35.22764478035901,
+        "certified_objective": 37.388631423172591,
+        "correction_applied": false
+      },
+      "exit_code": 0,
+      "wall_s": 19,
+      "tool_source_sha256": "5ef669548e1d32260310962b0537f56e026ec05991ed2d9f4f1eed649b92950d"
+    }
+  ],
+  "tools": {
+    "certifier": {
+      "git_commit": "8b5a5221ee0a44ab6af59becd37034910c4c66a2",
+      "tree_clean": true,
+      "command": "certifier/bin/certify"
+    },
+    "verify2": {
+      "git_commit": "dbdd8a2686644d3d5ed6ad8a9f48f41f2b89acac",
+      "tree_clean": true,
+      "command": "verify2/env.sh python3 verify2/verify2.py"
+    }
+  },
+  "created": "2026-11-03T20:02:20Z",
+  "host": "desktop",
+  "source_matches": true
+}

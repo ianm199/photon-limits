@@ -1,0 +1,118 @@
+{
+  "format": "photonics-bounds-bundle-v1",
+  "name": "ldos-L1-imchi2-tight",
+  "claim": {
+    "text": "LDOS emitter, 1λ (1,600 pixels), Im χ 1e-2: tight interior-point dual, checked in field form and against the dense Green's matrix",
+    "shown": "3.81",
+    "where": "showcase: emitter ladder, 1λ"
+  },
+  "source_certificates": [
+    {
+      "path": ".cache/check-full/stored-L1-sparse.json",
+      "copy": "source/.cache_check-full_stored-L1-sparse.json",
+      "status": "certified",
+      "certified_physical_bound": 3.810093995839194,
+      "certifier_source_sha256": "6478382b4699ee269ccd68bac3c2cd08707079b1393e6ba5d30e58fe6d016c23"
+    },
+    {
+      "path": "runs/20261102T223435Z-certslack/L1-imchi2-dense.json",
+      "copy": "source/runs_20261102T223435Z-certslack_L1-imchi2-dense.json",
+      "status": "certified",
+      "certified_physical_bound": 3.810093995839194,
+      "certifier_source_sha256": "6478382b4699ee269ccd68bac3c2cd08707079b1393e6ba5d30e58fe6d016c23"
+    }
+  ],
+  "files": [
+    {
+      "role": "spec",
+      "name": "spec.json",
+      "sha256": "a70f7b269f84aac9c101941f4e3b4c1e28cdcfe176d9aaf2353ad033a97bbcb1",
+      "bytes": 77846,
+      "location": "bundle",
+      "origin": "instances/field/field-L1-imchi2.sparse-spec.json"
+    },
+    {
+      "role": "y",
+      "name": "y.npy",
+      "sha256": "cae413ee16902125a0902fd8c800f6d34a5fbfd9ce5c2aa86b37b55651895c75",
+      "bytes": 25736,
+      "location": "bundle",
+      "origin": "runs/20261102T163626Z-c8a.16xlarge-l1route-L1-imchi2-eps1e-10-ipm/y_last.npy"
+    },
+    {
+      "role": "dense_spec",
+      "name": "dense_spec.json",
+      "sha256": "3cd29cb3ad7dd7015a68c0710b947844e9bf5d8609379d1f245cffca80cb7275",
+      "bytes": 142106,
+      "location": "bundle",
+      "origin": "ipm/specs/ldos-L1-imchi2.json"
+    },
+    {
+      "role": "g",
+      "name": "g.c128",
+      "sha256": "61c850aad8034d2a55e5d2c38840bbd3540dcf4d5004765d070e2bffc69d9a2c",
+      "bytes": 40960000,
+      "location": "blob",
+      "origin": "instances/dense/ldos-L1.G.c128"
+    }
+  ],
+  "checks": [
+    {
+      "id": "certify",
+      "tool": "certify",
+      "args": [
+        "sparse-ldos",
+        "--spec",
+        "{spec}",
+        "--y",
+        "{y}"
+      ],
+      "expect": {
+        "status": "certified",
+        "certified_physical_bound": 3.810093995839194,
+        "certified_objective": 3.069610133667811,
+        "correction_applied": false
+      },
+      "exit_code": 0,
+      "wall_s": 1,
+      "tool_source_sha256": "5ef669548e1d32260310962b0537f56e026ec05991ed2d9f4f1eed649b92950d"
+    },
+    {
+      "id": "certify-dense",
+      "tool": "certify",
+      "args": [
+        "dense-ldos",
+        "--spec",
+        "{dense_spec}",
+        "--g",
+        "{g}",
+        "--y",
+        "{y}"
+      ],
+      "expect": {
+        "status": "certified",
+        "certified_physical_bound": 3.810093995839194,
+        "certified_objective": 3.069610133667811,
+        "correction_applied": false
+      },
+      "exit_code": 0,
+      "wall_s": 2,
+      "tool_source_sha256": "5ef669548e1d32260310962b0537f56e026ec05991ed2d9f4f1eed649b92950d"
+    }
+  ],
+  "tools": {
+    "certifier": {
+      "git_commit": "8b5a5221ee0a44ab6af59becd37034910c4c66a2",
+      "tree_clean": true,
+      "command": "certifier/bin/certify"
+    },
+    "verify2": {
+      "git_commit": "dbdd8a2686644d3d5ed6ad8a9f48f41f2b89acac",
+      "tree_clean": true,
+      "command": "verify2/env.sh python3 verify2/verify2.py"
+    }
+  },
+  "created": "2026-11-03T19:57:44Z",
+  "host": "desktop",
+  "source_matches": true
+}

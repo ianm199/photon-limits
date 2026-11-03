@@ -1,0 +1,46 @@
+{
+  "name": "g1-modeconv-60x96-pbjl",
+  "description": "Upper bound on mode-conversion purity |c^H z_t|^2 / ||z_t||^2 for the 2D mode converter of Angeris, Diamandis, Vuckovic, Boyd (arXiv 2204.05243, Sec. 4.2): 1 x 1.6 wavelength domain, h = 1/60 (61 x 97 grid points), waveguide contrast 10 of width 1/4, 20 x 20 pixel design square of side 1/3 with contrast in [0, 10], mode-1 line source at x = 0, purity into mode 2 on the line x = 1.6. Dual of SDP (4.4)/(eq:sdp) with a redundant trace constraint. Constraint exactly as coded in PhysicalBounds.jl construct_matrices: -b_i at both (i, end) and (end, i), so tr(A_i X) carries -2 b_i y_i alpha (b_factor = 2). This reproduces the code behind the paper's 0.981. It is not a valid relaxation of the physics: the Julia L-BFGS design with purity 0.9659 violates 196 of the 800 constraints.",
+  "source": "arXiv 2204.05243 Sec. 3 (homogenization, SDP relaxation, dual eq:sdp-dual), Sec. 4 and App. A; problem data from cvxgrp/PhysicalBounds.jl commit d211344 paper/mode-converter.jl and src/construct_sdp.jl, cvxgrp/WaveOperators.jl commit 2a5c2f4, ported to Python in builder/modeconv.py",
+  "sense": {
+    "scale": 1.0,
+    "offset": 0.0,
+    "note": "physical_bound = lambda_Q + R mu = upper bound on purity (between 0 and 1)"
+  },
+  "identity_direction_index": 802,
+  "expected": {
+    "value": 0.981,
+    "source": "arXiv 2204.05243 Sec. 4.2 ('.981', SCS). Original Julia code rerun 2026-11-01 with SCS 3.3.1 at its default eps 1e-4: 0.981499 primal / 0.981513 dual. Exploratory CSDP solve without the trace constraint: 0.979035 (dual) / 0.979038 (primal), so the high-accuracy SDP value is about 0.979."
+  },
+  "formulation": {
+    "variables": "y_1..y_nd = lambda_i >= 0 (physics constraints), y_{nd+1} = lambda_Q (free, normalization tr(QX) = 1), y_{nd+2} = mu >= 0 (trace constraint)",
+    "sdp_variable": "X approximates x x^T with x = (y_re, y_im, alpha): y = theta .* z is the design-region polarization in real coordinates [Re; Im], alpha the Charnes-Cooper excitation scale",
+    "constraint_i": "x^T A_i x = y_i^2 + y_i (G_d y)_i - 2 b_i y_i alpha <= 0",
+    "b_factor": 2.0,
+    "b_scale": 256.0,
+    "trace_bound_R": 1600.0,
+    "trace_bound_note": "trace_bound.py --b-factor 2 --b-scale 256: lambda_Q = 1594.2080202210707, lambda_min(S) = -9.1e-12, eps = 4.4e-8, R_certified = 1594.2081, rounded up to 1600. Valid relative to this variant's own QCQP only.",
+    "embedding": "real coordinates [Re; Im] with operators [[Re G, -Im G], [Im G, Re G]] (PhysicalBounds.to_real); theta is relaxed independently for the real and imaginary coordinate as in the paper's Sec. 4.1"
+  },
+  "provenance": "Built by builder/build.py from builder/modeconv.py. Python port matches the Julia matrices to 6e-14 relative (G_design, G_target, b_design, b_target). 400 design pixels.",
+  "dims": {
+    "m": 802,
+    "block_sizes": [
+      801,
+      -801
+    ],
+    "n_per_block": [
+      801,
+      801
+    ],
+    "block_kind": [
+      "sdp",
+      "lp"
+    ],
+    "nnz_entries": 1285604
+  },
+  "sha256": "b4c150df21fa77cdd76c5a17feae7188a2455d550eac46bf38abab1f82389aff",
+  "sdpa_sha256": "b4c150df21fa77cdd76c5a17feae7188a2455d550eac46bf38abab1f82389aff",
+  "file_bytes": 45160000,
+  "embedding": "Complex Hermitian H = A + iB is embedded as the real symmetric [[A, -B], [B, A]]; each eigenvalue of H appears twice."
+}

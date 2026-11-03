@@ -1,0 +1,83 @@
+{
+  "format": "photonics-bounds-bundle-v1",
+  "name": "ldos-L3-imchi2-tight",
+  "claim": {
+    "text": "LDOS emitter, 3λ (14,400 pixels), Im χ 1e-2: tight GPU interior-point dual, dense Green's matrix",
+    "shown": "20.69",
+    "where": "showcase: emitter ladder, 3λ"
+  },
+  "source_certificates": [
+    {
+      "path": "runs/20261102T220000Z-H100NVL-l1route-waste-L3-sigfloor-ipm-gpu/cert.json",
+      "copy": "source/runs_20261102T220000Z-H100NVL-l1route-waste-L3-sigfloor-ipm-gpu_cert.json",
+      "status": "certified",
+      "certified_physical_bound": 20.694912963058635,
+      "certifier_source_sha256": "8bd3d6166fb11bce48a9c21a7765519e05c26859eadfbe16754bd46fe2216328"
+    }
+  ],
+  "files": [
+    {
+      "role": "dense_spec",
+      "name": "dense_spec.json",
+      "sha256": "c28082e971198b807c101a5453405174ea088d51463592b2a9ca23b9eb634b3e",
+      "bytes": 1284858,
+      "location": "blob",
+      "origin": "ipm/specs/ldos-L3-imchi2-k.json"
+    },
+    {
+      "role": "g",
+      "name": "g.c128",
+      "sha256": "ae819eac7bb176d510157b642af6166ece348480a0b9ab70268d08eff1cf64f4",
+      "bytes": 3317760000,
+      "location": "blob",
+      "origin": "instances/dense/ldos-L3.G.c128"
+    },
+    {
+      "role": "y",
+      "name": "y.npy",
+      "sha256": "4d179a064843176a1702c7e12710995a68b5e4fc96ade87b20d57ce6d846283b",
+      "bytes": 230536,
+      "location": "bundle",
+      "origin": "runs/20261102T220000Z-H100NVL-l1route-waste-L3-sigfloor-ipm-gpu/y.npy"
+    }
+  ],
+  "checks": [
+    {
+      "id": "certify",
+      "tool": "certify",
+      "args": [
+        "dense-ldos",
+        "--spec",
+        "{dense_spec}",
+        "--g",
+        "{g}",
+        "--y",
+        "{y}"
+      ],
+      "expect": {
+        "status": "certified",
+        "certified_physical_bound": 20.694912963058635,
+        "certified_objective": 21.513772412566081,
+        "correction_applied": false
+      },
+      "exit_code": 0,
+      "wall_s": 251,
+      "tool_source_sha256": "5ef669548e1d32260310962b0537f56e026ec05991ed2d9f4f1eed649b92950d"
+    }
+  ],
+  "tools": {
+    "certifier": {
+      "git_commit": "8b5a5221ee0a44ab6af59becd37034910c4c66a2",
+      "tree_clean": true,
+      "command": "certifier/bin/certify"
+    },
+    "verify2": {
+      "git_commit": "dbdd8a2686644d3d5ed6ad8a9f48f41f2b89acac",
+      "tree_clean": true,
+      "command": "verify2/env.sh python3 verify2/verify2.py"
+    }
+  },
+  "created": "2026-11-03T19:57:59Z",
+  "host": "desktop",
+  "source_matches": true
+}

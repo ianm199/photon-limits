@@ -1,0 +1,102 @@
+{
+  "format": "photonics-bounds-bundle-v1",
+  "name": "ldos-L0p5-imchi4-lowloss",
+  "claim": {
+    "text": "LDOS emitter, 0.5λ, Im χ 1e-4: recovered low-rank dual on the G4 SDPA file",
+    "shown": "1.653",
+    "where": "showcase: low-loss chart, 0.5λ"
+  },
+  "source_certificates": [
+    {
+      "path": "runs/20261102T094700Z-desktop-g6a-ldos-L0p5-imchi4-recover-solver-rs/recover-eps1e-10/duals/cert_000000.json",
+      "copy": "source/runs_20261102T094700Z-desktop-g6a-ldos-L0p5-imchi4-recover-solver-rs_recover-eps1e-10_duals_cert_000000.json",
+      "status": "certified",
+      "certified_physical_bound": 1.6530915137294482,
+      "certifier_source_sha256": "dd2c250887f39c92870f233ef1a86310a67a2182b4af7f3e9db74b702d22cbdb"
+    }
+  ],
+  "files": [
+    {
+      "role": "sdpa",
+      "name": "sdpa.dat-s",
+      "sha256": "1590ba5d5aa3c2047d84f323a1cda9ccb9128e781c52994ed71fd6e94534d558",
+      "bytes": 58194128,
+      "location": "blob",
+      "origin": "instances/g4-ldos-L0p5-imchi4.dat-s"
+    },
+    {
+      "role": "meta",
+      "name": "meta.json",
+      "sha256": "3d1dbbff340ebe8240579ff5dda82f9500f75851b8452eda99615c1a84eac3c5",
+      "bytes": 191,
+      "location": "bundle",
+      "origin": "runs/20261102T054126Z-c8a.8xlarge-g6a-ldos-L0p5-imchi4-sf-solver-rs/certifier-meta.json"
+    },
+    {
+      "role": "y",
+      "name": "y.txt",
+      "sha256": "a4a150e66875c6bd516fb89d4cbfad8efa8f975d7995d55c9e697e951be84ffd",
+      "bytes": 17974,
+      "location": "bundle",
+      "origin": "runs/20261102T094700Z-desktop-g6a-ldos-L0p5-imchi4-recover-solver-rs/recover-eps1e-10/duals/y_000000.txt"
+    }
+  ],
+  "checks": [
+    {
+      "id": "certify",
+      "tool": "certify",
+      "args": [
+        "--sdpa",
+        "{sdpa}",
+        "--meta",
+        "{meta}",
+        "--y",
+        "{y}"
+      ],
+      "expect": {
+        "status": "certified",
+        "certified_physical_bound": 1.6530915137294482,
+        "certified_objective": 0.7134060098693951,
+        "correction_applied": false
+      },
+      "exit_code": 0,
+      "wall_s": 1,
+      "tool_source_sha256": "5ef669548e1d32260310962b0537f56e026ec05991ed2d9f4f1eed649b92950d"
+    },
+    {
+      "id": "verify2",
+      "tool": "verify2",
+      "args": [
+        "--sdpa",
+        "{sdpa}",
+        "--meta",
+        "{meta}",
+        "--y",
+        "{y}"
+      ],
+      "expect": {
+        "status": "certified",
+        "certified_physical_bound": 1.6530915137294482,
+        "certified_objective": 0.7134060098693951,
+        "correction_applied": false
+      },
+      "exit_code": 0,
+      "wall_s": 3
+    }
+  ],
+  "tools": {
+    "certifier": {
+      "git_commit": "8b5a5221ee0a44ab6af59becd37034910c4c66a2",
+      "tree_clean": true,
+      "command": "certifier/bin/certify"
+    },
+    "verify2": {
+      "git_commit": "dbdd8a2686644d3d5ed6ad8a9f48f41f2b89acac",
+      "tree_clean": true,
+      "command": "verify2/env.sh python3 verify2/verify2.py"
+    }
+  },
+  "created": "2026-11-03T20:02:42Z",
+  "host": "desktop",
+  "source_matches": true
+}

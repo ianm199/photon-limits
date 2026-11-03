@@ -1,0 +1,102 @@
+{
+  "format": "photonics-bounds-bundle-v1",
+  "name": "modeconv-60x96-phase",
+  "claim": {
+    "text": "Stanford mode converter, 60x96, corrected formulation plus the per-pixel phase equality: CSDP dual",
+    "shown": "0.9771",
+    "where": "showcase: mode converter, with the phase constraint"
+  },
+  "source_certificates": [
+    {
+      "path": "rmath/results/sf/g1-im-csdp.cert.json",
+      "copy": "source/rmath_results_sf_g1-im-csdp.cert.json",
+      "status": "certified",
+      "certified_physical_bound": 0.977067725989005,
+      "certifier_source_sha256": "dd2c250887f39c92870f233ef1a86310a67a2182b4af7f3e9db74b702d22cbdb"
+    }
+  ],
+  "files": [
+    {
+      "role": "sdpa",
+      "name": "sdpa.dat-s",
+      "sha256": "262cc20670d165a3ae36b641e19bb279dfb2b632af5b9a70592c19d375e49892",
+      "bytes": 68495062,
+      "location": "blob",
+      "origin": "rmath/results/g1im/g1-modeconv-60x96-im.dat-s"
+    },
+    {
+      "role": "meta",
+      "name": "meta.json",
+      "sha256": "ff0ab93d848946dd50b950ee2bb94bf2c8896d9d5d9f38e5b6a615b20bfca68c",
+      "bytes": 2714,
+      "location": "bundle",
+      "origin": "rmath/results/g1im/g1-modeconv-60x96-im.json"
+    },
+    {
+      "role": "y",
+      "name": "y.npy",
+      "sha256": "4ea14e95afc5f2e10d0fae8c0df92b12211e42856dbc41c2e62b84901ed53339",
+      "bytes": 9744,
+      "location": "bundle",
+      "origin": "rmath/results/sf/g1-im-csdp.npy"
+    }
+  ],
+  "checks": [
+    {
+      "id": "certify",
+      "tool": "certify",
+      "args": [
+        "--sdpa",
+        "{sdpa}",
+        "--meta",
+        "{meta}",
+        "--y",
+        "{y}"
+      ],
+      "expect": {
+        "status": "certified",
+        "certified_physical_bound": 0.97706772598900505,
+        "certified_objective": 0.97706772598900505,
+        "correction_applied": false
+      },
+      "exit_code": 0,
+      "wall_s": 1,
+      "tool_source_sha256": "5ef669548e1d32260310962b0537f56e026ec05991ed2d9f4f1eed649b92950d"
+    },
+    {
+      "id": "verify2",
+      "tool": "verify2",
+      "args": [
+        "--sdpa",
+        "{sdpa}",
+        "--meta",
+        "{meta}",
+        "--y",
+        "{y}"
+      ],
+      "expect": {
+        "status": "certified",
+        "certified_physical_bound": 0.977067725989005,
+        "certified_objective": 0.977067725989005,
+        "correction_applied": false
+      },
+      "exit_code": 0,
+      "wall_s": 3
+    }
+  ],
+  "tools": {
+    "certifier": {
+      "git_commit": "8b5a5221ee0a44ab6af59becd37034910c4c66a2",
+      "tree_clean": true,
+      "command": "certifier/bin/certify"
+    },
+    "verify2": {
+      "git_commit": "dbdd8a2686644d3d5ed6ad8a9f48f41f2b89acac",
+      "tree_clean": false,
+      "command": "verify2/env.sh python3 verify2/verify2.py"
+    }
+  },
+  "created": "2026-11-03T20:13:46Z",
+  "host": "desktop",
+  "source_matches": false
+}

@@ -1,0 +1,38 @@
+{
+  "block_sizes": [
+    801
+  ],
+  "blocks": [
+    {
+      "assembly_err": 1.6044847807905251e-15,
+      "est": 1.0267279880812209e-11,
+      "kind": "sdp",
+      "lower_bound": 1.0255360316577795e-11,
+      "n": 801,
+      "remainder": 0.0,
+      "residual_F": 9.776211716999024e-17,
+      "shift": 1.0257141771653003e-11,
+      "shift_err": 7.920817724693482e-17,
+      "slices": 4,
+      "sum2_err": 2.275213281729082e-29,
+      "w": 21
+    }
+  ],
+  "c_nu": 260.0,
+  "certified_objective": 0.7134060098693951,
+  "certified_physical_bound": 1.6530915137294482,
+  "correction": {
+    "applied": false
+  },
+  "lambda_min_lower": 1.0255360316577795e-11,
+  "m": 801,
+  "nu": 801,
+  "parse_s": 0.58,
+  "raw_objective": 0.7134060098693951,
+  "sdpa": "./bundles/dist/blobs/1590ba5d5aa3c2047d84f323a1cda9ccb9128e781c52994ed71fd6e94534d558",
+  "sha256": "1590ba5d5aa3c2047d84f323a1cda9ccb9128e781c52994ed71fd6e94534d558",
+  "status": "certified",
+  "wall_s": 1.49,
+  "y": "./bundles/ldos-L0p5-imchi4-lowloss/inputs/y.txt",
+  "y_nu": 0.002743869268728442
+}
