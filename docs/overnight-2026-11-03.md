@@ -69,3 +69,15 @@ a 2-minute check script), structured for the eventual open-source libraries
   Projection, not measured: about 2.5× at 4λ, with the mirror peak near 90 GB, so 4λ on one 80 GB H100
   needs a low-memory mode for the mirror path too. Pod sym-a down at 07:25:55Z, ledger line written,
   $3.12 (ledger total $132.75). Instance builds and G sha256s: runs/20261103T0650Z-H100SXM-sym-match.
+- 2026-11-03 08:10Z, step 1 (completion IPM, CPU): `research/completion/` stores X only on the
+  chordal extension E' (supernodal, metis order, relaxed amalgamation), applies X̂ through its
+  max-determinant inverse factor, and factors S supernodally on the same structure; nothing n × n
+  is formed. Operators match dense algebra to 1e-15 (`check_ops.py`). The primal drift is the
+  Newton-solve defect A(dX) − Rp, which the solver now measures every iteration: unrefined at 0.5λ
+  it grows from 1e-7 (iteration 50) to 0.5 (58) and pinf follows. Iterative refinement of dy against
+  the exact operator (at most 3 steps, only while the defect exceeds 1e-3 × pinf) holds pinf near
+  1e-10 to the end. Certified, `certify sparse-ldos` and `dense-ldos` bit-identical, no correction:
+  0.5λ **1.6465721696** in 58 iterations (dense 60), 1λ **3.8100939959** in 63 iterations (dense 87).
+  Desktop, 4 threads: 0.19 s and 3.0 s per iteration, 0.67 GB peak at 1λ. Runs:
+  runs/20261103T0750Z-desktop-completion-L0p5-imchi2-eps1e-10-refine2,
+  runs/20261103T0800Z-desktop-completion-L1-imchi2-eps1e-10. $0 so far for step 1.
