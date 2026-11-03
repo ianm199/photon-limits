@@ -1,0 +1,2 @@
+Terminated                 timeout ${CERT_TIMEOUT:-900} "$ROOT/certifier/bin/certify" sparse-ldos --spec $C/spec.json --y $C/y.npy --out $C/cert.json --threads $TH > $C/cert.log 2> $C/cert.err
+jq: error: Could not open file runs/20261103T0840Z-h100-gcdfast-L10-g-m15k600-eps3e-4-warm-ckpt11/certs/final/cert.json: No such file or directory

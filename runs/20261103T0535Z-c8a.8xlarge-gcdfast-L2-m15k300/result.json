@@ -1,0 +1,63 @@
+{
+ "L": 2.0,
+ "imchi": 0.01,
+ "n_px": 6400,
+ "grid": [
+  168,
+  160
+ ],
+ "Dx": 8,
+ "vac": 0.7878309194690591,
+ "dual": 10.084850893935432,
+ "eta": 12.80078078267338,
+ "best_dual": 10.07752075115565,
+ "best_eta": 12.791476574627417,
+ "best_it": 46,
+ "stop": "time_limit",
+ "k": 300,
+ "setup_s": 1.5,
+ "gcd_s": 1509.1,
+ "seconds": 1510.6,
+ "peak_rss_gb": 1.287,
+ "phases": {
+  "assemble": 21.34576802599696,
+  "factor": 64.77904768400117,
+  "solve": 830.8803104199959,
+  "grad": 35.4728408299998,
+  "hess": 530.4031273830001,
+  "eigsh": 6.647411275999048,
+  "constr": 6.4027604300002565
+ },
+ "ncall": {
+  "assemble": 4253,
+  "factor": 4253,
+  "solve": 11607,
+  "grad": 6437,
+  "hess": 6624,
+  "eigsh": 320,
+  "constr": 46
+ },
+ "args": {
+  "L": 2.0,
+  "imchi": 0.01,
+  "out": "/workspace/runs/20261103T0535Z-c8a.8xlarge-gcdfast-L2-m15k300",
+  "max_c": 300,
+  "max_iter": 100000,
+  "tol": -1.0,
+  "period": 5,
+  "time_limit": 1500.0,
+  "target_eta": -Infinity,
+  "eps": 0.0,
+  "ls": "fast",
+  "inner": "newton",
+  "inner_max": 1000000000,
+  "passes": 2,
+  "pure_tol": 1e-06,
+  "newton_init": "memory",
+  "batch": 15,
+  "batch_mode": "modes",
+  "ckpt_s": 600
+ },
+ "dolphindes_git": "759ef85ab2a29c628a4481619f7b52aff583a50f",
+ "threads": "2"
+}

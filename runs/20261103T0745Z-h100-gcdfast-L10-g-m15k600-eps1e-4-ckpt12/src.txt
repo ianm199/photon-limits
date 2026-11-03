@@ -1,0 +1,2 @@
+{"phase": "gcd", "it": 12, "dual": 47.58456178887182, "eta": 60.39947865008727, "eta_pen": 60.49755177034482, "k": 189, "steps": 344, "gcd_s": 673.84, "ph": {"assemble": 0.32, "factor": 596.15, "solve": 56.98, "grad": 0.39, "hess": 0.34, "eigsh": 17.5, "constr": 0.45}, "nc": {"assemble": 923, "factor": 923, "solve": 2497, "grad": 1363, "hess": 1410, "eigsh": 76, "constr": 11}, "wall": 771.73, "rss_gb": 5.027}
+"vac": 0.7878306709325059

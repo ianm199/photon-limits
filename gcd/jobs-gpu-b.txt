@@ -1,0 +1,5 @@
+L2-g-m15k600 300 2 1e-2 --ls fast --inner newton --batch-mode modes --batch 15 --max-c 600
+L4-g-m15k600-eps1e-5 300 4 1e-2 --ls fast --inner newton --batch-mode modes --batch 15 --max-c 600 --eps 1e-5
+L3-g-m15k1000 300 3 1e-2 --ls fast --inner newton --batch-mode modes --batch 15 --max-c 1000
+L4-g-stockrep-eps1e-5 300 4 1e-2 --ls stock --inner alt --max-c 300 --eps 1e-5
+L7-g-m15k600-eps1e-5 600 7 1e-2 --ls fast --inner newton --batch-mode modes --batch 15 --max-c 600 --eps 1e-5

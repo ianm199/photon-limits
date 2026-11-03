@@ -1,0 +1,30 @@
+/workspace/src/dolphindes/dolphindes/photonics/_base_photonics.py:322: UserWarning: If both ji and ei are specified then ji is ignored.
+  warnings.warn("If both ji and ei are specified then ji is ignored.")
+ ** On entry to ZLASCL parameter number  4 had an illegal value
+ ** On entry to ZLASCL parameter number  4 had an illegal value
+Traceback (most recent call last):
+  File "/workspace/in/fast.py", line 593, in <module>
+    main()
+  File "/workspace/in/fast.py", line 577, in main
+    P, lags, stop = gcd.run(P0, lags0, on_iter)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/in/fast.py", line 490, in run
+    lags, fpen = self.opt.run(lags)
+                 ^^^^^^^^^^^^^^^^^^
+  File "/workspace/in/fast.py", line 362, in run
+    last = self._update_step(a_opt, last, a_feas, self.x, dirv, self.fx)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/in/fast.py", line 293, in _update_step
+    v, _ = self.f.min_eig(x0 + a_opt * dirv)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/in/fast_gpu.py", line 194, in min_eig
+    w, v = spla.eigsh(op, k=1, which="LM")  # largest of A^-1 is the smallest of A > 0
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/dv/lib/python3.12/site-packages/scipy/sparse/linalg/_eigen/arpack/arpack.py", line 1664, in eigsh
+    ret = eigs(A, k, M=M, sigma=sigma, which=which, v0=v0,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/dv/lib/python3.12/site-packages/scipy/sparse/linalg/_eigen/arpack/arpack.py", line 1438, in eigs
+    params.iterate()
+  File "/workspace/dv/lib/python3.12/site-packages/scipy/sparse/linalg/_eigen/arpack/arpack.py", line 852, in iterate
+    raise ArpackError(info=self.arpack_dict['info'],
+scipy.sparse.linalg._eigen.arpack.arpack.ArpackError: ARPACK error -9999: Could not build an Arnoldi factorization. IPARAM(5) returns the size of the current Arnoldi factorization. The user is advised to check that enough workspace and array storage has been allocated.

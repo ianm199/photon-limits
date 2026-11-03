@@ -1,0 +1,107 @@
+{
+  "c_nu": 100000000000.0,
+  "certified_objective": 21.859362395296135,
+  "certified_physical_bound": 21.011285401153096,
+  "certifier": {
+    "name": "certify",
+    "source_sha256": "6478382b4699ee269ccd68bac3c2cd08707079b1393e6ba5d30e58fe6d016c23",
+    "version": "0.1.0"
+  },
+  "corrected_proof": {
+    "assembly_error": 4.042926280414826e-14,
+    "factor_nnz": 6793706,
+    "l_row_scale": 0.00006103515625,
+    "saddle_size": 97601,
+    "scale": 1.6456502921053606,
+    "shifts": [
+      {
+        "beta": 0.0625,
+        "error_bound": 6.960402824188408e-9,
+        "negative_pivots": 41600,
+        "proven": false,
+        "residual": 6.960278906836753e-9,
+        "sigma": 9.937884248444903e-10
+      },
+      {
+        "beta": 0.25,
+        "error_bound": 3.950410269490982e-9,
+        "negative_pivots": 41600,
+        "proven": false,
+        "residual": 3.950214616592324e-9,
+        "sigma": 9.937884248444903e-10
+      },
+      {
+        "beta": 0.015625,
+        "error_bound": 7.281094644359133e-9,
+        "negative_pivots": 41600,
+        "proven": false,
+        "residual": 7.281044667677206e-9,
+        "sigma": 9.937884248444903e-10
+      },
+      {
+        "beta": 1.0,
+        "error_bound": 1.2780965132524557e-9,
+        "negative_pivots": 41600,
+        "proven": false,
+        "residual": 1.2779010138955433e-9,
+        "sigma": 2.7688097774571053e-10
+      },
+      {
+        "beta": 0.00390625,
+        "error_bound": 9.862476889811573e-10,
+        "negative_pivots": 41600,
+        "proven": true,
+        "residual": 9.8620695635876e-10,
+        "sigma": 1.0377871973449377e-9
+      }
+    ]
+  },
+  "correction": {
+    "applied": true,
+    "attempts": 11,
+    "objective_increase": 0.0011715238934270148,
+    "t": 1.1715238934270145e-14,
+    "y_nu_corrected": 2.1859362395296133e-10,
+    "y_nu_raw": 2.1858190871402706e-10
+  },
+  "grid": [
+    208,
+    200
+  ],
+  "identity_direction_index": 28801,
+  "inputs": {
+    "spec_sha256": "b67c8e2e9cfd3f3c877fcbfeceea10f28a2da207e01e764fd609e3308f605eec",
+    "y_sha256": "69408974995f70181860300c6f13d9cfbd92854f8aafb660bf0692c3ba07ab17"
+  },
+  "m": 28801,
+  "method": "sparse-ldos: field form z = (u, P, s) with L z = 0; F(y) proven positive definite on null(L) from the inertia of [[F + beta (E^H L + L^H E), L^H], [L, 0]]: LDL^H witness of K - sigma I, at most rows(L) negative pivots, verified residual plus assembly error below sigma",
+  "mode": "sparse-ldos",
+  "n_px": 14400,
+  "physical_bound_direction": "upper",
+  "proof": {
+    "assembly_error": 4.042923889410414e-14,
+    "factor_nnz": 6793706,
+    "l_row_scale": 0.00006103515625,
+    "saddle_size": 97601,
+    "scale": 1.6456502921053606,
+    "shifts": []
+  },
+  "proof_error_bound": 9.862476889811573e-10,
+  "r_dependence": {
+    "c_nu_y_nu": 21.859362395296135,
+    "note": "row nu is a constraint of the instance (metadata), so no trace bound R enters",
+    "r_free": true,
+    "row_nu_role": "constraint",
+    "trace_bound": {
+      "status": "not checked"
+    }
+  },
+  "raw_objective": 21.85819087140271,
+  "rigor": "rigorous: IEEE 754 binary64 round-to-nearest; every bound is checked by an exact residual computation and exact rational arithmetic (see README.md, Guarantee)",
+  "sense": {
+    "offset": "1",
+    "scale": "0.9154560430115417"
+  },
+  "shift": 1.0377871973449377e-9,
+  "status": "certified"
+}
