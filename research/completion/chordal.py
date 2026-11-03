@@ -29,6 +29,8 @@ RELAX = {
     "cholmod": ((4, 1.0), (16, 0.8), (48, 0.1), (None, 0.05)),
     # fewer, wider supernodes: fewer kernel launches per block solve on a GPU
     "wide": ((16, 1.0), (64, 0.5), (256, 0.2), (None, 0.05)),
+    # merges only small supernodes and leaves the large cliques as they are
+    "leaf": ((8, 1.0), (32, 0.3), (None, -1.0)),
 }
 
 
@@ -151,7 +153,7 @@ class Supernodal:
                     if not _relax_ok(k, new - old, new, relax):
                         break
                     sn[-2:] = [(fs, k, alt)]
-        if relax == "wide":
+        if relax in ("wide", "leaf"):
             sn, order = _tree_relax(sn, n, relax)
             perm = perm[order]
             self.perm = perm

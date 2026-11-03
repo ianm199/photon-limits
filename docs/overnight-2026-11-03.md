@@ -131,3 +131,14 @@ a 2-minute check script), structured for the eventual open-source libraries
   not E' at 1.3e7) inside the dual step Lanczos. Iterate-match on the H100 at 0.5λ after each
   change: 64 iterations, 1.6465721695544. Run: runs/20261103T0855Z-H100SXM-completion-L4-imchi2-eps2e-8
   (predicted 2,500 s, limit 5,000 s). Pod `completion-gpu`, up 08:46Z, TTL 110 min.
+- 2026-11-03 09:45Z, step 3: the 4λ run with the wide extension crawled. It became dual-feasible at
+  iteration 46 (dense: 71), but from gap 0.025 on its steps fell to 0.01–0.05 with σ near 0.8, where
+  the dense run took steps of 0.37–0.7 at the same gap. Stopped at iteration 87; that dual certifies
+  **27.702512** (`sparse-ldos`, no correction), a valid bound 0.36% above the exact 27.601784.
+  Falsifier at 2λ on the same H100: the wide extension crawls there too (gap 0.06 at iteration 108),
+  the CHOLMOD-style extension reproduces the CPU path to 9 digits and stops at 58 iterations
+  (12.6933907639), and a new `leaf` rule (merges only supernodes up to 32 columns, so the large
+  cliques stay as they are) stops at 63 (12.6933907639) at 4.5 s per iteration against 6.7. So the
+  crawl comes from the wide extension's merged large cliques (confidence 0.85; why is open). Runs:
+  runs/20261103T0855Z-H100SXM-completion-L4-imchi2-eps2e-8, runs/20261103T0928Z-H100SXM-completion-L2-*,
+  runs/20261103T0938Z-H100SXM-completion-L2-leaf-gpu. Next: 4λ with `--relax leaf` on a fresh pod.

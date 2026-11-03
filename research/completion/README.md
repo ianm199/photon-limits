@@ -1,0 +1,41 @@
+# research/completion: completion interior-point method in field coordinates
+
+The HKM method of ipm/ldos_ipm.py with the primal X stored only on a chordal
+extension E' of the design-field pattern (docs/sparse-ldos-ipm.md,
+docs/ml-systems-tricks.md idea 2). Nothing n × n is formed. The dense objects
+are the Schur matrix and column blocks of right-hand sides.
+
+| File | What it does |
+|---|---|
+| chordal.py | Symbolic analysis (metis order, postorder, supernodes, `--relax` amalgamation), the supernodal Cholesky of S, the max-determinant inverse factor of X̂, block solves, clique step lengths |
+| amap.py | A and A* on E' data: one sparse matrix plus one dense boundary-block product |
+| devops.py | The work that scales with n right-hand sides, on numpy or CuPy: block solves, Schur build, passes, Schur Cholesky, device factors |
+| cipm.py | The solver: HKM with Mehrotra corrector, iterative refinement against the primal drift, primal guard, resume |
+| check_ops.py | Dense checks of every operator and factor against numpy on a small instance |
+| worker.py | Warm worker for GPU pods: runs cipm.py jobs dropped into a queue directory |
+| pod.sh, gpu_pod.sh | CPU pod (bounds_pod.sh) and Runpod GPU (runpod_pod.sh) launchers |
+
+## Runs
+
+    research/completion/run.sh research/completion/check_ops.py --inst sparse-ipm/instances/field-L1-imchi2.json [--relax wide]
+    research/completion/run.sh research/completion/cipm.py --inst sparse-ipm/instances/field-L1-imchi2.json \
+        --eps 1e-10 --x0 1000 --s0 1000 --out RUN [--relax wide] [--time-limit 100 --resume]
+    certifier/bin/certify sparse-ldos --spec sparse-ipm/instances/field-L1-imchi2.sparse-spec.json --y RUN/y.npy
+
+On a GPU pod: `gpu_pod.sh setup "<instances>"`, `gpu_pod.sh worker`, then
+`gpu_pod.sh job TAG PREDICTED_S LIMIT_S <instance> --relax wide --block 4096 ...`.
+The 4λ instance is `sparse-ipm/build_field.py --L-cells 160` plus
+`sparse-ipm/sparse_spec.py`; its binaries are gitignored.
+
+## Settings that matter
+
+- `--refine 3` (default): refinement of dy against the exact operator while the
+  defect A(dX) − Rp exceeds 1e-3 × pinf. Without it the primal drifts once the
+  Schur system degrades (0.5λ: pinf 0.4 at the end).
+- `--pinf-guard 100` (default): past gap 1e-6, a 100× rise in pinf stops the run
+  and y.npy is the best dual-feasible iterate.
+- `--relax wide` merges supernodes across the elimination tree (414 instead of
+  3,092 at 4λ, for 1.4× the stored entries). Use it on the GPU, where each
+  supernode costs kernel launches per block solve.
+- Threads: numpy and scipy each load their own OpenBLAS, so the thread count
+  doubles. Keep `OMP_NUM_THREADS` at or below half the cores.
