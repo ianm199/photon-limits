@@ -5,9 +5,11 @@ an optional LP block, and mostly rank-2 "row" constraints (the G1 mode-converter
   primal  max <F_0 + eps I, X> + (f_0 + eps).x  s.t.  tr(F_i X) + (A_L^T x)_i = c_i
 
 A constraint whose SDP part lives in row and column k is Sym(e_k u^T) with
-u_j = 2 F[k, j] (j != k) and u_k = F[k, k]. For those, the HKM Schur complement
-comes from U X, U W, U X U^T and U W U^T (four GEMMs) as in ldos_ipm.py. Every
-other constraint is stored dense and costs three GEMMs per iteration.
+u_j = 2 F[k, j] (j != k) and u_k = F[k, k]. A constraint that lives in two rows
+(the mode converter's per-pixel phase equality) is the sum of two such terms.
+For those, the HKM Schur complement over terms comes from U X, U W, U X U^T and
+U W U^T (four GEMMs) as in ldos_ipm.py, summed onto constraints. Every other
+constraint is stored dense and costs three GEMMs per iteration.
 
 --fix-zero drops constraints (1-based SDPA indices) by pinning y_i = 0; LP rows
 left with no constraint are dropped too. The written y has zeros there.
@@ -34,6 +36,28 @@ def sym(Y):
     return 0.5 * (Y + Y.T)
 
 
+def one_row(I, J, V, cand, n):
+    u = np.zeros(n)
+    other = np.where(I == cand, J, I)
+    diag = other == cand
+    np.add.at(u, other[~diag], 2 * V[~diag])
+    u[cand] = V[diag].sum() if diag.any() else 0.0
+    return u
+
+
+def row_terms(I, J, V, n):
+    """Splits a constraint's entries into at most two row terms Sym(e_k u^T); [] if it needs more."""
+    cand = np.bincount(np.r_[I, J]).argmax()
+    in1 = (I == cand) | (J == cand)
+    if np.all(in1):
+        return [(cand, one_row(I, J, V, cand, n))]
+    I2, J2, V2 = I[~in1], J[~in1], V[~in1]
+    cand2 = np.bincount(np.r_[I2, J2]).argmax()
+    if not np.all((I2 == cand2) | (J2 == cand2)):
+        return []
+    return [(cand, one_row(I[in1], J[in1], V[in1], cand, n)), (cand2, one_row(I2, J2, V2, cand2, n))]
+
+
 def read_sdpa(path):
     with open(path, "rb") as f:
         data = f.read()
@@ -46,7 +70,7 @@ def read_sdpa(path):
     nb = int(clean(lines[pos + 1]).split()[0])
     sizes = [int(v) for v in clean(lines[pos + 2]).split()[:nb]]
     rest = data.split(b"\n", pos + 3)[pos + 3]
-    toks = np.array(clean(rest).split(), dtype=np.float64)
+    toks = np.fromstring(clean(rest), dtype=np.float64, sep=" ")
     c = toks[:m]
     ent = toks[m:].reshape(-1, 5)
     return m, sizes, c, ent
@@ -98,16 +122,12 @@ class Problem:
             I, J, V = Is[a:z], Js[a:z], Vs[a:z]
             if len(I) == 0:
                 continue
-            cand = np.bincount(np.r_[I, J]).argmax()
-            if np.all((I == cand) | (J == cand)):
-                u = np.zeros(n)
-                other = np.where(I == cand, J, I)
-                diag = other == cand
-                u[other[~diag]] = 2 * V[~diag]
-                u[cand] = V[diag].sum() if diag.any() else 0.0
-                rk.append(idx_of[i])
-                ku.append(cand)
-                Ulist.append(u)
+            terms = row_terms(I, J, V, n)
+            if terms:
+                for cand, u in terms:
+                    rk.append(idx_of[i])
+                    ku.append(cand)
+                    Ulist.append(u)
             else:
                 F = np.zeros((n, n))
                 F[I, J] = V
@@ -117,12 +137,17 @@ class Problem:
         self.k = np.array(ku, dtype=np.int64)
         self.U = np.array(Ulist) if Ulist else np.zeros((0, n))
         self.D = dense
+        # terms -> constraints, when some constraint has two terms
+        self.P = None
+        if len(self.R) and len(np.unique(self.R)) < len(self.R):
+            self.P = sp.csr_matrix((np.ones(len(self.R)), (np.arange(len(self.R)), self.R)),
+                                   shape=(len(self.R), self.m))
 
     # SDP-part operators
     def A(self, H):
         out = np.zeros(self.m)
         if len(self.R):
-            out[self.R] = np.sum(self.U * H[:, self.k].T, axis=1)
+            np.add.at(out, self.R, np.sum(self.U * H[:, self.k].T, axis=1))
         for d, F in self.D:
             out[d] = np.vdot(F, H)
         return out
@@ -147,7 +172,10 @@ class Problem:
             P4 = P2 @ U.T
             T1 = P1[:, k] * P2[:, k].T
             T = T1 + T1.T + P3 * W[np.ix_(k, k)].T + X[np.ix_(k, k)] * P4.T
-            M[np.ix_(R, R)] = T / 4
+            if self.P is None:
+                M[np.ix_(R, R)] = T / 4
+            else:
+                M += (self.P.T @ (self.P.T @ (T / 4)).T).T
         for d, F in self.D:
             Yd = sym(X @ F @ W)
             col = self.A(Yd)
