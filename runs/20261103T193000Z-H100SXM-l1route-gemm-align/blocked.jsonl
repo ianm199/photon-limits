@@ -1,0 +1,7 @@
+{"case": "cupy_matmul", "s": 0.5993}
+{"case": "blocked", "bw": 1024, "padA": false, "s": 0.5085, "err": 1.1218832550607376e-14}
+{"case": "blocked", "bw": 2048, "padA": false, "s": 0.5214, "err": 1.1218832550607376e-14}
+{"case": "blocked", "bw": 4096, "padA": false, "s": 0.5211, "err": 0.0}
+{"case": "blocked", "bw": 1024, "padA": true, "s": 0.4991, "err": 1.1218832550607376e-14}
+{"case": "blocked", "bw": 2048, "padA": true, "s": 0.4982, "err": 1.1218832550607376e-14}
+{"case": "blocked", "bw": 4096, "padA": true, "s": 0.499, "err": 0.0}

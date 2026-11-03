@@ -708,6 +708,32 @@ Runs: runs/20261103T052900Z-H100SXM-l1route-fft4-* (jobs, results, full
 solves, certificates), runs/20261103T055700Z-H200-l1route-fft5-L4-bench
 (4λ timing and the memory samples).
 
+### GEMM row alignment (2026-11-03)
+
+**The three direction GEMMs were losing 20% to an odd row length.** At
+3λ n is 14401, so every n × n matrix has rows of 14401 complex128 entries.
+cuBLAS ZGEMM on those strides runs at 60% of fp64 peak on an H100 SXM.
+The same product with rows padded to 14464 runs at 72%, with a bitwise
+identical result. The matrix dimension is not the cause: n = 14400 runs at
+74.5%, n = 14402 at 67%. The output's row length matters most (63% when
+only it is odd), the inner dimension less (70%), the outer one not at all.
+`perf_table.py` found the lead, by comparing these runs with the mirror
+session's full solver at n = 14642 (69–70%).
+
+`mm` now passes columns of B and of the result through two aligned n × 1024
+buffers whenever the row length is not a multiple of 64. That is 0.47 GB
+extra at 3λ and 0.84 GB at 4λ. A padded copy of A as well would give 0.499
+s instead of 0.509 s, for a full matrix unit of memory, so it is left out.
+Measured in place: one 3λ GEMM 0.597 → 0.516 s (error 4e-16), so about 0.24
+s per 3λ fp64 iteration (3.90 → about 3.66 s). The mirror blocks (n 7382)
+go 0.066 → 0.062 s. Iterate-match at 1λ against the previous code is
+bit-identical over 6 iterations. Not yet re-timed in a full 3λ iteration.
+The TF32 path still casts to unpadded complex64 arrays. `potri`, `potrf`
+and the Lanczos `trsm` may lose to the same stride, which is not tested.
+
+Runs: runs/20261103T193000Z-H100SXM-l1route-gemm-align (ipm/bench_gemm_align.py
+results, blocked variants, in-place check), pod cost $0.39.
+
 ## 7λ design: the dense route
 
 Ian chose dense first for 6.5λ and 7λ. A separate agent builds the sparse

@@ -649,10 +649,39 @@ def env_info(be):
 
 def mm(A, B, low):
     """A @ B, in complex64 (TF32 tensor cores when CUPY_TF32=1) when low is set."""
-    if not low:
-        return A @ B
-    C = A.astype(np.complex64) @ B.astype(np.complex64)
-    return C.astype(A.dtype)
+    if low:
+        C = A.astype(np.complex64) @ B.astype(np.complex64)
+        return C.astype(A.dtype)
+    if (not isinstance(A, np.ndarray) and B.shape[1] % 64 and A.dtype == B.dtype == np.complex128
+            and A.flags.c_contiguous and B.flags.c_contiguous):
+        return mm_aligned(A, B)
+    return A @ B
+
+
+def mm_aligned(A, B, bw=1024):
+    """A @ B on the GPU for C-ordered complex128 operands whose row length is not a multiple
+    of 64. cuBLAS ZGEMM on such strides runs at about 60% of fp64 peak at n = 14401, against
+    72% with aligned rows, so columns of B and of the result pass through two aligned
+    n x bw buffers."""
+    import cupy as cp
+    from cupy.cuda import device
+    from cupy_backends.cuda.libs import cublas
+    m, k = A.shape
+    n = B.shape[1]
+    C = cp.empty((m, n), dtype=cp.complex128)
+    Bb = cp.empty((k, bw), dtype=cp.complex128)
+    Cb = cp.empty((m, bw), dtype=cp.complex128)
+    one, zero = np.array(1.0, dtype=np.complex128), np.array(0.0, dtype=np.complex128)
+    h = device.get_cublas_handle()
+    for j0 in range(0, n, bw):
+        j1 = min(n, j0 + bw)
+        w = j1 - j0
+        Bb[:, :w] = B[:, j0:j1]
+        # row-major Cb = A Bb as the column-major product Cb^T = Bb^T A^T
+        cublas.zgemm(h, cublas.CUBLAS_OP_N, cublas.CUBLAS_OP_N, w, m, k, one.ctypes.data,
+                     Bb.data.ptr, bw, A.data.ptr, k, zero.ctypes.data, Cb.data.ptr, bw)
+        C[:, j0:j1] = Cb[:, :w]
+    return C
 
 
 def axpy_rows(Y, u, Z):
