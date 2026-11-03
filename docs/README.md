@@ -9,6 +9,7 @@
 | Certificates: sparse mode, the R cost, the correctness audit | sparse-certificate.md, r-reduction.md, correctness-audit.md |
 | Why the low-rank solvers stall | inner-solve-prior-art.md |
 | Gates G1–G7 | g1-formulation-questions.md, g1-weighted-identity.md, g3-gpu-type.md, g4-ldos-anchor.md, g5a-stanford-scaling.md, g5b-princeton-reference.md, g6a-dense-certifier.md, g6a-frontier-plan.md, g7-open-release.md |
+| Mode converter past 400 px: no trace bound for purity, the phase-plus-floor formulation | modeconv-frontier.md |
 | Binary designs under the bounds | design-floors.md |
 | Draft for Ian to send | friend-note-draft.md |
 

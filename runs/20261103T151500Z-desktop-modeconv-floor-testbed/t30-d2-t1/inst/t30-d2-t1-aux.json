@@ -1,0 +1,52 @@
+{
+  "name": "t30-d2-t1-aux",
+  "description": "Auxiliary trace problem of t30-d2-t1: max tr(F_nu X) over its rows without nu. A dual of it is a --trace-dual for t30-d2-t1.",
+  "source": "builder/modeconv_floor.py from builder/modeconv.py (PhysicalBounds.jl d211344, WaveOperators.jl 2a5c2f4)",
+  "sense": {
+    "scale": 1.0,
+    "offset": 0.0,
+    "note": "upper bound on tr(F_nu X)"
+  },
+  "identity_direction_index": 1142,
+  "expected": {
+    "value": null,
+    "source": ""
+  },
+  "formulation": {
+    "variables": "y_1..y_nd = lambda_i >= 0 (physics), y_nd+1..y_nd+380 free (phase equalities), y_nd+381 = lambda_Q (free, tr(QX) = 1), y_nd+382 = kappa >= 0 (floor X_aa <= K), y_nd+383 = mu >= 0 (trace row)",
+    "phase_equality": "Im(conj(y_i) z_i) = u_i Im z_i - v_i Re z_i = 0 per pixel",
+    "sdp_variable": "X approximates x x^T with x = (y_re, y_im, alpha)",
+    "constraint_i": "x^T A_i x = y_i^2 + y_i (G_d y)_i - b_i y_i alpha <= 0",
+    "floor": "alpha^2 <= K = 1/(tau P_ref): a design at unit output power has alpha = 1/||z_t(theta)||, so every design with ||z_t(theta)||^2 >= tau P_ref satisfies it. P_ref is ||z_t||^2 of the straight waveguide.",
+    "trace_bound_R": 10000.0,
+    "trace_bound_note": "R is not assumed: certify with --trace-dual from a dual of the -aux file, which proves tr(F_nu X) <= R over the rows without nu. Without it, a certificate is a bound only when y_nu = 0 and correction.applied = false.",
+    "embedding": "real coordinates [Re; Im]; theta relaxed independently per real coordinate",
+    "grid_points_per_wavelength": 30,
+    "design_side_wavelengths": 0.6666666666666666,
+    "design_pixels": 380,
+    "grid_dims": [
+      31,
+      49
+    ],
+    "b_scale": 256.0,
+    "b_factor": 1.0,
+    "tau": 1.0,
+    "P_ref": 1.881597274607675,
+    "K": 0.5314633548289478,
+    "phase_equalities": 380
+  },
+  "identity_direction_role": "constraint",
+  "note": "identity_direction_index points at the floor row, which is a constraint of this problem; the aux problem has no trace row",
+  "dims": {
+    "m": 1142,
+    "block_sizes": [
+      761,
+      -761
+    ],
+    "nnz_entries": 1448185
+  },
+  "sha256": "8372647acee5a33ed5cf765c999b5e0e3593cef7cc5f67d096423c255a98c4f7",
+  "sdpa_sha256": "8372647acee5a33ed5cf765c999b5e0e3593cef7cc5f67d096423c255a98c4f7",
+  "file_bytes": 51266548,
+  "embedding": "Complex Hermitian H = A + iB is embedded as the real symmetric [[A, -B], [B, A]]; each eigenvalue of H appears twice."
+}

@@ -1,0 +1,88 @@
+{
+  "block_sizes": [
+    1459,
+    -1460
+  ],
+  "blocks": [
+    {
+      "block": 1,
+      "d_lower_bound": 0.9999999999417909,
+      "lambda_min_estimate": 9.958782161983499e-10,
+      "lambda_min_lower_bound": 9.247021742323956e-10,
+      "method": "sparse: faer AMD + supernodal LLT bisection + verified residual",
+      "proof_slack": 7.117604196595426e-11,
+      "size": 1459
+    },
+    {
+      "block": 2,
+      "d_lower_bound": 0.9999999999999993,
+      "lambda_min_estimate": 0.0,
+      "lambda_min_lower_bound": -0.0,
+      "method": "diagonal: min_i (a_ii - err_i)",
+      "proof_slack": 0.0,
+      "size": -1460
+    }
+  ],
+  "c_nu": 100000000.0,
+  "certified_objective": 0.99712678725018001,
+  "certified_physical_bound": 0.99712678725018001,
+  "certifier": {
+    "name": "certify",
+    "source_sha256": "5ef669548e1d32260310962b0537f56e026ec05991ed2d9f4f1eed649b92950d",
+    "version": "0.1.0"
+  },
+  "correction": {
+    "applied": false,
+    "attempts": 0,
+    "objective_increase": 0.0,
+    "t": 0.0,
+    "y_nu_corrected": 0.0,
+    "y_nu_raw": 0.0
+  },
+  "d": 0.9999999999417909,
+  "delta": 0.0,
+  "identity_direction_index": 2190,
+  "inputs": {
+    "meta_sha256": "e090d1f791ee5bfaf8fd209d7eb8f781bb49e18844c955581a63021c056d9dc0",
+    "sdpa_sha256": "a9dbb619c6f09c070abac30e4a4d4e561e5225d0debc3f1ce6f940cc6f4fc136",
+    "trace_dual_sha256": "0f9826c2a616ffc1b01eb8291787f744b7d6d2af4b10c02e1cd8bf3d8cdf50fd",
+    "y_sha256": "455b12e29f703effd021243d7990e0659853f75feecc37e97e039acf22349a0b"
+  },
+  "lambda_min_estimate": 0.0,
+  "lambda_min_lower_bound": -0.0,
+  "m": 2190,
+  "method": "lambda_min lower bounds from Cholesky witnesses with recomputed residuals; correction y' = y + t e_nu with t from Weyl's inequality; F(y') re-verified directly",
+  "physical_bound_direction": "upper",
+  "r_dependence": {
+    "c_nu_y_nu": 0.0,
+    "note": "c_nu * y_nu = 0, so the bound does not depend on c_nu",
+    "r_free": true,
+    "row_nu_role": "trace_bound",
+    "trace_bound": {
+      "blocks": [
+        {
+          "d_lower_bound": 0.9999999999417909,
+          "lambda_min_lower_bound": -4.45534796208518e-8,
+          "size": 1459
+        },
+        {
+          "d_lower_bound": 0.9999999999999993,
+          "lambda_min_lower_bound": 0.6257538841834425,
+          "size": -1459
+        }
+      ],
+      "c_t_z": 2198.246608928158,
+      "r_proven": 2198.2467068676975,
+      "rho": 4.4553479623445227e-8,
+      "row_nu_slack_positions_removed": 1,
+      "status": "verified"
+    }
+  },
+  "raw_objective": 0.99712678725018001,
+  "rigor": "rigorous: IEEE 754 binary64 round-to-nearest; every bound is checked by an exact residual computation and exact rational arithmetic (see README.md, Guarantee)",
+  "sense": {
+    "offset": "0.0",
+    "scale": "1.0"
+  },
+  "status": "certified"
+}

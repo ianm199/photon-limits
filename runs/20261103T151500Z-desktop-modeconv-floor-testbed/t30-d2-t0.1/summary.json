@@ -1,0 +1,39 @@
+{
+  "name": "t30-d2-t0.1",
+  "sha256": "5f33e018a8a62f45132157d9705477993ebf4da88abdd8e20f6b7a6ec3b2f6c7",
+  "pixels": 380,
+  "n": 761,
+  "tau": 0.1,
+  "eps": 1E-9,
+  "seconds": {
+    "build": 6,
+    "main": 14,
+    "aux": 24,
+    "cert": 2
+  },
+  "main": {
+    "iters": 62,
+    "stop": "converged",
+    "dual_raw": 0.9967168509041237,
+    "primal": 0.9967167123884069,
+    "trace_X": 136.48716393380943,
+    "pinf": 5.7808923196022666E-12,
+    "y_sha256": "d69f1f1938239b589887505ccf04cc035525730686d8f8fc15206cab330eb3cd"
+  },
+  "aux": {
+    "iters": 113,
+    "stop": "converged",
+    "dual_raw": 2777.9432122103735,
+    "primal": 2777.943206883237
+  },
+  "cert": {
+    "status": "certified",
+    "bound": 0.9967168509041238,
+    "correction": false,
+    "lambda_min": -0.0,
+    "r_free": true,
+    "trace_bound": "verified",
+    "r_proven": 2777.9432831756026,
+    "source_sha256": "5ef669548e1d32260310962b0537f56e026ec05991ed2d9f4f1eed649b92950d"
+  }
+}

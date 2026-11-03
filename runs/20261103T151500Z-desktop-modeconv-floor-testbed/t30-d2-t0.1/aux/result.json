@@ -1,0 +1,28 @@
+{
+ "sdpa": "/tmp/scratch/floor/cases/t30-d2-t0.1/inst/t30-d2-t0.1-aux.dat-s",
+ "n": 761,
+ "m": 1142,
+ "n_lp": 761,
+ "rank2": 1521,
+ "dense": 1,
+ "eps": 0.0,
+ "fix_zero": [],
+ "read_s": 0.8,
+ "iters": 113,
+ "wall_s": 23.5,
+ "final": {
+  "it": 112,
+  "pobj": 2777.943206883237,
+  "dobj": 2777.9432122103735,
+  "pinf": 4.711707108204078e-11,
+  "dinf": 1.3804720224665867e-13,
+  "gap": 9.586549149921884e-10,
+  "mu": 3.484871998584334e-09,
+  "wall": 22.76,
+  "stop": "converged"
+ },
+ "dual_raw": 2777.9432122103735,
+ "primal_unshifted": 2777.943206883237,
+ "trace_X": 2777.9432065661717,
+ "y_sha256": "16cd17636aef5ee7e7130255d9dbd1ed87297a4cda4bcd078ab9c644e2c1d5b8"
+}

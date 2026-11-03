@@ -1,0 +1,42 @@
+{
+  "name": "t30-d2-t0.03",
+  "sha256": "3701055092afe3f5ff5f8fff63053dc9fce53efcbba17beced98dd671eacdcd7",
+  "pixels": 380,
+  "n": 761,
+  "tau": 0.03,
+  "K": 17.71544516096493,
+  "phase_equalities": 380,
+  "eps": 1E-9,
+  "seconds": {
+    "build": 4,
+    "main": 27,
+    "aux": 0,
+    "cert": 1
+  },
+  "main": {
+    "iters": 119,
+    "stop": "converged",
+    "dual_raw": 0.9977546709892446,
+    "primal": 0.9977542415691318,
+    "trace_X": 426.9922760600092,
+    "pinf": 1.3382422627009828E-11,
+    "y_sha256": "cf5661719e8cb179324802d1eb39cf623d02acb538d097c0841d64eeb105b5f4"
+  },
+  "aux": {
+    "iters": null,
+    "stop": null,
+    "dual_raw": null,
+    "from": "runs/20261103T151500Z-desktop-modeconv-floor-testbed/sweep/t30-d2-t0.01/z_main.npy",
+    "y_sha256": null
+  },
+  "cert": {
+    "status": "certified",
+    "bound": 0.99775467098924465,
+    "correction": false,
+    "lambda_min": -0.0,
+    "r_free": true,
+    "trace_bound": "verified",
+    "r_proven": 7892.1161521373,
+    "source_sha256": "5ef669548e1d32260310962b0537f56e026ec05991ed2d9f4f1eed649b92950d"
+  }
+}

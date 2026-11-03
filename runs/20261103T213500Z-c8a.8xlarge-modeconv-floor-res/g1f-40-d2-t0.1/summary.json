@@ -1,0 +1,42 @@
+{
+  "name": "g1f-40-d2-t0.1",
+  "sha256": "a9dbb619c6f09c070abac30e4a4d4e561e5225d0debc3f1ce6f940cc6f4fc136",
+  "pixels": 729,
+  "n": 1459,
+  "tau": 0.1,
+  "K": 4.999001239959101,
+  "phase_equalities": 729,
+  "eps": 1E-9,
+  "seconds": {
+    "build": 9,
+    "main": 137,
+    "aux": 333,
+    "cert": 7
+  },
+  "main": {
+    "iters": 97,
+    "stop": "converged",
+    "dual_raw": 0.9971267872501799,
+    "primal": 0.9971266234359155,
+    "trace_X": 162.15326212168998,
+    "pinf": 6.609999401371377E-11,
+    "y_sha256": "455b12e29f703effd021243d7990e0659853f75feecc37e97e039acf22349a0b"
+  },
+  "aux": {
+    "iters": 111,
+    "stop": "converged",
+    "dual_raw": 2198.2466089281575,
+    "from": null,
+    "y_sha256": "6fc7a346954eba40ce801a08e8ad2ebab759eb59ff9d1050cfc1b4a202851b82"
+  },
+  "cert": {
+    "status": "certified",
+    "bound": 0.99712678725018001,
+    "correction": false,
+    "lambda_min": -0.0,
+    "r_free": true,
+    "trace_bound": "verified",
+    "r_proven": 2198.2467068676975,
+    "source_sha256": "5ef669548e1d32260310962b0537f56e026ec05991ed2d9f4f1eed649b92950d"
+  }
+}

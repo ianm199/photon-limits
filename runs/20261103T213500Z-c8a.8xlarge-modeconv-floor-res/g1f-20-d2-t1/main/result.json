@@ -1,0 +1,30 @@
+{
+ "sdpa": "/workspace/runs/20261103T213500Z-c8a.8xlarge-modeconv-floor-res/g1f-20-d2-t1/inst/g1f-20-d2-t1.dat-s",
+ "n": 339,
+ "m": 509,
+ "n_lp": 339,
+ "rank2": 677,
+ "dense": 1,
+ "eps": 1e-09,
+ "fix_zero": [
+  510
+ ],
+ "read_s": 0.3,
+ "iters": 62,
+ "wall_s": 30.2,
+ "final": {
+  "it": 61,
+  "pobj": 0.9942538203659009,
+  "dobj": 0.9942538220501052,
+  "pinf": 1.4241594043282027e-12,
+  "dinf": 7.255073881099786e-16,
+  "gap": 5.635602856178766e-10,
+  "mu": 2.4812052972691636e-12,
+  "wall": 29.83,
+  "stop": "converged"
+ },
+ "dual_raw": 0.9942538220501052,
+ "primal_unshifted": 0.9942538094457339,
+ "trace_X": 10.92016197841384,
+ "y_sha256": "d00d742dcade17b60e962bcc74c6a8d1a10479c72c5a527dc5ecc302dba1792d"
+}

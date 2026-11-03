@@ -1,0 +1,42 @@
+{
+  "name": "g1f-60-d2-t0.1",
+  "sha256": "c7acad8e58943ed11136ff892724f077751a316c3d5ed43b5519efe92194acf3",
+  "pixels": 1560,
+  "n": 3121,
+  "tau": 0.1,
+  "K": 4.988325472982827,
+  "phase_equalities": 1560,
+  "eps": 1E-9,
+  "seconds": {
+    "build": 43,
+    "main": 862,
+    "aux": 0,
+    "cert": 33
+  },
+  "main": {
+    "iters": 200,
+    "stop": null,
+    "dual_raw": 1.056891498891741,
+    "primal": 0.94225287461532,
+    "trace_X": 644.0919270291306,
+    "pinf": 6.840066561445558E-13,
+    "y_sha256": "5178874aed901fceb9f8a74ba953a4f1d93f42d5120196f81199073092c0177e"
+  },
+  "aux": {
+    "iters": null,
+    "stop": null,
+    "dual_raw": null,
+    "from": "none",
+    "y_sha256": null
+  },
+  "cert": {
+    "status": "certified",
+    "bound": 1.0568914988917413,
+    "correction": false,
+    "lambda_min": -0.0,
+    "r_free": true,
+    "trace_bound": "not checked",
+    "r_proven": null,
+    "source_sha256": "5ef669548e1d32260310962b0537f56e026ec05991ed2d9f4f1eed649b92950d"
+  }
+}

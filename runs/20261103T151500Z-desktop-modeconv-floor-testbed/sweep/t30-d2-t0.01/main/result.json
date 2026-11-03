@@ -1,0 +1,30 @@
+{
+ "sdpa": "./runs/20261103T151500Z-desktop-modeconv-floor-testbed/sweep/t30-d2-t0.01/inst/t30-d2-t0.01.dat-s",
+ "n": 761,
+ "m": 1142,
+ "n_lp": 761,
+ "rank2": 1521,
+ "dense": 1,
+ "eps": 1e-09,
+ "fix_zero": [
+  1143
+ ],
+ "read_s": 0.8,
+ "iters": 103,
+ "wall_s": 99.7,
+ "final": {
+  "it": 102,
+  "pobj": 0.9978280360478804,
+  "dobj": 0.9978280389353577,
+  "pinf": 8.293372265561362e-13,
+  "dinf": 1.986327032350895e-16,
+  "gap": 9.638881049829353e-10,
+  "mu": 1.902456574837728e-12,
+  "wall": 98.88,
+  "stop": "converged"
+ },
+ "dual_raw": 0.9978280389353577,
+ "primal_unshifted": 0.997827063851018,
+ "trace_X": 972.1839527463527,
+ "y_sha256": "9017ca77ea1953531a589ce71f458e1e7a602e8453e6abe8af0a26f621e4f43d"
+}

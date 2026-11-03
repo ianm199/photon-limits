@@ -1,0 +1,42 @@
+{
+  "name": "g1f-40-d2-t1",
+  "sha256": "e8b13b0088535d59219f2fc6bcd89498731e2c7facc14451907020867e31e47a",
+  "pixels": 729,
+  "n": 1459,
+  "tau": 1.0,
+  "K": 0.4999001239959102,
+  "phase_equalities": 729,
+  "eps": 1E-9,
+  "seconds": {
+    "build": 9,
+    "main": 282,
+    "aux": 0,
+    "cert": 6
+  },
+  "main": {
+    "iters": 200,
+    "stop": null,
+    "dual_raw": 0.9945230468027361,
+    "primal": 0.9941936679729395,
+    "trace_X": 21.99608204448416,
+    "pinf": 1.1342694580378339E-14,
+    "y_sha256": "05173e80eee8453509b7c3a0863cc3d39de93ae0d07b3df24b09081a3ff5b743"
+  },
+  "aux": {
+    "iters": null,
+    "stop": null,
+    "dual_raw": null,
+    "from": "/workspace/runs/20261103T213500Z-c8a.8xlarge-modeconv-floor-res/g1f-40-d2-t0.1/z_main.npy",
+    "y_sha256": null
+  },
+  "cert": {
+    "status": "certified",
+    "bound": 0.9945230468027362,
+    "correction": false,
+    "lambda_min": -0.0,
+    "r_free": true,
+    "trace_bound": "verified",
+    "r_proven": 476.99460950013543,
+    "source_sha256": "5ef669548e1d32260310962b0537f56e026ec05991ed2d9f4f1eed649b92950d"
+  }
+}
