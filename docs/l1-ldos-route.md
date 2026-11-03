@@ -635,7 +635,7 @@ certify with no correction. Pod cost $1.23.
   0.67 → 0.42 s. Against `eigsh`, step lengths agree to 3e-11 over 6
   iterations at 1λ and to 9e-9 over 30 at 2λ. Each matvec still costs about
   5.4 ms, almost all of it in the two single-vector triangular solves.
-  `--lanczos eigsh` keeps the old path.
+  The `eigsh` path on the GPU was removed after this comparison.
 - **fp32 FFTs while `--mp-gap` is active.** The K products of the Schur
   build and both directions run their FFTs in complex64. The low-rank term
   stays fp64. Schur build 0.47 → 0.33 s, `khmul` 0.096 → 0.062 s.
@@ -767,6 +767,31 @@ The 6.5λ and 7λ runs alone exceed the project's $200 cap, and both need a
 distributed rewrite of every step. Before either, the cheaper levers are a
 better start (fewer iterations) and the certifier's λ_min slack (smaller ε,
 tighter bounds at the same cost).
+
+## Solver options
+
+`ipm/ldos_ipm_gpu.py` keeps the flags that select a real mode or set a
+parameter: `--device`, `--mirror` (two-block solve on mirror-invariant
+instances), `--lowmem` and `--schur-host` (memory modes), `--mp-gap` (the
+TF32 phase), `--gop` (FFT or dense K products; dense works for any G),
+`--lr-tol`, `--fft-chunk`, `--eps`, `--tol`, `--ptol`, `--dstall`,
+`--max-iter`, `--x0`, `--s0`, `--time-limit` and `--keep-from`.
+
+Removed on 2026-11-03, each after the comparison above recorded the outcome.
+Default solves give a bit-identical y before and after (0.5λ on the CPU), and
+the 21-cell mirror iterate-match still agrees to 1e-11.
+
+- `--start sdpt3` and `--start dualfeas` (with `--dualfeas-mult`): the waste
+  audit found 74 against 76 iterations for SDPT3's start, and the dual-feasible
+  starts stall at iteration 4–7.
+- `--sigma-floor`: 69 against 76 iterations at 2λ and 97 against 100 at 3λ,
+  under the 10% bar, and never made the default.
+- `--managed`: CUDA managed memory ran 2.2× slower at 1.2× oversubscription.
+- `--winv potrs`: `potri` became the default in round 2 (0.64 → 0.38 s at 3λ).
+- `--lanczos eigsh` on the GPU: the own Lanczos became the default in round 3.
+  The CPU path still uses scipy's `eigsh`.
+- `--schur-copy`: the in-place Schur factorization became the default in
+  round 2.
 
 ## Reference certificates for cross-checks
 

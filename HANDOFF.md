@@ -67,6 +67,10 @@ Canonical commands, from this directory:
 - Only certified numbers are reported. Uncertified runs say "not certified".
 - certifier/ is written independently of builder/ and solver code; solver work must not edit it.
 - No emails, issues or comments to people. Draft them in docs/ for Ian.
+- Flags: an experiment goes behind a flag while it is compared. The winner becomes the default, and the
+  old path and its flag are deleted in the same piece of work. A loser is deleted, with one line in the
+  relevant doc saying why. Flags that stay select a real mode (memory, precision, symmetry, device) or set
+  a parameter. The list for ipm/ldos_ipm_gpu.py is in docs/l1-ldos-route.md, "Solver options".
 
 ### Runpod pods
 - Launch: `BOUNDS_POD_SLOT=<slot> pod/runpod_pod.sh up ["NVIDIA H100 80GB HBM3"] [ttl-min]`, then `ssh`, `push`, `pull`, `down`, `status`, `check` (guards only), `gpus` (secure-cloud ids, $/hr, stock). Same slot, cap and ledger rules as `bounds_pod.sh`: state in pod/.secrets/runpod-<slot>.env, pod name photonics-bounds-<slot>, ledger lines carry `"provider":"runpod"`. Each script counts the other's live slots against the $200 cap. The H100 SXM is $3.99/hr secure on-demand.

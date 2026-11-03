@@ -7,12 +7,11 @@ appended to O/results.jsonl, one line per job. Write O/stop to end the worker.
 
   {"type": "time", "inst": [spec, g], "iters": 4,
    "module": "src/ipm/ldos_ipm_gpu.py",            # reloaded when its file changes
-   "backend": {"winv": "potri"},                    # Backend keyword arguments
    "kop": {"gop": "fft", "lr_rank_cap": 128},       # K products; the cap truncates the remainder
    "solve": {"eps": 1e-8, "x0": 1000, "s0": 1000},  # solve keyword arguments; eps sets the problem
    "mirror": false}                                 # true: the mirror-reduced problem (solve_mirror)
 
-  {"type": "match", "inst": [...], "iters": 5, "a": {module, backend, kop, solve}, "b": {...}}
+  {"type": "match", "inst": [...], "iters": 5, "a": {module, kop, solve}, "b": {...}}
 
 A time job reports seconds per iteration, the phase times of the last iteration, the
 Lanczos matvec counts and the largest memory-pool size seen at a phase boundary. A match job

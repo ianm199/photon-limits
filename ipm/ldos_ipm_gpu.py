@@ -24,8 +24,8 @@ from ldos_ipm import load_instance, sdpa_y  # noqa: E402
 
 
 class Backend:
-    def __init__(self, device, winv="potri", lanczos="own"):
-        self.device, self.winv, self.lanczos = device, winv, lanczos
+    def __init__(self, device):
+        self.device = device
         self.lanczos_log = []           # (matvecs, seconds) per Lanczos call
         self.lanczos_v0 = {}            # last Ritz vector per factor, the start of the next call
         if device == "gpu":
@@ -49,25 +49,12 @@ class Backend:
         return self.xp.linalg.cholesky(A)
 
     def chol_inv(self, Lc):
-        """S^-1 from the lower Cholesky factor Lc of S: potri on a copy of the factor
-        (triangular inverse and product, about n^3/3) or potrs against the identity (n^3)."""
-        xp, n = self.xp, Lc.shape[0]
+        """S^-1 from the lower Cholesky factor Lc of S: on the GPU, potri on a copy of the
+        factor (triangular inverse and product, about n^3/3)."""
+        n = Lc.shape[0]
         if self.device == "cpu":
             return self.sl.cho_solve((Lc, True), np.eye(n, dtype=Lc.dtype), check_finite=False)
-        if self.winv == "potri":
-            return self._potri(Lc)
-        from cupy.cuda import device
-        from cupy_backends.cuda.libs import cublas, cusolver
-        assert Lc.flags.c_contiguous and Lc.dtype == xp.complex128
-        W = xp.eye(n, dtype=xp.complex128)
-        info = xp.empty(1, dtype=xp.int32)
-        # Read in column-major order, the C-ordered Lc is U = Lc^T with U^H U = conj(S),
-        # so potrs returns conj(S)^-1 in column-major order, which in C order is S^-1.
-        cusolver.zpotrs(device.get_cusolver_handle(), cublas.CUBLAS_FILL_MODE_UPPER, n, n,
-                        Lc.data.ptr, n, W.data.ptr, n, info.data.ptr)
-        if int(info[0]) != 0:
-            raise RuntimeError(f"potrs info {int(info[0])}")
-        return W
+        return self._potri(Lc)
 
     def _cusolver_lib(self):
         import ctypes
@@ -148,8 +135,9 @@ class Backend:
 
     def lanczos_min(self, Lc, D, key=None):
         """Smallest eigenvalue of L^-1 D L^-H, applied implicitly (two triangular
-        solves and one GEMV per Lanczos step), so no n x n temporary is formed."""
-        if self.device == "gpu" and self.lanczos == "own":
+        solves and one GEMV per Lanczos step), so no n x n temporary is formed. On the CPU
+        this is scipy's eigsh on that operator."""
+        if self.device == "gpu":
             return self._lanczos_own(Lc, D, key)
         xp, n = self.xp, D.shape[0]
         # solve_triangular copies a C-ordered factor to Fortran order on every call;
@@ -164,10 +152,7 @@ class Backend:
             w = D @ w
             return self.tri(Lc, w).reshape(v.shape[0], -1).squeeze()
 
-        if self.device == "gpu":
-            from cupyx.scipy.sparse.linalg import LinearOperator
-        else:
-            from scipy.sparse.linalg import LinearOperator
+        from scipy.sparse.linalg import LinearOperator
         op = LinearOperator((n, n), matvec=mv, dtype=D.dtype)
         v0 = self.lanczos_v0.get(key) if key else None
         lam, vec = self.spla.eigsh(op, k=1, which="SA", tol=1e-6, maxiter=5000, v0=v0,
@@ -610,51 +595,6 @@ def chol_or_none(be, A):
         return None
 
 
-def start_point(pr, mode, x0, s0, nz, dualfeas_mult=2.0):
-    """X0, S0, y0 for the infeasible-start IPM.
-    'scaled': X0 = x0 I, S0 = s0 I, y0 = 0.
-    'sdpt3':  X0 = xi I, S0 = eta I with SDPT3's infeaspt rule from |b_k|, ||A_k||_F, ||C||_F.
-    'dualfeas': X0 = x0 I; y0 = c * (identity direction F_nu), with c doubled until
-                S0 = A*(y0) - C is positive definite, then doubled once more."""
-    be, xp, n, N = pr.be, pr.be.xp, pr.n, pr.N
-    y = xp.zeros(pr.m)
-    if mode == "sdpt3":
-        qn = xp.sqrt(xp.sum(xp.abs(pr.K) ** 2, axis=1))       # ||q_k||, A_k = Herm(alpha e_k q_k^H)
-        normA = xp.concatenate([qn / np.sqrt(2), qn / np.sqrt(2), xp.ones(1)])
-        normC = float(xp.sqrt(2 * xp.sum(xp.abs(pr.f) ** 2) + n * pr.eps ** 2))
-        b = pr.b
-        xi = max(10.0, np.sqrt(n), n * float(xp.max((1 + xp.abs(b)) / (1 + normA))))
-        eta = max(10.0, np.sqrt(n), float(xp.max(normA)), normC)
-        return xi * xp.eye(n, dtype=xp.complex128), eta * xp.eye(n, dtype=xp.complex128), y, dict(xi=xi, eta=eta)
-    X = x0 * xp.eye(n, dtype=xp.complex128)
-    if mode == "scaled":
-        return X, s0 * xp.eye(n, dtype=xp.complex128), y, {}
-    assert mode == "dualfeas"
-    dirn = xp.zeros(pr.m)
-    dirn[:N] = -nz["w_re"]
-    dirn[N:2 * N] = -nz["w_im"]
-    dirn[2 * N] = nz["kappa"]
-    c = 1.0
-    for _ in range(80):
-        S = pr.At(c * dirn)
-        pr.sub_C(S)
-        if chol_or_none(be, S) is not None:
-            break
-        c *= 2
-    c *= dualfeas_mult
-    S = pr.At(c * dirn)
-    pr.sub_C(S)
-    # centered start: X0 = s S0^-1 with tr X0 = n x0, so X0 S0 = s I
-    Lc = be.chol(S)
-    Li = be.tri(Lc, xp.eye(n, dtype=xp.complex128))
-    X = Li.conj().T @ Li
-    del Lc, Li
-    sc = n * x0 / float(xp.real(xp.trace(X)))
-    X *= sc
-    herm_(X)
-    return X, S, c * dirn, dict(c=c, centered_mu=sc)
-
-
 class PhaseTimer:
     """Seconds per solver phase within one iteration, synchronized with the device."""
 
@@ -691,24 +631,21 @@ def outer_rows(Y, u, v):
 
 
 def solve(pr, kop, max_iter=150, tol=1e-9, ptol=1e-8, dstall=0.0, x0=1.0, s0=1.0, tau=0.95,
-          log=None, time_limit=None, on_iter=None, lowmem=False, schur_host=False, schur_copy=False, mp_gap=0.0, mp_fft=True,
-          start="scaled", nz=None,
-          sigma_floor=0.0, dualfeas_mult=2.0):
+          log=None, time_limit=None, on_iter=None, lowmem=False, schur_host=False, mp_gap=0.0, mp_fft=True):
     be = pr.be
     xp = be.xp
     n, m, N = pr.n, pr.m, pr.N
-    X, S, y, sinfo = start_point(pr, start, x0, s0, nz, dualfeas_mult)
+    X = x0 * xp.eye(n, dtype=xp.complex128)
+    S = s0 * xp.eye(n, dtype=xp.complex128)
+    y = xp.zeros(pr.m)
     # The dual residual Rd = A*(y) - S - C is kept at theta R0, with
     # R0 = A*(y0) - S0 - C = ra I + rb F0 and theta shrinking by (1 - ad) at every step:
     # each new S is formed from y as A*(y) - C - theta R0. R0 is diagonal plus the s row
     # and column, so the dual residual enters the Newton system without dense products.
-    if start == "dualfeas":
-        ra, rb = 0.0, 0.0
-    else:
-        ra, rb = -(sinfo.get("eta", s0) + pr.eps), -1.0
+    ra, rb = -(s0 + pr.eps), -1.0
     theta = 1.0
     if log:
-        print(json.dumps(dict(start=start, **sinfo, **kop.info)), file=log, flush=True)
+        print(json.dumps(dict(start="scaled", **kop.info)), file=log, flush=True)
     t0 = time.time()
     hist, stall = [], 0
     Sc_next = Xc_next = None
@@ -769,7 +706,7 @@ def solve(pr, kop, max_iter=150, tol=1e-9, ptol=1e-8, dstall=0.0, x0=1.0, s0=1.0
         tm("schur")
         Mc, reg_used, Ml = None, None, None
         dmax = float(xp.abs(xp.diag(M)).max())
-        if be.device == "gpu" and not schur_copy:
+        if be.device == "gpu":
             if be.potrf_inplace(M):
                 Ml, reg_used = M.T, 0.0       # Fortran-ordered lower factor
             else:
@@ -876,8 +813,6 @@ def solve(pr, kop, max_iter=150, tol=1e-9, ptol=1e-8, dstall=0.0, x0=1.0, s0=1.0
         mu_aff = float(xp.real(xp.vdot(X, S) + ad * xp.vdot(X, dSa) + ap * xp.vdot(dXa, S)
                                + ap * ad * xp.vdot(dXa, dSa))) / n
         sigma = min(1.0, (mu_aff / mu) ** 3)
-        if sigma_floor and len(hist) > 1 and min(hist[-2].get("ap", 1), hist[-2].get("ad", 1)) < 0.2:
-            sigma = max(sigma, sigma_floor)
         Hc = mm(dXa, Ua, low)
         tm("hc.gemm")
         herm_(Hc)
@@ -1228,7 +1163,7 @@ class MirrorProblem:
 
 
 def solve_mirror(pr, max_iter=150, tol=1e-9, ptol=1e-8, dstall=0.0, x0=1.0, s0=1.0, tau=0.95,
-                 log=None, time_limit=None, on_iter=None, schur_copy=False):
+                 log=None, time_limit=None, on_iter=None):
     """solve() for a MirrorProblem: the same iteration (scaled start, HKM, Mehrotra corrector,
     dual residual kept at theta R0), with X, S, W and the directions as lists of blocks."""
     be = pr.be
@@ -1301,7 +1236,7 @@ def solve_mirror(pr, max_iter=150, tol=1e-9, ptol=1e-8, dstall=0.0, x0=1.0, s0=1
         tm("schur")
         Mc, reg_used, Ml = None, None, None
         dmax = float(xp.abs(xp.diag(M)).max())
-        if be.device == "gpu" and not schur_copy:
+        if be.device == "gpu":
             if be.potrf_inplace(M):
                 Ml, reg_used = M.T, 0.0
             else:
@@ -1462,18 +1397,9 @@ def main(argv=None):
     ap.add_argument("--x0", type=float, default=1000.0)
     ap.add_argument("--s0", type=float, default=1000.0)
     ap.add_argument("--time-limit", type=float)
-    ap.add_argument("--managed", action="store_true", help="CUDA managed memory (oversubscribe HBM)")
-    ap.add_argument("--start", choices=["scaled", "sdpt3", "dualfeas"], default="scaled")
-    ap.add_argument("--dualfeas-mult", type=float, default=2.0,
-                    help="multiple of the smallest feasible c for the dual-feasible start")
-    ap.add_argument("--sigma-floor", type=float, default=0.0,
-                    help="centering floor after an iteration whose step was below 0.2")
-    ap.add_argument("--winv", choices=["potrs", "potri"], default="potri", help="how W = S^-1 is formed")
     ap.add_argument("--mp-gap", type=float, default=0.0,
                     help="direction GEMMs in complex64 on TF32 tensor cores, and K-product FFTs in complex64, "
                          "while the relative gap is above this (0: never)")
-    ap.add_argument("--lanczos", choices=["own", "eigsh"], default="own", help="step-length eigensolver on the GPU")
-    ap.add_argument("--schur-copy", action="store_true", help="factor the Schur matrix out of place")
     ap.add_argument("--schur-host", action="store_true",
                     help="keep the Schur factor in host RAM and solve with it on the CPU")
     ap.add_argument("--lowmem", action="store_true",
@@ -1491,11 +1417,7 @@ def main(argv=None):
     os.makedirs(a.out, exist_ok=True)
     if a.mp_gap:
         os.environ.setdefault("CUPY_TF32", "1")     # read when CuPy is first imported
-    be = Backend(a.device, winv=a.winv, lanczos=a.lanczos)
-    if a.managed and a.device == "gpu":
-        import cupy as cp
-        # Unified memory: matrices that do not fit in HBM page out to host RAM.
-        cp.cuda.set_allocator(cp.cuda.MemoryPool(cp.cuda.malloc_managed).malloc)
+    be = Backend(a.device)
     spec, G, E, g, chi = load_instance(a.spec, a.g)
     t0 = time.time()
     pr = Problem(be, G, E, g, chi, spec["rho_vac"], a.eps)
@@ -1506,7 +1428,7 @@ def main(argv=None):
     nz = spec["normalization"]
     prm = None
     if a.mirror:
-        assert not (a.lowmem or a.schur_host or a.mp_gap or a.start != "scaled"), "--mirror supports the default options only"
+        assert not (a.lowmem or a.schur_host or a.mp_gap), "--mirror supports the default options only"
         prm = MirrorProblem(pr, kop, gop=a.gop)
         pr.K = None
         be.free()
@@ -1525,14 +1447,11 @@ def main(argv=None):
     with open(os.path.join(a.out, "trace.jsonl"), "w") as log:
         if prm is not None:
             X, y, hist = solve_mirror(prm, max_iter=a.max_iter, tol=a.tol, ptol=a.ptol, dstall=a.dstall, x0=a.x0,
-                                      s0=a.s0, log=log, time_limit=a.time_limit, on_iter=save_y,
-                                      schur_copy=a.schur_copy)
+                                      s0=a.s0, log=log, time_limit=a.time_limit, on_iter=save_y)
         else:
             X, y, hist = solve(pr, kop, max_iter=a.max_iter, tol=a.tol, ptol=a.ptol, dstall=a.dstall, x0=a.x0,
                                s0=a.s0, log=log, time_limit=a.time_limit, on_iter=save_y, lowmem=a.lowmem,
-                               schur_host=a.schur_host, schur_copy=a.schur_copy, mp_gap=a.mp_gap,
-                               start=a.start, nz=spec["normalization"], sigma_floor=a.sigma_floor,
-                               dualfeas_mult=a.dualfeas_mult)
+                               schur_host=a.schur_host, mp_gap=a.mp_gap)
     yh = full_y(y)
     ys = sdpa_y(yh, N, nz["kappa"], nz["w_re"], nz["w_im"])
     np.save(os.path.join(a.out, "y.npy"), ys)
