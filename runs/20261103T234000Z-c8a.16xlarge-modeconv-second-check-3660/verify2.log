@@ -1,0 +1,70 @@
+/workspace/src/verify2/verify2.py:134: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  df = pd.read_csv(path, sep=r"\s+", header=None, skiprows=nlines, engine="c",
+{
+  "block_sizes": [
+    7321,
+    -7323
+  ],
+  "blocks": [
+    {
+      "assembly_err": 7.056375171833626e-13,
+      "est": 1.0000011568036385e-09,
+      "kind": "sdp",
+      "lower_bound": 9.99207330989956e-10,
+      "n": 7321,
+      "remainder": 1.9868647704592844e-24,
+      "residual_F": 8.512313304973632e-14,
+      "shift": 9.99998288832421e-10,
+      "shift_err": 1.9719223001812982e-16,
+      "slices": 4,
+      "sum2_err": 2.9547530282512417e-27,
+      "w": 20
+    },
+    {
+      "est": 0.0,
+      "exact": true,
+      "kind": "lp",
+      "lower_bound": 0.0
+    }
+  ],
+  "c_nu": 100000000.0,
+  "certified_objective": 0.9995553111988851,
+  "certified_physical_bound": 0.9995553111988851,
+  "correction": {
+    "applied": false
+  },
+  "lambda_min_lower": 0.0,
+  "m": 10984,
+  "nu": 10984,
+  "parse_s": 3.72,
+  "raw_objective": 0.9995553111988851,
+  "sdpa": "/workspace/runs/20261103T234000Z-c8a.16xlarge-modeconv-second-check-3660/g1f-60-d3-t0.1-M1000.dat-s",
+  "sha256": "4d8b5c6b9e2856dfb4fc3effde4b5951bf1e9a2211b1f97e4d95c0cfb1fbf1c4",
+  "status": "certified",
+  "wall_s": 167.4,
+  "y": "/workspace/runs/20261103T234000Z-c8a.16xlarge-modeconv-second-check-3660/y.npy",
+  "y_nu": 0.0
+}
+	Command being timed: "/workspace/venv/bin/python verify2/verify2.py --sdpa /workspace/runs/20261103T234000Z-c8a.16xlarge-modeconv-second-check-3660/g1f-60-d3-t0.1-M1000.dat-s --meta /workspace/runs/20261103T234000Z-c8a.16xlarge-modeconv-second-check-3660/g1f-60-d3-t0.1-M1000.json --y /workspace/runs/20261103T234000Z-c8a.16xlarge-modeconv-second-check-3660/y.npy --out /workspace/runs/20261103T234000Z-c8a.16xlarge-modeconv-second-check-3660/verify2.json"
+	User time (seconds): 307.59
+	System time (seconds): 7.51
+	Percent of CPU this job got: 187%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:47.84
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 32634336
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 3824389
+	Voluntary context switches: 1106
+	Involuntary context switches: 1113
+	Swaps: 0
+	File system inputs: 104
+	File system outputs: 24
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

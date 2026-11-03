@@ -190,7 +190,7 @@ ul.reflist li p { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
   <section class="beat" id="standing">
     <div class="col">
       <h2>Where it stands</h2>
-      <p>The project has taken on two published problems so far, one per tab below. On the first, it now proves the tightest kind of bound at sizes nobody has published. On the second, rechecking the published bound turned up a bug, and bigger squares turned out to need a stated design class, under which the ceiling is now proven at 9× the published area. Every number is checked by two independent verifiers, except where a page note says the second check is still running.</p>
+      <p>The project has taken on two published problems so far, one per tab below. On the first, it now proves the tightest kind of bound at sizes nobody has published. On the second, rechecking the published bound turned up a bug, and bigger squares turned out to need a stated design class, under which the ceiling is now proven at 9× the published area. Every number is checked by two independent verifiers.</p>
     </div>
     <div class="picks">
       <button type="button" class="pick" data-tab="emitter" aria-controls="panel-emitter" aria-current="true">
@@ -2077,7 +2077,7 @@ window.figResizers = window.figResizers || [];
       { side: 6, nx: 20, nz: 20, px: '400', best: '96.6%', ceil: '97.9%', note: 'The size Stanford published. Best design 96.59%, proven ceiling 97.86%: at most 1.3 points of headroom left.' },
       { side: 6, nx: 40, nz: 40, px: '1,600', best: '94.3%', ceil: '97.5%', note: 'Same square, pixels half as wide. The proven ceiling drops to 97.48%, which shows the published grid was too coarse to pin the third digit.' },
       { side: 12, nx: 40, nz: 39, px: '1,560', best: '99.3%', ceil: 'open', note: 'Twice the side, four times the area. A 0/1 design reaches 98.12% but passes under 1% of the light. Letting at least 10% through, the best design reaches 99.26%. The same square on a coarser grid has a proven ceiling of 99.67%; at this grid the solver doesn’t converge yet.' },
-      { side: 18, nx: 61, nz: 60, px: '3,660', best: '99.87%', ceil: '99.956%', note: 'Three times the side, nine times the area. Proven for designs that pass at least 10% of the light and store at most 1,000× their output power; every good design found qualifies. The best one reaches 99.87% (0/1: 99.64%), 0.09 points below the ceiling. The second checker hasn’t finished on this size yet.' },
+      { side: 18, nx: 61, nz: 60, px: '3,660', best: '99.87%', ceil: '99.956%', note: 'Three times the side, nine times the area. Proven for designs that pass at least 10% of the light and store at most 1,000× their output power; every good design found qualifies. The best one reaches 99.87% (0/1: 99.64%), 0.09 points below the ceiling. Both independent checkers prove it.' },
     ];
     const group = new THREE.Group();
     S.scene.add(group);

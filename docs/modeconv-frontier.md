@@ -377,8 +377,13 @@ both `certifier/` and `verify2/`. All ten agree to the last digit, all with no c
 - 1 λ at λ/20: τ = 0.1 with M = 100 and 1,000; τ = 1 with M = 1,000.
 - 1 λ at λ/30: τ = 0.1 with M = 100 and 1,000; τ = 1 with M = 1,000.
 
-The 3,660 px certificate has only been through `certifier/`. Its 6.2 GB file needs a CPU pod
-for verify2. `runs/20261103T230000Z-desktop-modeconv-second-check/summary.jsonl`.
+`runs/20261103T230000Z-desktop-modeconv-second-check/summary.jsonl`.
+
+The 3,660 px certificate is checked on a c8a.16xlarge (0.26 h, $0.91). A fresh rebuild in the same
+pip environment with 4 BLAS threads reproduced the certified file byte for byte (sha256 4d8b5c6b…,
+6.2 GB, build 3 min 24 s). Both checkers certify 0.9995553111988851 on it with no correction:
+`certifier/` in 6 min 31 s, `verify2/` in 2 min 48 s using 32.6 GB of memory.
+`runs/20261103T234000Z-c8a.16xlarge-modeconv-second-check-3660`.
 
 ## Check script
 

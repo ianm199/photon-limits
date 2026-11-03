@@ -17,7 +17,7 @@ case "${1:-}" in
     tar -C "$BOUNDS" -czf /tmp/modeconv-src.tgz --exclude=target --exclude=__pycache__ \
       builder/modeconv.py builder/modeconv_scale.py builder/modeconv_scale_design.py builder/modeconv_floor.py \
       builder/build.py builder/trace_bound.py builder/sdpa_write.py ipm/sdpa_ipm.py ipm/ldos_ipm.py ipm/block_ipm.py \
-      research/modeconv certifier/src certifier/tests certifier/Cargo.toml certifier/Cargo.lock \
+      research/modeconv verify2/verify2.py certifier/src certifier/tests certifier/Cargo.toml certifier/Cargo.lock \
       runs/20261102T022000Z-g6.2xlarge-g5a-designs-lbfgs/b-seed0.txt \
       runs/20261102T022000Z-g6.2xlarge-g5a-designs-lbfgs/b-seed1.txt \
       runs/20261102T022000Z-g6.2xlarge-g5a-designs-lbfgs/b-transfer.txt \
@@ -28,7 +28,7 @@ case "${1:-}" in
     "$POD" ssh 'set -e; cd /workspace/src && tar xzf ../in/modeconv-src.tgz
       command -v jq >/dev/null || { sudo apt-get update -q >/dev/null && sudo apt-get install -y -q jq >/dev/null; }
       (python3 -m venv /workspace/venv || { sudo apt-get install -y -q python3-venv >/dev/null && python3 -m venv /workspace/venv; }) >/dev/null
-      /workspace/venv/bin/pip install -q numpy scipy
+      /workspace/venv/bin/pip install -q numpy scipy pandas
       command -v cargo >/dev/null || { curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal >/dev/null; }
       . "$HOME/.cargo/env"
       (cd certifier && cargo build --release -q)
