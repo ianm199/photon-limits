@@ -45,6 +45,7 @@ import scipy.sparse.linalg as spla  # noqa: E402
 
 import sparse_ipm as F  # noqa: E402
 from chordal import Supernodal, max_step_cliques  # noqa: E402
+from devops import DevOps  # noqa: E402
 
 LANCZOS_MIN_N = 2500
 
@@ -63,20 +64,49 @@ def field_pattern(pr):
     return P.tocsc()
 
 
+PROGRESS = dict(it=None, phase=None)
+
+
 class Timer:
     def __init__(self):
         self.t = {}
 
     def add(self, key, t0):
         self.t[key] = self.t.get(key, 0.0) + time.time() - t0
+        PROGRESS["phase"] = key
+
+
+def heartbeat(path, every=30.0):
+    """Append {"heartbeat": wall, "it", "last_phase"} to the trace every `every` seconds."""
+    import threading
+
+    t0 = time.time()
+
+    stop = threading.Event()
+
+    def run():
+        fd = os.open(path, os.O_WRONLY | os.O_APPEND)
+        while not stop.wait(every):
+            rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6
+            os.write(fd, (json.dumps(dict(heartbeat=round(time.time() - t0, 1), it=PROGRESS["it"],
+                                          last_phase=PROGRESS["phase"], peak_rss_gb=round(rss, 3))) + "\n").encode())
+
+    threading.Thread(target=run, daemon=True).start()
+    return stop
 
 
 class CompletionIPM:
-    def __init__(self, pr, sym, block=512):
+    def __init__(self, pr, sym, block=512, device="cpu"):
         self.pr, self.sym, self.b = pr, sym, block
+        self.dev = DevOps(pr, sym, block=block, device=device)
         self.Cd = sym.from_sparse(pr.C)
         self.F0d = sym.from_sparse(pr.F0)
         self.Uh = pr.Uh.tocsc()
+
+    def max_step_X(self, d, dd):
+        if self.dev.xp is np:
+            return max_step_cliques(self.sym, d, dd)
+        return self.dev.max_step_cliques(d, dd)
 
     # ---- operators on E' data ------------------------------------------------
     def A(self, d):
@@ -177,7 +207,10 @@ class CompletionIPM:
     def max_step_S(self, S, LS, D):
         n = self.pr.n
         if n < LANCZOS_MIN_N:
-            return F.max_step_dense(np.linalg.cholesky(S.toarray()), D.toarray())
+            try:
+                return F.max_step_dense(np.linalg.cholesky(S.toarray()), D.toarray())
+            except np.linalg.LinAlgError:
+                return 0.0
         Dop = spla.LinearOperator((n, n), matvec=lambda v: D @ v, dtype=np.complex128)
         Sop = spla.LinearOperator((n, n), matvec=lambda v: S @ v, dtype=np.complex128)
         Sinv = spla.LinearOperator((n, n), matvec=lambda v: self.sym.chol_solve(LS, v.reshape(-1, 1))[:, 0],
@@ -213,8 +246,10 @@ def solve(ipm, max_iter=150, tol=1e-9, ptol=1e-5, dstall=0.0, xi=1.0, zeta=1.0, 
     t0 = time.time()
     hist = []
     out = dict(state=None)
+    stall = 0
     for it in range(it0, max_iter):
         tm = Timer()
+        PROGRESS["it"] = it
         t1 = time.time()
         Rp = pr.b - ipm.A(x)
         Rd = (ipm.At(y) - S - pr.C).tocsr()
@@ -269,29 +304,24 @@ def solve(ipm, max_iter=150, tol=1e-9, ptol=1e-5, dstall=0.0, xi=1.0, zeta=1.0, 
             rec["stop"] = "lost_completability_X"
             emit()
             break
+        dev = ipm.dev
         t1 = time.time()
-        M, AW = ipm.schur(LD, LS)
+        LSg, LDg = dev.upload_chol(LS), dev.upload_inv(LD)
+        AW = dev.schur(LDg, LSg)
         tm.add("schur_build", t1)
         t1 = time.time()
-        Mc = None
-        for reg in (0.0, 1e-15, 1e-13, 1e-11):
-            try:
-                Mc = sla.cho_factor(M + reg * np.abs(np.diag(M)).max() * np.eye(m) if reg else M, lower=True,
-                                    overwrite_a=True, check_finite=False)
-                break
-            except np.linalg.LinAlgError:
-                continue
+        reg = dev.factor_schur()
+        dev.sync()
         tm.add("chol_schur", t1)
-        del M
-        if Mc is None:
+        if reg is None:
             rec["stop"] = "schur_not_pd"
             emit()
             break
         rec["schur_reg"] = reg
-        msolve = lambda r: sla.cho_solve(Mc, r, check_finite=False)  # noqa: E731
+        msolve = dev.msolve
         t1 = time.time()
         if dinf > 1e-12:
-            XRdW, _ = ipm.pass_xgw(LD, LS, Rd)
+            XRdW, _ = dev.pass_xgw(LDg, LSg, Rd)
             base = -pr.b - ipm.A(XRdW)
             del XRdW
         else:
@@ -300,13 +330,13 @@ def solve(ipm, max_iter=150, tol=1e-9, ptol=1e-5, dstall=0.0, xi=1.0, zeta=1.0, 
         t1 = time.time()
         dya = msolve(base)
         dSa = (ipm.At(dya) + Rd).tocsr()
-        hK1, Hc, Wd = ipm.pass_predictor(LD, LS, dSa)
+        hK1, Hc, Wd = dev.pass_predictor(LDg, LSg, dSa)
         dXa = -x - hK1
         del hK1
         tm.add("pass_predictor", t1)
         t1 = time.time()
         try:
-            ap = min(1.0, max_step_cliques(sym, x, dXa))
+            ap = min(1.0, ipm.max_step_X(x, dXa))
         except np.linalg.LinAlgError:
             rec["stop"] = "clique_not_pd"
             emit()
@@ -322,7 +352,7 @@ def solve(ipm, max_iter=150, tol=1e-9, ptol=1e-5, dstall=0.0, xi=1.0, zeta=1.0, 
         rhs = sigma * mu * AW + base - ipm.A(Hc)
         dy = msolve(rhs)
         dS = (ipm.At(dy) + Rd).tocsr()
-        K, _ = ipm.pass_xgw(LD, LS, dS)
+        K, _ = dev.pass_xgw(LDg, LSg, dS)
         dX = sigma * mu * Wd - x - K - Hc
         del K, Hc
         tm.add("pass_corrector", t1)
@@ -339,14 +369,14 @@ def solve(ipm, max_iter=150, tol=1e-9, ptol=1e-5, dstall=0.0, xi=1.0, zeta=1.0, 
             dy = dy + ddy
             dSr = ipm.At(ddy).tocsr()
             dS = (dS + dSr).tocsr()
-            K, _ = ipm.pass_xgw(LD, LS, dSr)
+            K, _ = dev.pass_xgw(LDg, LSg, dSr)
             dX = dX - K
             defect = ipm.A(x + dX) - pr.b
             rec.setdefault("defect_refined", []).append(float(np.linalg.norm(defect) / (1 + np.linalg.norm(pr.b))))
             tm.add("refine", t1)
         del Wd
         t1 = time.time()
-        ap = min(1.0, tau * max_step_cliques(sym, x, dX))
+        ap = min(1.0, tau * ipm.max_step_X(x, dX))
         tm.add("step_X", t1)
         t1 = time.time()
         ad = min(1.0, tau * ipm.max_step_S(S, LS, dS))
@@ -365,13 +395,20 @@ def solve(ipm, max_iter=150, tol=1e-9, ptol=1e-5, dstall=0.0, xi=1.0, zeta=1.0, 
         tm.add("backoff", t1)
         x, S = sym.herm(xn), Sn
         y = y + ad * dy
+        stall = stall + 1 if min(ap, ad) < 1e-3 else 0
+        if stall >= 4:
+            rec["stop"] = "stalled"
         rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6
         rec.update(sigma=sigma, ap=ap, ad=ad, phase_s={k: round(v, 3) for k, v in tm.t.items()},
                    iter_s=round(sum(tm.t.values()), 3), peak_rss_gb=round(rss, 3))
         emit()
         if on_iter:
             on_iter(it, y, best)
+        if rec.get("stop") == "stalled":
+            break
     out["best"] = best
+    if hist[-1].get("stop") not in (None, "converged", "dual_converged", "time_limit") and best is not None:
+        y = best[1]                     # the run ended on a guard: return the best dual-feasible iterate
     return x, y, S, hist, out
 
 
@@ -383,7 +420,8 @@ def main(argv=None):
     ap.add_argument("--tol", type=float, default=1e-9)
     ap.add_argument("--ptol", type=float, default=1e-5)
     ap.add_argument("--dstall", type=float, default=0.0)
-    ap.add_argument("--pinf-guard", type=float, default=0.0)
+    ap.add_argument("--pinf-guard", type=float, default=100.0,
+                    help="after gap < 1e-6, stop when pinf exceeds this multiple of its minimum (0: off)")
     ap.add_argument("--refine", type=int, default=3, help="at most this many refinement steps of dy per iteration")
     ap.add_argument("--refine-rel", type=float, default=1e-3, help="refine while the defect exceeds this times pinf")
     ap.add_argument("--refine-abs", type=float, default=3e-11, help="and exceeds this")
@@ -392,8 +430,9 @@ def main(argv=None):
     ap.add_argument("--s0", type=float, default=1.0)
     ap.add_argument("--tau", type=float, default=0.95)
     ap.add_argument("--block", type=int, default=512)
+    ap.add_argument("--device", choices=["cpu", "gpu"], default="cpu", help="where the block solves, Schur build and passes run")
     ap.add_argument("--order", default="metis")
-    ap.add_argument("--no-relax", action="store_true")
+    ap.add_argument("--relax", default="cholmod", help="supernode amalgamation rule: cholmod, wide, or none")
     ap.add_argument("--time-limit", type=float)
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--lanczos-min-n", type=int, default=LANCZOS_MIN_N)
@@ -404,12 +443,12 @@ def main(argv=None):
     pr = F.FieldProblem(meta, U, r, args.eps)
     nz = meta["normalization"]
     t0 = time.time()
-    sym = Supernodal(field_pattern(pr), order=args.order, relax=not args.no_relax)
+    sym = Supernodal(field_pattern(pr), order=args.order, relax=None if args.relax == "none" else args.relax)
     info = dict(n=pr.n, N=pr.N, supernodes=sym.ns, nnz_lower_Eprime=sym.nnz_lower, nnz_full_Eprime=len(sym.E.data),
                 per_row=round(sym.nnz_lower / pr.n, 1), max_clique=sym.max_clique, symbolic_s=round(time.time() - t0, 2),
                 argv=sys.argv[1:])
     print(json.dumps(info), flush=True)
-    ipm = CompletionIPM(pr, sym, block=args.block)
+    ipm = CompletionIPM(pr, sym, block=args.block, device=args.device)
     st = os.path.join(args.out, "state.npz")
     state = None
     if args.resume:
@@ -423,7 +462,11 @@ def main(argv=None):
         np.save(os.path.join(args.out, "y_last.npy"), F.sdpa_y(y, pr.N, nz))
 
     t0 = time.time()
-    with open(os.path.join(args.out, "trace.jsonl"), "a" if args.resume else "w") as log:
+    tpath = os.path.join(args.out, "trace.jsonl")
+    if not args.resume:
+        open(tpath, "w").close()
+    hb = heartbeat(tpath)
+    with open(tpath, "a") as log:
         if not args.resume:
             print(json.dumps(dict(info=info)), file=log, flush=True)
         x, y, S, hist, out = solve(ipm, max_iter=args.max_iter, tol=args.tol, ptol=args.ptol, dstall=args.dstall,
@@ -448,6 +491,7 @@ def main(argv=None):
                eta_primal=sc["offset"] + sc["scale"] * ipm.ip(ipm.F0d, x),
                y_sha256=hashlib.sha256(open(os.path.join(args.out, "y.npy"), "rb").read()).hexdigest(),
                done=out["state"] is None)
+    hb.set()
     json.dump(res, open(os.path.join(args.out, "result.json"), "w"), indent=1)
     print(json.dumps(res))
 

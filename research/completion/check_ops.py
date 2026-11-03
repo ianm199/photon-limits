@@ -14,14 +14,14 @@ from cipm import CompletionIPM, field_pattern
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--inst", required=True)
-ap.add_argument("--no-relax", action="store_true")
+ap.add_argument("--relax", default="cholmod")
 a = ap.parse_args()
 meta, U, r = F.load(a.inst)
 pr = F.FieldProblem(meta, U, r, 1e-10)
 n = pr.n
 t0 = time.time()
 E = field_pattern(pr)
-sym = Supernodal(E, relax=not a.no_relax)
+sym = Supernodal(E, relax=None if a.relax == "none" else a.relax)
 res = dict(n=n, ns=sym.ns, nnz_E=E.nnz, nnz_lower=sym.nnz_lower, max_clique=sym.max_clique, t_sym=round(time.time() - t0, 2))
 mask = sym.as_sparse(np.ones(len(sym.E.data))).toarray() != 0
 res["E_in_Eprime"] = bool((mask | (E.toarray() == 0)).all())

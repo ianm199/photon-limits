@@ -24,18 +24,85 @@ import scipy.sparse as sp
 from sksparse.cholmod import CholeskyFactor, symbfact
 
 
-def _relax_ok(k_merged, extra, total):
-    if k_merged <= 4:
-        return True
-    if k_merged <= 16:
-        return extra <= 0.8 * total
-    if k_merged <= 48:
-        return extra <= 0.1 * total
-    return extra <= 0.05 * total
+RELAX = {
+    # (largest merged width, allowed share of explicit zeros), checked in order; CHOLMOD's defaults
+    "cholmod": ((4, 1.0), (16, 0.8), (48, 0.1), (None, 0.05)),
+    # fewer, wider supernodes: fewer kernel launches per block solve on a GPU
+    "wide": ((16, 1.0), (64, 0.5), (256, 0.2), (None, 0.05)),
+}
+
+
+def _relax_ok(k_merged, extra, total, rule):
+    for kmax, share in RELAX[rule]:
+        if kmax is None or k_merged <= kmax:
+            return extra <= share * total
+    return False
+
+
+def _tree_relax(sn, n, rule):
+    """Relaxed amalgamation over the supernodal elimination tree: a child merges into its
+    parent (adjacent or not) when the merged dense trapezoid passes `rule`. Returns the new
+    supernodes and the column order (old indices) that keeps every merged supernode contiguous
+    and the tree postordered."""
+    ns = len(sn)
+    snode_of = np.empty(n, dtype=np.int64)
+    for s, (f, k, _a) in enumerate(sn):
+        snode_of[f:f + k] = s
+    par = [int(snode_of[a[0]]) if len(a) else -1 for (_f, _k, a) in sn]
+    cols = [list(range(f, f + k)) for (f, k, _a) in sn]
+    alpha = [a for (_f, _k, a) in sn]
+    group = list(range(ns))            # group representative of each supernode
+    kids = [[] for _ in range(ns)]
+    for s in range(ns):
+        if par[s] >= 0:
+            kids[par[s]].append(s)
+    ent = lambda k, a: k * (k + 1) // 2 + k * a  # noqa: E731
+    for p in range(ns):                 # children come before parents
+        kp, ap = len(cols[p]), len(alpha[p])
+        for c in sorted(kids[p], key=lambda c: len(cols[c])):
+            kc, ac = len(cols[c]), len(alpha[c])
+            k = kp + kc
+            extra = ent(k, ap) - ent(kp, ap) - ent(kc, ac)
+            if _relax_ok(k, extra, ent(k, ap), rule):
+                cols[p] = cols[c] + cols[p]
+                cols[c] = []
+                group[c] = p
+                kp = k
+
+    roots = [s for s in range(ns) if group[s] == s and (par[s] < 0)]
+    # parent of a surviving group: the group that absorbed its tree parent
+    def rep(s):
+        while group[s] != s:
+            s = group[s]
+        return s
+    gpar = {s: (rep(par[s]) if par[s] >= 0 else -1) for s in range(ns) if group[s] == s}
+    gkids = {s: [] for s in gpar}
+    for s, p in gpar.items():
+        if p >= 0:
+            gkids[p].append(s)
+    order, new = [], []
+    stack = [(r, False) for r in sorted(roots, reverse=True)]
+    while stack:
+        s, done = stack.pop()
+        if done:
+            new.append(s)
+            order.extend(sorted(cols[s]))
+            continue
+        stack.append((s, True))
+        for c in sorted(gkids[s], reverse=True):
+            stack.append((c, False))
+    old2new = np.empty(n, dtype=np.int64)
+    old2new[np.asarray(order)] = np.arange(n)
+    out, f = [], 0
+    for s in new:
+        k = len(cols[s])
+        out.append((f, k, np.sort(old2new[alpha[s]])))
+        f += k
+    return out, np.asarray(order)
 
 
 class Supernodal:
-    def __init__(self, E, order="metis", relax=True):
+    def __init__(self, E, order="metis", relax="cholmod"):
         """E: square sparse pattern (any values; symmetrized, diagonal added)."""
         n = E.shape[0]
         B = sp.csc_matrix(E, dtype=float)
@@ -81,9 +148,14 @@ class Supernodal:
                     k = ks + kt
                     old = ks * (ks + 1) // 2 + ks * len(als) + kt * (kt + 1) // 2 + kt * len(alt)
                     new = k * (k + 1) // 2 + k * len(alt)
-                    if not _relax_ok(k, new - old, new):
+                    if not _relax_ok(k, new - old, new, relax):
                         break
                     sn[-2:] = [(fs, k, alt)]
+        if relax == "wide":
+            sn, order = _tree_relax(sn, n, relax)
+            perm = perm[order]
+            self.perm = perm
+            self.iperm[perm] = np.arange(n)
         self.ns = len(sn)
         self.f = np.array([s[0] for s in sn])
         self.k = np.array([s[1] for s in sn])
@@ -295,7 +367,10 @@ def max_step_cliques(sym, d, dd):
     gen_d = sym.cliques(d)
     gen_dd = sym.cliques(dd)
     for (s, Y), (_s2, Yd) in zip(gen_d, gen_dd):
-        Lc = np.linalg.cholesky(Y)
+        try:
+            Lc = np.linalg.cholesky(Y)
+        except np.linalg.LinAlgError:
+            return 0.0
         T = sla.solve_triangular(Lc, Yd, lower=True, check_finite=False)
         T = sla.solve_triangular(Lc, T.conj().T, lower=True, check_finite=False)
         T = 0.5 * (T + T.conj().T)
