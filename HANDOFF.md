@@ -14,7 +14,8 @@ Archived code does not run as part of any current route.
 |---|---|---|
 | builder/ | active | Every instance: SDPA files, dense LDOS G and specs, mirror-averaged and field-form LDOS, mode converter; CPU reference solves |
 | certifier/ | active | Independent fp64 certifier in Rust: SDPA, `dense-ldos` and `sparse-ldos` modes |
-| verify2/ | active | Second checker for SDPA certificates, written independently of certifier/ |
+| verify2/ | active | Second checker, written independently of certifier/: SDPA files, and `sparse-ldos` field-form LDOS up to 10λ (verify2/README.md, Sparse mode) |
+| bundles/ | active | One-command proof bundles for every claimed number: `bundles/<name>/verify.sh`; bundles/README.md lists the claims that cannot be bundled |
 | ipm/ | active | Tight dense interior point: ldos_ipm_gpu.py (GPU or CPU), ldos_ipm.py (CPU reference), sdpa_ipm.py (SDPA files) |
 | completion/ | active | Completion interior point in field coordinates; certified 4λ on one H100 |
 | gcd/ | active | Fast GCD (Princeton's few-constraint method) on CPU, or on GPU through cuDSS; stock calibration scripts |

@@ -83,18 +83,18 @@ the desktop with 16 threads.
 |---|---|---|---|---:|---:|
 | ldos-L0p5-imchi2-tight | 1.65 | 1.6465721695572666 | sparse: same | none | 2 s |
 | ldos-L1-imchi2-tight | 3.81 | 3.810093995839194 (sparse and dense) | sparse: same | G 41 MB | 3 s |
-| ldos-L1-imchi4-princeton | 4.573 | 4.573305135201875 (sparse and dense) | sparse: same | G 41 MB | 4 s |
+| ldos-L1-imchi4-princeton | 4.573 | 4.573305135201875 (sparse and dense) | | G 41 MB | 4 s |
 | ldos-L2-imchi2-tight | 12.69 | 12.693390763829062 | sparse: same | none | 2 s |
-| ldos-L2p5-imchi2-sparse-ipm | 16.92 | 16.918908743836906 | sparse: same | none | 3 s |
+| ldos-L2p5-imchi2-sparse-ipm | 16.92 | 16.918908743836906 | | none | 3 s |
 | ldos-L3-imchi2-tight | 20.69 | 20.694912963058635 (dense) | | G 3.3 GB | 4 min, 7 GB |
 | ldos-L4-imchi2-completion | 27.60 | 27.60178390307106 | sparse: same | spec 1.1 MB | 9 s |
 | ldos-L5-imchi2-gcd | 35.23 | 35.22764478035901 | sparse: same | spec 1.7 MB | 19 s |
 | ldos-L6p5-imchi2-gcd | 48.39 | 48.39282063667613 | | spec 2.9 MB, y 1.1 MB | 22 s |
-| ldos-L7-imchi2-gcd-first | 50.86 | 50.85566361276596 | | spec 3.4 MB, y 1.3 MB | 25 s |
-| ldos-L7-imchi2-gcd-eps1e-4 | 46.33 | 46.332068545096441 | | spec 3.4 MB, y 1.3 MB | 26 s |
-| ldos-L7-imchi2-gcd-eps1e-5 | 43.69 | 43.68692110280283 | sparse: not proven | spec 3.4 MB, y 1.3 MB | 28 s |
-| ldos-L10-imchi2-gcd-eps3e-4 | 67.32 | 67.316660354035563 | | spec 6.9 MB, y 2.6 MB | 73 s, 10 GB |
-| ldos-L10-imchi2-gcd-eps1e-4 | 59.63 | 59.632339585071165 | | spec 6.9 MB, y 2.6 MB | 69 s, 10 GB |
+| ldos-L7-imchi2-gcd-first | 50.86 | 50.85566361276596 | sparse: same | spec 3.4 MB, y 1.3 MB | 25 s |
+| ldos-L7-imchi2-gcd-eps1e-4 | 46.33 | 46.332068545096441 | sparse: same | spec 3.4 MB, y 1.3 MB | 26 s |
+| ldos-L7-imchi2-gcd-eps1e-5 | 43.69 | 43.68692110280283 | sparse: same | spec 3.4 MB, y 1.3 MB | 28 s |
+| ldos-L10-imchi2-gcd-eps3e-4 | 67.32 | 67.316660354035563 | sparse: same | spec 6.9 MB, y 2.6 MB | 73 s, 10 GB |
+| ldos-L10-imchi2-gcd-eps1e-4 | 59.63 | 59.632339585071165 | sparse: same | spec 6.9 MB, y 2.6 MB | 69 s, 10 GB |
 | ldos-L0p5-imchi4-lowloss | 1.653 | 1.6530915137294482 | SDPA: same | SDPA 58 MB | 4 s |
 | ldos-L2-imchi4-lowloss | 205.1 | 205.11629476243178 (dense) | | G 655 MB | 47 s |
 | ldos-L3-imchi4-lowloss | 687.2 | 687.1631559922779 (dense) | | G 3.3 GB | 4 min, 7 GB |
@@ -103,7 +103,7 @@ the desktop with 16 threads.
 | modeconv-60x96-published-code | 0.979 | 0.97903894795094782 (corrected) | SDPA: 0.9790383848265026 (corrected) | SDPA 45 MB | 4 s |
 | modeconv-120x192 | 0.97479 | 0.9747946136319208 | SDPA: same | SDPA 781 MB | 68 s |
 
-"same" means the same binary64 value. SDPA entries are checks inside the bundle. Sparse entries are separate runs of verify2/sparse_ldos.py on the bundle's inputs (verify2/results/sparse_gate.jsonl); they are not bundle checks yet, because 6.5λ and above do not prove with verify2's current witness (verify2/README.md, "Sparse mode", Limits). Both checkers correct the
+"same" means the same binary64 value. SDPA entries are checks inside the bundle. Sparse entries are separate runs of verify2/sparse_ldos.py on the bundle's inputs (verify2/results/sparse_gate.jsonl, about 15 minutes at 10λ); they are not bundle checks. Both checkers correct the
 published-code dual's y_nu; verify2's correction margin is smaller, so it
 prints the lower bound (verify2/README.md, "Differences from certifier/").
 The ladder bundles of the dense G at 1λ, 2λ and 3λ share one G file per size.
