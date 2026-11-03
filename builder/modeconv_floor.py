@@ -99,43 +99,40 @@ def phase_rows(d: Data):
         yield sp.csr_matrix(M + M.T)
 
 
-def rows_common(d: Data, n_lp, phase):
-    """Physics rows, phase rows, Q and the floor row; n_lp is the LP block size of the file."""
+def layout(d: Data, K, phase, cap=None, kind="main", R=1e8):
+    """(c, block_sizes, matrices F_0, F_1, ...) of the main or aux problem.
+
+    LP block: nd pixel slacks, the floor slack, the cap slack (with cap), and for the main problem
+    the slack of the trace row nu, which is last.
+    """
     N, nd = d.N, d.nd
-    for i in range(nd):
-        yield {1: d.A(i), 2: lp_vec(n_lp, i)}
-    if phase:
-        for C in phase_rows(d):
-            yield {1: C}
-    yield {1: sp.csr_matrix(d.Q)}
-    yield {1: sp.csr_matrix(([1.0], ([N - 1], [N - 1])), shape=(N, N)), 2: lp_vec(n_lp, nd)}
+    neq = nd // 2 if phase else 0
+    n_lp = nd + 1 + (cap is not None) + (kind == "main")
+    c = [0.0] * (nd + neq) + [1.0, K] + ([cap] if cap is not None else []) + ([R] if kind == "main" else [])
+
+    def mats():
+        if kind == "main":
+            yield {1: sp.csr_matrix(d.P)}
+        else:
+            yield {1: sp.identity(N, format="csr"), 2: np.ones(n_lp)}
+        for i in range(nd):
+            yield {1: d.A(i), 2: lp_vec(n_lp, i)}
+        if phase:
+            for C in phase_rows(d):
+                yield {1: C}
+        yield {1: sp.csr_matrix(d.Q)}
+        yield {1: sp.csr_matrix(([1.0], ([N - 1], [N - 1])), shape=(N, N)), 2: lp_vec(n_lp, nd)}
+        if cap is not None:
+            yield {1: sp.diags(np.r_[np.ones(nd), 0.0]).tocsr(), 2: lp_vec(n_lp, nd + 1)}
+        if kind == "main":
+            yield {1: sp.identity(N, format="csr"), 2: np.ones(n_lp)}
+
+    return np.array(c), [N, -n_lp], mats()
 
 
-def main_mats(d: Data, phase):
-    n_lp = d.nd + 2
-    yield {1: sp.csr_matrix(d.P)}
-    yield from rows_common(d, n_lp, phase)
-    yield {1: sp.identity(d.N, format="csr"), 2: np.ones(n_lp)}
-
-
-def aux_mats(d: Data, phase):
-    n_lp = d.nd + 1
-    yield {1: sp.identity(d.N, format="csr"), 2: np.ones(n_lp)}
-    yield from rows_common(d, n_lp, phase)
-
-
-def arrays(d: Data, K, phase, kind="aux", R=1e8):
+def arrays(d: Data, K, phase, kind="aux", R=1e8, cap=None):
     """(m, block_sizes, c, entries) of the main or aux problem, as sdpa_ipm.read_sdpa returns them."""
-    neq = d.nd // 2 if phase else 0
-    m0 = d.nd + neq
-    if kind == "main":
-        c = np.zeros(m0 + 3)
-        c[m0], c[m0 + 1], c[m0 + 2] = 1.0, K, R
-        sizes, mats = [d.N, -(d.nd + 2)], main_mats(d, phase)
-    else:
-        c = np.zeros(m0 + 2)
-        c[m0], c[m0 + 1] = 1.0, K
-        sizes, mats = [d.N, -(d.nd + 1)], aux_mats(d, phase)
+    c, sizes, mats = layout(d, K, phase, cap, kind, R)
     chunks = []
     for k, blocks in enumerate(mats):
         for b, blk in blocks.items():
@@ -166,14 +163,14 @@ def cmd_solve_aux(a):
     from sdpa_ipm import Problem, solve
     t0 = time.time()
     d, d_size, b_scale, p_ref, K = setup(a)
-    pr = Problem(*arrays(d, K, a.phase, "aux"))
+    pr = Problem(*arrays(d, K, a.phase, "aux", cap=a.cap))
     t_build = time.time() - t0
     os.makedirs(a.out, exist_ok=True)
     with open(os.path.join(a.out, "trace.jsonl"), "w") as log:
         X, xl, y, hist = solve(pr, max_iter=a.max_iter, x0=a.x0, s0=a.x0, log=log, time_limit=a.time_limit,
                                on_iter=lambda it, y: np.save(os.path.join(a.out, "y_last.npy"), y))
     np.save(os.path.join(a.out, "y.npy"), y)
-    res = dict(problem="aux", n=a.n, d_size=a.d_size, tau=a.tau, phase=a.phase, b_scale=b_scale, P_ref=p_ref, K=K,
+    res = dict(problem="aux", n=a.n, d_size=a.d_size, tau=a.tau, phase=a.phase, cap=a.cap, b_scale=b_scale, P_ref=p_ref, K=K,
                N=pr.n, m=pr.m, setup_s=round(t_build, 1), iters=len(hist), wall_s=round(time.time() - t0, 1),
                final=hist[-1], dual_raw=float(pr.b @ y), trace_X=float(np.trace(X)),
                y_sha256=hashlib.sha256(open(os.path.join(a.out, "y.npy"), "rb").read()).hexdigest())
@@ -197,7 +194,7 @@ def cmd_build(a):
     rows, cols = p.params["grid_dims"]
     geom = dict(grid_points_per_wavelength=a.n, design_side_wavelengths=d_size, design_pixels=p.design_count,
                 grid_dims=[rows, cols], b_scale=b_scale, b_factor=1.0, tau=a.tau, P_ref=p_ref, K=K,
-                phase_equalities=neq)
+                phase_equalities=neq, cap=a.cap)
     desc = (f"Upper bound on mode-conversion purity |c^H z_t|^2 / ||z_t||^2 over designs whose output power is at "
             f"least tau = {a.tau:g} of the straight waveguide's, for the 2D mode converter of Angeris, Diamandis, "
             f"Vuckovic, Boyd (arXiv 2204.05243, Sec. 4.2): 1 x 1.6 wavelength domain, h = 1/{a.n} ({rows} x {cols} "
@@ -205,11 +202,17 @@ def cmd_build(a):
             f"{a.d_size} wavelength with contrast in [0, 10], mode-1 line source at x = 0, purity into mode 2 on the "
             f"line x = 1.6. Corrected physics constraint (b_factor = 1). Rows: physics, "
             f"{'per-pixel phase equalities, ' if neq else ''}normalization tr(QX) = 1, floor X_aa <= K, "
-            f"trace row nu (tr X + LP slacks <= R).")
+            f"{'cap ||y||^2 <= M per unit output, ' if a.cap is not None else ''}trace row nu (tr X + LP slacks <= R)."
+            + (f" Design class: stored polarization ||y||^2 at most M = {a.cap:g} times the output power."
+               if a.cap is not None else ""))
     formulation = dict(
         variables=(f"y_1..y_nd = lambda_i >= 0 (physics), y_nd+1..y_nd+{neq} free (phase equalities), "
                    f"y_nd+{neq + 1} = lambda_Q (free, tr(QX) = 1), y_nd+{neq + 2} = kappa >= 0 (floor X_aa <= K), "
-                   f"y_nd+{neq + 3} = mu >= 0 (trace row)"),
+                   + (f"y_nd+{neq + 3} = kappa_cap >= 0 (cap), " if a.cap is not None else "")
+                   + f"y_last = mu >= 0 (trace row)"),
+        cap_row=("tr(E_y X) <= M with E_y the identity on the y coordinates: ||y||^2 <= M ||z_t||^2. A restriction on "
+             "the design class (stored polarization per unit output, a Q cap), not a law of physics."
+             if a.cap is not None else "not included"),
         phase_equality="Im(conj(y_i) z_i) = u_i Im z_i - v_i Re z_i = 0 per pixel" if neq else "not included",
         sdp_variable="X approximates x x^T with x = (y_re, y_im, alpha)",
         constraint_i="x^T A_i x = y_i^2 + y_i (G_d y)_i - b_i y_i alpha <= 0",
@@ -224,15 +227,7 @@ def cmd_build(a):
     for kind in ("main", "aux") if a.aux_file else ("main",):
         name = a.name if kind == "main" else a.name + "-aux"
         path = os.path.join(a.out, name + ".dat-s")
-        m0 = d.nd + neq
-        if kind == "main":
-            c = np.zeros(m0 + 3)
-            c[m0], c[m0 + 1], c[m0 + 2] = 1.0, K, a.R
-            blocks, mats = [d.N, -(d.nd + 2)], main_mats(d, a.phase)
-        else:
-            c = np.zeros(m0 + 2)
-            c[m0], c[m0 + 1] = 1.0, K
-            blocks, mats = [d.N, -(d.nd + 1)], aux_mats(d, a.phase)
+        c, blocks, mats = layout(d, K, a.phase, a.cap, kind, a.R)
         comments = [name, f"SDPA y-problem: minimize c^T y s.t. sum_i y_i F_i - F_0 PSD; see {name}.json"]
         digest, nnz = stream_sdpa(path, blocks, c, mats, comments)
         meta = dict(name=name, description=desc if kind == "main" else
@@ -243,7 +238,7 @@ def cmd_build(a):
                     sense=dict(scale=1.0, offset=0.0,
                                note="physical_bound = upper bound on purity over designs with transmission >= tau"
                                if kind == "main" else "upper bound on tr(F_nu X)"),
-                    identity_direction_index=m0 + 3 if kind == "main" else m0 + 2,
+                    identity_direction_index=len(c) if kind == "main" else d.nd + neq + 2,
                     expected=dict(value=None, source=""), formulation=formulation)
         if kind == "aux":
             meta["identity_direction_role"] = "constraint"
@@ -264,6 +259,7 @@ def common(s):
     s.add_argument("--tau", type=float, required=True, help="transmission floor, relative to the straight waveguide")
     s.add_argument("--b-scale", type=float, help="default: power of two with ||b_target|| b_scale near 0.42")
     s.add_argument("--phase", action="store_true", help="add the per-pixel phase equalities")
+    s.add_argument("--cap", type=float, help="design-class cap M: ||y||^2 <= M ||z_t||^2")
 
 
 def main():
