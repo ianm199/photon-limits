@@ -36,6 +36,22 @@ def sym(Y):
     return 0.5 * (Y + Y.T)
 
 
+def centering(mu_aff, mu, ap, ad):
+    """Mehrotra sigma = (mu_aff/mu)^e with SDPT3's exponent: e = 1 after a short predictor step
+    (min(ap, ad) < 1/sqrt 3), else max(1, 3 min(ap, ad)^2), capped at 3 once mu <= 1e-6. A fixed
+    e = 3 lets the iterates drift off the central path on the mode-converter instances."""
+    m = min(ap, ad)
+    e = 1.0 if m < 1 / np.sqrt(3) else max(1.0, 3 * m * m)
+    if mu <= 1e-6:
+        e = max(1.0, min(3.0, 3 * m * m))
+    return min(1.0, (mu_aff / mu) ** e)
+
+
+def step_fraction(prev):
+    """Fraction of the step to the boundary, 0.9 + 0.09 min(ap, ad) of the previous iteration (SDPT3)."""
+    return 0.9 if prev is None else 0.9 + 0.09 * min(prev["ap"], prev["ad"])
+
+
 def one_row(I, J, V, cand, n):
     u = np.zeros(n)
     other = np.where(I == cand, J, I)
@@ -184,7 +200,7 @@ class Problem:
         return M
 
 
-def solve(pr, max_iter=150, tol=1e-9, ptol=1e-8, dstall=0.0, x0=1.0, s0=1.0, tau=0.95,
+def solve(pr, max_iter=150, tol=1e-9, ptol=1e-8, dstall=0.0, x0=1.0, s0=1.0,
           log=None, time_limit=None, on_iter=None):
     n, nl, m = pr.n, pr.nl, pr.m
     AL, ALT = pr.AL, pr.AL.T.tocsr()
@@ -271,10 +287,11 @@ def solve(pr, max_iter=150, tol=1e-9, ptol=1e-8, dstall=0.0, x0=1.0, s0=1.0, tau
         ap = min(1.0, max_step(Xc, dXa), lp_step(xl, dxla))
         ad = min(1.0, max_step(Sc, dSa), lp_step(sl, dsla))
         mu_aff = (np.vdot(X + ap * dXa, S + ad * dSa) + (xl + ap * dxla) @ (sl + ad * dsla)) / (n + nl)
-        sigma = min(1.0, (mu_aff / mu) ** 3)
+        sigma = centering(mu_aff, mu, ap, ad)
         dX, dxl, dy, dS, dsl = direction(sigma, dXa @ dSa, dxla * dsla)
-        ap = min(1.0, tau * min(max_step(Xc, dX), lp_step(xl, dxl)))
-        ad = min(1.0, tau * min(max_step(Sc, dS), lp_step(sl, dsl)))
+        frac = step_fraction(hist[-2] if it else None)
+        ap = min(1.0, frac * min(max_step(Xc, dX), lp_step(xl, dxl)))
+        ad = min(1.0, frac * min(max_step(Sc, dS), lp_step(sl, dsl)))
         for _ in range(8):
             Xn = sym(X + ap * dX)
             if chol_ok(Xn):

@@ -15,7 +15,7 @@ the cross blocks that the 1e-15 asymmetry of the data leaves; that only changes 
 finds. The certificate is always checked on the full, unreduced SDPA file.
 
 Usage: research/modeconv/mirror_solve.py --n 60 --d-size 1 --tau 0.1 --kind main|aux --out RUN
-       [--eps 1e-9] [--x0 100] [--max-iter 250] [--time-limit S] [--corr-min 0] [--center 0.1] [--compare-full ITERS]
+       [--eps 1e-9] [--x0 100] [--max-iter 250] [--time-limit S] [--compare-full ITERS]
 Writes RUN/y.npy (full length; for kind aux, padded with z_nu = 0 as a --trace-dual for the main
 file), RUN/trace.jsonl and RUN/result.json.
 """
@@ -150,8 +150,6 @@ def main():
     ap.add_argument("--x0", type=float, default=100.0)
     ap.add_argument("--max-iter", type=int, default=250)
     ap.add_argument("--time-limit", type=float)
-    ap.add_argument("--corr-min", type=float, default=0.0, help="block_ipm.solve corr_min")
-    ap.add_argument("--center", type=float, default=0.1, help="block_ipm.solve center")
     ap.add_argument("--compare-full", type=int, default=0, help="also run the full solver this many iterations")
     a = ap.parse_args()
     a.phase = True
@@ -173,12 +171,11 @@ def main():
 
     with open(os.path.join(a.out, "trace.jsonl"), "w") as log:
         X, xl, mu, hist = block_ipm.solve(pr, max_iter=a.max_iter, x0=a.x0, s0=a.x0, log=log, time_limit=a.time_limit,
-                                         corr_min=a.corr_min, center=a.center,
                                          on_iter=lambda it, mu: np.save(os.path.join(a.out, "y_last.npy"), expand(mu)))
     y = expand(mu)
     np.save(os.path.join(a.out, "y.npy"), y)
     res = dict(kind=a.kind, n=a.n, d_size=a.d_size, tau=a.tau, cap=a.cap, K=K, P_ref=p_ref, b_scale=b_scale, eps=eps,
-               corr_min=a.corr_min, center=a.center, **info,
+               **info,
                setup_s=round(t_setup, 1), iters=len(hist), wall_s=round(time.time() - t0, 1), final=hist[-1],
                dual_raw=float(b @ mu), trace_X=float(sum(np.trace(x) for x in X)),
                y_sha256=hashlib.sha256(open(os.path.join(a.out, "y.npy"), "rb").read()).hexdigest())

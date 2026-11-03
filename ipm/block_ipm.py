@@ -23,6 +23,7 @@ import scipy.sparse.linalg as spla
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ldos_ipm import chol_ok  # noqa: E402
+from sdpa_ipm import centering, step_fraction  # noqa: E402
 
 LANCZOS_MIN_N = 600  # below this a dense eigvalsh is cheaper than ARPACK
 
@@ -115,12 +116,9 @@ def vdot(As, Bs):
     return sum(np.vdot(a, b) for a, b in zip(As, Bs))
 
 
-def solve(pr, max_iter=200, tol=1e-9, ptol=1e-8, x0=1.0, s0=1.0, tau=0.95, log=None, time_limit=None,
-          on_iter=None, recenter=0.0, corr_min=0.0, center=0.0, centrality=False):
-    """recenter > 0: after an iteration whose shorter step was below `recenter`, use sigma >= 0.5.
-    corr_min > 0: drop the second-order corrector when the shorter affine step is below corr_min.
-    center > 0: after an iteration whose shorter step was below `center`, take a pure centering step
-    (sigma = 1, no corrector). centrality: record min and max eigenvalue of X^1/2 S X^1/2 / mu."""
+def solve(pr, max_iter=200, tol=1e-9, ptol=1e-8, x0=1.0, s0=1.0, log=None, time_limit=None,
+          on_iter=None, centrality=False):
+    """centrality: record the smallest and largest eigenvalue of X^1/2 S X^1/2 / mu each iteration."""
     nb = [bl.n for bl in pr.blocks]
     ntot, nl, m = sum(nb), pr.nl, pr.m
     AL, ALT = pr.AL, pr.AL.T.tocsr()
@@ -129,7 +127,7 @@ def solve(pr, max_iter=200, tol=1e-9, ptol=1e-8, x0=1.0, s0=1.0, tau=0.95, log=N
     xl, sl = np.full(nl, x0), np.full(nl, s0)
     y = np.zeros(m)
     t0 = time.time()
-    hist, stall, short = [], 0, False
+    hist, stall = [], 0
     nbn = 1 + np.linalg.norm(pr.b)
     nc = 1 + np.sqrt(sum(np.linalg.norm(C) ** 2 for C in pr.C)) + np.linalg.norm(pr.f0)
     for it in range(max_iter):
@@ -208,21 +206,14 @@ def solve(pr, max_iter=200, tol=1e-9, ptol=1e-8, x0=1.0, s0=1.0, tau=0.95, log=N
         ad = min(1.0, sdp_step(Sc, dSa), lp_step(sl, dsla))
         mu_aff = (vdot([x + ap * d for x, d in zip(X, dXa)], [s + ad * d for s, d in zip(S, dSa)])
                   + (xl + ap * dxla) @ (sl + ad * dsla)) / (ntot + nl)
-        sigma = min(1.0, (mu_aff / mu) ** 3)
-        if short:
-            sigma = max(sigma, 0.5)
-        pure = center > 0 and it > 0 and min(hist[-2]["ap"], hist[-2]["ad"]) < center
-        if pure:
-            sigma = 1.0
+        sigma = centering(mu_aff, mu, ap, ad)
         if centrality:
             ev = np.concatenate([np.linalg.eigvalsh(c.T @ s @ c) for c, s in zip(Xc, S)]) / mu
             rec.update(cmin=float(ev.min()), cmax=float(ev.max()))
-        if pure or min(ap, ad) < corr_min:
-            dX, dxl, dy, dS, dsl = direction(sigma, None, None)
-        else:
-            dX, dxl, dy, dS, dsl = direction(sigma, [a @ b for a, b in zip(dXa, dSa)], dxla * dsla)
-        ap = min(1.0, tau * min(sdp_step(Xc, dX), lp_step(xl, dxl)))
-        ad = min(1.0, tau * min(sdp_step(Sc, dS), lp_step(sl, dsl)))
+        dX, dxl, dy, dS, dsl = direction(sigma, [a @ b for a, b in zip(dXa, dSa)], dxla * dsla)
+        frac = step_fraction(hist[-2] if it else None)
+        ap = min(1.0, frac * min(sdp_step(Xc, dX), lp_step(xl, dxl)))
+        ad = min(1.0, frac * min(sdp_step(Sc, dS), lp_step(sl, dsl)))
         for _ in range(8):
             Xn = [sym(x + ap * d) for x, d in zip(X, dX)]
             if all(chol_ok(x) for x in Xn):
@@ -239,7 +230,6 @@ def solve(pr, max_iter=200, tol=1e-9, ptol=1e-8, x0=1.0, s0=1.0, tau=0.95, log=N
         rec.update(sigma=sigma, ap=ap, ad=ad)
         if on_iter:
             on_iter(it, y)
-        short = recenter > 0 and min(ap, ad) < recenter
         stall = stall + 1 if min(ap, ad) < 1e-3 else 0
         if stall >= 4:
             rec["stop"] = "stalled"

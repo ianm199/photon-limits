@@ -4,8 +4,7 @@ Prints iterations, final gap and the dual objective for each variant, so a chang
 iteration can be judged on the crawl seen at lambda/60 before it is used on a pod.
 
 Usage: research/modeconv/ipm_variants.py --n 60 --d-size 1/3 --tau 0.1 --max-iter 250 --variant base ...
-  variants: base, recenter (sigma >= 0.5 after a step below 0.1), nocorr (no corrector after an
-  affine step below 0.1), both, center (pure centering step after a step below 0.1)
+  VARIANTS maps a name to keyword options of block_ipm.solve; add one there while it is compared.
 """
 
 from __future__ import annotations
@@ -23,8 +22,7 @@ import block_ipm  # noqa: E402
 import modeconv_floor as mf  # noqa: E402
 import sdpa_ipm  # noqa: E402
 
-VARIANTS = dict(base={}, recenter=dict(recenter=0.1), nocorr=dict(corr_min=0.1), both=dict(recenter=0.1, corr_min=0.1),
-                center=dict(center=0.1))
+VARIANTS = dict(base={})
 
 
 def main():
