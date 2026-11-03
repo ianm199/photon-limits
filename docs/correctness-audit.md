@@ -395,3 +395,13 @@ under the stated setup.
   converge only from large starting scales (--x0 1e5 --s0 1e3).
 
 Spend: c8a.16xlarge, slot princeton, 30 min, $1.76.
+
+### Journal version checked (2026-11-03)
+
+The Optics Express version (vol. 34, no. 5, pp. 7337–7350, 9 Mar 2026,
+doi 10.1364/OE.585505) has the same Fig. 2a and the same caption setup (d =
+0.2λ, χ = 5 + 1e-4 i). Read from a 600 dpi render of page 6 with
+`audit/fig2a_measure_journal.py` (tick-calibrated, 244.5 px per decade): the
+local dual bound reads 4.33 to 4.36 at 1λ and 1.68 at 0.5λ, matching the
+arXiv reading (4.35 to 4.39, 1.687). The journal did not correct the 1λ
+point, so the Follow-up 2 verdict stands. The PDF itself is not in the repo.
