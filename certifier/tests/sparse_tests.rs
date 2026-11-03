@@ -583,3 +583,72 @@ fn dd_residual_sees_a_shifted_matrix() {
         );
     }
 }
+
+#[test]
+fn badly_scaled_and_extreme_duals_are_refused_or_sound() {
+    // Every sparse certificate must carry a y' that dense-ldos certifies with
+    // no correction and the same objective; a dual that dense-ldos sees as
+    // infeasible must be corrected.
+    let inst = build(0.01, 1100.0);
+    let y0 = strict_dual(&inst, 5);
+    let m = y0.len();
+    let mut cases: Vec<Vec<f64>> = Vec::new();
+    for k in [-60, -20, 20, 60] {
+        cases.push(y0.iter().map(|v| v * 2f64.powi(k)).collect());
+        let mut y = y0.clone();
+        y[m - 1] *= 2f64.powi(k);
+        cases.push(y);
+    }
+    for (pos, v) in [
+        (0usize, 1e200),
+        (3, -1e200),
+        (1, -1e3),
+        (m - 2, 1e3),
+        (2, 5e-324),
+    ] {
+        let mut y = y0.clone();
+        y[pos] = v;
+        cases.push(y);
+    }
+    cases.push(y0.iter().map(|v| v * 5e-324).collect());
+    let (mut corrected, mut refused) = (0, 0);
+    let mut certified = 0;
+    for (c, y) in cases.iter().enumerate() {
+        let s = sparse(&inst, y, 2);
+        if s.status() != "certified" {
+            assert_starts_with!(s.status(), "refused: ", "case {c}");
+            refused += 1;
+            continue;
+        }
+        certified += 1;
+        corrected += usize::from(applied(&s));
+        let d0 = dense(&inst, y);
+        if d0.json["lambda_min_estimate"]
+            .as_f64()
+            .is_some_and(|e| e < -1e-6)
+        {
+            assert!(applied(&s), "case {c}: infeasible dual certified unchanged");
+        }
+        let yc = y_corrected(&s, y);
+        let d = dense(&inst, &yc);
+        assert_eq!(d.status(), "certified", "case {c}");
+        assert!(
+            !applied(&d),
+            "case {c}: dense-ldos needs a correction at y'"
+        );
+        assert_eq!(
+            s.json["certified_objective"], d.json["certified_objective"],
+            "case {c}"
+        );
+    }
+    eprintln!(
+        "extreme duals: {} cases, {certified} certified, {corrected} corrected, {refused} refused",
+        cases.len()
+    );
+    assert_ge!(certified, 6);
+    for bad in ["inf", "-inf"] {
+        let p = inst.dir.join(format!("{bad}.txt"));
+        std::fs::write(&p, y_text(&y0).replacen("\n", &format!("\n{bad}\n"), 1)).expect("y");
+        assert_starts_with!(run_spec(&inst.sparse(), &p).status(), "refused: ");
+    }
+}
