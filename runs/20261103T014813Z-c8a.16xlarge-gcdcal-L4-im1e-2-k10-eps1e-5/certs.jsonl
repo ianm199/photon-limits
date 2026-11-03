@@ -1,0 +1,2 @@
+{"which": "final", "eta_gcd": 29.022042494789172, "margin": 1e-06, "kappa": 100000000000.0, "status": "certified", "certified": 29.02207051683167, "correction": false, "shift": 1.0525246250168483e-08, "proof_error": 1.0033268962342798e-09, "cert_s": 11.47, "cert_rss_gb": 1.63458251953125}
+{"which": "best", "eta_gcd": 28.961709881051977, "margin": 1e-06, "kappa": 100000000000.0, "status": "certified", "certified": 29.0389719616774, "correction": true, "shift": 8.855980084898563e-09, "proof_error": 6.4099126956751e-09, "cert_s": 686.74, "cert_rss_gb": 1.6584129333496094}

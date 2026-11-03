@@ -1,0 +1,16 @@
+Precomputed 2 A matrices and Fs vectors.
+Found feasible point for dual problem: [7.65901968e-07 1.00000000e-01] with dualvalue 50.317100099219715
+At GCD iteration #1, best dual bound found is 5.936898875927435.
+At GCD iteration #2, best dual bound found is 5.935803935618408.
+At GCD iteration #3, best dual bound found is 5.934947643532615.
+At GCD iteration #4, best dual bound found is 5.8345102927909736.
+At GCD iteration #5, best dual bound found is 4.89710703615724.
+At GCD iteration #6, best dual bound found is 4.621307065362053.
+At GCD iteration #7, best dual bound found is 3.746729990936295.
+At GCD iteration #8, best dual bound found is 3.607495530481433.
+At GCD iteration #9, best dual bound found is 3.547059028391936.
+At GCD iteration #10, best dual bound found is 3.4815325017173824.
+At GCD iteration #11, best dual bound found is 3.373717704004474.
+At GCD iteration #12, best dual bound found is 3.1893051180716516.
+At GCD iteration #13, best dual bound found is 3.178640225034912.
+{"L": 1.0, "imchi": 0.01, "n_px": 1600, "grid": [128, 120], "Dx": 8, "vac": 0.7878310374121464, "dual": 3.178640225034912, "eta": 4.0346725047493095, "iters": 13, "stop": "converged", "best_dual": 3.178640225034912, "best_eta": 4.0346725047493095, "best_it": 13, "setup_s": 1.1, "n_proj": 300, "seconds": 49.5, "peak_rss_gb": 0.221, "phases": {"factor": 18.9, "solve": 7.59, "assemble": 16.07, "allA": 3.17, "eigsh": 0.28, "constr": 0.0, "other": 2.46}, "ncall": {"factor": 1971, "solve": 3883, "assemble": 1984, "allA": 356, "eigsh": 36, "constr": 0}, "dolphindes_git": "759ef85ab2a29c628a4481619f7b52aff583a50f", "gcd": {"max_c": 300, "max_iter": 1000, "tol": 0.0001, "period": 5}, "eps": 0.0, "init_d": null, "variant": ["diagA", "aref"], "threads": "2"}

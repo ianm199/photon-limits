@@ -1,0 +1,52 @@
+{
+ "L": 1.0,
+ "imchi": 0.0001,
+ "n_px": 1600,
+ "grid": [
+  128,
+  120
+ ],
+ "Dx": 8,
+ "vac": 0.7878310374121464,
+ "dual": 4.012926394281523,
+ "eta": 5.093638361168295,
+ "iters": 85,
+ "stop": "converged",
+ "best_dual": 3.9635422390455886,
+ "best_eta": 5.0309546728001004,
+ "best_it": 84,
+ "setup_s": 1.1,
+ "n_proj": 100,
+ "seconds": 408.1,
+ "peak_rss_gb": 0.514,
+ "phases": {
+  "factor": 67.91,
+  "solve": 228.43,
+  "assemble": 18.43,
+  "allA": 37.78,
+  "eigsh": 14.56,
+  "constr": 6.48,
+  "other": 33.43
+ },
+ "ncall": {
+  "factor": 2246,
+  "solve": 17425,
+  "assemble": 2247,
+  "allA": 4443,
+  "eigsh": 318,
+  "constr": 119
+ },
+ "dolphindes_git": "759ef85ab2a29c628a4481619f7b52aff583a50f",
+ "gcd": {
+  "max_c": 100,
+  "max_iter": 1000,
+  "tol": 1e-06,
+  "period": 5
+ },
+ "eps": 0.0,
+ "init_d": null,
+ "variant": [
+  "newt"
+ ],
+ "threads": "2"
+}

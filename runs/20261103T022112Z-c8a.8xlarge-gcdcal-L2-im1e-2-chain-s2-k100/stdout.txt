@@ -1,0 +1,53 @@
+Precomputed 3 A matrices and Fs vectors.
+Found feasible point for dual problem: [4.37587211e-07 1.00000000e-01 9.63662761e-07] with dualvalue 120.36678415584244
+Precomputed 3 A matrices and Fs vectors.
+At GCD iteration #1, best dual bound found is             10.708353846209121.
+At GCD iteration #2, best dual bound found is             10.686245805163518.
+At GCD iteration #3, best dual bound found is             10.675116661303447.
+At GCD iteration #4, best dual bound found is             10.662225623196495.
+At GCD iteration #5, best dual bound found is             10.639034144354213.
+At GCD iteration #6, best dual bound found is             10.600599705826253.
+At GCD iteration #7, best dual bound found is             10.589672282830492.
+At GCD iteration #8, best dual bound found is             10.60723123330343.
+At GCD iteration #9, best dual bound found is             10.575609694090895.
+At GCD iteration #10, best dual bound found is             10.53908829066187.
+At GCD iteration #11, best dual bound found is             10.5083058529333.
+At GCD iteration #12, best dual bound found is             10.483148172464539.
+At GCD iteration #13, best dual bound found is             10.469674763862326.
+At GCD iteration #14, best dual bound found is             10.433673695852155.
+At GCD iteration #15, best dual bound found is             10.43560929464994.
+At GCD iteration #16, best dual bound found is             10.42105398466974.
+At GCD iteration #17, best dual bound found is             10.38368660025235.
+At GCD iteration #18, best dual bound found is             10.364344662174846.
+At GCD iteration #19, best dual bound found is             10.41202157530155.
+At GCD iteration #20, best dual bound found is             10.355117803203287.
+At GCD iteration #21, best dual bound found is             10.344073016824671.
+At GCD iteration #22, best dual bound found is             10.323407029375783.
+At GCD iteration #23, best dual bound found is             10.306386517993904.
+At GCD iteration #24, best dual bound found is             10.29738279647768.
+At GCD iteration #25, best dual bound found is             10.300279023378689.
+At GCD iteration #26, best dual bound found is             10.251199559261472.
+At GCD iteration #27, best dual bound found is             10.240114535749596.
+At GCD iteration #28, best dual bound found is             10.2396557513509.
+At GCD iteration #29, best dual bound found is             10.233458994725234.
+At GCD iteration #30, best dual bound found is             10.2345630018057.
+At GCD iteration #31, best dual bound found is             10.238520284495776.
+At GCD iteration #32, best dual bound found is             10.202329579236736.
+At GCD iteration #33, best dual bound found is             10.229981278274945.
+At GCD iteration #34, best dual bound found is             10.191413875981771.
+At GCD iteration #35, best dual bound found is             10.184040420560672.
+At GCD iteration #36, best dual bound found is             10.194267373717336.
+At GCD iteration #37, best dual bound found is             10.168263092964194.
+At GCD iteration #38, best dual bound found is             10.192608639474694.
+At GCD iteration #39, best dual bound found is             10.15822232662913.
+At GCD iteration #40, best dual bound found is             10.143924814710465.
+At GCD iteration #41, best dual bound found is             10.151096131402074.
+At GCD iteration #42, best dual bound found is             10.145247542916854.
+At GCD iteration #43, best dual bound found is             10.147269584687052.
+At GCD iteration #44, best dual bound found is             10.140687767562683.
+At GCD iteration #45, best dual bound found is             10.142357807943409.
+At GCD iteration #46, best dual bound found is             10.11452155297071.
+At GCD iteration #47, best dual bound found is             10.102259786970464.
+At GCD iteration #48, best dual bound found is             10.115742303482653.
+At GCD iteration #49, best dual bound found is             10.117014068885837.
+{"L": 2.0, "imchi": 0.01, "n_px": 6400, "grid": [168, 160], "Dx": 8, "vac": 0.7878309194690583, "dual": 10.117014068885837, "eta": 12.841605754320966, "iters": 49, "stop": "time_limit", "best_dual": 10.102259786970464, "best_eta": 12.82287802791323, "best_it": 47, "setup_s": 2.4, "n_proj": 99, "seconds": 913.8, "peak_rss_gb": 1.774, "phases": {"factor": 345.99, "solve": 260.29, "assemble": 121.65, "allA": 94.36, "eigsh": 19.21, "constr": 13.56, "other": 56.34}, "ncall": {"factor": 10518, "solve": 26399, "assemble": 10519, "allA": 2821, "eigsh": 257, "constr": 48}, "dolphindes_git": "759ef85ab2a29c628a4481619f7b52aff583a50f", "gcd": {"max_c": 100, "max_iter": 1000, "tol": -1.0, "period": 5}, "eps": 0.0, "init_d": "/workspace/runs/20261103T022112Z-c8a.8xlarge-gcdcal-L2-im1e-2-chain-s1-k30/d_best.npy", "variant": [], "threads": "4"}

@@ -1,0 +1,21 @@
+Precomputed 2 A matrices and Fs vectors.
+Found feasible point for dual problem: [9.63662761e-07 1.00000000e-01] with dualvalue 50.31348965464594
+At GCD iteration #1, best dual bound found is 5.936901073020352.
+At GCD iteration #2, best dual bound found is 5.935807710218811.
+At GCD iteration #3, best dual bound found is 5.934948202987006.
+At GCD iteration #4, best dual bound found is 5.834934641469313.
+At GCD iteration #5, best dual bound found is 4.91823528913476.
+At GCD iteration #6, best dual bound found is 4.6343118569735315.
+At GCD iteration #7, best dual bound found is 3.780721765587321.
+At GCD iteration #8, best dual bound found is 3.630298251668527.
+At GCD iteration #9, best dual bound found is 3.5655570826592107.
+At GCD iteration #10, best dual bound found is 3.5263072680117262.
+At GCD iteration #11, best dual bound found is 3.451116010599895.
+At GCD iteration #12, best dual bound found is 3.3835854780814727.
+At GCD iteration #13, best dual bound found is 3.227409677084795.
+At GCD iteration #14, best dual bound found is 3.1387676089517034.
+At GCD iteration #15, best dual bound found is 3.115026348025189.
+At GCD iteration #16, best dual bound found is 3.117203554565351.
+At GCD iteration #17, best dual bound found is 3.1099270150220018.
+At GCD iteration #18, best dual bound found is 3.107857928338671.
+{"L": 1.0, "imchi": 0.01, "n_px": 1600, "grid": [128, 120], "Dx": 8, "vac": 0.7878310374121559, "dual": 3.107857928338671, "eta": 3.944827990716475, "iters": 18, "stop": "time_limit", "best_dual": 3.107857928338671, "best_eta": 3.944827990716475, "best_it": 18, "setup_s": 0.8, "n_proj": 2708, "seconds": 750.7, "peak_rss_gb": 1.099, "phases": {"factor": 75.14, "solve": 440.11, "assemble": 12.87, "allA": 53.08, "eigsh": 14.95, "constr": 0.0, "other": 153.81}, "ncall": {"factor": 354, "solve": 2162, "assemble": 372, "allA": 601, "eigsh": 32, "constr": 0}, "dolphindes_git": "759ef85ab2a29c628a4481619f7b52aff583a50f", "gcd": {"max_c": 3200, "max_iter": 1000, "tol": 0.0, "period": 5}, "eps": 0.0, "init_d": null, "variant": ["diagA", "newt", "aref"], "threads": "4"}

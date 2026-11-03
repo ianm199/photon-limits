@@ -1,0 +1,80 @@
+{
+  "c_nu": 100000000000.0,
+  "certified_objective": null,
+  "certified_physical_bound": null,
+  "certifier": {
+    "name": "certify",
+    "source_sha256": "6478382b4699ee269ccd68bac3c2cd08707079b1393e6ba5d30e58fe6d016c23",
+    "version": "0.1.0"
+  },
+  "correction": null,
+  "grid": [
+    208,
+    200
+  ],
+  "identity_direction_index": 28801,
+  "inputs": {
+    "spec_sha256": "06bcc3e78028aca73508eafcf9cbbee678547742c67ff8231f7de75ddbf0e762",
+    "y_sha256": "816ee92c2c17a3bface8d987876ad444e0c60cc6e7955173eb6fc0653213bd12"
+  },
+  "m": 28801,
+  "mode": "sparse-ldos",
+  "n_px": 14400,
+  "physical_bound_direction": null,
+  "proof": {
+    "assembly_error": 6.060247382448009e-14,
+    "factor_nnz": 6793706,
+    "l_row_scale": 0.00006103515625,
+    "saddle_size": 97601,
+    "scale": 1.6456502921053606,
+    "shifts": [
+      {
+        "beta": 0.0625,
+        "error_bound": 5.069700299984096e-8,
+        "negative_pivots": 41600,
+        "proven": false,
+        "residual": 5.069694210833676e-8,
+        "sigma": 2.0755743946898754e-9
+      },
+      {
+        "beta": 0.25,
+        "error_bound": 5.040820082309022e-8,
+        "negative_pivots": 41600,
+        "proven": false,
+        "residual": 5.040813993158602e-8,
+        "sigma": 2.0755743946898754e-9
+      },
+      {
+        "beta": 0.015625,
+        "error_bound": 7.217806995064061e-8,
+        "negative_pivots": 41600,
+        "proven": false,
+        "residual": 7.21780090591364e-8,
+        "sigma": 2.0755743946898754e-9
+      },
+      {
+        "beta": 1.0,
+        "error_bound": 4.3676831999645167e-8,
+        "negative_pivots": 41600,
+        "proven": false,
+        "residual": 4.367677098987007e-8,
+        "sigma": 9.72545630664351e-10
+      },
+      {
+        "beta": 0.00390625,
+        "error_bound": 1.3707932566902606e-7,
+        "negative_pivots": 41600,
+        "proven": false,
+        "residual": 1.3707926477752183e-7,
+        "sigma": 2.0755743946898754e-9
+      }
+    ]
+  },
+  "r_dependence": null,
+  "raw_objective": 1332.9172492733278,
+  "sense": {
+    "offset": "1",
+    "scale": "0.9154560430115417"
+  },
+  "status": "refused: verification failed: no shift proved F(y') positive definite on null(L) after 16 corrections"
+}

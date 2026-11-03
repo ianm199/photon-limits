@@ -1,0 +1,44 @@
+Precomputed 2 A matrices and Fs vectors.
+Found feasible point for dual problem: [4.23654799e-07 1.00000000e-01] with dualvalue 199.59908687588583
+Precomputed 2 A matrices and Fs vectors.
+At GCD iteration #1, best dual bound found is             22.381582154961645.
+At GCD iteration #2, best dual bound found is             18.94173611411189.
+At GCD iteration #3, best dual bound found is             18.819509720975912.
+At GCD iteration #4, best dual bound found is             18.54913175051371.
+At GCD iteration #5, best dual bound found is             18.36849263323259.
+At GCD iteration #6, best dual bound found is             18.243639867846593.
+At GCD iteration #7, best dual bound found is             18.10195775811264.
+At GCD iteration #8, best dual bound found is             17.95809667964892.
+At GCD iteration #9, best dual bound found is             17.836997664338046.
+At GCD iteration #10, best dual bound found is             17.740461012470686.
+At GCD iteration #11, best dual bound found is             17.706014183917002.
+At GCD iteration #12, best dual bound found is             17.64984170623237.
+At GCD iteration #13, best dual bound found is             17.586579021294394.
+At GCD iteration #14, best dual bound found is             17.570451506157546.
+At GCD iteration #15, best dual bound found is             17.551988442099695.
+At GCD iteration #16, best dual bound found is             17.483466729597314.
+At GCD iteration #17, best dual bound found is             17.45395108444297.
+At GCD iteration #18, best dual bound found is             17.445430000182434.
+At GCD iteration #19, best dual bound found is             17.381799306638396.
+At GCD iteration #20, best dual bound found is             17.374035573548156.
+At GCD iteration #21, best dual bound found is             17.325181417069725.
+At GCD iteration #22, best dual bound found is             17.332489840242232.
+At GCD iteration #23, best dual bound found is             17.29763475214596.
+At GCD iteration #24, best dual bound found is             17.271757222344046.
+At GCD iteration #25, best dual bound found is             17.245755726967996.
+At GCD iteration #26, best dual bound found is             17.2597050786763.
+At GCD iteration #27, best dual bound found is             17.245475166136476.
+At GCD iteration #28, best dual bound found is             17.194796572587407.
+At GCD iteration #29, best dual bound found is             17.18632076552004.
+At GCD iteration #30, best dual bound found is             17.18476103674703.
+At GCD iteration #31, best dual bound found is             17.16878321341038.
+At GCD iteration #32, best dual bound found is             17.146531459893115.
+At GCD iteration #33, best dual bound found is             17.15425048101618.
+At GCD iteration #34, best dual bound found is             17.141925162186606.
+At GCD iteration #35, best dual bound found is             17.123093912192868.
+At GCD iteration #36, best dual bound found is             17.114204550325717.
+At GCD iteration #37, best dual bound found is             17.110271699286745.
+At GCD iteration #38, best dual bound found is             17.127841643588777.
+At GCD iteration #39, best dual bound found is             17.096535767022356.
+At GCD iteration #40, best dual bound found is             17.128105877764224.
+{"L": 3.0, "imchi": 0.01, "n_px": 14400, "grid": [208, 200], "Dx": 8, "vac": 0.7878308494229475, "dual": 17.128105877764224, "eta": 21.740841819420794, "iters": 40, "stop": "converged", "best_dual": 17.096535767022356, "best_eta": 21.700769625288018, "best_it": 39, "setup_s": 2.8, "n_proj": 30, "seconds": 1218.2, "peak_rss_gb": 1.624, "phases": {"factor": 734.43, "solve": 304.64, "assemble": 71.36, "allA": 29.36, "eigsh": 6.71, "constr": 24.49, "other": 44.39}, "ncall": {"factor": 5300, "solve": 12150, "assemble": 5301, "allA": 967, "eigsh": 165, "constr": 64}, "dolphindes_git": "759ef85ab2a29c628a4481619f7b52aff583a50f", "gcd": {"max_c": 30, "max_iter": 1000, "tol": 1e-06, "period": 5}, "eps": 0.0, "init_d": null, "variant": [], "threads": "4"}

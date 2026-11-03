@@ -1,0 +1,1 @@
+{"predicted_s": 900, "L": 2, "imchi": 1e-4, "max_cstrt": 100, "threads": 2, "time_limit_s": 900, "args": "--tol -1 --eps 1e-6 --init-d /workspace/runs/20261103T014443Z-c8a.8xlarge-gcdcal-L2-im1e-4-k100/d_best.npy"}

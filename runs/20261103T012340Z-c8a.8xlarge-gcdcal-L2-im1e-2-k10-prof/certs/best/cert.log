@@ -1,0 +1,75 @@
+{
+  "c_nu": 100000000000.0,
+  "certified_objective": 14.580128704297636,
+  "certified_physical_bound": 14.347468313508719,
+  "certifier": {
+    "name": "certify",
+    "source_sha256": "6478382b4699ee269ccd68bac3c2cd08707079b1393e6ba5d30e58fe6d016c23",
+    "version": "0.1.0"
+  },
+  "corrected_proof": {
+    "assembly_error": 9.552434322257255e-14,
+    "factor_nnz": 3887863,
+    "l_row_scale": 0.00006103515625,
+    "saddle_size": 60161,
+    "scale": 1.6456502921053606,
+    "shifts": [
+      {
+        "beta": 0.0625,
+        "error_bound": 6.540757247112626e-10,
+        "negative_pivots": 26880,
+        "proven": true,
+        "residual": 6.539799980281076e-10,
+        "sigma": 6.729217434136642e-10
+      }
+    ]
+  },
+  "correction": {
+    "applied": true,
+    "attempts": 11,
+    "objective_increase": 0.00032854965318383924,
+    "t": 3.2854965318383923e-15,
+    "y_nu_corrected": 1.4580128704297635e-10,
+    "y_nu_raw": 1.4579800154644451e-10
+  },
+  "grid": [
+    168,
+    160
+  ],
+  "identity_direction_index": 12801,
+  "inputs": {
+    "spec_sha256": "3f4f66947c8e142e895f3cea86f743d455c8689fb16d49bb387aa65ed10ac04d",
+    "y_sha256": "4618b1a047ec40edc1429954557c033104ccb5f50d93078fa98c590426a2248e"
+  },
+  "m": 12801,
+  "method": "sparse-ldos: field form z = (u, P, s) with L z = 0; F(y) proven positive definite on null(L) from the inertia of [[F + beta (E^H L + L^H E), L^H], [L, 0]]: LDL^H witness of K - sigma I, at most rows(L) negative pivots, verified residual plus assembly error below sigma",
+  "mode": "sparse-ldos",
+  "n_px": 6400,
+  "physical_bound_direction": "upper",
+  "proof": {
+    "assembly_error": 2.709368030208997e-14,
+    "factor_nnz": 3887863,
+    "l_row_scale": 0.00006103515625,
+    "saddle_size": 60161,
+    "scale": 1.6456502921053606,
+    "shifts": []
+  },
+  "proof_error_bound": 6.540757247112626e-10,
+  "r_dependence": {
+    "c_nu_y_nu": 14.580128704297636,
+    "note": "row nu is a constraint of the instance (metadata), so no trace bound R enters",
+    "r_free": true,
+    "row_nu_role": "constraint",
+    "trace_bound": {
+      "status": "not checked"
+    }
+  },
+  "raw_objective": 14.579800154644453,
+  "rigor": "rigorous: IEEE 754 binary64 round-to-nearest; every bound is checked by an exact residual computation and exact rational arithmetic (see README.md, Guarantee)",
+  "sense": {
+    "offset": "1",
+    "scale": "0.9154561378854235"
+  },
+  "shift": 6.729217434136642e-10,
+  "status": "certified"
+}

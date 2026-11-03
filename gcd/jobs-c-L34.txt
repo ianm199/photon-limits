@@ -1,0 +1,13 @@
+# NAME L IMCHI K THREADS PREDICTED_S TIME_LIMIT_S [args]
+L4-im1e-2-k10-eps1e-5 4 1e-2 10 8 5400 5400 --tol 1e-6 --eps 1e-5
+L4-im1e-2-k30-eps1e-5 4 1e-2 30 8 5400 5400 --tol 1e-6 --eps 1e-5
+L4-im1e-2-k100-eps1e-5 4 1e-2 100 8 5400 5400 --tol 1e-6 --eps 1e-5
+L4-im1e-2-k300-eps1e-5 4 1e-2 300 8 5400 5400 --tol 1e-6 --eps 1e-5
+L3-im1e-2-k10 3 1e-2 10 4 3600 3600 --tol 1e-6
+L3-im1e-2-k30 3 1e-2 30 4 3600 3600 --tol 1e-6
+L3-im1e-2-k100 3 1e-2 100 4 3600 3600 --tol 1e-6
+L3-im1e-2-k300 3 1e-2 300 4 3600 3600 --tol 1e-6
+L3-im1e-4-k10 3 1e-4 10 4 3600 3600 --tol 1e-6
+L3-im1e-4-k30 3 1e-4 30 4 3600 3600 --tol 1e-6
+L3-im1e-4-k100 3 1e-4 100 4 3600 3600 --tol 1e-6
+L3-im1e-4-k300 3 1e-4 300 4 3600 3600 --tol 1e-6

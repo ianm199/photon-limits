@@ -1,0 +1,24 @@
+Precomputed 2 A matrices and Fs vectors.
+Found feasible point for dual problem: [4.23654799e-07 1.00000000e-01] with dualvalue 50.32337282923772
+Precomputed 2 A matrices and Fs vectors.
+At GCD iteration #1, best dual bound found is             5.936901096991049.
+At GCD iteration #2, best dual bound found is             4.846075777642908.
+At GCD iteration #3, best dual bound found is             4.506563518794322.
+At GCD iteration #4, best dual bound found is             4.278540638020729.
+At GCD iteration #5, best dual bound found is             4.11514299927603.
+At GCD iteration #6, best dual bound found is             4.12111819448347.
+At GCD iteration #7, best dual bound found is             4.0038117976458.
+At GCD iteration #8, best dual bound found is             3.890959208343751.
+At GCD iteration #9, best dual bound found is             3.8709055924222064.
+At GCD iteration #10, best dual bound found is             3.8123289033304433.
+At GCD iteration #11, best dual bound found is             3.758764582291564.
+At GCD iteration #12, best dual bound found is             3.7364606273444623.
+At GCD iteration #13, best dual bound found is             3.684820415219095.
+At GCD iteration #14, best dual bound found is             3.678761829606693.
+At GCD iteration #15, best dual bound found is             3.674342423845367.
+At GCD iteration #16, best dual bound found is             3.719944286223138.
+At GCD iteration #17, best dual bound found is             3.7759050578536835.
+At GCD iteration #18, best dual bound found is             3.7518287211420525.
+At GCD iteration #19, best dual bound found is             3.7639339244992165.
+At GCD iteration #20, best dual bound found is             3.6754802970986127.
+{"L": 1.0, "imchi": 0.01, "n_px": 1600, "grid": [128, 120], "Dx": 8, "vac": 0.7878310374121464, "dual": 3.6754802970986127, "eta": 4.6653154325726565, "iters": 20, "stop": "converged", "best_dual": 3.674342423845367, "best_eta": 4.663871121293701, "best_it": 15, "setup_s": 0.7, "n_proj": 30, "seconds": 30.3, "peak_rss_gb": 0.271, "phases": {"factor": 4.0, "solve": 14.44, "assemble": 1.56, "allA": 3.14, "eigsh": 1.82, "constr": 0.71, "other": 3.91}, "ncall": {"factor": 440, "solve": 4046, "assemble": 441, "allA": 1007, "eigsh": 88, "constr": 24}, "dolphindes_git": "759ef85ab2a29c628a4481619f7b52aff583a50f", "gcd": {"max_c": 30, "max_iter": 1000, "tol": 1e-06, "period": 5}, "eps": 0.0, "init_d": null, "variant": ["newt"], "threads": "2"}

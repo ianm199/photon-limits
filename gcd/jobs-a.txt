@@ -1,0 +1,10 @@
+# NAME L IMCHI K THREADS PREDICTED_S TIME_LIMIT_S [calib_run args]
+L4-im1e-2-k10-prof 4 1e-2 10 8 400 400 --cprofile
+L4-im1e-2-k10-diagA-prof 4 1e-2 10 8 400 400 --cprofile --variant diagA
+L2-im1e-2-k10-prof 2 1e-2 10 4 300 300 --cprofile
+L1-im1e-2-k10 1 1e-2 10 2 600 900
+L1-im1e-2-k30 1 1e-2 30 2 300 900
+L1-im1e-2-k30-diagA 1 1e-2 30 2 300 900 --variant diagA
+L1-im1e-2-k100 1 1e-2 100 2 600 900
+L1-im1e-2-k300 1 1e-2 300 2 900 900 --variant diagA
+L1-im1e-2-aref300 1 1e-2 300 2 600 900 --variant diagA --variant aref

@@ -1,0 +1,1 @@
+{"predicted_s": 600, "L": 3, "imchi": 1e-2, "max_cstrt": 300, "threads": 2, "time_limit_s": 600, "chain": "L3-im1e-2-chain", "stage": 3, "init_d": "/workspace/runs/20261103T031845Z-c8a.16xlarge-gcdcal-L3-im1e-2-chain-s2-k100/d_best.npy", "args": "--tol -1"}

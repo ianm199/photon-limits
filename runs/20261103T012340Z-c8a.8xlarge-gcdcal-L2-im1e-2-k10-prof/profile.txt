@@ -1,0 +1,48 @@
+         1945828 function calls (1943089 primitive calls) in 301.333 seconds
+
+   Ordered by: internal time
+   List reduced from 427 to 40 due to restriction <40>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+     4074  209.586    0.051  210.189    0.052 /workspace/src/dolphindes/dolphindes/cvxopt/qcqp.py:185(_factorize)
+     7514   64.396    0.009   64.424    0.009 /workspace/src/dolphindes/dolphindes/cvxopt/qcqp.py:205(_Acho_solve)
+     4075    8.467    0.002   11.341    0.003 /workspace/src/dolphindes/dolphindes/cvxopt/_base_qcqp.py:301(_get_total_A_precomp)
+     7995    3.420    0.000    3.420    0.000 {built-in method scipy.sparse._sparsetools.csc_matvec}
+      169    3.203    0.019    3.203    0.019 {built-in method scipy.sparse._sparsetools.csr_matmat}
+     2806    1.983    0.001    1.983    0.001 {built-in method scipy.sparse.linalg._eigen.arpack._arpacklib.znaupd_wrap}
+     2557    1.208    0.000   86.381    0.034 /workspace/src/dolphindes/dolphindes/cvxopt/qcqp.py:245(is_dual_feasible)
+      169    1.150    0.007    1.150    0.007 {built-in method scipy.sparse._sparsetools.csr_matmat_maxnnz}
+     2520    1.097    0.000    1.102    0.000 /workspace/src/dolphindes/dolphindes/cvxopt/_base_qcqp.py:392(_get_total_S)
+       41    0.870    0.021    2.428    0.059 /workspace/src/dolphindes/dolphindes/cvxopt/_base_qcqp.py:318(_build_assembly_map)
+     2479    0.704    0.000  194.516    0.078 /workspace/src/dolphindes/dolphindes/cvxopt/_base_qcqp.py:702(get_dual)
+     4629    0.568    0.000    0.568    0.000 {built-in method scipy.sparse._sparsetools.csr_has_sorted_indices}
+      652    0.520    0.001    0.520    0.001 {built-in method scipy.sparse._sparsetools.csr_plus_csr}
+     5281    0.459    0.000    0.459    0.000 {method 'copy' of 'numpy.ndarray' objects}
+      433    0.289    0.001    0.289    0.001 {built-in method scipy.sparse._sparsetools.csr_elmul_csr}
+       82    0.204    0.002    0.204    0.002 {built-in method scipy.sparse._sparsetools.csr_sort_indices}
+     6655    0.191    0.000    0.191    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+      172    0.168    0.001    0.168    0.001 {built-in method scipy.sparse._sparsetools.csr_tocsc}
+    11108    0.147    0.000    0.374    0.000 /workspace/dv/lib/python3.12/site-packages/scipy/sparse/_sputils.py:263(get_index_dtype)
+18360/18187    0.119    0.000    1.295    0.000 /workspace/dv/lib/python3.12/site-packages/scipy/sparse/_compressed.py:30(__init__)
+16330/13768    0.114    0.000  296.728    0.022 /workspace/in/calib_run.py:50(w)
+    29870    0.104    0.000    0.104    0.000 {built-in method numpy.array}
+      807    0.098    0.000    0.098    0.000 {method 'conjugate' of 'numpy.ndarray' objects}
+      122    0.073    0.001    0.073    0.001 {built-in method scipy.sparse.linalg._eigen.arpack._arpacklib.zneupd_wrap}
+      862    0.072    0.000    0.074    0.000 /workspace/dv/lib/python3.12/site-packages/numpy/_core/numeric.py:137(ones)
+      570    0.070    0.000    0.075    0.000 /workspace/src/dolphindes/dolphindes/util/projectors.py:238(allP_at_v)
+    19527    0.066    0.000    0.128    0.000 /workspace/dv/lib/python3.12/site-packages/scipy/sparse/_compressed.py:1132(prune)
+      645    0.065    0.000    0.065    0.000 {built-in method scipy.sparse._sparsetools.csr_matvec}
+    18360    0.063    0.000    0.204    0.000 /workspace/dv/lib/python3.12/site-packages/scipy/sparse/_compressed.py:166(check_format)
+      469    0.062    0.000    2.165    0.005 /workspace/src/dolphindes/dolphindes/cvxopt/_base_qcqp.py:679(_allA_at_v)
+     5811    0.059    0.000    0.059    0.000 {method 'conj' of 'numpy.ndarray' objects}
+      460    0.059    0.000  239.687    0.521 /workspace/src/dolphindes/dolphindes/cvxopt/optimization.py:127(_line_search)
+     6139    0.057    0.000    0.057    0.000 {method 'astype' of 'numpy.ndarray' objects}
+   164694    0.057    0.000    0.118    0.000 {built-in method builtins.isinstance}
+    11108    0.055    0.000    0.450    0.000 /workspace/dv/lib/python3.12/site-packages/scipy/sparse/_base.py:1695(_get_index_dtype)
+       41    0.053    0.001    0.053    0.001 {built-in method scipy.sparse._sparsetools.csr_matvecs}
+     2520    0.052    0.000  167.517    0.066 /workspace/src/dolphindes/dolphindes/cvxopt/_base_qcqp.py:652(_get_xstar)
+      262    0.048    0.000    0.080    0.000 /workspace/dv/lib/python3.12/site-packages/scipy/sparse/_data.py:140(_mul_scalar)
+    22216    0.047    0.000    0.047    0.000 /workspace/dv/lib/python3.12/site-packages/numpy/_core/getlimits.py:697(__init__)
+    28832    0.047    0.000    0.098    0.000 /workspace/dv/lib/python3.12/site-packages/numpy/_core/numeric.py:1927(isscalar)
+
+

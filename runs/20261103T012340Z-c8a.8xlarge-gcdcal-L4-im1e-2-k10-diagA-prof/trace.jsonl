@@ -1,0 +1,7 @@
+{"phase": "setup_start", "n_px": 25600, "grid": [248, 240], "vac": 0.7878308017769562, "eps": 0.0, "init_d": null, "max_c": 10, "variant": ["diagA"], "wall": 4.75, "rss_gb": 1.151}
+{"phase": "setup_done", "nnz_A1": 529948, "nnz_A2": 529948, "wall": 5.71, "rss_gb": 1.151}
+{"phase": "variant", "name": "diagA", "wall": 6.17, "rss_gb": 1.151}
+{"phase": "gcd", "it": 1, "dual": 31.72461072234454, "eta": 40.268304629356365, "n_proj": 2, "ph": {"factor": 161.53, "solve": 62.48, "assemble": 56.06, "allA": 0.06, "eigsh": 0.83, "constr": 0.0, "other": 2.8}, "ncall": {"factor": 125, "solve": 269, "assemble": 126, "allA": 12, "eigsh": 2, "constr": 0}, "wall": 289.92, "rss_gb": 1.151}
+{"phase": "gcd", "it": 2, "dual": 25.159379527840244, "eta": 31.93500364684034, "n_proj": 4, "ph": {"factor": 553.91, "solve": 209.26, "assemble": 205.37, "allA": 0.33, "eigsh": 4.92, "constr": 0.87, "other": 36.7}, "ncall": {"factor": 352, "solve": 632, "assemble": 353, "allA": 40, "eigsh": 4, "constr": 1}, "wall": 1017.54, "rss_gb": 1.151}
+{"phase": "checkpoint", "it": 2, "wall": 1017.55, "rss_gb": 1.151}
+{"phase": "done", "dual": 25.159379527840244, "eta": 31.93500364684034, "seconds": 1017.6, "stop": "time_limit", "iters": 2, "wall": 1017.56, "rss_gb": 1.151}

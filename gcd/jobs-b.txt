@@ -1,0 +1,12 @@
+# NAME L IMCHI K THREADS PREDICTED_S TIME_LIMIT_S [calib_run args]
+L1-im1e-2-k10-newt 1 1e-2 10 2 300 600 --tol 1e-6 --variant newt
+L1-im1e-2-k30-newt 1 1e-2 30 2 300 600 --tol 1e-6 --variant newt
+L1-im1e-2-k100-newt 1 1e-2 100 2 300 600 --tol 1e-6 --variant newt
+L1-im1e-2-k30-t6 1 1e-2 30 2 600 600 --tol 1e-6
+L1-im1e-2-aref3200-newt 1 1e-2 3200 4 600 600 --tol 0 --variant diagA --variant newt --variant aref
+L1-im1e-4-k10 1 1e-4 10 2 600 600 --tol 1e-6
+L1-im1e-4-k30 1 1e-4 30 2 600 600 --tol 1e-6
+L1-im1e-4-k30-newt 1 1e-4 30 2 600 600 --tol 1e-6 --variant newt
+L1-im1e-4-k100-newt 1 1e-4 100 2 600 600 --tol 1e-6 --variant newt
+L2-im1e-2-k30-newt 2 1e-2 30 4 600 600 --tol 1e-6 --variant newt
+L2-im1e-2-k30 2 1e-2 30 4 600 600 --tol 1e-6

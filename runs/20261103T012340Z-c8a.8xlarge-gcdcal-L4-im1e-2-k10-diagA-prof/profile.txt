@@ -1,0 +1,48 @@
+         623763 function calls (622573 primitive calls) in 1011.375 seconds
+
+   Ordered by: internal time
+   List reduced from 442 to 40 due to restriction <40>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      352  548.020    1.557  553.908    1.574 /workspace/src/dolphindes/dolphindes/cvxopt/qcqp.py:185(_factorize)
+      632  209.254    0.331  209.258    0.331 /workspace/src/dolphindes/dolphindes/cvxopt/qcqp.py:205(_Acho_solve)
+      715  133.445    0.187  133.445    0.187 {built-in method scipy.sparse._sparsetools.csr_matmat}
+      715   50.562    0.071   50.562    0.071 {built-in method scipy.sparse._sparsetools.csr_matmat_maxnnz}
+      300   14.315    0.048   14.315    0.048 /workspace/src/dolphindes/dolphindes/cvxopt/_base_qcqp.py:392(_get_total_S)
+      300   14.203    0.047  599.043    1.997 /workspace/src/dolphindes/dolphindes/cvxopt/_base_qcqp.py:652(_get_xstar)
+      353   11.992    0.034  205.367    0.582 /workspace/in/variants.py:20(total_A)
+      353    5.886    0.017    5.886    0.017 {built-in method scipy.sparse._sparsetools.csr_sort_indices}
+      708    5.359    0.008    5.359    0.008 {built-in method scipy.sparse._sparsetools.csr_plus_csr}
+      122    4.723    0.039    4.723    0.039 {built-in method scipy.sparse.linalg._eigen.arpack._arpacklib.znaupd_wrap}
+      718    3.488    0.005    3.488    0.005 {built-in method scipy.sparse._sparsetools.csr_tocsc}
+      298    3.341    0.011  662.398    2.223 /workspace/src/dolphindes/dolphindes/cvxopt/_base_qcqp.py:702(get_dual)
+      145    1.731    0.012  303.150    2.091 /workspace/src/dolphindes/dolphindes/cvxopt/qcqp.py:245(is_dual_feasible)
+      252    1.453    0.006    1.454    0.006 /workspace/src/dolphindes/dolphindes/cvxopt/_base_qcqp.py:450(_store_factor)
+      404    0.626    0.002    0.626    0.002 {method 'conjugate' of 'numpy.ndarray' objects}
+      355    0.570    0.002    0.904    0.003 /workspace/dv/lib/python3.12/site-packages/scipy/sparse/_data.py:140(_mul_scalar)
+     1525    0.568    0.000    0.568    0.000 {method 'copy' of 'numpy.ndarray' objects}
+       83    0.228    0.003    0.228    0.003 {built-in method scipy.sparse._sparsetools.csc_matvecs}
+        4    0.186    0.046    0.186    0.046 {built-in method scipy.sparse.linalg._eigen.arpack._arpacklib.zneupd_wrap}
+      151    0.135    0.001    0.135    0.001 {built-in method scipy.sparse._sparsetools.csc_matvec}
+     7647    0.092    0.000    0.217    0.000 /workspace/dv/lib/python3.12/site-packages/scipy/sparse/_sputils.py:263(get_index_dtype)
+     1034    0.092    0.000    0.092    0.000 {method 'reduce' of 'numpy.ufunc' objects}
+      399    0.087    0.000    0.087    0.000 /workspace/src/dolphindes/dolphindes/util/projectors.py:191(get_Pdata_column_stack)
+    12045    0.060    0.000    0.060    0.000 {built-in method numpy.array}
+6005/4933    0.059    0.000    4.118    0.001 /workspace/dv/lib/python3.12/site-packages/scipy/sparse/_compressed.py:30(__init__)
+     6005    0.038    0.000    0.109    0.000 /workspace/dv/lib/python3.12/site-packages/scipy/sparse/_compressed.py:166(check_format)
+        9    0.038    0.004    0.086    0.010 /workspace/src/dolphindes/dolphindes/cvxopt/gcd.py:174(_hs_inner_diag)
+       44    0.036    0.001    0.036    0.001 {built-in method scipy.sparse._sparsetools.csr_matvec}
+     7647    0.035    0.000    0.261    0.000 /workspace/dv/lib/python3.12/site-packages/scipy/sparse/_base.py:1695(_get_index_dtype)
+    15294    0.032    0.000    0.032    0.000 /workspace/dv/lib/python3.12/site-packages/numpy/_core/getlimits.py:697(__init__)
+       40    0.032    0.001    0.327    0.008 /workspace/in/variants.py:25(allA_at_v)
+        1    0.030    0.030    0.517    0.517 /workspace/src/dolphindes/dolphindes/cvxopt/qcqp.py:157(_initialize_Acho)
+     6715    0.028    0.000    0.059    0.000 /workspace/dv/lib/python3.12/site-packages/scipy/sparse/_compressed.py:1132(prune)
+     4072    0.025    0.000    0.041    0.000 /workspace/dv/lib/python3.12/site-packages/scipy/sparse/_sputils.py:443(check_shape)
+      355    0.023    0.000    0.023    0.000 {built-in method scipy.sparse._sparsetools.dia_tocsr}
+     7872    0.022    0.000    0.022    0.000 {built-in method numpy.empty}
+     6361    0.022    0.000    0.061    0.000 /workspace/dv/lib/python3.12/site-packages/scipy/sparse/_base.py:138(__init__)
+      715    0.022    0.000  184.297    0.258 /workspace/dv/lib/python3.12/site-packages/scipy/sparse/_compressed.py:415(_matmul_sparse)
+     9801    0.021    0.000    0.049    0.000 /workspace/dv/lib/python3.12/site-packages/numpy/_core/numeric.py:1927(isscalar)
+    53048    0.020    0.000    0.044    0.000 {built-in method builtins.isinstance}
+
+

@@ -1,0 +1,8 @@
+Precomputed 2 A matrices and Fs vectors.
+Found feasible point for dual problem: [2.60221566e-07 1.00000000e-01] with dualvalue 288.3354026132257
+Precomputed 2 A matrices and Fs vectors.
+At GCD iteration #1, best dual bound found is             31.723828015457205.
+At GCD iteration #2, best dual bound found is             25.15942294861238.
+At GCD iteration #3, best dual bound found is             24.553071231858556.
+At GCD iteration #4, best dual bound found is             24.16646960498709.
+{"L": 4.0, "imchi": 0.01, "n_px": 25600, "grid": [248, 240], "Dx": 8, "vac": 0.7878308017769562, "dual": 24.16646960498709, "eta": 30.67469506203553, "iters": 4, "stop": "time_limit", "best_dual": 24.16646960498709, "best_eta": 30.67469506203553, "best_it": 4, "setup_s": 4.8, "n_proj": 8, "seconds": 410.2, "peak_rss_gb": 1.25, "phases": {"factor": 277.32, "solve": 104.94, "assemble": 5.37, "allA": 0.96, "eigsh": 0.93, "constr": 2.9, "other": 12.95}, "ncall": {"factor": 573, "solve": 1228, "assemble": 574, "allA": 88, "eigsh": 12, "constr": 3}, "dolphindes_git": "759ef85ab2a29c628a4481619f7b52aff583a50f", "gcd": {"max_c": 10, "max_iter": 1000, "tol": 0.0001, "period": 5}, "eps": 0.0, "init_d": null, "variant": [], "threads": "8"}

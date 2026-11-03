@@ -1,0 +1,132 @@
+{
+  "c_nu": 100000000000.0,
+  "certified_objective": 29.904730286741405,
+  "certified_physical_bound": 28.37646426910191,
+  "certifier": {
+    "name": "certify",
+    "source_sha256": "6478382b4699ee269ccd68bac3c2cd08707079b1393e6ba5d30e58fe6d016c23",
+    "version": "0.1.0"
+  },
+  "corrected_proof": {
+    "assembly_error": 6.484991497914925e-14,
+    "factor_nnz": 11076717,
+    "l_row_scale": 0.00006103515625,
+    "saddle_size": 144641,
+    "scale": 1.8690456429213376,
+    "shifts": [
+      {
+        "beta": 0.0625,
+        "error_bound": 8.773392979236329e-8,
+        "negative_pivots": 59520,
+        "proven": false,
+        "residual": 8.773377720979968e-8,
+        "sigma": 1.392547520191474e-8
+      },
+      {
+        "beta": 0.25,
+        "error_bound": 1.4411121678904254e-8,
+        "negative_pivots": 59520,
+        "proven": false,
+        "residual": 1.4410812933594459e-8,
+        "sigma": 1.392547520191474e-8
+      },
+      {
+        "beta": 0.015625,
+        "error_bound": 1.1617896567187653e-8,
+        "negative_pivots": 59520,
+        "proven": true,
+        "residual": 1.161783130226117e-8,
+        "sigma": 1.4542008661202658e-8
+      }
+    ]
+  },
+  "correction": {
+    "applied": true,
+    "attempts": 13,
+    "objective_increase": 0.24200008953252797,
+    "t": 2.4200008953252795e-12,
+    "y_nu_corrected": 2.9904730286741403e-10,
+    "y_nu_raw": 2.9662730197208875e-10
+  },
+  "grid": [
+    248,
+    240
+  ],
+  "identity_direction_index": 51201,
+  "inputs": {
+    "spec_sha256": "f2e10da77a4df70b5774791090f79a3a26b86345f294d8726bd2d1e23bf7a9ee",
+    "y_sha256": "d15e9e2cd5e947cfe53cf1ed3aa5afa3f0e625aa9f5146970a293bb64805d89c"
+  },
+  "m": 51201,
+  "method": "sparse-ldos: field form z = (u, P, s) with L z = 0; F(y) proven positive definite on null(L) from the inertia of [[F + beta (E^H L + L^H E), L^H], [L, 0]]: LDL^H witness of K - sigma I, at most rows(L) negative pivots, verified residual plus assembly error below sigma",
+  "mode": "sparse-ldos",
+  "n_px": 25600,
+  "physical_bound_direction": "upper",
+  "proof": {
+    "assembly_error": 5.443152761830254e-14,
+    "factor_nnz": 11076717,
+    "l_row_scale": 0.00006103515625,
+    "saddle_size": 144641,
+    "scale": 1.8539206373255548,
+    "shifts": [
+      {
+        "beta": 0.0625,
+        "error_bound": 4.783134768895144e-8,
+        "negative_pivots": 59520,
+        "proven": false,
+        "residual": 4.7831195111534307e-8,
+        "sigma": 1.4424329372198871e-8
+      },
+      {
+        "beta": 0.25,
+        "error_bound": 2.181447360194383e-8,
+        "negative_pivots": 59520,
+        "proven": false,
+        "residual": 2.181416490701064e-8,
+        "sigma": 1.3812785128694436e-8
+      },
+      {
+        "beta": 0.015625,
+        "error_bound": 8.358751197870898e-8,
+        "negative_pivots": 59520,
+        "proven": false,
+        "residual": 8.358744672133654e-8,
+        "sigma": 1.4424329372198871e-8
+      },
+      {
+        "beta": 1.0,
+        "error_bound": 5.900276942401652e-8,
+        "negative_pivots": 59520,
+        "proven": false,
+        "residual": 5.900246099091856e-8,
+        "sigma": 3.890182522657404e-9
+      },
+      {
+        "beta": 0.00390625,
+        "error_bound": 6.9060618239059e-8,
+        "negative_pivots": 59520,
+        "proven": false,
+        "residual": 6.906056339587828e-8,
+        "sigma": 1.4424329372198871e-8
+      }
+    ]
+  },
+  "proof_error_bound": 1.1617896567187653e-8,
+  "r_dependence": {
+    "c_nu_y_nu": 29.904730286741405,
+    "note": "row nu is a constraint of the instance (metadata), so no trace bound R enters",
+    "r_free": true,
+    "row_nu_role": "constraint",
+    "trace_bound": {
+      "status": "not checked"
+    }
+  },
+  "raw_objective": 29.662730197208877,
+  "rigor": "rigorous: IEEE 754 binary64 round-to-nearest; every bound is checked by an exact residual computation and exact rational arithmetic (see README.md, Guarantee)",
+  "sense": {
+    "offset": "1",
+    "scale": "0.9154559832709667"
+  },
+  "shift": 1.4542008661202658e-8,
+  "status": "certified"
+}

@@ -1,0 +1,20 @@
+Precomputed 2 A matrices and Fs vectors.
+Found feasible point for dual problem: [4.23654799e-07 1.00000000e-01] with dualvalue 357.3319578729175
+Precomputed 2 A matrices and Fs vectors.
+At GCD iteration #1, best dual bound found is             31.913062112998517.
+At GCD iteration #2, best dual bound found is             25.308154385759245.
+At GCD iteration #3, best dual bound found is             24.666657687259004.
+At GCD iteration #4, best dual bound found is             24.303619205094897.
+At GCD iteration #5, best dual bound found is             24.087403699498942.
+At GCD iteration #6, best dual bound found is             23.78787091866063.
+At GCD iteration #7, best dual bound found is             23.7269460737462.
+At GCD iteration #8, best dual bound found is             23.510826291252688.
+At GCD iteration #9, best dual bound found is             23.3346617632817.
+At GCD iteration #10, best dual bound found is             23.27687994431816.
+At GCD iteration #11, best dual bound found is             23.181996333945136.
+At GCD iteration #12, best dual bound found is             23.063380696888984.
+At GCD iteration #13, best dual bound found is             22.971347749269118.
+At GCD iteration #14, best dual bound found is             22.94312496777194.
+At GCD iteration #15, best dual bound found is             22.841691396890663.
+At GCD iteration #16, best dual bound found is             22.80868286732621.
+{"L": 4.0, "imchi": 0.01, "n_px": 25600, "grid": [248, 240], "Dx": 8, "vac": 0.7878308017769562, "dual": 22.80868286732621, "eta": 28.951245389087497, "iters": 16, "stop": "time_limit", "best_dual": 22.80868286732621, "best_eta": 28.951245389087497, "best_it": 16, "setup_s": 4.4, "n_proj": 30, "seconds": 319.5, "peak_rss_gb": 2.765, "phases": {"factor": 179.73, "solve": 53.47, "assemble": 22.95, "allA": 15.44, "eigsh": 1.36, "constr": 14.69, "other": 27.48}, "ncall": {"factor": 2388, "solve": 5366, "assemble": 2389, "allA": 427, "eigsh": 62, "constr": 16}, "dolphindes_git": "759ef85ab2a29c628a4481619f7b52aff583a50f", "gcd": {"max_c": 30, "max_iter": 1000, "tol": -1.0, "period": 5}, "eps": 1e-05, "init_d": null, "variant": [], "threads": "8"}
