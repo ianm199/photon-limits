@@ -617,6 +617,71 @@ Runs: runs/20261103T042000Z-H100NVL-l1route-fft2-* (bench jobs, full solves
 and certificates), runs/20261103T051200Z-H100SXM-l1route-fft3-bench. The 3λ
 G is cached at instances/dense/ldos-L3.G.c128 (gitignored, sha ae819eac).
 
+### Round 3: own Lanczos, fp32 FFTs in the TF32 phase, a looser stall stop (2026-11-03)
+
+**3λ now runs 3.90 s per iteration in fp64 and 2.45 s in the TF32 phase.**
+Round 2's code runs 4.17 and 2.91 s on the same H100 SXM. All 8 gate solves
+certify with no correction. Pod cost $1.23.
+
+| 3λ, H100 SXM, same pod | Round 2 | Round 3 |
+|---|---:|---:|
+| fp64 | 4.17 | **3.90** |
+| `--mp-gap 0.99` | 2.91 | **2.45** (2.62 without the fp32 FFTs) |
+
+- **Own Lanczos.** It calls cuBLAS `ztrsm` directly, with full
+  reorthogonalization. It stops when the Ritz residual is below 1e-6 |θ|,
+  the same test as `eigsh`, and starts from the last Ritz vector for the
+  same factor. Calls take 9–26 matvecs instead of 33, so step lengths cost
+  0.67 → 0.42 s. Against `eigsh`, step lengths agree to 3e-11 over 6
+  iterations at 1λ and to 9e-9 over 30 at 2λ. Each matvec still costs about
+  5.4 ms, almost all of it in the two single-vector triangular solves.
+  `--lanczos eigsh` keeps the old path.
+- **fp32 FFTs while `--mp-gap` is active.** The K products of the Schur
+  build and both directions run their FFTs in complex64. The low-rank term
+  stays fp64. Schur build 0.47 → 0.33 s, `khmul` 0.096 → 0.062 s.
+- **`--dstall 1e-8` for low-loss runs.** A replay of the stall test over the
+  recorded round-2 traces predicted the stop iterations. At 2λ low loss the
+  dual is within 2e-8 of its final value from about iteration 81. From
+  there the primal crawls (pinf 0.001–0.08) while the dual moves by 1e-8
+  per step. The run confirmed the replay: 83 iterations instead of 97, and
+  the certified bound rose by 9e-9 relative (205.1162967 against
+  205.1162949). At Im χ 1e-2 it saves only 2–7%.
+
+**Gates** (H100 SXM, full solves, `certify dense-ldos` on the pod, no correction):
+
+| Case | fp64: iterations, certified | `--mp-gap 0.99`: iterations, certified |
+|---|---|---|
+| 1λ, Im χ 1e-2, ε 1e-10 | 87, 3.8100939961 | 59, 3.8100939959 |
+| 1λ, Im χ 1e-4, ε 2e-11 | 61, 4.5733051356 | 60, 4.5733051361 |
+| 2λ, Im χ 1e-2, ε 1e-8 | 70, 12.6933907653 | 71, 12.6933907664 |
+| 2λ, Im χ 1e-4, ε 1e-12 | 97, 205.1162949 | |
+| 2λ, Im χ 1e-4, ε 1e-12, `--dstall 1e-8` | 83, 205.1162967 | |
+
+The 1λ Im χ 1e-2 TF32 run took 59 iterations instead of 87. One case is
+not a trend.
+
+**Projections** (same method as round 2, from 3.90 and 2.45 s):
+
+| Case | Hardware | Seconds per iteration | Iterations | Cost (round 2 → round 3) |
+|---|---|---:|---:|---:|
+| 4λ, Im χ 1e-4 | 1 × H200, `--lowmem`, `--dstall 1e-8` | about 26 | 95–110 | about $7 → about $5.5 |
+| 5λ, Im χ 1e-2 | 2 × H200 | about 46 | about 125 | about $19 → about $17 |
+| 7λ, Im χ 1e-2 | 8 × H200 | about 87 | 80–130 | $93–150 → $82–133 |
+
+From round 1's start (9.05 s fp64) to now, a 3λ iteration is 2.3× faster
+in fp64 and 3.7× faster in the TF32 phase.
+
+**What is left** at 3λ fp64 (3.90 s): the three direction GEMMs, 1.77 s
+(45%). Then Lanczos at 0.42 s (11%), bound by triangular-solve latency. The
+S side could run Lanczos in the S inner product with W and avoid the
+triangular solves (three GEMVs per step). Then W by `potri` (0.38 s), the
+Schur build (0.47 s) and the X and S updates (0.28 s). The fp64 GEMM floor
+is close. The remaining big levers are the TF32 phase share and iteration
+counts.
+
+Runs: runs/20261103T052900Z-H100SXM-l1route-fft4-* (jobs, results, full
+solves, certificates).
+
 ## 7λ design: the dense route
 
 Ian chose dense first for 6.5λ and 7λ. A separate agent builds the sparse

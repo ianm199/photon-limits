@@ -1,0 +1,1 @@
+{"type": "match", "inst": ["in/ldos-L2-imchi2-k.json", "in/ldos-L2.G.c128"], "iters": 30, "a": {"backend": {"lanczos": "eigsh"}, "solve": {"eps": 1e-08}}, "b": {"solve": {"eps": 1e-08}}}

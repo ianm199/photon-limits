@@ -99,7 +99,8 @@ def run(cfg, inst, iters):
         nz = spec["normalization"]
         y = mod.sdpa_y(ys[-1], pr.N, nz["kappa"], nz["w_re"], nz["w_im"])
         os.makedirs(os.path.dirname(cfg["save_y"]), exist_ok=True)
-        np.save(cfg["save_y"], y)
+        np.save(cfg["save_y"] + ".part.npy", y)
+        os.replace(cfg["save_y"] + ".part.npy", cfg["save_y"])
         sc = spec["sense"]
         recs[-1]["final"] = dict(iters=len(allrecs), stop=allrecs[-1].get("stop"), dobj=allrecs[-1]["dobj"],
                                  eta_dual_raw=sc["offset"] + sc["scale"] * float(ys[-1][2 * pr.N]))

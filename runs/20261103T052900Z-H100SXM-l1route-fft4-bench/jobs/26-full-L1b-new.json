@@ -1,0 +1,1 @@
+{"inst": ["in/ldos-L1-imchi4-k.json", "in/ldos-L1.G.c128"], "iters": 149, "save_y": "runs/full/26-full-L1b-new/y.npy", "solve": {"eps": 2e-11, "dstall": 1e-10, "tol": 1e-09, "ptol": 1e-08}}

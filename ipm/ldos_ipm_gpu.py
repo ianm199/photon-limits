@@ -24,8 +24,8 @@ from ldos_ipm import load_instance, sdpa_y  # noqa: E402
 
 
 class Backend:
-    def __init__(self, device, winv="potri"):
-        self.device, self.winv = device, winv
+    def __init__(self, device, winv="potri", lanczos="own"):
+        self.device, self.winv, self.lanczos = device, winv, lanczos
         self.lanczos_log = []           # (matvecs, seconds) per Lanczos call
         self.lanczos_v0 = {}            # last Ritz vector per factor, the start of the next call
         if device == "gpu":
@@ -149,6 +149,8 @@ class Backend:
     def lanczos_min(self, Lc, D, key=None):
         """Smallest eigenvalue of L^-1 D L^-H, applied implicitly (two triangular
         solves and one GEMV per Lanczos step), so no n x n temporary is formed."""
+        if self.device == "gpu" and self.lanczos == "own":
+            return self._lanczos_own(Lc, D, key)
         xp, n = self.xp, D.shape[0]
         # solve_triangular copies a C-ordered factor to Fortran order on every call;
         # convert once so the Lanczos matvecs do not copy n x n data.
@@ -174,6 +176,62 @@ class Backend:
             self.lanczos_v0[key] = vec[:, 0].copy()
         lam = float(self.asnumpy(lam).ravel()[0])
         self.lanczos_log.append((nmv[0], round(time.time() - t0, 3)))
+        return lam - 1e-6 * abs(lam)
+
+    def _lanczos_own(self, Lc, D, key, tol=1e-6, steps=60, restarts=8):
+        """lanczos_min on the GPU: Lanczos with full reorthogonalization, cuBLAS trsm
+        called directly, stopped when the Ritz residual is below tol |theta|, and started
+        from the last Ritz vector for the same factor."""
+        import scipy.linalg as hsl
+        from cupy.cuda import device
+        from cupy_backends.cuda.libs import cublas
+        xp, n = self.xp, D.shape[0]
+        t0, nmv = time.time(), 0
+        Lf = xp.asfortranarray(Lc)
+        h, one = device.get_cublas_handle(), np.array(1.0, dtype=np.complex128)
+
+        def trsm(w, op):
+            cublas.ztrsm(h, cublas.CUBLAS_SIDE_LEFT, cublas.CUBLAS_FILL_MODE_LOWER, op,
+                         cublas.CUBLAS_DIAG_NON_UNIT, n, 1, one.ctypes.data, Lf.data.ptr, n, w.data.ptr, n)
+
+        def mv(v):
+            w = v.copy()
+            trsm(w, cublas.CUBLAS_OP_C)       # L^H w = v
+            w = D @ w
+            trsm(w, cublas.CUBLAS_OP_N)       # L x = D w
+            return w
+
+        v = self.lanczos_v0.get(key) if key else None
+        if v is None:
+            v = xp.random.standard_normal(n) + 1j * xp.random.standard_normal(n)
+        V = xp.empty((steps, n), dtype=xp.complex128)
+        for _ in range(restarts):
+            v = v / xp.linalg.norm(v)
+            al, be = [], []
+            for k in range(steps):
+                V[k] = v
+                w = mv(v)
+                nmv += 1
+                a = float(xp.real(xp.vdot(v, w)))
+                w -= a * v
+                if k:
+                    w -= be[-1] * V[k - 1]
+                c = V[:k + 1].conj() @ w            # full reorthogonalization
+                w -= V[:k + 1].T @ c
+                b = float(xp.linalg.norm(w))
+                al.append(a)
+                be.append(b)
+                th, sv = hsl.eigh_tridiagonal(np.array(al), np.array(be[:-1]), select="i", select_range=(0, 0))
+                if k >= 3 and b * abs(sv[-1, 0]) <= tol * abs(th[0]) or b == 0.0:
+                    break
+                v = w / b
+            v = V[:k + 1].T @ xp.asarray(sv[:, 0].astype(np.complex128))
+            if b * abs(sv[-1, 0]) <= tol * abs(th[0]) or b == 0.0:
+                break
+        if key:
+            self.lanczos_v0[key] = v
+        lam = float(th[0])
+        self.lanczos_log.append((nmv, round(time.time() - t0, 3)))
         return lam - 1e-6 * abs(lam)
 
     def tri(self, L, B, trans=0):
@@ -374,8 +432,10 @@ class ToeplitzK:
         kp[np.ix_(d % self.P, d % self.P)] = ker     # displacement d at index d mod P
         self.kf = be.fft2(xp.asarray(kp.copy()))
         self.kfc = be.fft2(xp.asarray(np.conj(kp)))
+        self.kf32, self.kfc32 = self.kf.astype(xp.complex64), self.kfc.astype(xp.complex64)
         self.U = self.Vh = self.Uc = self.Vhc = None
         self.profile, self.prof, self._pt = False, {}, None
+        self.low = False            # complex64 FFTs, set by the solver while it runs TF32 GEMMs
         U, Vh, lr = self._lowrank(float(np.linalg.norm(G)), tol, sample)
         self.U, self.Vh, self.Uc, self.Vhc = U, Vh, xp.conj(U), xp.conj(Vh)
         self.info = dict(gop="fft", L=L, fft_size=self.P, chunk=chunk, lr_tol=tol, **lr,
@@ -396,12 +456,15 @@ class ToeplitzK:
         """T Zc, or conj(T) Zc, for a C-contiguous N x cc block."""
         xp, L, N, cc = self.xp, self.L, self.N, Zc.shape[1]
         self._mark(None)
-        B = xp.zeros((cc, self.P, self.P), dtype=xp.complex128)
+        B = xp.zeros((cc, self.P, self.P), dtype=xp.complex64 if self.low else xp.complex128)
         self._mark("t.zeros")
         B[:, :L, :L] = Zc.reshape(L, L, cc).transpose(2, 0, 1)
         self._mark("t.pad")
         B = self.be.fft2(B)
-        B *= self.kfc if conj_g else self.kf
+        if self.low:
+            B *= self.kfc32 if conj_g else self.kf32
+        else:
+            B *= self.kfc if conj_g else self.kf
         B = self.be.fft2(B, inverse=True)
         self._mark("t.fft")
         Y = xp.ascontiguousarray(B[:, :L, :L].transpose(1, 2, 0)).reshape(N, cc)
@@ -628,7 +691,7 @@ def outer_rows(Y, u, v):
 
 
 def solve(pr, kop, max_iter=150, tol=1e-9, ptol=1e-8, dstall=0.0, x0=1.0, s0=1.0, tau=0.95,
-          log=None, time_limit=None, on_iter=None, lowmem=False, schur_host=False, schur_copy=False, mp_gap=0.0,
+          log=None, time_limit=None, on_iter=None, lowmem=False, schur_host=False, schur_copy=False, mp_gap=0.0, mp_fft=True,
           start="scaled", nz=None,
           sigma_floor=0.0, dualfeas_mult=2.0):
     be = pr.be
@@ -686,6 +749,8 @@ def solve(pr, kop, max_iter=150, tol=1e-9, ptol=1e-8, dstall=0.0, x0=1.0, s0=1.0
             break
         low = bool(mp_gap) and gap > mp_gap
         rec["mp"] = low
+        if hasattr(kop, "low"):
+            kop.low = low and mp_fft
         tm("residuals")
         try:
             Sc = Sc_next if Sc_next is not None else be.chol(S)
@@ -892,7 +957,9 @@ def main(argv=None):
                     help="centering floor after an iteration whose step was below 0.2")
     ap.add_argument("--winv", choices=["potrs", "potri"], default="potri", help="how W = S^-1 is formed")
     ap.add_argument("--mp-gap", type=float, default=0.0,
-                    help="direction GEMMs in complex64 on TF32 tensor cores while the relative gap is above this (0: never)")
+                    help="direction GEMMs in complex64 on TF32 tensor cores, and K-product FFTs in complex64, "
+                         "while the relative gap is above this (0: never)")
+    ap.add_argument("--lanczos", choices=["own", "eigsh"], default="own", help="step-length eigensolver on the GPU")
     ap.add_argument("--schur-copy", action="store_true", help="factor the Schur matrix out of place")
     ap.add_argument("--schur-host", action="store_true",
                     help="keep the Schur factor in host RAM and solve with it on the CPU")
@@ -909,7 +976,7 @@ def main(argv=None):
     os.makedirs(a.out, exist_ok=True)
     if a.mp_gap:
         os.environ.setdefault("CUPY_TF32", "1")     # read when CuPy is first imported
-    be = Backend(a.device, winv=a.winv)
+    be = Backend(a.device, winv=a.winv, lanczos=a.lanczos)
     if a.managed and a.device == "gpu":
         import cupy as cp
         # Unified memory: matrices that do not fit in HBM page out to host RAM.
