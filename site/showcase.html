@@ -298,7 +298,7 @@ ul.reflist li p { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
         <figure class="fig" id="fig-compare">
           <div class="fig-bar"><span class="fig-label">Same problem, tighter ceiling · low loss, Im χ 1e-4</span><button type="button" class="fig-expand" aria-expanded="false">⛶ expand</button></div>
           <div style="overflow-x:auto">
-            <svg class="chart" viewBox="0 0 900 400" role="img" aria-label="Band chart. Each size is scaled so the ceiling proven here is 100%. Princeton's published ceiling, with the spread from reading their figure: 100.4% at 0.5λ (1.66 ± 0.03 against 1.653), 96.2% at 1λ (4.4 ± 0.1 against 4.573), 114.6% at 2λ (235 ± 10 against 205.1) and 113.8% at 3λ (782 ± 15 against 687.2)." style="display:block;width:100%;min-width:640px;height:auto">
+            <svg class="chart" viewBox="0 0 900 400" role="img" aria-label="Band chart. Each size is scaled so the ceiling proven here is 100%. Princeton's published ceiling, with the spread from reading their figure: 100.4% at 0.5λ (1.66 ± 0.03 against 1.653), 95.6% at 1λ (4.37 ± 0.03 against 4.573), 114.6% at 2λ (235 ± 10 against 205.1) and 113.8% at 3λ (782 ± 15 against 687.2)." style="display:block;width:100%;min-width:640px;height:auto">
           <rect x="0" y="0" width="900" height="400" class="c-bg"/>
           <line x1="110" y1="60" x2="860" y2="60" class="c-grid"/><text x="100" y="64" class="c-tick" text-anchor="end">120%</text>
           <line x1="110" y1="127.5" x2="860" y2="127.5" class="c-grid"/><text x="100" y="131.5" class="c-tick" text-anchor="end">110%</text>
@@ -311,15 +311,15 @@ ul.reflist li p { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
           <text x="560" y="352" class="c-tick c-strong" text-anchor="middle">2λ</text><text x="560" y="367" class="c-tick" text-anchor="middle">6,400</text>
           <text x="740" y="352" class="c-tick c-strong" text-anchor="middle">3λ</text><text x="740" y="367" class="c-tick" text-anchor="middle">14,400</text>
           <text x="485" y="392" class="c-axis" text-anchor="middle">design square width</text>
-          <polygon points="200,180.2 380,205.8 560,63.8 740,87.1 740,116.6 560,129.6 380,235.6 200,204.4" fill="#7d8b99" fill-opacity=".28"/>
-          <polyline points="200,192.2 380,220.6 560,96.7 740,101.9" fill="none" stroke="#9aaab8" stroke-width="1.6" stroke-dasharray="5 4"/>
-          <circle cx="200" cy="192.2" r="4.5" class="c-pub"/><circle cx="380" cy="220.6" r="4.5" class="c-pub"/><circle cx="560" cy="96.7" r="4.5" class="c-pub"/><circle cx="740" cy="101.9" r="4.5" class="c-pub"/>
+          <polygon points="200,180.2 380,220.6 560,63.8 740,87.1 740,116.6 560,129.6 380,229.4 200,204.4" fill="#7d8b99" fill-opacity=".28"/>
+          <polyline points="200,192.2 380,225.0 560,96.7 740,101.9" fill="none" stroke="#9aaab8" stroke-width="1.6" stroke-dasharray="5 4"/>
+          <circle cx="200" cy="192.2" r="4.5" class="c-pub"/><circle cx="380" cy="225.0" r="4.5" class="c-pub"/><circle cx="560" cy="96.7" r="4.5" class="c-pub"/><circle cx="740" cy="101.9" r="4.5" class="c-pub"/>
           <line x1="200" y1="195" x2="740" y2="195" stroke="#2dd4bf" stroke-width="3"/>
           <circle cx="200" cy="195" r="5.5" class="c-our"/><circle cx="380" cy="195" r="5.5" class="c-our"/><circle cx="560" cy="195" r="5.5" class="c-our"/><circle cx="740" cy="195" r="5.5" class="c-our"/>
           <text x="200" y="172" class="c-lab c-pubt" text-anchor="middle">1.66 ± 0.03</text>
           <text x="200" y="218" class="c-lab c-ourt" text-anchor="middle">1.653</text>
           <text x="380" y="186" class="c-lab c-ourt" text-anchor="middle">4.573</text>
-          <text x="380" y="254" class="c-lab c-pubt" text-anchor="middle">4.4 ± 0.1</text>
+          <text x="380" y="254" class="c-lab c-pubt" text-anchor="middle">4.37 ± 0.03</text>
           <text x="380" y="268" class="c-lab c-warn" text-anchor="middle">below what's provable</text>
           <text x="548" y="54" class="c-lab c-pubt" text-anchor="end">235 ± 10 (+10–19%)</text>
           <text x="548" y="214" class="c-lab c-ourt" text-anchor="end">205.1</text>
@@ -334,7 +334,7 @@ ul.reflist li p { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
           <div class="controls">
             <div class="key"><span><i class="k-pub"></i>Princeton, published (band: reading their figure)</span><span><i class="k-our"></i>proven here</span></div>
           </div>
-          <figcaption>Each size is scaled so the ceiling proven here sits at 100%, which makes the gaps visible. Nothing can beat the teal line. Grey above it means Princeton's ceiling is looser; the band is the spread from reading their figure. At 1λ their plotted point falls below what can be proven, while their own code gives 4.5955, within 0.5% of ours. The 3λ solve stopped short of converging, so its proven 687.2 may come down further. 4λ at low loss isn't solved yet.</figcaption>
+          <figcaption>Each size is scaled so the ceiling proven here sits at 100%, which makes the gaps visible. Nothing can beat the teal line. Grey above it means Princeton's ceiling is looser; the band is the spread from reading their figure. At 1λ their plotted point falls below what can be proven for the setup the paper states. Their public code, released after the paper, gives 4.5955 at 1λ, within 0.5% of ours. The 3λ solve stopped short of converging, so its proven 687.2 may come down further. 4λ at low loss isn't solved yet.</figcaption>
         </figure>
       </div>
 
