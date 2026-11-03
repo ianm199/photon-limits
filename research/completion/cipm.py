@@ -225,12 +225,13 @@ class CompletionIPM:
         completion because Id has pattern E) and S0 = zeta Id."""
         pr, sym = self.pr, self.sym
         Idd = sym.from_sparse(pr.Id)
-        LI = sym.cholesky(Idd)
-        x = np.empty(len(sym.E.data), dtype=np.complex128)
+        dev = self.dev
+        LI = dev.upload_chol(sym.cholesky(Idd))
+        x = dev.xp.empty(len(sym.E.data), dtype=np.complex128)
         for j0 in range(0, pr.n, self.b):
             j1 = min(pr.n, j0 + self.b)
-            sym.gather_cols(sym.chol_solve(LI, self._eye_cols(j0, j1)), j0, j1, x)
-        return xi * sym.herm(x), (zeta * pr.Id).astype(np.complex128).tocsr()
+            dev.gather_cols(dev.chol_solve(LI, dev.eye_cols(j0, j1)), j0, j1, x)
+        return xi * dev.down(dev.herm(x)), (zeta * pr.Id).astype(np.complex128).tocsr()
 
 
 def solve(ipm, max_iter=150, tol=1e-9, ptol=1e-5, dstall=0.0, xi=1.0, zeta=1.0, log=None, tau=0.95,
@@ -446,7 +447,7 @@ def main(argv=None):
     sym = Supernodal(field_pattern(pr), order=args.order, relax=None if args.relax == "none" else args.relax)
     info = dict(n=pr.n, N=pr.N, supernodes=sym.ns, nnz_lower_Eprime=sym.nnz_lower, nnz_full_Eprime=len(sym.E.data),
                 per_row=round(sym.nnz_lower / pr.n, 1), max_clique=sym.max_clique, symbolic_s=round(time.time() - t0, 2),
-                argv=sys.argv[1:])
+                argv=list(argv) if argv is not None else sys.argv[1:])
     print(json.dumps(info), flush=True)
     ipm = CompletionIPM(pr, sym, block=args.block, device=args.device)
     st = os.path.join(args.out, "state.npz")
@@ -465,6 +466,7 @@ def main(argv=None):
     tpath = os.path.join(args.out, "trace.jsonl")
     if not args.resume:
         open(tpath, "w").close()
+    PROGRESS.update(it=None, phase="start")
     hb = heartbeat(tpath)
     with open(tpath, "a") as log:
         if not args.resume:
