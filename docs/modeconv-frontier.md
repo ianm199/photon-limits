@@ -367,6 +367,19 @@ resonant designs fall outside it, and their stored energy has no bound we can pr
   purity (tr X* <= M + K, so 1e-6 at M = 1,000 for ε = 1e-9). Past n ≈ 10k, the SDPA-mode
   certifier needs the double-double witness of docs/certifier-sharpening.md, or a larger ε.
 
+## Second checker
+
+`research/modeconv/second_check.sh` rebuilds each instance on the desktop and proves the stored y with
+both `certifier/` and `verify2/`. All ten agree to the last digit, all with no correction:
+
+- 2/3 λ at λ/30: τ = 0.01, 0.1 and 1.
+- 1/3 λ at λ/60 (400 px): τ = 0.1.
+- 1 λ at λ/20: τ = 0.1 with M = 100 and 1,000; τ = 1 with M = 1,000.
+- 1 λ at λ/30: τ = 0.1 with M = 100 and 1,000; τ = 1 with M = 1,000.
+
+The 3,660 px certificate has only been through `certifier/`. Its 6.2 GB file needs a CPU pod
+for verify2. `runs/20261103T230000Z-desktop-modeconv-second-check/summary.jsonl`.
+
 ## Check script
 
 `./check.sh` has a fifth lane, `modeconv`. It builds the 2/3 λ square at λ/20 with the phase

@@ -1,0 +1,45 @@
+{
+  "block_sizes": [
+    883,
+    -885
+  ],
+  "blocks": [
+    {
+      "assembly_err": 2.7771164511593067e-12,
+      "est": 1.000010456689022e-09,
+      "kind": "sdp",
+      "lower_bound": 9.970404520330927e-10,
+      "n": 883,
+      "remainder": 0.0,
+      "residual_F": 1.610209158146396e-13,
+      "shift": 9.99980242567855e-10,
+      "shift_err": 1.6531677882843954e-15,
+      "slices": 4,
+      "sum2_err": 8.752004306996187e-27,
+      "w": 21
+    },
+    {
+      "est": 0.0,
+      "exact": true,
+      "kind": "lp",
+      "lower_bound": 0.0
+    }
+  ],
+  "c_nu": 100000000.0,
+  "certified_objective": 0.9995719755274073,
+  "certified_physical_bound": 0.9995719755274073,
+  "correction": {
+    "applied": false
+  },
+  "lambda_min_lower": 0.0,
+  "m": 1327,
+  "nu": 1327,
+  "parse_s": 0.82,
+  "raw_objective": 0.9995719755274073,
+  "sdpa": "runs/20261103T230000Z-desktop-modeconv-second-check/g1f-20-d3-t0.1-M1000/g1f-20-d3-t0.1-M1000.dat-s",
+  "sha256": "f192ecbdc2a3994d837c231e0f724d93eb4d62f25e9cdd002e723584e68398e4",
+  "status": "certified",
+  "wall_s": 2.3,
+  "y": "runs/20261103T223000Z-c8a.16xlarge-modeconv-cap/g1f-20-d3-t0.1-M1000/main/y.npy",
+  "y_nu": 0.0
+}

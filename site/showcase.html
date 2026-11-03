@@ -97,7 +97,7 @@ h3 { font-family: var(--f-display); font-weight: 600; font-size: 22px; line-heig
 .room-grid span { font: 500 11.5px var(--f-mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
 .room-grid b { font-family: var(--f-display); font-size: 30px; font-weight: 600; line-height: 1.15; color: var(--fg); font-variant-numeric: tabular-nums; }
 .room-grid em { font-style: normal; font-size: 14px; color: var(--muted); }
-.room-grid div:first-child em { color: var(--accent-soft); }
+.room-grid em { color: var(--accent-soft); }
 .switch { justify-self: start; font: 500 14px var(--f-body); color: var(--accent-soft); background: none; border: 1px solid var(--line); border-radius: 4px; padding: 9px 14px; cursor: pointer; }
 .switch:hover { border-color: var(--accent); }
 .switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -190,7 +190,7 @@ ul.reflist li p { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
   <section class="beat" id="standing">
     <div class="col">
       <h2>Where it stands</h2>
-      <p>The project has taken on two published problems so far, one per tab below. On the first, it now proves the tightest kind of bound at sizes nobody has published. On the second, rechecking the published bound turned up a bug. Every number is checked by two independent verifiers.</p>
+      <p>The project has taken on two published problems so far, one per tab below. On the first, it now proves the tightest kind of bound at sizes nobody has published. On the second, rechecking the published bound turned up a bug, and bigger squares turned out to need a stated design class, under which the ceiling is now proven at 9× the published area. Every number is checked by two independent verifiers, except where a page note says the second check is still running.</p>
     </div>
     <div class="picks">
       <button type="button" class="pick" data-tab="emitter" aria-controls="panel-emitter" aria-current="true">
@@ -201,7 +201,7 @@ ul.reflist li p { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
       <button type="button" class="pick" data-tab="converter" aria-controls="panel-converter" aria-current="false">
         <span class="pick-k">Problem 2</span>
         <span class="pick-t">Routing light: the mode converter</span>
-        <span class="pick-d">The first test. Checking the published bound turned up a coding bug.</span>
+        <span class="pick-d">A coding bug in the published bound, then a proven ceiling at 9× the area, 0.09 points above a real design.</span>
       </button>
       <button type="button" class="pick" data-tab="usefulness" aria-controls="panel-usefulness" aria-current="false">
         <span class="pick-k">So what</span>
@@ -481,7 +481,7 @@ ul.reflist li p { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
             <div class="convfront">
               <em>Where the mode-converter frontier is · design pixels, log scale</em>
               <div style="overflow-x:auto">
-                <svg viewBox="0 0 700 132" role="img" aria-label="Log scale of design pixels. Published tight bounds: Stanford 400 on this problem, DTU about 1,849 on a different mode converter; Stanford's looser method reached 63,001 variables. This project: certified at 400 and 1,600; real designs but no proven ceiling yet at 1,560 and 3,660." style="display:block;width:100%;min-width:560px;height:auto">
+                <svg viewBox="0 0 700 132" role="img" aria-label="Log scale of design pixels. Published tight bounds: Stanford 400 on this problem, DTU about 1,849 on a different mode converter; Stanford's looser method reached 63,001 variables. This project: certified at 400 and 1,600, and at 3,660 for a stated design class; 1,560 has real designs but no proven ceiling yet at that grid." style="display:block;width:100%;min-width:560px;height:auto">
                   <g stroke="#24313d"><line x1="30" y1="40" x2="670" y2="40"/><line x1="30" y1="80" x2="670" y2="80"/></g>
                   <g fill="#9aaab8" font-family="IBM Plex Mono, monospace" font-size="11" text-anchor="middle"><text x="30" y="127">100</text><text x="243.3" y="127">1,000</text><text x="456.7" y="127">10,000</text><text x="660" y="127">100,000</text></g>
                   <g fill="#9aaab8" font-family="IBM Plex Sans, sans-serif" font-size="11.5"><text x="30" y="16">Published</text><text x="30" y="64" fill="#5eead4">This project</text></g>
@@ -489,12 +489,12 @@ ul.reflist li p { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
                   <circle cx="627.1" cy="40" r="6" fill="none" stroke="#7d8b99" stroke-width="1.5" stroke-dasharray="3 2"/>
                   <g fill="#c9d4de" font-family="IBM Plex Mono, monospace" font-size="10.5" text-anchor="middle"><text x="158.4" y="30">Stanford 400</text><text x="300.3" y="30">DTU ~1,849*</text><text x="600" y="30">Stanford, looser: 63,001</text></g>
                   <line x1="300.3" y1="22" x2="300.3" y2="96" stroke="#ff8a9b" stroke-width="1.2" stroke-dasharray="4 3"/>
-                  <g fill="#2dd4bf"><circle cx="158.4" cy="80" r="6"/><circle cx="286.9" cy="80" r="6"/></g>
-                  <g fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-dasharray="3 2"><circle cx="284.5" cy="80" r="9"/><circle cx="363.5" cy="80" r="7"/></g>
-                  <g fill="#5eead4" font-family="IBM Plex Mono, monospace" font-size="10.5" text-anchor="middle"><text x="158.4" y="99">400 ✓</text><text x="286" y="99">1,600 ✓</text><text x="286" y="111">1,560 open</text><text x="372" y="99">3,660 open</text></g>
+                  <g fill="#2dd4bf"><circle cx="158.4" cy="80" r="6"/><circle cx="286.9" cy="80" r="6"/><circle cx="363.5" cy="80" r="7"/></g>
+                  <g fill="none" stroke="#2dd4bf" stroke-width="1.8" stroke-dasharray="3 2"><circle cx="284.5" cy="80" r="9"/></g>
+                  <g fill="#5eead4" font-family="IBM Plex Mono, monospace" font-size="10.5" text-anchor="middle"><text x="158.4" y="99">400 ✓</text><text x="286" y="99">1,600 ✓</text><text x="286" y="111">1,560 solver</text><text x="380" y="99">3,660 ✓*</text></g>
                 </svg>
               </div>
-              <p class="sizenote">Filled points have a proven ceiling; hollow ones have a real design but no proven ceiling yet. The dashed red line is the largest published tight mode-converter bound. *DTU's problem is a different mode converter, so it marks the field's frontier, not a direct comparison. Stanford's 63,001 used a weaker kind of bound. On this problem, the project matches the published size and its finer-grid check goes 4× past it; passing DTU's size needs the 3,660 ceiling proven.</p>
+              <p class="sizenote">Filled points have a proven ceiling; hollow ones have a real design but no proven ceiling yet. The dashed red line is the largest published tight mode-converter bound. *DTU's problem is a different mode converter, so it marks the field's frontier, not a direct comparison. Stanford's 63,001 used a weaker kind of bound. On this problem, the project matches the published size, its finer-grid check goes 4× past it, and 3,660 pixels is proven past DTU's size. *For designs that pass at least 10% of the light and store at most 1,000× their output power (see "Why bigger squares need fine print" below). 1,560 is hollow because the solver doesn't converge at that grid yet; the same square on a coarser grid is proven.</p>
             </div>
           </div>
           <figcaption>The glowing bands are the light. It comes in as one lobe and has to leave as two lobes of opposite sign. The raised blocks in the square are silicon pixels, and the gaps are glass. The pattern here is made up; the optimizer's real design looks similarly irregular.</figcaption>
@@ -544,16 +544,58 @@ ul.reflist li p { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
         <div class="room">
           <div class="col">
             <h3>More room</h3>
-            <p>Give the optimizer a bigger square and the designs get better. Both bigger designs beat 0.9786. That is allowed, because that ceiling only covers the original square. The ceilings for the bigger squares are still open.</p>
+            <p>Give the optimizer a bigger square and purity climbs, partly by blocking the light: the best 0/1 design in the 4× square passes under 1% of what a plain waveguide does. A ceiling on purity alone has to allow that, so in bigger squares the only provable ceiling is 1. Ask for at least 10% of the light, and in the 9× square also cap how much energy a design may store, and the ceilings come back, tight against real designs.</p>
           </div>
           <div class="room-grid">
             <div><span>Original square</span><b>0.9659</b><em>ceiling 0.9786</em></div>
-            <div><span>4× the area</span><b>0.9812</b><em>ceiling still open</em></div>
-            <div><span>9× the area</span><b>0.9964</b><em>ceiling still open</em></div>
+            <div><span>4× the area, ≥10% light</span><b>0.9934</b><em>ceiling 0.9967, coarser grid</em></div>
+            <div><span>9× the area, ≥10% light</span><b>0.9987</b><em>ceiling 0.99956, stored energy ≤1,000×</em></div>
           </div>
         </div>
       </div>
 
+      <div class="beat" id="fineprint">
+        <div class="col">
+          <h3>Why bigger squares need fine print</h3>
+          <p>Purity is a ratio: the share of the light that comes out in the right pattern. A design that lets almost nothing through can still score close to 1. In the 4× square the optimizer finds exactly those designs. A ceiling has to allow every real design, so for purity alone it can't come down from 1.</p>
+          <p>Requiring at least 10% of the light fixes the 4× square. The 9× square has a second escape: it is big enough to hold resonances, patterns that trap light and bounce it around many times. Real designs there store more than 94,000× their output power, and the number keeps rising as the optimizer pushes. A mode converter that works only through such a resonance is narrowband and fragile to build, so the ceiling at 9× covers designs that store at most 1,000× their output. Every good design found stores far less: between 5× and 117×.</p>
+        </div>
+        <div class="punch">
+          <div class="card"><span class="big">0.9%</span><p>The light that the best 0/1 design in the 4× square passes, relative to a plain waveguide. Its purity is 98.1%.</p></div>
+          <div class="card"><span class="big">94,765×</span><p>Stored energy per unit of output reached by a real design in the 9× square, and still rising. The 4× square tops out near 43×. Both measured on a coarser grid of each square.</p></div>
+          <div class="card"><span class="big">0.09 pts</span><p>The gap between the proven 9× ceiling, 99.956%, and the best design that meets the fine print, 99.867%. At the published size the gap is 1.27 points.</p></div>
+        </div>
+        <figure class="fig" id="fig-fineprint">
+          <div class="fig-bar"><span class="fig-label">Purity against light let through, real designs in the 4× square</span><button type="button" class="fig-expand" aria-expanded="false">⛶ expand</button></div>
+          <div style="overflow-x:auto">
+            <svg class="chart" viewBox="0 0 900 300" role="img" aria-label="Scatter of real designs in the 4× square (1,560 pixels): purity against the light let through relative to a plain waveguide, on a log axis from 0.5% to 200%. Purity-only designs: 98.1% at 0.9% (0/1), 99.28% at 1.3%, 99.19% at 5.6%, 99.10% at 26%. Designs with a 10% floor: 99.26% grayscale at 10%, 99.00% 0/1 at 15%. With a 100% floor: 99.04% grayscale at 100%, 95.83% 0/1 at 137%. The trivial ceiling is 1." style="display:block;width:100%;min-width:640px;height:auto">
+              <rect x="0" y="0" width="900" height="300" class="c-bg"/>
+              <g class="c-grid"><line x1="90" y1="50" x2="860" y2="50"/><line x1="90" y1="90" x2="860" y2="90"/><line x1="90" y1="130" x2="860" y2="130"/><line x1="90" y1="170" x2="860" y2="170"/><line x1="90" y1="210" x2="860" y2="210"/></g>
+              <line x1="90" y1="250" x2="860" y2="250" class="c-axisline"/>
+              <g class="c-tick" text-anchor="end"><text x="82" y="54">1.00</text><text x="82" y="94">0.99</text><text x="82" y="134">0.98</text><text x="82" y="174">0.97</text><text x="82" y="214">0.96</text><text x="82" y="254">0.95</text></g>
+              <g class="c-tick" text-anchor="middle"><text x="179.1" y="270">1%</text><text x="475" y="270">10%</text><text x="770.9" y="270">100%</text></g>
+              <text x="475" y="292" class="c-axis" text-anchor="middle">light let through, relative to a plain waveguide (log scale)</text>
+              <text transform="translate(24 150) rotate(-90)" class="c-axis" text-anchor="middle">purity</text>
+              <line x1="90" y1="50" x2="860" y2="50" class="c-bound"/>
+              <text x="852" y="42" class="c-boundt" text-anchor="end">purity-only ceiling · 1</text>
+              <line x1="475" y1="56" x2="475" y2="250" class="c-pubdash"/>
+              <line x1="770.9" y1="56" x2="770.9" y2="250" class="c-pubdash"/>
+              <text x="481" y="240" class="c-lab c-pubt">10% floor</text>
+              <text x="776.9" y="240" class="c-lab c-pubt">100% floor</text>
+              <g class="c-best"><circle cx="207.8" cy="78.6" r="6"/><circle cx="400" cy="82.3" r="6"/><circle cx="595.8" cy="85.9" r="6"/><circle cx="475" cy="79.4" r="6"/><circle cx="770.9" cy="88.2" r="6"/></g>
+              <g class="c-pub"><circle cx="162.6" cy="125.2" r="6"/><circle cx="528" cy="90.1" r="6"/><circle cx="811.4" cy="216.8" r="6"/></g>
+              <text x="215" y="70" class="c-lab c-bestt">0.9928 at 1.3%</text>
+              <text x="170" y="141" class="c-lab c-pubt">0/1 design · 0.9812 at 0.9%</text>
+              <text x="765" y="80" class="c-lab c-bestt" text-anchor="end">0.9904 at 100%</text>
+              <text x="803" y="213" class="c-lab c-pubt" text-anchor="end">0/1 · 0.9583 at 137%</text>
+            </svg>
+          </div>
+          <div class="controls">
+            <div class="key"><span><i style="background:#e6ebf0"></i>grayscale design</span><span><i class="k-pub"></i>0/1 design</span></div>
+          </div>
+          <figcaption>Each dot is a real design in the 4× square (1,560 pixels), scored by a full simulation. The best purity comes with very little light let through, and purity alone can't stop a design from trading light for purity. With a floor, the best designs still reach 99.26% at 10% and 99.04% at 100% of a plain waveguide's light. Proven floor ceilings for this square come from a coarser grid of the same square: 99.67% at a 10% floor and 99.36% at 100%.</figcaption>
+        </figure>
+      </div>
       <div class="beat" id="bug">
         <div class="col">
           <h3>The bug</h3>
@@ -831,7 +873,7 @@ end</code></pre>
               <div class="rtrack">
                 <div class="rbar pub" style="width:42.2%"><span>DTU 2024 · ~1,849 (Stanford 2022 · 400)</span></div>
                 <div class="rbar ours" style="width:40.1%"><span>this project · 1,600</span></div>
-                <div class="rbar pend" style="width:52.1%"><span>3,660 (design found, ceiling open)</span></div>
+                <div class="rbar ours" style="width:52.1%"><span>this project · 3,660 (stated design class)</span></div>
               </div>
             </div>
             <div class="rrow">
@@ -898,7 +940,7 @@ end</code></pre>
   <section class="beat" id="how">
     <div class="col">
       <h2>How it actually got done</h2>
-      <p>The work started with no physics background. It ran like an engineering project with a team of AI agents: a dozen parallel threads (solver, checker, audits, literature digs, GPU benchmarks), each one stating a guess and the cheapest test that could prove it wrong. Cloud spend so far is about $162. The agents also made mistakes. An independent audit agent caught them, which is why the verification step matters so much.</p>
+      <p>The work started with no physics background. It ran like an engineering project with a team of AI agents: a dozen parallel threads (solver, checker, audits, literature digs, GPU benchmarks), each one stating a guess and the cheapest test that could prove it wrong. Cloud spend so far is about $178. The agents also made mistakes. An independent audit agent caught them, which is why the verification step matters so much.</p>
       <p>Since then: a proven bound past Princeton's 57,600, at 78,400 pixels using their method and this project's checker. A GPU rewrite of their method then tightened it from 50.86 to 43.69 on one H100, and a sharper checker proved 10 wavelengths (160,000 pixels) at 59.63, about 2.8× Princeton's largest. Next up: the tightest bounds at those sizes on one or two GPUs. At low loss the best real designs still sit far below the ceilings, which is the other gap to close.</p>
     </div>
   </section>
@@ -910,6 +952,7 @@ end</code></pre>
         <li>Could patterns like these actually be built? The pixels here are about 40 nm. What would your group's process need?</li>
         <li>If a tool told you "your device is within 8% of the physical limit", would that change how you spend design time?</li>
         <li>Which device would you most want a ceiling for? Picking a real one would make this land with people who build things.</li>
+        <li>For a mode converter, is "at least 10% of the light through, and stored energy at most 1,000× the output" the right fine print, or would you draw the design class differently?</li>
       </ol>
     </div>
   </section>
@@ -2033,8 +2076,8 @@ window.figResizers = window.figResizers || [];
     const SIZES = [
       { side: 6, nx: 20, nz: 20, px: '400', best: '96.6%', ceil: '97.9%', note: 'The size Stanford published. Best design 96.59%, proven ceiling 97.86%: at most 1.3 points of headroom left.' },
       { side: 6, nx: 40, nz: 40, px: '1,600', best: '94.3%', ceil: '97.5%', note: 'Same square, pixels half as wide. The proven ceiling drops to 97.48%, which shows the published grid was too coarse to pin the third digit.' },
-      { side: 12, nx: 40, nz: 39, px: '1,560', best: '98.1%', ceil: 'open', note: 'Twice the side, four times the area. A real 0/1 design reaches 98.12%, already above the small square’s ceiling. Its own ceiling isn’t proven yet: it needs a proven bound on the field’s size first.' },
-      { side: 18, nx: 61, nz: 60, px: '3,660', best: '99.6%', ceil: 'open', note: 'Three times the side, nine times the area. A real design reaches 99.64%. Ceiling not yet proven.' },
+      { side: 12, nx: 40, nz: 39, px: '1,560', best: '99.3%', ceil: 'open', note: 'Twice the side, four times the area. A 0/1 design reaches 98.12% but passes under 1% of the light. Letting at least 10% through, the best design reaches 99.26%. The same square on a coarser grid has a proven ceiling of 99.67%; at this grid the solver doesn’t converge yet.' },
+      { side: 18, nx: 61, nz: 60, px: '3,660', best: '99.87%', ceil: '99.956%', note: 'Three times the side, nine times the area. Proven for designs that pass at least 10% of the light and store at most 1,000× their output power; every good design found qualifies. The best one reaches 99.87% (0/1: 99.64%), 0.09 points below the ceiling. The second checker hasn’t finished on this size yet.' },
     ];
     const group = new THREE.Group();
     S.scene.add(group);
