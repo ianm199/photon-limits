@@ -664,12 +664,35 @@ not a trend.
 
 | Case | Hardware | Seconds per iteration | Iterations | Cost (round 2 → round 3) |
 |---|---|---:|---:|---:|
-| 4λ, Im χ 1e-4 | 1 × H200, `--lowmem`, `--dstall 1e-8` | about 26 | 95–110 | about $7 → about $5.5 |
+| 4λ, Im χ 1e-4 | 1 × H200, `--lowmem`, `--dstall 1e-8` | 20.3 (measured) | 95–110 | about $7 → about $5.5 |
 | 5λ, Im χ 1e-2 | 2 × H200 | about 46 | about 125 | about $19 → about $17 |
 | 7λ, Im χ 1e-2 | 8 × H200 | about 87 | 80–130 | $93–150 → $82–133 |
 
 From round 1's start (9.05 s fp64) to now, a 3λ iteration is 2.3× faster
 in fp64 and 3.7× faster in the TF32 phase.
+
+**4λ measured on one H200** (141 GB; G rebuilt on the pod in 10.5 min, sha
+b20bd852, remainder rank 167, product error 1.1e-14; 3 timed iterations
+each; device memory sampled every 0.5 s; $1.68):
+
+| 4λ, H200 | Seconds per iteration | Device peak |
+|---|---:|---:|
+| `--lowmem`, fp64 | **20.3** (the 4λ run measured 83 s) | 134.6 GB |
+| `--lowmem`, TF32 phase | **12.5** | 142.8 GB, the card's capacity |
+| full memory, fp64 | 17.4 | 142.8 GB, the card's capacity |
+| full memory, TF32 phase | out of memory (5.2 GB short) | |
+
+Only `--lowmem` in fp64 leaves margin (9 GB). The TF32 path casts both
+GEMM operands to new complex64 arrays, which costs 1.5 matrix units.
+Casting in place would bring it under the cap. Per-iteration time grew
+4.5× from 3λ to 4λ against the n³ prediction of 5.6×, so the 5λ and 7λ
+rows below are conservative. In a `--lowmem` iteration, `steps` takes
+3.4 s (17%), because it refactors X and S twice.
+
+**The 4λ low-loss run** with `--lowmem --dstall 1e-8 --x0 1e5 --s0 1e3`
+on one H200: 20.3 s × 95–110 iterations is 32–37 min of solve. Add about
+10 min for G, 7 min for the certifier and 5 min of setup, which makes about
+1 h and about $5.5. The old code would take about 3 h and $17.
 
 **What is left** at 3λ fp64 (3.90 s): the three direction GEMMs, 1.77 s
 (45%). Then Lanczos at 0.42 s (11%), bound by triangular-solve latency. The
@@ -680,7 +703,8 @@ is close. The remaining big levers are the TF32 phase share and iteration
 counts.
 
 Runs: runs/20261103T052900Z-H100SXM-l1route-fft4-* (jobs, results, full
-solves, certificates).
+solves, certificates), runs/20261103T055700Z-H200-l1route-fft5-L4-bench
+(4λ timing and the memory samples).
 
 ## 7λ design: the dense route
 
