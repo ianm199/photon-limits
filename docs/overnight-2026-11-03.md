@@ -95,3 +95,28 @@ a 2-minute check script), structured for the eventual open-source libraries
   and step lengths stay on the host or run per clique on the device. Iterate-match at 0.5λ (wide), GPU
   against the desktop CPU: 64 iterations both, step lengths agree to 1e-6 through iteration 35, GPU
   certifies **1.6465721696** (sparse-ldos, no correction). The full 4λ solve waits for the 2λ gate.
+- 2026-11-03 08:40Z, **step 1 gate passed.** 2λ (Im χ 1e-2, ε 1e-8, X₀ = S₀ = 1000 I, stop on dual
+  convergence 1e-9 as the dense reference) certifies **12.693390764**, `sparse-ldos`, no correction, in
+  58 iterations against 70–72 for the dense IPM (dense certified 12.6933907665). All three gates:
+  0.5λ 58 against 60, 1λ 63 against 87, 2λ 58 against 71. Time and memory per iteration, completion
+  IPM against the dense-X field IPM on the same c8a.16xlarge at 16 threads (dense numbers from
+  docs/sparse-ldos-ipm.md; completion runs had an 8-thread solve beside them):
+
+  | Size | n | Completion s/iter | Completion peak GB | Dense s/iter | Dense peak GB |
+  |---|---:|---:|---:|---:|---:|
+  | 1λ | 1,601 | 3.4 | 0.82 | 2.1 | 0.75 |
+  | 1.5λ | 3,601 | 12.6 | 2.4 | 8.9 | 3.3 |
+  | 2λ | 6,401 | 40 | 5.4 | 34 | 9.9 |
+  | 2.5λ | 10,001 | 93 | 10.5 | 94 | 24 |
+  | 3λ | 14,401 | 198 | 19.1 | 229 | 49 |
+
+  Fits from 1.5λ to 3λ: completion time N^1.99, memory N^1.49; dense N^2.34 and N^1.95. On the CPU
+  the completion iteration is 94% block solves (Schur build and passes); the Schur Cholesky is 4.9 s of
+  198 at 3λ. Runs: runs/20261103T0751Z-c8a.16xlarge-completion-{L2-solve,t16-*,seq-t16-*}. Pod
+  `completion` down, $2.91.
+- 2026-11-03 08:40Z, step 3 first 4λ probe on the H100 (wide extension, blocks of 4096): 99 s per
+  iteration, not usable yet. The device work is fine (Schur build 2.6 s, Schur Cholesky 2.1 s at
+  N = 25,600); the host side is not (backoff factors 37 s, residuals 7 s, per-op CuPy dispatch in the
+  predictor pass 25 s) on a shared 22-CPU container at load 43. Moving the per-supernode factors and
+  A* to the device and to precomputed maps next. Pod `completion-gpu` down twice so far, $1.60 total.
+  Step 1 and 3 spend so far $4.51; with the mirror fork's $3.12, $7.63 of the $25.
