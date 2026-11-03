@@ -1,0 +1,30 @@
+{
+ "sdpa": "/workspace/runs/20261103T223000Z-c8a.16xlarge-modeconv-cap/g1f-20-d3-t0.1-M1000/inst/g1f-20-d3-t0.1-M1000.dat-s",
+ "n": 883,
+ "m": 1326,
+ "n_lp": 884,
+ "rank2": 1765,
+ "dense": 2,
+ "eps": 1e-09,
+ "fix_zero": [
+  1327
+ ],
+ "read_s": 2.2,
+ "iters": 70,
+ "wall_s": 22.8,
+ "final": {
+  "it": 69,
+  "pobj": 0.9995719729244205,
+  "dobj": 0.9995719755274073,
+  "pinf": 2.1185455282223753e-12,
+  "dinf": 1.4837528024691353e-16,
+  "gap": 8.679099339087017e-10,
+  "mu": 1.4959826069376904e-12,
+  "wall": 20.58,
+  "stop": "converged"
+ },
+ "dual_raw": 0.9995719755274073,
+ "primal_unshifted": 0.9995708729152994,
+ "trace_X": 1001.495824356639,
+ "y_sha256": "695b195bf36c5c94c94caeed9d93b61eb9ceeaa06f7bc8fc3dcb5f32126bfdf7"
+}

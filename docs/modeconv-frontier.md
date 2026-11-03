@@ -65,9 +65,27 @@ question a chip designer asks.
   primal sits at 0.9423 and the dual at 1.0569. A certificate at that point (1.0569) is above
   the trivial ceiling and worthless ("The λ/60 crawl"). The crawl already appears in some λ/40
   instances. The fix belongs in the interior-point iteration.
-- **3,660 px (1 λ): not certified, and not certifiable with these two constraints.** A third
-  family of unbounded directions survives both of them. It is unexcited, has no output, and is
-  lossless on aggregate ("A third family at 1 λ").
+- **The 1 λ square needs a third condition, and it cannot be a law of physics.** A third family
+  of unbounded directions survives the phase equality and the floor: unexcited, no output,
+  lossless on aggregate. Real designs show it is physical. Maximizing stored polarization per
+  unit output S = ‖y‖²/‖z_t‖² at a 0.1 floor reaches 94,765 in the 1 λ square (and keeps rising),
+  against 43 at 2/3 λ: the large square holds high-Q resonances. So the 1 λ ceilings are for a
+  stated design class, S <= M, a cap on Q. The best purity designs have S = 5–117, so M = 1,000
+  keeps all of them ("A third family at 1 λ").
+
+**Certified 1 λ ceilings (phase equality, floor τ, cap M; R-free):**
+
+| Grid | τ | M = 100 | M = 1,000 | Best design in class (S) |
+|---|---:|---:|---:|---:|
+| λ/20, 441 px | 0.1 | **0.99951025** | **0.99957198** | 0.99892 (40) |
+| λ/20 | 1 | **0.99947855** | **0.99955987** | 0.99867 (8.8) |
+| λ/30, 930 px | 0.1 | **0.99943964** | **0.99952783** | |
+| λ/30 | 1 | **0.99942456** | **0.99950235** | |
+| λ/60, 3,660 px | 0.1 | | **0.99955531** | 0.99867 (117) |
+
+The gaps to real designs are 0.06–0.09%, the tightest in this work. The ceilings rise with M
+(0.99965 at 1e4, 0.99994 at 1e5 for λ/20, τ = 0.1), because the relaxation spends the whole
+stored-energy budget.
 
 Designs under the floor at λ/60, from forward simulations:
 
@@ -205,7 +223,7 @@ neighborhood-following safeguard that only starts once the iterates are feasible
 direction, and Gondzio centrality correctors. The 400 px case is the fast test (about 75 s on 8
 threads).
 
-## A third family at 1 λ
+## A third family at 1 λ: high-Q resonances, and the stored-energy cap
 
 At 1 λ the two constraints are not enough. The 1 λ square at λ/30 (930 px, n = 1,861, τ = 0.1)
 diverges. Primal infeasibility grows from 1.8 to 5,810 after iteration 60, and tr X reaches
@@ -216,23 +234,102 @@ diverges. Primal infeasibility grows from 1.8 to 5,810 after iteration 60, and t
 - output power 3e-10 (no output);
 - net phase residual Σ Im(conj(y_i) z_i) = 1.1e-5 (lossless on aggregate).
 
-So the relaxation holds a polarization with no source and no output, balanced pixel by pixel
-on average. Physically that would be a bound mode of the lossless structure. In the relaxation
-it can be a mixture of nonradiating sources.
+The same divergence appears at λ/20 (441 px): the solve stalls at 65 iterations with
+tr X = 7.2e10. The certifier output on that run (1.588, with a correction) uses the file's
+placeholder R, so it is not a bound.
 
-The floor cannot remove it, because it lives at α = 0. A further valid constraint is needed. The
-candidates are:
+**Why: at α = 0 the relaxation only sees per-pixel complex conditions.** With no excitation the
+problem is invariant under a global phase, so the recession cone is effectively circular. It sees:
 
-- products of pixel constraints (a second Lasserre or RLT level, expensive);
-- a stored-energy cap ‖y‖² <= M α². It is a modeling choice: it restricts the design class to
-  resonances below a given Q. That is a defensible engineering class, and it changes the
-  question again.
+- the complex disk Re(conj(y_i) z_i) >= |y_i|²;
+- the phase equality;
+- zero output.
 
-The same divergence appears at λ/20 (441 px, n = 883): the solve stalls at 65 iterations, with
-tr X = 7.2e10 and primal infeasibility growing to 474. So the family comes with the square's
-size and appears on both grids. The certifier output on that run (1.588, with a correction) uses the
-file's placeholder R, so it is not a bound.
-`runs/20261103T213500Z-c8a.8xlarge-modeconv-floor-res/g1f-20-d3-t0.1`.
+Summed over pixels, the phase equalities force Σ Im(conj(y) z) = 0, so the polarization radiates
+nothing. A large square has many sources that barely radiate (high-order multipoles), and its
+strong reactive response can satisfy the disk constraint along them. Physically, that is a
+high-Q resonance.
+
+**Falsifier: do real designs store that much energy?** If they do, the family is physics, and
+no valid constraint can remove it. `research/modeconv/stored_energy.py` maximizes
+S(θ) = ‖y‖² / ‖z_t‖² over real designs with T >= 0.1. S is the trace of the normalized SDP point,
+less α².
+
+| Square at λ/20 | Largest S found | Relaxation |
+|---|---:|---|
+| 2/3 λ (169 px) | 43 (4 starts, 1 s each) | bounded, R proven 1,968 |
+| 1 λ (441 px) | 13,733 (4 starts), then **94,765** from one longer run, still rising | unbounded (tr X to 7e10) |
+
+The falsifier passed. Real designs in the 1 λ square hold high-Q resonances while passing 10% of
+the light, and their stored energy per unit output keeps growing as the optimizer approaches one.
+So no law-of-physics constraint can make the 1 λ purity problem bounded: any valid constraint
+keeps these designs. `runs/20261103T220000Z-desktop-modeconv-stored-energy`.
+
+**The fix is a stated design class.** Add ‖y‖² <= M ‖z_t‖², a cap on stored polarization per
+unit output. With the output normalized, it is the linear row tr(E_y X) <= M
+(`builder/modeconv_floor.py --cap M`). A cap on S is a cap on Q. High-Q designs are narrowband
+and fabrication-sensitive, the wrong class for a mode converter. The cap bounds tr X directly,
+by M plus the floor's K.
+
+The best purity designs store little energy, so a modest M keeps them all:
+
+| Designs | S of the best purity designs |
+|---|---:|
+| 1 λ, λ/20, τ = 0.1 (purity 0.9988–0.9989) | 11–40 |
+| 1 λ, λ/20, τ = 1 | 0.8–9 |
+| 1 λ, λ/60, τ = 0.1 (0.99855, 0.99867; binary 0.99636) | 50, 117; binary 35 |
+| 1 λ, λ/60, τ = 1 (0.99349) | 4.7 |
+| 1 λ, λ/60, no floor (0.99871, T = 0.04) | 160 |
+
+M = 1,000 contains every design found, at every grid, with at least 6× margin.
+
+**The capped ceiling depends on M.** The relaxation spends the whole budget: tr X reaches M at
+the optimum. The ceiling therefore rises with M:
+
+Certified purity ceilings for the 1 λ square with the phase equality, the floor and the cap.
+All are R-free. The trace bound is proven for the λ/20 rows by one aux dual (τ = 0.1, M = 1e4,
+valid for every smaller M and larger τ), and for the λ/30 rows by one at τ = 0.1, M = 1,000
+(R = 367 to 3,603):
+
+| Grid | τ | M = 100 | M = 1,000 | M = 1e4 | M = 1e5 |
+|---|---:|---:|---:|---:|---:|
+| λ/20 (441 px) | 0.1 | **0.99951025** (R 1,412) | **0.99957198** (R 4,418) | **0.99965392** (R 34,483) | **0.99993764** (dual at stop; relaxation >= 0.99972) |
+| λ/20 | 1 | **0.99947855** (R 1,092) | **0.99955987** (R 4,099) | **0.99964622** (R 34,164) | |
+| λ/30 (930 px) | 0.1 | **0.99943964** | **0.99952783** | | |
+| λ/30 | 1 | **0.99942456** (300 it., relaxation in [0.99917, 0.99942]) | **0.99950235** | | |
+| λ/60 (3,660 px) | 0.1 | | **0.99955531** (158 it., mirror-reduced; R-free, trace bound not proven at this size) | | |
+
+Gaps to the best real designs in the class (all have S well below M):
+
+| Grid, τ | Best grayscale design (S) | Ceiling at M = 100 | Gap | Ceiling at M = 1,000 | Gap |
+|---|---:|---:|---:|---:|---:|
+| λ/20, 0.1 | 0.99892 (40) | 0.99951 | 0.00059 | 0.99957 | 0.00065 |
+| λ/20, 1 | 0.99867 (8.8) | 0.99948 | 0.00081 | 0.99956 | 0.00089 |
+| λ/60, 0.1 | 0.99867 (117) | (outside M = 100) | | 0.99956 | 0.00089 |
+
+Best binary designs: λ/20 τ = 0.1, 0.99163 (S 6.5); τ = 1, 0.98242 (S 2.9); λ/60 τ = 0.1, 0.99636 (S 35).
+
+- **The ceilings are within 0.06–0.09% of real designs.** This is the tightest gap in this
+  work: the 1 λ square is large enough that designs nearly reach the class ceiling.
+- **M matters at the 1e-4 level between 100 and 1e4.** M = 1e5 lets the relaxation reach
+  0.99994. At these sizes the floor matters less than the cap: τ = 1 is only 8e-6 to 3e-5 below
+  τ = 0.1.
+- **Resolution, λ/20 → λ/30 → λ/60 at τ = 0.1, M = 1,000:** 0.99957198, 0.99952783, 0.99955531.
+  The square's area also changes: 1.05², 1.033 × 1.0 and 1.017 × 1.0 λ². So across a 3×
+  refinement, the capped ceiling stays within 4.4e-5. That includes the λ/30 → λ/60 2× pair,
+  which moves by +2.7e-5 even though the λ/60 square is 1.6% smaller. At M = 100,
+  λ/20 → λ/30 moves by −7.1e-5.
+- **3,660 px, the published grid at 9× the area:** the mirror-reduced solve (blocks 3,721 and
+  3,600) converged in 158 iterations, 28 minutes on 28 threads of a c8a.16xlarge. The
+  certificate on the full 6.2 GB file proves λ_min >= 7.35e-10 against an ε shift of 1e-9.
+  The proof slack there is 2.65e-10, a margin of 2.8×, so the double-double witness becomes
+  necessary past this size (see the Solver section). The best design in the class, 0.99867
+  (S 117), is 0.00089 below the ceiling.
+  `runs/20261103T223000Z-c8a.16xlarge-modeconv-cap/g1f-60-d3-t0.1-M1000`.
+
+So the 1 λ ceiling holds for a stated class: designs that pass at least τ of the straight
+waveguide's output and store at most M times their output power in polarization. Strongly
+resonant designs fall outside it, and their stored energy has no bound we can prove.
 
 ## Solver: what carried over from the emitter work
 
@@ -264,9 +361,11 @@ file's placeholder R, so it is not a bound.
   implemented: iteration count bounds the CPU route here.
 - **GPU, TF32, dual-stall stopping: not used.** These runs were CPU only. The iteration count
   is the bottleneck.
-- **Double-double witness: not needed.** The binary64 proof slack in SDPA file mode is
-  2.5e-11 at n = 761 and 6.4e-11 at n = 3,121 (sparse LLT path, 33 s). Against an ε shift of
-  1e-9 that leaves margins of 40× and 15×. The ε shift costs about ε·tr X* < 1e-6 in purity.
+- **Double-double witness: not needed yet, needed next.** The binary64 proof slack in SDPA file
+  mode is 2.5e-11 at n = 761, 6.4e-11 at n = 3,121 and 2.65e-10 at n = 7,321. Against an
+  ε shift of 1e-9 those leave margins of 40×, 15× and 2.8×. A larger ε costs about ε·tr X* in
+  purity (tr X* <= M + K, so 1e-6 at M = 1,000 for ε = 1e-9). Past n ≈ 10k, the SDPA-mode
+  certifier needs the double-double witness of docs/certifier-sharpening.md, or a larger ε.
 
 ## Check script
 
@@ -290,11 +389,11 @@ on a loaded desktop.
 
 ## Files and spend
 
-- `builder/modeconv_floor.py`: floor and phase rows, `build`, in-memory `solve-aux`.
+- `builder/modeconv_floor.py`: floor, phase and cap rows, `build`, in-memory `solve-aux`.
 - `ipm/sdpa_ipm.py`: two-term rows, C-parser reader.
 - `ipm/block_ipm.py`: multi-block structured IPM; centering and corrector options.
-- `research/modeconv/`: `floor_case.sh`, `mirror_solve.py`, `floor_design.py`, `pod.sh`, and
-  the diagnostics `near_blocker.py`, `transmission.py`, `push_purity.py`, `check_floor_rows.py`,
+- `research/modeconv/`: `floor_case.sh`, `mirror_solve.py`, `floor_design.py`, `pod.sh`,
+  `stored_energy.py`, and the diagnostics `near_blocker.py`, `transmission.py`, `push_purity.py`, `check_floor_rows.py`,
   `stall_direction.py`, `mirror_check.py`, `toeplitz_check.py`, `ipm_variants.py`.
 - Runs:
   - `runs/20261103T150000Z-desktop-modeconv-near-blocker`
@@ -303,7 +402,12 @@ on a loaded desktop.
   - `runs/20261103T153500Z-c8a.16xlarge-modeconv-floor` (1,560 px solve, designs at λ/60 and
     λ/30, variants, the 1 λ stall)
   - `runs/20261103T213500Z-c8a.8xlarge-modeconv-floor-res` (λ/20 and λ/40 resolution cases, 1 λ at λ/20)
+  - `runs/20261103T220000Z-desktop-modeconv-stored-energy` (S of real designs, 2/3 λ against 1 λ)
+  - `runs/20261103T221500Z-desktop-modeconv-cap` (first capped 1 λ certificates, λ/20 designs with S)
+  - `runs/20261103T223000Z-c8a.16xlarge-modeconv-cap` (λ/20 and λ/30 cap sweeps with trace proofs,
+    3,660 px)
 - Instance files are not kept. They rebuild from the commands above, and each run's
   `inst/*.json` holds the sha256 of the file it certified. The bytes depend on the Python
   environment: pod pip numpy against the desktop's pinned nix shell.
-- Pods: c8a.16xlarge 0.86 h $2.97, c8a.8xlarge 0.29 h $0.51; $3.49 in all, ledger $171.67. No GPU.
+- Pods: c8a.16xlarge 0.86 h $2.97, c8a.8xlarge 0.29 h $0.51, c8a.16xlarge 0.65 h $2.25 (the 1 λ
+  cap runs); $5.73 in all, ledger $178.08 including other sessions. No GPU.
