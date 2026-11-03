@@ -179,6 +179,7 @@ class DevOps:
                     continue
             else:
                 import cupyx
+                xp.get_default_memory_pool().free_all_blocks()
                 try:
                     with cupyx.errstate(linalg="raise"):
                         self.Mc = xp.linalg.cholesky(A)

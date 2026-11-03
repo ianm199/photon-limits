@@ -42,9 +42,11 @@ import numpy as np  # noqa: E402
 import scipy.linalg as sla  # noqa: E402
 import scipy.sparse as sp  # noqa: E402
 import scipy.sparse.linalg as spla  # noqa: E402
+from sksparse.cholmod import cho_factor  # noqa: E402
 
 import sparse_ipm as F  # noqa: E402
 from chordal import Supernodal, max_step_cliques  # noqa: E402
+from amap import AMap  # noqa: E402
 from devops import DevOps  # noqa: E402
 
 LANCZOS_MIN_N = 2500
@@ -102,6 +104,7 @@ class CompletionIPM:
         self.Cd = sym.from_sparse(pr.C)
         self.F0d = sym.from_sparse(pr.F0)
         self.Uh = pr.Uh.tocsc()
+        self.amap = AMap(pr, sym)
 
     def max_step_X(self, d, dd):
         if self.dev.xp is np:
@@ -110,7 +113,7 @@ class CompletionIPM:
 
     # ---- operators on E' data ------------------------------------------------
     def A(self, d):
-        return self.pr.A_sparse(self.sym.as_sparse(d))
+        return self.amap(d)
 
     def At(self, y):
         return self.pr.At(y)
@@ -213,8 +216,8 @@ class CompletionIPM:
                 return 0.0
         Dop = spla.LinearOperator((n, n), matvec=lambda v: D @ v, dtype=np.complex128)
         Sop = spla.LinearOperator((n, n), matvec=lambda v: S @ v, dtype=np.complex128)
-        Sinv = spla.LinearOperator((n, n), matvec=lambda v: self.sym.chol_solve(LS, v.reshape(-1, 1))[:, 0],
-                                   dtype=np.complex128)
+        fS = cho_factor(S.tocsc(), lower=True, order="metis")      # C solves for single vectors
+        Sinv = spla.LinearOperator((n, n), matvec=lambda v: fS.solve(v), dtype=np.complex128)
         lam = spla.eigsh(Dop, k=1, M=Sop, Minv=Sinv, which="SA", tol=1e-6, ncv=40, maxiter=5000,
                          return_eigenvectors=False)[0]
         lam = lam - 1e-6 * abs(lam)
@@ -248,6 +251,7 @@ def solve(ipm, max_iter=150, tol=1e-9, ptol=1e-5, dstall=0.0, xi=1.0, zeta=1.0, 
     hist = []
     out = dict(state=None)
     stall = 0
+    LS_next = LD_next = None            # factors of the accepted iterate, from the backoff checks
     for it in range(it0, max_iter):
         tm = Timer()
         PROGRESS["it"] = it
@@ -292,14 +296,15 @@ def solve(ipm, max_iter=150, tol=1e-9, ptol=1e-5, dstall=0.0, xi=1.0, zeta=1.0, 
             emit()
             break
         t1 = time.time()
-        LS = sym.cholesky(Sd)
+        LS = LS_next if LS_next is not None else sym.cholesky(Sd)
         tm.add("chol_S", t1)
         if LS is None:
             rec["stop"] = "lost_definiteness_S"
             emit()
             break
         t1 = time.time()
-        LD = sym.inverse_factor(x)
+        LD = LD_next if LD_next is not None else sym.inverse_factor(x)
+        LS_next = LD_next = None
         tm.add("inv_factor_X", t1)
         if LD is None:
             rec["stop"] = "lost_completability_X"
@@ -384,17 +389,19 @@ def solve(ipm, max_iter=150, tol=1e-9, ptol=1e-5, dstall=0.0, xi=1.0, zeta=1.0, 
         tm.add("step_S", t1)
         t1 = time.time()
         for _ in range(8):
-            xn = x + ap * dX
-            if sym.inverse_factor(xn) is not None:
+            xn = sym.herm(x + ap * dX)
+            LD_next = sym.inverse_factor(xn)
+            if LD_next is not None:
                 break
             ap *= 0.7
         for _ in range(8):
             Sn = (S + ad * dS).tocsr()
-            if sym.cholesky(sym.from_sparse(Sn)) is not None:
+            LS_next = sym.cholesky(sym.from_sparse(Sn))
+            if LS_next is not None:
                 break
             ad *= 0.7
         tm.add("backoff", t1)
-        x, S = sym.herm(xn), Sn
+        x, S = xn, Sn
         y = y + ad * dy
         stall = stall + 1 if min(ap, ad) < 1e-3 else 0
         if stall >= 4:
