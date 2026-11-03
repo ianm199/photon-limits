@@ -135,3 +135,21 @@ The 5λ and 6.5λ GCD inputs were reported deleted
 (docs/certifier-sharpening.md, "Re-certification, not run"). The spec.json
 and y.npy in their certificate directories hash to the values the certificates
 recorded, so they are the originals. Both bundles re-certify to the last digit.
+
+## Open work
+
+- **Two sparse bundles have no verify2 run:** ldos-L1-imchi4-princeton (1λ,
+  Im χ 1e-4) and ldos-L2p5-imchi2-sparse-ipm (2.5λ). Each takes under a minute:
+  `verify2/env.sh python3 verify2/sparse_ldos.py --spec … --y …` on the
+  bundle's inputs, then add the row to verify2/results/sparse_gate.jsonl.
+- **Thin margin at 10λ ε 3e-4 (67.32):** verify2 proves it with a margin of 8
+  (shift 6.0e-8, error bound 7.4e-9). The showcase's 59.63 has 109. Before
+  calling 67.32 independently checked in public, widen it with a larger
+  `--delay-tol` or a triple-double residual (verify2/README.md, Limits).
+- **verify2's sparse mode is not a check inside the bundles.** Adding it is one
+  `checks` entry per sparse bundle in claims.json (tool `verify2-sparse`, which
+  verify.sh does not know yet) and a re-record. verify.sh would then take
+  about 15 minutes at 10λ, single-threaded in the factorization.
+- **The 3λ dense tarballs are not built:** 3.3 GB each.
+  `bundles/make_bundle.sh --pack ldos-L3-imchi2-tight ldos-L3-imchi4-lowloss`
+  when publishing; the desktop disk was 97% full on 2026-11-03.
