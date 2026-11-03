@@ -67,6 +67,25 @@ Suites: certifier-synth-herm, certifier-synth-ldos (SDPA path, synthetic n = 250
   the desktop via builder/env.sh, then check sha256 against the JSON.
 - Use g1-modeconv-60x96 (corrected) for GPU work. -pbjl only reproduces the paper's code.
 
+## Direction (Ian, 2026-11-03)
+
+Take the cost-optimized route, plus 3D at a fair price, and make the
+expensive route easy for anyone who wants to spend more.
+
+- **Default for large 2D:** Princeton's few-constraint method (GCD, about 200
+  constraints, `gcd/`) with our checker. It lands within 0.3–2% of the tight
+  ceiling at 2λ–4λ (`docs/gcd-calibration.md`) and costs dollars, not
+  hundreds, at 7λ.
+- **Tight interior point (`ipm/`) has three jobs:** the ruler that measures how
+  far GCD is off at each size, low loss (where GCD duals don't certify yet),
+  and the first 3D device, a 2–3 µm slab at a coarse grid, budgeted at tens of
+  dollars per run.
+- **No 10λ tight or multi-node dense runs on the project budget.** Keep the
+  code and the cost table ready so others can buy them (G7).
+- **Cheap tests come before any hardware bet:** a ~$10 benchmark of MI300X
+  fp64 and Blackwell emulated fp64 against the H100, and the low-rank
+  interior-point research, before committing to multi-GPU code.
+
 ## Gates
 | Gate | Question | Status |
 |---|---|---|

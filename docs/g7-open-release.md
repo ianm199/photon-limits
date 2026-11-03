@@ -32,6 +32,22 @@ matters to the field if others can use it.
 - **Open problem files and results.** Every instance and certificate behind a
   published number, so anyone can re-check it.
 
+## Default route and the upgrade path
+
+The project runs the cheap route by default: Princeton's few-constraint
+method at about 200 constraints for large 2D bounds, with the tight
+interior-point method as the ruler, for low loss, and for a first coarse 3D
+device. The release keeps every dial exposed, so a group with a larger budget
+can turn it up without new code:
+
+- **Constraint count** in the few-constraint method, from 10 up to the full
+  per-pixel count.
+- **Tight interior point on more or bigger GPUs**, with the multi-GPU path and
+  hardware notes (H100/H200, MI300X, B200 with emulated fp64) in the cost
+  table.
+- **3D resolution**, from a coarse 40 nm grid to finer ones, with memory and
+  cost per step listed for each.
+
 ## Done when
 
 - Someone outside the project installs it, runs a published case end to end
