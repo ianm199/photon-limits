@@ -171,6 +171,36 @@ and 1 of this gate to 1e-11 in step length.
   the script took the first one. The lookup now filters on
   marketoption=OnDemand.
 
+## Next
+
+1. **Full tight 7λ run.** Everything is ready: field-sym-L281-imchi2 and its
+   spec. Use one p5.4xlarge with `--eps 2e-8 --x0 1000 --s0 1000 --relax leaf
+   --mirror --batch-solves --inplace-schur --block 1536`, `--time-limit` at 2×
+   a 7,200 s prediction, and `--resume` checkpoints. Certify with `certify
+   sparse-ldos` against the spec. Expect 1.5–2.1 h and $10–19. Then compare
+   with a fast-GCD run on the same 281-cell instance; GCD's 43.69 is on the
+   280-cell offset instance, a different problem. The run now uses b10b393's
+   SDPT3 step rules, so rerun the 4λ mirror gate first (about 18 minutes).
+2. **Sharper 10λ claim.** It waits on the independent review of the
+   correction-search change in certifier/. The candidates are 56.403 (ε 1e-7)
+   and 56.557 (ε 1e-5 warm). See docs/certifier-sharpening.md.
+3. **Fast GCD at ε 1e-7 for every size.** It cost nothing extra at 4λ and
+   closed most of the gap to the tight bound. Try ε 1e-8 at 4λ, and rerun 7λ
+   at ε 1e-7.
+4. **Completion IPM speed.** backoff (10.7 s) and the CPU Lanczos dual step
+   (6.7 s) are 27% of a 7λ iteration, and the GPU idles 28% of the time.
+   `--batch-factors` and `--device-lanczos` exist but were never timed on an
+   H100.
+
+Launch notes: p5.4xlarge had no capacity in us-east-1, us-east-2, us-west-2
+or eu-north-1 on 2026-11-04; eu-west-2 had it at $8.94/h
+(`AWS_REGION=eu-west-2 CAP_USD=300 pod/bounds_pod.sh up p5.4xlarge TTL`).
+On the pod, the certifier factors on one thread by design, so a 10λ proof
+takes several minutes. Never `pkill -f` a pattern that appears in your own
+ssh command; use `pkill -x certify` or a `[f]ast.py` style pattern. The
+session's queue runner, job generator, checkpoint certifier, spec scripts
+and phase table are in runs/20261104T0345Z-H100-metrics/scripts/.
+
 ## Runs and spend
 
 - runs/20261104T0345Z-H100-gcdfast-L4-e{5,6,7}-k600,
