@@ -70,6 +70,7 @@ price_for() {
     --filters Type=TERM_MATCH,Field=instanceType,Value="$type" Type=TERM_MATCH,Field=regionCode,Value="$region" \
       Type=TERM_MATCH,Field=operatingSystem,Value=Linux Type=TERM_MATCH,Field=tenancy,Value=Shared \
       Type=TERM_MATCH,Field=preInstalledSw,Value=NA Type=TERM_MATCH,Field=capacitystatus,Value=Used \
+      Type=TERM_MATCH,Field=marketoption,Value=OnDemand \
     --query 'PriceList[0]' --output text | jq -r '.terms.OnDemand | to_entries[0].value.priceDimensions | to_entries[0].value.pricePerUnit.USD')
   [[ -n "$p" && "$p" != null ]] || { echo "price lookup failed for $key" >&2; return 1; }
   p=$(printf '%.4f' "$p")
