@@ -85,11 +85,27 @@ eigenvalue of the complex matrix appears twice in the real one.
 Every LDOS solver reads its instance from here. The dense and field forms are
 congruent views of the same SDP, so a dual y certifies in either.
 
+**Size and source row.** `ldos_g.py` and `ldos_field.py` take `--L-cells N`, or
+`--L` in wavelengths with `--source-row offset|axis`. The source sits on design
+row L_cells // 2, so the parity of the cell count picks the instance family:
+
+- `offset` (even count, the default with `--L`): the source sits half a cell off
+  the design's mirror axis. This is the G4/G5b ladder and dolphindes' setup, and
+  every certified value before 2026-11-03 uses it.
+- `axis` (odd count; `--L 1 --source-row axis` gives 41 cells): the source is on
+  the axis, the instance is mirror-symmetric, and the mirror solvers can use it.
+
+The two families are different instances (1λ: 3.8100940 offset, 4.2121300 at 41
+cells), so compare numbers only within one. Both builders record `source_row`
+and `mirror_symmetric` in their JSON, and `completion/cipm.py` turns mirror mode
+on exactly for `axis` instances (`--mirror` / `--no-mirror` override; `--mirror`
+on an `offset` instance stops).
+
 | Form | Command | Read by |
 |---|---|---|
 | Dense G | `pod/py.sh builder/ldos_g.py --L-cells 40 --imchi 1e-2 --out instances/dense --name ldos-L1 --kappa-for 1e-2` | |
 | Dense spec | `pod/py.sh builder/ldos_dense_spec.py --src instances/dense/ldos-L1.spec.json --imchi 1e-2 --kappa K --out ipm/specs/ldos-L1-imchi2.json` | ipm/, `certify dense-ldos` |
-| Mirror average (odd `--L-cells`) | `pod/py.sh builder/ldos_mirror.py --spec S.dense.json --g S.G.c128 --out DIR --name symavg-L41-imchi2` | `ipm/ldos_ipm_gpu.py --mirror` |
+| Mirror average (`--source-row axis`) | `pod/py.sh builder/ldos_mirror.py --spec S.dense.json --g S.G.c128 --out DIR --name symavg-L41-imchi2` | `ipm/ldos_ipm_gpu.py --mirror` |
 | Field form | `env/sparse.sh builder/ldos_field.py --L-cells 40 --imchi 1e-2 --out instances/field --name field-L1-imchi2 --dense-spec ipm/specs/ldos-L1-imchi2.json` | completion/ |
 | Field spec | `env/sparse.sh builder/ldos_field_spec.py --inst instances/field/field-L1-imchi2.json --out instances/field/field-L1-imchi2.sparse-spec.json` | `certify sparse-ldos` |
 | SDPA files (G4, G5b) | `builder/env.sh python3 builder/build_g4.py`, `build_g5b.py` | CSDP, verify2, `certify --sdpa` |

@@ -77,7 +77,8 @@ before an H100 is involved.
   also merges into the large cliques, and the method then crawls from gap
   about 3e-2 at 2λ and 4λ; do not use it.
 - `--mirror` solves the even and odd blocks of a mirror-symmetric instance
-  (odd `--L-cells` in builder/ldos_field.py, so the source is on the axis). U and
+  (builder/ldos_field.py `--source-row axis`, an odd cell count). It is on by
+  default exactly for such instances; `--no-mirror` solves the full problem. U and
   r are mirror-averaged first (they are symmetric to about 2e-10, the roundoff of
   the exterior elimination). The blocks share y and the Schur matrix, which has
   2 N_orbits + 1 rows (about half). y.npy is the full dual and certifies against

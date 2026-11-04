@@ -1,0 +1,67 @@
+{
+ "n": 442,
+ "N": 441,
+ "supernodes": 23,
+ "nnz_lower_Eprime": 10809,
+ "nnz_full_Eprime": 21386,
+ "per_row": 46.6,
+ "max_clique": 108,
+ "symbolic_s": 0.02,
+ "argv": [
+  "--inst",
+  "instances/field/field-sym-L21-imchi2.json",
+  "--eps",
+  "1e-10",
+  "--x0",
+  "1000",
+  "--s0",
+  "1000",
+  "--out",
+  "./runs/20261104T0230Z-desktop-cext-srow-L21"
+ ],
+ "source_row": "axis",
+ "mirror_mode": true,
+ "mirror": {
+  "blocks": [
+   {
+    "n": 232,
+    "N": 231,
+    "supernodes": 23,
+    "nnz_lower_Eprime": 10809,
+    "nnz_full_Eprime": 21386,
+    "per_row": 46.6,
+    "max_clique": 108
+   },
+   {
+    "n": 210,
+    "N": 231,
+    "supernodes": 20,
+    "nnz_lower_Eprime": 8991,
+    "nnz_full_Eprime": 17772,
+    "per_row": 42.8,
+    "max_clique": 90
+   }
+  ],
+  "asym_U": 2.1584895887072822e-10,
+  "asym_r": 2.0499678943265567e-10
+ },
+ "iters": 72,
+ "wall_s": 7.7,
+ "final": {
+  "it": 71,
+  "pobj": 0.7461072465775155,
+  "dobj": 0.7461072480687693,
+  "pinf": 9.35986290973739e-12,
+  "dinf": 5.05009350581069e-14,
+  "gap": 5.983649442397655e-10,
+  "mu": 3.373861341448472e-12,
+  "wall": 7.66,
+  "stop": "converged"
+ },
+ "eta_dual_raw": 1.6830279113633915,
+ "eta_best_raw": 1.6830279113633915,
+ "best_it": 71,
+ "eta_primal": 1.6830273470992785,
+ "y_sha256": "0fd513655540c56cc4cd31b40f2352dfbd0e334c26f73ab51d9669d2065521b1",
+ "done": true
+}

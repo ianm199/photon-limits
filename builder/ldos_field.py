@@ -166,7 +166,7 @@ def check_dense(inst, spec):
     return out
 
 
-def write(inst, out, name, chi, spec=None, check=None):
+def write(inst, out, name, chi, spec=None, check=None, geom=None):
     os.makedirs(out, exist_ok=True)
     U = inst["U"]
     files = {}
@@ -195,6 +195,7 @@ def write(inst, out, name, chi, spec=None, check=None):
         pixel_constraint="conj(u_j . w') (v_j . w') = 0, Re and Im parts, v_j = u_j / chi - e_j",
         objective="eta = 1 + scale * Re(conj(s) * (-1/2) r . w') / rho_vac",
         layout=inst["layout"],
+        **({} if geom is None else dict(source_row=geom.source_row, mirror_symmetric=geom.mirror_symmetric)),
         build=inst["info"],
         files=files,
     )
@@ -215,13 +216,13 @@ def write(inst, out, name, chi, spec=None, check=None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--L-cells", type=int, required=True)
+    ldos.add_size_args(ap)
     ap.add_argument("--imchi", type=float, default=1e-2)
     ap.add_argument("--out", required=True)
     ap.add_argument("--name")
     ap.add_argument("--dense-spec", help="dense-ldos-v1 spec (ipm/specs) to check against and copy normalization from")
     a = ap.parse_args()
-    geom = ldos.LdosGeometry(L_cells=a.L_cells)
+    geom = ldos.LdosGeometry(L_cells=ldos.cells_from_args(a))
     chi = complex(5.0, a.imchi)
     inst = build(geom)
     spec = check = None
@@ -230,8 +231,8 @@ def main():
         assert spec["n_px"] == inst["U"].shape[0]
         assert abs(spec["chi"]["im"] - a.imchi) < 1e-15 * max(1, a.imchi)
         check = check_dense(inst, spec)
-    name = a.name or f"field-L{a.L_cells}-imchi{-int(round(math.log10(a.imchi)))}"
-    meta = write(inst, a.out, name, chi, spec, check)
+    name = a.name or f"field-L{geom.L_cells}-imchi{-int(round(math.log10(a.imchi)))}"
+    meta = write(inst, a.out, name, chi, spec, check, geom)
     print(json.dumps(dict(name=name, build=meta["build"], dense_check=check)))
 
 

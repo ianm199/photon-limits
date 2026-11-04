@@ -44,6 +44,51 @@ class LdosGeometry:
     def h(self):
         return 1.0 / self.res
 
+    @property
+    def source_row(self):
+        return source_row(self.L_cells, self.src_row_offset)
+
+    @property
+    def mirror_symmetric(self):
+        return self.source_row == "axis"
+
+
+SOURCE_ROWS = ("offset", "axis")
+
+
+def source_row(L_cells, src_row_offset=0):
+    """Where the source sits relative to the design's horizontal mirror axis. With an odd
+    L_cells, row L_cells // 2 is the middle row, the source lies on the axis and the instance
+    is mirror-symmetric ("axis"). With an even L_cells the axis falls between rows
+    L_cells / 2 - 1 and L_cells / 2, so the source sits half a cell off it ("offset"); that is
+    the convention of the G4/G5b ladder and of dolphindes."""
+    return "axis" if L_cells % 2 == 1 and src_row_offset == 0 else "offset"
+
+
+def add_size_args(ap):
+    """--L-cells N, or --L wavelengths with --source-row picking the cell count's parity."""
+    g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument("--L-cells", type=int, help="design side in cells")
+    g.add_argument("--L", type=float, help="design side in wavelengths; the cell count is L * 40, plus one cell "
+                   "when --source-row needs the other parity")
+    ap.add_argument("--source-row", choices=SOURCE_ROWS,
+                    help="offset: even cell count, source half a cell off the mirror axis (default with --L); "
+                         "axis: odd cell count, source on the axis, mirror-symmetric instance")
+
+
+def cells_from_args(a, res=40):
+    """The design side in cells from add_size_args' arguments."""
+    if a.L_cells is not None:
+        if a.source_row is not None and a.source_row != source_row(a.L_cells):
+            raise SystemExit(f"--L-cells {a.L_cells} gives source row {source_row(a.L_cells)!r}, "
+                             f"not {a.source_row!r}: use an {'odd' if a.source_row == 'axis' else 'even'} count")
+        return a.L_cells
+    Lc = int(round(a.L * res))
+    want = a.source_row or "offset"
+    if source_row(Lc) != want:
+        Lc += 1
+    return Lc
+
 
 def _pml_stretch(n, npml, h, omega, at_half):
     """Complex stretch factors s = 1 + i sigma/omega on integer or half-integer points."""

@@ -429,8 +429,9 @@ def main(argv=None):
                     help="dual step length by Lanczos with the device factor of S instead of CHOLMOD on the host")
     ap.add_argument("--inplace-schur", action="store_true",
                     help="GPU: factor the Schur matrix in place with cuSOLVER (no copy; needed when it is over a third of the card)")
-    ap.add_argument("--mirror", action="store_true",
-                    help="solve the even/odd blocks of a mirror-symmetric instance (odd L_cells; completion/mirror.py)")
+    ap.add_argument("--mirror", action=argparse.BooleanOptionalAction, default=None,
+                    help="solve the even/odd blocks (completion/mirror.py); default: on exactly when the instance "
+                         "is mirror-symmetric (builder --source-row axis, odd L_cells)")
     args = ap.parse_args(argv)
     os.makedirs(args.out, exist_ok=True)
     globals()["LANCZOS_MIN_N"] = args.lanczos_min_n
@@ -439,6 +440,11 @@ def main(argv=None):
     Nfull = meta["N"]
     t0 = time.time()
     relax = None if args.relax == "none" else args.relax
+    symmetric = bool(meta.get("mirror_symmetric", meta["L_cells"] % 2 == 1))
+    if args.mirror and not symmetric:
+        raise SystemExit(f"--mirror needs a mirror-symmetric instance; {meta['name']} has source row "
+                         f"{meta.get('source_row', 'offset')!r} (rebuild with builder --source-row axis)")
+    args.mirror = symmetric if args.mirror is None else args.mirror
     if args.mirror:
         from mirror import Mirror
         mi = Mirror(meta, U, r, args.eps)
@@ -448,7 +454,8 @@ def main(argv=None):
     syms = [Supernodal(field_pattern(p_), order=args.order, relax=relax) for p_ in probs]
     blocks = [dict(n=p_.n, N=p_.N, supernodes=sy.ns, nnz_lower_Eprime=sy.nnz_lower, nnz_full_Eprime=len(sy.E.data),
                    per_row=round(sy.nnz_lower / p_.n, 1), max_clique=sy.max_clique) for p_, sy in zip(probs, syms)]
-    info = dict(blocks[0], symbolic_s=round(time.time() - t0, 2), argv=list(argv) if argv is not None else sys.argv[1:])
+    info = dict(blocks[0], symbolic_s=round(time.time() - t0, 2), argv=list(argv) if argv is not None else sys.argv[1:],
+                source_row=meta.get("source_row", "axis" if symmetric else "offset"), mirror_mode=bool(args.mirror))
     if args.mirror:
         info.update(n=sum(b_["n"] for b_ in blocks), N=Nfull, mirror=dict(blocks=blocks, asym_U=mi.asym_U, asym_r=mi.asym_r))
     print(json.dumps(info), flush=True)

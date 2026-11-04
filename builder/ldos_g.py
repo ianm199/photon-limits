@@ -135,7 +135,8 @@ def write_all(geom, imchi, out, name, tile, check, instance_json=None, kappa_for
                   margin_cells=geom.margin_cells, flat_index="ix * ny + iy"),
         geometry=dict(L_cells=geom.L_cells, L_wavelengths=geom.L_cells * h, d_cells=geom.d_cells,
                       source_cell=list(src), design_first_cell=list(design[0]),
-                      source_convention="8 cells from the source cell to the nearest design pixel center; source on design row L_cells // 2"),
+                      source_convention="8 cells from the source cell to the nearest design pixel center; source on design row L_cells // 2",
+                      source_row=geom.source_row, mirror_symmetric=geom.mirror_symmetric),
         chi=[5.0, imchi],
         design_pixel_order="k = i * L_cells + j for design cell (x0 + i, y0 + j): i along x, j along y",
         G=dict(file=os.path.basename(gpath), dtype="complex128 little-endian", shape=[N, N], order="row-major",
@@ -188,7 +189,7 @@ def write_all(geom, imchi, out, name, tile, check, instance_json=None, kappa_for
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--L-cells", type=int, required=True)
+    ldos.add_size_args(ap)
     ap.add_argument("--imchi", type=float, default=1e-4)
     ap.add_argument("--out", required=True)
     ap.add_argument("--name")
@@ -198,8 +199,8 @@ def main():
     ap.add_argument("--kappa-for", type=float, nargs="*", default=[],
                     help="loss values for which to write a theta = 0 spec with the kappa rule")
     a = ap.parse_args()
-    geom = ldos.LdosGeometry(L_cells=a.L_cells)
-    name = a.name or f"ldos-L{a.L_cells}cells"
+    geom = ldos.LdosGeometry(L_cells=ldos.cells_from_args(a))
+    name = a.name or f"ldos-L{geom.L_cells}cells"
     write_all(geom, a.imchi, a.out, name, a.tile, a.check, a.instance_json, a.kappa_for)
 
 
