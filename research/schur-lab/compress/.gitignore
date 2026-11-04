@@ -1,0 +1,6 @@
+# run state and dual vectors of the compressed-solve IPM runs; the traces, results and logs are tracked
+data/hodlr/*/state.npz
+data/hodlr/*/y*.npy
+data/hodlr/*.stdout
+data/hodlr/*.stderr
+__pycache__/
