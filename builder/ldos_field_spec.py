@@ -16,10 +16,11 @@ import json
 import os
 import sys
 
-import numpy as np
-
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import ldos_field  # noqa: E402  (first, so that it pins the BLAS threads before numpy loads)
+import numpy as np  # noqa: E402
+
 import ldos  # noqa: E402
 from ldos_field import grid_layout  # noqa: E402
 
@@ -50,7 +51,6 @@ def main():
         d = json.load(open(a.dense_spec))
         E = np.array(d["incident_field"]["re"]) + 1j * np.array(d["incident_field"]["im"])
     else:
-        import ldos_field
         E = ldos_field.build(geom)["E_i"]
     N = meta["N"]
     spec = {

@@ -21,6 +21,10 @@ Everything runs through `builder/env.sh`, which pins nixpkgs
 `env.sh` sets `OPENBLAS_NUM_THREADS=1` so float reductions in the builder run
 in a fixed order. The byte-identical rebuild check depends on it.
 
+`ldos_field.py` pins its BLAS threads to 1 itself, so `env/sparse.sh` and pod runs build the same bytes and
+are not slowed by oversubscribed BLAS threads. The committed 1λ and 2λ field instances were built with 4
+threads and differ from a rebuild by about 3e-16 relative.
+
 The cross-check of the original Julia code used `julia-bin` from the same
 nixpkgs rev (Julia 1.12), with PhysicalBounds.jl at d211344, WaveOperators.jl
 at 2a5c2f4, JuMP 1.32.1, SCS.jl 2.7.1 (SCS 3.3.1) and COSMO 0.8.11. That

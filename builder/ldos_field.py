@@ -29,11 +29,19 @@ Usage: pod/py.sh builder/ldos_field.py --L-cells 20 --imchi 1e-2 --out DIR
 
 from __future__ import annotations
 
+import os
+
+# SuperLU calls BLAS on tiny supernodes, so extra BLAS threads only spin: with more threads than free
+# cores the factorization and the triangular solves slow down by 10x or more, and extra threads never
+# help. A fixed thread count also keeps the rounding order, and so the output bytes, fixed.
+# These variables take effect only if numpy is not yet imported.
+for _var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ[_var] = "1"
+
 import argparse
 import hashlib
 import json
 import math
-import os
 import sys
 import time
 
