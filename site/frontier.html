@@ -99,7 +99,7 @@ footer { border-top: 2px solid var(--fg); padding-top: 14px; color: var(--muted)
 
   <section class="col" id="progress">
     <h2>Progress and direction</h2>
-    <p class="muted">Updated the evening of 2026-11-03, about three days after the project started. Cloud spend so far is about $187 of a $200 cap, across all of the project's runs.</p>
+    <p class="muted">Updated the evening of 2026-11-03, about three days after the project started. Cloud spend so far is about $210 of a $300 cap, across all of the project's runs.</p>
     <div class="grid2 wide">
       <div class="card">
         <div class="eyebrow">Done</div>
@@ -131,7 +131,7 @@ footer { border-top: 2px solid var(--fg); padding-top: 14px; color: var(--muted)
           <li><b>Now:</b> 4λ (25,600 pixels) on an H200, a profile of one interior-point iteration, and a fix for the low-loss 3λ run, which stalled.</li>
           <li><b>Next:</b> 6.5λ and 7λ with the same method on a big-memory GPU, certified on a 768 GB CPU machine: the first bound past Princeton's 57,600 unknowns (G6a).</li>
           <li><b>In parallel:</b> a sparse field-form solver and certifier, which is the route to 100 λ² and 3D.</li>
-          <li><b>Mode converter past 9× area:</b> the certificate's rounding margin is down to 2.8× at 7,321 unknowns, so a double-double proof is needed before about 10,000.</li>
+          <li><b>Mode converter: parked.</b> Its ceilings hold only for a class of designs, and purity is a weak engineering metric. If it resumes, the next bound is the power converted into the target mode, after a physicist's review.</li>
           <li><b>Then:</b> a short write-up after a physicist's review: certified bounds to frontier size, the two reproducibility findings, open problem files and both certifiers.</li>
         </ul>
       </div>
@@ -395,7 +395,7 @@ footer { border-top: 2px solid var(--fg); padding-top: 14px; color: var(--muted)
       <div class="card"><div class="eyebrow">Published bounds checked</div><div class="big">2 of 2 off</div><p>Stanford's 0.981 is loose and carries a factor-of-2 error. Princeton's 1λ figure point sits below the certified optimum.</p></div>
       <div class="card"><div class="eyebrow">Frontier-size certificate</div><div class="big">≈ 50 min</div><p>Projected time to certify a 7λ bound (78,400 pixels) on one 768 GB machine. It reproduces every existing certificate exactly.</p></div>
     </div>
-    <p style="margin-top:14px">Also established: the certifier rejects every planted bad dual, a second independent certifier agrees with it, and every instance rebuilds byte-identically. The mode-converter ceilings at 4× and 9× the area solve on a 64-vCPU CPU machine in under 30 minutes each. Cloud spend so far is about $187.</p>
+    <p style="margin-top:14px">Also established: the certifier rejects every planted bad dual, a second independent certifier agrees with it, and every instance rebuilds byte-identically. The mode-converter ceilings at 4× and 9× the area solve on a 64-vCPU CPU machine in under 30 minutes each. Cloud spend so far is about $210.</p>
   </section>
 
   <section class="col">

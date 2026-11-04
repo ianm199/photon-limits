@@ -6,6 +6,37 @@ Every bound below is certified, R-free (trace multiplier 0, no correction), with
 proven by `--trace-dual` (`trace_bound.status = verified`), unless a row says otherwise. Background:
 `docs/g5a-stanford-scaling.md` (the 1,560 and 3,660 px squares and their designs).
 
+## Where this stands: parked (2026-11-04)
+
+The mode converter is parked. The emitter (LDOS) problem is where the project pushes next.
+Each finding below is rated by our confidence that it holds and that experts would care, before
+any physicist review.
+
+- **No purity ceiling below 1 in larger squares (about 85%).** In the paper's formulation, purity
+  alone has no provable ceiling once the square grows, because designs reach high purity by
+  passing almost no light. "Why the purity relaxation has no trace bound" has the proof. Experts
+  may find it expected, since purity is a ratio whose denominator can reach zero. It still shows
+  that the published method stops scaling.
+- **Conditional ceilings, tight but narrow (about 60%).** The 9× area ceiling sits 0.0009 above
+  the best design. It holds only for designs that pass at least τ of the light and store at most
+  M times their output power. The floor is easy to defend. The cap is a design-class choice that
+  a reviewer can call arbitrary.
+- **Purity is a weak engineering metric.** A device that converts 99.9% of a tiny output is
+  useless. Engineers judge a converter by how much light ends up in the target mode.
+- **Size.** 7,321 unknowns is 9× Stanford's published size and well below the 57,600 of the
+  largest published tight 2D bound. Going further needs the double-double witness before about
+  10,000 unknowns.
+
+The emitter problem is the better one to push for three reasons. Its bounds need no design-class
+conditions. It is already at 14,401 unknowns, and it is the route past 57,600 (G6a). Princeton
+publishes values and code for the same problem, so a larger certified bound is checkable against
+them.
+
+If the mode converter is picked up again, start with a bound on the power converted into the
+target mode. That objective has no zero denominator, so it likely needs neither the floor nor
+the cap. Before that, ask a physicist two questions: is the no-ceiling result already known, and
+is the converted-power bound the one they would want?
+
 ## Results first
 
 **The paper's relaxation, with or without the phase equality, cannot certify a purity ceiling
