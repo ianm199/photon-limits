@@ -91,7 +91,7 @@ footer { border-top: 2px solid var(--fg); padding-top: 14px; color: var(--muted)
 
 <div class="page">
   <header class="col">
-    <div class="eyebrow">Photonic performance bounds · status 2026-11-02</div>
+    <div class="eyebrow">Photonic performance bounds · status 2026-11-03</div>
     <h1>Photonic bounds frontier</h1>
     <p class="lede">A performance bound is a proven ceiling on what any device design can achieve. Tight bounds come from semidefinite programs, and their cost grows so fast that every published tight 2D bound stops below about 60,000 unknowns. We are pushing that limit with GPU solvers checked by two independent certifiers. The first-order low-rank solvers we started with stall on these problems above about 1λ. A structured interior-point method on an H100 does not, and it has certified Princeton's problem up to 14,400 pixels so far.</p>
     <p class="muted">Today's plan and live results are on the <a href="https://claude.ai/artifact/45pMQGXagvPQvBS2RLjZNy">bounds push plan</a>; earlier runs are on the <a href="https://claude.ai/artifact/AtMNknLcZfgnqdsrA5xmM9">results dashboard</a>. The physics background is in the <a href="https://claude.ai/artifact/8uKEc7fHxy98MXazg9ufcd">computational photonics primer</a>.</p>
@@ -99,7 +99,7 @@ footer { border-top: 2px solid var(--fg); padding-top: 14px; color: var(--muted)
 
   <section class="col" id="progress">
     <h2>Progress and direction</h2>
-    <p class="muted">Updated the evening of 2026-11-02, about two days after the project started. Cloud spend so far is about $57 of a $200 cap.</p>
+    <p class="muted">Updated the evening of 2026-11-03, about three days after the project started. Cloud spend so far is about $187 of a $200 cap, across all of the project's runs.</p>
     <div class="grid2 wide">
       <div class="card">
         <div class="eyebrow">Done</div>
@@ -110,7 +110,8 @@ footer { border-top: 2px solid var(--fg); padding-top: 14px; color: var(--muted)
           <li><b>A tighter Stanford bound.</b> Adding one phase constraint per pixel, which every physical design satisfies, lowers the certified bound from 0.97864 to 0.97707. That closes 12% of the gap to the best known design. The constraint is already published (Dalklint et al., arXiv 2410.20375, and Gertler et al.); the Stanford paper left it out. An independent audit confirmed it is valid and re-proved 0.97707 exactly.</li>
           <li><b>What the Stanford number measures.</b> Stanford's code weights the output mode by √(1 + contrast), while the paper's text describes a plain mode selector. Every Stanford number here, the paper's 0.981 included, bounds the weighted figure. Their best design scores 0.966 weighted and 0.860 unweighted.</li>
           <li><b>Grid resolution matters more than certificate precision.</b> At twice the grid resolution, the Stanford problem certifies 0.97479, 0.004 below the 400-pixel value, but that comparison is confounded: the finer grid samples the waveguide 3.3% wider. A fixed design's simulated score moves by about 3% across grid sizes (0.966 to 0.904 between λ/60 and λ/120), so third-decimal bound differences say little about a physical device. Every design sits below every certified bound (36 checks, smallest margin 0.013).</li>
-          <li><b>More room raises the ceiling.</b> With the design square's side doubled (4× the area), a binary 0/1 design reaches 0.9812 in simulation. That beats the certified bound for the original square (0.9786), so the extra room buys real performance. The larger square's own bound is not certified yet (G5a, partial). Its formulation needs a proven bound on the trace of the solution, because a design that blocks the waveguide makes that trace unbounded. Solver speed doesn't fix it.</li>
+          <li><b>Certified the Stanford problem at 4× and 9× its design area (G5a).</b> With the side doubled (1,560 pixels), no design that passes at least 10% of the light can beat 0.9963; the best design found reaches 0.9926. With the side tripled (3,660 pixels), the ceiling is 0.99956 for designs that also store at most 1,000 times their output power; the best design reaches 0.99867. Both certifiers agree on every number. Halving the grid spacing moves the 4× ceilings by 4e-4 to 5e-4 and the 9× ceiling by 3e-5.</li>
+          <li><b>Purity alone has no proof in the bigger squares.</b> A design can reach high purity by passing almost no light, so the paper's relaxation runs off to infinity and its only valid ceiling is the trivial 1. A floor on transmitted light fixes that at 4× area. At 9× area, sharp resonances leave a second runaway direction, and only a cap on stored energy removes it. A broadband requirement over two wavelengths does not.</li>
           <li><b>Caught our own error.</b> An independent field simulation found an overstated scale in our LDOS numbers before anything was shared; every value was corrected.</li>
           <li><b>A certifier that reaches frontier size.</b> A new in-memory mode projects to about 50 minutes for a 78,400-pixel bound and reproduces every earlier certificate exactly.</li>
         </ul>
@@ -123,12 +124,14 @@ footer { border-top: 2px solid var(--fg); padding-top: 14px; color: var(--muted)
           <li><b>Repair cost R can be avoided.</b> Strictly feasible duals certify with no repair term, and where R is still needed it is now proven.</li>
           <li><b>GPU solvers need care.</b> cuLoRADS reports "solved" at default settings when it has not converged, and returns duals scaled 1000×. Tight tolerances plus the certifier catch both.</li>
           <li><b>Formulation choices decide feasibility.</b> One problem form made every solver fail; the Green's-function form works. Each new problem now has to pass the certifier's check before any solve.</li>
+          <li><b>The interior-point step rule matters at scale.</b> A fixed centering exponent crawled at 1,560 pixels for 200 iterations. SDPT3's adaptive exponent and step fraction converge there in 84, and on the 400-pixel problem in 61 instead of 207.</li>
         </ul>
         <div class="eyebrow" style="margin-top:14px">Direction</div>
         <ul class="tight">
           <li><b>Now:</b> 4λ (25,600 pixels) on an H200, a profile of one interior-point iteration, and a fix for the low-loss 3λ run, which stalled.</li>
           <li><b>Next:</b> 6.5λ and 7λ with the same method on a big-memory GPU, certified on a 768 GB CPU machine: the first bound past Princeton's 57,600 unknowns (G6a).</li>
           <li><b>In parallel:</b> a sparse field-form solver and certifier, which is the route to 100 λ² and 3D.</li>
+          <li><b>Mode converter past 9× area:</b> the certificate's rounding margin is down to 2.8× at 7,321 unknowns, so a double-double proof is needed before about 10,000.</li>
           <li><b>Then:</b> a short write-up after a physicist's review: certified bounds to frontier size, the two reproducibility findings, open problem files and both certifiers.</li>
         </ul>
       </div>
@@ -174,15 +177,21 @@ footer { border-top: 2px solid var(--fg); padding-top: 14px; color: var(--muted)
             <circle cx="325.9" cy="246" r="6"/><circle cx="377.8" cy="246" r="6"/><circle cx="429.7" cy="246" r="6"/><circle cx="481.6" cy="246" r="6"/><circle cx="542.3" cy="246" r="7.5"/>
           </g>
           <text x="554" y="250" fill="#5eead4" font-family="IBM Plex Mono, monospace" font-size="11.5">14,401 · 3λ LDOS · H100 · 19.5 min</text>
-          <g fill="none" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="4 3">
-            <circle cx="427.8" cy="288" r="6.5"/><circle cx="490.4" cy="288" r="6.5"/><circle cx="585.4" cy="288" r="6.5"/><circle cx="669.3" cy="288" r="6.5"/><circle cx="722.7" cy="288" r="6.5"/><circle cx="787.6" cy="288" r="6.5"/>
+          <g fill="#2dd4bf">
+            <circle cx="427.8" cy="264" r="5.5"/><circle cx="491.6" cy="264" r="5.5"/>
           </g>
           <g font-family="IBM Plex Mono, monospace" font-size="11" fill="#5eead4" text-anchor="middle">
-            <text x="427.8" y="272">G5a</text><text x="490.4" y="306">G5a</text><text x="585.4" y="272">4λ</text><text x="669.3" y="306">7λ</text><text x="722.7" y="272">100 λ²</text><text x="787.6" y="306">3D slab</text>
+            <text x="427.8" y="282">G5a 4×</text><text x="491.6" y="282">G5a 9×</text>
+          </g>
+          <g fill="none" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="4 3">
+            <circle cx="585.4" cy="288" r="6.5"/><circle cx="669.3" cy="288" r="6.5"/><circle cx="722.7" cy="288" r="6.5"/><circle cx="787.6" cy="288" r="6.5"/>
+          </g>
+          <g font-family="IBM Plex Mono, monospace" font-size="11" fill="#5eead4" text-anchor="middle">
+            <text x="585.4" y="272">4λ</text><text x="669.3" y="306">7λ</text><text x="722.7" y="272">100 λ²</text><text x="787.6" y="306">3D slab</text>
           </g>
         </svg>
       </div>
-      <figcaption><b>Grey</b> dots are the largest published tight bounds; units are as each paper reports them, so the DTU point counts design variables. <b>Teal</b> is ours: filled is certified today, dashed is a target. Our certified points, left to right, are the Stanford problem (801), LDOS at 1λ (1,601), Stanford at 2× resolution (3,201), and LDOS at 2λ (6,401) and 3λ (14,401). The shaded band is the region the May 2026 tutorial calls out of reach for tight 2D bounds. Princeton's 2025 3D work reaches 64 λ³ volumes with a different constraint set and is left off this axis. Each target is a section in the table below.</figcaption>
+      <figcaption><b>Grey</b> dots are the largest published tight bounds; units are as each paper reports them, so the DTU point counts design variables. <b>Teal</b> is ours: filled is certified today, dashed is a target. Our certified points, left to right, are the Stanford problem (801), LDOS at 1λ (1,601), Stanford at 2× resolution (3,201), and LDOS at 2λ (6,401) and 3λ (14,401). The lower teal pair is the Stanford problem at 4× and 9× the design area (3,121 and 7,321), certified for designs that pass at least 10% of the light. The shaded band is the region the May 2026 tutorial calls out of reach for tight 2D bounds. Princeton's 2025 3D work reaches 64 λ³ volumes with a different constraint set and is left off this axis. Each target is a section in the table below.</figcaption>
     </figure>
   </section>
 
@@ -235,7 +244,7 @@ footer { border-top: 2px solid var(--fg); padding-top: 14px; color: var(--muted)
           <text x="512" y="24" fill="#c9d4de" font-family="IBM Plex Mono, monospace" font-size="12" text-anchor="middle">headroom ≤ 1.27 points</text>
         </svg>
       </div>
-      <figcaption>Grey dots are other designs an optimizer might find, illustrative. The white dot is the best known design. <b>Teal</b> is our certified bound: no pattern of silicon and glass in that square can score above it. The dashed teal line is a tighter certified bound, 0.97707, from adding a per-pixel phase constraint that every physical design satisfies; it awaits expert review. The dashed grey line is the published 0.981, which sits above the converged value because the original solver stopped early. A bigger design square adds freedom, so the ceiling can rise; G5a and G5b measure how far.</figcaption>
+      <figcaption>Grey dots are other designs an optimizer might find, illustrative. The white dot is the best known design. <b>Teal</b> is our certified bound: no pattern of silicon and glass in that square can score above it. The dashed teal line is a tighter certified bound, 0.97707, from adding a per-pixel phase constraint that every physical design satisfies; it awaits expert review. The dashed grey line is the published 0.981, which sits above the converged value because the original solver stopped early. A bigger design square adds freedom, so the ceiling can rise; Figure 5 shows how far.</figcaption>
     </figure>
   </section>
 
@@ -272,49 +281,51 @@ footer { border-top: 2px solid var(--fg); padding-top: 14px; color: var(--muted)
 
   <section class="col">
     <h2>What we know now, and what we want to find</h2>
-    <p>Both problems ask the same question at bigger sizes: how high does the ceiling go when the designer gets more room? A larger square contains every smaller design, since its extra pixels can stay glass, so the ceiling can only stay level or rise. For the LDOS problem we now have certified ceilings at four sizes, so the growth curve itself is measured. For the mode converter, real designs show the gain from more room, but the larger squares' own ceilings are still open.</p>
+    <p>Both problems ask the same question at bigger sizes: how high does the ceiling go when the designer gets more room? A larger square contains every smaller design, since its extra pixels can stay glass, so the ceiling can only stay level or rise. Both growth curves are now measured with certified ceilings: four sizes for the LDOS problem and three for the mode converter. The larger mode-converter squares need two conditions on the design before any ceiling below 1 can be proven, and the figure states them.</p>
     <figure class="fig wide" id="fig-next">
       <div class="fig-bar"><span class="fig-label">Figure 5 · How the ceiling grows with room to design</span><button type="button" class="fig-expand" aria-expanded="false" aria-controls="fig-next">⛶ expand</button></div>
       <div class="fig-scroll">
-        <svg viewBox="0 0 900 350" role="img" aria-label="Two panels. Left: mode-converter purity against design square size: a certified bound at the original size, and binary designs at 4 and 9 times the area whose own bounds are still open. Right: LDOS emission speed-up at Im chi 1e-2 against square width, certified at 0.5, 1, 2 and 3 wavelengths and rising from 1.65 to 20.7, with 4 wavelengths running.">
+        <svg viewBox="0 0 900 350" role="img" aria-label="Two panels. Left: mode-converter purity against design square size, on a log scale of one minus purity: certified ceilings of 0.9771, 0.9963 and 0.99956 at 1, 4 and 9 times the area, against best designs of 0.9659, 0.9926 and 0.99867. Right: LDOS emission speed-up at Im chi 1e-2 against square width, certified at 0.5, 1, 2 and 3 wavelengths and rising from 1.65 to 20.7, with 4 wavelengths running.">
           <rect x="0" y="0" width="900" height="350" fill="#0b1117"/>
           <g font-family="IBM Plex Sans, sans-serif" font-size="14" font-weight="600" fill="#e3e8ee">
             <text x="70" y="30">Mode converter (G5a)</text>
             <text x="520" y="30">LDOS speed-up, Im χ = 1e-2 (G5b)</text>
           </g>
           <g stroke="#1c2630">
-            <line x1="70" y1="290" x2="430" y2="290"/><line x1="70" y1="244" x2="430" y2="244"/><line x1="70" y1="198" x2="430" y2="198"/><line x1="70" y1="152" x2="430" y2="152"/><line x1="70" y1="106" x2="430" y2="106"/><line x1="70" y1="60" x2="430" y2="60"/>
+            <line x1="70" y1="290" x2="430" y2="290"/><line x1="70" y1="230.4" x2="430" y2="230.4"/><line x1="70" y1="145.2" x2="430" y2="145.2"/><line x1="70" y1="60" x2="430" y2="60"/>
             <line x1="520" y1="290" x2="880" y2="290"/><line x1="520" y1="243.1" x2="880" y2="243.1"/><line x1="520" y1="181.2" x2="880" y2="181.2"/><line x1="520" y1="134.3" x2="880" y2="134.3"/><line x1="520" y1="87.4" x2="880" y2="87.4"/>
           </g>
           <g fill="#a3b2c0" font-family="IBM Plex Mono, monospace" font-size="11.5" text-anchor="end">
-            <text x="64" y="294">0.95</text><text x="64" y="248">0.96</text><text x="64" y="202">0.97</text><text x="64" y="156">0.98</text><text x="64" y="110">0.99</text><text x="64" y="64">1.00</text>
+            <text x="64" y="294">0.95</text><text x="64" y="234.4">0.99</text><text x="64" y="149.2">0.999</text><text x="64" y="64">0.9999</text>
             <text x="514" y="294">1×</text><text x="514" y="247">2×</text><text x="514" y="185">5×</text><text x="514" y="138">10×</text><text x="514" y="91">20×</text>
           </g>
           <g fill="#a3b2c0" font-family="IBM Plex Mono, monospace" font-size="11.5" text-anchor="middle">
-            <text x="130" y="310">20×20 px</text><text x="250" y="310">40×40 px</text><text x="370" y="310">60×60 px</text>
+            <text x="130" y="310">400 px</text><text x="250" y="310">1,560 px</text><text x="370" y="310">3,660 px</text>
             <text x="130" y="324">1× area</text><text x="250" y="324">4× area</text><text x="370" y="324">9× area</text>
             <text x="575" y="310">0.5 λ</text><text x="670" y="310">1 λ</text><text x="765" y="310">2 λ</text><text x="820.6" y="310">3 λ</text><text x="860" y="310">4 λ</text>
             <text x="575" y="324">400 px</text><text x="670" y="324">1,600</text><text x="765" y="324">6,400</text><text x="820.6" y="324">14,400</text>
           </g>
-          <text x="250" y="344" fill="#a3b2c0" font-family="IBM Plex Sans, sans-serif" font-size="12" text-anchor="middle">design square size</text>
+          <text x="250" y="344" fill="#a3b2c0" font-family="IBM Plex Sans, sans-serif" font-size="12" text-anchor="middle">design square size · purity on a log scale of 1 − purity</text>
           <text x="700" y="344" fill="#a3b2c0" font-family="IBM Plex Sans, sans-serif" font-size="12" text-anchor="middle">square width (both axes log scale)</text>
 
-          <rect x="95" y="60" width="70" height="98.3" fill="#2a1418"/>
-          <rect x="95" y="158.3" width="70" height="131.7" fill="#10201f"/>
-          <line x1="91" y1="158.3" x2="169" y2="158.3" stroke="#2dd4bf" stroke-width="3"/>
-          <circle cx="130" cy="216.9" r="6" fill="#e3e8ee"/>
-          <text x="172" y="162" fill="#5eead4" font-family="IBM Plex Mono, monospace" font-size="11">0.9786</text>
-          <text x="140" y="232" fill="#e3e8ee" font-family="IBM Plex Mono, monospace" font-size="11">0.9659</text>
-          <g fill="none" stroke="#2dd4bf" stroke-width="1.5" stroke-dasharray="5 4">
-            <rect x="215" y="62" width="70" height="84.5"/><rect x="335" y="62" width="70" height="15.6"/>
+          <g fill="#2a1418">
+            <rect x="95" y="60" width="70" height="201.2"/><rect x="215" y="60" width="70" height="133.7"/><rect x="335" y="60" width="70" height="55.3"/>
           </g>
-          <text x="250" y="96" fill="#5eead4" font-family="IBM Plex Mono, monospace" font-size="20" text-anchor="middle">?</text>
-          <circle cx="250" cy="146.5" r="6" fill="#e3e8ee"/>
-          <text x="262" y="166" fill="#e3e8ee" font-family="IBM Plex Mono, monospace" font-size="11">0.9812</text>
-          <circle cx="370" cy="77.6" r="6" fill="#e3e8ee"/>
-          <text x="382" y="98" fill="#e3e8ee" font-family="IBM Plex Mono, monospace" font-size="11">0.9964</text>
-          <line x1="70" y1="106" x2="430" y2="106" stroke="#ff8a9b" stroke-width="1.5" stroke-dasharray="6 4"/>
-          <text x="428" y="122" fill="#ff8a9b" font-family="IBM Plex Mono, monospace" font-size="11" text-anchor="end">example spec 99%</text>
+          <g fill="#10201f">
+            <rect x="95" y="261.2" width="70" height="28.8"/><rect x="215" y="193.7" width="70" height="96.3"/><rect x="335" y="115.3" width="70" height="174.7"/>
+          </g>
+          <g stroke="#2dd4bf" stroke-width="3">
+            <line x1="91" y1="261.2" x2="169" y2="261.2"/><line x1="211" y1="193.7" x2="289" y2="193.7"/><line x1="331" y1="115.3" x2="409" y2="115.3"/>
+          </g>
+          <g fill="#e3e8ee"><circle cx="130" cy="275.8" r="5.5"/><circle cx="250" cy="219.1" r="5.5"/><circle cx="370" cy="155.8" r="5.5"/></g>
+          <g font-family="IBM Plex Mono, monospace" font-size="11" fill="#5eead4">
+            <text x="172" y="265.2">0.9771</text><text x="292" y="197.7">0.9963</text><text x="412" y="119.3">0.99956</text>
+          </g>
+          <g font-family="IBM Plex Mono, monospace" font-size="11" fill="#e3e8ee">
+            <text x="140" y="279.8">0.9659</text><text x="260" y="223.1">0.9926</text><text x="380" y="159.8">0.99867</text>
+          </g>
+          <line x1="70" y1="230.4" x2="430" y2="230.4" stroke="#ff8a9b" stroke-width="1.5" stroke-dasharray="6 4"/>
+          <text x="428" y="246" fill="#ff8a9b" font-family="IBM Plex Mono, monospace" font-size="11" text-anchor="end">example spec 99%</text>
 
           <polygon points="575,256.3 670,199.6 765,118.2 820.6,85.1 820.6,290 575,290" fill="#10201f"/>
           <polyline points="575,256.3 670,199.6 765,118.2 820.6,85.1" fill="none" stroke="#2dd4bf" stroke-width="2.5"/>
@@ -329,7 +340,7 @@ footer { border-top: 2px solid var(--fg); padding-top: 14px; color: var(--muted)
           <text x="860" y="100" fill="#5eead4" font-family="IBM Plex Mono, monospace" font-size="10.5" text-anchor="middle">running</text>
         </svg>
       </div>
-      <figcaption><b>Left:</b> the Stanford mode converter. The teal line is the certified ceiling at the original size, the white dot the best known design, and red above the line is impossible. Binary designs at 4× and 9× the area reach 0.9812 and 0.9964, so more room clearly helps: the 9× square already clears a 99% spec, which is an example, not a measured requirement. Their own ceilings, the dashed boxes, are still open; each sits between its design and 1.0, and certifying them needs a proven trace bound first. <b>Right:</b> Princeton's LDOS problem at Im χ = 1e-2. Every teal point is a certified ceiling; the dark area under the line is the most any structure of that width could give. The ceiling grows from 1.65 at 0.5λ to 20.69 at 3λ, about 12× for 6× the width, and a real binary design reaches 3.49 of the 3.81 allowed at 1λ. 4λ is running. Designs at 2λ and 3λ have not been run yet.</figcaption>
+      <figcaption><b>Left:</b> the Stanford mode converter at λ/60. Each teal line is a certified ceiling, each white dot the best design found, and red above a line is impossible for that class of design. The vertical scale spreads out the last digits: each gridline is ten times closer to perfect purity. The 1× ceiling includes the per-pixel phase constraint. The 4× ceiling holds for designs that pass at least 10% of the straight waveguide's light. The 9× ceiling also requires stored energy at most 1,000 times the output power, which excludes strongly resonant designs. Without these conditions the only ceiling anyone can prove at 4× and 9× is the trivial 1. Binary 0/1 designs at 4× and 9× reach 0.9900 and 0.9964. The 99% line is an example spec, not a measured requirement. <b>Right:</b> Princeton's LDOS problem at Im χ = 1e-2. Every teal point is a certified ceiling; the dark area under the line is the most any structure of that width could give. The ceiling grows from 1.65 at 0.5λ to 20.69 at 3λ, about 12× for 6× the width, and a real binary design reaches 3.49 of the 3.81 allowed at 1λ. 4λ is running. Designs at 2λ and 3λ have not been run yet.</figcaption>
     </figure>
   </section>
 
@@ -384,7 +395,7 @@ footer { border-top: 2px solid var(--fg); padding-top: 14px; color: var(--muted)
       <div class="card"><div class="eyebrow">Published bounds checked</div><div class="big">2 of 2 off</div><p>Stanford's 0.981 is loose and carries a factor-of-2 error. Princeton's 1λ figure point sits below the certified optimum.</p></div>
       <div class="card"><div class="eyebrow">Frontier-size certificate</div><div class="big">≈ 50 min</div><p>Projected time to certify a 7λ bound (78,400 pixels) on one 768 GB machine. It reproduces every existing certificate exactly.</p></div>
     </div>
-    <p style="margin-top:14px">Also established: the certifier rejects every planted bad dual, a second independent certifier agrees with it, and every instance rebuilds byte-identically. Cloud spend so far is about $57.</p>
+    <p style="margin-top:14px">Also established: the certifier rejects every planted bad dual, a second independent certifier agrees with it, and every instance rebuilds byte-identically. The mode-converter ceilings at 4× and 9× the area solve on a 64-vCPU CPU machine in under 30 minutes each. Cloud spend so far is about $187.</p>
   </section>
 
   <section class="col">
@@ -394,7 +405,7 @@ footer { border-top: 2px solid var(--fg); padding-top: 14px; color: var(--muted)
       <table>
         <thead><tr><th>Target</th><th>Size</th><th>What would prove it</th><th>Status</th><th>Odds with iteration</th></tr></thead>
         <tbody>
-          <tr><td>G5a: Stanford problem beyond its published size</td><td class="mono">n ≈ 3,200 and 7,200</td><td>Certified bound at 4× and 9× the design area, stable under 2× grid refinement, above every known design</td><td><span class="chip warn">partial</span><span class="sub">2× resolution certified (0.97479). 4× and 9× area need a proven trace bound first.</span></td><td class="odds">60%</td></tr>
+          <tr><td>G5a: Stanford problem beyond its published size</td><td class="mono">n = 3,121 and 7,321</td><td>Certified bound at 4× and 9× the design area, stable under 2× grid refinement, above every known design</td><td><span class="chip ok">certified, with conditions</span><span class="sub">4×: 0.9963 for designs passing at least 10% of the light. 9×: 0.99956 when stored energy is also at most 1,000× the output. Purity alone has only the trivial ceiling 1 at these sizes. Halving the grid spacing moves the ceilings by 3e-5 to 5.5e-4.</span></td><td class="odds">done</td></tr>
           <tr><td>G4: low-loss LDOS bounds certified on GPU</td><td class="mono">n = 801</td><td>GPU within 1e-3 of the CPU reference at Im χ = 1e-1 through 1e-4</td><td><span class="chip ok">passed</span></td><td class="odds">done</td></tr>
           <tr><td>G5b: head-to-head with Princeton on their problem</td><td class="mono">n up to 14,400</td><td>Certified bounds at matched design sizes against their published values and run times</td><td><span class="chip ok">mostly done</span><span class="sub">1λ to 3λ certified at Im χ = 1e-2, 1λ at 1e-4. Low-loss 3λ stalled; fix in progress.</span></td><td class="odds">90%</td></tr>
           <tr><td>G6a: LDOS bound past Princeton's size, at Im χ = 1e-2</td><td class="mono">67,600 and 78,400 pixels</td><td>Interior-point solve on a big-memory GPU plus the dense in-memory certificate, after 4λ and 5λ on the way</td><td><span class="chip warn">4λ running</span><span class="sub">At today's speed 7λ is about 2 days on one H100 and doesn't fit its memory; a profile and an H200 or B200 decide the plan.</span></td><td class="odds">65%</td></tr>
