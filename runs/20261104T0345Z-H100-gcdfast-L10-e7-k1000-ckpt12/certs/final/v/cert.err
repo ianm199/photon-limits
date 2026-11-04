@@ -1,0 +1,11 @@
+[    0.17 s,   0.07 GB] operator built
+[    0.56 s,   0.36 GB] beta 0.0625: assembled K, n 628481, nnz 2745258
+[    0.88 s,   0.40 GB] symbolic analysis done
+[  103.31 s,   4.15 GB] beta 0.0625: no shift passed the inertia count
+[  103.63 s,   4.15 GB] beta 0.25: assembled K, n 628481, nnz 2745258
+[  206.78 s,   4.16 GB] beta 0.25: no shift passed the inertia count
+[  207.11 s,   4.16 GB] beta 0.015625: assembled K, n 628481, nnz 2745258
+[  309.79 s,   4.16 GB] beta 0.015625: no shift passed the inertia count
+[  310.12 s,   4.16 GB] beta 1: assembled K, n 628481, nnz 2745258
+[  412.49 s,   4.16 GB] beta 1: no shift passed the inertia count
+[  412.80 s,   4.16 GB] beta 0.00390625: assembled K, n 628481, nnz 2745258

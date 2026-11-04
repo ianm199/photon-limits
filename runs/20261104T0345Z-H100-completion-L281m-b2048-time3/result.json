@@ -1,0 +1,117 @@
+{
+ "n": 78962,
+ "N": 78961,
+ "supernodes": 2680,
+ "nnz_lower_Eprime": 5346807,
+ "nnz_full_Eprime": 10653992,
+ "per_row": 134.9,
+ "max_clique": 1189,
+ "symbolic_s": 18.87,
+ "argv": [
+  "--inst",
+  "/workspace/in/inst/field-sym-L281-imchi2.json",
+  "--out",
+  "/workspace/runs/20261104T0345Z-H100-completion-L281m-b2048-time3",
+  "--time-limit",
+  "1500",
+  "--device",
+  "gpu",
+  "--eps",
+  "2e-8",
+  "--x0",
+  "1000",
+  "--s0",
+  "1000",
+  "--relax",
+  "leaf",
+  "--mirror",
+  "--batch-solves",
+  "--inplace-schur",
+  "--block",
+  "2048",
+  "--max-iter",
+  "3"
+ ],
+ "source_row": "axis",
+ "mirror_mode": true,
+ "mirror": {
+  "blocks": [
+   {
+    "n": 39622,
+    "N": 39621,
+    "supernodes": 2680,
+    "nnz_lower_Eprime": 5346807,
+    "nnz_full_Eprime": 10653992,
+    "per_row": 134.9,
+    "max_clique": 1189
+   },
+   {
+    "n": 39340,
+    "N": 39621,
+    "supernodes": 2626,
+    "nnz_lower_Eprime": 5499994,
+    "nnz_full_Eprime": 10960648,
+    "per_row": 139.8,
+    "max_clique": 1183
+   }
+  ],
+  "asym_U": 1.8513208713494737e-06,
+  "asym_r": 1.7399423045602468e-07
+ },
+ "batch": [
+  {
+   "heights": 14,
+   "batched_supernodes": 2650,
+   "big_supernodes": 30,
+   "buckets": 61,
+   "clique_buckets": 9,
+   "big_cliques": 47
+  },
+  {
+   "heights": 14,
+   "batched_supernodes": 2595,
+   "big_supernodes": 31,
+   "buckets": 71,
+   "clique_buckets": 9,
+   "big_cliques": 54
+  }
+ ],
+ "iters": 3,
+ "wall_s": 222.1,
+ "final": {
+  "it": 2,
+  "pobj": 5.150735945951188,
+  "dobj": 104772.47536890331,
+  "pinf": 18384.439873762563,
+  "dinf": 8836177480.98005,
+  "gap": 0.9998921395296728,
+  "mu": 969817.129415893,
+  "wall": 152.66,
+  "schur_reg": 0.0,
+  "defect": 1.3749685541566053e-05,
+  "sigma": 0.8690916251664881,
+  "ap": 0.012814764113433972,
+  "ad": 0.024541044245118444,
+  "phase_s": {
+   "residuals": 0.614,
+   "chol_S": 0.0,
+   "inv_factor_X": 0.0,
+   "schur_build": 13.391,
+   "chol_schur": 4.355,
+   "pass_rhs": 5.503,
+   "pass_predictor": 14.026,
+   "step_X": 3.432,
+   "step_S": 6.653,
+   "pass_corrector": 6.182,
+   "backoff": 10.676
+  },
+  "iter_s": 64.832,
+  "peak_rss_gb": 8.784
+ },
+ "eta_dual_raw": 116114.74351034724,
+ "eta_best_raw": null,
+ "best_it": null,
+ "eta_primal": 7.406499335746508,
+ "y_sha256": "387c36097cd2f726e4f6eaad7e5b899b263adadbca0e3a784bbfe3151f234f37",
+ "done": true
+}

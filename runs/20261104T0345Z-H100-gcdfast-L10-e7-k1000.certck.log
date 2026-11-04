@@ -1,0 +1,4 @@
+Terminated
+Traceback (most recent call last):
+  File "<string>", line 2, in <module>
+IndexError: list index out of range

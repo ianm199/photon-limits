@@ -1,0 +1,3 @@
+/workspace/src/dolphindes/dolphindes/photonics/_base_photonics.py:322: UserWarning: If both ji and ei are specified then ji is ignored.
+  warnings.warn("If both ji and ei are specified then ji is ignored.")
+{"eta": 27.699096230864892, "best_eta": 27.686321972005455, "stop": "time_limit", "k": 597, "gcd_s": 231.5}

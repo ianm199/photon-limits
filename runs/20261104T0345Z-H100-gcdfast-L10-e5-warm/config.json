@@ -1,0 +1,1 @@
+{"predicted_s": 1300, "L": 10, "imchi": 1e-2, "time_limit_s": 1200, "host": "p5.4xlarge", "args": "--ls fast --inner newton --batch-mode modes --batch 15 --max-c 1000 --ckpt-s 300 --eps 1e-5 --init-d /workspace/runs/20261104T0345Z-H100-gcdfast-L10-e7-k1000/d_it0025.npy"}

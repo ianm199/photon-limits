@@ -38,5 +38,30 @@
     "usd_per_hr": 1.0060,
     "source": "aws pricing get-products AmazonEC2 OnDemand Linux Shared",
     "fetched": "2026-11-02"
+  },
+  "p5.4xlarge@us-east-1": {
+    "usd_per_hr": 6.8800,
+    "source": "aws pricing get-products AmazonEC2 OnDemand Linux Shared",
+    "fetched": "2026-11-04"
+  },
+  "p5.4xlarge@us-east-2": {
+    "usd_per_hr": 6.8800,
+    "source": "aws pricing get-products AmazonEC2 OnDemand Linux Shared",
+    "fetched": "2026-11-04"
+  },
+  "p5.4xlarge@us-west-2": {
+    "usd_per_hr": 6.8800,
+    "source": "aws pricing get-products AmazonEC2 OnDemand Linux Shared",
+    "fetched": "2026-11-04"
+  },
+  "p5.4xlarge@eu-north-1": {
+    "usd_per_hr": 7.3616,
+    "source": "aws pricing get-products AmazonEC2 OnDemand Linux Shared",
+    "fetched": "2026-11-04"
+  },
+  "p5.4xlarge@eu-west-2": {
+    "usd_per_hr": 8.9440,
+    "source": "aws pricing get-products AmazonEC2 OnDemand Linux Shared",
+    "fetched": "2026-11-04"
   }
 }

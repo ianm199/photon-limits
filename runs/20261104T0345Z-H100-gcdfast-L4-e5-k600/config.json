@@ -1,0 +1,1 @@
+{"predicted_s": 240, "L": 4, "imchi": 1e-2, "time_limit_s": 240, "host": "p5.4xlarge", "args": "--ls fast --inner newton --batch-mode modes --batch 15 --max-c 600 --eps 1e-5"}

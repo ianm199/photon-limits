@@ -1,0 +1,14 @@
+{
+  "certified_objective": null,
+  "certified_physical_bound": null,
+  "certifier": {
+    "name": "certify",
+    "source_sha256": "5ef669548e1d32260310962b0537f56e026ec05991ed2d9f4f1eed649b92950d",
+    "version": "0.1.0"
+  },
+  "correction": null,
+  "mode": "sparse-ldos",
+  "physical_bound_direction": null,
+  "r_dependence": null,
+  "status": "refused: cannot read spec file: entity not found"
+}

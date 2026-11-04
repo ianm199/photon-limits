@@ -100,5 +100,9 @@ before an H100 is involved.
   dpotrf/dpotrs. `cupy.linalg.cholesky` copies its input, which does not fit
   when the Schur matrix is over a third of the card (7λ with `--mirror`: 49.5 GB).
   There is no copy to retry on, so a failed factorization stops the run.
+- `--block` sets how many right-hand-side columns each block solve carries. At 7λ
+  with `--mirror --inplace-schur`, 4096 runs out of memory in the Schur build and
+  2048 peaks at 78.8 GB of 80 (65 s per iteration on one H100); use 1536 or less
+  for a full run.
 - Threads: numpy and scipy each load their own OpenBLAS, so the thread count
   doubles. Keep `OMP_NUM_THREADS` at or below half the cores.
