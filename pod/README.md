@@ -18,7 +18,7 @@ run every 60 s from each run's trace.jsonl and config.json (`predicted_s`).
 |---|---|---|
 | BOUNDS_POD_SLOT | default | Independent pod name; state in pod/.secrets (gitignored) |
 | CAP_USD, MAX_PODS | 200, 8 | Spend cap over the ledger, live pod limit |
-| AWS_PROFILE, AWS_REGION | sandbox, us-east-1 | AWS account and region (bounds_pod.sh) |
+| BOUNDS_AWS_PROFILE, AWS_REGION | sandbox, us-east-1 | AWS profile and region (bounds_pod.sh); an inherited AWS_PROFILE is ignored, and each pod keeps the profile it was launched with |
 | BOUNDS_POD_OWNER | git user.email | Owner tag on AWS resources |
 | RUNPOD_API_KEY_FILE | ~/.config/runpod/api_key | Runpod key, read on every call and passed to curl on a pipe |
 

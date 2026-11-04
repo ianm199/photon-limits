@@ -20,7 +20,7 @@
 # `up` refuses when ledger.jsonl total, plus the full TTL cost of every other live slot, plus this pod's TTL cost
 # would pass CAP_USD (default 200).
 # TIME_LIMIT (seconds, default 600) bounds each `solve`. DISK_GB defaults to 100. BOUNDS_POD_OWNER sets the
-# Owner tag (default: git user.email); AWS_PROFILE and AWS_REGION default to sandbox and us-east-1.
+# Owner tag (default: git user.email); the AWS profile is sandbox unless BOUNDS_AWS_PROFILE names another (an inherited AWS_PROFILE is ignored); AWS_REGION defaults to us-east-1.
 # pod/watch.sh prints one status line per live run on every pod, every 60 s (`watch.sh --once` for a snapshot).
 set -euo pipefail
 
@@ -39,7 +39,7 @@ MAX_PODS="${MAX_PODS:-8}"
 LEDGER="${LEDGER:-$ROOT/ledger.jsonl}"
 RUNS="$ROOT/runs"
 PRICES="$HERE/prices.json"
-export AWS_PROFILE="${AWS_PROFILE:-sandbox}" AWS_REGION="${AWS_REGION:-us-east-1}"
+export AWS_PROFILE="${BOUNDS_AWS_PROFILE:-sandbox}" AWS_REGION="${AWS_REGION:-us-east-1}"   # an inherited AWS_PROFILE is ignored
 NAME="photonics-bounds-$SLOT"
 OWNER="${BOUNDS_POD_OWNER:-$(git -C "$ROOT" config user.email 2>/dev/null || echo unknown)}"
 TAGS="Key=Project,Value=photonics-bounds},{Key=Owner,Value=$OWNER},{Key=Slot,Value=$SLOT},{Key=Name,Value=$NAME"
@@ -138,7 +138,7 @@ case "${1:-}" in
     [[ -n "${INSTANCE_ID:-}" ]] && { echo "already up: $INSTANCE_ID (run down first)" >&2; exit 1; }
     preflight "$TYPE" "$TTL"
     : > "$STATE"
-    save AWS_REGION "$AWS_REGION"; save SLOT "$SLOT"
+    save AWS_PROFILE "$AWS_PROFILE"; save AWS_REGION "$AWS_REGION"; save SLOT "$SLOT"
     AMI=$(aws ssm get-parameter --name "$AMI_PARAM" --query Parameter.Value --output text)
     MYIP=$(curl -s https://checkip.amazonaws.com)
     VPC=$(aws ec2 describe-vpcs --filters Name=is-default,Values=true --query 'Vpcs[0].VpcId' --output text)

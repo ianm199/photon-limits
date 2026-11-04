@@ -129,8 +129,8 @@ watch_slot() {
     port=22; key="$STATE_DIR/pod_key$suffix"; kh="$STATE_DIR/known_hosts$suffix"
     ip="$(cat "$TMP/ip.$prov.$slot" 2>/dev/null || true)"
     if [[ -z "$ip" ]]; then
-      ip="$( ( set +u; source "$STATE_DIR/pod${suffix}.env"
-               AWS_PROFILE="${AWS_PROFILE:-sandbox}" AWS_REGION="${AWS_REGION:-us-east-1}" \
+      ip="$( ( set +u; unset AWS_PROFILE; source "$STATE_DIR/pod${suffix}.env"
+               AWS_PROFILE="${AWS_PROFILE:-${BOUNDS_AWS_PROFILE:-sandbox}}" AWS_REGION="${AWS_REGION:-us-east-1}" \
                aws ec2 describe-instances --instance-ids "$INSTANCE_ID" \
                  --query 'Reservations[0].Instances[0].PublicIpAddress' --output text 2>/dev/null ) )"
       [[ -n "$ip" && "$ip" != None ]] || { echo "$label  no public IP (aws lookup failed or instance stopped)"; return 1; }
