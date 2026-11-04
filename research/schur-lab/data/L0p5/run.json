@@ -1,0 +1,12 @@
+{
+ "instance": "instances/field/field-L0p5-imchi2.json",
+ "instance_sha256": "7d4061bcd98ead9c2c53b8a56ab01c6edeeab4b5670c6e880bbc583ec6eb0154",
+ "N": 400,
+ "n": 401,
+ "m": 801,
+ "relax": "cholmod",
+ "block": 512,
+ "supernodes": 40,
+ "perm_sha256": "ee6eecb3bd881666157c7703cbc71ccb42c86ea3b9f16d6a324ec291e93231b5",
+ "constraint_order": "rows 0..N-1: Re part of pixel k; N..2N-1: Im part of pixel k; 2N: t (normalization)"
+}

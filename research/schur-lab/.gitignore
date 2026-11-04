@@ -1,0 +1,4 @@
+# Saved Newton systems (M.npy, dense.npz, factors) run to GB; traces, results, certificates and costs stay small.
+data/*/it*/
+data/*/state.npz
+__pycache__/
