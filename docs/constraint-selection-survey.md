@@ -17,6 +17,10 @@ duals from certifying at 7λ and 10λ (docs/gcd-fast.md, "10λ"). In practice, a
 dense double-precision barrier stalls against the wall, and its duals certify worse
 than GCD's.
 
+**What works is a larger GCD cap.** At 4λ, one hour of fast GCD with the cap at 1,500
+certified 27.607937, 0.022% above the tight value. With the cap at 600 it certified
+27.677904 (+0.28%). See "Cap test at 4λ".
+
 1. **Every restricted dual is a full-problem dual.** Restricting the pixel multipliers to
    y = B z is the dual of aggregating the primal constraints to Bᵀ(A(X) − c) = 0.
    - Any z with A(Bz) ≻ 0 is a valid bound.
@@ -198,10 +202,13 @@ Tricks that transfer, in order of expected value:
 **Keep fast GCD as the engine. Spend effort on more and better columns, and on the
 certificate.**
 
-1. **More columns, cheaply.** At 3λ, fast GCD went from +0.75% at k = 300 to −0.027%
-   (against the tight certificate) at k = 1000 in the same 5 minutes (docs/gcd-fast.md).
-   Since the subspace sets the gap, raise the cap to 1,000–2,000 on the GPU and keep
-   the 15 cosine multiples per iteration.
+1. **More columns: tested, and it works.** At 4λ, one hour of fast GCD on an A10G at
+   15 constraints per iteration certified **27.607937** (+0.022%) with the cap at 1,500.
+   With the cap at 600 it certified 27.677904 (+0.28%). The runs match until the 600
+   cap binds at iteration 36, then the uncapped run pulls away; see "Cap test at 4λ".
+   That is the tightest 4λ GCD certificate so far (the previous best was 27.703616).
+   Make the default cap 1,500 or more, and size the budget by iterations: the gap
+   follows the number of iterations past about 35.
 2. **Leave barrier polish for the certificate as an open idea.** It would replace the
    ε objective shift, which cost 4.4% at 2λ and about 13% at 10λ. It needs two things
    first:
@@ -277,6 +284,30 @@ correction except where noted.
 | Pod GCD basis | fast GCD, 900 s, 4 threads | 28.146837; **certified 28.149551** (shift 1.2e-8, proof error 1.6e-13) | +1.99% | k = 291 |
 | Round 0 | restricted barrier from GCD's point | 28.0996 after 6 steps (not certified) | +1.80% | 184 s per step on 24 threads; stopped |
 
+### Cap test at 4λ (fast GCD, ε 1e-5, `--ls fast --inner newton --batch-mode modes`)
+
+AWS had no p5.4xlarge (H100) or g6e capacity in us-east-1, us-east-2 or us-west-2,
+so these ran on g5.2xlarge pods (one A10G each), one GPU process per pod. The A10G
+is 3–6× slower per iteration than the H100 (13 s early, about 50 s late). Every dual
+certified with no correction, `MARGIN=1e-4`. Gaps are against the tight 27.601784.
+
+| Run | Wall | Iterations | Constraints at end | Best certified | Above tight |
+|---|---:|---:|---:|---:|---:|
+| 15 per iteration, cap 600 | 20 min | 33 | 546 (cap not reached) | 27.818110 | +0.78% |
+| 15 per iteration, cap 1,000 | 20 min | 33 | 563 (not reached) | 27.800417 | +0.72% |
+| 15 per iteration, cap 2,000 | 20 min | 33 | 563 (not reached) | 27.807517 | +0.74% |
+| 31 per iteration, cap 600 | 17.5 min | 26 | 600 (binding from iteration 20) | 27.843164 | +0.87% |
+| 31 per iteration, cap 1,500 | 17.5 min | 24 | 761 (not reached) | 27.824706 | +0.81% |
+| 15 per iteration, cap 600 | 60 min | 69 | 600 (binding from iteration 36) | 27.677904 | +0.28% |
+| 15 per iteration, cap 1,500 | 60 min | 60 | 1,005 (not reached) | **27.607937** | **+0.022%** |
+
+- **The 20-minute runs could not test the cap.** None reached 600 constraints, and the
+  0.04% spread among them is run-to-run noise.
+- **31 per iteration is no better than 15 at the same wall time.**
+- **In the 60-minute pair, the runs track each other until the cap binds.** At
+  iteration 51 the capped run stood at 27.713 and the uncapped one at 27.629. The
+  uncapped run did fewer iterations (60 against 69) and still ended 0.25% tighter.
+
 ## Files and runs
 
 - research/cgen/gcd_basis.py, research/cgen/rip.py, research/cgen/pod_chain.sh.
@@ -290,6 +321,11 @@ correction except where noted.
   runs/20261104T0355Z-c8a.16xlarge-cgen-L1-*, runs/20261104T0425Z-c8a.16xlarge-cgen-*.
   P.npy and state.npz are not committed (up to 60 MB each). Rebuild them with
   gcd_basis.py under the same seed.
-- Spend: $4.49. AWS c8a.16xlarge slot cgen ran 1.29 h at $3.45/h and is down; the
-  ledger pod total is $192.41. Desktop runs used $0. They stopped when Ian asked for a
-  pod.
+- Cap test runs: runs/20261104T1540Z-g5.2xlarge-gcdfast-L4-k{600,1000,2000}-eps1e-5,
+  runs/20261104T1645Z-g5.2xlarge-gcdfast-L4-b31-k{600,1500}-eps1e-5,
+  runs/20261104T1750Z-g5.2xlarge-gcdfast-L4-long-k{600,1500}-eps1e-5.
+- Spend: $9.79 in all, every pod down.
+  - Survey and falsifier: AWS c8a.16xlarge slot cgen, 1.29 h, $4.49.
+  - Cap test: g5.2xlarge slots gcdk (1.88 h, $2.27), gcdk1 (1.19 h, $1.46) and gcdk2
+    (1.28 h, $1.57).
+  - Desktop runs used $0. They stopped when Ian asked for a pod.

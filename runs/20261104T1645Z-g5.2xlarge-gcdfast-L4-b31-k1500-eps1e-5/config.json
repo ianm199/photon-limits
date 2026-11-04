@@ -1,0 +1,1 @@
+{"predicted_s": 1050, "L": 4, "imchi": 1e-2, "threads": 4, "time_limit_s": 1050, "args": "--gpu --ls fast --inner newton --batch-mode modes --batch 31 --max-c 1500 --eps 1e-5"}
