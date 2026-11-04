@@ -1,0 +1,45 @@
+{
+  "block_sizes": [
+    678,
+    -679
+  ],
+  "blocks": [
+    {
+      "assembly_err": 1.4073813284587957e-12,
+      "est": 9.99995801136414e-10,
+      "kind": "sdp",
+      "lower_bound": 9.983825074648573e-10,
+      "n": 678,
+      "remainder": 0.0,
+      "residual_F": 1.4149148960730293e-13,
+      "shift": 9.9993441757502e-10,
+      "shift_err": 3.037292096560241e-15,
+      "slices": 4,
+      "sum2_err": 1.2282096221005479e-26,
+      "w": 21
+    },
+    {
+      "est": 0.0,
+      "exact": true,
+      "kind": "lp",
+      "lower_bound": 0.0
+    }
+  ],
+  "c_nu": 100000000.0,
+  "certified_objective": 0.9961367483552782,
+  "certified_physical_bound": 0.9961367483552782,
+  "correction": {
+    "applied": false
+  },
+  "lambda_min_lower": 0.0,
+  "m": 1695,
+  "nu": 1695,
+  "parse_s": 0.56,
+  "raw_objective": 0.9961367483552782,
+  "sdpa": "runs/20261104T001500Z-desktop-modeconv-broadband/bb-d2-n20-k2.dat-s",
+  "sha256": "a3502b3d76ce27d612e8ce20e16d95eb1a420783e9180587159a91c5d6dc3d1e",
+  "status": "certified",
+  "wall_s": 1.28,
+  "y": "runs/20261104T001500Z-desktop-modeconv-broadband/bb-d2-n20-k2.y.npy",
+  "y_nu": 0.0
+}

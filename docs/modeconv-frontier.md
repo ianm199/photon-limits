@@ -356,6 +356,50 @@ So the 1 λ ceiling holds for a stated class: designs that pass at least τ of t
 waveguide's output and store at most M times their output power in polarization. Strongly
 resonant designs fall outside it, and their stored energy has no bound we can prove.
 
+## Can a broadband objective replace the cap? No
+
+The hope was that requiring performance over a band of frequencies would exclude high-Q designs
+by physics, since a resonance only works in a narrow band. It does not, and the reason is
+structural.
+
+**The formulation** (`research/modeconv/broadband.py`). One design θ is shared by K frequencies.
+Each frequency f has its own polarization and field x_f = (u_f, v_f, α_f), normalized to unit
+output at f, with that frequency's physics rows, phase equalities, normalization and floor.
+Every pair of frequencies f < g is tied, per pixel, by the shared θ:
+y_f,i z_g,i − y_g,i z_f,i = 0 and y_f,i conj(z_g,i) − z_f,i conj(y_g,i) = 0, real and imaginary
+parts, because y_f,i = θ_i z_f,i at every frequency. A real design satisfies them to 6e-17. The
+objective is band-averaged purity.
+
+**Why it cannot work.** The cross-frequency rows touch only the off-diagonal blocks X_fg. Take a
+single-frequency recession direction D_ff at one frequency, place it in that diagonal block, and
+put zeros everywhere else. That direction satisfies every row of the joint problem: its own
+block's rows by construction, and the coupling rows because it has no off-diagonal part. It also
+leaves every frequency's output, purity and floor unchanged, since D_ff has no excitation and no
+output. So the joint relaxation keeps the whole recession family. The same holds for any
+condition written through outputs, such as a worst-case objective or a per-frequency purity
+floor. The physics agrees: a near-bound mode couples weakly to the guide, so it stores large
+energy at one frequency without spoiling the scattering at that frequency or any other.
+
+**Falsifier, run.** 1 λ square at λ/10 (121 px), K = 2 (λ and λ/1.02), τ = 0.1, no cap: the
+solve stalls at 60 iterations with tr X = 5.5e9 and 7.5e9 in the two frequency blocks. The top
+eigenvector of X lies 100% in one block, with α² = 2e-20. That is exactly a single-frequency
+recession direction in one block. A K = 3 run did not fit the 2-minute desktop limit and was
+not run elsewhere; the argument above covers any K.
+
+**Control, certified.** Where the single-frequency set is bounded, the joint formulation behaves:
+on the 2/3 λ square at λ/20 (169 px), K = 2, τ = 0.1, the solve converges in 59 iterations with
+block traces 81 and 32. Both checkers certify a band-averaged purity ceiling of **0.99613675**
+over λ and λ/1.02, R-free with no correction. The single-frequency certificate on the same grid
+is 0.99671742, so asking for two frequencies lowers the ceiling by 5.8e-4.
+
+**Recommendation.** Keep the stored-energy cap, and describe it as what it is: a cap on how much
+energy a design stores per unit of output. That is a cap on the design's response time (its Q)
+and has an engineering meaning: a mode converter is meant to be fast and broadband, and nearly
+bound modes make it neither. Only a condition on stored energy itself can cut these directions,
+because they have no excitation and no output. Broadband objectives are still worth using where
+the problem is bounded: they tighten the ceiling, as the control shows.
+`runs/20261104T001500Z-desktop-modeconv-broadband`.
+
 ## Solver: what carried over from the emitter work
 
 - **Structured interior point: carried.** `ipm/sdpa_ipm.py` now takes constraints that live in

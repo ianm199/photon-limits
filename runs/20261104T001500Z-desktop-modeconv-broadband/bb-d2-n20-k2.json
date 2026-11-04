@@ -1,0 +1,12 @@
+{
+ "name": "bb-d2-n20-k2",
+ "sdpa_sha256": "a3502b3d76ce27d612e8ce20e16d95eb1a420783e9180587159a91c5d6dc3d1e",
+ "sha256": "a3502b3d76ce27d612e8ce20e16d95eb1a420783e9180587159a91c5d6dc3d1e",
+ "sense": {
+  "scale": 1.0,
+  "offset": 0.0
+ },
+ "identity_direction_index": 1695,
+ "note": "Band-averaged purity over the k_rel frequencies, one shared design. The last row is a trace row with placeholder R = 1e8; a certificate is a bound only with y_nu = 0 and correction.applied = false.",
+ "description": "research/modeconv/broadband.py --n 20 --d-size 2/3 --tau 0.1 --k-rel [1.0, 1.02]"
+}
