@@ -55,16 +55,18 @@ question a chip designer asks.
   inactive there, the certificate is **0.97706927** (R proven 65.9). The phase equality alone
   gave 0.9770677.
 - 2/3 λ at λ/20 (169 px) and τ = 0.1 certifies **0.99671742**, which is the `./check.sh` case.
-- **Resolution:** λ/20 and λ/30 squares have equal area. Their ceilings differ by 5.7e-7 at
-  τ = 0.1 and by 6.7e-4 at τ = 1 ("Resolution check"). An equal-area 2× pair does not exist on
-  these grids, so the floor ceilings are resolution-checked to about 1e-3.
+- **Resolution:** the 2× pair λ/30 → λ/60 moves the ceilings by −4.2e-4 (τ = 0.1) and −5.5e-4
+  (τ = 1), even though the λ/60 square is 2.6% larger. Equal-area λ/20 → λ/30 moves them by
+  −5.7e-7 and −6.7e-4 ("Resolution check"). The floor ceilings are converged to about 5e-4 to 1e-3.
+
+**The full 1,560 px grid (2/3 λ at λ/60) is certified:** **0.99629845** at τ = 0.1 and
+**0.99303377** at τ = 1, by both checkers. The best designs there are 0.99264 and 0.99044, so the
+gaps are 0.37 and 0.26 points. These needed a fix to the interior-point iteration: with a fixed
+centering exponent the solver drifted off the central path and crawled (200 iterations
+unconverged). SDPT3's adaptive exponent and step fraction converge in 79–84 iterations
+("The λ/60 crawl and its fix").
 
 **Where it stops.**
-- **1,560 px (2/3 λ at λ/60): not certified.** The relaxation is bounded there: tr X stays at
-  644. But the interior-point method loses centrality and crawls. After 200 iterations the
-  primal sits at 0.9423 and the dual at 1.0569. A certificate at that point (1.0569) is above
-  the trivial ceiling and worthless ("The λ/60 crawl"). The crawl already appears in some λ/40
-  instances. The fix belongs in the interior-point iteration.
 - **The 1 λ square needs a third condition, and it cannot be a law of physics.** A third family
   of unbounded directions survives the phase equality and the floor: unexcited, no output,
   lossless on aggregate. Real designs show it is physical. Maximizing stored polarization per
@@ -80,7 +82,7 @@ question a chip designer asks.
 | λ/20, 441 px | 0.1 | **0.99951025** | **0.99957198** | 0.99892 (40) |
 | λ/20 | 1 | **0.99947855** | **0.99955987** | 0.99867 (8.8) |
 | λ/30, 930 px | 0.1 | **0.99943964** | **0.99952783** | |
-| λ/30 | 1 | **0.99942456** | **0.99950235** | |
+| λ/30 | 1 | **0.99932348** | **0.99950235** | |
 | λ/60, 3,660 px | 0.1 | | **0.99955531** | 0.99867 (117) |
 
 The gaps to real designs are 0.06–0.09%, the tightest in this work. The ceilings rise with M
@@ -179,49 +181,72 @@ centered on the waveguide axis has an odd number of pixel rows. The effective si
 |---|---:|---|---:|---:|---:|
 | λ/20 | 169 | 0.650 × 0.650 | 0.4225 | **0.99671742** (89 it.) | **0.99425382** (62 it.) |
 | λ/30 | 380 | 0.633 × 0.667 | 0.4222 | **0.99671685** (62) | **0.99357895** (70) |
-| λ/40, side 0.63 | 625 | 0.625 × 0.625 | 0.3906 | **0.99727440** (200, not converged: relaxation in [0.99342, 0.99727]) | |
-| λ/40, side 2/3 | 729 | 0.675 × 0.675 | 0.4556 | **0.99712679** (97) | **0.99452305** (200, not converged: relaxation in [0.99419, 0.99453]) |
-| λ/60 | 1,560 | 0.650 × 0.667 | 0.4333 | not certified (crawl, 200) | not run |
+| λ/40, side 0.63 | 625 | 0.625 × 0.625 | 0.3906 | **0.99582496** (74) | |
+| λ/40, side 2/3 | 729 | 0.675 × 0.675 | 0.4556 | **0.99712679** (97) | **0.99447450** (68) |
+| λ/60 | 1,560 | 0.650 × 0.667 | 0.4333 | **0.99629845** (84, mirror-reduced) | **0.99303377** (79, mirror-reduced) |
 
-- **At equal area, 1.5× refinement moves the ceiling by 5.7e-7 at τ = 0.1 and by 6.7e-4 at
-  τ = 1.** λ/20 and λ/30 have the same area to 0.07%. Both moves are downward, as in the
-  published 1/3 λ square. So the floor ceilings are grid-converged to about 1e-3. The τ = 0.1
-  agreement alone would overstate that.
-- **The 2× pair, λ/20 against λ/40, cannot be made at equal area.** λ/40 allows 25 or 27 rows
-  against λ/20's 13 (26 would be needed). The 27-row square has 8% more area and a ceiling
-  4.1e-4 higher. The 25-row square crawled like the λ/60 case, so the bracket did not close.
+The λ/40 τ = 1 and side-0.63 rows and both λ/60 rows were solved with the adaptive step rules
+("The λ/60 crawl and its fix"). Under the old rule the side-0.63 and λ/40 τ = 1 runs stopped
+unconverged at 200 iterations, with certificates of 0.99727440 and 0.99452305.
+
+- **The 2× pair λ/30 → λ/60 moves the ceiling by −4.2e-4 at τ = 0.1 and −5.5e-4 at τ = 1.** The
+  λ/60 square has 2.6% more area, which on its own would raise the ceiling, so the grid effect is
+  at least that large. The floor ceilings are converged to about 5e-4 to 1e-3.
+- **At equal area, the 1.5× pair λ/20 → λ/30 moves the ceiling by −5.7e-7 at τ = 0.1 and −6.7e-4
+  at τ = 1.** λ/20 and λ/30 have the same area to 0.07%. The τ = 0.1 agreement alone would
+  overstate convergence.
+- **The 2× pair λ/20 → λ/40 brackets.** λ/40 allows 25 or 27 rows against λ/20's 13 (26 would be
+  needed). Interpolated linearly in the side, the two λ/40 squares give 0.99648 at λ/20's side
+  of 0.65, against 0.99672 at λ/20: −2.4e-4 for the 2× refinement.
 - For scale: in the published 1/3 λ square, λ/60 → λ/120 moved the purity-only bound by 0.004
   (docs/g5a-stanford-scaling.md), at equal area (20 and 40 rows).
 - Designs against the grid: the best λ/60 floor designs (0.99264 at τ = 0.1, 0.99044 at τ = 1)
   sit 0.0008 and 0.0017 below the best λ/30 designs, each evaluated by a forward solve on its
-  own grid. The λ/60 square has 2.6% more area.
+  own grid.
 
-## The λ/60 crawl (1,560 px)
+## The λ/60 crawl and its fix
 
-`ipm/sdpa_ipm.py` on the 1,560 px floor instance (τ = 0.1, n = 3,121, m = 4,682): primal and
-dual are feasible by iteration 48. After that, both step lengths stay at 0.005–0.08 for 150
-iterations, and the run ends at 200 iterations with gap 0.115 (primal 0.9423, dual 1.0569,
-tr X = 644). A start at x0 = 1 stalls at the same point. The 400 px λ/60 case crawls the same
-way but finishes: 207 iterations against 62 at λ/30.
+With a fixed centering exponent (σ = (μ_aff/μ)³), `ipm/sdpa_ipm.py` on the 1,560 px floor
+instance (τ = 0.1, n = 3,121, m = 4,682) reached primal and dual feasibility by iteration 48.
+After that, both step lengths stayed at 0.005–0.08 for 150 iterations. The run ended at 200
+iterations with gap 0.115 (primal 0.9423, dual 1.0569, tr X = 644). A start at x0 = 1 stalled at
+the same point. The 400 px λ/60 case crawled the same way but finished: 207 iterations against
+62 at λ/30.
 
 Mechanism, confirmed with `--centrality` (`research/modeconv/ipm_variants.py`, 400 px): the
-eigenvalues of X^½ S X^½ / μ spread from about 0.01 to 300 by iteration 45 and stay there. A
-centered iterate keeps them near 1. So the iterates leave the central path, and the Mehrotra
-steps cannot bring them back.
+eigenvalues of X^½ S X^½ / μ spread from about 0.01 to 300 by iteration 45 and stayed there. A
+centered iterate keeps them near 1. So the iterates left the central path, and the Mehrotra
+steps could not bring them back.
 
-Variants on 400 px λ/60 (`ipm/block_ipm.py`):
+**The fix is SDPT3's step rules,** now the only path in `ipm/sdpa_ipm.py` and
+`ipm/block_ipm.py` (`centering`, `step_fraction`):
 
-| Variant | Iterations | Result |
-|---|---:|---|
-| base (as `sdpa_ipm.py`) | 207 | 0.9770677472 |
-| pure centering step after a step below 0.1 | 159 | 0.9770677472 |
-| no second-order corrector after an affine step below 0.1 | 152 | 0.9770677472 |
+- the centering exponent is 1 after a short predictor step (min(ap, ad) < 1/√3), and
+  max(1, 3 min(ap, ad)²) otherwise, capped at 3 once μ <= 1e-6;
+- the fraction of the step to the boundary is 0.9 + 0.09 min(ap, ad) of the previous
+  iteration, in place of a fixed 0.95.
 
-Neither variant rescues 1,560 px. Both trigger in the first iterations there, where the first
-steps are already short, and the iterates never reach feasibility. The open options are a
-neighborhood-following safeguard that only starts once the iterates are feasible, the NT
-direction, and Gondzio centrality correctors. The 400 px case is the fast test (about 75 s on 8
-threads).
+After a short step, the solver centers more and steps more cautiously; after long steps it
+behaves as before.
+
+| Case | Old rule | Exponent rule only | Both rules |
+|---|---:|---:|---:|
+| 400 px, λ/60, τ = 0.1 | 207 | 87 | **61** (same 0.9770677472) |
+| 2/3 λ, λ/40 side 0.63, τ = 0.1 | 200, unconverged | | **67** |
+| 1 λ, λ/20, τ = 0.1, M = 100 | 300 | | **67** (same 0.99951025) |
+| 1 λ, λ/30, τ = 1, M = 100 | 300, unconverged | | **75** |
+| 2/3 λ, λ/40 side 2/3, τ = 1 | 200, unconverged | | **68** |
+| 2/3 λ, λ/60 (1,560 px), τ = 0.1 / 1 | 200, unconverged / not run | | **84 / 79** |
+
+The two earlier variants (pure centering after a short step, dropping the corrector after a
+short affine step) helped at 400 px (about 150 iterations) but broke 1,560 px, because they fired
+in the first iterations. They are removed. Centrality still spreads to about 190 at times under
+the new rules, but the steps stay at 0.6–1.0, so the iteration recovers.
+
+With the mirror split, the 1,560 px solves take 1.7–1.9 s per iteration on 32 threads of a
+c8a.16xlarge: 2.4–2.7 minutes per solve. `./check.sh` passes 11 of 11 with the new default.
+`runs/20261103T234500Z-desktop-modeconv-ipm-variants`,
+`runs/20261104T000000Z-c8a.16xlarge-modeconv-crawl-fix`.
 
 ## A third family at 1 λ: high-Q resonances, and the stored-energy cap
 
@@ -296,7 +321,7 @@ valid for every smaller M and larger τ), and for the λ/30 rows by one at τ = 
 | λ/20 (441 px) | 0.1 | **0.99951025** (R 1,412) | **0.99957198** (R 4,418) | **0.99965392** (R 34,483) | **0.99993764** (dual at stop; relaxation >= 0.99972) |
 | λ/20 | 1 | **0.99947855** (R 1,092) | **0.99955987** (R 4,099) | **0.99964622** (R 34,164) | |
 | λ/30 (930 px) | 0.1 | **0.99943964** | **0.99952783** | | |
-| λ/30 | 1 | **0.99942456** (300 it., relaxation in [0.99917, 0.99942]) | **0.99950235** | | |
+| λ/30 | 1 | **0.99932348** (75 it.; the old rule stopped at 300 with 0.99942456) | **0.99950235** | | |
 | λ/60 (3,660 px) | 0.1 | | **0.99955531** (158 it., mirror-reduced; R-free, trace bound not proven at this size) | | |
 
 Gaps to the best real designs in the class (all have S well below M):
@@ -377,6 +402,13 @@ both `certifier/` and `verify2/`. All ten agree to the last digit, all with no c
 - 1 λ at λ/20: τ = 0.1 with M = 100 and 1,000; τ = 1 with M = 1,000.
 - 1 λ at λ/30: τ = 0.1 with M = 100 and 1,000; τ = 1 with M = 1,000.
 
+A second batch, run on the pod after the step-rule fix, also agrees to the last digit for all
+five cases (`runs/20261104T000000Z-c8a.16xlarge-modeconv-crawl-fix/check/summary.jsonl`):
+
+- 2/3 λ at λ/60: τ = 0.1 and τ = 1.
+- 2/3 λ at λ/40: side 2/3 with τ = 1, and side 0.63 with τ = 0.1.
+- 1 λ at λ/30: τ = 1 with M = 100.
+
 `runs/20261103T230000Z-desktop-modeconv-second-check/summary.jsonl`.
 
 The 3,660 px certificate is checked on a c8a.16xlarge (0.26 h, $0.91). A fresh rebuild in the same
@@ -424,8 +456,14 @@ on a loaded desktop.
   - `runs/20261103T221500Z-desktop-modeconv-cap` (first capped 1 λ certificates, λ/20 designs with S)
   - `runs/20261103T223000Z-c8a.16xlarge-modeconv-cap` (λ/20 and λ/30 cap sweeps with trace proofs,
     3,660 px)
+  - `runs/20261103T230000Z-desktop-modeconv-second-check` and
+    `runs/20261103T234000Z-c8a.16xlarge-modeconv-second-check-3660` (verify2)
+  - `runs/20261103T234500Z-desktop-modeconv-ipm-variants` and
+    `runs/20261104T000000Z-c8a.16xlarge-modeconv-crawl-fix` (step-rule fix, 1,560 px, second checks)
 - Instance files are not kept. They rebuild from the commands above, and each run's
   `inst/*.json` holds the sha256 of the file it certified. The bytes depend on the Python
   environment: pod pip numpy against the desktop's pinned nix shell.
-- Pods: c8a.16xlarge 0.86 h $2.97, c8a.8xlarge 0.29 h $0.51, c8a.16xlarge 0.65 h $2.25 (the 1 λ
-  cap runs); $5.73 in all, ledger $178.08 including other sessions. No GPU.
+- Pods, all c8a CPU: 0.86 h $2.97 (floor runs), 0.29 h $0.51 (resolution), 0.65 h $2.25 (1 λ
+  cap runs), 0.26 h $0.91 (3,660 px verify2), 0.25 h $0.85 (step-rule fix and 1,560 px); $7.49 in
+  all. The ledger is at $180.77 including other sessions, a little over the $180 line, which Ian
+  allowed for CPU work. No GPU.

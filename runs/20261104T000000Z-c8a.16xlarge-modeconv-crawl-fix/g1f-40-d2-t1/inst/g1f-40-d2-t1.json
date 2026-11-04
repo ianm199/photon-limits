@@ -1,0 +1,52 @@
+{
+  "name": "g1f-40-d2-t1",
+  "description": "Upper bound on mode-conversion purity |c^H z_t|^2 / ||z_t||^2 over designs whose output power is at least tau = 1 of the straight waveguide's, for the 2D mode converter of Angeris, Diamandis, Vuckovic, Boyd (arXiv 2204.05243, Sec. 4.2): 1 x 1.6 wavelength domain, h = 1/40 (41 x 65 grid points), waveguide contrast 10 of width 1/4, 729-pixel design square of side 2/3 wavelength with contrast in [0, 10], mode-1 line source at x = 0, purity into mode 2 on the line x = 1.6. Corrected physics constraint (b_factor = 1). Rows: physics, per-pixel phase equalities, normalization tr(QX) = 1, floor X_aa <= K, trace row nu (tr X + LP slacks <= R).",
+  "source": "builder/modeconv_floor.py from builder/modeconv.py (PhysicalBounds.jl d211344, WaveOperators.jl 2a5c2f4)",
+  "sense": {
+    "scale": 1.0,
+    "offset": 0.0,
+    "note": "physical_bound = upper bound on purity over designs with transmission >= tau"
+  },
+  "identity_direction_index": 2190,
+  "expected": {
+    "value": null,
+    "source": ""
+  },
+  "formulation": {
+    "variables": "y_1..y_nd = lambda_i >= 0 (physics), y_nd+1..y_nd+729 free (phase equalities), y_nd+730 = lambda_Q (free, tr(QX) = 1), y_nd+731 = kappa >= 0 (floor X_aa <= K), y_last = mu >= 0 (trace row)",
+    "cap_row": "not included",
+    "phase_equality": "Im(conj(y_i) z_i) = u_i Im z_i - v_i Re z_i = 0 per pixel",
+    "sdp_variable": "X approximates x x^T with x = (y_re, y_im, alpha)",
+    "constraint_i": "x^T A_i x = y_i^2 + y_i (G_d y)_i - b_i y_i alpha <= 0",
+    "floor": "alpha^2 <= K = 1/(tau P_ref): a design at unit output power has alpha = 1/||z_t(theta)||, so every design with ||z_t(theta)||^2 >= tau P_ref satisfies it. P_ref is ||z_t||^2 of the straight waveguide.",
+    "trace_bound_R": 100000000.0,
+    "trace_bound_note": "R is not assumed: certify with --trace-dual from a dual of the -aux file, which proves tr(F_nu X) <= R over the rows without nu. Without it, a certificate is a bound only when y_nu = 0 and correction.applied = false.",
+    "embedding": "real coordinates [Re; Im]; theta relaxed independently per real coordinate",
+    "grid_points_per_wavelength": 40,
+    "design_side_wavelengths": 0.6666666666666666,
+    "design_pixels": 729,
+    "grid_dims": [
+      41,
+      65
+    ],
+    "b_scale": 256.0,
+    "b_factor": 1.0,
+    "tau": 1.0,
+    "P_ref": 2.000399583834029,
+    "K": 0.4999001239959111,
+    "phase_equalities": 729,
+    "cap": null
+  },
+  "dims": {
+    "m": 2190,
+    "block_sizes": [
+      1459,
+      -1460
+    ],
+    "nnz_entries": 6387505
+  },
+  "sha256": "90a8e1cf1b39fbadd0c121c46928cd1e34083281e4bc8dde88732274a4dd8629",
+  "sdpa_sha256": "90a8e1cf1b39fbadd0c121c46928cd1e34083281e4bc8dde88732274a4dd8629",
+  "file_bytes": 232755814,
+  "embedding": "Complex Hermitian H = A + iB is embedded as the real symmetric [[A, -B], [B, A]]; each eigenvalue of H appears twice."
+}

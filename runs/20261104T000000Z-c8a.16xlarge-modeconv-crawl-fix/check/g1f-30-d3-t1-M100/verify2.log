@@ -1,0 +1,47 @@
+/workspace/src/verify2/verify2.py:134: Pandas4Warning: The 'float_precision' argument is deprecated. Use the default float precision instead.
+  df = pd.read_csv(path, sep=r"\s+", header=None, skiprows=nlines, engine="c",
+{
+  "block_sizes": [
+    1861,
+    -1863
+  ],
+  "blocks": [
+    {
+      "assembly_err": 1.0267844366101196e-12,
+      "est": 1.0000386477664783e-09,
+      "kind": "sdp",
+      "lower_bound": 9.98863519694306e-10,
+      "n": 1861,
+      "remainder": 0.0,
+      "residual_F": 1.375447396964591e-13,
+      "shift": 1.0000285310425751e-09,
+      "shift_err": 6.821719625330185e-16,
+      "slices": 4,
+      "sum2_err": 5.203300906038704e-27,
+      "w": 21
+    },
+    {
+      "est": 0.0,
+      "exact": true,
+      "kind": "lp",
+      "lower_bound": 0.0
+    }
+  ],
+  "c_nu": 100000000.0,
+  "certified_objective": 0.9993234799878304,
+  "certified_physical_bound": 0.9993234799878304,
+  "correction": {
+    "applied": false
+  },
+  "lambda_min_lower": 0.0,
+  "m": 2794,
+  "nu": 2794,
+  "parse_s": 0.7,
+  "raw_objective": 0.9993234799878304,
+  "sdpa": "/workspace/runs/20261104T000000Z-c8a.16xlarge-modeconv-crawl-fix/check/g1f-30-d3-t1-M100/g1f-30-d3-t1-M100.dat-s",
+  "sha256": "2fb4c071d7ab64facb19444dd017b4367c7efd697e9ea7ca21528b824be8b711",
+  "status": "certified",
+  "wall_s": 9.23,
+  "y": "/workspace/runs/20261104T000000Z-c8a.16xlarge-modeconv-crawl-fix/g1f-30-d3-t1-M100/main/y.npy",
+  "y_nu": 0.0
+}

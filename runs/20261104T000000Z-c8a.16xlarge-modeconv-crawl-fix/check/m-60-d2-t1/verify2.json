@@ -1,0 +1,45 @@
+{
+  "block_sizes": [
+    3121,
+    -3122
+  ],
+  "blocks": [
+    {
+      "assembly_err": 2.2836276869446493e-13,
+      "est": 1.0000023735060512e-09,
+      "kind": "sdp",
+      "lower_bound": 9.997299398433564e-10,
+      "n": 3121,
+      "remainder": 5.0084202880631535e-26,
+      "residual_F": 4.03497612379355e-14,
+      "shift": 9.999987978699486e-10,
+      "shift_err": 1.4549665974937158e-16,
+      "slices": 4,
+      "sum2_err": 1.4419349542987847e-27,
+      "w": 20
+    },
+    {
+      "est": 0.0,
+      "exact": true,
+      "kind": "lp",
+      "lower_bound": 0.0
+    }
+  ],
+  "c_nu": 100000000.0,
+  "certified_objective": 0.9930337745773309,
+  "certified_physical_bound": 0.9930337745773309,
+  "correction": {
+    "applied": false
+  },
+  "lambda_min_lower": 0.0,
+  "m": 4683,
+  "nu": 4683,
+  "parse_s": 0.66,
+  "raw_objective": 0.9930337745773309,
+  "sdpa": "/workspace/runs/20261104T000000Z-c8a.16xlarge-modeconv-crawl-fix/check/m-60-d2-t1/m-60-d2-t1.dat-s",
+  "sha256": "edf07dec2ebee89187156d3bc89b105e2fd4a25e0942cd61c430139168f10e63",
+  "status": "certified",
+  "wall_s": 27.98,
+  "y": "/workspace/runs/20261104T000000Z-c8a.16xlarge-modeconv-crawl-fix/m-60-d2-t1/main/y.npy",
+  "y_nu": 0.0
+}
