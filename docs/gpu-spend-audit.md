@@ -1,6 +1,25 @@
 # GPU spend audit: which pods needed a GPU
 
-Repo: .. Read-only. Nothing launched, edited or committed.
+2026-11-04, written by a read-only audit of ledger.jsonl, HANDOFF.md, docs/ and runs/. The pod total
+was $207.56 at the time.
+
+## What the numbers mean
+
+The audit splits the $125 spent on GPU pods by what each run needed. About $98 went to work that
+needed a GPU: building and timing the GPU solvers, GPU-only code, and solves at 3λ and above. About
+$26 went to algorithm questions that a CPU could answer.
+
+The two numbers are not a GPU-against-CPU price for the same work. Running the $26 of work on a CPU
+pod at the same sizes would have cost more: about $60–65 (estimate below). From 2λ up the H100 is
+cheaper per answer than a CPU pod. A dense 2λ solve costs about $0.15 on an H100 and $3.30 on a
+c8a.16xlarge.
+
+The saving is in asking algorithm questions at 1λ on a CPU pod first. A 1λ solve takes minutes and
+costs cents. The most that would have saved is about $26, and only where 1λ settles the question.
+On 2026-11-04, 1λ CPU runs answered the main question twice: whether SDPT3's step rule cuts
+iterations ("Step rule" in docs/l1-ldos-route.md), and what causes the low-loss crawl ("Low-loss
+primal crawl"). One 2λ CPU run each then confirmed the result and found where refinement stops
+working. HANDOFF "Loop discipline" now says to start there.
 
 ## Headline
 

@@ -112,6 +112,7 @@ Measured on 2026-11-03 across five sessions: in a typical 2-hour session, 25–3
 - **The desktop is shared** and usually sits at load 15–20 on 32 cores. Runs over about 30 s go to a pod. Never leave multi-core background jobs on the desktop.
 - **One warm pod per session.** Set up the environment and cache instances once, then run every experiment on it through a job queue (the `ipm/bench_worker.py` pattern). A fresh pod costs 6–10 minutes of setup.
 - **Shrink before scaling.** Find the smallest case that shows the effect in seconds, and time each phase before optimizing. Full-size runs confirm; they don't explore.
+- **Algorithm questions start at 1λ on CPU.** Iteration counts, convergence, stalls and solver A/B go to a CPU pod at 1λ (minutes, cents) before any GPU run. A GPU pod is for GPU timings, GPU-only code and solves at 2λ and up, where it is cheaper per answer than CPU (docs/gpu-spend-audit.md).
 - **Predict, then stop.** Write `predicted_s`; a run past 2× its prediction is stopped and diagnosed from its trace, not waited on.
 
 ## Bench: how to prove a change
