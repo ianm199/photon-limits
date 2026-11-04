@@ -18,7 +18,7 @@ from fast_setup import setup
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("L", type=float); ap.add_argument("imchi", type=float); ap.add_argument("out")
-    ap.add_argument("--max-c", type=int, default=600)
+    ap.add_argument("--max-c", type=int, default=1500)
     ap.add_argument("--batch", type=int, default=15)
     ap.add_argument("--time-limit", type=float, default=90)
     ap.add_argument("--eps", type=float, default=0.0)

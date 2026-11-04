@@ -49,7 +49,7 @@ Canonical commands, from this directory:
         --eps 1e-10 --x0 1000 --s0 1000 --out RUN
 
     # Solve with fast GCD (CPU; --gpu on a GPU pod), then convert and certify its multipliers
-    DOLPHINDES_SRC=DIR gcd/py.sh gcd/fast.py 1 1e-2 RUN --ls fast --inner newton --max-c 600 --time-limit 60
+    DOLPHINDES_SRC=DIR gcd/py.sh gcd/fast.py 1 1e-2 RUN --ls fast --inner newton --time-limit 60
     MARGIN=1e-4 gcd/cert_local.sh RUN 1e-2 final
 
     # Mode converter, 2/3λ square at λ/30, transmission floor 0.1: build, solve, aux trace dual, certify
@@ -142,8 +142,8 @@ Suites: certifier-synth-herm, certifier-synth-ldos (SDPA path, synthetic n = 250
 Take the cost-optimized route, plus 3D at a fair price, and make the
 expensive route easy for anyone who wants to spend more.
 
-- **Default for large 2D:** Princeton's few-constraint method (GCD, about 200
-  constraints, `gcd/`) with our checker. It lands within 0.3–2% of the tight
+- **Default for large 2D:** Princeton's few-constraint method (GCD, `gcd/`, default
+  cap 1,500 constraints since 2026-11-04) with our checker. It lands within 0.3–2% of the tight
   ceiling at 2λ–4λ (`docs/gcd-calibration.md`) and costs dollars, not
   hundreds, at 7λ.
 - **Tight interior point (`ipm/`) has three jobs:** the ruler that measures how

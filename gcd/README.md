@@ -1,14 +1,15 @@
 # gcd: fast generalized constraint descent
 
 Princeton's few-constraint method (dolphindes GCD, arXiv 2504.10469) rebuilt for
-speed on CPU and GPU. It is the default route for large 2D bounds: about 200
-constraints land within 0.3–2% of the tight ceiling at 2λ–4λ. Method and results:
+speed on CPU and GPU. It is the default route for large 2D bounds. At 4λ, one hour
+with the default cap of 1,500 constraints certified 0.022% above the tight ceiling;
+a cap of 600 gave 0.28% (docs/constraint-selection-survey.md, "Cap test at 4λ"). Method and results:
 docs/gcd-fast.md; calibration against the tight IPM: docs/gcd-calibration.md.
 
 ## Public API
 
-    DOLPHINDES_SRC=DIR gcd/py.sh gcd/fast.py L IMCHI RUN --ls fast --inner newton --max-c 600 \
-        [--time-limit S] [--eps E] [--batch 15 --batch-mode modes] [--gpu]
+    DOLPHINDES_SRC=DIR gcd/py.sh gcd/fast.py L IMCHI RUN --ls fast --inner newton \
+        [--max-c 1500] [--time-limit S] [--eps E] [--batch 15 --batch-mode modes] [--gpu]
     MARGIN=1e-4 gcd/cert_local.sh RUN IMCHI final|best
 
 fast.py writes RUN/d.npy (the multiplier field), RUN/result.json and RUN/trace.jsonl.
