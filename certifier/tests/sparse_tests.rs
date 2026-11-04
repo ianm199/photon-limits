@@ -768,3 +768,271 @@ fn double_double_shift_search_matches_the_binary64_one() {
         assert!(a.proven, "seed {seed}: no proof at {sd:e}");
     }
 }
+
+/// The assembled, equilibrated saddle matrix at congruence weight `beta`
+/// with y_m set to `ym`, and its factorizer. None when equilibration
+/// refuses the matrix.
+fn saddle_at(
+    inst: &Inst,
+    y: &[f64],
+    ym: f64,
+    beta: f64,
+) -> Option<(
+    certify::sparse_bound::Saddle,
+    certify::sparse_bound::Factorizer,
+)> {
+    use certify::dense_assemble::Coefs;
+    use certify::sparse_bound::{Factorizer, Layout, assemble, equilibrate};
+    let spec = parse_sparse_spec(&std::fs::read(inst.sparse()).expect("spec")).expect("parse");
+    let mrows = helmholtz(&spec).expect("operator");
+    let mut coef = vec![-1.0];
+    coef.extend_from_slice(y);
+    let last = coef.len() - 1;
+    coef[last] = ym;
+    let co = Coefs::new(&spec.dense, &coef).expect("coefs");
+    let mut sad = assemble(&spec, &mrows, &co, beta).expect("assemble");
+    equilibrate(&mut sad).ok()?;
+    let lay = Layout {
+        ng: sad.ng,
+        nd: sad.nd,
+    };
+    let fz = Factorizer::new(&sad.k, &lay, &sad.pix_of, 2).expect("symbolic");
+    Some((sad, fz))
+}
+
+/// Eigenvalues of the assembled K~, ascending, by dense eigvalsh: an
+/// oracle independent of both factorizations, accurate to about n u ||K~||.
+fn saddle_eigenvalues(sad: &certify::sparse_bound::Saddle) -> Vec<f64> {
+    let n = sad.k.n;
+    let mut a = faer::Mat::<c64>::zeros(n, n);
+    for c in 0..n {
+        for q in sad.k.col_ptr[c]..sad.k.col_ptr[c + 1] {
+            let r = sad.k.row[q];
+            let v = sad.k.val[q];
+            a[(r, c)] = v;
+            a[(c, r)] = v.conj();
+        }
+    }
+    let mut ev = a
+        .self_adjoint_eigenvalues(faer::Side::Lower)
+        .expect("eigvalsh");
+    ev.sort_by(f64::total_cmp);
+    ev
+}
+
+/// y_m at the feasibility threshold of y0, by bisection on dense-ldos's
+/// eigenvalue estimate.
+fn threshold_ym(inst: &Inst, y0: &[f64]) -> f64 {
+    let m = y0.len();
+    let (mut lo, mut hi) = (y0[m - 1] / 1024.0, y0[m - 1]);
+    for _ in 0..60 {
+        let mid = 0.5 * (lo + hi);
+        if !(mid > lo && mid < hi) {
+            break;
+        }
+        if lambda_est(inst, y0, mid) < 0.0 {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    hi
+}
+
+const ALL_BETAS: [f64; 5] = [0.0625, 0.25, 0.015625, 1.0, 0.00390625];
+
+/// The trust boundary, independent of how the shift search chooses: for
+/// duals whose K~ has more than rows(L) clearly negative eigenvalues (dense
+/// eigvalsh), no congruence weight and no shift, from far below the
+/// smallest grid shift to far above the largest, gives a proven attempt.
+/// For a strict dual, every proven attempt is above the assembly error, so
+/// skipping shifts at or below it never skips a proof.
+#[test]
+fn no_shift_or_beta_proves_an_infeasible_dual() {
+    use certify::sparse_bound::attempt;
+    let inst = build(0.01, 1100.0);
+    let y0 = strict_dual(&inst, 7);
+    let m = y0.len();
+    let t_star = threshold_ym(&inst, &y0);
+    let mut infeasible = 0;
+    let mut disagree = 0;
+    for rel in [0.5, 1e-3, 1e-7] {
+        let ym = t_star * (1.0 - rel);
+        for beta in ALL_BETAS {
+            let (sad, fz) = saddle_at(&inst, &y0, ym, beta).expect("equilibrated");
+            let ev = saddle_eigenvalues(&sad);
+            let tol = 1e-11 * sad.scale;
+            if ev[sad.m_c] >= -tol {
+                eprintln!(
+                    "rel {rel:e}, beta {beta}: extra eigenvalue {:e} not clear",
+                    ev[sad.m_c]
+                );
+                continue;
+            }
+            infeasible += 1;
+            let sigma_min = sad.scale * (2.0f64).powi(-52);
+            let mut shifts: Vec<f64> = (4..=64)
+                .step_by(2)
+                .map(|e| sad.scale * (2.0f64).powi(-e))
+                .collect();
+            shifts.extend([
+                sigma_min,
+                sigma_min / 16.0,
+                sad.err_norm,
+                sad.err_norm * (1.0 + 1e-6),
+                -ev[sad.m_c],
+                -ev[sad.m_c] * 0.999,
+                -ev[sad.m_c] * 1.001,
+            ]);
+            for s in shifts {
+                let dd = attempt(&sad, &fz, s, true).expect("attempt");
+                let b64 = attempt(&sad, &fz, s, false).expect("attempt");
+                if let (Some(d), Some(b)) = (&dd, &b64)
+                    && (d.negatives <= sad.m_c) != (b.negatives <= sad.m_c)
+                {
+                    disagree += 1;
+                }
+                assert!(
+                    !dd.as_ref().is_some_and(|a| a.proven),
+                    "rel {rel:e}, beta {beta}: proven at sigma {s:e} with extra eigenvalue {:e}",
+                    ev[sad.m_c]
+                );
+            }
+        }
+    }
+    eprintln!(
+        "infeasible (rel, beta) pairs: {infeasible}; binary64 and dd count disagreements: {disagree}"
+    );
+    assert_ge!(infeasible, 12);
+    for seed in [1, 3, 5] {
+        let y = strict_dual(&inst, seed);
+        for beta in ALL_BETAS {
+            let (sad, fz) = saddle_at(&inst, &y, y[m - 1], beta).expect("equilibrated");
+            let mut proven = 0;
+            for e in (4..=64).step_by(2) {
+                let s = sad.scale * (2.0f64).powi(-e);
+                if let Some(a) = attempt(&sad, &fz, s, true).expect("attempt")
+                    && a.proven
+                {
+                    proven += 1;
+                    assert!(
+                        s > sad.err_norm,
+                        "seed {seed}: proven at {s:e} <= assembly error"
+                    );
+                    assert!(a.total_err >= sad.err_norm);
+                }
+            }
+            assert_ge!(proven, 1);
+        }
+    }
+}
+
+/// The early stop: the double-double count at the smallest grid shift
+/// equals dense eigvalsh's count of eigenvalues of K~ below that shift,
+/// whenever no eigenvalue sits within eigvalsh's tolerance of it. So the
+/// stop fires on duals with a clear extra negative eigenvalue and never on
+/// duals that are clearly feasible at that beta. The assembly error exceeds
+/// the smallest shift, so an extra eigenvalue in [0, sigma_min) could not
+/// be proven at that beta either.
+#[test]
+fn early_stop_count_matches_dense_inertia() {
+    use certify::sparse_bound::negatives_dd;
+    let inst = build(0.01, 1100.0);
+    let y0 = strict_dual(&inst, 7);
+    let m = y0.len();
+    let t_star = threshold_ym(&inst, &y0);
+    let (mut stops, mut passes) = (0, 0);
+    let mut yms: Vec<f64> = vec![y0[m - 1], 0.5 * y0[m - 1], 0.0, -y0[m - 1]];
+    for k in [1, 4, 8] {
+        yms.push(t_star * (1.0 - 10f64.powi(-k)));
+        yms.push(t_star * (1.0 + 10f64.powi(-k)));
+    }
+    for ym in yms {
+        for beta in [0.0625, 1.0] {
+            let Some((sad, fz)) = saddle_at(&inst, &y0, ym, beta) else {
+                eprintln!("y_m {ym:e}, beta {beta}: equilibration refused");
+                continue;
+            };
+            let sigma_min = sad.scale * (2.0f64).powi(-52);
+            assert!(
+                sad.err_norm > sigma_min,
+                "assembly error {:e} below the smallest shift {sigma_min:e}",
+                sad.err_norm
+            );
+            let ev = saddle_eigenvalues(&sad);
+            let tol = 1e-11 * sad.scale;
+            if ev.iter().any(|&x| (x - sigma_min).abs() < tol) {
+                eprintln!(
+                    "y_m {ym:e}, beta {beta}: eigenvalue within {tol:e} of sigma_min, skipped"
+                );
+                continue;
+            }
+            let below = ev.iter().filter(|&&x| x < sigma_min).count();
+            let n = negatives_dd(&sad, &fz, sigma_min)
+                .expect("dd")
+                .expect("dd factors");
+            assert_eq!(n, below, "y_m {ym:e}, beta {beta}");
+            if n > sad.m_c {
+                stops += 1;
+            } else {
+                passes += 1;
+            }
+        }
+    }
+    eprintln!("early stop: {stops} clear excesses, {passes} clear passes");
+    assert_ge!(stops, 6);
+    assert_ge!(passes, 4);
+}
+
+/// Extreme y_nu values, all infeasible, pushed through the early stop and
+/// the correction: each is refused, or certified through a correction at a
+/// y' that dense-ldos proves directly with the same objective.
+#[test]
+fn extreme_y_nu_through_the_early_stop() {
+    let inst = build(0.01, 1100.0);
+    let y0 = strict_dual(&inst, 5);
+    let m = y0.len();
+    let (mut certified, mut refused) = (0, 0);
+    let t_star = threshold_ym(&inst, &y0);
+    let cases = [
+        t_star * 1e-3,
+        t_star * 1e-9,
+        t_star * (2.0f64).powi(-60),
+        -t_star,
+        -1e3 * t_star,
+        0.0,
+        -0.0,
+        5e-324,
+        -1e200,
+    ];
+    for ym in cases {
+        let mut y = y0.clone();
+        y[m - 1] = ym;
+        let s = sparse(&inst, &y, 2);
+        if s.status() != "certified" {
+            assert_starts_with!(s.status(), "refused: ", "y_nu {ym:e}");
+            eprintln!("y_nu {ym:e}: {}", s.status());
+            refused += 1;
+            continue;
+        }
+        certified += 1;
+        assert!(applied(&s), "y_nu {ym:e}: certified unchanged");
+        assert!(
+            s.json["proof"].get("inertia_excess").is_some(),
+            "y_nu {ym:e}: no early stop on an infeasible dual"
+        );
+        let yc = y_corrected(&s, &y);
+        let d = dense(&inst, &yc);
+        assert_eq!(d.status(), "certified", "y_nu {ym:e}");
+        assert!(
+            !applied(&d),
+            "y_nu {ym:e}: dense-ldos needs a correction at y'"
+        );
+        assert_eq!(
+            s.json["certified_objective"], d.json["certified_objective"],
+            "y_nu {ym:e}"
+        );
+    }
+    eprintln!("extreme y_nu: {certified} certified, {refused} refused");
+    assert_ge!(certified, 3);
+}

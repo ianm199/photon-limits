@@ -529,3 +529,101 @@ bound there (5e-10 to 7.4e-9) is at or above these shifts.
 The new 10λ value needs its own independent review of this change before
 it is claimed.
 
+
+## Independent review of shift selection (2026-11-04)
+
+A second agent reviewed commits 1aedecf and 8374289 and tried to break
+them. It did not write the change.
+
+**Verdict: sound with caveats.** The change alters only which y' and σ are
+tried. A y' is still accepted only when `attempt(.., true)` at that same y'
+gives a double-double witness with at most m_c negative pivots and a total
+error bound below σ. The 10λ ε 1e-7 certificate reproduces bit for bit:
+**56.40340288924479**. The caveats cost proofs or correction size, never
+soundness.
+
+### What was checked
+
+- **The early stop.** `negatives_dd` returns a count and nothing else. The
+  excess only sets `excess` for the JSON and breaks out of the β loop with
+  no proven attempt, so `prove` returns a failure. In the correction a
+  failure moves the search to a larger t. Every accepted t is proven
+  directly, so a wrong stop costs a larger correction or a refusal.
+- **The doc's edge case.** Suppose K~ has m_c + 1 eigenvalues below σ_min
+  and the last one, λ*, is positive. A witness with at most m_c negative
+  pivots at σ > λ* has ‖R‖ ≥ σ − λ*. A proof at any σ then needs the
+  assembly error below λ* < σ_min. The assembly error exceeds σ_min in every
+  case measured: 3.2e-13 against 3.65e-16 at 10λ, and every one of 18
+  saddles in `early_stop_count_matches_dense_inertia`. So that β could not
+  be proven. Another β could still be, as the doc says.
+- **`shift_dd`.** It returns a shift and nothing else. The proof loop then
+  calls `attempt(&sad, f, σ, true)`, which factors fl(K~ − σI) afresh and
+  computes its own residual. No witness, count or bound from the selection
+  reaches `Attempt`. Both searches use the same `sad`, assembled at the
+  coefficient vector being proven.
+- **Skipping σ ≤ assembly error.** `total_err` is (err_norm + e_shift +
+  residual)(1 + 4u), each term nonnegative, so `proven` already needs
+  σ > err_norm. The skip removes only attempts that cannot pass. A NaN
+  err_norm skips nothing and the attempt fails on its own.
+- **The correction.** `run` is unchanged by 1aedecf. The accepted y_nu' is
+  round_up(y_nu + t), the proof ran at exactly that coefficient, and the
+  certified objective is raw + c_nu (y_nu' − y_nu) in exact rationals. In
+  the re-run, c_nu y_nu' = 1e11 × 6.052001746270043e-10 = 60.520017462700431,
+  the reported certified objective.
+- **Refusals.** NaN and ±Inf entries of y are refused by `parse_dual`
+  (existing `refusals` and `badly_scaled_...` tests, both pass). Errors from
+  `negatives_dd` other than a failed factorization propagate and refuse,
+  as `attempt` does.
+
+### Findings
+
+| # | Severity | Finding | Evidence |
+|---|---|---|---|
+| 1 | Low | The early stop trusts the double-double count at σ_min ≈ 2.2e-16 · scale. The doc's exactness argument uses the ~3e-22 backward error measured near σ ≈ 1e-8. At σ_min the unpivoted growth, of order 1/σ, can be about 1e8 larger, so the count there carries no exactness guarantee. A wrong excess stops a search that might have succeeded. A wrong pass reaches the witness, which decides. Either way only completeness is at stake. Near the threshold this can make the correction larger than needed. | On the small instance the count at σ_min equals dense eigvalsh's count in all 14 clear cases (`early_stop_count_matches_dense_inertia`). At 10λ every excess is exactly m_c + 1, consistent with the one extra eigenvalue in [−1e-7, −1e-8) found by `shift_probe`. |
+| 2 | Low | The pipeline tests do not exercise acceptance apart from selection. Planting `negatives > sad.m_c + 1` in `attempt` passes `threshold_duals_just_inside_and_outside` and `inertia_excess_ends_the_shift_search`, because the search only hands the witness shifts whose counts already pass. | Mutation run on a scratch copy of HEAD. The new `no_shift_or_beta_proves_an_infeasible_dual` fails on it: "rel 1e-3, beta 0.0625: proven at sigma 2.51e-5 with extra eigenvalue −9.35e-7". |
+| 3 | Info | When the chosen σ is at or below the assembly error, that β ends with no log line and no `shifts` entry. | `prove`, the `let Some(a) = proof_attempt else { continue }` branch. |
+| 4 | Info | Duals with y_nu ≤ 0 or y_nu = 5e-324 are refused with "equilibration left the normal range" before the correction runs, so the correction cannot rescue them. This predates the change, and refusing is sound. | `extreme_y_nu_through_the_early_stop`: 6 of 9 cases refused this way or by an exhausted correction (y_nu = −1e200); 3 certified. |
+| 5 | Info | "The 9 failed attempts cost 11 s each, and the 4 proofs 66 s each" fits the ε 1e-5 run only. The ε 1e-7 run has 10 failed correction attempts and 3 proofs, plus the failed first proof. | `grep` of both cert.err files: e7-it25 has 11 excess lines and 3 proofs; e5w-it7 has 10 and 4. |
+
+### Re-certification
+
+The certifier binary was built from HEAD (2368019; the certifier source is
+unchanged since 1aedecf), source sha256 f4f4a005…. It ran alone on the
+desktop, 16 threads, nice 15, on runs/20261104T0550Z-desktop-shift-selection/e7-it25
+(spec afd77959…, y f7ce3cb2…).
+
+| Case | Certified physical bound | y_nu raised by | σ | Proof error | Attempts | Wall | Peak RSS |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 10λ GCD ε 1e-7, iteration 25 | 56.40340288924479 | 1.01% (t 6.070121494394811e-12) | 4.5565400183619957e-10 | 6.902444596797531e-13 | 13 | 316.7 s | 10.9 GB |
+
+The certificate JSON equals the committed cert.json apart from timing. The
+log equals the committed cert.err line for line apart from timestamps.
+
+### Gates
+
+| Gate | Result |
+|---|---|
+| `cargo test --release` in certifier/ | All pass, sparse_tests 12 (3 new). The ignored data tests `real_l0p5_operator_matches_dense_g` and `l2_imchi4_slack_near_the_rounding_term` pass with `--ignored`. |
+| `./check.sh` | 11 of 11 checks pass in 68 s. |
+
+### New tests
+
+All in `tests/sparse_tests.rs`.
+
+- `no_shift_or_beta_proves_an_infeasible_dual`: duals at y_m = t*(1 − rel),
+  rel 0.5, 1e-3 and 1e-7, where dense eigvalsh of K~ shows an extra
+  eigenvalue below −1e-11 · scale (15 of 15 (rel, β) pairs). For all five
+  β, `attempt(.., true)` at 31 grid shifts from scale 2^-4 to 2^-64 plus
+  σ_min, σ_min/16, the assembly error and the extra eigenvalue's magnitude
+  is never proven. For three strict duals every proven shift is above the
+  assembly error. It found no σ where the binary64 and double-double counts
+  disagree on this instance, so the dd-only path is covered by the trust
+  boundary rather than by a planted disagreement.
+- `early_stop_count_matches_dense_inertia`: the double-double count at σ_min
+  equals the dense count of eigenvalues below σ_min whenever none lies within
+  1e-11 · scale of it; 8 clear excesses, 6 clear passes. The assembly error
+  exceeds σ_min on every saddle.
+- `extreme_y_nu_through_the_early_stop`: y_nu at t* · 1e-3, 1e-9, 2^-60,
+  −t*, −1e3 t*, ±0, 5e-324 and −1e200. Each is refused, or certified
+  through a correction with an early stop recorded, at a y' that dense-ldos
+  proves directly with the same objective.
