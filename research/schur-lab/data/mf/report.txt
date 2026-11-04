@@ -1,0 +1,205 @@
+
+### Spectrum of M and of its Jacobi scaling
+
+| size | it | role | cond M | cond Jacobi | cond Jacobi after removing the top 9 | top 25 | bottom 25 | both 25 |
+|---|---|---|---|---|---|---|---|---|
+| L0p5 | 1 | it=1 | 1.4e+02 | 3.6e+02 | 2.3e+01 | 2.2e+01 | 1.7e+01 | 1.1e+00 |
+| L0p5 | 20 | it=20 | 1.9e+04 | 1.1e+04 | 4.6e+02 | 1.5e+02 | 1.8e+02 | 2.4e+00 |
+| L0p5 | 41 | gap<0.5 | 4.2e+04 | 3.4e+03 | 1.8e+02 | 6.9e+01 | 1.7e+02 | 3.4e+00 |
+| L0p5 | 47 | gap<0.01 | 2.9e+04 | 7.4e+03 | 9.1e+01 | 4.4e+01 | 1.5e+03 | 8.7e+00 |
+| L0p5 | 53 | gap<1e-06 | 1.6e+09 | 2.5e+08 | 2.4e+02 | 1.2e+02 | 5.7e+07 | 2.7e+01 |
+| L0p5 | 56 | final | 1.2e+11 | 3.3e+10 | 3.0e+02 | 1.4e+02 | 7.0e+09 | 3.1e+01 |
+| L1 | 1 | it=1 | 1.1e+02 | 2.6e+02 | 2.1e+01 | 1.7e+01 | 1.8e+01 | 1.2e+00 |
+| L1 | 20 | it=20 | 1.9e+06 | 4.9e+04 | 7.4e+03 | 2.3e+03 | 2.3e+02 | 1.1e+01 |
+| L1 | 37 | gap<0.5 | 9.8e+07 | 1.5e+06 | 2.1e+05 | 4.3e+04 | 1.1e+03 | 3.2e+01 |
+| L1 | 48 | gap<0.01 | 3.4e+07 | 1.8e+07 | 1.9e+06 | 5.3e+04 | 8.0e+04 | 2.3e+02 |
+| L1 | 59 | gap<1e-06 | 7.4e+11 | 5.5e+11 | 7.8e+10 | 2.0e+06 | 7.2e+08 | 2.6e+03 |
+| L1 | 61 | final | 6.4e+13 | 5.0e+13 | 6.6e+12 | 2.0e+06 | 6.0e+10 | 2.4e+03 |
+| L1p5 | 20 | it=20 | 1.2e+06 | 4.6e+04 | 1.4e+04 | 5.0e+03 | 1.6e+02 | 1.7e+01 |
+| L1p5 | 57 | gap<0.01 | 1.0e+08 | 4.0e+07 | 7.6e+06 | 9.7e+05 | 5.8e+03 | 1.4e+02 |
+| L1p5 | 66 | gap<1e-06 | 4.9e+13 | 3.1e+13 | 3.6e+12 | 3.2e+09 | 4.3e+09 | 4.5e+05 |
+| L1p5 | 68 | final | 1.7e+15 | 8.8e+14 | 1.0e+14 | 2.1e+09 | 1.7e+11 | 4.1e+05 |
+
+### PCG iterations, L0p5, corr right side, rule op (NC: target not reached in the cap)
+
+| it | role | gap | pinf | none | diag | bj2 | bj4 | bj8 | nys10 | nys50 | nys200 | nys50q1 | struct3 | struct6 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | it=1 | 1.0e+00 | 1.3e+03 | 7 | 6 | 6 | 7 | 8 | 6 | 7 | 6 | 5 | 4 | 4 |
+| 20 | it=20 | 1.0e+00 | 4.1e+02 | 36 | 28 | 27 | 31 | 31 | 24 | 17 | 12 | 12 | 13 | 9 |
+| 41 | gap<0.5 | 4.0e-01 | 7.1e-12 | 123 | 62 | 81 | 91 | 87 | 49 | 35 | 28 | 27 | 24 | 18 |
+| 47 | gap<0.01 | 6.0e-03 | 1.1e-11 | 423 | 93 | 136 | 181 | 155 | 54 | 40 | 34 | 37 | 30 | 22 |
+| 53 | gap<1e-06 | 4.2e-07 | 9.6e-12 | 2100 | 457 | NC | NC | NC | 75 | 58 | 40 | 48 | 90 | 88 |
+| 56 | final | 3.3e-09 | 1.2e-11 | 2194 | 632 | NC | NC | NC | 69 | 55 | 38 | 44 | 120 | 122 |
+
+### PCG iterations, L0p5, corr right side, rule rel8 (NC: target not reached in the cap)
+
+| it | role | gap | pinf | none | diag | bj2 | bj4 | bj8 | nys10 | nys50 | nys200 | nys50q1 | struct3 | struct6 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | it=1 | 1.0e+00 | 1.3e+03 | 17 | 13 | 12 | 14 | 17 | 14 | 12 | 12 | 11 | 11 | 11 |
+| 20 | it=20 | 1.0e+00 | 4.1e+02 | 71 | 46 | 53 | 62 | 65 | 39 | 29 | 21 | 21 | 23 | 17 |
+| 41 | gap<0.5 | 4.0e-01 | 7.1e-12 | 100 | 51 | 67 | 75 | 77 | 41 | 31 | 24 | 23 | 20 | 16 |
+| 47 | gap<0.01 | 6.0e-03 | 1.1e-11 | 393 | 91 | 130 | 177 | 155 | 53 | 39 | 33 | 35 | 29 | 21 |
+| 53 | gap<1e-06 | 4.2e-07 | 9.6e-12 | 2112 | 457 | NC | NC | NC | 75 | 58 | 40 | 48 | 90 | 88 |
+| 56 | final | 3.3e-09 | 1.2e-11 | 2329 | 675 | NC | NC | NC | 69 | 55 | 41 | 44 | 120 | 131 |
+
+### PCG iterations, L1, corr right side, rule op (NC: target not reached in the cap)
+
+| it | role | gap | pinf | none | diag | bj2 | bj4 | bj8 | nys10 | nys50 | nys200 | nys50q1 | struct4 | struct6 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | it=1 | 1.0e+00 | 3.3e+03 | 15 | 9 | 12 | 11 | 11 | 11 | 11 | 11 | 7 | 4 | 4 |
+| 20 | it=20 | 1.0e+00 | 5.9e+02 | 224 | 52 | 73 | 84 | 79 | 55 | 41 | 29 | 19 | 27 | 19 |
+| 37 | gap<0.5 | 3.3e-01 | 2.1e-10 | NC | 233 | NC | NC | NC | NC | NC | NC | 58 | 75 | 54 |
+| 48 | gap<0.01 | 8.0e-03 | 3.4e-10 | NC | 1098 | NC | NC | NC | NC | NC | NC | 197 | 103 | 59 |
+| 59 | gap<1e-06 | 7.1e-07 | 3.6e-10 | NC | NC | NC | NC | NC | NC | NC | NC | 428 | NC | 495 |
+| 61 | final | 9.4e-09 | 4.4e-10 | NC | NC | NC | NC | NC | NC | NC | NC | 397 | NC | NC |
+
+### PCG iterations, L1, corr right side, rule rel8 (NC: target not reached in the cap)
+
+| it | role | gap | pinf | none | diag | bj2 | bj4 | bj8 | nys10 | nys50 | nys200 | nys50q1 | struct4 | struct6 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | it=1 | 1.0e+00 | 3.3e+03 | 26 | 19 | 18 | 18 | 19 | 18 | 18 | 17 | 15 | 13 | 12 |
+| 20 | it=20 | 1.0e+00 | 5.9e+02 | 291 | 85 | 96 | 114 | 107 | 67 | 51 | 36 | 31 | 41 | 29 |
+| 37 | gap<0.5 | 3.3e-01 | 2.1e-10 | NC | 177 | 204 | 250 | 253 | 127 | 73 | 48 | 47 | 60 | 45 |
+| 48 | gap<0.01 | 8.0e-03 | 3.4e-10 | NC | 725 | 1128 | 1478 | 1423 | 527 | 192 | 139 | 152 | 83 | 49 |
+| 59 | gap<1e-06 | 7.1e-07 | 3.6e-10 | NC | NC | NC | NC | NC | NC | 494 | 233 | 364 | 412 | 443 |
+| 61 | final | 9.4e-09 | 4.4e-10 | NC | NC | NC | NC | NC | NC | 484 | 230 | 363 | 1428 | 1414 |
+
+### PCG iterations, L1p5, corr right side, rule op (NC: target not reached in the cap)
+
+| it | role | gap | pinf | diag | nys50q1 | nys200 | struct4 |
+|---|---|---|---|---|---|---|---|
+| 1 | it=1 | 1.0e+00 | 5.2e+03 | 15 | 13 | 14 | 8 |
+| 20 | it=20 | 1.0e+00 | 9.2e+02 | 80 | 34 | 38 | 45 |
+| 48 | gap<0.5 | 3.8e-01 | 2.0e-09 | NC | NC | NC | NC |
+| 57 | gap<0.01 | 6.8e-03 | 3.2e-09 | NC | NC | NC | NC |
+| 66 | gap<1e-06 | 3.8e-07 | 3.2e-09 | NC | NC | NC | NC |
+| 68 | final | 9.3e-09 | 7.7e-08 | NC | NC | NC | NC |
+
+### PCG iterations, L1p5, corr right side, rule rel8 (NC: target not reached in the cap)
+
+| it | role | gap | pinf | diag | nys50q1 | nys200 | struct4 |
+|---|---|---|---|---|---|---|---|
+| 1 | it=1 | 1.0e+00 | 5.2e+03 | 24 | 20 | 22 | 15 |
+| 20 | it=20 | 1.0e+00 | 9.2e+02 | 101 | 41 | 47 | 54 |
+| 48 | gap<0.5 | 3.8e-01 | 2.0e-09 | 213 | 79 | 73 | 111 |
+| 57 | gap<0.01 | 6.8e-03 | 3.2e-09 | 437 | 122 | 130 | 158 |
+| 66 | gap<1e-06 | 3.8e-07 | 3.2e-09 | NC | NC | NC | NC |
+| 68 | final | 9.3e-09 | 7.7e-08 | NC | NC | NC | NC |
+
+### PCG iterations, L2, corr right side, rule op (NC: target not reached in the cap)
+
+| it | role | gap | pinf | none | diag | nys50q1 |
+|---|---|---|---|---|---|---|
+| 1 | it=1 | 1.0e+00 | 7.2e+03 | 15 | 15 | 11 |
+
+### PCG iterations, L2, corr right side, rule rel8 (NC: target not reached in the cap)
+
+| it | role | gap | pinf | none | diag | nys50q1 |
+|---|---|---|---|---|---|---|
+| 1 | it=1 | 1.0e+00 | 7.2e+03 | 31 | 28 | 24 |
+
+### Cost of the predictor and corrector solves of one Newton step, in builds of M (rule op; 0.14 per M v, 0.09 per sketch vector; predictor taken equal to corrector where not run; refinement solves not counted)
+
+| size | it | role | direct (build + Cholesky) | diag | nys50q1 | nys200 | struct3 | struct4 | struct6 |
+|---|---|---|---|---|---|---|---|---|---|
+| L0p5 | 1 | it=1 | 1.05 | 1.7 | 10.5 | 19.7 | 1.3 |  | 1.3 |
+| L0p5 | 20 | it=20 | 1.05 | 5.9 | 11.2 | 20.4 | 3.2 |  | 2.1 |
+| L0p5 | 41 | gap<0.5 | 1.05 | 16.9 | 16.4 | 25.4 | 6.7 |  | 5.2 |
+| L0p5 | 47 | gap<0.01 | 1.05 | 25.9 | 19.2 | 27.5 | 8.4 |  | 6.2 |
+| L0p5 | 53 | gap<1e-06 | 1.05 | 123.2 | 22.0 | 28.6 | 25.2 |  | 23.8 |
+| L0p5 | 56 | final | 1.05 | 175.0 | 21.3 | 28.1 | 33.0 |  | 34.7 |
+| L1 | 1 | it=1 | 1.22 | 2.5 | 11.1 | NC |  | 1.3 | 1.3 |
+| L1 | 20 | it=20 | 1.22 | 11.2 | 13.1 | NC |  | 5.9 | 4.1 |
+| L1 | 37 | gap<0.5 | 1.22 | 62.7 | 25.0 | NC |  | 20.7 | 15.0 |
+| L1 | 48 | gap<0.01 | 1.22 | 294.6 | 63.3 | NC |  | 28.1 | 16.2 |
+| L1 | 59 | gap<1e-06 | 1.22 | NC | 127.3 | NC |  | NC | NC |
+| L1 | 61 | final | 1.22 | NC | 118.3 | NC |  | NC | NC |
+| L1p5 | 1 | it=1 | 1.15 | NC | NC | NC |  | NC |  |
+| L1p5 | 20 | it=20 | 1.15 | NC | NC | NC |  | NC |  |
+| L1p5 | 48 | gap<0.5 | 1.15 | NC | NC | NC |  | NC |  |
+| L1p5 | 57 | gap<0.01 | 1.15 | NC | NC | NC |  | NC |  |
+| L1p5 | 66 | gap<1e-06 | 1.15 | NC | NC | NC |  | NC |  |
+| L1p5 | 68 | final | 1.15 | NC | NC | NC |  | NC |  |
+| L2 | 1 | it=1 | 1.20 | 4.2 | 12.1 |  |  |  |  |
+
+### Cost of the predictor and corrector solves of one Newton step, in builds of M (rule rel8; 0.14 per M v, 0.09 per sketch vector; predictor taken equal to corrector where not run; refinement solves not counted)
+
+| size | it | role | direct (build + Cholesky) | diag | nys50q1 | nys200 | struct3 | struct4 | struct6 |
+|---|---|---|---|---|---|---|---|---|---|
+| L0p5 | 1 | it=1 | 1.05 | 3.6 | 12.1 | 21.4 | 3.1 |  | 3.1 |
+| L0p5 | 20 | it=20 | 1.05 | 12.5 | 14.7 | 23.9 | 6.2 |  | 4.8 |
+| L0p5 | 41 | gap<0.5 | 1.05 | 15.8 | 15.9 | 25.0 | 6.3 |  | 4.9 |
+| L0p5 | 47 | gap<0.01 | 1.05 | 26.5 | 19.2 | 27.5 | 8.4 |  | 6.2 |
+| L0p5 | 53 | gap<1e-06 | 1.05 | 130.5 | 22.3 | 29.1 | 25.2 |  | 23.9 |
+| L0p5 | 56 | final | 1.05 | 183.4 | 21.3 | 29.1 | 33.0 |  | 36.3 |
+| L1 | 1 | it=1 | 1.22 | 5.2 | 13.3 | 22.8 |  | 3.8 | 3.5 |
+| L1 | 20 | it=20 | 1.22 | 24.1 | 17.7 | 27.9 |  | 11.5 | 8.1 |
+| L1 | 37 | gap<0.5 | 1.22 | 56.7 | 23.6 | 32.8 |  | 18.8 | 13.7 |
+| L1 | 48 | gap<0.01 | 1.22 | 250.2 | 57.9 | 63.1 |  | 25.9 | 15.0 |
+| L1 | 59 | gap<1e-06 | 1.22 | NC | 120.4 | 87.9 |  | NC | NC |
+| L1 | 61 | final | 1.22 | NC | 115.7 | 84.6 |  | NC | NC |
+| L1p5 | 1 | it=1 | 1.15 | 6.7 | 14.6 | 24.2 |  | 4.2 |  |
+| L1p5 | 20 | it=20 | 1.15 | 28.3 | 20.5 | 31.2 |  | 15.1 |  |
+| L1p5 | 48 | gap<0.5 | 1.15 | 59.6 | 31.1 | 38.4 |  | 31.1 |  |
+| L1p5 | 57 | gap<0.01 | 1.15 | 122.4 | 43.2 | 54.4 |  | 44.2 |  |
+| L1p5 | 66 | gap<1e-06 | 1.15 | NC | NC | NC |  | NC |  |
+| L1p5 | 68 | final | 1.15 | NC | NC | NC |  | NC |  |
+| L2 | 1 | it=1 | 1.20 | 7.8 | 15.7 |  |  |  |  |
+
+### PCG iterations (corrector, rule rel8) against size at the same stage of the path, with the log-log slope in L
+
+| stage | prec | 0.5λ | 1λ | 1.5λ | 2λ | slope p (iterations ~ L^p) |
+|---|---|---|---|---|---|---|
+| early | diag | 13 | 19 | 24 | 28 | 0.56 |
+| early | nys50q1 | 11 | 15 | 20 | 24 | 0.56 |
+| early | struct4 | NC | 13 | 15 | NC | 0.35 |
+| mid | diag | 46 | 85 | 101 | NC | 0.73 |
+| mid | nys50q1 | 21 | 31 | 41 | NC | 0.60 |
+| mid | struct4 | NC | 41 | 54 | NC | 0.68 |
+| gap<0.5 | diag | 51 | 177 | 213 | NC | 1.35 |
+| gap<0.5 | nys50q1 | 23 | 47 | 79 | NC | 1.11 |
+| gap<0.5 | struct4 | NC | 60 | 111 | NC | 1.52 |
+| gap<0.01 | diag | 91 | 725 | 437 | NC | 1.60 |
+| gap<0.01 | nys50q1 | 35 | 152 | 122 | NC | 1.24 |
+| gap<0.01 | struct4 | NC | 83 | 158 | NC | 1.59 |
+| gap<1e-6 | diag | 457 | NC | NC | NC |  |
+| gap<1e-6 | nys50q1 | 48 | 364 | NC | NC | 2.92 |
+| gap<1e-6 | struct4 | NC | 412 | NC | NC |  |
+| final | diag | 675 | NC | NC | NC |  |
+| final | nys50q1 | 44 | 363 | NC | NC | 3.04 |
+| final | struct4 | NC | 1428 | NC | NC |  |
+
+### PCG iterations (corrector, rule op) against size at the same stage of the path, with the log-log slope in L
+
+| stage | prec | 0.5λ | 1λ | 1.5λ | 2λ | slope p (iterations ~ L^p) |
+|---|---|---|---|---|---|---|
+| early | diag | 6 | 9 | NC | 15 | 0.66 |
+| early | nys50q1 | 5 | 7 | NC | 11 | 0.57 |
+| early | struct4 | NC | 4 | NC | NC |  |
+| mid | diag | 28 | 52 | NC | NC | 0.89 |
+| mid | nys50q1 | 12 | 19 | NC | NC | 0.66 |
+| mid | struct4 | NC | 27 | NC | NC |  |
+| gap<0.5 | diag | 62 | 233 | NC | NC | 1.91 |
+| gap<0.5 | nys50q1 | 27 | 58 | NC | NC | 1.10 |
+| gap<0.5 | struct4 | NC | 75 | NC | NC |  |
+| gap<0.01 | diag | 93 | 1098 | NC | NC | 3.56 |
+| gap<0.01 | nys50q1 | 37 | 197 | NC | NC | 2.41 |
+| gap<0.01 | struct4 | NC | 103 | NC | NC |  |
+| gap<1e-6 | diag | 457 | NC | NC | NC |  |
+| gap<1e-6 | nys50q1 | 48 | 428 | NC | NC | 3.16 |
+| gap<1e-6 | struct4 | NC | NC | NC | NC |  |
+| final | diag | 632 | NC | NC | NC |  |
+| final | nys50q1 | 44 | 397 | NC | NC | 3.17 |
+| final | struct4 | NC | NC | NC | NC |  |
+
+### End to end (PCG Newton solves inside the dataset solver)
+
+| run | iterations | certified bound | vs control | M v total | M v per step | builds per step (0.14 M v + sketches) | direct builds per step |
+|---|---|---|---|---|---|---|---|
+| L0p5-auto4-ipm0.1 | 63 | 1.6465721695601512 | +8.5e-13 | 4411 | 71 | 10.0 | 1.05 |
+| L0p5-auto4r300-ipm0.1 | 58 | 1.6465721708254693 | +7.7e-10 | 6029 | 106 | 14.8 | 1.05 |
+| L0p5-direct | 58 | 1.6465721695587445 | +0.0e+00 | - | - | 1.0 (direct) | 1.05 |
+| L0p5-jacobi-ipm0.1 | 59 | 1.6465721695550641 | -2.2e-12 | 14143 | 244 | 34.1 | 1.05 |
+| L0p5-jacobi-rel8 | 58 | 1.6465721695586564 | -5.4e-14 | 14516 | 255 | 35.7 | 1.05 |
+| L0p5-nys50q1-ipm0.1 | 62 | 1.6465721695635303 | +2.9e-12 | 2797 | 46 | 15.4 | 1.05 |
+| L1-auto4-ipm0.1 | 68 | 3.8100939958396687 | -3.1e-12 | 24762 | 370 | 51.7 | 1.22 |

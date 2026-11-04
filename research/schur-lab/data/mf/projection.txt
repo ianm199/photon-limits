@@ -1,0 +1,17 @@
+1λ run L1-auto4-ipm0.1: 369.6 M v per step (sketch vectors counted at 0.09/0.14)
+
+c(1λ) = 369.5820895522388 M v per Newton step; growth c ~ L^p with p = 0 (no growth), 1 (early and mid path) and 2 (late path, measured slope 2 to 3)
+
+| λ | direct step, builds (CPU) | matrix-free step, builds (CPU) p=0 / 1 / 2 | break-even M v per step (CPU) | direct step, s (H100) | matrix-free step, s (H100) p=0 / 1 / 2 | break-even M v per step (GPU) |
+|---|---|---|---|---|---|---|
+| 1 | 1.06 | 52 / 52 / 52 | 7.6 | | | |
+| 1.5 | 1.15 | 52 / 78 / 116 | 8.2 | | | |
+| 4 | 2.03 | 52 / 207 / 828 | 14.5 | 8 | 1,478 / 5,913 / 23,653 | 2.0 |
+| 7 | 4.16 | 52 / 362 / 2535 | 29.7 | 38 | 7,466 / 52,259 / 365,812 | 1.9 |
+| 10 | 7.44 | 52 / 517 / 5174 | 53.2 | 187 | 31,093 / 310,931 / 3,109,313 | 2.2 |
+
+| λ | Schur matrix (GB, full) | Schur matrix (GB, mirror) | matrix-free resident GB (4 copies of the 164 per row E' data + 8 buffers n x 512 complex) |
+|---|---|---|---|
+| 4 | 21 | 5.2 | 1.9 |
+| 7 | 197 | 49.2 | 6.0 |
+| 10 | 819 | 204.8 | 12.2 |

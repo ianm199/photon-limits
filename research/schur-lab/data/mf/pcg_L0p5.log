@@ -1,0 +1,76 @@
+/nix/store/g6qims2hhb17x1hxyrvh8d1n04jn4jai-python3-3.14.7-env/lib/python3.14/site-packages/scipy/sparse/_compressed.py:114: ComplexWarning: Casting complex values to real discards the imaginary part
+  self.data = self.data.astype(newdtype, copy=False)
+0.5 1 none {'corr': {'rel6': 13, 'rel8': 17, 'rel10': 22, 'ipm0.1': 6, 'ipm1e-3': 10, 'direct': 30, 'op': 7}, 'pred': {'rel6': 13, 'rel8': 17, 'rel10': 22, 'ipm0.1': 5, 'ipm1e-3': 8, 'direct': 29, 'op': 7}}
+0.5 1 diag {'corr': {'rel6': 11, 'rel8': 13, 'rel10': 14, 'ipm0.1': 5, 'ipm1e-3': 8, 'direct': 18, 'op': 6}, 'pred': {'rel6': 11, 'rel8': 13, 'rel10': 15, 'ipm0.1': 5, 'ipm1e-3': 7, 'direct': 18, 'op': 6}}
+0.5 1 bj2 {'corr': {'rel6': 10, 'rel8': 12, 'rel10': 14, 'ipm0.1': 6, 'ipm1e-3': 8, 'direct': 18, 'op': 6}, 'pred': {'rel6': 11, 'rel8': 13, 'rel10': 15, 'ipm0.1': 5, 'ipm1e-3': 7, 'direct': 18, 'op': 6}}
+0.5 1 bj4 {'corr': {'rel6': 12, 'rel8': 14, 'rel10': 16, 'ipm0.1': 6, 'ipm1e-3': 9, 'direct': 22, 'op': 7}, 'pred': {'rel6': 12, 'rel8': 14, 'rel10': 18, 'ipm0.1': 5, 'ipm1e-3': 8, 'direct': 22, 'op': 6}}
+0.5 1 bj8 {'corr': {'rel6': 14, 'rel8': 17, 'rel10': 22, 'ipm0.1': 7, 'ipm1e-3': 11, 'direct': 25, 'op': 8}, 'pred': {'rel6': 15, 'rel8': 18, 'rel10': 22, 'ipm0.1': 5, 'ipm1e-3': 9, 'direct': 24, 'op': 8}}
+0.5 1 nys10 {'corr': {'rel6': 11, 'rel8': 14, 'rel10': 15, 'ipm0.1': 6, 'ipm1e-3': 9, 'direct': 19, 'op': 6}, 'pred': {'rel6': 10, 'rel8': 14, 'rel10': 16, 'ipm0.1': 5, 'ipm1e-3': 8, 'direct': 19, 'op': 6}}
+0.5 1 nys50 {'corr': {'rel6': 11, 'rel8': 12, 'rel10': 14, 'ipm0.1': 6, 'ipm1e-3': 9, 'direct': 18, 'op': 7}, 'pred': {'rel6': 10, 'rel8': 13, 'rel10': 15, 'ipm0.1': 5, 'ipm1e-3': 7, 'direct': 18, 'op': 6}}
+0.5 1 nys200 {'corr': {'rel6': 10, 'rel8': 12, 'rel10': 14, 'ipm0.1': 5, 'ipm1e-3': 8, 'direct': 17, 'op': 6}, 'pred': {'rel6': 10, 'rel8': 12, 'rel10': 14, 'ipm0.1': 4, 'ipm1e-3': 8, 'direct': 17, 'op': 6}}
+0.5 1 nys50q1 {'corr': {'rel6': 10, 'rel8': 11, 'rel10': 13, 'ipm0.1': 5, 'ipm1e-3': 8, 'direct': 16, 'op': 5}, 'pred': {'rel6': 9, 'rel8': 11, 'rel10': 13, 'ipm0.1': 4, 'ipm1e-3': 7, 'direct': 16, 'op': 6}}
+0.5 1 struct3 {'corr': {'rel6': 8, 'rel8': 11, 'rel10': 14, 'ipm0.1': 3, 'ipm1e-3': 6, 'direct': 17, 'op': 4}, 'pred': {'rel6': 9, 'rel8': 11, 'rel10': 14, 'ipm0.1': 3, 'ipm1e-3': 6, 'direct': 17, 'op': 5}}
+0.5 1 struct6 {'corr': {'rel6': 8, 'rel8': 11, 'rel10': 14, 'ipm0.1': 3, 'ipm1e-3': 6, 'direct': 17, 'op': 4}, 'pred': {'rel6': 9, 'rel8': 11, 'rel10': 14, 'ipm0.1': 3, 'ipm1e-3': 6, 'direct': 17, 'op': 5}}
+0.5 20 none {'corr': {'rel6': 53, 'rel8': 71, 'rel10': 84, 'ipm0.1': 36, 'ipm1e-3': 50, 'direct': 119, 'op': 36}, 'pred': {'rel6': 52, 'rel8': 68, 'rel10': 84, 'ipm0.1': 15, 'ipm1e-3': 44, 'direct': 121, 'op': 15}}
+0.5 20 diag {'corr': {'rel6': 37, 'rel8': 46, 'rel10': 54, 'ipm0.1': 28, 'ipm1e-3': 36, 'direct': 81, 'op': 28}, 'pred': {'rel6': 35, 'rel8': 43, 'rel10': 52, 'ipm0.1': 14, 'ipm1e-3': 33, 'direct': 81, 'op': 14}}
+0.5 20 bj2 {'corr': {'rel6': 41, 'rel8': 53, 'rel10': 65, 'ipm0.1': 27, 'ipm1e-3': 37, 'direct': 99, 'op': 27}, 'pred': {'rel6': 38, 'rel8': 49, 'rel10': 61, 'ipm0.1': 21, 'ipm1e-3': 35, 'direct': 97, 'op': 21}}
+0.5 20 bj4 {'corr': {'rel6': 48, 'rel8': 62, 'rel10': 77, 'ipm0.1': 31, 'ipm1e-3': 43, 'direct': 112, 'op': 31}, 'pred': {'rel6': 45, 'rel8': 62, 'rel10': 76, 'ipm0.1': 25, 'ipm1e-3': 41, 'direct': 114, 'op': 25}}
+0.5 20 bj8 {'corr': {'rel6': 51, 'rel8': 65, 'rel10': 75, 'ipm0.1': 31, 'ipm1e-3': 44, 'direct': 95, 'op': 31}, 'pred': {'rel6': 50, 'rel8': 64, 'rel10': 75, 'ipm0.1': 25, 'ipm1e-3': 42, 'direct': 98, 'op': 25}}
+0.5 20 nys10 {'corr': {'rel6': 32, 'rel8': 39, 'rel10': 45, 'ipm0.1': 24, 'ipm1e-3': 30, 'direct': 62, 'op': 24}, 'pred': {'rel6': 32, 'rel8': 38, 'rel10': 45, 'ipm0.1': 11, 'ipm1e-3': 29, 'direct': 63, 'op': 11}}
+0.5 20 nys50 {'corr': {'rel6': 25, 'rel8': 29, 'rel10': 34, 'ipm0.1': 17, 'ipm1e-3': 23, 'direct': 44, 'op': 17}, 'pred': {'rel6': 24, 'rel8': 29, 'rel10': 34, 'ipm0.1': 15, 'ipm1e-3': 22, 'direct': 46, 'op': 15}}
+0.5 20 nys200 {'corr': {'rel6': 17, 'rel8': 21, 'rel10': 25, 'ipm0.1': 12, 'ipm1e-3': 16, 'direct': 33, 'op': 12}, 'pred': {'rel6': 17, 'rel8': 21, 'rel10': 25, 'ipm0.1': 5, 'ipm1e-3': 16, 'direct': 34, 'op': 5}}
+0.5 20 nys50q1 {'corr': {'rel6': 17, 'rel8': 21, 'rel10': 25, 'ipm0.1': 12, 'ipm1e-3': 16, 'direct': 33, 'op': 12}, 'pred': {'rel6': 16, 'rel8': 20, 'rel10': 24, 'ipm0.1': 4, 'ipm1e-3': 14, 'direct': 33, 'op': 4}}
+0.5 20 struct3 {'corr': {'rel6': 19, 'rel8': 23, 'rel10': 27, 'ipm0.1': 13, 'ipm1e-3': 18, 'direct': 36, 'op': 13}, 'pred': {'rel6': 18, 'rel8': 21, 'rel10': 26, 'ipm0.1': 10, 'ipm1e-3': 16, 'direct': 37, 'op': 10}}
+0.5 20 struct6 {'corr': {'rel6': 14, 'rel8': 17, 'rel10': 20, 'ipm0.1': 9, 'ipm1e-3': 13, 'direct': 26, 'op': 9}, 'pred': {'rel6': 13, 'rel8': 17, 'rel10': 20, 'ipm0.1': 6, 'ipm1e-3': 11, 'direct': 26, 'op': 6}}
+0.5 41 none {'corr': {'rel6': 78, 'rel8': 100, 'rel10': 126, 'ipm0.1': 160, 'ipm1e-3': 160, 'direct': 160, 'op': 123}, 'pred': {'rel6': 84, 'rel8': 109, 'rel10': 140, 'ipm0.1': 141, 'ipm1e-3': 141, 'direct': 141, 'op': 104}}
+0.5 41 diag {'corr': {'rel6': 43, 'rel8': 51, 'rel10': 65, 'ipm0.1': 80, 'ipm1e-3': 80, 'direct': 80, 'op': 62}, 'pred': {'rel6': 46, 'rel8': 62, 'rel10': 77, 'ipm0.1': 77, 'ipm1e-3': 77, 'direct': 77, 'op': 59}}
+0.5 41 bj2 {'corr': {'rel6': 50, 'rel8': 67, 'rel10': 84, 'ipm0.1': 108, 'ipm1e-3': 108, 'direct': 108, 'op': 81}, 'pred': {'rel6': 64, 'rel8': 83, 'rel10': 103, 'ipm0.1': 105, 'ipm1e-3': 105, 'direct': 105, 'op': 80}}
+0.5 41 bj4 {'corr': {'rel6': 61, 'rel8': 75, 'rel10': 96, 'ipm0.1': 120, 'ipm1e-3': 120, 'direct': 120, 'op': 91}, 'pred': {'rel6': 79, 'rel8': 97, 'rel10': 115, 'ipm0.1': 117, 'ipm1e-3': 117, 'direct': 117, 'op': 91}}
+0.5 41 bj8 {'corr': {'rel6': 59, 'rel8': 77, 'rel10': 92, 'ipm0.1': 113, 'ipm1e-3': 113, 'direct': 113, 'op': 87}, 'pred': {'rel6': 74, 'rel8': 89, 'rel10': 108, 'ipm0.1': 110, 'ipm1e-3': 110, 'direct': 110, 'op': 87}}
+0.5 41 nys10 {'corr': {'rel6': 34, 'rel8': 41, 'rel10': 49, 'ipm0.1': 62, 'ipm1e-3': 62, 'direct': 62, 'op': 49}, 'pred': {'rel6': 38, 'rel8': 48, 'rel10': 57, 'ipm0.1': 57, 'ipm1e-3': 57, 'direct': 57, 'op': 43}}
+0.5 41 nys50 {'corr': {'rel6': 25, 'rel8': 31, 'rel10': 36, 'ipm0.1': 42, 'ipm1e-3': 42, 'direct': 42, 'op': 35}, 'pred': {'rel6': 28, 'rel8': 33, 'rel10': 39, 'ipm0.1': 40, 'ipm1e-3': 40, 'direct': 40, 'op': 32}}
+0.5 41 nys200 {'corr': {'rel6': 19, 'rel8': 24, 'rel10': 28, 'ipm0.1': 34, 'ipm1e-3': 34, 'direct': 34, 'op': 28}, 'pred': {'rel6': 21, 'rel8': 26, 'rel10': 31, 'ipm0.1': 31, 'ipm1e-3': 31, 'direct': 31, 'op': 25}}
+0.5 41 nys50q1 {'corr': {'rel6': 18, 'rel8': 23, 'rel10': 28, 'ipm0.1': 33, 'ipm1e-3': 33, 'direct': 33, 'op': 27}, 'pred': {'rel6': 22, 'rel8': 26, 'rel10': 31, 'ipm0.1': 32, 'ipm1e-3': 32, 'direct': 32, 'op': 26}}
+0.5 41 struct3 {'corr': {'rel6': 16, 'rel8': 20, 'rel10': 24, 'ipm0.1': 29, 'ipm1e-3': 29, 'direct': 29, 'op': 24}, 'pred': {'rel6': 20, 'rel8': 25, 'rel10': 28, 'ipm0.1': 29, 'ipm1e-3': 29, 'direct': 29, 'op': 24}}
+0.5 41 struct6 {'corr': {'rel6': 12, 'rel8': 16, 'rel10': 19, 'ipm0.1': 22, 'ipm1e-3': 22, 'direct': 22, 'op': 18}, 'pred': {'rel6': 16, 'rel8': 19, 'rel10': 22, 'ipm0.1': 22, 'ipm1e-3': 22, 'direct': 22, 'op': 19}}
+0.5 47 none {'corr': {'rel6': 266, 'rel8': 393, 'rel10': 564, 'ipm0.1': 629, 'ipm1e-3': 629, 'direct': 629, 'op': 423}, 'pred': {'rel6': 301, 'rel8': 440, 'rel10': 607, 'ipm0.1': 626, 'ipm1e-3': 626, 'direct': 626, 'op': 417}}
+0.5 47 diag {'corr': {'rel6': 68, 'rel8': 91, 'rel10': 119, 'ipm0.1': 132, 'ipm1e-3': 132, 'direct': 132, 'op': 93}, 'pred': {'rel6': 74, 'rel8': 98, 'rel10': 127, 'ipm0.1': 134, 'ipm1e-3': 134, 'direct': 134, 'op': 92}}
+0.5 47 bj2 {'corr': {'rel6': 93, 'rel8': 130, 'rel10': 167, 'ipm0.1': 190, 'ipm1e-3': 190, 'direct': 190, 'op': 136}, 'pred': {'rel6': 103, 'rel8': 138, 'rel10': 181, 'ipm0.1': 187, 'ipm1e-3': 187, 'direct': 187, 'op': 135}}
+0.5 47 bj4 {'corr': {'rel6': 123, 'rel8': 177, 'rel10': 221, 'ipm0.1': 240, 'ipm1e-3': 240, 'direct': 240, 'op': 181}, 'pred': {'rel6': 137, 'rel8': 186, 'rel10': 238, 'ipm0.1': 243, 'ipm1e-3': 243, 'direct': 243, 'op': 185}}
+0.5 47 bj8 {'corr': {'rel6': 120, 'rel8': 155, 'rel10': 185, 'ipm0.1': 196, 'ipm1e-3': 196, 'direct': 196, 'op': 155}, 'pred': {'rel6': 134, 'rel8': 159, 'rel10': 192, 'ipm0.1': 195, 'ipm1e-3': 195, 'direct': 195, 'op': 153}}
+0.5 47 nys10 {'corr': {'rel6': 39, 'rel8': 53, 'rel10': 65, 'ipm0.1': 73, 'ipm1e-3': 73, 'direct': 73, 'op': 54}, 'pred': {'rel6': 44, 'rel8': 56, 'rel10': 70, 'ipm0.1': 72, 'ipm1e-3': 72, 'direct': 72, 'op': 55}}
+0.5 47 nys50 {'corr': {'rel6': 30, 'rel8': 39, 'rel10': 48, 'ipm0.1': 51, 'ipm1e-3': 51, 'direct': 51, 'op': 40}, 'pred': {'rel6': 33, 'rel8': 42, 'rel10': 50, 'ipm0.1': 51, 'ipm1e-3': 51, 'direct': 51, 'op': 41}}
+0.5 47 nys200 {'corr': {'rel6': 25, 'rel8': 33, 'rel10': 40, 'ipm0.1': 42, 'ipm1e-3': 42, 'direct': 42, 'op': 34}, 'pred': {'rel6': 28, 'rel8': 35, 'rel10': 42, 'ipm0.1': 43, 'ipm1e-3': 43, 'direct': 43, 'op': 34}}
+0.5 47 nys50q1 {'corr': {'rel6': 27, 'rel8': 35, 'rel10': 43, 'ipm0.1': 46, 'ipm1e-3': 46, 'direct': 46, 'op': 37}, 'pred': {'rel6': 30, 'rel8': 38, 'rel10': 45, 'ipm0.1': 46, 'ipm1e-3': 46, 'direct': 46, 'op': 36}}
+0.5 47 struct3 {'corr': {'rel6': 25, 'rel8': 29, 'rel10': 33, 'ipm0.1': 35, 'ipm1e-3': 35, 'direct': 35, 'op': 30}, 'pred': {'rel6': 26, 'rel8': 31, 'rel10': 35, 'ipm0.1': 36, 'ipm1e-3': 36, 'direct': 36, 'op': 30}}
+0.5 47 struct6 {'corr': {'rel6': 18, 'rel8': 21, 'rel10': 24, 'ipm0.1': 26, 'ipm1e-3': 26, 'direct': 26, 'op': 22}, 'pred': {'rel6': 19, 'rel8': 23, 'rel10': 26, 'ipm0.1': 26, 'ipm1e-3': 26, 'direct': 26, 'op': 22}}
+0.5 53 none {'corr': {'rel6': 1025, 'rel8': 2112, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': None, 'op': 2100}, 'pred': {'rel6': 986, 'rel8': 2107, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': None, 'op': 1926}}
+0.5 53 diag {'corr': {'rel6': 272, 'rel8': 457, 'rel10': 796, 'ipm0.1': 982, 'ipm1e-3': 982, 'direct': 681, 'op': 457}, 'pred': {'rel6': 267, 'rel8': 475, 'rel10': 773, 'ipm0.1': 814, 'ipm1e-3': 814, 'direct': 680, 'op': 423}}
+0.5 53 bj2 {'corr': {'rel6': None, 'rel8': None, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': None, 'op': None}, 'pred': {'rel6': None, 'rel8': None, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': None, 'op': None}}
+0.5 53 bj4 {'corr': {'rel6': None, 'rel8': None, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': None, 'op': None}, 'pred': {'rel6': None, 'rel8': None, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': None, 'op': None}}
+0.5 53 bj8 {'corr': {'rel6': 1574, 'rel8': None, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': None, 'op': None}, 'pred': {'rel6': 1453, 'rel8': None, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': None, 'op': 2583}}
+/nix/store/g6qims2hhb17x1hxyrvh8d1n04jn4jai-python3-3.14.7-env/lib/python3.14/site-packages/numpy/linalg/_linalg.py:2767: RuntimeWarning: overflow encountered in dot
+  sqnorm = x.dot(x)
+./research/schur-lab/mf_lib.py:108: RuntimeWarning: overflow encountered in matmul
+  rz2 = r @ z
+./research/schur-lab/mf_lib.py:108: RuntimeWarning: invalid value encountered in matmul
+  rz2 = r @ z
+./research/schur-lab/mf_lib.py:83: RuntimeWarning: invalid value encountered in matmul
+  q = M @ p
+0.5 53 nys10 {'corr': {'rel6': 56, 'rel8': 75, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': 90, 'op': 75}, 'pred': {'rel6': 54, 'rel8': 75, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': 92, 'op': 73}}
+0.5 53 nys50 {'corr': {'rel6': 41, 'rel8': 58, 'rel10': 74, 'ipm0.1': 81, 'ipm1e-3': 81, 'direct': 71, 'op': 58}, 'pred': {'rel6': 40, 'rel8': 57, 'rel10': 74, 'ipm0.1': 75, 'ipm1e-3': 75, 'direct': 68, 'op': 54}}
+0.5 53 nys200 {'corr': {'rel6': 30, 'rel8': 40, 'rel10': 50, 'ipm0.1': 57, 'ipm1e-3': 57, 'direct': 50, 'op': 40}, 'pred': {'rel6': 26, 'rel8': 39, 'rel10': 50, 'ipm0.1': 53, 'ipm1e-3': 53, 'direct': 46, 'op': 36}}
+0.5 53 nys50q1 {'corr': {'rel6': 33, 'rel8': 48, 'rel10': 64, 'ipm0.1': 67, 'ipm1e-3': 67, 'direct': 58, 'op': 48}, 'pred': {'rel6': 33, 'rel8': 47, 'rel10': 62, 'ipm0.1': 63, 'ipm1e-3': 63, 'direct': 57, 'op': 45}}
+0.5 53 struct3 {'corr': {'rel6': 57, 'rel8': 90, 'rel10': 129, 'ipm0.1': None, 'ipm1e-3': None, 'direct': 111, 'op': 90}, 'pred': {'rel6': 61, 'rel8': 90, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': 132, 'op': 90}}
+0.5 53 struct6 {'corr': {'rel6': 61, 'rel8': 88, 'rel10': 109, 'ipm0.1': 121, 'ipm1e-3': 121, 'direct': 109, 'op': 88}, 'pred': {'rel6': 57, 'rel8': 83, 'rel10': 129, 'ipm0.1': None, 'ipm1e-3': None, 'direct': 125, 'op': 82}}
+0.5 56 none {'corr': {'rel6': 853, 'rel8': 2329, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': 2776, 'op': 2194}, 'pred': {'rel6': 855, 'rel8': 2384, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': 2877, 'op': 2173}}
+0.5 56 diag {'corr': {'rel6': 337, 'rel8': 675, 'rel10': 1343, 'ipm0.1': None, 'ipm1e-3': None, 'direct': 783, 'op': 632}, 'pred': {'rel6': 332, 'rel8': 635, 'rel10': 1247, 'ipm0.1': 1408, 'ipm1e-3': 1408, 'direct': 714, 'op': 618}}
+0.5 56 bj2 {'corr': {'rel6': None, 'rel8': None, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': None, 'op': None}, 'pred': {'rel6': None, 'rel8': None, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': None, 'op': None}}
+0.5 56 bj4 {'corr': {'rel6': None, 'rel8': None, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': None, 'op': None}, 'pred': {'rel6': None, 'rel8': None, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': None, 'op': None}}
+0.5 56 bj8 {'corr': {'rel6': 2524, 'rel8': None, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': None, 'op': None}, 'pred': {'rel6': 2357, 'rel8': None, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': None, 'op': None}}
+0.5 56 nys10 {'corr': {'rel6': 50, 'rel8': 69, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': 72, 'op': 69}, 'pred': {'rel6': 50, 'rel8': 69, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': 72, 'op': 63}}
+0.5 56 nys50 {'corr': {'rel6': 35, 'rel8': 55, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': 55, 'op': 55}, 'pred': {'rel6': 35, 'rel8': 51, 'rel10': 69, 'ipm0.1': 69, 'ipm1e-3': 69, 'direct': 55, 'op': 48}}
+0.5 56 nys200 {'corr': {'rel6': 30, 'rel8': 41, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': 42, 'op': 38}, 'pred': {'rel6': 27, 'rel8': 38, 'rel10': 45, 'ipm0.1': None, 'ipm1e-3': None, 'direct': 41, 'op': 34}}
+0.5 56 nys50q1 {'corr': {'rel6': 27, 'rel8': 44, 'rel10': 57, 'ipm0.1': None, 'ipm1e-3': None, 'direct': 46, 'op': 44}, 'pred': {'rel6': 29, 'rel8': 44, 'rel10': 57, 'ipm0.1': 59, 'ipm1e-3': 59, 'direct': 46, 'op': 44}}
+0.5 56 struct3 {'corr': {'rel6': 78, 'rel8': 120, 'rel10': 160, 'ipm0.1': None, 'ipm1e-3': None, 'direct': 124, 'op': 120}, 'pred': {'rel6': 76, 'rel8': 116, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': 120, 'op': 116}}
+0.5 56 struct6 {'corr': {'rel6': 78, 'rel8': 131, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': 135, 'op': 122}, 'pred': {'rel6': 69, 'rel8': 128, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': 128, 'op': 126}}

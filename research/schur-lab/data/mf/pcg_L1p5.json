@@ -1,0 +1,704 @@
+{
+ "1": {
+  "roles": [
+   "it=1"
+  ],
+  "pinf": 5240.19769015201,
+  "mu": 915540.8443553629,
+  "gap": 0.9999825407965139,
+  "m": 7201,
+  "rhs_over_nb": 96002.65462700135,
+  "r_direct_over_nb": 3.773540875517634e-09,
+  "runs": {
+   "diag": {
+    "desc": "diag(M)",
+    "build_mv_batch": 0,
+    "build_lab_s": 0.0,
+    "corr": {
+     "iters": {
+      "rel6": 19,
+      "rel8": 24,
+      "rel10": 29,
+      "ipm0.1": 10,
+      "ipm1e-3": 15,
+      "direct": 38
+     },
+     "k": 38,
+     "true_rel": 9.748081559588348e-15,
+     "targets_rel": {
+      "rel6": 1e-06,
+      "rel8": 1e-08,
+      "rel10": 1e-10,
+      "ipm0.1": 0.0054583883232309826,
+      "ipm1e-3": 5.458388323230983e-05,
+      "direct": 3.930663053203012e-14
+     },
+     "lab_s": 7.88
+    }
+   },
+   "nys50q1": {
+    "desc": "Nystrom k=50 q=1 on Jacobi-scaled M",
+    "build_mv_batch": 100,
+    "build_lab_s": 1.23,
+    "corr": {
+     "iters": {
+      "rel6": 16,
+      "rel8": 20,
+      "rel10": 24,
+      "ipm0.1": 8,
+      "ipm1e-3": 13,
+      "direct": 30
+     },
+     "k": 30,
+     "true_rel": 3.732046333881753e-14,
+     "targets_rel": {
+      "rel6": 1e-06,
+      "rel8": 1e-08,
+      "rel10": 1e-10,
+      "ipm0.1": 0.0054583883232309826,
+      "ipm1e-3": 5.458388323230983e-05,
+      "direct": 3.930663053203012e-14
+     },
+     "lab_s": 6.75
+    }
+   },
+   "nys200": {
+    "desc": "Nystrom k=200 q=0 on Jacobi-scaled M",
+    "build_mv_batch": 200,
+    "build_lab_s": 2.15,
+    "corr": {
+     "iters": {
+      "rel6": 18,
+      "rel8": 22,
+      "rel10": 28,
+      "ipm0.1": 9,
+      "ipm1e-3": 14,
+      "direct": 34
+     },
+     "k": 34,
+     "true_rel": 3.5286972865712457e-14,
+     "targets_rel": {
+      "rel6": 1e-06,
+      "rel8": 1e-08,
+      "rel10": 1e-10,
+      "ipm0.1": 0.0054583883232309826,
+      "ipm1e-3": 5.458388323230983e-05,
+      "direct": 3.930663053203012e-14
+     },
+     "lab_s": 7.18
+    }
+   },
+   "struct4": {
+    "desc": "structure rank 4 x 4 plus Jacobi remainder",
+    "build_mv_batch": 0,
+    "build_lab_s": 27.23,
+    "corr": {
+     "iters": {
+      "rel6": 12,
+      "rel8": 15,
+      "rel10": 18,
+      "ipm0.1": 3,
+      "ipm1e-3": 8,
+      "direct": 25
+     },
+     "k": 25,
+     "true_rel": 8.699533973683134e-15,
+     "targets_rel": {
+      "rel6": 1e-06,
+      "rel8": 1e-08,
+      "rel10": 1e-10,
+      "ipm0.1": 0.0054583883232309826,
+      "ipm1e-3": 5.458388323230983e-05,
+      "direct": 3.930663053203012e-14
+     },
+     "lab_s": 3.82
+    }
+   }
+  }
+ },
+ "20": {
+  "roles": [
+   "it=20"
+  ],
+  "pinf": 920.5139517942481,
+  "mu": 74397.74961439201,
+  "gap": 0.9997808222000698,
+  "m": 7201,
+  "rhs_over_nb": 577489.6047198311,
+  "r_direct_over_nb": 2.348840458034233e-08,
+  "runs": {
+   "diag": {
+    "desc": "diag(M)",
+    "build_mv_batch": 0,
+    "build_lab_s": 0.0,
+    "corr": {
+     "iters": {
+      "rel6": 83,
+      "rel8": 101,
+      "rel10": 122,
+      "ipm0.1": 64,
+      "ipm1e-3": 80,
+      "direct": 154
+     },
+     "k": 154,
+     "true_rel": 3.8359480174396603e-14,
+     "targets_rel": {
+      "rel6": 1e-06,
+      "rel8": 1e-08,
+      "rel10": 1e-10,
+      "ipm0.1": 0.00015939922455242031,
+      "ipm1e-3": 1.5939922455242031e-06,
+      "direct": 4.0673294182910394e-14
+     },
+     "lab_s": 16.69
+    }
+   },
+   "nys50q1": {
+    "desc": "Nystrom k=50 q=1 on Jacobi-scaled M",
+    "build_mv_batch": 100,
+    "build_lab_s": 0.8,
+    "corr": {
+     "iters": {
+      "rel6": 34,
+      "rel8": 41,
+      "rel10": 49,
+      "ipm0.1": 26,
+      "ipm1e-3": 34,
+      "direct": 60
+     },
+     "k": 60,
+     "true_rel": 3.232345588352397e-14,
+     "targets_rel": {
+      "rel6": 1e-06,
+      "rel8": 1e-08,
+      "rel10": 1e-10,
+      "ipm0.1": 0.00015939922455242031,
+      "ipm1e-3": 1.5939922455242031e-06,
+      "direct": 4.0673294182910394e-14
+     },
+     "lab_s": 7.67
+    }
+   },
+   "nys200": {
+    "desc": "Nystrom k=200 q=0 on Jacobi-scaled M",
+    "build_mv_batch": 200,
+    "build_lab_s": 2.17,
+    "corr": {
+     "iters": {
+      "rel6": 39,
+      "rel8": 47,
+      "rel10": 54,
+      "ipm0.1": 30,
+      "ipm1e-3": 38,
+      "direct": 67
+     },
+     "k": 67,
+     "true_rel": 4.020081800009166e-14,
+     "targets_rel": {
+      "rel6": 1e-06,
+      "rel8": 1e-08,
+      "rel10": 1e-10,
+      "ipm0.1": 0.00015939922455242031,
+      "ipm1e-3": 1.5939922455242031e-06,
+      "direct": 4.0673294182910394e-14
+     },
+     "lab_s": 12.78
+    }
+   },
+   "struct4": {
+    "desc": "structure rank 4 x 4 plus Jacobi remainder",
+    "build_mv_batch": 0,
+    "build_lab_s": 16.44,
+    "corr": {
+     "iters": {
+      "rel6": 46,
+      "rel8": 54,
+      "rel10": 64,
+      "ipm0.1": 36,
+      "ipm1e-3": 45,
+      "direct": 80
+     },
+     "k": 80,
+     "true_rel": 3.590002011372989e-14,
+     "targets_rel": {
+      "rel6": 1e-06,
+      "rel8": 1e-08,
+      "rel10": 1e-10,
+      "ipm0.1": 0.00015939922455242031,
+      "ipm1e-3": 1.5939922455242031e-06,
+      "direct": 4.0673294182910394e-14
+     },
+     "lab_s": 12.24
+    }
+   }
+  }
+ },
+ "48": {
+  "roles": [
+   "gap<0.5"
+  ],
+  "pinf": 2.017447393807137e-09,
+  "mu": 0.0018645688409819445,
+  "gap": 0.3825503134890707,
+  "m": 7201,
+  "rhs_over_nb": 5174.749321542419,
+  "r_direct_over_nb": 4.904963408598726e-08,
+  "runs": {
+   "diag": {
+    "desc": "diag(M)",
+    "build_mv_batch": 0,
+    "build_lab_s": 0.0,
+    "corr": {
+     "iters": {
+      "rel6": 181,
+      "rel8": 213,
+      "rel10": 251,
+      "ipm0.1": null,
+      "ipm1e-3": null,
+      "direct": 270
+     },
+     "k": 607,
+     "true_rel": 2.0703297514594e-09,
+     "targets_rel": {
+      "rel6": 1e-06,
+      "rel8": 1e-08,
+      "rel10": 1.0000000000000002e-10,
+      "ipm0.1": 3.898637921277709e-14,
+      "ipm1e-3": 5.7973822761056966e-15,
+      "direct": 9.478649309985747e-12
+     },
+     "lab_s": 120.77
+    }
+   },
+   "nys50q1": {
+    "desc": "Nystrom k=50 q=1 on Jacobi-scaled M",
+    "build_mv_batch": 100,
+    "build_lab_s": 1.23,
+    "corr": {
+     "iters": {
+      "rel6": 68,
+      "rel8": 79,
+      "rel10": 90,
+      "ipm0.1": null,
+      "ipm1e-3": null,
+      "direct": 96
+     },
+     "k": 800,
+     "true_rel": 1.3278787570348463e+23,
+     "targets_rel": {
+      "rel6": 1e-06,
+      "rel8": 1e-08,
+      "rel10": 1.0000000000000002e-10,
+      "ipm0.1": 3.898637921277709e-14,
+      "ipm1e-3": 5.7973822761056966e-15,
+      "direct": 9.478649309985747e-12
+     },
+     "lab_s": 122.1
+    }
+   },
+   "nys200": {
+    "desc": "Nystrom k=200 q=0 on Jacobi-scaled M",
+    "build_mv_batch": 200,
+    "build_lab_s": 2.08,
+    "corr": {
+     "iters": {
+      "rel6": 63,
+      "rel8": 73,
+      "rel10": 83,
+      "ipm0.1": null,
+      "ipm1e-3": null,
+      "direct": 88
+     },
+     "k": 800,
+     "true_rel": 1.0138933181225729e+26,
+     "targets_rel": {
+      "rel6": 1e-06,
+      "rel8": 1e-08,
+      "rel10": 1.0000000000000002e-10,
+      "ipm0.1": 3.898637921277709e-14,
+      "ipm1e-3": 5.7973822761056966e-15,
+      "direct": 9.478649309985747e-12
+     },
+     "lab_s": 129.5
+    }
+   },
+   "struct4": {
+    "desc": "structure rank 4 x 4 plus Jacobi remainder",
+    "build_mv_batch": 0,
+    "build_lab_s": 22.04,
+    "corr": {
+     "iters": {
+      "rel6": 97,
+      "rel8": 111,
+      "rel10": 127,
+      "ipm0.1": null,
+      "ipm1e-3": null,
+      "direct": 136
+     },
+     "k": 800,
+     "true_rel": 103.23548929080859,
+     "targets_rel": {
+      "rel6": 1e-06,
+      "rel8": 1e-08,
+      "rel10": 1.0000000000000002e-10,
+      "ipm0.1": 3.898637921277709e-14,
+      "ipm1e-3": 5.7973822761056966e-15,
+      "direct": 9.478649309985747e-12
+     },
+     "lab_s": 114.01
+    }
+   }
+  }
+ },
+ "57": {
+  "roles": [
+   "gap<0.01"
+  ],
+  "pinf": 3.1770573753490307e-09,
+  "mu": 3.0831582411214054e-05,
+  "gap": 0.006812999098006568,
+  "m": 7201,
+  "rhs_over_nb": 176.6232120046172,
+  "r_direct_over_nb": 2.7260637470824682e-08,
+  "runs": {
+   "diag": {
+    "desc": "diag(M)",
+    "build_mv_batch": 0,
+    "build_lab_s": 0.0,
+    "corr": {
+     "iters": {
+      "rel6": 352,
+      "rel8": 437,
+      "rel10": 542,
+      "ipm0.1": 674,
+      "ipm1e-3": null,
+      "direct": 539
+     },
+     "k": 800,
+     "true_rel": 1.3394642112512402e-11,
+     "targets_rel": {
+      "rel6": 1e-06,
+      "rel8": 1e-08,
+      "rel10": 1e-10,
+      "ipm0.1": 1.7987768081502097e-12,
+      "ipm1e-3": 1.6985309948511046e-13,
+      "direct": 1.5434345894531715e-10
+     },
+     "lab_s": 155.93
+    }
+   },
+   "nys50q1": {
+    "desc": "Nystrom k=50 q=1 on Jacobi-scaled M",
+    "build_mv_batch": 100,
+    "build_lab_s": 1.15,
+    "corr": {
+     "iters": {
+      "rel6": 102,
+      "rel8": 122,
+      "rel10": 142,
+      "ipm0.1": 163,
+      "ipm1e-3": null,
+      "direct": 141
+     },
+     "k": 800,
+     "true_rel": 66246512086631.13,
+     "targets_rel": {
+      "rel6": 1e-06,
+      "rel8": 1e-08,
+      "rel10": 1e-10,
+      "ipm0.1": 1.7987768081502097e-12,
+      "ipm1e-3": 1.6985309948511046e-13,
+      "direct": 1.5434345894531715e-10
+     },
+     "lab_s": 133.82
+    }
+   },
+   "nys200": {
+    "desc": "Nystrom k=200 q=0 on Jacobi-scaled M",
+    "build_mv_batch": 200,
+    "build_lab_s": 2.77,
+    "corr": {
+     "iters": {
+      "rel6": 111,
+      "rel8": 130,
+      "rel10": 155,
+      "ipm0.1": 178,
+      "ipm1e-3": null,
+      "direct": 152
+     },
+     "k": 800,
+     "true_rel": 70549976778.2927,
+     "targets_rel": {
+      "rel6": 1e-06,
+      "rel8": 1e-08,
+      "rel10": 1e-10,
+      "ipm0.1": 1.7987768081502097e-12,
+      "ipm1e-3": 1.6985309948511046e-13,
+      "direct": 1.5434345894531715e-10
+     },
+     "lab_s": 152.82
+    }
+   },
+   "struct4": {
+    "desc": "structure rank 4 x 4 plus Jacobi remainder",
+    "build_mv_batch": 0,
+    "build_lab_s": 28.11,
+    "corr": {
+     "iters": {
+      "rel6": 136,
+      "rel8": 158,
+      "rel10": 186,
+      "ipm0.1": 216,
+      "ipm1e-3": null,
+      "direct": 184
+     },
+     "k": 800,
+     "true_rel": 1729.0444259977169,
+     "targets_rel": {
+      "rel6": 1e-06,
+      "rel8": 1e-08,
+      "rel10": 1e-10,
+      "ipm0.1": 1.7987768081502097e-12,
+      "ipm1e-3": 1.6985309948511046e-13,
+      "direct": 1.5434345894531715e-10
+     },
+     "lab_s": 166.66
+    }
+   }
+  }
+ },
+ "66": {
+  "roles": [
+   "gap<1e-06"
+  ],
+  "pinf": 3.182810878372533e-09,
+  "mu": 1.7214570802541765e-09,
+  "gap": 3.781296874966005e-07,
+  "m": 7201,
+  "rhs_over_nb": 303.68209884465523,
+  "r_direct_over_nb": 5.234778373431901e-05,
+  "runs": {
+   "diag": {
+    "desc": "diag(M)",
+    "build_mv_batch": 0,
+    "build_lab_s": 0.0,
+    "corr": {
+     "iters": {
+      "rel6": null,
+      "rel8": null,
+      "rel10": null,
+      "ipm0.1": null,
+      "ipm1e-3": null,
+      "direct": null
+     },
+     "k": 800,
+     "true_rel": 0.00795102574104405,
+     "targets_rel": {
+      "rel6": 1e-06,
+      "rel8": 1e-08,
+      "rel10": 1e-10,
+      "ipm0.1": 1.048073261638204e-12,
+      "ipm1e-3": 9.878751534625728e-14,
+      "direct": 1.7237691629988656e-07
+     },
+     "lab_s": 109.61
+    }
+   },
+   "nys50q1": {
+    "desc": "Nystrom k=50 q=1 on Jacobi-scaled M",
+    "build_mv_batch": 100,
+    "build_lab_s": 1.97,
+    "corr": {
+     "iters": {
+      "rel6": null,
+      "rel8": null,
+      "rel10": null,
+      "ipm0.1": null,
+      "ipm1e-3": null,
+      "direct": null
+     },
+     "k": 800,
+     "true_rel": 0.0006100932882179514,
+     "targets_rel": {
+      "rel6": 1e-06,
+      "rel8": 1e-08,
+      "rel10": 1e-10,
+      "ipm0.1": 1.048073261638204e-12,
+      "ipm1e-3": 9.878751534625728e-14,
+      "direct": 1.7237691629988656e-07
+     },
+     "lab_s": 110.54
+    }
+   },
+   "nys200": {
+    "desc": "Nystrom k=200 q=0 on Jacobi-scaled M",
+    "build_mv_batch": 200,
+    "build_lab_s": 1.87,
+    "corr": {
+     "iters": {
+      "rel6": null,
+      "rel8": null,
+      "rel10": null,
+      "ipm0.1": null,
+      "ipm1e-3": null,
+      "direct": null
+     },
+     "k": 800,
+     "true_rel": 0.0022307328796103594,
+     "targets_rel": {
+      "rel6": 1e-06,
+      "rel8": 1e-08,
+      "rel10": 1e-10,
+      "ipm0.1": 1.048073261638204e-12,
+      "ipm1e-3": 9.878751534625728e-14,
+      "direct": 1.7237691629988656e-07
+     },
+     "lab_s": 124.62
+    }
+   },
+   "struct4": {
+    "desc": "structure rank 4 x 4 plus Jacobi remainder",
+    "build_mv_batch": 0,
+    "build_lab_s": 25.4,
+    "corr": {
+     "iters": {
+      "rel6": null,
+      "rel8": null,
+      "rel10": null,
+      "ipm0.1": null,
+      "ipm1e-3": null,
+      "direct": null
+     },
+     "k": 800,
+     "true_rel": 0.00010336801865163944,
+     "targets_rel": {
+      "rel6": 1e-06,
+      "rel8": 1e-08,
+      "rel10": 1e-10,
+      "ipm0.1": 1.048073261638204e-12,
+      "ipm1e-3": 9.878751534625728e-14,
+      "direct": 1.7237691629988656e-07
+     },
+     "lab_s": 111.8
+    }
+   }
+  }
+ },
+ "68": {
+  "roles": [
+   "final"
+  ],
+  "pinf": 7.693949146516502e-08,
+  "mu": 4.229672561726522e-11,
+  "gap": 9.31167223860508e-09,
+  "m": 7201,
+  "rhs_over_nb": 156.2526201821365,
+  "r_direct_over_nb": 0.0003469564720330133,
+  "runs": {
+   "diag": {
+    "desc": "diag(M)",
+    "build_mv_batch": 0,
+    "build_lab_s": 0.0,
+    "corr": {
+     "iters": {
+      "rel6": null,
+      "rel8": null,
+      "rel10": null,
+      "ipm0.1": null,
+      "ipm1e-3": null,
+      "direct": null
+     },
+     "k": 800,
+     "true_rel": 0.000425343890578059,
+     "targets_rel": {
+      "rel6": 1e-06,
+      "rel8": 1e-08,
+      "rel10": 1e-10,
+      "ipm0.1": 4.9240448816461576e-11,
+      "ipm1e-3": 4.924044881646157e-13,
+      "direct": 2.2204841853441057e-06
+     },
+     "lab_s": 108.11
+    }
+   },
+   "nys50q1": {
+    "desc": "Nystrom k=50 q=1 on Jacobi-scaled M",
+    "build_mv_batch": 100,
+    "build_lab_s": 1.59,
+    "corr": {
+     "iters": {
+      "rel6": 422,
+      "rel8": null,
+      "rel10": null,
+      "ipm0.1": null,
+      "ipm1e-3": null,
+      "direct": 286
+     },
+     "k": 800,
+     "true_rel": 0.0009825380812595811,
+     "targets_rel": {
+      "rel6": 1e-06,
+      "rel8": 1e-08,
+      "rel10": 1e-10,
+      "ipm0.1": 4.9240448816461576e-11,
+      "ipm1e-3": 4.924044881646157e-13,
+      "direct": 2.2204841853441057e-06
+     },
+     "lab_s": 152.28
+    }
+   },
+   "nys200": {
+    "desc": "Nystrom k=200 q=0 on Jacobi-scaled M",
+    "build_mv_batch": 200,
+    "build_lab_s": 3.12,
+    "corr": {
+     "iters": {
+      "rel6": null,
+      "rel8": null,
+      "rel10": null,
+      "ipm0.1": null,
+      "ipm1e-3": null,
+      "direct": null
+     },
+     "k": 800,
+     "true_rel": 0.0003555796303694427,
+     "targets_rel": {
+      "rel6": 1e-06,
+      "rel8": 1e-08,
+      "rel10": 1e-10,
+      "ipm0.1": 4.9240448816461576e-11,
+      "ipm1e-3": 4.924044881646157e-13,
+      "direct": 2.2204841853441057e-06
+     },
+     "lab_s": 121.52
+    }
+   },
+   "struct4": {
+    "desc": "structure rank 4 x 4 plus Jacobi remainder",
+    "build_mv_batch": 0,
+    "build_lab_s": 27.86,
+    "corr": {
+     "iters": {
+      "rel6": null,
+      "rel8": null,
+      "rel10": null,
+      "ipm0.1": null,
+      "ipm1e-3": null,
+      "direct": null
+     },
+     "k": 800,
+     "true_rel": 0.00790808458772982,
+     "targets_rel": {
+      "rel6": 1e-06,
+      "rel8": 1e-08,
+      "rel10": 1e-10,
+      "ipm0.1": 4.9240448816461576e-11,
+      "ipm1e-3": 4.924044881646157e-13,
+      "direct": 2.2204841853441057e-06
+     },
+     "lab_s": 100.34
+    }
+   }
+  }
+ }
+}

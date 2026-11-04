@@ -1,0 +1,584 @@
+{
+ "1": {
+  "roles": [
+   "it=1"
+  ],
+  "runs": {
+   "jacobi": {
+    "pred": {
+     "rel6": 11,
+     "rel8": 13,
+     "rel10": 15,
+     "ipm0.1": 5,
+     "ipm1e-3": 7,
+     "direct": 18,
+     "op": 6
+    },
+    "corr": {
+     "rel6": 11,
+     "rel8": 13,
+     "rel10": 14,
+     "ipm0.1": 5,
+     "ipm1e-3": 8,
+     "direct": 18,
+     "op": 6
+    },
+    "corr_deflated": {
+     "rel6": 4,
+     "rel8": 6,
+     "rel10": 7,
+     "ipm0.1": 2,
+     "ipm1e-3": 3,
+     "direct": null,
+     "op": 2
+    },
+    "kept": 18
+   },
+   "nys50q1": {
+    "pred": {
+     "rel6": 9,
+     "rel8": 11,
+     "rel10": 13,
+     "ipm0.1": 4,
+     "ipm1e-3": 7,
+     "direct": 16,
+     "op": 6
+    },
+    "corr": {
+     "rel6": 10,
+     "rel8": 11,
+     "rel10": 13,
+     "ipm0.1": 5,
+     "ipm1e-3": 8,
+     "direct": 16,
+     "op": 5
+    },
+    "corr_deflated": {
+     "rel6": 5,
+     "rel8": 7,
+     "rel10": 8,
+     "ipm0.1": 2,
+     "ipm1e-3": 4,
+     "direct": 10,
+     "op": 2
+    },
+    "kept": 16
+   },
+   "struct4": {
+    "pred": {
+     "rel6": 9,
+     "rel8": 12,
+     "rel10": 15,
+     "ipm0.1": 3,
+     "ipm1e-3": 6,
+     "direct": 18,
+     "op": 5
+    },
+    "corr": {
+     "rel6": 9,
+     "rel8": 12,
+     "rel10": 14,
+     "ipm0.1": 3,
+     "ipm1e-3": 6,
+     "direct": 18,
+     "op": 4
+    },
+    "corr_deflated": {
+     "rel6": 4,
+     "rel8": 6,
+     "rel10": 7,
+     "ipm0.1": 2,
+     "ipm1e-3": 4,
+     "direct": 9,
+     "op": 2
+    },
+    "kept": 18
+   }
+  }
+ },
+ "20": {
+  "roles": [
+   "it=20"
+  ],
+  "runs": {
+   "jacobi": {
+    "pred": {
+     "rel6": 35,
+     "rel8": 43,
+     "rel10": 52,
+     "ipm0.1": 14,
+     "ipm1e-3": 33,
+     "direct": 81,
+     "op": 14
+    },
+    "corr": {
+     "rel6": 37,
+     "rel8": 46,
+     "rel10": 54,
+     "ipm0.1": 28,
+     "ipm1e-3": 36,
+     "direct": 81,
+     "op": 28
+    },
+    "corr_deflated": {
+     "rel6": 9,
+     "rel8": 12,
+     "rel10": 15,
+     "ipm0.1": 4,
+     "ipm1e-3": 8,
+     "direct": null,
+     "op": 4
+    },
+    "kept": 81
+   },
+   "nys50q1": {
+    "pred": {
+     "rel6": 16,
+     "rel8": 20,
+     "rel10": 24,
+     "ipm0.1": 4,
+     "ipm1e-3": 14,
+     "direct": 33,
+     "op": 4
+    },
+    "corr": {
+     "rel6": 17,
+     "rel8": 21,
+     "rel10": 25,
+     "ipm0.1": 12,
+     "ipm1e-3": 16,
+     "direct": 33,
+     "op": 12
+    },
+    "corr_deflated": {
+     "rel6": 9,
+     "rel8": 13,
+     "rel10": 16,
+     "ipm0.1": 5,
+     "ipm1e-3": 8,
+     "direct": 23,
+     "op": 5
+    },
+    "kept": 33
+   },
+   "struct4": {
+    "pred": {
+     "rel6": 15,
+     "rel8": 19,
+     "rel10": 22,
+     "ipm0.1": 8,
+     "ipm1e-3": 14,
+     "direct": 32,
+     "op": 8
+    },
+    "corr": {
+     "rel6": 16,
+     "rel8": 20,
+     "rel10": 23,
+     "ipm0.1": 11,
+     "ipm1e-3": 15,
+     "direct": 31,
+     "op": 11
+    },
+    "corr_deflated": {
+     "rel6": 8,
+     "rel8": 10,
+     "rel10": 13,
+     "ipm0.1": 5,
+     "ipm1e-3": 7,
+     "direct": null,
+     "op": 5
+    },
+    "kept": 32
+   }
+  }
+ },
+ "41": {
+  "roles": [
+   "gap<0.5"
+  ],
+  "runs": {
+   "jacobi": {
+    "pred": {
+     "rel6": 46,
+     "rel8": 62,
+     "rel10": 77,
+     "ipm0.1": 77,
+     "ipm1e-3": 77,
+     "direct": 77,
+     "op": 59
+    },
+    "corr": {
+     "rel6": 43,
+     "rel8": 51,
+     "rel10": 65,
+     "ipm0.1": 80,
+     "ipm1e-3": 80,
+     "direct": 80,
+     "op": 62
+    },
+    "corr_deflated": {
+     "rel6": 10,
+     "rel8": 15,
+     "rel10": null,
+     "ipm0.1": null,
+     "ipm1e-3": null,
+     "direct": null,
+     "op": null
+    },
+    "kept": 77
+   },
+   "nys50q1": {
+    "pred": {
+     "rel6": 22,
+     "rel8": 26,
+     "rel10": 31,
+     "ipm0.1": 32,
+     "ipm1e-3": 32,
+     "direct": 32,
+     "op": 26
+    },
+    "corr": {
+     "rel6": 18,
+     "rel8": 23,
+     "rel10": 28,
+     "ipm0.1": 33,
+     "ipm1e-3": 33,
+     "direct": 33,
+     "op": 27
+    },
+    "corr_deflated": {
+     "rel6": 11,
+     "rel8": 15,
+     "rel10": 20,
+     "ipm0.1": 24,
+     "ipm1e-3": 24,
+     "direct": 24,
+     "op": 19
+    },
+    "kept": 32
+   },
+   "struct4": {
+    "pred": {
+     "rel6": 18,
+     "rel8": 21,
+     "rel10": 24,
+     "ipm0.1": 24,
+     "ipm1e-3": 24,
+     "direct": 24,
+     "op": 20
+    },
+    "corr": {
+     "rel6": 14,
+     "rel8": 17,
+     "rel10": 20,
+     "ipm0.1": 24,
+     "ipm1e-3": 24,
+     "direct": 24,
+     "op": 20
+    },
+    "corr_deflated": {
+     "rel6": 9,
+     "rel8": 12,
+     "rel10": 15,
+     "ipm0.1": 18,
+     "ipm1e-3": 18,
+     "direct": 18,
+     "op": 14
+    },
+    "kept": 24
+   }
+  }
+ },
+ "47": {
+  "roles": [
+   "gap<0.01"
+  ],
+  "runs": {
+   "jacobi": {
+    "pred": {
+     "rel6": 74,
+     "rel8": 98,
+     "rel10": 127,
+     "ipm0.1": 134,
+     "ipm1e-3": 134,
+     "direct": 134,
+     "op": 92
+    },
+    "corr": {
+     "rel6": 68,
+     "rel8": 91,
+     "rel10": 119,
+     "ipm0.1": 132,
+     "ipm1e-3": 132,
+     "direct": 132,
+     "op": 93
+    },
+    "corr_deflated": {
+     "rel6": 19,
+     "rel8": 27,
+     "rel10": null,
+     "ipm0.1": null,
+     "ipm1e-3": null,
+     "direct": null,
+     "op": 28
+    },
+    "kept": 134
+   },
+   "nys50q1": {
+    "pred": {
+     "rel6": 30,
+     "rel8": 38,
+     "rel10": 45,
+     "ipm0.1": 46,
+     "ipm1e-3": 46,
+     "direct": 46,
+     "op": 36
+    },
+    "corr": {
+     "rel6": 27,
+     "rel8": 35,
+     "rel10": 43,
+     "ipm0.1": 46,
+     "ipm1e-3": 46,
+     "direct": 46,
+     "op": 37
+    },
+    "corr_deflated": {
+     "rel6": 19,
+     "rel8": 27,
+     "rel10": 35,
+     "ipm0.1": 38,
+     "ipm1e-3": 38,
+     "direct": 38,
+     "op": 29
+    },
+    "kept": 46
+   },
+   "struct4": {
+    "pred": {
+     "rel6": 22,
+     "rel8": 26,
+     "rel10": 30,
+     "ipm0.1": 30,
+     "ipm1e-3": 30,
+     "direct": 30,
+     "op": 25
+    },
+    "corr": {
+     "rel6": 21,
+     "rel8": 24,
+     "rel10": 28,
+     "ipm0.1": 30,
+     "ipm1e-3": 30,
+     "direct": 30,
+     "op": 25
+    },
+    "corr_deflated": {
+     "rel6": 8,
+     "rel8": 11,
+     "rel10": 13,
+     "ipm0.1": 14,
+     "ipm1e-3": 14,
+     "direct": 14,
+     "op": 11
+    },
+    "kept": 30
+   }
+  }
+ },
+ "53": {
+  "roles": [
+   "gap<1e-06"
+  ],
+  "runs": {
+   "jacobi": {
+    "pred": {
+     "rel6": 267,
+     "rel8": 475,
+     "rel10": 773,
+     "ipm0.1": 814,
+     "ipm1e-3": 814,
+     "direct": 680,
+     "op": 423
+    },
+    "corr": {
+     "rel6": 272,
+     "rel8": 457,
+     "rel10": 796,
+     "ipm0.1": 982,
+     "ipm1e-3": 982,
+     "direct": 681,
+     "op": 457
+    },
+    "corr_deflated": {
+     "rel6": 17,
+     "rel8": null,
+     "rel10": null,
+     "ipm0.1": null,
+     "ipm1e-3": null,
+     "direct": null,
+     "op": null
+    },
+    "kept": 300
+   },
+   "nys50q1": {
+    "pred": {
+     "rel6": 33,
+     "rel8": 47,
+     "rel10": 62,
+     "ipm0.1": 63,
+     "ipm1e-3": 63,
+     "direct": 57,
+     "op": 45
+    },
+    "corr": {
+     "rel6": 33,
+     "rel8": 48,
+     "rel10": 64,
+     "ipm0.1": 67,
+     "ipm1e-3": 67,
+     "direct": 58,
+     "op": 48
+    },
+    "corr_deflated": {
+     "rel6": 23,
+     "rel8": null,
+     "rel10": null,
+     "ipm0.1": null,
+     "ipm1e-3": null,
+     "direct": null,
+     "op": null
+    },
+    "kept": 63
+   },
+   "struct4": {
+    "pred": {
+     "rel6": 61,
+     "rel8": 89,
+     "rel10": null,
+     "ipm0.1": null,
+     "ipm1e-3": null,
+     "direct": 104,
+     "op": 89
+    },
+    "corr": {
+     "rel6": 61,
+     "rel8": 86,
+     "rel10": 119,
+     "ipm0.1": null,
+     "ipm1e-3": null,
+     "direct": 107,
+     "op": 86
+    },
+    "corr_deflated": {
+     "rel6": 12,
+     "rel8": null,
+     "rel10": null,
+     "ipm0.1": null,
+     "ipm1e-3": null,
+     "direct": null,
+     "op": null
+    },
+    "kept": 300
+   }
+  }
+ },
+ "56": {
+  "roles": [
+   "final"
+  ],
+  "runs": {
+   "jacobi": {
+    "pred": {
+     "rel6": 332,
+     "rel8": 635,
+     "rel10": 1247,
+     "ipm0.1": 1408,
+     "ipm1e-3": 1408,
+     "direct": 714,
+     "op": 618
+    },
+    "corr": {
+     "rel6": 337,
+     "rel8": 675,
+     "rel10": 1343,
+     "ipm0.1": null,
+     "ipm1e-3": null,
+     "direct": 783,
+     "op": 632
+    },
+    "corr_deflated": {
+     "rel6": 11,
+     "rel8": 27,
+     "rel10": null,
+     "ipm0.1": null,
+     "ipm1e-3": null,
+     "direct": null,
+     "op": 25
+    },
+    "kept": 300
+   },
+   "nys50q1": {
+    "pred": {
+     "rel6": 29,
+     "rel8": 44,
+     "rel10": 57,
+     "ipm0.1": 59,
+     "ipm1e-3": 59,
+     "direct": 46,
+     "op": 44
+    },
+    "corr": {
+     "rel6": 27,
+     "rel8": 44,
+     "rel10": 57,
+     "ipm0.1": null,
+     "ipm1e-3": null,
+     "direct": 46,
+     "op": 44
+    },
+    "corr_deflated": {
+     "rel6": null,
+     "rel8": null,
+     "rel10": null,
+     "ipm0.1": null,
+     "ipm1e-3": null,
+     "direct": null,
+     "op": null
+    },
+    "kept": 59
+   },
+   "struct4": {
+    "pred": {
+     "rel6": 76,
+     "rel8": 112,
+     "rel10": 151,
+     "ipm0.1": null,
+     "ipm1e-3": null,
+     "direct": 116,
+     "op": 96
+    },
+    "corr": {
+     "rel6": 78,
+     "rel8": 124,
+     "rel10": null,
+     "ipm0.1": null,
+     "ipm1e-3": null,
+     "direct": 130,
+     "op": 124
+    },
+    "corr_deflated": {
+     "rel6": null,
+     "rel8": null,
+     "rel10": null,
+     "ipm0.1": null,
+     "ipm1e-3": null,
+     "direct": null,
+     "op": null
+    },
+    "kept": 300
+   }
+  }
+ }
+}

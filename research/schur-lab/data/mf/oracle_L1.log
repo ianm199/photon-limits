@@ -1,0 +1,62 @@
+/nix/store/g6qims2hhb17x1hxyrvh8d1n04jn4jai-python3-3.14.7-env/lib/python3.14/site-packages/scipy/sparse/_compressed.py:114: ComplexWarning: Casting complex values to real discards the imaginary part
+  self.data = self.data.astype(newdtype, copy=False)
+1 1 small0 large0 {'rel6': 15, 'rel8': 19, 'rel10': 22, 'ipm0.1': 8, 'ipm1e-3': 11, 'direct': 31, 'op': 9}
+1 1 small10 large0 {'rel6': 9, 'rel8': 13, 'rel10': 15, 'ipm0.1': 5, 'ipm1e-3': 7, 'direct': 22, 'op': 5}
+1 1 small50 large0 {'rel6': 9, 'rel8': 12, 'rel10': 14, 'ipm0.1': 5, 'ipm1e-3': 7, 'direct': 20, 'op': 5}
+1 1 small200 large0 {'rel6': 9, 'rel8': 12, 'rel10': 14, 'ipm0.1': 5, 'ipm1e-3': 7, 'direct': 20, 'op': 5}
+1 1 small0 large10 {'rel6': 9, 'rel8': 12, 'rel10': 14, 'ipm0.1': 4, 'ipm1e-3': 7, 'direct': 19, 'op': 5}
+1 1 small10 large10 {'rel6': 5, 'rel8': 7, 'rel10': 9, 'ipm0.1': 2, 'ipm1e-3': 4, 'direct': 12, 'op': 2}
+1 1 small50 large50 {'rel6': 3, 'rel8': 4, 'rel10': 5, 'ipm0.1': 1, 'ipm1e-3': 2, 'direct': 7, 'op': 2}
+1 1 small200 large200 {'rel6': 2, 'rel8': 3, 'rel10': 4, 'ipm0.1': 1, 'ipm1e-3': 2, 'direct': 6, 'op': 2}
+1 1 cond 1.13e+02 cond_jac 2.63e+02 eig 28.0s {0: 263.4111896045551, 1: 85.69789611792758, 3: 28.48797633816938, 9: 20.884368194241855, 25: 16.542093994174312, 50: 15.335632581972366, 100: 14.945628541858614, 200: 14.841956913817736}
+1 20 small0 large0 {'rel6': 71, 'rel8': 86, 'rel10': 103, 'ipm0.1': 52, 'ipm1e-3': 67, 'direct': 143, 'op': 52}
+1 20 small10 large0 {'rel6': 44, 'rel8': 59, 'rel10': 76, 'ipm0.1': 27, 'ipm1e-3': 44, 'direct': 117, 'op': 27}
+1 20 small50 large0 {'rel6': 44, 'rel8': 58, 'rel10': 74, 'ipm0.1': 27, 'ipm1e-3': 42, 'direct': 114, 'op': 27}
+1 20 small200 large0 {'rel6': 44, 'rel8': 57, 'rel10': 72, 'ipm0.1': 27, 'ipm1e-3': 42, 'direct': 108, 'op': 27}
+1 20 small0 large10 {'rel6': 42, 'rel8': 53, 'rel10': 61, 'ipm0.1': 32, 'ipm1e-3': 41, 'direct': 82, 'op': 32}
+1 20 small10 large10 {'rel6': 26, 'rel8': 36, 'rel10': 46, 'ipm0.1': 16, 'ipm1e-3': 25, 'direct': 65, 'op': 16}
+1 20 small50 large50 {'rel6': 10, 'rel8': 14, 'rel10': 18, 'ipm0.1': 5, 'ipm1e-3': 9, 'direct': 26, 'op': 5}
+1 20 small200 large200 {'rel6': 6, 'rel8': 8, 'rel10': 10, 'ipm0.1': 3, 'ipm1e-3': 5, 'direct': 15, 'op': 3}
+1 20 cond 1.93e+06 cond_jac 4.90e+04 eig 23.5s {0: 48957.50741255052, 1: 39956.81894007617, 3: 17866.69179724044, 9: 7429.2092229592545, 25: 2273.620495040322, 50: 875.9168856246057, 100: 417.60418127022456, 200: 401.08389635979313}
+1 37 small0 large0 {'rel6': 144, 'rel8': 178, 'rel10': 215, 'ipm0.1': None, 'ipm1e-3': None, 'direct': 259, 'op': 236}
+1 37 small10 large0 {'rel6': 85, 'rel8': 116, 'rel10': 152, 'ipm0.1': None, 'ipm1e-3': None, 'direct': 196, 'op': 174}
+1 37 small50 large0 {'rel6': 83, 'rel8': 113, 'rel10': 147, 'ipm0.1': None, 'ipm1e-3': None, 'direct': 193, 'op': 166}
+1 37 small200 large0 {'rel6': 75, 'rel8': 105, 'rel10': 135, 'ipm0.1': None, 'ipm1e-3': None, 'direct': 174, 'op': 154}
+1 37 small0 large10 {'rel6': 83, 'rel8': 99, 'rel10': 118, 'ipm0.1': None, 'ipm1e-3': None, 'direct': 136, 'op': 127}
+1 37 small10 large10 {'rel6': 49, 'rel8': 64, 'rel10': 83, 'ipm0.1': None, 'ipm1e-3': None, 'direct': 102, 'op': 92}
+/nix/store/g6qims2hhb17x1hxyrvh8d1n04jn4jai-python3-3.14.7-env/lib/python3.14/site-packages/numpy/linalg/_linalg.py:2767: RuntimeWarning: overflow encountered in dot
+  sqnorm = x.dot(x)
+./research/schur-lab/mf_lib.py:108: RuntimeWarning: overflow encountered in matmul
+  rz2 = r @ z
+./research/schur-lab/mf_lib.py:83: RuntimeWarning: invalid value encountered in matmul
+  q = M @ p
+1 37 small50 large50 {'rel6': 16, 'rel8': 22, 'rel10': 28, 'ipm0.1': None, 'ipm1e-3': None, 'direct': 34, 'op': 30}
+1 37 small200 large200 {'rel6': 9, 'rel8': 13, 'rel10': 16, 'ipm0.1': None, 'ipm1e-3': None, 'direct': 19, 'op': 18}
+1 37 cond 9.79e+07 cond_jac 1.51e+06 eig 33.9s {0: 1512679.9454911526, 1: 1196531.859567361, 3: 649085.9233589559, 9: 208865.8519746759, 25: 42822.35260877947, 50: 12798.658167362632, 100: 5711.66292583942, 200: 5415.4043347130155}
+1 48 small0 large0 {'rel6': 522, 'rel8': 741, 'rel10': 1006, 'ipm0.1': None, 'ipm1e-3': None, 'direct': 1260, 'op': 1113}
+1 48 small10 large0 {'rel6': 298, 'rel8': 499, 'rel10': 730, 'ipm0.1': None, 'ipm1e-3': None, 'direct': 959, 'op': 830}
+1 48 small50 large0 {'rel6': 272, 'rel8': 404, 'rel10': 583, 'ipm0.1': None, 'ipm1e-3': None, 'direct': 776, 'op': 684}
+1 48 small200 large0 {'rel6': 221, 'rel8': 334, 'rel10': 495, 'ipm0.1': None, 'ipm1e-3': None, 'direct': 659, 'op': 571}
+1 48 small0 large10 {'rel6': 253, 'rel8': 341, 'rel10': 439, 'ipm0.1': None, 'ipm1e-3': None, 'direct': 535, 'op': 484}
+1 48 small10 large10 {'rel6': 142, 'rel8': 223, 'rel10': 314, 'ipm0.1': None, 'ipm1e-3': None, 'direct': 396, 'op': 351}
+1 48 small50 large50 {'rel6': 47, 'rel8': 68, 'rel10': 88, 'ipm0.1': None, 'ipm1e-3': None, 'direct': 104, 'op': 95}
+1 48 small200 large200 {'rel6': 34, 'rel8': 48, 'rel10': 63, 'ipm0.1': None, 'ipm1e-3': None, 'direct': 74, 'op': 68}
+1 48 cond 3.41e+07 cond_jac 1.84e+07 eig 41.0s {0: 18409995.70439441, 1: 12488108.555360027, 3: 7241717.234877308, 9: 1944483.883035635, 25: 53377.72262834572, 50: 25108.421301529113, 100: 21910.456788342868, 200: 17697.308679349426}
+1 59 small0 large0 {'rel6': None, 'rel8': None, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': None, 'op': None}
+1 59 small10 large0 {'rel6': None, 'rel8': None, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': None, 'op': None}
+1 59 small50 large0 {'rel6': None, 'rel8': None, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': None, 'op': None}
+1 59 small200 large0 {'rel6': None, 'rel8': None, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': None, 'op': None}
+1 59 small0 large10 {'rel6': None, 'rel8': None, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': None, 'op': None}
+1 59 small10 large10 {'rel6': 953, 'rel8': None, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': None, 'op': None}
+1 59 small50 large50 {'rel6': 90, 'rel8': 145, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': 143, 'op': 183}
+1 59 small200 large200 {'rel6': 34, 'rel8': 63, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': 63, 'op': 73}
+1 59 cond 7.40e+11 cond_jac 5.55e+11 eig 42.6s {0: 554746634189.091, 1: 448989842191.1123, 3: 354898495790.442, 9: 77762064873.68118, 25: 1977402.535276545, 50: 586443.9699660888, 100: 293502.94332875946, 200: 106693.5520863328}
+1 61 small0 large0 {'rel6': None, 'rel8': None, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': None, 'op': None}
+1 61 small10 large0 {'rel6': None, 'rel8': None, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': None, 'op': None}
+1 61 small50 large0 {'rel6': None, 'rel8': None, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': None, 'op': None}
+1 61 small200 large0 {'rel6': None, 'rel8': None, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': None, 'op': None}
+1 61 small0 large10 {'rel6': 1276, 'rel8': None, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': None, 'op': None}
+1 61 small10 large10 {'rel6': 1051, 'rel8': None, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': None, 'op': None}
+1 61 small50 large50 {'rel6': 101, 'rel8': 134, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': 132, 'op': 166}
+1 61 small200 large200 {'rel6': 48, 'rel8': 61, 'rel10': None, 'ipm0.1': None, 'ipm1e-3': None, 'direct': 61, 'op': None}
+1 61 cond 6.39e+13 cond_jac 5.03e+13 eig 36.6s {0: 50302210787120.7, 1: 38191768199362.25, 3: 30712912042504.742, 9: 6649730615521.254, 25: 2002775.686022171, 50: 599846.9817782011, 100: 302824.6419442377, 200: 110708.70974675551}

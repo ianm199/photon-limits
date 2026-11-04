@@ -1,0 +1,5 @@
+/nix/store/g6qims2hhb17x1hxyrvh8d1n04jn4jai-python3-3.14.7-env/lib/python3.14/site-packages/scipy/sparse/_compressed.py:114: ComplexWarning: Casting complex values to real discards the imaginary part
+  self.data = self.data.astype(newdtype, copy=False)
+2 1 none {'corr': {'rel6': 25, 'rel8': 31, 'rel10': 38, 'ipm0.1': 11, 'ipm1e-3': 18, 'direct': 51, 'op': 15}, 'pred': {'rel6': 24, 'rel8': 30, 'rel10': 38, 'ipm0.1': 7, 'ipm1e-3': 14, 'direct': 46, 'op': 15}}
+2 1 diag {'corr': {'rel6': 23, 'rel8': 28, 'rel10': 34, 'ipm0.1': 11, 'ipm1e-3': 18, 'direct': 45, 'op': 15}, 'pred': {'rel6': 23, 'rel8': 28, 'rel10': 35, 'ipm0.1': 7, 'ipm1e-3': 14, 'direct': 42, 'op': 15}}
+2 1 nys50q1 {'corr': {'rel6': 19, 'rel8': 24, 'rel10': 28, 'ipm0.1': 8, 'ipm1e-3': 14, 'direct': 36, 'op': 11}, 'pred': {'rel6': 19, 'rel8': 24, 'rel10': 28, 'ipm0.1': 5, 'ipm1e-3': 10, 'direct': 34, 'op': 11}}

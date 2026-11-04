@@ -2,3 +2,7 @@
 data/*/it*/
 data/*/state.npz
 __pycache__/
+data/mf/e2e/*/state.npz
+data/mf/e2e/*/y_best.npy
+data/mf/e2e/*/y_last.npy
+data/mf/e2e/*.stderr
