@@ -1174,6 +1174,13 @@ pub fn attempt(
     }))
 }
 
+/// Negative pivots of the double-double LDL^H of fl(K~ - sigma I), with no
+/// residual. Steers the shift search only. None when the factorization fails.
+pub fn negatives_dd(sad: &Saddle, fz: &Factorizer, sigma: f64) -> Result<Option<usize>, CertError> {
+    let (val, _) = shifted(&sad.k, sigma)?;
+    Ok(fz.factor_dd(&val).ok().map(|w| w.negatives()))
+}
+
 /// Rigorous upper bound on the spectral radius of a symmetric nonnegative
 /// matrix A given by lower-triangle triplets (i, j, a_ij), i >= j: by
 /// Collatz-Wielandt, rho(A) <= max_i (A w)_i / w_i for any w > 0. w comes

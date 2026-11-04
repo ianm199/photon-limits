@@ -18,7 +18,9 @@ use crate::dense_bound::peak_rss_gb;
 use crate::error::CertError;
 use crate::exact::{json_down, json_up, rat, round_up};
 use crate::inputs::{Direction, RowNuRole, parse_dual};
-use crate::sparse_bound::{Attempt, Factorizer, Layout, Saddle, assemble, attempt, equilibrate};
+use crate::sparse_bound::{
+    Attempt, Factorizer, Layout, Saddle, assemble, attempt, equilibrate, negatives_dd,
+};
 use crate::sparse_input::{SparseSpec, helmholtz, parse_sparse_spec};
 
 #[derive(Clone, Copy, Debug)]
@@ -48,6 +50,9 @@ struct Proof {
     total: usize,
     factor_nnz: usize,
     tries: Vec<(f64, Attempt)>,
+    /// (beta, sigma, negative pivots) when the double-double count at the
+    /// smallest shift exceeded rows(L).
+    excess: Option<(f64, f64, usize)>,
 }
 
 impl Proof {
@@ -89,11 +94,12 @@ const GROW_STEPS: i32 = 16;
 const BISECT_T: usize = 6;
 
 /// Tries to prove F(y) > 0 on null(L) at the coefficient vector `coef`
-/// (coef[0] = -1, coef[1..] = y). For each beta: the first shift
-/// scale 2^(-20 - 2j) whose factorization has at most rows(L) negative
-/// pivots in binary64, raised by bisection toward the last shift that had
-/// more, then the double-double witness and its residual at that shift. The
-/// first proof wins.
+/// (coef[0] = -1, coef[1..] = y). For each beta: the pivot count at the
+/// smallest grid shift, in binary64 and, when that fails, in double-double.
+/// A double-double excess there ends the search. Otherwise a shift is chosen
+/// by `shift_b64`, or by `shift_dd` when only the double-double count passed,
+/// then the double-double witness and its residual at that shift. The first
+/// proof wins. The counts choose shifts only; the proof is the witness.
 fn prove(
     spec: &SparseSpec,
     m: &[Vec<(usize, f64, f64)>],
@@ -109,6 +115,7 @@ fn prove(
     };
     let mut tries = Vec::new();
     let mut info = None;
+    let mut excess = None;
     for &beta in &betas {
         let mut sad: Saddle = assemble(spec, m, &co, beta)?;
         equilibrate(&mut sad)?;
@@ -138,18 +145,42 @@ fn prove(
             .ok_or_else(|| CertError::Numerical("no factorizer".into()))?;
         info = Some((sad.err_norm, sad.scale, sad.ell, sad.k.n, f.factor_nnz()));
         let ok = |a: &Option<Attempt>| a.as_ref().is_some_and(|a| a.negatives <= sad.m_c);
-        let mut fail: Option<f64> = None;
-        let mut pass: Option<f64> = None;
-        for j in 0..SHIFT_STEPS {
-            let sigma = sad.scale * (2.0f64).powi(SHIFT_START - 2 * j);
-            let a = attempt(&sad, f, sigma, false)?;
-            if ok(&a) {
-                pass = Some(sigma);
-                break;
+        // The number of eigenvalues below sigma grows with sigma, so an
+        // excess at the smallest grid shift rules out every grid shift at
+        // this beta. K is congruent across beta, so its negative eigenvalues
+        // number the same for every beta; the excess then rules out the
+        // other betas too, unless it is a positive eigenvalue below
+        // sigma_min that another beta would place higher. The search stops
+        // on the double-double count; the binary64 count only saves its
+        // cost when it passes. Both choose what to try, never what is
+        // accepted.
+        let sigma_min = sad.scale * (2.0f64).powi(SHIFT_START - 2 * (SHIFT_STEPS - 1));
+        let mut dd_search = false;
+        if !ok(&attempt(&sad, f, sigma_min, false)?) {
+            match negatives_dd(&sad, f, sigma_min)? {
+                Some(n) if n > sad.m_c => {
+                    log(
+                        opts,
+                        t0,
+                        &format!(
+                            "beta {beta}: {n} negative pivots at the smallest shift \
+                             {sigma_min:.3e} (limit {}), no shift can pass",
+                            sad.m_c
+                        ),
+                    );
+                    excess = Some((beta, sigma_min, n));
+                    break;
+                }
+                Some(_) => dd_search = true,
+                None => {}
             }
-            fail = Some(sigma);
         }
-        let Some(mut lo) = pass else {
+        let chosen = if dd_search {
+            shift_dd(&sad, f, sigma_min)?
+        } else {
+            shift_b64(&sad, f)?
+        };
+        let Some(lo) = chosen else {
             log(
                 opts,
                 t0,
@@ -157,25 +188,25 @@ fn prove(
             );
             continue;
         };
-        if let Some(mut hi) = fail {
-            for _ in 0..BISECT {
-                let mid = (lo * hi).sqrt();
-                if !(mid > lo && mid < hi) {
-                    break;
-                }
-                if ok(&attempt(&sad, f, mid, false)?) {
-                    lo = mid;
-                } else {
-                    hi = mid;
-                }
-            }
+        if dd_search {
+            log(
+                opts,
+                t0,
+                &format!(
+                    "beta {beta}: binary64 count fails at the smallest shift; double-double count chose sigma {lo:.3e}"
+                ),
+            );
         }
         // The proof's witness is the double-double factorization. Its pivot
-        // count can differ from the binary64 one that chose lo; then the
-        // shift drops by DD_BACKOFF a few times.
+        // count can differ from the count that chose lo; then the shift
+        // drops by DD_BACKOFF a few times. A shift at or below the assembly
+        // error cannot be proven: the proof error is at least that.
         let mut proof_attempt = None;
         for b in 0..=DD_RETRIES {
             let sigma = lo / DD_BACKOFF.powi(b as i32);
+            if sigma <= sad.err_norm {
+                break;
+            }
             let Some(a) = attempt(&sad, f, sigma, true)? else {
                 continue;
             };
@@ -192,7 +223,8 @@ fn prove(
             opts,
             t0,
             &format!(
-                "beta {beta}: sigma {lo:.3e}, {} negative pivots (limit {}), error {:.3e}{}",
+                "beta {beta}: sigma {:.3e}, {} negative pivots (limit {}), error {:.3e}{}",
+                a.sigma,
                 a.negatives,
                 sad.m_c,
                 a.total_err,
@@ -214,7 +246,66 @@ fn prove(
         total,
         factor_nnz,
         tries,
+        excess,
     })
+}
+
+/// The binary64 shift search: the first grid shift scale 2^(-20 - 2j) whose
+/// count passes, raised by bisection toward the last one that failed.
+pub fn shift_b64(sad: &Saddle, f: &Factorizer) -> Result<Option<f64>, CertError> {
+    let ok = |a: &Option<Attempt>| a.as_ref().is_some_and(|a| a.negatives <= sad.m_c);
+    let mut fail: Option<f64> = None;
+    let mut pass: Option<f64> = None;
+    for j in 0..SHIFT_STEPS {
+        let sigma = sad.scale * (2.0f64).powi(SHIFT_START - 2 * j);
+        if ok(&attempt(sad, f, sigma, false)?) {
+            pass = Some(sigma);
+            break;
+        }
+        fail = Some(sigma);
+    }
+    let (Some(mut lo), Some(mut hi)) = (pass, fail) else {
+        return Ok(pass);
+    };
+    for _ in 0..BISECT {
+        let mid = (lo * hi).sqrt();
+        if !(mid > lo && mid < hi) {
+            break;
+        }
+        if ok(&attempt(sad, f, mid, false)?) {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    Ok(Some(lo))
+}
+
+/// The double-double shift search, for when the binary64 count fails at the
+/// smallest shift `sigma_min` and the double-double count passes there:
+/// the largest grid shift if it passes, else bisection in log scale between
+/// the two.
+pub fn shift_dd(sad: &Saddle, f: &Factorizer, sigma_min: f64) -> Result<Option<f64>, CertError> {
+    let ok = |s: f64| -> Result<bool, CertError> {
+        Ok(negatives_dd(sad, f, s)?.is_some_and(|n| n <= sad.m_c))
+    };
+    let mut hi = sad.scale * (2.0f64).powi(SHIFT_START);
+    if ok(hi)? {
+        return Ok(Some(hi));
+    }
+    let mut lo = sigma_min;
+    for _ in 0..BISECT {
+        let mid = (lo * hi).sqrt();
+        if !(mid > lo && mid < hi) {
+            break;
+        }
+        if ok(mid)? {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+    Ok(Some(lo))
 }
 
 fn f(x: f64) -> Value {
@@ -236,14 +327,21 @@ fn proof_json(p: &Proof) -> Value {
             })
         })
         .collect();
-    json!({
+    let mut v = json!({
         "saddle_size": p.total,
         "factor_nnz": p.factor_nnz,
         "assembly_error": p.sad_err,
         "scale": p.scale,
         "l_row_scale": p.ell,
         "shifts": tries,
-    })
+    });
+    if let (Some((beta, sigma, n)), Value::Object(o)) = (p.excess, &mut v) {
+        o.insert(
+            "inertia_excess".into(),
+            json!({"beta": beta, "sigma": sigma, "negative_pivots": n}),
+        );
+    }
+    v
 }
 
 pub fn certify_sparse(spec: &Path, y: &Path, opts: &SparseOptions) -> Outcome {

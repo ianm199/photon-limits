@@ -652,3 +652,119 @@ fn badly_scaled_and_extreme_duals_are_refused_or_sound() {
         assert_starts_with!(run_spec(&inst.sparse(), &p).status(), "refused: ");
     }
 }
+
+/// An infeasible dual ends the shift search at the double-double count of
+/// the smallest shift, before any beta sweep; the correction then certifies
+/// a y' that dense-ldos proves directly. A strict dual never reports it.
+#[test]
+fn inertia_excess_ends_the_shift_search() {
+    let inst = build(0.01, 1100.0);
+    let y0 = strict_dual(&inst, 7);
+    let s0 = sparse(&inst, &y0, 1);
+    assert_eq!(s0.status(), "certified");
+    assert!(s0.json["proof"].get("inertia_excess").is_none());
+    let mut y = y0.clone();
+    let m = y.len();
+    y[m - 1] *= 0.5;
+    let s = sparse(&inst, &y, 1);
+    assert_eq!(s.status(), "certified", "{}", s.status());
+    assert!(applied(&s));
+    let ex = &s.json["proof"]["inertia_excess"];
+    let n = ex["negative_pivots"]
+        .as_u64()
+        .expect("inertia_excess recorded");
+    assert_eq!(ex["beta"], Value::from(0.0625));
+    assert_eq!(s.json["proof"]["shifts"], Value::Array(vec![]));
+    assert!(s.json["corrected_proof"].get("inertia_excess").is_none());
+    let d = dense(&inst, &y_corrected(&s, &y));
+    assert_eq!(d.status(), "certified");
+    assert!(!applied(&d));
+    assert_eq!(s.json["certified_objective"], d.json["certified_objective"]);
+    eprintln!("excess: {n} negative pivots at the smallest shift");
+}
+
+/// The double-double shift search picks a shift whose double-double count
+/// passes, within a factor 2 of a larger one that fails, and a proof at it
+/// succeeds. The duals are scaled in y_m to just inside the feasibility
+/// threshold, so the search bisects. On this small instance binary64 and
+/// double-double counts agree, so the binary64 search lands within a factor
+/// 4 of it.
+#[test]
+fn double_double_shift_search_matches_the_binary64_one() {
+    use certify::dense_assemble::Coefs;
+    use certify::sparse_bound::{
+        Factorizer, Layout, Saddle, assemble, attempt, equilibrate, negatives_dd,
+    };
+    use certify::sparse_certify::{shift_b64, shift_dd};
+    let inst = build(0.01, 1100.0);
+    let spec = parse_sparse_spec(&std::fs::read(inst.sparse()).expect("spec")).expect("parse");
+    let mrows = helmholtz(&spec).expect("operator");
+    let saddle = |y: &[f64], f: f64| -> (Saddle, Factorizer) {
+        let mut coef = vec![-1.0];
+        coef.extend_from_slice(y);
+        let last = coef.len() - 1;
+        coef[last] *= f;
+        let co = Coefs::new(&spec.dense, &coef).expect("coefs");
+        let mut sad = assemble(&spec, &mrows, &co, 0.0625).expect("assemble");
+        equilibrate(&mut sad).expect("equilibrate");
+        let lay = Layout {
+            ng: sad.ng,
+            nd: sad.nd,
+        };
+        let fz = Factorizer::new(&sad.k, &lay, &sad.pix_of, 1).expect("symbolic");
+        (sad, fz)
+    };
+    let sigma_min = |sad: &Saddle| sad.scale * (2.0f64).powi(-52);
+    let passes = |sad: &Saddle, fz: &Factorizer, s: f64| {
+        negatives_dd(sad, fz, s)
+            .expect("dd")
+            .is_some_and(|n| n <= sad.m_c)
+    };
+    for seed in [3, 5] {
+        let y = strict_dual(&inst, seed);
+        // f = 1 passes and f = 0.25 does not; bisect y_m toward the threshold.
+        let (mut lo, mut hi) = (0.25f64, 1.0f64);
+        for _ in 0..40 {
+            let mid = 0.5 * (lo + hi);
+            let (sad, fz) = saddle(&y, mid);
+            if passes(&sad, &fz, sigma_min(&sad)) {
+                hi = mid;
+            } else {
+                lo = mid;
+            }
+        }
+        // Step back inside until the chosen shift is well above the proof
+        // error and below the largest grid shift.
+        let mut found = None;
+        for k in (2..=9).rev() {
+            let f = hi * (1.0 + 10f64.powi(-k));
+            let (sad, fz) = saddle(&y, f);
+            let sd = shift_dd(&sad, &fz, sigma_min(&sad))
+                .expect("dd search")
+                .expect("a shift");
+            if sd > 1e4 * sigma_min(&sad) && sd < sad.scale * (2.0f64).powi(-20) {
+                found = Some((f, sad, fz, sd));
+                break;
+            }
+        }
+        let (hi, sad, fz, sd) = found.expect("no dual with a bisected shift");
+        let sb = shift_b64(&sad, &fz).expect("b64 search").expect("a shift");
+        assert!(passes(&sad, &fz, sd), "seed {seed}: chosen shift fails");
+        assert!(
+            !passes(&sad, &fz, 2.0 * sd),
+            "seed {seed}: {sd:e} not within 2x"
+        );
+        assert!(
+            sb / sd < 4.0 && sd / sb < 4.0,
+            "seed {seed}: dd {sd:e}, b64 {sb:e}"
+        );
+        let a = attempt(&sad, &fz, sd, true)
+            .expect("attempt")
+            .expect("factors");
+        eprintln!(
+            "seed {seed}, y_m x {hi}: dd {sd:e}, b64 {sb:e}, error {:e}, proven {}",
+            a.total_err, a.proven
+        );
+        assert!(a.proven, "seed {seed}: no proof at {sd:e}");
+    }
+}
