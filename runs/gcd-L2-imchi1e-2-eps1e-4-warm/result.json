@@ -1,0 +1,25 @@
+{
+ "L": 2.0,
+ "imchi": 0.01,
+ "n_px": 6400,
+ "grid": [
+  168,
+  160
+ ],
+ "Dx": 8,
+ "vac": 0.7878309194690589,
+ "dual": 11.224615473672007,
+ "eta": 14.247492953483707,
+ "n_proj": 10,
+ "n_lags": 10,
+ "seconds": 104.2,
+ "peak_rss_gb": 0.494,
+ "dolphindes_git": "759ef85ab2a29c628a4481619f7b52aff583a50f",
+ "gcd": {
+  "max_iter": 40,
+  "tol": 1e-06,
+  "max_cstrt": 10
+ },
+ "eps": 0.0001,
+ "init_d": "/workspace/runs/gcd-L2-imchi1e-2-b30/d.npy"
+}

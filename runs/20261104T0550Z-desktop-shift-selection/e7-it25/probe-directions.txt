@@ -1,0 +1,20 @@
+== YNU_MULT=1.01
+y_nu scaled by 1.01: 6.051213536639356e-10
+step  0 sigma 1.0000e-9 b64 negatives 234244 (excess +4) 2.2 s
+step  1 sigma -1.0000e-9 b64 negatives 234240 (excess +0) 2.2 s
+== YNU_MULT=10
+y_nu scaled by 10: 5.9913005313260945e-9
+step  0 sigma 1.0000e-9 b64 negatives 234243 (excess +3) 2.2 s
+step  1 sigma -1.0000e-9 b64 negatives 234240 (excess +0) 2.2 s
+== MARGIN_B=1e-4
+b_j raised by 5.991300531326095e-14
+step  0 sigma 1.0000e-9 b64 negatives 234244 (excess +4) 2.2 s
+step  1 sigma -1.0000e-9 b64 negatives 234241 (excess +1) 2.2 s
+== MARGIN_B=1e-2
+b_j raised by 5.991300531326095e-12
+step  0 sigma 1.0000e-9 b64 negatives 234244 (excess +4) 2.2 s
+step  1 sigma -1.0000e-9 b64 negatives 234241 (excess +1) 2.2 s
+== MARGIN_B=1
+b_j raised by 5.991300531326095e-10
+step  0 sigma 1.0000e-9 b64 negatives 234244 (excess +4) 2.2 s
+step  1 sigma -1.0000e-9 b64 negatives 234241 (excess +1) 2.2 s

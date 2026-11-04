@@ -1,0 +1,33 @@
+{
+ "n": 401,
+ "N": 400,
+ "supernodes": 6,
+ "nnz_lower_Eprime": 42602,
+ "nnz_full_Eprime": 84803,
+ "per_row": 106.2,
+ "max_clique": 251,
+ "symbolic_s": 0.03,
+ "argv": [
+  "--queue",
+  "q"
+ ],
+ "iters": 64,
+ "wall_s": 30.6,
+ "final": {
+  "it": 63,
+  "pobj": 0.7062845888374099,
+  "dobj": 0.7062845893378419,
+  "pinf": 3.1847927430623e-11,
+  "dinf": 5.121417649594924e-14,
+  "gap": 2.0742701750321174e-10,
+  "mu": 1.2479715714349785e-12,
+  "wall": 30.6,
+  "stop": "converged"
+ },
+ "eta_dual_raw": 1.6465721695544424,
+ "eta_best_raw": 1.6465721695544424,
+ "best_it": 63,
+ "eta_primal": 1.646571654299192,
+ "y_sha256": "04a4bc5612755cac69e6a28e11f10ccfa4ffc45277cdb184fba3194085e411b1",
+ "done": true
+}

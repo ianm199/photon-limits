@@ -1,0 +1,51 @@
+{
+  "blocks": [
+    {
+      "block": 1,
+      "eig_residual": 1.518562041021051e-15,
+      "identity_lambda_min": 1.0,
+      "lambda_min": -0.000028463566252321618,
+      "method": "dense-faer"
+    },
+    {
+      "block": 2,
+      "eig_residual": 0.0,
+      "identity_lambda_min": 1.0,
+      "lambda_min": 0.0,
+      "method": "lp-diagonal"
+    }
+  ],
+  "certificate": null,
+  "cgls": {
+    "iters": 611,
+    "normal_rel": 7.789605994905117e-13,
+    "residual": 0.00002989314054902219,
+    "residual0": 1.0
+  },
+  "dual_obj": 0.982420624285821,
+  "eig_s": 0.092468082,
+  "gap": 0.0020977309453802436,
+  "identity_shift": 0.000028463566252321618,
+  "max_iter": 5000,
+  "pinf": 1.4189169656729492e-6,
+  "predicted_certified": 1.0478868266661607,
+  "primal_obj": 0.9762142044495031,
+  "ranks": [
+    14,
+    1
+  ],
+  "raw_physical_bound": 0.982420624285821,
+  "recover_s": 2.946266687,
+  "row_scaling": true,
+  "sdpa": "instances/g1-modeconv-60x96.dat-s",
+  "sdpa_sha256": "478da78751575740ece05f9699f7853e2fbf924158d0bbccd2a45271fffa33fd",
+  "strict_eps": 0.0,
+  "tol": 1e-12,
+  "v": "runs/20261102T163320Z-desktop-g1-modeconv-60x96-solver-rs-lowrank/factors/v_000020.npy",
+  "v_sha256": "8875f11a6499d8c7ea4897aadddb4a716c0ac3a10145be1364fb82f16676941e",
+  "y0_sha256": null,
+  "y_recovered_npy_sha256": "7c82c9ed0509c88220fc5dd87cfe94706dfecd97bb27fd587b82fcef4eac1e8c",
+  "zero": [
+    802
+  ]
+}

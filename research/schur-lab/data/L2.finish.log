@@ -1,0 +1,127 @@
+{"tag":"L2","certified_objective":12.715077163272499,"certified_physical_bound":12.640095432804584}
+/nix/store/g6qims2hhb17x1hxyrvh8d1n04jn4jai-python3-3.14.7-env/lib/python3.14/site-packages/scipy/sparse/_compressed.py:114: ComplexWarning: Casting complex values to real discards the imaginary part
+  self.data = self.data.astype(newdtype, copy=False)
+{
+ "loadavg_start": [
+  6.93798828125,
+  7.6865234375,
+  13.93212890625
+ ],
+ "size": "L2",
+ "it": 25,
+ "N": 6400,
+ "n": 6401,
+ "m": 12801,
+ "threads": "1",
+ "M_gb": 1.311,
+ "solver_phase_s": {
+  "residuals": 0.088,
+  "chol_S": 0.08,
+  "inv_factor_X": 0.124,
+  "schur_build": 23.923,
+  "chol_schur": 3.828,
+  "pass_rhs": 5.527,
+  "pass_predictor": 12.583,
+  "step_X": 0.924,
+  "step_S": 0.532,
+  "pass_corrector": 4.863,
+  "backoff": 0.231
+ },
+ "block": 512,
+ "build_M_s": 13.472900798980845,
+ "build_M_cpu_s": 13.421046115,
+ "build_M_rel_err": 1.9661330948778443e-14,
+ "chol_M_s": 9.277480099000968,
+ "chol_M_cpu_s": 9.244428278,
+ "cho_solve_s": 2.44138837500941,
+ "cho_solve_cpu_s": 2.4039442540000024,
+ "dense_Mv_s": 0.029697798997707043,
+ "dense_Mv_cpu_s": 0.02961989033333386,
+ "apply_M_min_s": 5.3150241570256185,
+ "apply_M_median_s": 5.349904261514894,
+ "apply_M_cpu_s": 5.293866909000002,
+ "apply_M_rel_err": 5.672304939137514e-11,
+ "M_dy_minus_rhs_rel": 1.9766339668455553e-13,
+ "apply_M_multi4_per_vec_s": 3.591742213749967,
+ "apply_M_multi4_per_vec_cpu_s": 3.5791373325,
+ "apply_M_multi4_rel_err": 5.188522355293352e-11,
+ "apply_M_multi8_per_vec_s": 3.1785207327484386,
+ "apply_M_multi8_per_vec_cpu_s": 3.167423889750001,
+ "apply_M_multi8_rel_err": 5.735321533413431e-11,
+ "ratio_apply_over_build": 0.3944973867415154,
+ "ratio_apply_over_build_cpu": 0.3944451768989397,
+ "ratio_multi8_per_vec_over_build_cpu": 0.23600424755339583,
+ "breakeven_cg_iters_per_solve_cpu": 2.1407295255635215,
+ "loadavg_end": [
+  5.1982421875,
+  7.0439453125,
+  13.19287109375
+ ]
+}
+/nix/store/g6qims2hhb17x1hxyrvh8d1n04jn4jai-python3-3.14.7-env/lib/python3.14/site-packages/scipy/sparse/_compressed.py:114: ComplexWarning: Casting complex values to real discards the imaginary part
+  self.data = self.data.astype(newdtype, copy=False)
+{
+ "loadavg_start": [
+  4.94189453125,
+  6.9599609375,
+  13.13232421875
+ ],
+ "size": "L2",
+ "it": 55,
+ "N": 6400,
+ "n": 6401,
+ "m": 12801,
+ "threads": "1",
+ "M_gb": 1.311,
+ "solver_phase_s": {
+  "residuals": 0.03,
+  "chol_S": 0.0,
+  "inv_factor_X": 0.0,
+  "schur_build": 8.658,
+  "chol_schur": 2.518,
+  "pass_rhs": 0.0,
+  "pass_predictor": 7.904,
+  "step_X": 0.698,
+  "step_S": 0.291,
+  "pass_corrector": 3.587,
+  "refine": 6.652,
+  "backoff": 0.141
+ },
+ "block": 512,
+ "build_M_s": 12.639752647985006,
+ "build_M_cpu_s": 12.596717779,
+ "build_M_rel_err": 8.473730627554553e-13,
+ "chol_M_s": 8.843395716015948,
+ "chol_M_cpu_s": 8.815127359,
+ "cho_solve_s": 0.28270897298352793,
+ "cho_solve_cpu_s": 0.281676719,
+ "dense_Mv_s": 0.02951697466778569,
+ "dense_Mv_cpu_s": 0.029424562666667004,
+ "apply_M_min_s": 4.939652261004085,
+ "apply_M_median_s": 4.942735385498963,
+ "apply_M_cpu_s": 4.922491965999999,
+ "apply_M_rel_err": 9.731041729222644e-11,
+ "M_dy_minus_rhs_rel": 2.0476678003062414e-06,
+ "apply_M_multi4_per_vec_s": 3.349839696995332,
+ "apply_M_multi4_per_vec_cpu_s": 3.338568671500001,
+ "apply_M_multi4_rel_err": 1.4619942908235014e-10,
+ "apply_M_multi8_per_vec_s": 3.0686501556228905,
+ "apply_M_multi8_per_vec_cpu_s": 3.0579192947499996,
+ "apply_M_multi8_rel_err": 3.107133700314272e-10,
+ "ratio_apply_over_build": 0.3908029214315005,
+ "ratio_apply_over_build_cpu": 0.39077576019098326,
+ "ratio_multi8_per_vec_over_build_cpu": 0.24275524373879834,
+ "breakeven_cg_iters_per_solve_cpu": 2.174898942029071,
+ "loadavg_end": [
+  3.33837890625,
+  6.029296875,
+  12.357421875
+ ]
+}
+/nix/store/g6qims2hhb17x1hxyrvh8d1n04jn4jai-python3-3.14.7-env/lib/python3.14/site-packages/scipy/sparse/_compressed.py:114: ComplexWarning: Casting complex values to real discards the imaginary part
+  self.data = self.data.astype(newdtype, copy=False)
+1 {"roles": ["it=1"], "cg_iters": 31, "cg_rel_res": 6.058012744022105e-09, "pcg_jacobi_iters": 28, "pcg_jacobi_rel_res": 8.52025634104755e-09}
+25 {"roles": ["it=25"], "cg_iters": 600, "cg_rel_res": 0.0003890686339041792, "pcg_jacobi_iters": 151, "pcg_jacobi_rel_res": 7.196099716964705e-09}
+44 {"roles": ["gap<0.01"], "cg_iters": 600, "cg_rel_res": 0.06054706415177377, "pcg_jacobi_iters": 432, "pcg_jacobi_rel_res": 8.860146721077133e-09}
+55 {"roles": ["final"], "cg_iters": 600, "cg_rel_res": 0.0003536357334139111, "pcg_jacobi_iters": 600, "pcg_jacobi_rel_res": 0.003113103779749765}
+finish done 23:51:16

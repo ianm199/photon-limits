@@ -1,0 +1,22 @@
+{
+  "best_certified": null,
+  "best_predicted": {
+    "iter": 18,
+    "predicted_certified": 1.6465716760115319
+  },
+  "dinf": 5.691299267724846e-14,
+  "dual_obj": 0.7062840266519776,
+  "gap": 1.2587923763978878e-9,
+  "green_build_s": 0.161841459,
+  "n_pixels": 400,
+  "outer_iters": 18,
+  "pinf": 4.762815654039624e-9,
+  "primal_obj": 0.7062840236150554,
+  "rank": [
+    41
+  ],
+  "status": "time_limit",
+  "v_final_npy_sha256": "03ab2831685e04fe8a6bc93ba0cf6a03a6e59ba913a746173be56c52dfa5f57a",
+  "y_best_npy_sha256": "072af8462934ba80e59b426bad1a1e678df8117a498521518968f79f5e37d241",
+  "y_final_npy_sha256": "072af8462934ba80e59b426bad1a1e678df8117a498521518968f79f5e37d241"
+}

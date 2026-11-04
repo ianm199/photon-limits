@@ -1,0 +1,14 @@
+Precomputed 3 A matrices and Fs vectors.
+Found feasible point for dual problem: [1.00370029e-07 3.37500000e-01 2.90857395e-07] with dualvalue 95.13943767627168
+Precomputed 3 A matrices and Fs vectors.
+At GCD iteration #1, best dual bound found is             11.261195425197453.
+At GCD iteration #2, best dual bound found is             11.262130882246348.
+At GCD iteration #3, best dual bound found is             11.242386404488757.
+At GCD iteration #4, best dual bound found is             11.224955972843452.
+At GCD iteration #5, best dual bound found is             11.211034591126486.
+At GCD iteration #6, best dual bound found is             11.207713963655898.
+At GCD iteration #7, best dual bound found is             11.191501264569025.
+At GCD iteration #8, best dual bound found is             11.214309177601288.
+At GCD iteration #9, best dual bound found is             11.204985772587499.
+At GCD iteration #10, best dual bound found is             11.224615473672007.
+{"L": 2.0, "imchi": 0.01, "n_px": 6400, "grid": [168, 160], "Dx": 8, "vac": 0.7878309194690589, "dual": 11.224615473672007, "eta": 14.247492953483707, "n_proj": 10, "n_lags": 10, "seconds": 104.2, "peak_rss_gb": 0.494, "dolphindes_git": "759ef85ab2a29c628a4481619f7b52aff583a50f", "gcd": {"max_iter": 40, "tol": 1e-06, "max_cstrt": 10}, "eps": 0.0001, "init_d": "/workspace/runs/gcd-L2-imchi1e-2-b30/d.npy"}

@@ -1,0 +1,29 @@
+unknown flag --save-v-every
+usage: solver-solve --sdpa X.dat-s --meta X.json [options]
+  --out DIR              run directory (default runs/<utc>-cpu-<name>-solver-rs-<prec>[-cplx])
+  --precision f64|f32    iteration precision (default f64); the dual is always f64
+  --complex-native       solve embedded Hermitian blocks as complex blocks
+  --row-scaling          divide rows by their norms
+  --deterministic        keep wall time out of trace.jsonl (default on)
+  --timed                put wall time in trace.jsonl; allows --time-limit
+  --time-limit S         stop after S seconds (needs --timed)
+  --tol T  --max-outer N  --max-inner N  --rho0 R  --rank-factor F  --seed S
+  --no-rank-steps        disable eigenvector rank steps
+  --certifier PATH       certifier binary
+  --certify-every N      certify y every N outer iterations and at the end
+  --warm-y PATH          warm-start from an SDPA y (text or .npy), e.g. another solver's dual
+  --target-bound X       stop once the predicted certified bound reaches X
+  --patience N           stop after N outer iterations without a better predicted bound
+  --green DIR            use the matrix-free Green's operator from DIR (scripts/export_green.py);
+                         --sdpa and --meta still name the instance for the certifier
+  --threads N            worker threads for the Green applies (default 1)
+  --safe-multipliers     update λ only after a converged inner solve; otherwise grow ρ
+  --trace-inner N        write inner.jsonl every N inner iterations
+  --diverge-stop         stop when primal infeasibility exceeds 1000× its best value
+  --fit-init-scale       scale the random cold start per block to fit A(VVᴴ) ≈ b
+  --inner-tol-rho C      inner tolerance at least C / rho (LoRADS uses 0.1)
+  --fixed-inner          keep the inner cap at --max-inner (default: double it, up to 8x, after a capped inner solve)
+  --precgd               precondition the inner gradient by (VᵀV + ηI)⁻¹, η = precgd-eta · residual
+  --precgd-eta X         default 1
+  --gpu                  run the operator on the CUDA device in the chosen --precision (build with --features gpu)
+exit codes: 0 converged or target reached, 1 otherwise, 2 error, 64 usage

@@ -1,0 +1,5 @@
+cupy 14.2.0 b'NVIDIA H100 80GB HBM3'
+08:51:32 start 20261103T0855Z-L4-imchi2-eps2e-8.json --inst in/field-L4-imchi2.json --out runs/20261103T0855Z-H100SXM-completion-L4-imchi2-eps2e-8 --time-limit 5000 --device gpu --eps 2e-8 --x0 1000 --s0 1000 --relax wide --block 4096 --dstall 1e-9 --max-iter 160
+/workspace/venv/lib/python3.12/site-packages/scipy/sparse/_compressed.py:114: ComplexWarning: Casting complex values to real discards the imaginary part
+  self.data = self.data.astype(newdtype, copy=False)
+{"n": 25601, "N": 25600, "supernodes": 414, "nnz_lower_Eprime": 6595969, "nnz_full_Eprime": 13166337, "per_row": 257.6, "max_clique": 2399, "symbolic_s": 7.86, "argv": ["--inst", "in/field-L4-imchi2.json", "--out", "runs/20261103T0855Z-H100SXM-completion-L4-imchi2-eps2e-8", "--time-limit", "5000", "--device", "gpu", "--eps", "2e-8", "--x0", "1000", "--s0", "1000", "--relax", "wide", "--block", "4096", "--dstall", "1e-9", "--max-iter", "160"]}

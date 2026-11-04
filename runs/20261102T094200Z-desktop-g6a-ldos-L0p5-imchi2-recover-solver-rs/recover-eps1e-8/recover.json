@@ -1,0 +1,38 @@
+{
+  "blocks": [
+    {
+      "block": 1,
+      "eig_residual": 1.7035433706326675e-8,
+      "identity_lambda_min": 0.000573476356651588,
+      "lambda_min": -9.105517254770602e-9,
+      "method": "lanczos-matvec"
+    }
+  ],
+  "certificate": null,
+  "cgls": {
+    "iters": 196,
+    "normal_rel": 8.540140560036439e-13,
+    "residual": 1.4825382896015572e-6,
+    "residual0": 1.0
+  },
+  "dual_obj": 0.7063127356709077,
+  "eig_s": 0.115427221,
+  "gap": 0.000011407290474671945,
+  "green_mode": "dense",
+  "identity_shift": 0.000015877755288702516,
+  "max_iter": 5000,
+  "pinf": 4.76281554339114e-9,
+  "predicted_certified": 1.6499410736039302,
+  "primal_obj": 0.7063402575044154,
+  "ranks": [
+    41
+  ],
+  "raw_physical_bound": 1.6465979362721528,
+  "recover_s": 0.16801029,
+  "strict_eps": 1e-8,
+  "threads": 4,
+  "tol": 1e-12,
+  "v": "runs/20261102T094200Z-desktop-g6a-ldos-L0p5-imchi2-recover-solver-rs/v_final.npy",
+  "v_sha256": "03ab2831685e04fe8a6bc93ba0cf6a03a6e59ba913a746173be56c52dfa5f57a",
+  "y_recovered_npy_sha256": "8351a58b62a5f989392ca5871812137b459264aa2e2f40f68ccc43817d8fb1ef"
+}

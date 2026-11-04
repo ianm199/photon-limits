@@ -1,0 +1,25 @@
+gpu: NVIDIA L40S (sync after every kernel: true)
+Command exited with non-zero status 1
+	Command being timed: "timeout 900 /workspace/src/solver-rs/target/release/solver-solve --sdpa /workspace/inst/g1-modeconv-120x192.dat-s --meta /workspace/inst/g1-modeconv-120x192.json --gpu --precision f64 --timed --row-scaling --max-outer 400 --patience 40 --tol 1e-9 --time-limit 300 --out /workspace/runs/20261102T171636Z-L40S-g1-modeconv-120x192-solver-rs-gpu-f64-bench"
+	User time (seconds): 473.63
+	System time (seconds): 9.79
+	Percent of CPU this job got: 134%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 5:58.23
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 3974976
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 1747235
+	Voluntary context switches: 49158
+	Involuntary context switches: 66440
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 4264
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 1

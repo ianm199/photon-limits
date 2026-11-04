@@ -1,0 +1,15 @@
+{
+  "label": "L40S-g5b-ldos-L1-imchi2-1e-10",
+  "solver": "culorads",
+  "instance": "g5b-ldos-L1-imchi2.dat-s",
+  "instance_sha256": "04f4a466dbc268dfe8051b9862326969a527bb3ffad532ee64d53d520ca320f9",
+  "gpu": "L40S",
+  "driver": "595.112.07",
+  "cuda_driver_api": "13.2",
+  "command": "/workspace/cuLoRADS-1.1.0-linux-x86_64/bin/cuLoRADS --filePath /workspace/in/g5b-ldos-L1-imchi2.dat-s --outputPath /workspace/runs/20261102T065825Z-L40S-g5b-ldos-L1-imchi2-culorads --timeSecLimit 10800 --juliaWarmStart false --phase2Tol 1e-10",
+  "time_limit_s": 10800.0,
+  "start": "2026-11-02T06:58:26Z",
+  "end": "2026-11-02T09:59:19Z",
+  "wall_seconds": 10853.366,
+  "exit_code": 0
+}

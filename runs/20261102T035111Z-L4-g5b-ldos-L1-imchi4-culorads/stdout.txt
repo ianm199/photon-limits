@@ -1,0 +1,179 @@
+┌ Error: Could not (fully) discover the local CUDA toolkit; one or more pieces may be missing.
+│ See the exception below. For even more information, run with `JULIA_DEBUG=CUDA_Runtime_Discovery`.
+│ 
+│ It may be helpful to set the CUDA_PATH/CUDA_HOME/CUDA_ROOT environment variable
+│ and point it to the root of your CUDA toolkit installation.
+│   exception =
+│    Could not find binary 'nvdisasm' in your local CUDA installation.
+│    Stacktrace:
+│     [1] error(s::String)
+│       @ Base ./error.jl:44
+│     [2] #get_binary#12
+│       @ /opt/cuLoRADS/buildroot/.julia-depot/packages/CUDA_Runtime_Discovery/lzVIr/src/CUDA_Runtime_Discovery.jl:492 [inlined]
+│     [3] get_binary
+│       @ /opt/cuLoRADS/buildroot/.julia-depot/packages/CUDA_Runtime_Discovery/lzVIr/src/CUDA_Runtime_Discovery.jl:487 [inlined]
+│     [4] __init__()
+│       @ CUDA_Runtime_Discovery /opt/cuLoRADS/buildroot/.julia-depot/packages/CUDA_Runtime_Discovery/lzVIr/src/CUDA_Runtime_Discovery.jl:555
+└ @ CUDA_Runtime_Discovery /opt/cuLoRADS/buildroot/.julia-depot/packages/CUDA_Runtime_Discovery/lzVIr/src/CUDA_Runtime_Discovery.jl:579
+ERROR: Numerical Error!
+Stacktrace:
+  [1] error(s::String)
+    @ Base ./error.jl:44
+  [2] cu_alm_reopt!(params::cuLoRADS.LoRADSParams, problem::cuLoRADS.CuSemidefiniteProgrammingProblem, alm_iter_state::cuLoRADS.CuALMSDPState, sdp_const::cuLoRADS.SDPConst, early_stop::Bool, rho_update_factor::Float64)
+    @ cuLoRADS /tmp/culorads_rebuild_fixed/src/cu_alm.jl:894
+  [3] macro expansion
+    @ /tmp/culorads_rebuild_fixed/src/cu_solver.jl:506 [inlined]
+  [4] macro expansion
+    @ ./timing.jl:461 [inlined]
+  [5] reopt!(params::cuLoRADS.LoRADSParams, problem::cuLoRADS.CuSemidefiniteProgrammingProblem, sdp_const::cuLoRADS.SDPConst, cu_alm_sdp_state::cuLoRADS.CuALMSDPState, cu_admm_sdp_state::cuLoRADS.CuADMMSDPState, primal_best::CUDACore.CuArray{Float64, 1, CUDACore.DeviceMemory}, dual_best::CUDACore.CuArray{Float64, 1, CUDACore.DeviceMemory}, reopt_param::Int64, reopt_alm_iter::Int64, reopt_admm_iter::Int64, early_stop::Bool)
+    @ cuLoRADS /tmp/culorads_rebuild_fixed/src/cu_solver.jl:505
+  [6] reopt!(params::cuLoRADS.LoRADSParams, problem::cuLoRADS.CuSemidefiniteProgrammingProblem, sdp_const::cuLoRADS.SDPConst, cu_alm_sdp_state::cuLoRADS.CuALMSDPState, cu_admm_sdp_state::cuLoRADS.CuADMMSDPState, primal_best::CUDACore.CuArray{Float64, 1, CUDACore.DeviceMemory}, dual_best::CUDACore.CuArray{Float64, 1, CUDACore.DeviceMemory}, reopt_param::Int64, reopt_alm_iter::Int64, reopt_admm_iter::Int64)
+    @ cuLoRADS /tmp/culorads_rebuild_fixed/src/cu_solver.jl:473
+  [7] gpu_optimize(params::cuLoRADS.LoRADSParams, problem::cuLoRADS.CuSemidefiniteProgrammingProblem, sdp_const::cuLoRADS.SDPConst, output_path::String)
+    @ cuLoRADS /tmp/culorads_rebuild_fixed/src/cu_solver.jl:653
+  [8] solve_loaded_problem(params::cuLoRADS.LoRADSParams, h_problem::cuLoRADS.SemidefiniteProgrammingProblem, output_path::String)
+    @ cuLoRADS /tmp/culorads_rebuild_fixed/src/cu_solver.jl:365
+  [9] solve(params::cuLoRADS.LoRADSParams, filename::String, output_path::String)
+    @ cuLoRADS /tmp/culorads_rebuild_fixed/src/cu_solver.jl:336
+ [10] main()
+    @ cuLoRADS /tmp/culorads_rebuild_fixed/src/cu_solver.jl:287
+ [11] julia_main()
+    @ cuLoRADS /tmp/culorads_rebuild_fixed/src/cuLoRADS.jl:51
+ [12] top-level scope
+    @ none:1
+
+╔════════════════════════════════════════════════════════════════════════════════════════════════════════════╗
+║                                                                                                            ║
+║                            L                           RRRRRR           A          DDDDDD         SSSSSS   ║
+║                            L                           R     R         A A         D     D       S         ║
+║   CCCCC       U    U       L              OOOO         R     R        A   A        D     D       S         ║
+║  C            U    U       L             O    O        RRRRRR        AAAAAAA       D     D        SSSSSS   ║
+║  C            U    U       L             O    O        R    R        A     A       D     D              S  ║
+║  C            U    U       L             O    O        R     R       A     A       D     D              S  ║
+║   CCCCC        UUUU        LLLLLLL        OOOO         R     R       A     A       DDDDDD         SSSSSS   ║
+║                                                                                                            ║
+╚════════════════════════════════════════════════════════════════════════════════════════════════════════════╝
+
+@ Solver Parameters
+    ┌──────────────────┬───────────────┐
+  ↳ │ Parameter        │ Value         │
+    ├──────────────────┼───────────────┤
+    │ initRho          │ 0.00e+00      │
+    │ rhoMax           │ 5.00e+03      │
+    │ maxALMIter       │ 200           │
+    │ maxADMMIter      │ 10000         │
+    │ timesLogRank     │ 2.00          │
+    │ constRank        │ [-1]          │
+    │ ALMRhoFactor     │ 2.00          │
+    │ ADMMRhoFreq      │ 5             │
+    │ ADMMRhoFactor    │ 1.20          │
+    │ phase1Tol        │ 1.00e-03      │
+    │ phase2Tol        │ 1.00e-10      │
+    │ timeSecLimit     │ 1800.00       │
+    │ heuristicFactor  │ 1.00          │
+    │ lbfgsListLength  │ 2             │
+    │ reoptLevel       │ 4             │
+    │ dyrankLevel      │ 2             │
+    │ enhancementMode  │ true          │
+    │ accLevel         │ 1             │
+    └──────────────────┴───────────────┘
+
+➔ Reading Problem File ✅ (2.56 seconds) 
+
+@ Problem Information
+  ↳ sdp block dims: [30721]
+  ↳ lp dim: 0
+  ↳ number of constraints: 16961
+
+@ Storage Format (S --- Sparse or D --- Dense)
+  ↳ objective matrices: [S]
+  ↳ vectorized objective matrix: S
+
+➔ Transfering Date To GPU ✅ (0.43 seconds) 
+
+➔ Initializing GPU Solver ✅ (0.22 seconds) 
+
+┌────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│                                             Start Phase I: ALM                                             │
+├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Initial Ranks: [21]                                                                                        │
+├──────┬─────────┬─────────────┬─────────────┬─────────────┬─────────────┬─────────────┬──────────┬──────────┤
+│ Iter │ In Iter │ P Obj       │ D Obj       │ P Infea 1   │ P Infea Inf │ PD Gap      │ Rho      │ Time     │
+├──────┼─────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼──────────┼──────────┤
+├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Update Rho ⭕                                                                                              │
+├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 1    │ 2       │ 8.2850e-01  │ 0.0000e+00  │ 1.0000e+30  │ 1.0000e+30  │ 4.5310e-01  │ 1.14e-02 │ 1.29     │
+├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Update Rho ⭕                                                                                              │
+├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 2    │ 3       │ 8.2850e-01  │ 0.0000e+00  │ 1.0000e+30  │ 1.0000e+30  │ 4.5310e-01  │ 2.28e-02 │ 1.76     │
+├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Update Rho ⭕                                                                                              │
+├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 3    │ 4       │ 8.2850e-01  │ 0.0000e+00  │ 1.0000e+30  │ 1.0000e+30  │ 4.5310e-01  │ 4.56e-02 │ 1.77     │
+├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Update Rho ⭕                                                                                              │
+├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 4    │ 5       │ 8.2850e-01  │ 0.0000e+00  │ 1.0000e+30  │ 1.0000e+30  │ 4.5310e-01  │ 9.13e-02 │ 1.77     │
+├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Update Rho ⭕                                                                                              │
+├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 5    │ 6       │ 8.2850e-01  │ 0.0000e+00  │ 1.0000e+30  │ 1.0000e+30  │ 4.5310e-01  │ 1.83e-01 │ 1.77     │
+├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Update Rho ⭕                                                                                              │
+├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 6    │ 7       │ 8.2850e-01  │ 0.0000e+00  │ 1.0000e+30  │ 1.0000e+30  │ 4.5310e-01  │ 3.65e-01 │ 1.77     │
+├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Update Rho ⭕                                                                                              │
+├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 7    │ 8       │ 8.2850e-01  │ 0.0000e+00  │ 1.0000e+30  │ 1.0000e+30  │ 4.5310e-01  │ 7.30e-01 │ 1.77     │
+├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Update Rho ⭕                                                                                              │
+├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 8    │ 9       │ 8.2850e-01  │ 0.0000e+00  │ 1.0000e+30  │ 1.0000e+30  │ 4.5310e-01  │ 1.46e+00 │ 1.78     │
+├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Update Rho ⭕                                                                                              │
+├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 9    │ 10      │ 8.2850e-01  │ 0.0000e+00  │ 1.0000e+30  │ 1.0000e+30  │ 4.5310e-01  │ 2.92e+00 │ 1.78     │
+├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Update Rho ⭕                                                                                              │
+├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ 10   │ 11      │ 8.2850e-01  │ 0.0000e+00  │ 1.0000e+30  │ 1.0000e+30  │ 4.5310e-01  │ 5.84e+00 │ 1.78     │
+├──────┴─────────┴─────────────┴─────────────┴─────────────┴─────────────┴─────────────┴──────────┴──────────┤
+│ Numerical Error ❌                                                                                         │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│                                          Switch To Phase II: ADMM                                          │
+├──────┬─────────┬─────────────┬─────────────┬─────────────┬─────────────┬─────────────┬──────────┬──────────┤
+│ Iter │ CG Iter │ P Obj       │ D Obj       │ P Infea 1   │ P Infea Inf │ PD Gap      │ Rho      │ Time     │
+├──────┼─────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼──────────┼──────────┤
+│ 50   │ 53      │ 4.6846e-01  │ 2.4119e+01  │ 5.0733e-01  │ 5.0733e-01  │ 9.2430e-01  │ 3.62e+01 │ 2.55     │
+│ 100  │ 97      │ 4.6945e-01  │ -9.2734e+03 │ 2.6682e-01  │ 2.6682e-01  │ 9.9989e-01  │ 2.24e+02 │ 2.69     │
+└──────┴─────────┴─────────────┴─────────────┴─────────────┴─────────────┴─────────────┴──────────┴──────────┘
+
+➔ Initial Solving Finished ✅ (2.69 seconds)
+
+➔ Evaluating Dual Infeasibility ✅ (0.66 seconds) 
+
+@ Solution Information
+    ┌────────────────────────────────┬───────────────┐
+  ↳ │ Name                           │ Value         │
+    ├────────────────────────────────┼───────────────┤
+    │ primal objective value         │ 8.285039e-01  │
+    │ dual objective value           │ 0.000000e+00  │
+    │ primal infeasibility (DIMACS)  │ 2.668225e-01  │
+    │ dual infeasibility (DIMACS)    │ 2.047128e-01  │
+    │ primal dual gap (DIMACS)       │ 4.531048e-01  │
+    └────────────────────────────────┴───────────────┘
+
+┌────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
+│                                        Re-optimization Phase I: ALM                                        │
+├────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ Initial Ranks: [21]                                                                                        │
+├──────┬─────────┬─────────────┬─────────────┬─────────────┬─────────────┬─────────────┬──────────┬──────────┤
+│ Iter │ In Iter │ P Obj       │ D Obj       │ P Infea 1   │ P Infea Inf │ PD Gap      │ Rho      │ Time     │
+├──────┼─────────┼─────────────┼─────────────┼─────────────┼─────────────┼─────────────┼──────────┼──────────┤
+├──────┴─────────┴─────────────┴─────────────┴─────────────┴─────────────┴─────────────┴──────────┴──────────┤
+│ Numerical Error ❌                                                                                         │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────┘

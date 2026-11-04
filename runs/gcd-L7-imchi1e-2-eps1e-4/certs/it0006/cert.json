@@ -1,0 +1,67 @@
+{
+  "c_nu": 100000000000.0,
+  "certified_objective": 55.201685298249274,
+  "certified_physical_bound": 51.534707673461562,
+  "certifier": {
+    "name": "certify",
+    "source_sha256": "8bd3d6166fb11bce48a9c21a7765519e05c26859eadfbe16754bd46fe2216328",
+    "version": "0.1.0"
+  },
+  "correction": {
+    "applied": false,
+    "attempts": 0,
+    "objective_increase": 0.0,
+    "t": 0.0,
+    "y_nu_corrected": 5.520168529824927e-10,
+    "y_nu_raw": 5.520168529824927e-10
+  },
+  "grid": [
+    368,
+    360
+  ],
+  "identity_direction_index": 156801,
+  "inputs": {
+    "spec_sha256": "39f6a97cad8c73b3e2aa1e0152f3f4868b21a6f9901f41785c7d04d7b2870e03",
+    "y_sha256": "db8f1c9d8950f296a36a46b0b2ba5ee9f84dcbc09f1e15d19e6e49db906ffbd2"
+  },
+  "m": 156801,
+  "method": "sparse-ldos: field form z = (u, P, s) with L z = 0; F(y) proven positive definite on null(L) from the inertia of [[F + beta (E^H L + L^H E), L^H], [L, 0]]: LDL^H witness of K - sigma I, at most rows(L) negative pivots, verified residual plus assembly error below sigma",
+  "mode": "sparse-ldos",
+  "n_px": 78400,
+  "physical_bound_direction": "upper",
+  "proof": {
+    "assembly_error": 2.4146173230764235e-13,
+    "factor_nnz": 30599928,
+    "l_row_scale": 0.00006103515625,
+    "saddle_size": 343361,
+    "scale": 1.6456502921053606,
+    "shifts": [
+      {
+        "beta": 0.0625,
+        "error_bound": 7.246608364116338e-9,
+        "negative_pivots": 132480,
+        "proven": true,
+        "residual": 7.246366710864713e-9,
+        "sigma": 2.348244366947799e-8
+      }
+    ]
+  },
+  "proof_error_bound": 7.246608364116338e-9,
+  "r_dependence": {
+    "c_nu_y_nu": 55.201685298249274,
+    "note": "row nu is a constraint of the instance (metadata), so no trace bound R enters",
+    "r_free": true,
+    "row_nu_role": "constraint",
+    "trace_bound": {
+      "status": "not checked"
+    }
+  },
+  "raw_objective": 55.201685298249274,
+  "rigor": "rigorous: IEEE 754 binary64 round-to-nearest; every bound is checked by an exact residual computation and exact rational arithmetic (see README.md, Guarantee)",
+  "sense": {
+    "offset": "1",
+    "scale": "0.9154558850953102"
+  },
+  "shift": 2.348244366947799e-8,
+  "status": "certified"
+}

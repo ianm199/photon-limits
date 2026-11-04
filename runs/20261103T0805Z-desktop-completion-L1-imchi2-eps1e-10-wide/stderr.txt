@@ -1,0 +1,32 @@
+/nix/store/g6qims2hhb17x1hxyrvh8d1n04jn4jai-python3-3.14.7-env/lib/python3.14/site-packages/scipy/sparse/_compressed.py:114: ComplexWarning: Casting complex values to real discards the imaginary part
+  self.data = self.data.astype(newdtype, copy=False)
+/nix/store/g6qims2hhb17x1hxyrvh8d1n04jn4jai-python3-3.14.7-env/lib/python3.14/site-packages/scipy/sparse/_compressed.py:114: ComplexWarning: Casting complex values to real discards the imaginary part
+  self.data = self.data.astype(newdtype, copy=False)
+/nix/store/g6qims2hhb17x1hxyrvh8d1n04jn4jai-python3-3.14.7-env/lib/python3.14/site-packages/scipy/sparse/_compressed.py:114: ComplexWarning: Casting complex values to real discards the imaginary part
+  self.data = self.data.astype(newdtype, copy=False)
+Traceback (most recent call last):
+  File "./research/completion/cipm.py", line 483, in <module>
+    main()
+    ~~~~^^
+  File "./research/completion/cipm.py", line 455, in main
+    x, y, S, hist, out = solve(ipm, max_iter=args.max_iter, tol=args.tol, ptol=args.ptol, dstall=args.dstall,
+                         ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                               xi=args.x0, zeta=args.s0, log=log, tau=args.tau, time_limit=args.time_limit,
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                               on_iter=save_y, pinf_guard=args.pinf_guard, refine=args.refine,
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                               refine_rel=args.refine_rel, refine_abs=args.refine_abs, state=state)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./research/completion/cipm.py", line 337, in solve
+    ad = min(1.0, ipm.max_step_S(S, LS, dSa))
+                  ~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "./research/completion/cipm.py", line 205, in max_step_S
+    return F.max_step_dense(np.linalg.cholesky(S.toarray()), D.toarray())
+                            ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/nix/store/g6qims2hhb17x1hxyrvh8d1n04jn4jai-python3-3.14.7-env/lib/python3.14/site-packages/numpy/linalg/_linalg.py", line 887, in cholesky
+    r = gufunc(a, signature=signature)
+  File "/nix/store/g6qims2hhb17x1hxyrvh8d1n04jn4jai-python3-3.14.7-env/lib/python3.14/site-packages/numpy/linalg/_linalg.py", line 147, in _raise_linalgerror_nonposdef
+    raise LinAlgError("Matrix is not positive definite")
+numpy.linalg.LinAlgError: Matrix is not positive definite
+/nix/store/g6qims2hhb17x1hxyrvh8d1n04jn4jai-python3-3.14.7-env/lib/python3.14/site-packages/scipy/sparse/_compressed.py:114: ComplexWarning: Casting complex values to real discards the imaginary part
+  self.data = self.data.astype(newdtype, copy=False)

@@ -1,0 +1,81 @@
+{
+  "name": "sym-L81",
+  "family": "2D TM LDOS bound, arXiv 2504.10469 App. A, pixel-level QCQP (G4 dense form)",
+  "units": "c = eps0 = mu0 = 1, wavelength 1, omega = 2 pi",
+  "grid": {
+    "h": 0.025,
+    "cells_per_wavelength": 40,
+    "fdfd_dims": [
+      169,
+      161
+    ],
+    "pml_cells": 20,
+    "pml": "stretched coordinate, polynomial order 3, R = 1e-8, s = 1 + i sigma/omega",
+    "margin_cells": 20,
+    "flat_index": "ix * ny + iy"
+  },
+  "geometry": {
+    "L_cells": 81,
+    "L_wavelengths": 2.025,
+    "d_cells": 8,
+    "source_cell": [
+      40,
+      80
+    ],
+    "design_first_cell": [
+      48,
+      40
+    ],
+    "source_convention": "8 cells from the source cell to the nearest design pixel center; source on design row L_cells // 2"
+  },
+  "chi": [
+    5.0,
+    0.01
+  ],
+  "design_pixel_order": "k = i * L_cells + j for design cell (x0 + i, y0 + j): i along x, j along y",
+  "G": {
+    "file": "sym-L81.G.c128",
+    "dtype": "complex128 little-endian",
+    "shape": [
+      6561,
+      6561
+    ],
+    "order": "row-major",
+    "definition": "G[i, j] = omega^2 (M^-1)[design_i, design_j], M = -lap_h - omega^2 with PML",
+    "sha256": "9cfb6f07ec0e5821d6b1d526996d72458369bee85d7ce7f3aa9d4d6ca33b177d",
+    "spot_check": {
+      "samples": 32,
+      "max_rel_err": 1.1794897717454383e-14,
+      "method": "G written from LU(M^T) rows; checked against LU(M) columns"
+    }
+  },
+  "E_i": {
+    "file": "sym-L81.Ei.c128",
+    "sha256": "7c6bbd3e2875dde10ab2f5083ca9855a4c5e257015e3dae32c29d04f0d34c77b",
+    "definition": "i omega (M^-1)[design, source] / h^2 times scale"
+  },
+  "g_src": {
+    "file": "sym-L81.gsrc.c128",
+    "sha256": "78a8a52cacdd6d22c2cd8ef5131ef20a64a0ee84cee6328f5a89da5d750de749",
+    "definition": "G0[source, design_j] = omega^2 (M^-1)[source, design_j]"
+  },
+  "scale": 0.9154562707903556,
+  "rho_vac": 0.6602482881805891,
+  "qcqp": {
+    "variable": "w = (P_1..P_N, s), complex P, real s = 1",
+    "pixel_constraint_j": "conj(P_j) (P_j / chi - (G P)_j - E_i,j s) = 0, Re and Im parts",
+    "objective": "maximize eta = 1 + scale * Re(s * (-1/2) g_src . P) / rho_vac",
+    "sdpa_real_ordering": "x = (Re P_1..Re P_N, Im P_1..Im P_N, s); SDPA constraint k = 2j-1 is Re C_j, 2j is Im C_j (j 1-based), last is the normalization",
+    "normalization": "-sum_j (cos theta Im C_j + sin theta Re C_j) + kappa |s|^2 = kappa; theta = 0 makes its (P, P) block (Im chi / |chi|^2) I + Asym(G) >= (Im chi / |chi|^2) I, positive definite for any L, and kappa > b^H A^-1 b (b its (P, s) column) makes the whole form positive definite",
+    "sense": "eta = scale * c^T y + 1 in the G4 files (sense.scale = scale, sense.offset = 1)"
+  },
+  "timing_seconds": 21.6,
+  "normalization_direction": {
+    "theta": 0.0,
+    "kappa": 3101.37065174143,
+    "rule": "kappa = 2 b^H Q^-1 b, Q = (Im chi/|chi|^2) I + Im G, b = -(i/2) E_i",
+    "lambda_min_Q_lower": 0.00039999840000640006,
+    "note": "the certifier proves lambda_min(F_nu) itself (y = 0 gate)",
+    "seconds": 1.6
+  }
+}

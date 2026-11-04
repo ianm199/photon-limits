@@ -1,0 +1,44 @@
+Precomputed 3 A matrices and Fs vectors.
+Found feasible point for dual problem: [6.82559132e-07 2.56289063e+00 1.04070157e-08] with dualvalue 185.40247419495378
+Precomputed 3 A matrices and Fs vectors.
+At GCD iteration #1, best dual bound found is             16.431224339608196.
+At GCD iteration #2, best dual bound found is             16.412054872383994.
+At GCD iteration #3, best dual bound found is             16.399144985977273.
+At GCD iteration #4, best dual bound found is             16.394007546527384.
+At GCD iteration #5, best dual bound found is             16.35552088432777.
+At GCD iteration #6, best dual bound found is             16.348530965002432.
+At GCD iteration #7, best dual bound found is             16.342313293361677.
+At GCD iteration #8, best dual bound found is             16.396280893918156.
+At GCD iteration #9, best dual bound found is             16.33905564805666.
+At GCD iteration #10, best dual bound found is             16.333116167780332.
+At GCD iteration #11, best dual bound found is             16.31111500428436.
+At GCD iteration #12, best dual bound found is             16.312316439951434.
+At GCD iteration #13, best dual bound found is             16.303701794635344.
+At GCD iteration #14, best dual bound found is             16.30669280586702.
+At GCD iteration #15, best dual bound found is             16.32452556871389.
+At GCD iteration #16, best dual bound found is             16.31733947061083.
+At GCD iteration #17, best dual bound found is             16.298988097047328.
+At GCD iteration #18, best dual bound found is             16.303647689037074.
+At GCD iteration #19, best dual bound found is             16.317686835823018.
+At GCD iteration #20, best dual bound found is             16.29539603430507.
+At GCD iteration #21, best dual bound found is             16.282909773642235.
+At GCD iteration #22, best dual bound found is             16.261412236094028.
+At GCD iteration #23, best dual bound found is             16.269489110731193.
+At GCD iteration #24, best dual bound found is             16.27859561928863.
+At GCD iteration #25, best dual bound found is             16.288546582708218.
+At GCD iteration #26, best dual bound found is             16.286503147352786.
+At GCD iteration #27, best dual bound found is             16.282879055433927.
+At GCD iteration #28, best dual bound found is             16.288611747467602.
+At GCD iteration #29, best dual bound found is             16.309159198888935.
+At GCD iteration #30, best dual bound found is             16.284025553661664.
+At GCD iteration #31, best dual bound found is             16.295346442599175.
+At GCD iteration #32, best dual bound found is             16.285797985726838.
+At GCD iteration #33, best dual bound found is             16.288221811384904.
+At GCD iteration #34, best dual bound found is             16.292710553738203.
+At GCD iteration #35, best dual bound found is             16.274554225915917.
+At GCD iteration #36, best dual bound found is             16.272905393456313.
+At GCD iteration #37, best dual bound found is             16.272775816040706.
+At GCD iteration #38, best dual bound found is             16.292326314238608.
+At GCD iteration #39, best dual bound found is             16.290159656632976.
+At GCD iteration #40, best dual bound found is             16.287174984457742.
+{"L": 2.0, "imchi": 0.01, "n_px": 6400, "grid": [168, 160], "Dx": 8, "vac": 0.7878309194690589, "dual": 16.287174984457742, "eta": 20.673439670829524, "n_proj": 10, "n_lags": 10, "seconds": 452.1, "peak_rss_gb": 0.463, "dolphindes_git": "759ef85ab2a29c628a4481619f7b52aff583a50f", "gcd": {"max_iter": 40, "tol": 1e-06, "max_cstrt": 10}, "eps": 0.001, "init_d": "/workspace/runs/gcd-L2-imchi1e-2-b30/d.npy"}

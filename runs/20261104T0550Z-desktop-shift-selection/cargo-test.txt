@@ -1,0 +1,25 @@
+     Running unittests src/lib.rs (target/release/deps/certify-2f4f02096a61692d)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/main.rs (target/release/deps/certify-61a772f63ba7494b)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/audit_fixes.rs (target/release/deps/audit_fixes-60249f7520ab008d)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+     Running tests/certify_tests.rs (target/release/deps/certify_tests-a77d5c1309907b11)
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+     Running tests/cli_tests.rs (target/release/deps/cli_tests-e3b079419b3ce324)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.72s
+     Running tests/dense_experiments.rs (target/release/deps/dense_experiments-a1a80c97c6b3ef6c)
+test result: ok. 0 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/dense_g4_extract.rs (target/release/deps/dense_g4_extract-7a52b9e0a62220b3)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/dense_slack.rs (target/release/deps/dense_slack-753337d7dba9d579)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/dense_tests.rs (target/release/deps/dense_tests-f83acea55e9a177e)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+     Running tests/faer_determinism.rs (target/release/deps/faer_determinism-51f9afea06fe94e0)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/sparse_dd_residual.rs (target/release/deps/sparse_dd_residual-8a2ade4e7ca35397)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+     Running tests/sparse_tests.rs (target/release/deps/sparse_tests-8ac62b1ba6ce329d)
+test result: ok. 9 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 4.67s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

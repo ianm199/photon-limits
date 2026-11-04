@@ -1,0 +1,13 @@
+
+pass  builder and gcd specs agree          5.214799211354908E-15   2 s
+pass  tight 0.5λ certified                 1.6465721695590951      8 s
+pass  ipm mirror iterate-match 21 cells    1.1870118219327234E-10  8 s
+pass  completion 0.5λ certified            1.6465721695557338      11 s
+pass  stored 1λ dual, dense-ldos           3.810093995839194       4 s
+pass  mode converter 2/3λ floor certified  0.9967174243995612      15 s
+pass  stored 1λ dual, sparse-ldos          3.810093995839194       4 s
+pass  fast GCD 0.5λ certified              1.649637515131293       25 s
+pass  completion 1λ iterate-match          0.0                     48 s
+pass  fast GCD 1λ certified                3.919915689551869       40 s
+pass  tight 1λ iterate-match               0.0                     59 s
+11 of 11 checks passed in 67 s (expected 11); logs in .cache/check

@@ -1,0 +1,24 @@
+{"info": {"n": 14401, "N": 14400, "supernodes": 1714, "nnz_lower_Eprime": 2284085, "nnz_full_Eprime": 4553769, "per_row": 158.6, "max_clique": 1463, "symbolic_s": 1.46, "argv": ["--inst", "in/field-L3-imchi2.json", "--out", "runs/20261103T0855Z-c8a.16xlarge-completion-seq-t16-L3", "--time-limit", "2400", "--x0", "1000", "--s0", "1000", "--eps", "1e-10", "--max-iter", "3", "--block", "1024"]}}
+{"heartbeat": 30.0, "it": 0, "last_phase": "inv_factor_X", "peak_rss_gb": 12.156}
+{"heartbeat": 60.0, "it": 0, "last_phase": "inv_factor_X", "peak_rss_gb": 12.157}
+{"heartbeat": 90.0, "it": 0, "last_phase": "chol_schur", "peak_rss_gb": 12.157}
+{"heartbeat": 120.0, "it": 0, "last_phase": "pass_rhs", "peak_rss_gb": 13.931}
+{"heartbeat": 150.0, "it": 0, "last_phase": "pass_rhs", "peak_rss_gb": 13.931}
+{"heartbeat": 180.0, "it": 0, "last_phase": "step_S", "peak_rss_gb": 14.086}
+{"heartbeat": 210.0, "it": 0, "last_phase": "step_X", "peak_rss_gb": 14.086}
+{"it": 0, "pobj": 0.0014400864477046582, "dobj": 0.0, "pinf": 11171.447161975613, "dinf": 4434167955.280241, "gap": 0.0014380155809549369, "mu": 1000000.0000001006, "wall": 0.77, "schur_reg": 0.0, "defect": 9.109999909555572e-05, "sigma": 0.9084163528441231, "ap": 0.01670894386154915, "ad": 0.1068007108870204, "phase_s": {"residuals": 0.772, "chol_S": 0.142, "inv_factor_X": 0.24, "schur_build": 60.427, "chol_schur": 4.981, "pass_rhs": 24.64, "pass_predictor": 70.859, "step_X": 2.029, "step_S": 13.223, "pass_corrector": 26.814, "backoff": 0.448}, "iter_s": 204.575, "peak_rss_gb": 14.086}
+{"heartbeat": 240.0, "it": 1, "last_phase": "inv_factor_X", "peak_rss_gb": 19.021}
+{"heartbeat": 270.0, "it": 1, "last_phase": "inv_factor_X", "peak_rss_gb": 19.021}
+{"heartbeat": 300.0, "it": 1, "last_phase": "chol_schur", "peak_rss_gb": 19.021}
+{"heartbeat": 330.0, "it": 1, "last_phase": "pass_rhs", "peak_rss_gb": 19.021}
+{"heartbeat": 360.0, "it": 1, "last_phase": "pass_rhs", "peak_rss_gb": 19.021}
+{"heartbeat": 390.0, "it": 1, "last_phase": "step_S", "peak_rss_gb": 19.021}
+{"it": 1, "pobj": -6.174375937889472, "dobj": 105071.07172365706, "pinf": 10984.784078497036, "dinf": 3960595665.463831, "gap": 0.9999904832823432, "mu": 974321.2032073461, "wall": 206.31, "schur_reg": 0.0, "defect": 2.389369310229193e-05, "sigma": 0.9152477664609725, "ap": 0.009303929698163555, "ad": 0.03760134665108306, "phase_s": {"residuals": 0.939, "chol_S": 0.141, "inv_factor_X": 0.238, "schur_build": 61.754, "chol_schur": 4.94, "pass_rhs": 24.996, "pass_predictor": 72.009, "step_X": 2.042, "step_S": 3.959, "pass_corrector": 27.271, "backoff": 0.43}, "iter_s": 198.717, "peak_rss_gb": 19.021}
+{"heartbeat": 420.0, "it": 2, "last_phase": "inv_factor_X", "peak_rss_gb": 19.021}
+{"heartbeat": 450.0, "it": 2, "last_phase": "inv_factor_X", "peak_rss_gb": 19.089}
+{"heartbeat": 480.0, "it": 2, "last_phase": "chol_schur", "peak_rss_gb": 19.089}
+{"heartbeat": 510.0, "it": 2, "last_phase": "pass_rhs", "peak_rss_gb": 19.089}
+{"heartbeat": 540.0, "it": 2, "last_phase": "pass_rhs", "peak_rss_gb": 19.089}
+{"heartbeat": 570.0, "it": 2, "last_phase": "pass_rhs", "peak_rss_gb": 19.089}
+{"heartbeat": 600.0, "it": 2, "last_phase": "step_S", "peak_rss_gb": 19.089}
+{"it": 2, "pobj": -6.240845278990619, "dobj": 105906.98452053715, "pinf": 10882.582419680464, "dinf": 3811671934.9019284, "gap": 0.9999905583976416, "mu": 908419.0485502942, "wall": 405.82, "schur_reg": 0.0, "defect": 6.209154616780624e-06, "sigma": 0.7183510417239839, "ap": 0.031891948667659716, "ad": 0.07750286155449457, "phase_s": {"residuals": 0.935, "chol_S": 0.139, "inv_factor_X": 0.234, "schur_build": 61.178, "chol_schur": 4.939, "pass_rhs": 24.811, "pass_predictor": 72.814, "step_X": 2.043, "step_S": 3.198, "pass_corrector": 26.817, "backoff": 0.427}, "iter_s": 197.535, "peak_rss_gb": 19.089}

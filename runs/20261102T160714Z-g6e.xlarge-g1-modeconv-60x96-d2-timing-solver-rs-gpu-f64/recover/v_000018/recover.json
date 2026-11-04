@@ -1,0 +1,51 @@
+{
+  "blocks": [
+    {
+      "block": 1,
+      "eig_residual": 5.865279258964732e-11,
+      "identity_lambda_min": 1.000000000000003,
+      "lambda_min": -3.558496870808927e-6,
+      "method": "lanczos-dense"
+    },
+    {
+      "block": 2,
+      "eig_residual": 0.0,
+      "identity_lambda_min": 1.0,
+      "lambda_min": -3.661545374706268e-6,
+      "method": "lp-diagonal"
+    }
+  ],
+  "certificate": null,
+  "cgls": {
+    "iters": 922,
+    "normal_rel": 9.928865253771031e-13,
+    "residual": 0.0001823300445427848,
+    "residual0": 1.0
+  },
+  "dual_obj": 0.9993303645428071,
+  "eig_s": 0.640343769,
+  "gap": 0.45512249916424274,
+  "identity_shift": 3.661545374706268e-6,
+  "max_iter": 5000,
+  "pinf": 0.00009380699592415707,
+  "predicted_certified": 1.0359458182898698,
+  "primal_obj": 0.06143134507814294,
+  "ranks": [
+    53,
+    1
+  ],
+  "raw_physical_bound": 0.9993303645428071,
+  "recover_s": 140.648007219,
+  "row_scaling": true,
+  "sdpa": "instances/g1-modeconv-60x96-d2-timing.dat-s",
+  "sdpa_sha256": "a7f37aa8f4b6925e663bd6655fa8c118817dc57e47c2bee5f3c7b055e2a15112",
+  "strict_eps": 0.0,
+  "tol": 1e-12,
+  "v": "runs/20261102T160714Z-g6e.xlarge-g1-modeconv-60x96-d2-timing-solver-rs-gpu-f64/factors/v_000018.npy",
+  "v_sha256": "4ec4c45ed9333334905374b2ae40df2325ecf6e21044abe39ba5d21b7dabfd75",
+  "y0_sha256": null,
+  "y_recovered_npy_sha256": "c872b41edd587e13f7cc03680bbb7fe4fdbbe68141a6d618486822a8402fca61",
+  "zero": [
+    3122
+  ]
+}

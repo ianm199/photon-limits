@@ -1,0 +1,15 @@
+/workspace/dv/lib/python3.12/site-packages/dolphindes/photonics/_base_photonics.py:322: UserWarning: If both ji and ei are specified then ji is ignored.
+  warnings.warn("If both ji and ei are specified then ji is ignored.")
+Precomputed 2 A matrices and Fs vectors.
+Found feasible point for dual problem: [8.70587413e-07 1.00000000e-01] with dualvalue 120.47849109629995
+Precomputed 2 A matrices and Fs vectors.
+At GCD iteration #1, best dual bound found is             13.836121591798085.
+At GCD iteration #2, best dual bound found is             12.29630499342447.
+At GCD iteration #3, best dual bound found is             12.26923426198804.
+At GCD iteration #4, best dual bound found is             12.097814950125063.
+At GCD iteration #5, best dual bound found is             12.051255459873778.
+At GCD iteration #6, best dual bound found is             12.016178294589327.
+At GCD iteration #7, best dual bound found is             11.951905264156474.
+At GCD iteration #8, best dual bound found is             11.928607827413773.
+At GCD iteration #9, best dual bound found is             11.890423542761576.
+{"L": 2.0, "imchi": 0.01, "n_px": 6400, "grid": [168, 160], "Dx": 8, "vac": 0.7878309194690589, "dual": 11.890423542761576, "eta": 15.092608387057037, "n_proj": 10, "n_lags": 10, "seconds": 124.7, "peak_rss_gb": 0.653, "dolphindes_git": "759ef85ab2a29c628a4481619f7b52aff583a50f", "gcd": {"max_iter": 8, "tol": 1e-06, "max_cstrt": 10}}

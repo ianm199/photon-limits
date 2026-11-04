@@ -1,0 +1,65 @@
+these 2 derivations will be built:
+  /nix/store/ywn1866vjhdmlynvzppqnrlpbnyjdgkj-python3-3.14.7-env.drv
+  /nix/store/zj1fsdjs2ghfd4jbnzwzdf8rs315d0w9-bounds-builder-env.drv
+these 8 paths will be fetched (6.6 MiB download, 35.9 MiB unpacked):
+  /nix/store/87xkic20iizshfcl6382chqm5yj24s1g-csdp-6.1.1
+  /nix/store/mhh5vq180fhl5f87410hi793jck354z3-gsl-2.8
+  /nix/store/qpfbxmk0hqxv5vs4vkajlg8j04kmhj45-python3.14-cvxopt-1.3.3
+  /nix/store/bs0dhc08wyja9cwh14z4sa84r7j3qaiz-python3.14-cvxpy-1.9.3
+  /nix/store/pryd5jzqnvs1y05bjjwwqjxp365sbbff-python3.14-highspy-1.14.0
+  /nix/store/agsbnajzwk134289i5cgf57ibw9idi2y-python3.14-osqp-1.1.3
+  /nix/store/6q1pa2g4cwhjys4klbmcqnink8663n53-python3.14-qdldl-0.1.7.post5
+  /nix/store/cj4xkrlv6xiap4c8pgaa09zfa4xfdfqa-qdldl-0.1.9
+copying path '/nix/store/87xkic20iizshfcl6382chqm5yj24s1g-csdp-6.1.1' from 'https://cache.nixos.org'...
+copying path '/nix/store/pryd5jzqnvs1y05bjjwwqjxp365sbbff-python3.14-highspy-1.14.0' from 'https://cache.nixos.org'...
+copying path '/nix/store/agsbnajzwk134289i5cgf57ibw9idi2y-python3.14-osqp-1.1.3' from 'https://cache.nixos.org'...
+copying path '/nix/store/mhh5vq180fhl5f87410hi793jck354z3-gsl-2.8' from 'https://cache.numtide.com'...
+copying path '/nix/store/cj4xkrlv6xiap4c8pgaa09zfa4xfdfqa-qdldl-0.1.9' from 'https://cache.nixos.org'...
+copying path '/nix/store/6q1pa2g4cwhjys4klbmcqnink8663n53-python3.14-qdldl-0.1.7.post5' from 'https://cache.nixos.org'...
+copying path '/nix/store/qpfbxmk0hqxv5vs4vkajlg8j04kmhj45-python3.14-cvxopt-1.3.3' from 'https://cache.nixos.org'...
+copying path '/nix/store/bs0dhc08wyja9cwh14z4sa84r7j3qaiz-python3.14-cvxpy-1.9.3' from 'https://cache.nixos.org'...
+building '/nix/store/ywn1866vjhdmlynvzppqnrlpbnyjdgkj-python3-3.14.7-env.drv'...
+building '/nix/store/zj1fsdjs2ghfd4jbnzwzdf8rs315d0w9-bounds-builder-env.drv'...
+{
+ "zeroed": [
+  802
+ ],
+ "y_zeroed_values": [
+  -0.0
+ ],
+ "blocks": [
+  {
+   "block": 1,
+   "kind": "sdp",
+   "k": 4,
+   "eig_low": [
+    -2.040010852149453e-10,
+    -3.945763540187969e-11,
+    2.9655311516633635e-11,
+    1.2050419440403363e-10,
+    6.84836528180943e-05,
+    0.0010050030110300458
+   ]
+  },
+  {
+   "block": 2,
+   "kind": "lp",
+   "k": 0,
+   "min_live": 0.0010651860022266905,
+   "pinned_entries": 1,
+   "pinned_max_abs": 0.0
+  }
+ ],
+ "eq_residual": 2.9985297205047253e-24,
+ "cT_yhat": 9.253458695754256e-10,
+ "t": 0.9996761502911359,
+ "cTy_input": 0.9786440509749263,
+ "cTy_after_zeroing": 0.9786440509749263,
+ "cTy_polished": 0.9786440518999725,
+ "margins": [
+  1e-10,
+  1e-14
+ ],
+ "seconds": 0.9,
+ "read_seconds": 0.6
+}

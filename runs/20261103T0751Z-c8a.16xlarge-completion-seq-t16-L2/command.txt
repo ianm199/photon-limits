@@ -1,0 +1,1 @@
+cipm.py --inst in/field-L2-imchi2.json --out runs/20261103T0855Z-c8a.16xlarge-completion-seq-t16-L2 --time-limit 900 --x0 1000 --s0 1000 --eps 1e-10 --max-iter 3 --block 1024 (threads 16, c8a.16xlarge)

@@ -1,0 +1,13 @@
+cupy 14.2.0 b'NVIDIA H100 80GB HBM3'
+09:37:38 start 20261103T0938Z-L2-leaf-gpu.json --inst in/field-L2-imchi2.json --out runs/20261103T0938Z-H100SXM-completion-L2-leaf-gpu --time-limit 900 --device gpu --eps 1e-8 --x0 1000 --s0 1000 --relax leaf --block 4096 --dstall 1e-9 --max-iter 110
+/workspace/venv/lib/python3.12/site-packages/scipy/sparse/_compressed.py:114: ComplexWarning: Casting complex values to real discards the imaginary part
+  self.data = self.data.astype(newdtype, copy=False)
+{"n": 6401, "N": 6400, "supernodes": 400, "nnz_lower_Eprime": 890389, "nnz_full_Eprime": 1774377, "per_row": 139.1, "max_clique": 665, "symbolic_s": 0.93, "argv": ["--inst", "in/field-L2-imchi2.json", "--out", "runs/20261103T0938Z-H100SXM-completion-L2-leaf-gpu", "--time-limit", "900", "--device", "gpu", "--eps", "1e-8", "--x0", "1000", "--s0", "1000", "--relax", "leaf", "--block", "4096", "--dstall", "1e-9", "--max-iter", "110"]}
+/workspace/in/cipm.py:151: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=1.01e-12).
+  Sinv = spla.LinearOperator((n, n), matvec=lambda v: fS.solve(v), dtype=np.complex128)
+/workspace/in/cipm.py:151: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=2.51e-13).
+  Sinv = spla.LinearOperator((n, n), matvec=lambda v: fS.solve(v), dtype=np.complex128)
+/workspace/in/cipm.py:151: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=5.17e-14).
+  Sinv = spla.LinearOperator((n, n), matvec=lambda v: fS.solve(v), dtype=np.complex128)
+{"n": 6401, "N": 6400, "supernodes": 400, "nnz_lower_Eprime": 890389, "nnz_full_Eprime": 1774377, "per_row": 139.1, "max_clique": 665, "symbolic_s": 0.93, "argv": ["--inst", "in/field-L2-imchi2.json", "--out", "runs/20261103T0938Z-H100SXM-completion-L2-leaf-gpu", "--time-limit", "900", "--device", "gpu", "--eps", "1e-8", "--x0", "1000", "--s0", "1000", "--relax", "leaf", "--block", "4096", "--dstall", "1e-9", "--max-iter", "110"], "iters": 63, "wall_s": 273.4, "final": {"it": 62, "pobj": 12.773294690292511, "dobj": 12.773294404778285, "pinf": 0.00026546892777932015, "dinf": 1.2007851612674232e-13, "gap": 1.0755213205463054e-08, "mu": 1.17778564561661e-11, "wall": 272.86, "stop": "primal_guard"}, "eta_dual_raw": 12.693390763871815, "eta_best_raw": 12.693390763871815, "best_it": 62, "eta_primal": 12.63945041868979, "y_sha256": "684a0a6c7df8776f09402d76da2a65f1691bfe406a8f92c07a0e2061aec35513", "done": true}
+09:42:13 end 20261103T0938Z-L2-leaf-gpu.json

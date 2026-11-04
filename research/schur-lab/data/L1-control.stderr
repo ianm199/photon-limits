@@ -1,0 +1,6 @@
+/nix/store/g6qims2hhb17x1hxyrvh8d1n04jn4jai-python3-3.14.7-env/lib/python3.14/site-packages/scipy/sparse/_compressed.py:114: ComplexWarning: Casting complex values to real discards the imaginary part
+  self.data = self.data.astype(newdtype, copy=False)
+/nix/store/g6qims2hhb17x1hxyrvh8d1n04jn4jai-python3-3.14.7-env/lib/python3.14/site-packages/scipy/sparse/_compressed.py:114: ComplexWarning: Casting complex values to real discards the imaginary part
+  self.data = self.data.astype(newdtype, copy=False)
+/nix/store/g6qims2hhb17x1hxyrvh8d1n04jn4jai-python3-3.14.7-env/lib/python3.14/site-packages/scipy/sparse/_compressed.py:114: ComplexWarning: Casting complex values to real discards the imaginary part
+  self.data = self.data.astype(newdtype, copy=False)

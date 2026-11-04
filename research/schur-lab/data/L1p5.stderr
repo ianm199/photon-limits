@@ -1,0 +1,24 @@
+/nix/store/g6qims2hhb17x1hxyrvh8d1n04jn4jai-python3-3.14.7-env/lib/python3.14/site-packages/scipy/sparse/_compressed.py:114: ComplexWarning: Casting complex values to real discards the imaginary part
+  self.data = self.data.astype(newdtype, copy=False)
+/nix/store/g6qims2hhb17x1hxyrvh8d1n04jn4jai-python3-3.14.7-env/lib/python3.14/site-packages/scipy/sparse/_compressed.py:114: ComplexWarning: Casting complex values to real discards the imaginary part
+  self.data = self.data.astype(newdtype, copy=False)
+/nix/store/g6qims2hhb17x1hxyrvh8d1n04jn4jai-python3-3.14.7-env/lib/python3.14/site-packages/scipy/sparse/_compressed.py:114: ComplexWarning: Casting complex values to real discards the imaginary part
+  self.data = self.data.astype(newdtype, copy=False)
+/nix/store/g6qims2hhb17x1hxyrvh8d1n04jn4jai-python3-3.14.7-env/lib/python3.14/site-packages/scipy/sparse/_compressed.py:114: ComplexWarning: Casting complex values to real discards the imaginary part
+  self.data = self.data.astype(newdtype, copy=False)
+/nix/store/g6qims2hhb17x1hxyrvh8d1n04jn4jai-python3-3.14.7-env/lib/python3.14/site-packages/scipy/sparse/_compressed.py:114: ComplexWarning: Casting complex values to real discards the imaginary part
+  self.data = self.data.astype(newdtype, copy=False)
+/nix/store/g6qims2hhb17x1hxyrvh8d1n04jn4jai-python3-3.14.7-env/lib/python3.14/site-packages/scipy/sparse/_compressed.py:114: ComplexWarning: Casting complex values to real discards the imaginary part
+  self.data = self.data.astype(newdtype, copy=False)
+/nix/store/g6qims2hhb17x1hxyrvh8d1n04jn4jai-python3-3.14.7-env/lib/python3.14/site-packages/scipy/sparse/_compressed.py:114: ComplexWarning: Casting complex values to real discards the imaginary part
+  self.data = self.data.astype(newdtype, copy=False)
+/nix/store/g6qims2hhb17x1hxyrvh8d1n04jn4jai-python3-3.14.7-env/lib/python3.14/site-packages/scipy/sparse/_compressed.py:114: ComplexWarning: Casting complex values to real discards the imaginary part
+  self.data = self.data.astype(newdtype, copy=False)
+/nix/store/g6qims2hhb17x1hxyrvh8d1n04jn4jai-python3-3.14.7-env/lib/python3.14/site-packages/scipy/sparse/_compressed.py:114: ComplexWarning: Casting complex values to real discards the imaginary part
+  self.data = self.data.astype(newdtype, copy=False)
+/nix/store/g6qims2hhb17x1hxyrvh8d1n04jn4jai-python3-3.14.7-env/lib/python3.14/site-packages/scipy/sparse/_compressed.py:114: ComplexWarning: Casting complex values to real discards the imaginary part
+  self.data = self.data.astype(newdtype, copy=False)
+./research/schur-lab/cipm_trace.py:146: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=7.45e-13).
+  Sinv = spla.LinearOperator((n, n), matvec=lambda v: fS.solve(v), dtype=np.complex128)
+./research/schur-lab/cipm_trace.py:146: CholmodWarning: Matrix is nearly singular.  Results may be inaccurate (rcond=1.61e-13).
+  Sinv = spla.LinearOperator((n, n), matvec=lambda v: fS.solve(v), dtype=np.complex128)

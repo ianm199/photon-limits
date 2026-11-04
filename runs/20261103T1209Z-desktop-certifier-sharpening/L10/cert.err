@@ -1,0 +1,5 @@
+[    0.09 s,   0.07 GB] operator built
+[    0.30 s,   0.35 GB] beta 0.0625: assembled K, n 628481, nnz 2745258
+[    0.44 s,   0.39 GB] symbolic analysis done
+[   58.08 s,   9.91 GB] beta 0.0625: sigma 1.891e-8, 234240 negative pivots (limit 234240), error 6.617e-13, proven
+[   58.08 s,   9.91 GB] done

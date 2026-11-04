@@ -1,0 +1,35 @@
+{
+  "chi": [
+    5.0,
+    0.01
+  ],
+  "family": "2D TM LDOS bound, arXiv 2504.10469 App. A, pixel-level QCQP (G4 dense form), solved by solver-rs",
+  "geometry": {
+    "L_cells": 40,
+    "L_wavelengths": 1.0,
+    "d_cells": 8,
+    "design_first_cell": [
+      48,
+      40
+    ],
+    "fdfd_dims": [
+      128,
+      120
+    ],
+    "margin_cells": 20,
+    "pml_cells": 20,
+    "res": 40,
+    "source_cell": [
+      40,
+      60
+    ]
+  },
+  "green": "G[i,j] = omega^2 (M^-1)[design_i, design_j], M = -lap_h - omega^2 with SC-PML (order 3, R = 1e-8), built by solver-rs src/fdfd.rs (a port of builder/ldos.py); matches g4-ldos-L0p5-imchi4 to 5e-15",
+  "kappa": 1100.0,
+  "m": 3201,
+  "n_pixels": 1600,
+  "rho_vac": 0.6602482898024286,
+  "scale": 0.9154563196862568,
+  "theta": 0.0,
+  "y_convention": "SDPA y of the G4 files: y_{2j-1} Re, y_{2j} Im multiplier of pixel j (1-based), y_m the normalization; eta = 1 + scale c^T y with c = kappa e_m"
+}

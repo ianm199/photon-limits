@@ -1,0 +1,9 @@
+cupy 14.2.0 b'NVIDIA H100 80GB HBM3'
+08:09:57 start 20261103T0812Z-match-L0p5-wide.json --inst in/field-L0p5-imchi2.json --out runs/20261103T0812Z-H100SXM-completion-match-L0p5-wide --time-limit 120 --device gpu --eps 1e-10 --x0 1000 --s0 1000 --relax wide --block 512
+/workspace/venv/lib/python3.12/site-packages/scipy/sparse/_compressed.py:114: ComplexWarning: Casting complex values to real discards the imaginary part
+  self.data = self.data.astype(newdtype, copy=False)
+{"n": 401, "N": 400, "supernodes": 6, "nnz_lower_Eprime": 42602, "nnz_full_Eprime": 84803, "per_row": 106.2, "max_clique": 251, "symbolic_s": 0.03, "argv": ["--queue", "q"]}
+{"n": 401, "N": 400, "supernodes": 6, "nnz_lower_Eprime": 42602, "nnz_full_Eprime": 84803, "per_row": 106.2, "max_clique": 251, "symbolic_s": 0.03, "argv": ["--queue", "q"], "iters": 64, "wall_s": 30.6, "final": {"it": 63, "pobj": 0.7062845888374099, "dobj": 0.7062845893378419, "pinf": 3.1847927430623e-11, "dinf": 5.121417649594924e-14, "gap": 2.0742701750321174e-10, "mu": 1.2479715714349785e-12, "wall": 30.6, "stop": "converged"}, "eta_dual_raw": 1.6465721695544424, "eta_best_raw": 1.6465721695544424, "best_it": 63, "eta_primal": 1.646571654299192, "y_sha256": "04a4bc5612755cac69e6a28e11f10ccfa4ffc45277cdb184fba3194085e411b1", "done": true}
+08:10:28 end 20261103T0812Z-match-L0p5-wide.json
+08:10:28 start 20261103T0812Z-probe-L4-wide.json --inst in/field-L4-imchi2.json --out runs/20261103T0812Z-H100SXM-completion-probe-L4-wide --time-limit 600 --device gpu --eps 2e-8 --x0 1000 --s0 1000 --relax wide --block 2048 --max-iter 3
+{"n": 25601, "N": 25600, "supernodes": 414, "nnz_lower_Eprime": 6595969, "nnz_full_Eprime": 13166337, "per_row": 257.6, "max_clique": 2399, "symbolic_s": 9.38, "argv": ["--queue", "q"]}

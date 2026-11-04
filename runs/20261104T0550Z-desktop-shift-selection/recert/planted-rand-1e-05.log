@@ -1,0 +1,41 @@
+[    0.00 s,   0.01 GB] operator built
+[    0.01 s,   0.02 GB] beta 0.0625: assembled K, n 22001, nnz 98178
+[    0.01 s,   0.02 GB] symbolic analysis done
+[    0.16 s,   0.12 GB] beta 0.0625: 10803 negative pivots at the smallest shift 3.654e-16 (limit 10800), no shift can pass
+[    0.16 s,   0.12 GB] correction attempt 1: y_nu' = 6.42051116210745e-4
+[    0.17 s,   0.12 GB] beta 0.0625: assembled K, n 22001, nnz 98178
+[    0.32 s,   0.12 GB] beta 0.0625: 10803 negative pivots at the smallest shift 3.654e-16 (limit 10800), no shift can pass
+[    0.32 s,   0.12 GB] correction attempt 2: y_nu' = 6.420511289105983e-4
+[    0.33 s,   0.12 GB] beta 0.0625: assembled K, n 22001, nnz 98178
+[    0.47 s,   0.12 GB] beta 0.0625: 10803 negative pivots at the smallest shift 3.654e-16 (limit 10800), no shift can pass
+[    0.47 s,   0.12 GB] correction attempt 3: y_nu' = 6.420513321082509e-4
+[    0.48 s,   0.12 GB] beta 0.0625: assembled K, n 22001, nnz 98178
+[    0.63 s,   0.12 GB] beta 0.0625: 10803 negative pivots at the smallest shift 3.654e-16 (limit 10800), no shift can pass
+[    0.63 s,   0.12 GB] correction attempt 4: y_nu' = 6.420545832706932e-4
+[    0.63 s,   0.12 GB] beta 0.0625: assembled K, n 22001, nnz 98178
+[    0.78 s,   0.12 GB] beta 0.0625: 10803 negative pivots at the smallest shift 3.654e-16 (limit 10800), no shift can pass
+[    0.78 s,   0.12 GB] correction attempt 5: y_nu' = 6.421066018697699e-4
+[    0.78 s,   0.12 GB] beta 0.0625: assembled K, n 22001, nnz 98178
+[    0.92 s,   0.12 GB] beta 0.0625: 10801 negative pivots at the smallest shift 3.654e-16 (limit 10800), no shift can pass
+[    0.92 s,   0.12 GB] correction attempt 6: y_nu' = 6.429388994549972e-4
+[    0.93 s,   0.12 GB] beta 0.0625: assembled K, n 22001, nnz 98178
+[    1.48 s,   0.26 GB] beta 0.0625: sigma 3.949e-8, 10800 negative pivots (limit 10800), error 4.914e-14, proven
+[    1.48 s,   0.26 GB] correction attempt 7: y_nu' = 6.422730613868153e-4
+[    1.48 s,   0.26 GB] beta 0.0625: assembled K, n 22001, nnz 98178
+[    1.63 s,   0.26 GB] beta 0.0625: 10801 negative pivots at the smallest shift 3.654e-16 (limit 10800), no shift can pass
+[    1.63 s,   0.26 GB] correction attempt 8: y_nu' = 6.424950074095426e-4
+[    1.64 s,   0.26 GB] beta 0.0625: assembled K, n 22001, nnz 98178
+[    2.22 s,   0.27 GB] beta 0.0625: sigma 1.031e-8, 10800 negative pivots (limit 10800), error 4.913e-14, proven
+[    2.22 s,   0.27 GB] correction attempt 9: y_nu' = 6.423649944395437e-4
+[    2.23 s,   0.27 GB] beta 0.0625: assembled K, n 22001, nnz 98178
+[    2.84 s,   0.28 GB] beta 0.0625: sigma 1.745e-9, 10800 negative pivots (limit 10800), error 4.913e-14, proven
+[    2.84 s,   0.28 GB] correction attempt 10: y_nu' = 6.423150551534618e-4
+[    2.85 s,   0.28 GB] beta 0.0625: assembled K, n 22001, nnz 98178
+[    2.99 s,   0.28 GB] beta 0.0625: 10801 negative pivots at the smallest shift 3.654e-16 (limit 10800), no shift can pass
+[    2.99 s,   0.28 GB] correction attempt 11: y_nu' = 6.423389437453582e-4
+[    3.00 s,   0.28 GB] beta 0.0625: assembled K, n 22001, nnz 98178
+[    3.14 s,   0.28 GB] beta 0.0625: 10801 negative pivots at the smallest shift 3.654e-16 (limit 10800), no shift can pass
+[    3.14 s,   0.28 GB] correction attempt 12: y_nu' = 6.42351686996487e-4
+[    3.15 s,   0.28 GB] beta 0.0625: assembled K, n 22001, nnz 98178
+[    3.79 s,   0.28 GB] beta 0.0625: sigma 8.727e-10, 10800 negative pivots (limit 10800), error 4.913e-14, proven
+[    3.79 s,   0.28 GB] done

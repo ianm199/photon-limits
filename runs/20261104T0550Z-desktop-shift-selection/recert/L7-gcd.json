@@ -1,0 +1,67 @@
+{
+  "c_nu": 100000000000.0,
+  "certified_objective": 54.45993021015466,
+  "certified_physical_bound": 50.85566361276596,
+  "certifier": {
+    "name": "certify",
+    "source_sha256": "8e8f46df6ecf29c54d33c0ae7141552ffcfca37a50d42f6eea39b0909edae5bd",
+    "version": "0.1.0"
+  },
+  "correction": {
+    "applied": false,
+    "attempts": 0,
+    "objective_increase": 0.0,
+    "t": 0.0,
+    "y_nu_corrected": 5.445993021015466e-10,
+    "y_nu_raw": 5.445993021015466e-10
+  },
+  "grid": [
+    368,
+    360
+  ],
+  "identity_direction_index": 156801,
+  "inputs": {
+    "spec_sha256": "39f6a97cad8c73b3e2aa1e0152f3f4868b21a6f9901f41785c7d04d7b2870e03",
+    "y_sha256": "767ced672243d7b4a7dea5c0ee0c3c48cab9dae09a5f64faf5f5e57a40a5900d"
+  },
+  "m": 156801,
+  "method": "sparse-ldos: field form z = (u, P, s) with L z = 0; F(y) proven positive definite on null(L) from the inertia of [[F + beta (E^H L + L^H E), L^H], [L, 0]]: double-double LDL^H witness of K - sigma I, at most rows(L) negative pivots, verified residual plus assembly error below sigma",
+  "mode": "sparse-ldos",
+  "n_px": 78400,
+  "physical_bound_direction": "upper",
+  "proof": {
+    "assembly_error": 2.4229278340454626e-13,
+    "factor_nnz": 30599928,
+    "l_row_scale": 0.00006103515625,
+    "saddle_size": 343361,
+    "scale": 1.6456502921053606,
+    "shifts": [
+      {
+        "beta": 0.0625,
+        "error_bound": 2.787642301626046e-13,
+        "negative_pivots": 132480,
+        "proven": true,
+        "residual": 3.6282500924180043e-14,
+        "sigma": 2.2486865096711576e-8
+      }
+    ]
+  },
+  "proof_error_bound": 2.787642301626046e-13,
+  "r_dependence": {
+    "c_nu_y_nu": 54.45993021015466,
+    "note": "row nu is a constraint of the instance (metadata), so no trace bound R enters",
+    "r_free": true,
+    "row_nu_role": "constraint",
+    "trace_bound": {
+      "status": "not checked"
+    }
+  },
+  "raw_objective": 54.45993021015466,
+  "rigor": "rigorous: IEEE 754 binary64 round-to-nearest; every bound is checked by an exact residual computation and exact rational arithmetic (see README.md, Guarantee)",
+  "sense": {
+    "offset": "1",
+    "scale": "0.9154558850953102"
+  },
+  "shift": 2.2486865096711576e-8,
+  "status": "certified"
+}
