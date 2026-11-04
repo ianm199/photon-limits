@@ -1,0 +1,91 @@
+[     0.05 s, rss 0.1 GB] read inputs: n_px = 1600, complex size 1601
+[     0.06 s, rss 0.1 GB] allocated work matrix
+[     1.52 s, rss 0.1 GB] residual: computed 4.967e-13, rounding 2.451e-13 (rho(|L||L|^T) <= 1.104e3)
+[     1.52 s, rss 0.1 GB] F_nu: lambda_min estimate 2.632638e-4, proven >= 2.632628e-4
+[     3.04 s, rss 0.2 GB] residual: computed 1.780e-15, rounding 6.843e-16 (rho(|L||L|^T) <= 3.082e0)
+[     3.04 s, rss 0.2 GB] F(y): lambda_min estimate 1.000000e-10, proven >= 9.720367e-11
+[     3.04 s, rss 0.2 GB] done; peak rss 0.2 GB
+{
+  "block_sizes": [
+    3201
+  ],
+  "blocks": [
+    {
+      "block": 1,
+      "complex_size": 1601,
+      "d_lower_bound": 0.0002632627715019147,
+      "d_method": "dense complex: faer eigvalsh estimate + faer LLT witness + verified residual",
+      "d_slack_parts": {
+        "assembly": 4.909751779025176e-13,
+        "gap": 1.000444171950221e-9,
+        "residual_computed": 4.967093176696208e-13,
+        "residual_rounding": 2.4511545845135255e-13,
+        "shift": 0.0002632627729789637,
+        "shift_rounding": 2.4424900696145603e-13
+      },
+      "factorizations": 2,
+      "lambda_min_estimate": 1.0000000195852142e-10,
+      "lambda_min_lower_bound": 9.720367033695647e-11,
+      "method": "dense complex: faer eigvalsh estimate + faer LLT witness + verified residual",
+      "proof_slack": 2.7963316215649554e-12,
+      "size": 3201,
+      "slack_parts": {
+        "assembly": 1.3919306395647014e-15,
+        "gap": 2.7917941530795427e-12,
+        "residual_computed": 1.779604029147141e-15,
+        "residual_rounding": 6.843434473130484e-16,
+        "shift": 9.720820780544188e-11,
+        "shift_rounding": 6.815903693826017e-16
+      }
+    }
+  ],
+  "c_nu": 1100.0,
+  "certified_objective": 3.0696101336680118,
+  "certified_physical_bound": 3.810093995839378,
+  "certifier": {
+    "name": "certify",
+    "source_sha256": "5ef669548e1d32260310962b0537f56e026ec05991ed2d9f4f1eed649b92950d",
+    "version": "0.1.0"
+  },
+  "complex_size": 1601,
+  "correction": {
+    "applied": false,
+    "attempts": 0,
+    "margin": "file",
+    "objective_increase": 0.0,
+    "t": 0.0,
+    "y_nu_corrected": 0.0027905546669709197,
+    "y_nu_raw": 0.0027905546669709197
+  },
+  "d": 0.0002632627715019147,
+  "delta": 0.0,
+  "identity_direction_index": 3201,
+  "inputs": {
+    "g_sha256": "61c850aad8034d2a55e5d2c38840bbd3540dcf4d5004765d070e2bffc69d9a2c",
+    "spec_sha256": "3cd29cb3ad7dd7015a68c0710b947844e9bf5d8609379d1f245cffca80cb7275",
+    "y_sha256": "2938b12cea0309a4ef7d2e54825ed9d91f05f2f47a053ca7e69b590e667c7b7c"
+  },
+  "lambda_min_estimate": 1.0000000195852142e-10,
+  "lambda_min_lower_bound": 9.720367033695647e-11,
+  "m": 3201,
+  "method": "dense-ldos: F(y) assembled as a complex Hermitian matrix from G; lambda_min lower bounds from Cholesky witnesses with recomputed residuals; correction y' = y + t e_nu with t from Weyl's inequality; F(y') re-verified directly",
+  "mode": "dense-ldos",
+  "n_px": 1600,
+  "physical_bound_direction": "upper",
+  "r_dependence": {
+    "c_nu_y_nu": 3.0696101336680118,
+    "note": "row nu is a constraint of the instance (metadata), so no trace bound R enters",
+    "r_free": true,
+    "row_nu_role": "constraint",
+    "trace_bound": {
+      "status": "not checked"
+    }
+  },
+  "raw_objective": 3.0696101336680118,
+  "rigor": "rigorous: IEEE 754 binary64 round-to-nearest; every bound is checked by an exact residual computation and exact rational arithmetic (see README.md, Guarantee)",
+  "sense": {
+    "offset": "1.0",
+    "scale": "0.9154563196862636"
+  },
+  "status": "certified"
+}

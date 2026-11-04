@@ -1,0 +1,43 @@
+{
+ "spec": "./ipm/specs/ldos-L0p5-imchi2.json",
+ "device": "cpu",
+ "N": 400,
+ "eps": 1e-10,
+ "iters": 39,
+ "gop": "fft",
+ "L": 20,
+ "fft_size": 40,
+ "chunk": 1024,
+ "lr_tol": 1e-14,
+ "lr_rank": 47,
+ "lr_sample": 192,
+ "lr_s0_rel": 1.214093494859551e-06,
+ "lr_tail_rel": 7.909673495810577e-15,
+ "setup_s": 0.1,
+ "kmul_rel_err": 1.0781757305127906e-15,
+ "khmul_rel_err": 1.1290978075464489e-15,
+ "wall_s": 8.7,
+ "final": {
+  "it": 38,
+  "pobj": 0.7062845871391694,
+  "dobj": 0.7062845893552413,
+  "pinf": 3.7478435576798967e-10,
+  "dinf": 8.501328427299157e-18,
+  "gap": 9.185526795031266e-10,
+  "mu": 5.551084495090347e-12,
+  "wall": 8.58,
+  "rd_err": 8.501328427299157e-18,
+  "stop": "converged"
+ },
+ "eta_dual_raw": 1.6465721695703708,
+ "eta_primal": 1.6465716527447785,
+ "trace_X": 5623.39546652557,
+ "mirror": false,
+ "y_sha256": "335340fc9fd422030b50e9437a4aa1e1a2e537d079bee237e0e49ce686871dde",
+ "env": {
+  "solver_sha256": "56388c4248db3143",
+  "host": "desktop",
+  "numpy": "2.5.3",
+  "device": "cpu"
+ }
+}

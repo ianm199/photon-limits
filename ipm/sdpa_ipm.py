@@ -29,27 +29,11 @@ import scipy.linalg as sla
 import scipy.sparse as sp
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ldos_ipm import chol_ok, max_step  # noqa: E402
+from ldos_ipm import centering, chol_ok, max_step, step_fraction  # noqa: E402
 
 
 def sym(Y):
     return 0.5 * (Y + Y.T)
-
-
-def centering(mu_aff, mu, ap, ad):
-    """Mehrotra sigma = (mu_aff/mu)^e with SDPT3's exponent: e = 1 after a short predictor step
-    (min(ap, ad) < 1/sqrt 3), else max(1, 3 min(ap, ad)^2), capped at 3 once mu <= 1e-6. A fixed
-    e = 3 lets the iterates drift off the central path on the mode-converter instances."""
-    m = min(ap, ad)
-    e = 1.0 if m < 1 / np.sqrt(3) else max(1.0, 3 * m * m)
-    if mu <= 1e-6:
-        e = max(1.0, min(3.0, 3 * m * m))
-    return min(1.0, (mu_aff / mu) ** e)
-
-
-def step_fraction(prev):
-    """Fraction of the step to the boundary, 0.9 + 0.09 min(ap, ad) of the previous iteration (SDPT3)."""
-    return 0.9 if prev is None else 0.9 + 0.09 * min(prev["ap"], prev["ad"])
 
 
 def one_row(I, J, V, cand, n):

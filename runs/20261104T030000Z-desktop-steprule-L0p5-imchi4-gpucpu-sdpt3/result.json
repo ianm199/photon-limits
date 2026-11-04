@@ -1,0 +1,43 @@
+{
+ "spec": "/tmp/scratch/sr/ldos-L0p5-imchi4-k.json",
+ "device": "cpu",
+ "N": 400,
+ "eps": 2e-11,
+ "iters": 38,
+ "gop": "fft",
+ "L": 20,
+ "fft_size": 40,
+ "chunk": 1024,
+ "lr_tol": 1e-14,
+ "lr_rank": 47,
+ "lr_sample": 192,
+ "lr_s0_rel": 1.2140934948323495e-06,
+ "lr_tail_rel": 7.915042774815106e-15,
+ "setup_s": 0.11,
+ "kmul_rel_err": 1.078208580684651e-15,
+ "khmul_rel_err": 1.1288192321511781e-15,
+ "wall_s": 8.6,
+ "final": {
+  "it": 37,
+  "pobj": 0.7134058326653344,
+  "dobj": 0.7134058349022097,
+  "pinf": 3.074418785672118e-11,
+  "dinf": 3.2058457062005397e-18,
+  "gap": 9.217341710051593e-10,
+  "mu": 5.5779080440140745e-12,
+  "wall": 8.51,
+  "rd_err": 3.2058457062005397e-18,
+  "stop": "converged"
+ },
+ "eta_dual_raw": 1.6530913535547616,
+ "eta_primal": 1.653091245406633,
+ "trace_X": 5794.949027348601,
+ "mirror": false,
+ "y_sha256": "a86968e24f0c948fd2864424cd58dec2f0824e58a32454fbbc5294bd176f3308",
+ "env": {
+  "solver_sha256": "56388c4248db3143",
+  "host": "desktop",
+  "numpy": "2.5.3",
+  "device": "cpu"
+ }
+}

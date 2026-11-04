@@ -20,7 +20,7 @@ import time
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ldos_ipm import load_instance, sdpa_y  # noqa: E402
+from ldos_ipm import centering, load_instance, sdpa_y, step_fraction  # noqa: E402
 
 
 class Backend:
@@ -754,7 +754,7 @@ def outer_rows(Y, u, v):
         Y[i0:i1] += u[i0:i1, None] * v[None, :]
 
 
-def solve(pr, kop, max_iter=150, tol=1e-9, ptol=1e-8, dstall=0.0, x0=1.0, s0=1.0, tau=0.95,
+def solve(pr, kop, max_iter=150, tol=1e-9, ptol=1e-8, dstall=0.0, x0=1.0, s0=1.0,
           log=None, time_limit=None, on_iter=None, lowmem=False, schur_host=False, mp_gap=0.0, mp_fft=True):
     be = pr.be
     xp = be.xp
@@ -943,7 +943,7 @@ def solve(pr, kop, max_iter=150, tol=1e-9, ptol=1e-8, dstall=0.0, x0=1.0, s0=1.0
         tm("steps")
         mu_aff = float(xp.real(xp.vdot(X, S) + ad * xp.vdot(X, dSa) + ap * xp.vdot(dXa, S)
                                + ap * ad * xp.vdot(dXa, dSa))) / n
-        sigma = min(1.0, (mu_aff / mu) ** 3)
+        sigma = centering(mu_aff, mu, ap, ad)
         Hc = mm(dXa, Ua, low)
         tm("hc.gemm")
         herm_(Hc)
@@ -957,8 +957,9 @@ def solve(pr, kop, max_iter=150, tol=1e-9, ptol=1e-8, dstall=0.0, x0=1.0, s0=1.0
         be.free()
         tm("corrector")
         fX, fS = factors()
-        ap = min(1.0, tau * max_step(be, fX, dX, "X"))
-        ad = min(1.0, tau * max_step(be, fS, dS, "S"))
+        frac = step_fraction(hist[-2] if len(hist) > 1 else None)
+        ap = min(1.0, frac * max_step(be, fX, dX, "X"))
+        ad = min(1.0, frac * max_step(be, fS, dS, "S"))
         del Xc, Sc, fX, fS
         be.free()
         tm("steps")
@@ -1293,7 +1294,7 @@ class MirrorProblem:
         return M, P2s, axw
 
 
-def solve_mirror(pr, max_iter=150, tol=1e-9, ptol=1e-8, dstall=0.0, x0=1.0, s0=1.0, tau=0.95,
+def solve_mirror(pr, max_iter=150, tol=1e-9, ptol=1e-8, dstall=0.0, x0=1.0, s0=1.0,
                  log=None, time_limit=None, on_iter=None):
     """solve() for a MirrorProblem: the same iteration (scaled start, HKM, Mehrotra corrector,
     dual residual kept at theta R0), with X, S, W and the directions as lists of blocks."""
@@ -1454,7 +1455,7 @@ def solve_mirror(pr, max_iter=150, tol=1e-9, ptol=1e-8, dstall=0.0, x0=1.0, s0=1
         ad = min(1.0, min(max_step(be, Sc[i], dSa[i], f"S{i}") for i in range(nbk)))
         tm("steps")
         mu_aff = (vd(X, S) + ad * vd(X, dSa) + ap * vd(dXa, S) + ap * ad * vd(dXa, dSa)) / n
-        sigma = min(1.0, (mu_aff / mu) ** 3)
+        sigma = centering(mu_aff, mu, ap, ad)
         Hc = []
         for i in range(nbk):
             h = mm(dXa[i], Ua[i], False)
@@ -1467,8 +1468,9 @@ def solve_mirror(pr, max_iter=150, tol=1e-9, ptol=1e-8, dstall=0.0, x0=1.0, s0=1
         del Hc, W, U, P2s, Mf
         be.free()
         tm("corrector")
-        ap = min(1.0, tau * min(max_step(be, Xc[i], dX[i], f"X{i}") for i in range(nbk)))
-        ad = min(1.0, tau * min(max_step(be, Sc[i], dS[i], f"S{i}") for i in range(nbk)))
+        frac = step_fraction(hist[-2] if len(hist) > 1 else None)
+        ap = min(1.0, frac * min(max_step(be, Xc[i], dX[i], f"X{i}") for i in range(nbk)))
+        ad = min(1.0, frac * min(max_step(be, Sc[i], dS[i], f"S{i}") for i in range(nbk)))
         del Xc, Sc
         be.free()
         tm("steps")

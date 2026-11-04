@@ -22,8 +22,7 @@ import scipy.sparse as sp
 import scipy.sparse.linalg as spla
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ldos_ipm import chol_ok  # noqa: E402
-from sdpa_ipm import centering, step_fraction  # noqa: E402
+from ldos_ipm import centering, chol_ok, step_fraction  # noqa: E402
 
 LANCZOS_MIN_N = 600  # below this a dense eigvalsh is cheaper than ARPACK
 

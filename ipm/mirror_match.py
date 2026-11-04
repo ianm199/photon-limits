@@ -50,6 +50,9 @@ def run(a, mirror, G, spec, E, g, chi):
     return recs, ys, round(time.time() - t0, 2)
 
 
+ATOL = dict(pinf=1e-11, dinf=1e-11, sigma=1e-12)
+
+
 def exact_max_step(be, Lc, D, key=None):
     T = be.tri(Lc, D)
     T = be.tri(Lc, T.conj().T)
@@ -91,8 +94,10 @@ def main():
     if len(res) == 2:
         (ra, ya), (rb, yb) = res["full"], res["mirror"]
         diff = {}
+        # Once a residual or sigma reaches the rounding floor the two runs differ by rounding,
+        # so absolute differences below ATOL are not counted.
         for k in ("pobj", "dobj", "mu", "pinf", "dinf", "sigma", "ap", "ad"):
-            d = [abs(x[k] - y[k]) / max(abs(x[k]), 1e-300) for x, y in zip(ra, rb)]
+            d = [max(0.0, abs(x[k] - y[k]) - ATOL.get(k, 0.0)) / max(abs(x[k]), 1e-300) for x, y in zip(ra, rb)]
             diff[k] = max(d) if d else None
         diff["y"] = [float(np.linalg.norm(p - q) / max(np.linalg.norm(p), 1e-300)) for p, q in zip(ya, yb)]
         out["diff"] = diff

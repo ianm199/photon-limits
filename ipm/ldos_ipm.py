@@ -138,7 +138,23 @@ def chol_ok(A):
         return False
 
 
-def solve(pr: Problem, max_iter=100, tol=1e-10, ptol=1e-8, dstall=0.0, x0=None, s0=None, log=None, tau=0.95, time_limit=None, on_iter=None):
+def centering(mu_aff, mu, ap, ad):
+    """Mehrotra sigma = (mu_aff/mu)^e with SDPT3's exponent: e = 1 after a short predictor step
+    (min(ap, ad) < 1/sqrt 3), else max(1, 3 min(ap, ad)^2), capped at 3 once mu <= 1e-6. A fixed
+    e = 3 lets the iterates drift off the central path."""
+    m = min(ap, ad)
+    e = 1.0 if m < 1 / np.sqrt(3) else max(1.0, 3 * m * m)
+    if mu <= 1e-6:
+        e = max(1.0, min(3.0, 3 * m * m))
+    return min(1.0, (mu_aff / mu) ** e)
+
+
+def step_fraction(prev):
+    """Fraction of the step to the boundary, 0.9 + 0.09 min(ap, ad) of the previous iteration (SDPT3)."""
+    return 0.9 if prev is None else 0.9 + 0.09 * min(prev["ap"], prev["ad"])
+
+
+def solve(pr: Problem, max_iter=100, tol=1e-10, ptol=1e-8, dstall=0.0, x0=None, s0=None, log=None, time_limit=None, on_iter=None):
     n, m = pr.n, pr.m
     xi = x0 if x0 is not None else 1.0
     zeta = s0 if s0 is not None else 1.0
@@ -213,10 +229,11 @@ def solve(pr: Problem, max_iter=100, tol=1e-10, ptol=1e-8, dstall=0.0, x0=None, 
         ap = min(1.0, max_step(Xc, dXa))
         ad = min(1.0, max_step(Sc, dSa))
         mu_aff = np.real(np.vdot(X + ap * dXa, S + ad * dSa)) / n
-        sigma = min(1.0, (mu_aff / mu) ** 3)
+        sigma = centering(mu_aff, mu, ap, ad)
         dX, dy, dS = direction(sigma, dXa @ dSa)
-        ap = min(1.0, tau * max_step(Xc, dX))
-        ad = min(1.0, tau * max_step(Sc, dS))
+        frac = step_fraction(hist[-2] if len(hist) > 1 else None)
+        ap = min(1.0, frac * max_step(Xc, dX))
+        ad = min(1.0, frac * max_step(Sc, dS))
         for _ in range(8):
             Xn = herm(X + ap * dX)
             if chol_ok(Xn):
@@ -264,7 +281,6 @@ def main(argv=None):
     ap.add_argument("--max-iter", type=int, default=100)
     ap.add_argument("--x0", type=float, default=1.0)
     ap.add_argument("--s0", type=float, default=1.0)
-    ap.add_argument("--tau", type=float, default=0.95)
     ap.add_argument("--time-limit", type=float)
     ap.add_argument("--save-every", type=int, default=1)
     ap.add_argument("--lanczos-min-n", type=int, default=LANCZOS_MIN_N)
@@ -283,7 +299,7 @@ def main(argv=None):
 
     with open(os.path.join(args.out, "trace.jsonl"), "w") as log:
         X, y, S, hist = solve(pr, max_iter=args.max_iter, tol=args.tol, ptol=args.ptol, dstall=args.dstall, x0=args.x0, s0=args.s0,
-                              log=log, tau=args.tau, time_limit=args.time_limit, on_iter=save_y)
+                              log=log, time_limit=args.time_limit, on_iter=save_y)
     wall = time.time() - t0
     ys = sdpa_y(y, N, nz["kappa"], nz["w_re"], nz["w_im"])
     np.save(os.path.join(args.out, "y.npy"), ys)

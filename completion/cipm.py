@@ -36,6 +36,7 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, "..", "ipm"))
 
 import numpy as np  # noqa: E402
 import scipy.linalg as sla  # noqa: E402
@@ -47,6 +48,7 @@ import field as F  # noqa: E402
 from chordal import Supernodal, max_step_cliques, positions  # noqa: E402
 from amap import AMap  # noqa: E402
 from devops import DevOps  # noqa: E402
+from ldos_ipm import centering, step_fraction  # noqa: E402
 
 LANCZOS_MIN_N = 2500
 
@@ -174,7 +176,7 @@ class CompletionIPM:
         return xi * dev.down(dev.herm(x)), zeta * Idd
 
 
-def solve(ipm, max_iter=150, tol=1e-9, ptol=1e-5, dstall=0.0, xi=1.0, zeta=1.0, log=None, tau=0.95,
+def solve(ipm, max_iter=150, tol=1e-9, ptol=1e-5, dstall=0.0, xi=1.0, zeta=1.0, log=None,
           time_limit=None, on_iter=None, pinf_guard=0.0, refine=0, refine_rel=1e-3, refine_abs=3e-11, state=None):
     """x and S are data on E' (S is zero off E). `ipm` is one CompletionIPM, or a list of them
     for a block-diagonal problem (completion/mirror.py): the blocks share y and the Schur
@@ -324,7 +326,7 @@ def solve(ipm, max_iter=150, tol=1e-9, ptol=1e-5, dstall=0.0, xi=1.0, zeta=1.0, 
         ad = min(1.0, min(ips[i].max_step_S(S[i], dSa[i], LS[i]) for i in rng))
         tm.add("step_S", t1)
         mu_aff = ip_([S[i] + ad * dSa[i] for i in rng], [x[i] + ap * dXa[i] for i in rng]) / n
-        sigma = min(1.0, (mu_aff / mu) ** 3)
+        sigma = centering(mu_aff, mu, ap, ad)
         del dXa
         t1 = time.time()
         rhs = sigma * mu * AW + base - A(Hc)
@@ -354,10 +356,11 @@ def solve(ipm, max_iter=150, tol=1e-9, ptol=1e-5, dstall=0.0, xi=1.0, zeta=1.0, 
             tm.add("refine", t1)
         del Wd
         t1 = time.time()
-        ap = min(1.0, tau * min(ips[i].max_step_X(x[i], dX[i]) for i in rng))
+        frac = step_fraction(hist[-2] if len(hist) > 1 else None)
+        ap = min(1.0, frac * min(ips[i].max_step_X(x[i], dX[i]) for i in rng))
         tm.add("step_X", t1)
         t1 = time.time()
-        ad = min(1.0, tau * min(ips[i].max_step_S(S[i], dS[i], LS[i]) for i in rng))
+        ad = min(1.0, frac * min(ips[i].max_step_S(S[i], dS[i], LS[i]) for i in rng))
         tm.add("step_S", t1)
         t1 = time.time()
         LS = LD = None
@@ -413,7 +416,6 @@ def main(argv=None):
     ap.add_argument("--max-iter", type=int, default=150)
     ap.add_argument("--x0", type=float, default=1.0)
     ap.add_argument("--s0", type=float, default=1.0)
-    ap.add_argument("--tau", type=float, default=0.95)
     ap.add_argument("--block", type=int, default=512)
     ap.add_argument("--device", choices=["cpu", "gpu"], default="cpu", help="where the block solves, Schur build and passes run")
     ap.add_argument("--order", default="metis")
@@ -498,7 +500,7 @@ def main(argv=None):
         if not args.resume:
             print(json.dumps(dict(info=info)), file=log, flush=True)
         x, y, S, hist, out = solve(ipm, max_iter=args.max_iter, tol=args.tol, ptol=args.ptol, dstall=args.dstall,
-                                   xi=args.x0, zeta=args.s0, log=log, tau=args.tau, time_limit=args.time_limit,
+                                   xi=args.x0, zeta=args.s0, log=log, time_limit=args.time_limit,
                                    on_iter=save_y, pinf_guard=args.pinf_guard, refine=args.refine,
                                    refine_rel=args.refine_rel, refine_abs=args.refine_abs, state=state)
     if out["state"] is not None:

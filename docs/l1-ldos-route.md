@@ -800,6 +800,92 @@ Runs: runs/20261103T193500Z-H100SXM-l1route-align4 (kernel check),
 runs/20261103T201400Z-H100SXM-l1route-r4-* (3λ timing, gates, certificates),
 runs/20261103T200700Z-H200-l1route-r4-L4-bench (4λ timing, memory samples).
 
+## Step rule: SDPT3's centering exponent and step fraction (2026-11-04)
+
+All three emitter solvers (`ipm/ldos_ipm.py`, `ipm/ldos_ipm_gpu.py` in both
+solve paths, `completion/cipm.py`) now take the Mehrotra centering σ and the
+step fraction from SDPT3, as `ipm/sdpa_ipm.py` and `ipm/block_ipm.py` already
+did for the mode converter (docs/modeconv-frontier.md, "The λ/60 crawl and
+its fix"):
+
+- σ = (μ_aff/μ)^e. The exponent e is 1 after a short predictor step
+  (min(ap, ad) < 1/√3), else max(1, 3 min(ap, ad)²). It is capped at 3 once
+  μ ≤ 1e-6. The old rule fixed e = 3.
+- The step fraction is 0.9 + 0.09 min(ap, ad) of the previous iteration. The
+  old rule fixed it at 0.95.
+
+`centering` and `step_fraction` live in `ipm/ldos_ipm.py`. The other solvers
+import them from there. The fixed rule and `--tau` are deleted.
+
+**Iterations, old rule against new** (X₀ = S₀ = 1000·I, ε as listed, stop at
+gap and dinf < 1e-9 and pinf < 1e-8; every dual certified by `certify
+dense-ldos` or `sparse-ldos` with no correction):
+
+| Case | Solver | Old (e = 3, 0.95) | Exponent only | New (SDPT3) | Certified, old → new |
+|---|---|---:|---:|---:|---|
+| 0.5λ, Im χ 1e-2, ε 1e-10 | CPU reference | 62 | 65 | **39** | 1.6465721696 → 1.6465721696 |
+| 0.5λ, Im χ 1e-2, ε 1e-10 | `ldos_ipm_gpu.py --device cpu` | 64 | | **39** | 1.6465721696 → 1.6465721696 |
+| 0.5λ, Im χ 1e-2, ε 1e-10 | completion | 58 | | **40** | 1.6465721696 → 1.6465721696 |
+| 0.5λ, Im χ 1e-4, ε 2e-11 | CPU reference | 75 | 57 | **38** | 1.6530913535 → 1.6530913536 |
+| 0.5λ, Im χ 1e-4, ε 2e-11 | `ldos_ipm_gpu.py --device cpu` | 75 | | **38** | 1.6530913535 → 1.6530913536 |
+| 1λ, Im χ 1e-2, ε 1e-10 | CPU reference | 91 | 71 | **52** | 3.8100939958 → 3.8100939958 |
+| 1λ, Im χ 1e-2, ε 1e-10 | `ldos_ipm_gpu.py --device cpu` | 87 (H100, round 4 gate) | | **58** | 3.8100939961 → 3.8100939959 |
+| 1λ, Im χ 1e-2, ε 1e-10 | completion | 63 | | **49** | 3.8100939959 → 3.8100939958 |
+| 1λ, Im χ 1e-4, ε 2e-11 | CPU reference | 68 | 96 | 71 | 4.5733051352 → 4.5733051352 |
+| 1λ, Im χ 1e-4, `--dstall 1e-8` point | CPU reference | 59 | 64 | **51** | |
+| 2λ, Im χ 1e-4, ε 1e-12, X₀ 1e5, S₀ 1e3, `--dstall 1e-8` | `ldos_ipm_gpu.py` | 83 (H100, round 3 gate) | | **79** (`--device cpu`) | 205.1162967 → 205.1162945 |
+
+Counts near the stop test shift by a few with the BLAS thread count: the
+tight 0.5λ solve takes 39 iterations on 3 threads and 43 on 8 in
+`check.sh`. At 0.5λ and 1λ certified values move by at most 6e-11 relative,
+far inside the 1e-8 falsifier. At 2λ low loss the new 205.1162945 is 1.1e-8 below the
+old `--dstall 1e-8` run's 205.1162967, which is just past it. That move is
+downward, to a tighter valid bound. It agrees within 5e-10 with the old
+rule's longest run, 205.1162946 after 110 iterations
+(runs/20261102T230016Z-H100SXM-l1route-L2-imchi4-eps1e-12-x1e5-ipm-gpu).
+Round 3 measured the same 9e-9 cost of the early dual stop.
+
+The 0.5λ low-loss spec is new: `ipm/specs/ldos-L0p5-imchi4-k.json`, with
+κ = 3251.14 from `builder/ldos_g.py`'s rule. Its tight bound 1.6530913536
+sits below the solver-rs bundle's 1.6530915137
+(`bundles/ldos-L0p5-imchi4-lowloss`), as the tight optimum should.
+
+- **Only the pair wins everywhere.** The exponent rule with the fixed 0.95
+  cuts 0.5λ low loss (75 → 57) and 1λ Im χ 1e-2 (91 → 71), but takes 96
+  iterations at 1λ low loss against 68. With the adaptive step fraction as
+  well, every case reaches gap 1e-6 sooner. The exponent-only variant is not
+  kept.
+- **At 1λ low loss the new rule reaches the optimum sooner and then waits
+  on the stop test.** It reaches gap 1e-6 at iteration 48 against 55 and the
+  dual-stall point at 51 against 59. From iteration 55 its gap sits at
+  1–2e-9 and pinf at 6e-9 to 1e-8, on the boundary of tol = 1e-9 and
+  ptol = 1e-8, for 15 iterations. The old rule crosses both later and in one
+  pass. Low-loss runs use `--dstall 1e-8` (round 3), which stops on the dual
+  and counts 51 against 59.
+- **At 2λ low loss the new rule shortens the approach, and the primal
+  crawl stays.** Against the old rule's H100 trace, the new rule makes the
+  dual feasible at iteration 49 against 58, pinf < 0.1 at 52 against 60,
+  and gap 1e-4 at 73 against 77. Below gap 1e-4 both rules crawl the same
+  way: pinf climbs from 1e-3 to 0.3 while the dual stops moving, and
+  `--dstall 1e-8` ends the run at 79 against 83. The new run ends at
+  pinf 0.0097 and gap 1.7e-3 and certifies 205.1162945 (λ_min ≥ 6.9e-13).
+  The step rule does not fix the crawl. Its 3λ and 4λ low-loss counts on a
+  GPU are not measured.
+
+The 21-cell mirror iterate-match (`ipm/mirror_match.py`) now ignores
+differences below 1e-11 in the normalized residuals and 1e-12 in σ. Under the
+new rule both residuals reach the rounding floor within its 21 iterations
+(pinf 3e-12, dinf 1e-14). The full and mirror solves then differ by
+rounding, which a relative test reads as a 55% difference. Every other field
+agrees to 3e-11.
+
+Runs: runs/20261104T030000Z-desktop-steprule-L0p5-* (0.5λ, desktop),
+runs/20261104T031642Z-c8a.16xlarge-steprule-L1-* (1λ, CPU reference, three
+rules), runs/20261104T033000Z-c8a.16xlarge-steprule-L2-imchi4-gpucpu-sdpt3-dstall
+(2λ low loss), runs/20261104T044500Z-c8a.16xlarge-steprule-L1-imchi2-{gpucpu,cipm}-sdpt3
+(1λ, the two production solvers). The old 2λ trace is
+runs/20261103T004334Z-H100SXM-l1route-fft-L2-imchi4-old.
+
 ## 7λ design: the dense route
 
 Ian chose dense first for 6.5λ and 7λ. A separate agent builds the sparse
@@ -886,6 +972,9 @@ the 21-cell mirror iterate-match still agrees to 1e-11.
   The CPU path still uses scipy's `eigsh`.
 - `--schur-copy`: the in-place Schur factorization became the default in
   round 2.
+- The fixed centering exponent 3 and step fraction 0.95, with `--tau` in
+  `ipm/ldos_ipm.py` and `completion/cipm.py`: SDPT3's rule replaced them
+  ("Step rule").
 
 ## Reference certificates for cross-checks
 
