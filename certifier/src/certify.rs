@@ -77,6 +77,7 @@ const SOURCES: &[(&str, &str)] = &[
     ("src/sparse_input.rs", include_str!("sparse_input.rs")),
     ("src/sparse_bound.rs", include_str!("sparse_bound.rs")),
     ("src/sparse_certify.rs", include_str!("sparse_certify.rs")),
+    ("src/dd_ldl.rs", include_str!("dd_ldl.rs")),
 ];
 
 /// sha256 over the certifier's own source files and lockfile.
@@ -650,4 +651,30 @@ fn prove_trace_bound(
         "row_nu_slack_positions_removed": removed,
         "blocks": blocks,
     }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::SOURCES;
+
+    #[test]
+    fn source_hash_covers_every_source_file() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+        let mut on_disk: Vec<String> = std::fs::read_dir(&dir)
+            .into_iter()
+            .flatten()
+            .flatten()
+            .filter_map(|e| e.file_name().into_string().ok())
+            .filter(|n| n.ends_with(".rs"))
+            .map(|n| format!("src/{n}"))
+            .collect();
+        on_disk.sort();
+        let mut hashed: Vec<String> = SOURCES
+            .iter()
+            .map(|(n, _)| n.to_string())
+            .filter(|n| n.starts_with("src/"))
+            .collect();
+        hashed.sort();
+        assert_eq!(on_disk, hashed);
+    }
 }

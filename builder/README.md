@@ -78,8 +78,11 @@ own reader, so it also cross-checks `sdpa_read.py`.
 The file is the SDPA y-problem: minimize c^T y subject to
 F(y) = sum_i y_i F_i - F_0 PSD. CSDP calls this its dual problem, with
 SDPA's F_0 as its C and c as its a. A negative block size marks an LP block.
-`physical_bound = sense.scale * c^T y + sense.offset`; every instance so far
-has scale 1 and offset 0.
+`physical_bound = sense.scale * c^T y + sense.offset`; scale and offset vary by
+builder, so read them from the instance JSON. The matrix, mode-converter and
+`build_g5b.py` instances use scale 1 and offset 0. Instances from `build_g4.py`,
+`ldos_field.py` and `ldos_dense_spec.py` use offset 1 and their LDOS
+normalization as scale.
 
 Complex Hermitian data is embedded as `[[Re, -Im], [Im, Re]]`. Each
 eigenvalue of the complex matrix appears twice in the real one.

@@ -1,0 +1,40 @@
+# Published pages and their sources
+
+Every page published for this project is built from a file in this repository.
+The table maps each claude.ai artifact to its source. Snapshot: 2026-11-04.
+
+| Artifact | URL | Source | Notes |
+|---|---|---|---|
+| Photonics Bounds Side Project (showcase, the main page) | https://claude.ai/artifact/WSv44Ghp8S1bsRZkaNRK6V | `site/showcase.html` | Shared as "anyone with link". Self-contained HTML; Three.js loads from cdnjs. |
+| How the Bounds Work | https://claude.ai/artifact/XzfSrtRpmqcX8YbjNQ2HaQ | `site/how-bounds-work.html` | Self-contained. |
+| Photonic Bounds Frontier | https://claude.ai/artifact/GwZYr141uoyfUS5uhHHKCn | `site/frontier.html` | Published copy matches the file. |
+| The Bounds Journey | https://claude.ai/artifact/4nTuZ77UCHfHeSTRTAxFiA | `site/journey.html` | Published copy matches the file. |
+| Certified Bounds at Scale | https://claude.ai/artifact/GsxAhAAEqmaWZ1QqAMNw69 | `site/research-preview.html` | The file is newer than the published copy (3D scenes, low-loss 2λ value 205.12). |
+| Computational Photonics Primer | https://claude.ai/artifact/8uKEc7fHxy98MXazg9ufcd | `../primer/photonics-primer.html` | Written before this repo existed. |
+| Photonic bounds lab (results dashboard) | https://claude.ai/artifact/AtMNknLcZfgnqdsrA5xmM9 | `dash/index.html` (page), `dash/export.sh` (data) | Dashboard artifact type. `export.sh` writes `dash/out/*.json` from `ledger.jsonl` and the hand-kept JSON in `dash/`. Last refreshed 2026-11-02. |
+| Bounds push plan (dashboard) | https://claude.ai/artifact/45pMQGXagvPQvBS2RLjZNy | `dash-today/index.html` (page), `dash-today/*.json` (data) | Dashboard artifact type. `spend.json` comes from `jq -s -f dash-today/spend.jq ledger.jsonl`. Last refreshed 2026-11-02. |
+
+## Rebuilding outside claude.ai
+
+The six `site/` and `primer/` pages are plain HTML with inline CSS and
+JavaScript. They need no build step. Any static host serves them as they are,
+for example GitHub Pages pointed at `site/`. Their numbers are written into the
+HTML by hand; `bundles/claims.json` maps each shown number to the certificate
+that proves it.
+
+The two dashboards use the claude.ai Dashboard artifact type, which supplies the
+chart components and the `--cds-*` CSS variables. Outside claude.ai, their
+`index.html` files are templates, and the JSON files are the data. Rebuilding
+them elsewhere means porting the charts.
+
+## Numbers to keep in sync
+
+When a headline number changes, update all of these together:
+
+- `site/showcase.html`: the charts, the 3D scene arrays (`CEIL`, `PTS`) and the
+  prose.
+- `bundles/claims.json`: the `shown` and `where` fields.
+- `README.md`: the results table.
+- `HANDOFF.md`: the status table.
+
+`docs/audit-dossier.md` Part 4 lists every shown number with its certificate.

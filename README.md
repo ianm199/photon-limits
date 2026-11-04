@@ -48,8 +48,12 @@ LDOS emitter of arXiv 2504.10469, Im χ 1e-2, certified with no correction:
 | 1λ | 3.8100940 | 3.8100940 | |
 | 2λ | 12.693391 | 12.693391 | |
 | 3λ | 20.694913 | | 20.689422 |
-| 4λ | 27.601784 (one H200) | 27.601784 (one H100) | 27.703616 |
-| 7λ | | | 46.332069 |
+| 4λ | 27.601784 (one H200) | 27.601784 (one H100) | 27.607937 (cap 1,500) |
+| 7λ | | | 43.686921 (ε 1e-5) |
+| 10λ | | | 59.632340 |
+
+The 10λ value is the bundled certificate. A later run certified 56.403403, but only through a
+1.01% correction to y_ν and with one checker. It has no bundle yet.
 
 Low loss, the mode converter and the full history: HANDOFF.md "Gates" and the docs
 it links.

@@ -23,7 +23,7 @@ times for any LDOS case.
 | Formulation | Lagrange dual of the QCQP in a sparse change of variables p' = G0 p | App. A.1, A.2 |
 | Dual solver | In-house; Newton-type ("second order") inner solves in GCD, dual derivatives from the constraint violations | App. A.1, B |
 | Hardware | **Not reported** anywhere in the text, appendix or captions | — |
-| Code | Not released (the 2026-11-01 research notes and the paper) | — |
+| Code | The GCD solver is public as dolphindes (MIT). The script that made Fig. 2a is not released. | — |
 
 ## Bound values at each L, read from Fig. 2a
 
@@ -36,7 +36,7 @@ either side.
 | L / λ | Pixels N | Unknowns (complex) | Bound η (read) | Precision |
 |---:|---:|---:|---:|---|
 | 0.5 | 400 | 400 | 1.66 | ±0.03; the endpoint sits under a marker, so I extrapolated the straight log segment |
-| 1 | 1,600 | 1,600 | 4.4 | ±0.1 |
+| 1 | 1,600 | 1,600 | 4.37 | ±0.03 (arXiv raster; the journal figure reads 4.33 to 4.36) |
 | 1.5 | 3,600 | 3,600 | 42 | ±2 |
 | 2 | 6,400 | 6,400 | 235 | ±10 |
 | 2.5 | 10,000 | 10,000 | 575 | ±20 |

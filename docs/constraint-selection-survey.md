@@ -18,7 +18,7 @@ dense double-precision barrier stalls against the wall, and its duals certify wo
 than GCD's.
 
 **What works is a larger GCD cap.** At 4λ, one hour of fast GCD with the cap at 1,500
-certified 27.607937, 0.022% above the tight value. With the cap at 600 it certified
+certified 27.607937, 0.022% above the tight value. The tight certificate itself sits up to 1.15% above the relaxation value (IPM primal 27.288633), so against the relaxation it is up to +1.17%. With the cap at 600 it certified
 27.677904 (+0.28%). See "Cap test at 4λ".
 
 1. **Every restricted dual is a full-problem dual.** Restricting the pixel multipliers to

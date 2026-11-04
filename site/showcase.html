@@ -228,7 +228,7 @@ ul.reflist li p { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
       <div class="beat" id="toy">
         <div class="col">
           <h2>Making light: the emitter</h2>
-          <p>A tiny light source sits beside a square of silicon pixels. Arrange the pixels well and the source gives off light faster than it would on its own. The bound is a ceiling on how much faster any arrangement in that square could ever make it.</p>
+          <p>A tiny light source sits beside a square of pixels, each either a high-index material (refractive index about 2.4) or empty space. Arrange the pixels well and the source gives off light faster than it would on its own. The bound is a ceiling on how much faster any arrangement in that square could ever make it.</p>
         </div>
         <div class="core" aria-label="Core numbers at 1 wavelength">
           <div><em>Best real design, 1λ square</em><b>3.55×</b><span>faster emission</span></div>
@@ -255,14 +255,14 @@ ul.reflist li p { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
           <div><span>One GPU</span><b class="teal" id="toy-gpu">seconds (measured)</b></div>
         </div>
       </div>
-      <figcaption>A tiny light source sits next to a square of silicon pixels. The source pulses faster and its waves glow brighter in proportion to the proven speed-up for that square, so you can see the ceiling grow: about 1.6× at half a wavelength, 3.8× at one, 20.7× at three. The slider grows the square from half a wavelength to 7 wavelengths across. The readouts show the proven ceiling on how much faster any pattern in that square could make the source emit, and how long the proof takes on a normal CPU against one data-center GPU. The markers show where published work stops.</figcaption>
+      <figcaption>A tiny light source sits next to a square of pixels made of a high-index material. The source pulses faster and its waves glow brighter in proportion to the proven speed-up for that square, so you can see the ceiling grow: about 1.6× at half a wavelength, 3.8× at one, 20.7× at three. The slider grows the square from half a wavelength to 7 wavelengths across. The readouts show the proven ceiling on how much faster any pattern in that square could make the source emit, and how long the proof takes on a normal CPU against one data-center GPU. The markers show where published work stops.</figcaption>
     </figure>
       </div>
 
       <div class="beat" id="frontier">
         <div class="col">
           <h3>Past the published frontier</h3>
-      <p>The tightest version of these bounds uses one constraint per pixel. The largest published case of that kind is <span class="hi">8,400</span> unknowns and took about 10,000 seconds on a CPU. This project has it proven at <span class="hi">25,601</span>, with every number checked by two independent verifiers. A new solver that stores only the entries the math needs proves 25,601 on one standard H100 in 48 minutes, where the original needed a bigger H200. Princeton's shortcut goes bigger, but it gives up some tightness to get there.</p>
+      <p>The tightest version of these bounds uses one constraint per pixel. The largest published case of that kind is <span class="hi">8,400</span> unknowns and took about 10,000 seconds on a CPU. This project has it proven at <span class="hi">25,601</span>, and the 0.5λ, 1λ, 2λ and 4λ values are also re-proved by a second, independently written checker. A new solver that stores only the entries the math needs proves 25,601 on one standard H100 in 48 minutes, where the original needed a bigger H200. Princeton's shortcut goes bigger, but it gives up some tightness to get there.</p>
         </div>
     <figure class="fig" id="fig-standing">
       <div class="fig-bar"><span class="fig-label">Largest proven bounds by problem size, published vs this project</span><button type="button" class="fig-expand" aria-expanded="false">⛶ expand</button></div>
@@ -662,19 +662,19 @@ end</code></pre>
     <figure class="fig" id="fig-ceiling">
       <div class="fig-bar"><span class="fig-label">Every design is a point on this landscape; the bound is the glass ceiling over all of it</span><button type="button" class="fig-expand" aria-expanded="false">⛶ expand</button></div>
       <div class="stage" id="ceiling-stage">
-        <canvas id="ceiling-canvas" role="img" aria-label="3D terrain of design performance. A marked peak is the best design found so far, at 0.9659. A dimmed, taller peak stands for designs nobody has searched. A translucent ceiling plane at 0.97865 sits above every peak, and the true best design lies somewhere between the best found and the ceiling. An optional smooth dome covers the terrain."></canvas>
+        <canvas id="ceiling-canvas" role="img" aria-label="3D terrain of design performance. A marked peak is the best design found so far, at 0.9659. A dimmed, taller peak stands for designs nobody has searched. A translucent ceiling plane at 0.97864 sits above every peak, and the true best design lies somewhere between the best found and the ceiling. An optional smooth dome covers the terrain."></canvas>
         <div class="tag3d" data-at="peak">Best design found so far · 0.9659</div>
         <div class="tag3d t-dim" data-at="hidden">Unsearched designs: maybe higher</div>
         <div class="tag3d t-warm" data-at="gap">True best is somewhere in here</div>
-        <div class="tag3d t-acc" data-at="ceil" id="ceiling-ceil-tag">Proven ceiling · 0.97865</div>
-        <p class="fallback" id="ceiling-fallback" hidden>This browser could not start 3D rendering. The idea: a terrain of designs, the best one found so far at 0.9659, a flat ceiling at 0.97865 above every peak, and the true best somewhere between the two.</p>
+        <div class="tag3d t-acc" data-at="ceil" id="ceiling-ceil-tag">Proven ceiling · 0.97864</div>
+        <p class="fallback" id="ceiling-fallback" hidden>This browser could not start 3D rendering. The idea: a terrain of designs, the best one found so far at 0.9659, a flat ceiling at 0.97864 above every peak, and the true best somewhere between the two.</p>
       </div>
       <div class="controls" id="ceiling-controls">
         <div class="seg" role="group" aria-label="View">
           <button type="button" id="ceiling-real" aria-pressed="true">Real designs</button>
           <button type="button" id="ceiling-relax" aria-pressed="false">Relaxed problem</button>
         </div>
-        <div class="read"><span>Best found <b class="fg">0.9659</b></span><span>Ceiling <b>0.97865</b></span><span>True best <b class="warm">somewhere between</b></span></div>
+        <div class="read"><span>Best found <b class="fg">0.9659</b></span><span>Ceiling <b>0.97864</b></span><span>True best <b class="warm">somewhere between</b></span></div>
         <div class="note">Stanford mode converter, 400 pixels. Heights start at 0.95 and are stretched 200× so the gap shows. Only the two numbers are real; the terrain and the taller unsearched peak are a cartoon.</div>
       </div>
       <figcaption>Height is how well a design works. The white marker is the best design found so far. Nobody can try all 2<sup>400</sup> patterns, so a better design may exist on a hill no one has searched. The teal plane is the proven ceiling, and nothing can rise above it. So the true best sits somewhere between the dashed level of the best design found and the ceiling, at most 1.27 points above what's been found. The toggle shows the trick behind the ceiling: a smooth "relaxed" version of the problem whose top is easy to find and is guaranteed to sit above every real design.</figcaption>
@@ -837,7 +837,7 @@ end</code></pre>
           <p>If the thread keeps getting pulled, three directions could turn it into something well beyond a nice, useful paper:</p>
         </div>
         <div class="useful-grid">
-          <div class="ucard"><em>Much bigger in 2D</em><b>100 λ²</b><p>A design region of about 10 × 10 wavelengths, 160,000 unknowns, about 2.8× past the largest published bound of any kind. Now proven with Princeton's method and this project's sharpened checker (56.40). The tightest version at that size is next; it needs the new sparse-storage solver on a couple of GPUs.</p></div>
+          <div class="ucard"><em>Much bigger in 2D</em><b>100 λ²</b><p>A design region of about 10 × 10 wavelengths, 160,000 unknowns, about 2.8× past the largest published bound of any kind. Now proven with Princeton's method and this project's sharpened checker (56.40, so far confirmed by one checker only). The tightest version at that size is next; it needs the new sparse-storage solver on a couple of GPUs.</p></div>
           <div class="ucard"><em>Real devices are 3D</em><b>3D slab</b><p>A thin silicon slab about 6 × 6 × 1 µm, the footprint of a real compact component, around 380,000 unknowns. No tight bound exists at that size. It is the step that makes the numbers matter to people who build chips.</p></div>
           <div class="ucard"><em>AI that designs chips</em><b>Graded against physics</b><p>An AI design agent proposes photonic chip components, and its score is how close each design gets to the proven physical limit, say 92% or 98% of the ceiling. That reward means the same thing at every size, can't be gamed (every ceiling is checked), and tells the agent when it's done or where room is left. The AI pushes designs up while the bounds push the ceiling down, so the gap closes from both sides.</p></div>
         </div>
@@ -945,8 +945,8 @@ end</code></pre>
   <section class="beat" id="how">
     <div class="col">
       <h2>How it actually got done</h2>
-      <p>The work started with no physics background. It ran like an engineering project with a team of AI agents: a dozen parallel threads (solver, checker, audits, literature digs, GPU benchmarks), each one stating a guess and the cheapest test that could prove it wrong. Cloud spend so far is about $178. The agents also made mistakes. An independent audit agent caught them, which is why the verification step matters so much.</p>
-      <p>Since then: a proven bound past Princeton's 57,600, at 78,400 pixels using their method and this project's checker. A GPU rewrite of their method then tightened it from 50.86 to 43.69 on one H100, and a sharper checker proved 10 wavelengths (160,000 pixels) at 56.40, about 2.8× Princeton's largest. Next up: the tightest bounds at those sizes on one or two GPUs. At low loss the best real designs still sit far below the ceilings, which is the other gap to close.</p>
+      <p>The work started with no physics background. It ran like an engineering project with a team of AI agents: a dozen parallel threads (solver, checker, audits, literature digs, GPU benchmarks), each one stating a guess and the cheapest test that could prove it wrong. Cloud spend so far is about $221. The agents also made mistakes. An independent audit agent caught them, which is why the verification step matters so much.</p>
+      <p>Since then: a proven bound past Princeton's 57,600, at 78,400 pixels using their method and this project's checker. A GPU rewrite of their method then tightened it from 50.86 to 43.69 on one H100, and a sharper checker proved 10 wavelengths (160,000 pixels) at 56.40, about 2.8× Princeton's largest. The second checker has not confirmed 56.40 yet. Next up: the tightest bounds at those sizes on one or two GPUs. At low loss the best real designs still sit far below the ceilings, which is the other gap to close.</p>
     </div>
   </section>
 
@@ -1355,7 +1355,7 @@ window.figResizers = window.figResizers || [];
     const S = makeStage('ceiling', { cam: [-10.5, 7.5, 12.5], target: [0, 3.2, 0], autoRotate: true, minD: 6, maxD: 40 });
     if (!S) return;
     const N = 90, SIZE = 10, FLOOR = 0.95, K = 200;
-    const BEST = 0.9659, TOP = 0.97865;
+    const BEST = 0.9659, TOP = 0.97864;
     const Y = (v) => (v - FLOOR) * K;
     const bumps = [[1.1, -0.6, 1.0, 1.0], [-2.6, 1.8, 0.78, 1.15], [2.8, 2.6, 0.62, 0.9], [-1.9, -2.7, 0.55, 1.0], [3.4, -3.0, 0.45, 0.8], [-3.6, -0.4, 0.42, 0.9], [0.3, 3.3, 0.5, 0.8], [0.8, 1.2, 0.35, 0.6]];
     const raw = (x, z) => {
@@ -1504,7 +1504,7 @@ window.figResizers = window.figResizers || [];
     const setMode = (relaxed) => {
       dome.visible = relaxed;
       terrainMat.opacity = relaxed ? 0.75 : 1;
-      ceilTag.textContent = relaxed ? 'Top of the relaxed problem = ceiling · 0.97865' : 'Proven ceiling · 0.97865';
+      ceilTag.textContent = relaxed ? 'Top of the relaxed problem = ceiling · 0.97864' : 'Proven ceiling · 0.97864';
       S.anchors.ceil = relaxed ? ceilTop : ceilCorner;
       bReal.setAttribute('aria-pressed', String(!relaxed));
       bRelax.setAttribute('aria-pressed', String(relaxed));
@@ -1704,7 +1704,7 @@ window.figResizers = window.figResizers || [];
       { n: 25601, lane: 0, t: 2908, kind: 'ours', title: 'Mine · 25,601 (4λ)', body: 'Measured and proven: 48 min on one H100 with the sparse-storage solver.' },
       { n: 78401, lane: 0, t: 2.7e4, kind: 'run', title: 'Target · 78,401 (7λ)', body: 'Past one card\'s memory. Height is projected: about 270 s per iteration on 8 × H200.' },
       { n: 78400, lane: 1, t: 1440, kind: 'ours', title: 'Mine · 78,400 (7λ), Princeton\'s method', body: 'Measured and proven: 43.69 with a GPU rewrite of their method on one H100.' },
-      { n: 160000, lane: 1, t: 2000, kind: 'ours', title: 'Mine · 160,000 (10λ), Princeton\'s method', body: 'Measured and proven: 56.40, solved at about 76 s per step on one H100, proven in about a minute by the sharpened checker.' },
+      { n: 160000, lane: 1, t: 2000, kind: 'ours', title: 'Mine · 160,000 (10λ), Princeton\'s method', body: 'Measured and proven: 56.40, solved at about 76 s per step on one H100, proven in about a minute by the sharpened checker. The second checker has not confirmed it yet.' },
     ];
     const pubMats = [], ourMats = [], ringMats = [];
     const ptObjs = PTS.map((p) => {

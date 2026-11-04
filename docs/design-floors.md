@@ -1,8 +1,8 @@
 # Design floors for the LDOS emitter bounds
 
 Each proven ceiling now has a floor under it: the best real binary design
-found, silicon (χ = 5 + i Im χ) or vacuum in every pixel. The true optimum
-lies between the floor and the ceiling. Setup: arXiv 2504.10469 LDOS
+found, a high-index material (index about 2.45, χ = 5 + i Im χ) or vacuum in
+every pixel. The true optimum lies between the floor and the ceiling. Setup: arXiv 2504.10469 LDOS
 problem, λ/40 grid, 40L × 40L pixels, dipole 8 cells from the left side of
 the design, geometry and normalization of `builder/ldos.py`.
 
@@ -11,13 +11,12 @@ the design, geometry and normalization of `builder/ldos.py`.
 | 1λ | 1e-2 | 3.5509 | 3.8101 | 0.932 | 8 |
 | 1λ | 1e-4 | 3.8333 | 4.5733 | 0.838 | 7 |
 | 2λ | 1e-2 | 10.503 | 12.693 | 0.827 | 52 |
-| 2λ | 1e-4 | 24.366 | 219.87 | 0.111 | 64 |
+| 2λ | 1e-4 | 24.366 | 205.12 | 0.119 | 64 |
 | 3λ | 1e-2 | 17.036 | 20.695 | 0.823 | 52 |
-| 3λ | 1e-4 | 74.956 | 699.75 | 0.107 | 63 |
+| 3λ | 1e-4 | 74.956 | 687.16 | 0.109 | 63 |
 
-Machine-readable: `site/data/design-floors.json`. The 2λ Im χ 1e-4 ceiling
-is the certified 219.87 from `docs/l1-ldos-route.md`. A re-solve may lower it
-to about 205, which would move that ratio to about 0.119.
+Machine-readable: `site/data/design-floors.json`. The 2λ and 3λ Im χ 1e-4 ceilings
+are the certified 205.11629 and 687.16316 from `docs/l1-ldos-route.md`.
 
 No design scored above its ceiling. The 1λ Im χ 1e-2 floor replaces the
 earlier 3.4864 from `ipm/design_check.py`.
@@ -26,7 +25,7 @@ earlier 3.4864 from `ipm/design_check.py`.
 
 - At Im χ 1e-2 the bounds are tight. Real designs reach 82 to 93% of the
   ceiling at every size.
-- At Im χ 1e-4 the gap at 2λ and 3λ is a factor of about 9. This search
+- At Im χ 1e-4 the gap at 2λ and 3λ is a factor of 8.4 and 9.2. This search
   cannot say whether the ceiling is loose or the designs are weak. The
   continuous (grey) designs found reach only 27 at 2λ and 110 at 3λ, so no
   optimizer run came within a factor of 6 of either ceiling, even with

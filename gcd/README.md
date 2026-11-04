@@ -2,7 +2,7 @@
 
 Princeton's few-constraint method (dolphindes GCD, arXiv 2504.10469) rebuilt for
 speed on CPU and GPU. It is the default route for large 2D bounds. At 4λ, one hour
-with the default cap of 1,500 constraints certified 0.022% above the tight ceiling;
+with the default cap of 1,500 constraints certified 0.022% above the tight ceiling (up to 1.17% above the relaxation value, since the tight ceiling itself sits up to 1.15% above it);
 a cap of 600 gave 0.28% (docs/constraint-selection-survey.md, "Cap test at 4λ"). Method and results:
 docs/gcd-fast.md; calibration against the tight IPM: docs/gcd-calibration.md.
 

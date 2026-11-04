@@ -622,13 +622,32 @@ binary64 at these margins.
    X D X^H||. When the assembly error, the shift rounding and the residual
    bound sum below sigma, K has at least n positive eigenvalues.
 
-**Shift and weight.** For each beta in 1/16, 1/4, 1/64, 1, 1/256, the
-certifier tries sigma = scale 2^(-20 - 2j) downward until faer's binary64
-LDL^H has at most m_c negative pivots, bisects 5 times toward the last
-sigma that had more, and builds the double-double witness there. If the
+**Shift and weight.** The certifier tries the weights beta = 1/16, 1/4, 1/64,
+1, 1/256 in turn. For each beta it counts negative pivots at the smallest grid
+shift, sigma_min = scale 2^-52. The grid is sigma = scale 2^(-20 - 2j) for
+j = 0 to 16. The count at sigma_min goes as follows.
+
+- If the binary64 LDL^H has at most m_c negative pivots, `shift_b64` walks the
+  grid from the largest shift down to the first that passes, then bisects 5
+  times toward the last shift that failed.
+- If the binary64 count exceeds m_c, the certifier repeats the count in
+  double-double. A double-double count above m_c ends the search for this y
+  with no further beta and no shift tried. The output records it as
+  `proof.inertia_excess`. A failed correction attempt then costs two
+  factorizations.
+- If only the double-double count passes, `shift_dd` picks sigma. It takes the
+  largest grid shift if the double-double count passes there. Otherwise it
+  bisects 5 times in log scale between sigma_min and that shift.
+
+The negative eigenvalues of K number the same for every beta, so an excess at
+sigma_min rules out the other betas too. The one exception is a positive
+eigenvalue below sigma_min that another beta would place higher.
+
+The proof then builds the double-double witness at the chosen sigma. If the
 witness has more than m_c negative pivots, sigma drops by 16, at most twice.
-The binary64 counts only choose sigma; the proof uses the double-double
-witness alone. Each inertia count costs one binary64 factorization; only the
+A shift at or below the assembly error is skipped, because the proof error is
+at least that large. The first beta that proves wins. The counts only choose
+which shifts to try; the proof uses the double-double witness alone. Only the
 final sigma pays for the double-double factorization and the residual.
 
 **Why double-double.** The unpivoted factorization of K - sigma I has

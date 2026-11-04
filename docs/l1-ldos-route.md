@@ -15,9 +15,9 @@ correction (R never enters).
 | LDOS 1λ, Im χ 1e-2 | **3.8100940** | | 85 to converge | 180 s, c8a.16xlarge, 16 threads | 3.4864 |
 | LDOS 1λ, Im χ 1e-4 | **4.5733051** | | 75 | 205 s, c8a.16xlarge, 6 threads | 3.7502 |
 | LDOS 2λ, Im χ 1e-2 | **12.693391** | 12.639449 | 70 | 28 min, c8a.16xlarge, 46 threads | 1.185 (thresholding failed) |
-| LDOS 2λ, Im χ 1e-4 | **219.87253** | 204.84873 | 100 | 149 s, H100 SXM | |
+| LDOS 2λ, Im χ 1e-4 | **205.11629** (bundle `ldos-L2-imchi4-lowloss`, ε 1e-12) | | 92 | 161 s, H100 SXM | |
 | LDOS 3λ, Im χ 1e-2 | **20.694913** | 20.586207 | 100 | 20 min, H100 SXM | |
-| LDOS 3λ, Im χ 1e-4 | not certified (dual converged at η 699.75 raw; certifier slack 2.4e-9 > ε 3e-10) | | 121 | 19 min, H100 SXM | |
+| LDOS 3λ, Im χ 1e-4 | **687.16316** (bundle `ldos-L3-imchi4-lowloss`; the solve stalled at iteration 120, one checker) | | 121 | 19 min, H100 SXM | |
 | LDOS 4λ, Im χ 1e-2 | **27.601784** | 27.288633 | 95 | 2.16 h, H200 (`--lowmem`, 83 s per iteration) | |
 | G1 mode converter, 400 px | **0.97864405135** | 0.97864405000 | 117 | 75 s, c8a.8xlarge, 5 threads | 0.9659 |
 | G1 mode converter, 1560 px, placeholder trace bound R = 1e4 | 0.99841370 (not a bound: R is a placeholder and binds) | 0.99840367 | 90 | 257 s, c8a.8xlarge, 30 threads | 0.98121 |

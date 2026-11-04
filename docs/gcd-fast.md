@@ -91,7 +91,7 @@ Gaps are certified, against the tight interior-point certificate.
   the GPU run is bound by factorizations, and batching plus the cheaper line
   search cut those per unit of progress.
 - **A larger constraint cap now pays.** At 4λ, one hour on an A10G with k = 1,500
-  certified 27.607937 (+0.022%) against 27.677904 (+0.28%) with k = 600; the runs match
+  certified 27.607937 (+0.022%) (up to +1.17% against the relaxation value 27.288633) against 27.677904 (+0.28%) with k = 600; the runs match
   until the 600 cap binds at iteration 36 (docs/constraint-selection-survey.md, "Cap test
   at 4λ"). fast.py's default is now 1,500. At 3λ, k = 300 reached +0.75%, k = 600
   +0.13% and k = 1000 −0.027% in the same 5 minutes. Once k reaches its cap,

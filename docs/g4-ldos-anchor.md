@@ -88,7 +88,10 @@ In the paper, the designs at L = 0.5 sit on the bound line, at about 1.66.
 3. Which FDFD details matter? We used a 5-point Laplacian, polynomial
    order-3 SC-PML with R = 1e-8, and 20 vacuum plus 20 PML cells. G0 and
    ρ_vac move by 1.5e-6 relative with 40 vacuum and 30 PML cells. The
-   paper's solver is in-house and unreleased.
-4. Is L = 1 λ worth a reference solve? Fig. 2a reads η ≈ 4.4 there, which
-   would pin down the source convention. That instance has n = m = 3201 and
-   a file of about 0.9 GB, beyond CSDP in 30 minutes. I did not build it.
+   paper's solver is in-house. Its GCD code is public as dolphindes, but the
+   script for Fig. 2a is not.
+4. Is L = 1 λ worth a reference solve? Fig. 2a reads η ≈ 4.37 ± 0.03 there
+   (the journal figure reads 4.33 to 4.36). That is below our certified 4.5733,
+   so the point cannot pin down the source convention. That instance has
+   n = m = 3201 and a file of about 0.9 GB, beyond CSDP in 30 minutes. I did
+   not build it.
