@@ -12,11 +12,14 @@ The mode converter is parked. The emitter (LDOS) problem is where the project pu
 Each finding below is rated by our confidence that it holds and that experts would care, before
 any physicist review.
 
-- **No purity ceiling below 1 in larger squares (about 85%).** In the paper's formulation, purity
-  alone has no provable ceiling once the square grows, because designs reach high purity by
-  passing almost no light. "Why the purity relaxation has no trace bound" has the proof. Experts
-  may find it expected, since purity is a ratio whose denominator can reach zero. It still shows
-  that the published method stops scaling.
+- **Our certifier routes fail for purity in larger squares (proved).** In the paper's
+  formulation the relaxation has recession directions once the square grows, so every
+  dual-feasible matrix is singular and neither the strict route nor the finite-R route can
+  certify anything. "Why the purity relaxation has no trace bound" has the proof. This does not
+  show that no ceiling below 1 exists: a singular dual slack can still prove a nontrivial
+  ceiling (an independent review gave a 3 × 3 example with unbounded trace and ceiling ½).
+  Whether a ceiling below 1 exists is open; facial reduction or a reduced-space certificate is
+  the tool to try.
 - **Conditional ceilings, tight but narrow (about 60%).** The 9× area ceiling sits 0.0009 above
   the best design. It holds only for designs that pass at least τ of the light and store at most
   M times their output power. The floor is easy to defend. The cap is a design-class choice that
@@ -34,16 +37,18 @@ them.
 
 If the mode converter is picked up again, start with a bound on the power converted into the
 target mode. That objective has no zero denominator, so it likely needs neither the floor nor
-the cap. Before that, ask a physicist two questions: is the no-ceiling result already known, and
+the cap. Before that, ask a physicist two questions: is this degeneracy of the purity relaxation already known, and
 is the converted-power bound the one they would want?
 
 ## Results first
 
-**The paper's relaxation, with or without the phase equality, cannot certify a purity ceiling
-below 1 for the 2/3 λ and 1 λ squares.** Every solve stalls with tr X running to 1e6–1e8, and
-the runaway directions have no output. Given such a direction, no trace bound R exists and every
-dual-feasible matrix is singular, so neither certifier route can work (proof in "Why the purity
-relaxation has no trace bound"). The best designs
+**Our certifier routes cannot certify a purity ceiling below 1 for the 2/3 λ and 1 λ squares in
+the paper's relaxation, with or without the phase equality.** Every solve stalls with tr X
+running to 1e6–1e8, and the runaway directions have no output. Given such a direction, no trace
+bound R exists and every dual-feasible matrix is singular, so neither certifier route can work
+(proof in "Why the purity relaxation has no trace bound"). A singular dual can still prove a
+ceiling, so this is a limit of our certification routes; a ceiling below 1 has not been ruled
+out. The best designs
 show the physical side: they reach high purity by passing almost no light. The trivial ceiling
 of 1 already sits within 0.7% and 0.13% of them.
 
@@ -98,12 +103,13 @@ unconverged). SDPT3's adaptive exponent and step fraction converge in 79–84 it
 ("The λ/60 crawl and its fix").
 
 **Where it stops.**
-- **The 1 λ square needs a third condition, and it cannot be a law of physics.** A third family
-  of unbounded directions survives the phase equality and the floor: unexcited, no output,
-  lossless on aggregate. Real designs show it is physical. Maximizing stored polarization per
-  unit output S = ‖y‖²/‖z_t‖² at a 0.1 floor reaches 94,765 in the 1 λ square (and keeps rising),
-  against 43 at 2/3 λ: the large square holds high-Q resonances. So the 1 λ ceilings are for a
-  stated design class, S <= M, a cap on Q. The best purity designs have S = 5–117, so M = 1,000
+- **The 1 λ square needed a third condition for our certifier routes.** A third family of
+  unbounded relaxation directions survives the phase equality and the floor: unexcited, no
+  output, lossless on aggregate. Maximizing polarization per unit output S = ‖y‖²/‖z_t‖² over
+  real designs at a 0.1 floor reached 94,765 in the 1 λ square (still rising when stopped),
+  against 43 at 2/3 λ. That suggests resonant designs but does not prove S is unbounded. The 1 λ
+  ceilings are for a stated design class, S <= M; S is a Q-like proxy whose relation to physical
+  Q is not derived. The best purity designs have S = 5–117, so M = 1,000
   keeps all of them ("A third family at 1 λ").
 
 **Certified 1 λ ceilings (phase equality, floor τ, cap M; R-free):**
@@ -146,6 +152,10 @@ tr(F D) >= 0, hence tr(F D) = 0 and F D = 0. ∎
 
 The certifier has two routes, and the claim closes both. The R route repairs a slightly
 negative λ_min(F(y)) at cost R·δ and needs R < ∞. The strict route needs a proven λ_min > 0.
+The claim says nothing about whether a singular F exists with a useful objective. Example:
+maximize tr(P X) with P = diag(1, 0, 0), tr(Q X) = 1 for Q = diag(1, 1, 0), and
+tr(A X) <= 0 for A = diag(1, −1, 0). The ceiling is ½, X = diag(½, ½, t) is feasible for every
+t >= 0, and ν = λ = ½ gives F = 0, which proves ½ exactly.
 Conversely, when no recession direction exists, the feasible set is compact, R is finite and
 a strictly feasible dual exists. That is the standard conic duality statement, and the
 certificates below prove it per instance: a proven trace bound is a proof of boundedness.
@@ -306,8 +316,8 @@ nothing. A large square has many sources that barely radiate (high-order multipo
 strong reactive response can satisfy the disk constraint along them. Physically, that is a
 high-Q resonance.
 
-**Falsifier: do real designs store that much energy?** If they do, the family is physics, and
-no valid constraint can remove it. `research/modeconv/stored_energy.py` maximizes
+**Do real designs reach that much polarization per unit output?** If they do, the relaxation
+family has physical counterparts, and a valid constraint must keep those designs. `research/modeconv/stored_energy.py` maximizes
 S(θ) = ‖y‖² / ‖z_t‖² over real designs with T >= 0.1. S is the trace of the normalized SDP point,
 less α².
 
@@ -316,15 +326,19 @@ less α².
 | 2/3 λ (169 px) | 43 (4 starts, 1 s each) | bounded, R proven 1,968 |
 | 1 λ (441 px) | 13,733 (4 starts), then **94,765** from one longer run, still rising | unbounded (tr X to 7e10) |
 
-The falsifier passed. Real designs in the 1 λ square hold high-Q resonances while passing 10% of
-the light, and their stored energy per unit output keeps growing as the optimizer approaches one.
-So no law-of-physics constraint can make the 1 λ purity problem bounded: any valid constraint
-keeps these designs. `runs/20261103T220000Z-desktop-modeconv-stored-energy`.
+Real designs in the 1 λ square reach large S while passing 10% of the light, and S kept growing
+in every longer run. That is an observation, not a proof that S is unbounded: on a fixed binary
+grid there are finitely many patterns, and for continuous θ a uniformly nonsingular system gives a
+finite maximum. Observed growth, an exact relaxation recession direction and numerical divergence
+are different mechanisms, and which one is present at 1 λ is not established.
+`runs/20261103T220000Z-desktop-modeconv-stored-energy`.
 
-**The fix is a stated design class.** Add ‖y‖² <= M ‖z_t‖², a cap on stored polarization per
-unit output. With the output normalized, it is the linear row tr(E_y X) <= M
-(`builder/modeconv_floor.py --cap M`). A cap on S is a cap on Q. High-Q designs are narrowband
-and fabrication-sensitive, the wrong class for a mode converter. The cap bounds tr X directly,
+**The certified ceilings use a stated design class.** Add ‖y‖² <= M ‖z_t‖², a cap on
+polarization norm per unit weighted output. With the output normalized, it is the linear row
+tr(E_y X) <= M (`builder/modeconv_floor.py --cap M`). S behaves like a quality factor, but it is
+not stored electromagnetic energy over transmitted power: relating it to Q or response time
+needs the energy normalization, magnetic energy and the flux definition, which we have not
+derived. The cap bounds tr X directly,
 by M plus the floor's K.
 
 The best purity designs store little energy, so a modest M keeps them all:
@@ -387,11 +401,13 @@ So the 1 λ ceiling holds for a stated class: designs that pass at least τ of t
 waveguide's output and store at most M times their output power in polarization. Strongly
 resonant designs fall outside it, and their stored energy has no bound we can prove.
 
-## Can a broadband objective replace the cap? No
+## Can a sampled-frequency objective replace the cap? Not in this lifted form
 
 The hope was that requiring performance over a band of frequencies would exclude high-Q designs
-by physics, since a resonance only works in a narrow band. It does not, and the reason is
-structural.
+by physics, since a resonance only works in a narrow band. The lifted formulation below cannot do
+it, and the reason is structural. This is a statement about finitely many sampled frequencies in
+this relaxation; it does not show that a continuous-band requirement, or a different
+formulation, cannot bound the problem.
 
 **The formulation** (`research/modeconv/broadband.py`). One design θ is shared by K frequencies.
 Each frequency f has its own polarization and field x_f = (u_f, v_f, α_f), normalized to unit
@@ -423,11 +439,10 @@ block traces 81 and 32. Both checkers certify a band-averaged purity ceiling of 
 over λ and λ/1.02, R-free with no correction. The single-frequency certificate on the same grid
 is 0.99671742, so asking for two frequencies lowers the ceiling by 5.8e-4.
 
-**Recommendation.** Keep the stored-energy cap, and describe it as what it is: a cap on how much
-energy a design stores per unit of output. That is a cap on the design's response time (its Q)
-and has an engineering meaning: a mode converter is meant to be fast and broadband, and nearly
-bound modes make it neither. Only a condition on stored energy itself can cut these directions,
-because they have no excitation and no output. Broadband objectives are still worth using where
+**Recommendation.** Keep the cap, and describe it as what it is: a cap on polarization norm per
+unit of weighted output. It behaves like a cap on response time (Q), but that link is not
+derived. In this relaxation only a condition on the polarization itself can cut these
+directions, because they have no excitation and no output. Broadband objectives are still worth using where
 the problem is bounded: they tighten the ceiling, as the control shows.
 `runs/20261104T001500Z-desktop-modeconv-broadband`.
 

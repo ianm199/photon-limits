@@ -10,7 +10,10 @@ on the pod from the committed certifier (source sha256 5ef66954…).
 Results:
 
 - **Fast GCD's ε is the cheap lever at 4λ.** In the same 240 s, ε 1e-7
-  certifies 27.614351, 0.046% above the tight certificate 27.601784. The tight certificate itself sits up to 1.15% above the relaxation value (IPM primal 27.288633), so against the relaxation this is up to +1.19%. The
+  certifies 27.614351, 0.046% above the full completion-IPM certificate
+  27.601784. Both are verified upper bounds. The IPM's primal estimate is
+  27.288633, but that iterate has primal infeasibility 4.8e-5, so it is an
+  estimate and not a lower bound; no proved bracket exists at 4λ yet. The
   previous best fast-GCD certificate was 27.703616 (+0.37%).
 - **Sharper 10λ duals certify only through the correction, pending review.**
   ε 1e-7 reached a GCD value of 55.842 and ε 1e-5 (warm) reached 56.193,

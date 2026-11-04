@@ -30,13 +30,42 @@ Each ceiling is the value of a dual-feasible point of a semidefinite (Shor) rela
 
 | Claim | Value(s) | Strength | Main weakness | Parts |
 |---|---|---|---|---|
-| Tight per-pixel LDOS bounds, Im χ 1e-2 | 0.5λ 1.6466, 1λ 3.8101, 2λ 12.693, 2.5λ 16.919, 3λ 20.695, 4λ 27.602 | Strong at 0.5–1λ (two checkers, cross-mode); medium at 2–4λ | Solved with ε 1e-8 to 2e-8, so values sit up to 0.43–1.15% above the relaxation value; 3λ and 2.5λ not re-checked by verify2 | 3, 4 |
+| Full per-pixel LDOS upper bounds, Im χ 1e-2 | 0.5λ 1.6466, 1λ 3.8101, 2λ 12.693, 2.5λ 16.919, 3λ 20.695, 4λ 27.602; 7λ 43.623 (281 cells, axis family, 2026-11-04 evening) | Strong at 0.5–1λ (two checkers, cross-mode); medium at 2–7λ | Verified upper bounds only. Solved with ε 1e-8 to 2e-8; the primal estimates sit 0.43–1.15% lower, but those iterates are infeasible (pinf up to 4.8e-5), so the gap is an estimate, not a proved bracket. 3λ, 2.5λ and 7λ not re-checked by verify2 | 3, 4 |
 | Low-loss LDOS bounds, Im χ 1e-4 | 1λ 4.5733, 2λ 205.12, 3λ 687.16 | Medium | One checker; the 3λ solve stalled; "likely true value" brackets use infeasible primal points | 3, 4 |
 | Largest bounds, Princeton's method plus our checker | 7λ 43.69 (78,400 px), 10λ 56.40 (160,000 px) | 7λ medium; **10λ weakest on the page** | 10λ certified only through a 1.01% correction, by one checker, after two certifier changes reviewed only by AI agents, with no bundle and an untracked run directory | 2, 4 |
-| Princeton's published ceilings are 10–19% looser at 2–3λ, and their 1λ point (~4.37) sits below the provable optimum (4.5733) | — | Medium | Rests on raster readings of Fig. 2a; the figure's code was never released; readings disagree across docs | 1, 4, 5 |
+| Princeton's published ceilings are 10–19% looser at 2–3λ, and our 1λ estimates disagree with their Fig. 2a point (~4.37) | — | Weak to medium | Rests on raster readings of Fig. 2a; the figure's code was never released; readings disagree across docs. Our 4.5733 is an upper bound, so it cannot by itself show 4.37 is invalid: that needs a rigorously feasible primal above 4.37 on the exact instance (`docs/matched-1l-bracket.md`, planned) | 1, 4, 5 |
 | Stanford's code has a factor-of-2 error; corrected bound 0.9786, 0.9771 with phase constraint | — | Medium | The project's own derivation, unconfirmed by the authors; the certificates are not R-free; it bounds a weighted purity, not plain mode-2 power | 1, 4, 5 |
 | Mode-converter ceilings past 400 px | — | Conditional | Hold only for designs under a transmission floor and stored-energy cap; parked | 1, 4 |
-| Princeton's method lands within 0.046% of tight at 4λ | — | Overstated | Measured against the loose tight certificate; against the primal it is about +1.19% | 3 |
+| Fast GCD's 4λ upper bound is 0.046% above the full per-pixel upper bound | — | Supported as stated | Compares two upper bounds; says nothing about distance to the relaxation optimum, since the 4λ primal estimate is infeasible | 3 |
+
+## Corrections after the independent review (2026-11-04)
+
+An independent review of snapshot 27cbd17 (`docs/independent-audit-review.html`) found the computed
+upper bounds sound and several interpretations overstated. Labels from now on: **verified upper
+bound** (a certified dual), **estimated primal value** (an IPM iterate, possibly infeasible),
+**verified lower bound** (a design or primal point with a rigorous error bound). "Within x%" and
+"optimal" need a verified lower bound and a verified upper bound on the same instance.
+
+- **Withdrawn:** "4.5733 is the certified optimum, so Princeton's 4.37 is invalid." A certificate
+  proves an upper bound; a smaller valid upper bound is possible. Planned: `docs/matched-1l-bracket.md`.
+- **Withdrawn:** "No purity ceiling below 1" for the mode converter. A recession direction makes
+  every dual slack singular, but a singular slack can still prove a nontrivial ceiling (the
+  review's 3 × 3 counterexample has unbounded trace and ceiling ½). Also withdrawn: "no
+  law-of-physics constraint can bound the 1λ purity problem"; large observed stored energy does
+  not prove an unbounded sequence.
+- **Conditional:** the Stanford-reproduction bounds 0.97864 and 0.97707 (bundles modeconv-60x96,
+  -60x96-phase) report `r_free: false` and `trace_bound.status: "not checked"`. They bound the
+  trace-capped problem until the cap is proved redundant.
+- **Relabeled:** every "above the relaxation value" and "bracket" percentage built on an infeasible
+  primal iterate is an estimate. Design-value lower bounds: `docs/design-lower-bounds.md`,
+  planned.
+- **Narrowed:** "3× past the largest published" becomes "2.78× the pixels of the 6λ emitter
+  benchmark, at 100× its material loss".
+- **Open in the certifier:** propagated underflow in the double-double residual is not charged
+  (`sparse_dd_residual.rs` test near line 561). No reported margin is near the gap; the fix is
+  planned on its own branch (`docs/certifier-underflow.md`).
+- **Scope:** every bound is for the discrete instance (grid, PML, source placement). One fixed
+  design moves 2.7% from λ/40 to λ/320, far more than the certificate digits.
 
 ## Priority audit list (synthesized across parts)
 
@@ -46,7 +75,7 @@ Each ceiling is the value of a dual-feasible point of a semidefinite (Shor) rela
 4. **Floating-point assumptions not enforced in code:** gradual underflow (FTZ/DAZ), the underflow gap in the double-double residual, an unvalidated `inv_perm`, and small unbounded underflow terms in norm bounds. (Part 2 flags 4–7.)
 5. **Provenance of the certifier version.** `source_sha256` does not cover `src/dd_ldl.rs`, some certificates came from uncommitted builds, and HANDOFF names a stale hash. (Part 2 flag 2; Part 4 flag 5; Part 6 flag 3.)
 6. **Tightness and calibration claims.** The ε cost of the "tight" references (0.4–1.15%), infeasible primal brackets, and solvers that stopped early. (Part 3 flags 1–3.)
-7. **Comparisons across non-identical instances.** The offset family (even cell counts) and axis family (odd, mirror) differ by 10.6% at 1λ. The planned tight 7λ run (281 cells, axis) cannot be compared directly with GCD's 43.69 (280 cells, offset). The GCD spec is tied to the builder's only at 0.5λ and 1λ. (Part 1 flag 4; Part 3 flag 4; Part 4 flag 16.)
+7. **Comparisons across non-identical instances.** The offset family (even cell counts) and axis family (odd, mirror) differ by 10.6% at 1λ. The tight 7λ run (281 cells, axis; 43.623, certified 2026-11-04 evening) cannot be compared directly with GCD's 43.69 (280 cells, offset). The GCD spec is tied to the builder's only at 0.5λ and 1λ. (Part 1 flag 4; Part 3 flag 4; Part 4 flag 16.)
 8. **The Princeton comparison.** Fig. 2a readings disagree across docs. Princeton's Fig. 5 gives 863.9 at 4λ against about 1,300 in Fig. 2a. Only 0.5λ and 1λ at Im χ 1e-4 are directly comparable with the paper. (Part 4 flags 8–9; Part 5 flags 2–4, 10.)
 9. **The Stanford findings.** Check the factor-of-2 derivation against `construct_sdp.jl` at commit d21134429361e5a9a2a9750fa0ca2f668dbbec22, the weighted-purity metric, and the R = 2300 eigvalsh argument behind non-R-free certificates. (Part 1; Part 4 flags 6–7, 15; Part 5 flags 5–6.)
 10. **Reproducibility from a clean checkout.** `check.sh` needs gitignored binaries. Some inputs were deleted (the 3λ and 4λ fast-GCD specs, the 4λ dense G). Run directories behind headline numbers are untracked. Field instances differ across machines at about 1e-16. (Part 4 flags 3–4, 18; Part 6 flags 1–4, 7, 11.)
@@ -1871,7 +1900,7 @@ The dual iterate then satisfies S = A*(y) − F₀ − εI ⪰ 0, so F(y) = A*(y
 
 Measured tr X* and ε cost at Im χ 1e-2 (result.json of each headline run):
 
-| Size | ε | tr X* (internal units) | Certified η | η of X_ε with ε removed | Bracket width | Final pinf |
+| Size | ε | tr X* (internal units) | Certified η | η of X_ε with ε removed (estimate) | Estimated gap, not a proved bracket | Final pinf |
 |---|---:|---:|---:|---:|---:|---:|
 | 1λ | 1e-10 | about 1.8e5 | 3.8100940 | meets the dual to 1.5e-10 | negligible | 9e-10 |
 | 2λ | 1e-8 | 5.9e6 | 12.693391 | 12.639449 | 0.43% | (docs) |
@@ -2368,7 +2397,7 @@ certificates 3.8100940, 12.693391, 20.694913, 27.601784 (Im χ 1e-2) and 4.57330
 
 Fast GCD (one H100), certified:
 
-| L | Fast GCD | Tight IPM certificate | IPM primal (ε removed) | Above certificate | Above primal |
+| L | Fast GCD | Tight IPM certificate | IPM primal estimate (ε removed) | Above certificate | Above primal estimate |
 |---|---:|---:|---:|---:|---:|
 | 3λ k = 1000 | 20.689422 | 20.694913 | 20.586207 | −0.027% | +0.50% |
 | 4λ ε 1e-5 | 27.703616 | 27.601784 | 27.288633 | +0.37% | +1.52% |
@@ -2594,8 +2623,8 @@ every certified number is valid. Where to look follows each one.
 4. **Calibration comparisons across non-identical instances.**
    - `offset` (even cells) and `axis` (odd cells, mirror-averaged) families are different problems.
      4λ: 27.601784 (160 cells) vs 27.747845 (161 cells). 3λ: 20.694913 (120) vs 20.868937 (121).
-     7λ: fast GCD's 46.332069 / 43.69 are on the 280-cell offset instance; the tight 7λ run is planned
-     on the 281-cell mirror instance (docs/week-results.md "Next" item 1 says so). No 7λ tightness
+     7λ: fast GCD's 46.332069 / 43.69 are on the 280-cell offset instance; the tight 7λ run certified 43.623
+     on the 281-cell mirror instance (docs/week-results.md "Tight 7λ result"). No 7λ tightness
      claim exists yet; any future one must use the same instance.
    - Mirror instances are the exact average of G, E, g; the raw instance is asymmetric at about 2e-10.
      The certificate is for the averaged instance.
@@ -2715,7 +2744,7 @@ Repo: `.` (git root is `~/research-notes`), HEAD `1921f31` (2026-11-04 10:26 −
 | 7λ, 280 cells (offset), 78,400 px | 50.85566361276596 | Stock GCD CPU chain (k ≈ 10), 178 min, it 8 | 1e-4 | sparse-ldos 8bd3d616 → 5ef66954 | no | runs/20261102T204900Z-c8a.8xlarge-gcd-ldos/gcd-L7-imchi1e-2-eps1e-4/certs/it0008/cert.json | ldos-L7-imchi2-gcd-first | b5d6b7d | verify2 sparse: same | SUPERSEDED. The showcase history line says "from 50.86" |
 | 7λ | 46.332068545096441 | Fast GCD, 1× H100, k 600, 24 min | 1e-4 | sparse-ldos 6478382b; bundle source 34b399d8 → 5ef66954 | no | runs/20261103T0745Z-h100-gcdfast-L7-g-m15k600-eps1e-4/certs/final/cert.json; bundle spec from runs/20261103T1209Z-desktop-certifier-sharpening/L7 (untracked) | ldos-L7-imchi2-gcd-eps1e-4 | 01b1b43 | verify2 sparse: same (margin 4,181) | SUPERSEDED. Still in the README results table |
 | 7λ | **43.68692110280283** | Fast GCD, 1× H100, k 600, about 40 min | 1e-5 | sparse-ldos 34b399d8 (double-double witness) → 5ef66954; recert 8e8f46df same | no (the binary64 certifier needed a correction to 4,913,211.9) | spec runs/20261103T1209Z-desktop-certifier-sharpening/L7/spec.json + y runs/20261103T0725Z-h100-gcdfast-L7-g-m15k600-eps1e-5/certs/final/y.npy; cert …/L7-eps1e-5/cert.json (**sharpening dir untracked**; copy in bundle) | ldos-L7-imchi2-gcd-eps1e-5 | 62bffd2 | verify2 sparse: same, margin 137 | SHOWN "43.69" |
-| 7λ axis, 281 cells, 78,961 px | not certified | Completion mirror IPM, timing only | 2e-8 | — | — | runs/20261104T0345Z-H100-completion-L281m-b2048-time3 | — | — | — | The full tight 7λ run is planned (week-results "Next" 1). Its instance differs from the 43.69 instance |
+| 7λ axis, 281 cells, 78,961 px | 43.62300273604818 | Completion mirror IPM, 57 it, 4,032 s, 1× H100 SXM | 2e-8 | sparse-ldos 68afc945 | no | runs/20261104T2132Z-H100-completion-L281m-full | — | — | — | Its instance differs from the 43.69 instance; primal estimate invalid (pinf 0.059 at the last step) |
 | 10λ, 400 cells, 160,000 px | 67.316660354035563 | Fast GCD H100, warm continuation, it 11 | 3e-4 | sparse-ldos 34b399d8 → 5ef66954; recert 8e8f46df | no | runs/20261103T1209Z-desktop-certifier-sharpening/L10/cert.json (untracked; copy in bundle) | ldos-L10-imchi2-gcd-eps3e-4 | 62bffd2 | verify2 sparse: same, but **margin 8** (shift 6.0e-8 against error 7.4e-9) | SUPERSEDED, first 10λ proof |
 | 10λ | 59.632339585071165 | Fast GCD H100, k 600, it 26 | 1e-4 | sparse-ldos 34b399d8 → 5ef66954; recert 8e8f46df | no | runs/20261103T1209Z-desktop-certifier-sharpening/L10-eps1e-4-it26/cert.json (untracked; copy in bundle); spec a95561e6 | ldos-L10-imchi2-gcd-eps1e-4 | 62bffd2 | verify2 sparse: same, margin 109 | SUPERSEDED on the showcase. Still marked "showcase: emitter ladder, 10λ" in bundles/claims.json, and still the "10λ claim" in the last HANDOFF log line (300) |
 | 10λ | **56.40340288924479** | Fast GCD H100, k ≤ 1000, cold, it 25 (GCD value 55.842); converted on the desktop | 1e-7 | sparse-ldos f4f4a005 (committed 1aedecf); precommit build 698317e5 gives the same value | **YES**: y_ν raised 1.01% (t 6.07e-12), 13 attempts, objective +0.607 (about +0.556 physical) | runs/20261104T0550Z-desktop-shift-selection/e7-it25/cert.json (**untracked, no committed copy anywhere**); spec afd77959 (desktop rebuild; `scale` differs from a95561e6 in the 16th digit) | **none** | 8374289 (doc); showcase b6f3279 | **No verify2** ("Not run: verify2 on these y'", certifier-sharpening.md; its 10λ error bound 5e-10 to 7.4e-9 is at or above σ 4.56e-10). Reviewed by a second agent, which reproduced it bit for bit (certifier-sharpening.md "Independent review of shift selection") | SHOWN "56.40". Single checker, through a correction, not bundled |
@@ -2860,9 +2889,9 @@ At Im χ 1e-4:
 
 | Case | Certified | Gap to tight cert | Other reference |
 |---|---|---|---|
-| 3λ, k 1000 | 20.689422 | −0.027% | +0.50% over the IPM primal 20.586207 |
+| 3λ, k 1000 | 20.689422 | −0.027% | +0.50% over the IPM primal estimate 20.586207 |
 | 3λ, k 600 | 20.721726 | +0.13% (corrected) | — |
-| 4λ, k 600, ε 1e-5 (2026-11-03) | 27.703616 | +0.37% | +1.52% over the primal 27.288633 |
+| 4λ, k 600, ε 1e-5 (2026-11-03) | 27.703616 | +0.37% | +1.52% over the primal estimate 27.288633 |
 | 4λ, ε 1e-5 (p5.4xlarge) | 27.807655 | +0.75% | σ 1.25e-8 |
 | 4λ, ε 1e-6 | 27.688991 | +0.32% | — |
 | 4λ, ε 1e-7 | **27.614351** | **+0.046%** | σ 1.85e-9, proof error 1.77e-13 |
