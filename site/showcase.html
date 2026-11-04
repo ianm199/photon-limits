@@ -293,7 +293,7 @@ ul.reflist li p { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
     <figure class="fig" id="fig-growth">
       <div class="fig-bar"><span class="fig-label">Proven ceilings by size, 0.5λ to 10λ</span><button type="button" class="fig-expand" aria-expanded="false">⛶ expand</button></div>
       <div style="overflow-x:auto">
-        <svg viewBox="0 0 900 385" role="img" aria-label="Log-scale chart of proven ceilings on emission speed-up against design square width at moderate loss. Tightest method: 1.65 at 0.5λ, 3.81 at 1λ, 12.69 at 2λ, 16.92 at 2.5λ, 20.69 at 3λ, 27.60 at 4λ. Princeton's method with this project's checker: 35.23 at 5λ and 48.39 at 6.5λ from first runs, 43.69 at 7λ and 59.63 at 10λ." style="display:block;width:100%;min-width:640px;height:auto">
+        <svg viewBox="0 0 900 385" role="img" aria-label="Log-scale chart of proven ceilings on emission speed-up against design square width at moderate loss. Tightest method: 1.65 at 0.5λ, 3.81 at 1λ, 12.69 at 2λ, 16.92 at 2.5λ, 20.69 at 3λ, 27.60 at 4λ. Princeton's method with this project's checker: 35.23 at 5λ and 48.39 at 6.5λ from first runs, 43.69 at 7λ and 56.40 at 10λ." style="display:block;width:100%;min-width:640px;height:auto">
           <rect x="0" y="0" width="900" height="385" fill="#0e161d"/>
           <rect x="532.9" y="50" width="317" height="270" fill="#0f2a27" opacity="0.55"/>
           <text x="844" y="66" fill="#5eead4" font-family="IBM Plex Mono, monospace" font-size="11" text-anchor="end">past the largest published size</text>
@@ -312,21 +312,21 @@ ul.reflist li p { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
           <line x1="391.9" y1="132.7" x2="603.3" y2="106.7" stroke="#5eead4" stroke-width="1.6" stroke-dasharray="6 4"/>
           <g fill="#0e161d" stroke="#5eead4" stroke-width="1.8"><circle cx="462.4" cy="118.9" r="5"/><circle cx="568.1" cy="101.0" r="5"/></g>
           <circle cx="603.3" cy="106.7" r="6.5" fill="#5eead4"/>
-          <line x1="603.3" y1="106.7" x2="814.8" y2="89.2" stroke="#5eead4" stroke-width="1.6" stroke-dasharray="6 4"/>
-          <circle cx="814.8" cy="89.2" r="7.5" fill="#5eead4"/>
+          <line x1="603.3" y1="106.7" x2="814.8" y2="92.3" stroke="#5eead4" stroke-width="1.6" stroke-dasharray="6 4"/>
+          <circle cx="814.8" cy="92.3" r="7.5" fill="#5eead4"/>
           <g font-family="IBM Plex Mono, monospace" font-size="11" fill="#5eead4">
             <text x="158" y="300">1.65</text><text x="190" y="262">3.81</text><text x="230" y="168" text-anchor="end">12.69</text><text x="296" y="178">16.92</text><text x="331" y="166">20.69</text>
             <text x="391.9" y="156" text-anchor="middle" font-size="12" font-weight="600">27.60</text>
             <text x="462.4" y="139" text-anchor="middle">35.23</text><text x="568.1" y="88" text-anchor="middle">48.39</text>
             <text x="603.3" y="130" text-anchor="middle" font-size="12" font-weight="600">43.69</text>
           </g>
-          <text x="814.8" y="114" fill="#5eead4" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600" text-anchor="middle">59.63</text>
+          <text x="814.8" y="114" fill="#5eead4" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600" text-anchor="middle">56.40</text>
         </svg>
       </div>
       <div class="controls">
         <div class="key"><span><i class="k-our"></i>tightest method (one constraint per pixel)</span><span><i style="background:#5eead4"></i>Princeton's method + this project's checker</span><span><i class="k-est"></i>first, looser runs of that method</span></div>
       </div>
-      <figcaption>Every teal point is a proven ceiling at moderate loss: no structure that size can make the light source emit faster. Solid points use the tightest method, one constraint per pixel, up to 4λ (25,601 unknowns). The lighter points use Princeton's few-constraint method with this project's checker; at 4λ it lands within 0.4% of the tight value, so it's a close stand-in at bigger sizes. The 5λ and 6.5λ points come from the first, slower runs of that method and are a few percent looser, which is why 6.5λ sits above 7λ. The 7λ (43.69) and 10λ (59.63, 160,000 pixels) proofs use a new, more precise version of the checker, which redoes its key factorization in double-double arithmetic; that change is under independent review. The shaded region is past the largest published size of any kind.</figcaption>
+      <figcaption>Every teal point is a proven ceiling at moderate loss: no structure that size can make the light source emit faster. Solid points use the tightest method, one constraint per pixel, up to 4λ (25,601 unknowns). The lighter points use Princeton's few-constraint method with this project's checker; at 4λ it lands within 0.4% of the tight value, so it's a close stand-in at bigger sizes. The 5λ and 6.5λ points come from the first, slower runs of that method and are a few percent looser, which is why 6.5λ sits above 7λ. The 7λ (43.69) and 10λ (56.40, 160,000 pixels) proofs use a new, more precise version of the checker, which redoes its key factorization in double-double arithmetic; that change and its shift search have each passed an independent review. The shaded region is past the largest published size of any kind.</figcaption>
     </figure>
       </div>
 
@@ -837,7 +837,7 @@ end</code></pre>
           <p>If the thread keeps getting pulled, three directions could turn it into something well beyond a nice, useful paper:</p>
         </div>
         <div class="useful-grid">
-          <div class="ucard"><em>Much bigger in 2D</em><b>100 λ²</b><p>A design region of about 10 × 10 wavelengths, 160,000 unknowns, about 2.8× past the largest published bound of any kind. Now proven with Princeton's method and this project's sharpened checker (59.63). The tightest version at that size is next; it needs the new sparse-storage solver on a couple of GPUs.</p></div>
+          <div class="ucard"><em>Much bigger in 2D</em><b>100 λ²</b><p>A design region of about 10 × 10 wavelengths, 160,000 unknowns, about 2.8× past the largest published bound of any kind. Now proven with Princeton's method and this project's sharpened checker (56.40). The tightest version at that size is next; it needs the new sparse-storage solver on a couple of GPUs.</p></div>
           <div class="ucard"><em>Real devices are 3D</em><b>3D slab</b><p>A thin silicon slab about 6 × 6 × 1 µm, the footprint of a real compact component, around 380,000 unknowns. No tight bound exists at that size. It is the step that makes the numbers matter to people who build chips.</p></div>
           <div class="ucard"><em>AI that designs chips</em><b>Graded against physics</b><p>An AI design agent proposes photonic chip components, and its score is how close each design gets to the proven physical limit, say 92% or 98% of the ceiling. That reward means the same thing at every size, can't be gamed (every ceiling is checked), and tells the agent when it's done or where room is left. The AI pushes designs up while the bounds push the ceiling down, so the gap closes from both sides.</p></div>
         </div>
@@ -946,7 +946,7 @@ end</code></pre>
     <div class="col">
       <h2>How it actually got done</h2>
       <p>The work started with no physics background. It ran like an engineering project with a team of AI agents: a dozen parallel threads (solver, checker, audits, literature digs, GPU benchmarks), each one stating a guess and the cheapest test that could prove it wrong. Cloud spend so far is about $178. The agents also made mistakes. An independent audit agent caught them, which is why the verification step matters so much.</p>
-      <p>Since then: a proven bound past Princeton's 57,600, at 78,400 pixels using their method and this project's checker. A GPU rewrite of their method then tightened it from 50.86 to 43.69 on one H100, and a sharper checker proved 10 wavelengths (160,000 pixels) at 59.63, about 2.8× Princeton's largest. Next up: the tightest bounds at those sizes on one or two GPUs. At low loss the best real designs still sit far below the ceilings, which is the other gap to close.</p>
+      <p>Since then: a proven bound past Princeton's 57,600, at 78,400 pixels using their method and this project's checker. A GPU rewrite of their method then tightened it from 50.86 to 43.69 on one H100, and a sharper checker proved 10 wavelengths (160,000 pixels) at 56.40, about 2.8× Princeton's largest. Next up: the tightest bounds at those sizes on one or two GPUs. At low loss the best real designs still sit far below the ceilings, which is the other gap to close.</p>
     </div>
   </section>
 
@@ -1704,7 +1704,7 @@ window.figResizers = window.figResizers || [];
       { n: 25601, lane: 0, t: 2908, kind: 'ours', title: 'Mine · 25,601 (4λ)', body: 'Measured and proven: 48 min on one H100 with the sparse-storage solver.' },
       { n: 78401, lane: 0, t: 2.7e4, kind: 'run', title: 'Target · 78,401 (7λ)', body: 'Past one card\'s memory. Height is projected: about 270 s per iteration on 8 × H200.' },
       { n: 78400, lane: 1, t: 1440, kind: 'ours', title: 'Mine · 78,400 (7λ), Princeton\'s method', body: 'Measured and proven: 43.69 with a GPU rewrite of their method on one H100.' },
-      { n: 160000, lane: 1, t: 2000, kind: 'ours', title: 'Mine · 160,000 (10λ), Princeton\'s method', body: 'Measured and proven: 59.63, solved at about 76 s per step on one H100, proven in about a minute by the sharpened checker.' },
+      { n: 160000, lane: 1, t: 2000, kind: 'ours', title: 'Mine · 160,000 (10λ), Princeton\'s method', body: 'Measured and proven: 56.40, solved at about 76 s per step on one H100, proven in about a minute by the sharpened checker.' },
     ];
     const pubMats = [], ourMats = [], ringMats = [];
     const ptObjs = PTS.map((p) => {
