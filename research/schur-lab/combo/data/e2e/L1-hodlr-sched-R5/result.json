@@ -1,0 +1,105 @@
+{
+ "n": 1601,
+ "N": 1600,
+ "supernodes": 168,
+ "nnz_lower_Eprime": 189565,
+ "nnz_full_Eprime": 377529,
+ "per_row": 118.4,
+ "max_clique": 438,
+ "symbolic_s": 0.13,
+ "argv": [
+  "--inst",
+  "instances/field/field-L1-imchi2.json",
+  "--eps",
+  "1e-10",
+  "--x0",
+  "1000",
+  "--s0",
+  "1000",
+  "--out",
+  "research/schur-lab/combo/data/e2e/L1-hodlr-sched-R5",
+  "--time-limit",
+  "120",
+  "--resume",
+  "--mf-prec",
+  "hodlr",
+  "--mf-cap",
+  "300"
+ ],
+ "iters": 76,
+ "wall_s": 56.9,
+ "final": {
+  "it": 75,
+  "pobj": 2.915630524738132,
+  "dobj": 3.069610133672077,
+  "pinf": 8.658088931012415,
+  "dinf": 7.981027386005849e-14,
+  "gap": 0.022043565349255955,
+  "mu": 6.751037713582409e-13,
+  "wall": 47.29,
+  "schur_reg": 0.0,
+  "defect": 264.6313105516712,
+  "defect_refined": [
+   41.56384483080744
+  ],
+  "stop": "stalled",
+  "mf": {
+   "it": 75,
+   "gap": 0.022043565349255955,
+   "pinf": 8.658088931012415,
+   "solves": [
+    {
+     "kind": "pred",
+     "iters": 300,
+     "reached": false,
+     "tau_rel": 0.001,
+     "true_rel": 5.430227068852341
+    },
+    {
+     "kind": "corr",
+     "iters": 300,
+     "reached": false,
+     "tau_rel": 0.0004117107438558387,
+     "true_rel": 0.006208672864890314
+    },
+    {
+     "kind": "ref",
+     "iters": 300,
+     "reached": false,
+     "tau_rel": 0.01,
+     "true_rel": 0.15705091653070033
+    }
+   ],
+   "prec": {
+    "desc": "hodlr stale tol=1e-10 shift=1e-05",
+    "mv_batch": 0,
+    "eigsh_mv": 0,
+    "cpu_s": 0.0
+   }
+  },
+  "sigma": 0.5372958567351259,
+  "ap": 0.0011852853703074526,
+  "ad": 0.0,
+  "phase_s": {
+   "residuals": 0.019,
+   "chol_S": 0.0,
+   "inv_factor_X": 0.0,
+   "schur_build": 2.055,
+   "pass_rhs": 0.0,
+   "pass_predictor": 3.036,
+   "step_X": 0.271,
+   "step_S": 0.285,
+   "pass_corrector": 1.824,
+   "refine": 1.917,
+   "backoff": 0.087
+  },
+  "iter_s": 9.494,
+  "peak_rss_gb": 0.663
+ },
+ "eta_dual_raw": 3.8100939958430993,
+ "eta_best_raw": 3.8100939958430993,
+ "best_it": 73,
+ "eta_primal": 3.6695425605405245,
+ "y_sha256": "1e8fe3afb2118ebece4340b74858bd392de5e1cd6b3755b39e2d1da9355e1e9b",
+ "done": true
+}

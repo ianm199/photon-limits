@@ -1,0 +1,6 @@
+__pycache__/
+data/e2e/*/state.npz
+data/e2e/*/y_best.npy
+data/e2e/*/y_last.npy
+data/e2e/*.stderr
+data/old_gen_nystrom/

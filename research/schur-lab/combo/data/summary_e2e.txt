@@ -1,0 +1,7 @@
+
+| run | iterations | PCG M v | batched products | builds per step (CPU) | capped solves | fallbacks | certified | vs control |
+|---|---|---|---|---|---|---|---|---|
+| L1-hodlr-auto-R1 | 70 | 4323 | 78289 | 109 | 4 | 0 | 3.81009399584 | -2.3e-12 rel |
+| L1-hodlr-auto-R3 | 65 | 5978 | 57616 | 93 | 2 | 0 | 3.81009399621 | +9.5e-11 rel |
+| L1-hodlr-sched-R1 | 65 | 1371 | 115572 | 163 | 0 | 0 | 3.81009399589 | +9.6e-12 rel |
+| L1-hodlr-sched-R5 | 76 | 12566 | 29625 | 58 | 38 | 0 | 3.81009399584 | -2.2e-12 rel |

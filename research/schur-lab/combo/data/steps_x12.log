@@ -1,0 +1,9 @@
+L0p5 it53 gap=4e-07 jacobi tol=1e-12 prod=1467 (1.83m) frac=0.87 top=327 shift=0.0 pred=2/2 corr=2/2 peel=0.4s fac=0.2s
+L0p5 it56 gap=3e-09 jacobi tol=1e-12 prod=980 (1.22m) frac=0.56 top=152 shift=1e-06 pred=47/47 corr=39/39 peel=0.3s fac=0.2s
+L1 it48 gap=8e-03 jacobi tol=1e-12 prod=6148 (1.92m) frac=0.92 top=1406 shift=0.0 pred=2/2 corr=2/2 peel=14.5s fac=7.2s
+L1 it59 gap=7e-07 jacobi tol=1e-12 prod=3899 (1.22m) frac=0.54 top=652 shift=1e-06 pred=16/16 corr=18/16 peel=8.5s fac=4.0s
+L1 it61 gap=9e-09 jacobi tol=1e-12 prod=2210 (0.69m) frac=0.29 top=274 shift=1e-05 pred=None/None corr=384/384 peel=4.1s fac=2.5s
+L1p5 it57 gap=7e-03 jacobi tol=1e-12 prod=12042 (1.67m) frac=0.79 top=2514 shift=0.0 pred=2/2 corr=2/2 peel=101.1s fac=62.9s
+L1p5 it66 gap=4e-07 jacobi tol=1e-12 prod=6195 (0.86m) frac=0.38 top=939 shift=0.0 pred=None/None corr=None/4 peel=37.6s fac=9.1s
+L1p5 it68 gap=9e-09 jacobi tol=1e-12 prod=4195 (0.58m) frac=0.25 top=497 shift=1e-05 pred=None/None corr=None/None peel=23.7s fac=12.5s
+done

@@ -1,0 +1,6 @@
+L1 it1 gap=1e+00: tol 0.001: 0.64 rows/m -> 0.64 builds  tol 0.0001: 1.00 rows/m -> 1.00 builds  tol 1e-06: 1.62 rows/m -> 1.00 builds  tol 1e-08: 2.02 rows/m -> 1.00 builds  tol 1e-10: 2.42 rows/m -> 1.00 builds
+L1 it20 gap=1e+00: tol 0.001: 0.70 rows/m -> 0.70 builds  tol 0.0001: 1.13 rows/m -> 1.00 builds  tol 1e-06: 2.01 rows/m -> 1.00 builds  tol 1e-08: 2.66 rows/m -> 1.00 builds  tol 1e-10: 3.01 rows/m -> 1.00 builds
+L1 it37 gap=3e-01: tol 0.001: 0.66 rows/m -> 0.66 builds  tol 0.0001: 1.02 rows/m -> 1.00 builds  tol 1e-06: 2.06 rows/m -> 1.00 builds  tol 1e-08: 2.68 rows/m -> 1.00 builds  tol 1e-10: 3.03 rows/m -> 1.00 builds
+L1 it48 gap=8e-03: tol 0.001: 0.53 rows/m -> 0.53 builds  tol 0.0001: 0.75 rows/m -> 0.75 builds  tol 1e-06: 1.70 rows/m -> 1.00 builds  tol 1e-08: 2.44 rows/m -> 1.00 builds  tol 1e-10: 2.89 rows/m -> 1.00 builds
+L1 it59 gap=7e-07: tol 0.001: 0.43 rows/m -> 0.43 builds  tol 0.0001: 0.46 rows/m -> 0.46 builds  tol 1e-06: 0.50 rows/m -> 0.50 builds  tol 1e-08: 0.73 rows/m -> 0.73 builds  tol 1e-10: 1.65 rows/m -> 1.00 builds
+L1 it61 gap=9e-09: tol 0.001: 0.43 rows/m -> 0.43 builds  tol 0.0001: 0.46 rows/m -> 0.46 builds  tol 1e-06: 0.49 rows/m -> 0.49 builds  tol 1e-08: 0.51 rows/m -> 0.51 builds  tol 1e-10: 0.79 rows/m -> 0.79 builds

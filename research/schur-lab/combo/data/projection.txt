@@ -1,0 +1,133 @@
+| phase | tol | products at 0.5 / 1 / 1.5 / 2 lambda | slope 1 to 1.5 | slope 1 to 2 | top rank 0.5 / 1 / 1.5 / 2 |
+|---|---|---|---|---|---|
+| early | 0.0001 | 418 / 869 / 1523 / 2320 | 1.38 | 1.42 | 36 / 58 / 115 / 204 |
+| early | 1e-06 | 809 / 1719 / 2961 / 4366 | 1.34 | 1.34 | 109 / 199 / 326 / 514 |
+| early | 1e-10 | 1345 / 3583 / 6341 / 9841 | 1.41 | 1.46 | 273 / 607 / 1020 / 1611 |
+| mid | 0.0001 | 552 / 1178 / 2012 / 2380 | 1.32 | 1.01 | 59 / 117 / 205 / 212 |
+| mid | 1e-06 | 1124 / 2795 / 4633 / 6529 | 1.25 | 1.22 | 199 / 435 / 670 / 794 |
+| mid | 1e-10 | 1580 / 5547 / 9461 / 16332 | 1.32 | 1.56 | 384 / 1213 / 1827 / 3156 |
+| late (gap<1e-2) | 0.0001 | 445 / 762 / 1443 / - | 1.57 | nan | 35 / 49 / 93 / - |
+| late (gap<1e-2) | 1e-06 | 1089 / 2003 / 3810 / - | 1.59 | nan | 176 / 211 / 428 / - |
+| late (gap<1e-2) | 1e-10 | 1585 / 5329 / 9282 / - | 1.37 | nan | 388 / 1084 / 1770 / - |
+
+| phase | tol | pred+corr iterations at 0.5 / 1 / 1.5 / 2 lambda |
+|---|---|---|
+| early | 0.0001 | 3 / 3 / 3 / 3 |
+| early | 1e-06 | 2 / 2 / 2 / 2 |
+| early | 1e-08 | 2 / 2 / 2 / 2 |
+| mid | 0.0001 | 3 / 5 / 5 / 12 |
+| mid | 1e-06 | 2 / 2 / 2 / 5 |
+| mid | 1e-08 | 2 / 2 / 2 / 2 |
+| late (gap<1e-2) | 0.0001 | 14 / 324 / 56 / - |
+| late (gap<1e-2) | 1e-06 | 6 / 19 / 12 / - |
+| late (gap<1e-2) | 1e-08 | 4 / 8 / 8 / - |
+
+| tol | frac at 1 / 1.5 / 2 lambda (mid) | slope | 4 lambda GB (of 21) | 7 lambda mirror GB (of 49) | 10 lambda mirror GB (of 205) |
+|---|---|---|---|---|---|
+| 0.0001 | 0.15 / 0.11 / 0.08 | -0.94 | 0.9 | 1.2 | 3.6 |
+| 1e-06 | 0.39 / 0.28 / 0.22 | -0.79 | 2.7 | 4.1 | 12.9 |
+| 1e-08 | 0.64 / 0.46 / 0.40 | -0.66 | 5.3 | 8.5 | 27.9 |
+| 1e-10 | 0.85 / 0.64 / 0.58 | -0.56 | 8.1 | 13.8 | 47.2 |
+
+== L1-hodlr-auto-R3
+products per step at 1 lambda: 886; PCG M v per step: 92.0; nested-basis lower bound on products: 735
+exponents: products L^1.3, iterations L^0.0
+
+| lambda | direct (builds CPU) | combo (builds CPU) | combo/direct | direct (s, H100) | combo (s, H100) | combo/direct | nested-basis bound (s, H100) |
+|---|---|---|---|---|---|---|---|
+| 1 | 1.06 | 93 | 87x |  |  |  |  |
+| 1.5 | 1.15 | 148 | 129x |  |  |  |  |
+| 4 | 2.03 | 497 | 244x | 8 | 21,864 | 2,733x | 18,181 |
+| 7 | 4.16 | 1,014 | 244x | 38 | 226,561 | 6,042x | 188,056 |
+| 10 | 7.44 | 1,605 | 216x | 187 | 1,495,670 | 7,981x | 1,240,702 |
+
+products per step at 1 lambda: 886; PCG M v per step: 92.0; nested-basis lower bound on products: 735
+exponents: products L^1.5, iterations L^1.0
+
+| lambda | direct (builds CPU) | combo (builds CPU) | combo/direct | direct (s, H100) | combo (s, H100) | combo/direct | nested-basis bound (s, H100) |
+|---|---|---|---|---|---|---|---|
+| 1 | 1.06 | 93 | 87x |  |  |  |  |
+| 1.5 | 1.15 | 166 | 145x |  |  |  |  |
+| 4 | 2.03 | 690 | 340x | 8 | 29,836 | 3,730x | 24,976 |
+| 7 | 4.16 | 1,568 | 377x | 38 | 344,615 | 9,190x | 287,791 |
+| 10 | 7.44 | 2,651 | 356x | 187 | 2,435,589 | 12,997x | 2,031,492 |
+
+products per step at 1 lambda: 886; PCG M v per step: 92.0; nested-basis lower bound on products: 735
+exponents: products L^1.8, iterations L^2.0
+
+| lambda | direct (builds CPU) | combo (builds CPU) | combo/direct | direct (s, H100) | combo (s, H100) | combo/direct | nested-basis bound (s, H100) |
+|---|---|---|---|---|---|---|---|
+| 1 | 1.06 | 93 | 87x |  |  |  |  |
+| 1.5 | 1.15 | 194 | 170x |  |  |  |  |
+| 4 | 2.03 | 1,173 | 578x | 8 | 48,879 | 6,110x | 41,512 |
+| 7 | 4.16 | 3,280 | 789x | 38 | 685,539 | 18,281x | 583,666 |
+| 10 | 7.44 | 6,321 | 849x | 187 | 5,478,998 | 29,238x | 4,672,719 |
+
+== L1-hodlr-sched-R5
+products per step at 1 lambda: 390; PCG M v per step: 165.3; nested-basis lower bound on products: 376
+exponents: products L^1.3, iterations L^0.0
+
+| lambda | direct (builds CPU) | combo (builds CPU) | combo/direct | direct (s, H100) | combo (s, H100) | combo/direct | nested-basis bound (s, H100) |
+|---|---|---|---|---|---|---|---|
+| 1 | 1.06 | 58 | 55x |  |  |  |  |
+| 1.5 | 1.15 | 83 | 72x |  |  |  |  |
+| 4 | 2.03 | 236 | 116x | 8 | 10,115 | 1,264x | 9,778 |
+| 7 | 4.16 | 463 | 111x | 38 | 102,155 | 2,724x | 98,638 |
+| 10 | 7.44 | 723 | 97x | 187 | 668,243 | 3,566x | 644,955 |
+
+products per step at 1 lambda: 390; PCG M v per step: 165.3; nested-basis lower bound on products: 376
+exponents: products L^1.5, iterations L^1.0
+
+| lambda | direct (builds CPU) | combo (builds CPU) | combo/direct | direct (s, H100) | combo (s, H100) | combo/direct | nested-basis bound (s, H100) |
+|---|---|---|---|---|---|---|---|
+| 1 | 1.06 | 58 | 55x |  |  |  |  |
+| 1.5 | 1.15 | 99 | 87x |  |  |  |  |
+| 4 | 2.03 | 373 | 184x | 8 | 15,119 | 1,890x | 14,675 |
+| 7 | 4.16 | 812 | 195x | 38 | 169,208 | 4,512x | 164,018 |
+| 10 | 7.44 | 1,341 | 180x | 187 | 1,176,150 | 6,276x | 1,139,241 |
+
+products per step at 1 lambda: 390; PCG M v per step: 165.3; nested-basis lower bound on products: 376
+exponents: products L^1.8, iterations L^2.0
+
+| lambda | direct (builds CPU) | combo (builds CPU) | combo/direct | direct (s, H100) | combo (s, H100) | combo/direct | nested-basis bound (s, H100) |
+|---|---|---|---|---|---|---|---|
+| 1 | 1.06 | 58 | 55x |  |  |  |  |
+| 1.5 | 1.15 | 125 | 109x |  |  |  |  |
+| 4 | 2.03 | 796 | 392x | 8 | 29,488 | 3,686x | 28,816 |
+| 7 | 4.16 | 2,299 | 553x | 38 | 425,096 | 11,336x | 415,791 |
+| 10 | 7.44 | 4,528 | 608x | 187 | 3,460,212 | 18,465x | 3,386,569 |
+
+== L1-hodlr-auto-R1
+products per step at 1 lambda: 1118; PCG M v per step: 61.8; nested-basis lower bound on products: 186
+exponents: products L^1.3, iterations L^0.0
+
+| lambda | direct (builds CPU) | combo (builds CPU) | combo/direct | direct (s, H100) | combo (s, H100) | combo/direct | nested-basis bound (s, H100) |
+|---|---|---|---|---|---|---|---|
+| 1 | 1.06 | 109 | 103x |  |  |  |  |
+| 1.5 | 1.15 | 179 | 156x |  |  |  |  |
+| 4 | 2.03 | 619 | 305x | 8 | 27,370 | 3,421x | 4,758 |
+| 7 | 4.16 | 1,272 | 306x | 38 | 284,766 | 7,594x | 48,399 |
+| 10 | 7.44 | 2,017 | 271x | 187 | 1,882,593 | 10,046x | 317,420 |
+
+products per step at 1 lambda: 1118; PCG M v per step: 61.8; nested-basis lower bound on products: 186
+exponents: products L^1.5, iterations L^1.0
+
+| lambda | direct (builds CPU) | combo (builds CPU) | combo/direct | direct (s, H100) | combo (s, H100) | combo/direct | nested-basis bound (s, H100) |
+|---|---|---|---|---|---|---|---|
+| 1 | 1.06 | 109 | 103x |  |  |  |  |
+| 1.5 | 1.15 | 198 | 173x |  |  |  |  |
+| 4 | 2.03 | 840 | 413x | 8 | 36,777 | 4,597x | 6,940 |
+| 7 | 4.16 | 1,925 | 463x | 38 | 427,142 | 11,390x | 78,317 |
+| 10 | 7.44 | 3,270 | 439x | 187 | 3,027,431 | 16,155x | 546,799 |
+
+products per step at 1 lambda: 1118; PCG M v per step: 61.8; nested-basis lower bound on products: 186
+exponents: products L^1.8, iterations L^2.0
+
+| lambda | direct (builds CPU) | combo (builds CPU) | combo/direct | direct (s, H100) | combo (s, H100) | combo/direct | nested-basis bound (s, H100) |
+|---|---|---|---|---|---|---|---|
+| 1 | 1.06 | 109 | 103x |  |  |  |  |
+| 1.5 | 1.15 | 228 | 199x |  |  |  |  |
+| 4 | 2.03 | 1,359 | 669x | 8 | 58,199 | 7,275x | 12,974 |
+| 7 | 4.16 | 3,766 | 906x | 38 | 811,247 | 21,633x | 185,877 |
+| 10 | 7.44 | 7,216 | 969x | 187 | 6,456,419 | 34,454x | 1,506,906 |
+
