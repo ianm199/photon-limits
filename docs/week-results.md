@@ -68,6 +68,13 @@ proof error at ε 1e-7, so ε 1e-8 likely certifies at 4λ too (not run).
   cold ε 1e-4 dual that certified 59.632 had σ = 1.4e-8. Falsifier: a cold
   ε 1e-5 10λ dual that certifies at β = 1/16 would show that the warm start
   or the mid-run iterate is the problem, not ε.
+- Refuted 2026-11-04 (docs/certifier-sharpening.md, "Shift selection at
+  10λ"). Binary64 and double-double counts agree on these duals: F(y) has
+  one negative eigenvalue on null(L), and raising y_nu by about 1% removes
+  it. The margin 1e-3 and 1e-2 runs above never produced a log. With a
+  faster correction search, ε 1e-7 iteration 25 certifies 56.40340288924479
+  and ε 1e-5 warm iteration 7 certifies 56.55681726246573, pending an
+  independent review of that change.
 - What would unlock a sharper 10λ: a shift search whose inertia count runs in
   double-double, or ε between 1e-5 and 1e-4 run cold. This is a certifier
   change, so it belongs to whoever owns certifier/.

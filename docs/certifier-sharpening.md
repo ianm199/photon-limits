@@ -266,6 +266,18 @@ Both are worth about 2×. Neither matters until σ approaches 1e-11.
 - 2026-11-03 14:45Z: gates pass: cargo test, planted duals, new threshold
   and witness tests, 13 re-certifications with identical values, check.sh
   10 of 10, verify2 agrees on the 1λ SDPA form.
+- 2026-11-04 05:55Z: the sharper 10λ duals fail because F(y) has one negative
+  eigenvalue on null(L). Binary64 and double-double counts agree at every
+  shift probed, and K has one extra eigenvalue in [−1e-7, −1e-8). Raising
+  y_nu by 1% removes it. The correction never finished on the pod because
+  each failed attempt cost 85 factorizations.
+- 2026-11-04 06:10Z: shift search stops at a double-double excess at the
+  smallest shift and searches in double-double when only it passes. 10λ
+  ε 1e-7 certified 56.40340288924479 through a 1.01% correction, 320 s.
+- 2026-11-04 06:30Z: gates pass: cargo test (2 new tests), 8 planted 0.5λ
+  duals and 13 earlier certificates identical, check.sh 11 of 11. 10λ ε 1e-5
+  warm iteration 7 certified 56.55681726246573. Both 10λ runs repeated with
+  the committed source f4f4a005….
 
 ## Independent review (2026-11-03)
 
@@ -393,3 +405,127 @@ All pass. `cargo test --release` in certifier/ passes in full.
 Not reviewed: the conversion of the 10λ GCD iterates to y.npy
 (convert.json), the F(y) entry error model in `assemble`, and faer's
 symbolic analysis. Only its supernode layout is checked, by `factor_dd`.
+
+## Shift selection at 10λ (2026-11-04)
+
+The sharper 10λ fast-GCD duals (docs/week-results.md, "10λ") failed the
+certifier's first step because the duals are infeasible for this instance.
+Binary64 resolution was not the cause. The correction search can fix
+them, and it was too slow to finish. The search now stops each
+infeasible attempt after two factorizations. The ε 1e-7 dual certifies
+**56.40340288924479** at 10λ, 5.4% below the previous 59.632339585071165.
+This change needs its own independent review before that number is
+claimed.
+
+Runs: runs/20261104T0550Z-desktop-shift-selection.
+
+### Why the first step failed
+
+`examples/shift_probe.rs` counts negative pivots of fl(K~ − σI) at chosen
+shifts, in binary64 and in double-double, at β = 1/16. On the ε 1e-7
+iteration-25 dual (GCD 55.842), the two counts agree at every shift tried.
+Binary64 counts were taken at all 17 grid shifts (1.6e-6 down to 3.7e-16)
+and at six negative shifts (−1e-12 to −1e-7). Double-double counts were
+taken at 13 of them: grid shifts 2.5e-8 to 1.5e-12 and the six negative
+ones. Every shift from 3.8e-10 down to −1e-8 has m_c + 1 negative pivots,
+and −1e-7 has m_c.
+So K has exactly one extra eigenvalue, between −1e-7 and −1e-8. By
+Haynsworth, F(y) has one negative eigenvalue on null(L). The ε 1e-7
+iteration-12 dual (56.536) and the ε 1e-5 warm iteration-7 dual (56.219)
+show the same extra eigenvalue, in [−1e-7, −3e-8) and [−3e-8, −1e-8). The
+binary64 count was right. The double-double factorization's backward error
+was about 3e-22 on the earlier 10λ duals, so its count is exact at these
+shifts.
+
+The certifier's correction raises y_nu, which adds y_nu κ to the (s, s)
+entry. Raising y_nu by 1% moves the extra eigenvalue above zero: the binary64
+and double-double counts then pass at σ = 9.6e-11. Raising every b_j instead,
+even by y_m itself, leaves the extra eigenvalue in place. So the negative
+direction runs through s, and the correction is the right tool.
+
+The correction did not finish on the pod because each failed attempt cost
+the full search. A proof at one y' tries 5 congruence weights β, each with
+17 binary64 factorizations of 2.2 s (desktop) or about 6 s (pod). That is
+190 s per failed attempt on the desktop and 515 s on the pod. The search
+grows t = 2^-30 y_nu 16^i and needs t ≈ 1.6% y_nu, which is the seventh
+attempt. The pod runs were stopped after 30 minutes. The margin 1e-3 and
+1e-2 conversions in the week's runs never produced a log, so the
+week-results line saying they do not help was never measured.
+
+### The change
+
+The proof is unchanged: a y' is accepted only when the double-double
+witness at some σ has at most m_c negative pivots and the verified error
+bound is below σ. Neither count is evidence. The change is which y' and σ
+are tried (`sparse_certify.rs`, `prove`):
+
+1. **Stop at the smallest grid shift.** Before the sweep at each β, the
+   certifier counts pivots at σ_min = scale · 2^-52 in binary64. When that
+   count exceeds m_c, it counts again in double-double. A double-double
+   excess ends the search for that y' with no β sweep. The JSON records it
+   as `proof.inertia_excess`.
+2. **Search in double-double when only it passes.** If binary64 fails at
+   σ_min and double-double passes, `shift_dd` chooses σ by double-double
+   counts. It tries the largest grid shift, then bisects in log scale toward
+   σ_min, five steps, so the result is within a factor 2 of a shift that
+   fails. Otherwise `shift_b64` runs the existing binary64 search unchanged.
+3. **Skip shifts at or below the assembly error.** The proof error is at
+   least the assembly error, so such a shift can never be proven.
+
+Why the stop is safe for completeness. The number of eigenvalues below σ
+grows with σ. An excess at σ_min therefore rules out every grid shift at
+that β. K(β) is congruent to K(0), so the number of negative eigenvalues is
+the same for every β. An excess at σ_min rules out every β unless it comes
+from a positive eigenvalue below σ_min ≈ 2.2e-16 · scale. Such an eigenvalue
+cannot be proven at that β either, since every proven σ exceeds the assembly
+error, about 1e-13. A different β could in principle place it higher. That
+case costs a missed proof, never a wrong one.
+
+When binary64 passes at σ_min, the path is the old one plus one
+factorization per β tried. All 13 earlier certificates take that path.
+
+Cost at 10λ on the desktop, 16 threads: a failed attempt is now 11 s (one
+binary64 and one double-double factorization), against 190 s before. A
+successful attempt is 66 s.
+
+### Gates
+
+| Gate | Result |
+|---|---|
+| `cargo test --release` in certifier/ | All pass: audit_fixes 6, certify_tests 13, cli_tests 4, dense_tests 7, sparse_dd_residual 9, sparse_tests 9 (2 new). The ignored data tests `real_l0p5_operator_matches_dense_g` and `l2_imchi4_slack_near_the_rounding_term` pass with `--ignored`. |
+| New tests | `inertia_excess_ends_the_shift_search`: y_m halved stops at β = 1/16 with no shift tried, then corrects to a y' that dense-ldos proves directly with the same objective. `double_double_shift_search_matches_the_binary64_one`: two duals bisected to just inside the feasibility threshold. `shift_dd` picks a shift that passes, twice that shift fails, binary64's choice is within 4×, and the proof at the chosen shift succeeds. |
+| Planted bad duals | sparse_tests' 30 planted duals pass. The 8 planted 0.5λ duals of runs/20261102T200000Z-desktop-sparse-cert/planted give the same status, correction and certified value as before for all 8. |
+| Re-certification | All 13 earlier certificates give the same certified physical bound text, with no correction. σ and the proof error match the 2026-11-03 certificates. The two 10λ certificates give 67.316660354035563 (σ 1.890912425011864e-8, error 6.61682205256278e-13, 60.9 s) and 59.632339585071165 (σ 1.3962744544696915e-8, error 6.934152980593424e-13, 61.2 s). runs/20261104T0550Z-desktop-shift-selection/recert/summary.tsv. |
+| `./check.sh` | 11 of 11 checks pass in 67 s, including the stored 1λ dual in sparse-ldos (3.810093995839194). |
+
+### Sharper 10λ results
+
+Both duals were converted on the desktop with `gcd/make_spec_and_y.py`
+(margin 1e-4, κ 1e11). The spec this produces, afd77959…, has `scale`
+0.9154558311783518, equal to the pod's spec. The 2026-11-03 10λ spec
+(a95561e6…) has 0.9154558311783535. The ε 1e-5 final iterate (GCD 56.193,
+iteration 9) was never saved, so its iteration-7 checkpoint (56.219) stands
+in for it.
+
+| Dual | GCD value | Certified physical bound | y_nu raised by | σ | Proof error | Margin | Attempts | Wall | Peak RSS |
+|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| ε 1e-7, iteration 25 | 55.842 | **56.40340288924479** | 1.01% | 4.557e-10 | 6.90e-13 | 660 | 13 | 321 s | 10.8 GB |
+| ε 1e-5 warm, iteration 7 | 56.219 | 56.55681726246573 | 0.60% | 3.365e-10 | 4.81e-13 | 700 | 13 | 369 s | 10.9 GB |
+
+Both certify at β = 1/16 with certifier source f4f4a005…. The correction
+raises the bound above the GCD value by 1.0% and 0.6%. The ε 1e-7
+certificate is 5.4% below the previous best 10λ certificate,
+59.632339585071165. The first, uncommitted build gave the same ε 1e-7
+certificate apart from the source hash.
+
+Each search took 13 attempts: 7 growth steps and 6 bisection steps. The 9
+failed attempts cost 11 s each, and the 4 proofs 66 s each. That is 5 to 6
+minutes per dual, above the desktop's 2-minute rule. A run on a pod, or a
+cheaper shift sweep for the proofs inside the correction, would fix that.
+
+Not run: verify2 on these y'. It takes 800 to 1,200 s at 10λ, and its error
+bound there (5e-10 to 7.4e-9) is at or above these shifts.
+
+The new 10λ value needs its own independent review of this change before
+it is claimed.
+
