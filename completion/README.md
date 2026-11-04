@@ -30,6 +30,8 @@ Python: `field.load(path)` and `field.FieldProblem(meta, U, r, eps)` give the pr
 | field.py | Instance loader and the SDP operators in field coordinates (A, A*, Schur matrix), the SDPA y conversion; `FieldProblem.block` for one block of a symmetry-reduced problem |
 | mirror.py | Even/odd blocks of a mirror-symmetric instance (odd L_cells), the map back to the full y, and dense checks of the reduction |
 | check_ops.py | Dense checks of every operator and factor against numpy on a small instance |
+| ooc_cholesky.py | Out-of-core tiled Cholesky and solves of the Schur matrix held in host memory (`--schur-ooc`), its time model and a Kac-matrix benchmark; docs/ooc-schur.md |
+| check_ooc.py | CPU checks of ooc_cholesky.py with tiny tiles: random and saved Schur matrices, and the tiled build against the in-core build |
 | worker.py | Warm worker for GPU pods: runs cipm.py jobs dropped into a queue directory |
 | pod.sh, gpu_pod.sh | CPU pod (bounds_pod.sh) and Runpod GPU (runpod_pod.sh) launchers |
 
@@ -104,5 +106,13 @@ before an H100 is involved.
   with `--mirror --inplace-schur`, 4096 runs out of memory in the Schur build and
   2048 peaks at 78.8 GB of 80 (65 s per iteration on one H100); use 1536 or less
   for a full run.
+- `--schur-ooc` keeps the Schur matrix in host memory as tiles of `--block`
+  columns, lower triangle only (105 GB at 10λ with `--mirror`). The build writes
+  each column slab to the host. The Cholesky is left-looking by super-panels as wide
+  as `--ooc-device-gb` allows. The last super-panel, plus `--ooc-cache-gb` more, stays
+  on the device for the solves. `--ooc-solve hybrid` applies the other panels with the
+  host BLAS. Like `--inplace-schur`, a failed factorization stops the run. CPU-checked
+  only: 0.5λ and 1λ certify with tiny tiles. The GPU path has not run
+  (docs/ooc-schur.md).
 - Threads: numpy and scipy each load their own OpenBLAS, so the thread count
   doubles. Keep `OMP_NUM_THREADS` at or below half the cores.

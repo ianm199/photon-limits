@@ -286,9 +286,12 @@ def solve(ipm, max_iter=150, tol=1e-9, ptol=1e-5, dstall=0.0, xi=1.0, zeta=1.0, 
             break
         t1 = time.time()
         dev0 = ips[0].dev
-        AW = dev0.schur(LD[0], LS[0])
-        for i in range(1, nb):
-            AW = AW + ips[i].dev.schur(LD[i], LS[i], into=dev0)
+        if dev0.ooc is not None:
+            AW = dev0.schur_ooc(dev0.ooc, LD[0], LS[0], peers=[(ips[i].dev, LD[i], LS[i]) for i in range(1, nb)])
+        else:
+            AW = dev0.schur(LD[0], LS[0])
+            for i in range(1, nb):
+                AW = AW + ips[i].dev.schur(LD[i], LS[i], into=dev0)
         tm.add("schur_build", t1)
         t1 = time.time()
         reg = dev0.factor_schur()
@@ -299,6 +302,8 @@ def solve(ipm, max_iter=150, tol=1e-9, ptol=1e-5, dstall=0.0, xi=1.0, zeta=1.0, 
             emit()
             break
         rec["schur_reg"] = reg
+        if dev0.ooc is not None:
+            rec["ooc"] = dev0.ooc.stats
         msolve = dev0.msolve
 
         def pass_xgw(G):
@@ -431,6 +436,15 @@ def main(argv=None):
                     help="dual step length by Lanczos with the device factor of S instead of CHOLMOD on the host")
     ap.add_argument("--inplace-schur", action="store_true",
                     help="GPU: factor the Schur matrix in place with cuSOLVER (no copy; needed when it is over a third of the card)")
+    ap.add_argument("--schur-ooc", action="store_true",
+                    help="hold the Schur matrix in host memory as tiles of --block columns (completion/ooc_cholesky.py): "
+                         "the build writes column slabs to the host, the Cholesky and solves stream panels")
+    ap.add_argument("--ooc-device-gb", type=float, default=60.0, help="with --schur-ooc: device bytes for the factorization")
+    ap.add_argument("--ooc-cache-gb", type=float, default=0.0,
+                    help="with --schur-ooc: device bytes of factor panels kept for the solves, beyond the last super-panel")
+    ap.add_argument("--ooc-chunk-rows", type=int, default=8192, help="with --schur-ooc: rows per streamed left-panel chunk")
+    ap.add_argument("--ooc-solve", choices=["device", "hybrid"], default="device",
+                    help="with --schur-ooc: panels not on the device stream to it (device) or are applied by the host BLAS (hybrid)")
     ap.add_argument("--mirror", action=argparse.BooleanOptionalAction, default=None,
                     help="solve the even/odd blocks (completion/mirror.py); default: on exactly when the instance "
                          "is mirror-symmetric (builder --source-row axis, odd L_cells)")
@@ -465,6 +479,14 @@ def main(argv=None):
     if args.inplace_schur:
         for ip_ in ipms:
             ip_.dev.inplace_schur = True
+    if args.schur_ooc:
+        import ooc_cholesky as oc
+        t1 = time.time()
+        ipms[0].dev.ooc = oc.TiledSPD(oc.schur_bounds(probs[0].N, args.block), backend=args.device,
+                                      device_gb=args.ooc_device_gb, cache_gb=args.ooc_cache_gb,
+                                      chunk_rows=args.ooc_chunk_rows, solve=args.ooc_solve)
+        info["ooc"] = dict(tiles=ipms[0].dev.ooc.p, host_gb=round(ipms[0].dev.ooc.host_bytes() / 1e9, 3),
+                           alloc_s=round(time.time() - t1, 2))
     if args.batch_solves:
         info["batch"] = [ip_.dev.use_batched_solves() | ip_.dev.use_batched_cliques() for ip_ in ipms]
     for ip_ in ipms:

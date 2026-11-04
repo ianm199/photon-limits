@@ -51,6 +51,7 @@ class DevOps:
             self.P = self.dsparse(pr.P.tocsr())
             self.Ph = pr.P.conj().T.tocsc()
         self.M = None
+        self.ooc = None                       # ooc_cholesky.TiledSPD holding M in host tiles
         self.generic_factors = False          # True runs the device factor code on numpy (tests)
         self.batch = None                     # BatchPlan when block solves batch the small supernodes
         self.batch_factors = False            # inverse factor of X̂ through the batch plan's buckets
@@ -230,30 +231,16 @@ class DevOps:
         `into` (another DevOps on the same device holding a built M), this block's terms
         are added to into.M instead: the Schur matrix of a block-diagonal problem is the
         sum over blocks."""
-        xp, pr, b, chi, U = self.xp, self.pr, self.b, self.chi, self.U
-        N, n = pr.N, pr.n
+        xp, pr, b = self.xp, self.pr, self.b
+        N = pr.N
         self.M = self.Mc = None
         if into is None:
             M = xp.empty((2 * N + 1, 2 * N + 1))
         else:
             M = into.M
         acc = into is not None
-        if self.has_s:
-            e = self.eye_cols(n - 1, n)
-            xs = self.xhat_solve(LD, e)[:, 0]
-            ws = self.chol_solve(LS, e)[:, 0]
-            Xus, Wus = U @ xs, U @ ws
-            Xvs, Wvs = Xus / chi - self.sel(xs), Wus / chi - self.sel(ws)
+        pre = self._schur_pre(LD, LS)
         dW = xp.empty(N, dtype=xp.complex128)
-
-        def proj(Y, w):
-            Yu, Ye = Y[:, :w], Y[:, w:]
-            Huu = U @ Yu
-            Hvu = Huu / chi - self.sel(Yu)
-            Yv = Yu / np.conj(chi) - Ye
-            Huv = U @ Yv
-            Hvv = Huv / chi - self.sel(Yv)
-            return Hvu, Hvv, Huu, Huv
 
         def put(blk, val):
             if acc:
@@ -263,42 +250,130 @@ class DevOps:
 
         for j0 in range(0, N, b):
             j1 = min(N, j0 + b)
-            w = j1 - j0
-            R = xp.concatenate([self.dsparse(self.Uh[:, j0:j1]).toarray(), self.sel_h_cols(j0, j1)], axis=1)
-            Xvu, Xvv, Xuu, Xuv = proj(self.xhat_solve(LD, R), w)
-            Wvu, Wvv, Wuu, Wuv = proj(self.chol_solve(LS, R), w)
-            del R
-            dW[j0:j1] = Wvu[xp.arange(j0, j1), xp.arange(w)]
-            T1 = Xvu * xp.conj(Wuv)
-            T1 += xp.conj(Xuv) * Wvu
-            T2 = Xvv * xp.conj(Wuu)
-            T3 = Xuu * xp.conj(Wvv)
-            del Xvu, Xvv, Xuu, Xuv, Wvu, Wvv, Wuu, Wuv
+            T1, T2, T3 = self._schur_slab(LD, LS, j0, j1, dW)
             put(M[:N, j0:j1], 0.25 * (T1.real + T2.real + T3.real))
             put(M[N:2 * N, N + j0:N + j1], 0.25 * (T2.real + T3.real - T1.real))
             put(M[:N, N + j0:N + j1], 0.25 * (T1.imag - T2.imag + T3.imag))
             put(M[N:2 * N, j0:j1], 0.25 * (T1.imag + T2.imag - T3.imag))
             del T1, T2, T3
-        if self.has_s:
-            u = xp.conj(Wus) * Xvs
-            v = xp.conj(Wvs) * Xus
-            put(M[:N, 2 * N], (u + v).real / 2)
-            put(M[N:2 * N, 2 * N], (-1j * u + 1j * v).real / 2)
-            put(M[2 * N, :N], (u + v).real / 2)
-            put(M[2 * N, N:2 * N], (-1j * u + 1j * v).real / 2)
-            put(M[2 * N, 2 * N:], (xs[n - 1:n] * ws[n - 1:n]).real)
-            ws_s = (ws[n - 1:n]).real
+        if pre is not None:
+            ure, uim, tt = self._schur_t(pre)
+            put(M[:N, 2 * N], ure)
+            put(M[N:2 * N, 2 * N], uim)
+            put(M[2 * N, :N], ure)
+            put(M[2 * N, N:2 * N], uim)
+            put(M[2 * N, 2 * N:], tt)
         elif not acc:
             M[:, 2 * N] = 0.0
             M[2 * N, :] = 0.0
-        AW = xp.concatenate([dW.real, dW.imag, ws_s if self.has_s else xp.zeros(1)])
         if not acc:
             self.M = M
-        return self.down(AW)
+        return self._schur_aw(dW, pre)
+
+    def _schur_pre(self, LD, LS):
+        """Solves for the normalization column, or None for a block without one."""
+        if not self.has_s:
+            return None
+        U, chi, n = self.U, self.chi, self.pr.n
+        e = self.eye_cols(n - 1, n)
+        xs = self.xhat_solve(LD, e)[:, 0]
+        ws = self.chol_solve(LS, e)[:, 0]
+        Xus, Wus = U @ xs, U @ ws
+        Xvs, Wvs = Xus / chi - self.sel(xs), Wus / chi - self.sel(ws)
+        return xs, ws, Xus, Wus, Xvs, Wvs
+
+    def _schur_t(self, pre):
+        """Row 2N of M: its Re-pixel part, its Im-pixel part, and M[2N, 2N]."""
+        xp, n = self.xp, self.pr.n
+        xs, ws, Xus, Wus, Xvs, Wvs = pre
+        u = xp.conj(Wus) * Xvs
+        v = xp.conj(Wvs) * Xus
+        return (u + v).real / 2, (-1j * u + 1j * v).real / 2, (xs[n - 1:n] * ws[n - 1:n]).real
+
+    def _schur_aw(self, dW, pre):
+        xp, n = self.xp, self.pr.n
+        ws_s = pre[1][n - 1:n].real if pre is not None else xp.zeros(1)
+        return self.down(xp.concatenate([dW.real, dW.imag, ws_s]))
+
+    def _schur_slab(self, LD, LS, j0, j1, dW):
+        """T1, T2, T3 (N × w complex) for pixel columns j0..j1; the four real blocks of M in
+        those columns are fixed combinations of them. Fills dW[j0:j1]."""
+        xp, U, chi = self.xp, self.U, self.chi
+        w = j1 - j0
+
+        def proj(Y):
+            Yu, Ye = Y[:, :w], Y[:, w:]
+            Huu = U @ Yu
+            Hvu = Huu / chi - self.sel(Yu)
+            Yv = Yu / np.conj(chi) - Ye
+            Huv = U @ Yv
+            Hvv = Huv / chi - self.sel(Yv)
+            return Hvu, Hvv, Huu, Huv
+
+        R = xp.concatenate([self.dsparse(self.Uh[:, j0:j1]).toarray(), self.sel_h_cols(j0, j1)], axis=1)
+        Xvu, Xvv, Xuu, Xuv = proj(self.xhat_solve(LD, R))
+        Wvu, Wvv, Wuu, Wuv = proj(self.chol_solve(LS, R))
+        del R
+        dW[j0:j1] = Wvu[xp.arange(j0, j1), xp.arange(w)]
+        T1 = Xvu * xp.conj(Wuv)
+        T1 += xp.conj(Xuv) * Wvu
+        T2 = Xvv * xp.conj(Wuu)
+        T3 = Xuu * xp.conj(Wvv)
+        return T1, T2, T3
+
+    def schur_ooc(self, store, LD, LS, peers=()):
+        """Build M into the host tiles of `store` (ooc_cholesky.TiledSPD on
+        ooc_cholesky.schur_bounds(N, block)), one pixel slab at a time. The slabs of the
+        peer blocks [(DevOps, LD, LS)] are summed on the device before each write, and
+        only the lower triangle is written. Returns A(W) summed over the blocks."""
+        import ooc_cholesky as oc
+
+        xp, N, b = self.xp, self.pr.N, self.b
+        self.M = self.Mc = None
+        store.release_device()
+        blocks = [(self, LD, LS)] + list(peers)
+        pres = [d._schur_pre(ld, ls) for d, ld, ls in blocks]
+        tvals = [d._schur_t(p_) if p_ is not None else None for (d, _, _), p_ in zip(blocks, pres)]
+        dWs = [xp.empty(N, dtype=xp.complex128) for _ in blocks]
+        m = 2 * N + 1
+        starts = list(range(0, N, b))
+        assert store.m == m and len(store.bounds) == 2 * len(starts) + 1, "store tiles must follow the build blocks"
+        for k, j0 in enumerate(starts):
+            j1 = min(N, j0 + b)
+            w = j1 - j0
+            last = j1 == N
+            # Re columns j0..j1 hold rows j0..2N of [A; D; row 2N]; Im columns N+j0..N+j1 hold
+            # rows N+j0..2N of [B; row 2N], and the last Im tile also holds column 2N.
+            re = xp.zeros((m - j0, w), order="F")
+            im = xp.zeros((m - N - j0, w + int(last)), order="F")
+            for (d, ld, ls), dW, tv in zip(blocks, dWs, tvals):
+                T1, T2, T3 = d._schur_slab(ld, ls, j0, j1, dW)
+                re[:N - j0] += 0.25 * (T1.real[j0:] + T2.real[j0:] + T3.real[j0:])
+                re[N - j0:2 * N - j0] += 0.25 * (T1.imag + T2.imag - T3.imag)
+                im[:N - j0, :w] += 0.25 * (T2.real[j0:] + T3.real[j0:] - T1.real[j0:])
+                del T1, T2, T3
+                if tv is not None:
+                    re[2 * N - j0] += tv[0][j0:j1]
+                    im[N - j0, :w] += tv[1][j0:j1]
+                    if last:
+                        im[N - j0, w] += tv[2][0]
+            oc.zero_upper_head(re)
+            oc.zero_upper_head(im)
+            store.put_panel(k, re)
+            store.put_panel(len(starts) + k, im)
+            del re, im
+        store.sync()
+        aw = [d._schur_aw(dW, p_) for (d, _, _), dW, p_ in zip(blocks, dWs, pres)]
+        tot = aw[0]
+        for a in aw[1:]:
+            tot = tot + a
+        return tot
 
     def factor_schur(self):
         """Cholesky of self.M in place of M; returns the regularization used or None."""
         xp = self.xp
+        if self.ooc is not None:
+            return 0.0 if self.ooc.factor() else None   # factored in place: no copy to retry on
         M = self.M
         dmax = float(xp.abs(xp.diagonal(M)).max())
         for reg in (0.0, 1e-15, 1e-13, 1e-11):
@@ -348,6 +423,8 @@ class DevOps:
         return int(info.get()[0]) == 0
 
     def msolve(self, r):
+        if self.ooc is not None:
+            return self.ooc.solve(r)
         if self.xp is np:
             import scipy.linalg as sla
             return sla.cho_solve(self.Mc, r, check_finite=False)
