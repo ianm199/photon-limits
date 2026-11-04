@@ -60,10 +60,8 @@ Canonical commands, from this directory:
     certifier/bin/certify sparse-ldos --spec instances/field/field-L1-imchi2.sparse-spec.json --y RUN/y.npy
 
 ## Rules
-- GPU spend cap: $200 total. Track every pod in ledger.jsonl. Ask Ian before exceeding.
-- Overnight 2026-11-03 (Ian asleep): the ledger pod total must stay under $180 (it was $123.61 at
-  the start; raised from $165 for the symmetry and matrix-completion work, which Ian okayed). Each new thread gets about $10 with a stated reason and falsifier. No 8-GPU or
-  multi-node runs, no H200 runs. A thread that hits its budget stops and reports.
+- Spend cap: $300 total across AWS and Runpod (Ian, 2026-11-03; was $200). Track every pod in ledger.jsonl. Ask Ian before exceeding. Every session gets its own stated budget and stops at it.
+- Prefer AWS (Sandbox) for GPU work this week: p5.4xlarge is one H100 80 GB, 16 cores, 256 GB RAM, $6.88/h on demand. Runpod (H100 $3.99/h, MI300X $2.39/h) only when its balance is topped up.
 - Pods: a sandbox AWS account (profile `sandbox`), fresh short-lived instances via pod/bounds_pod.sh,
   tagged Project=photonics-bounds, self-terminating TTL, no IAM roles. One pod at a time.
   Run `pod/bounds_pod.sh status` after every session.
