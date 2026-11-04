@@ -5,8 +5,8 @@ an optional LP block, and mostly rank-2 "row" constraints (the G1 mode-converter
   primal  max <F_0 + eps I, X> + (f_0 + eps).x  s.t.  tr(F_i X) + (A_L^T x)_i = c_i
 
 A constraint whose SDP part lives in row and column k is Sym(e_k u^T) with
-u_j = 2 F[k, j] (j != k) and u_k = F[k, k]. A constraint that lives in two rows
-(the mode converter's per-pixel phase equality) is the sum of two such terms.
+u_j = 2 F[k, j] (j != k) and u_k = F[k, k]. A constraint that lives in a few rows (the mode
+converter's per-pixel phase equality, two; its cross-frequency equalities, four) is a sum of such terms.
 For those, the HKM Schur complement over terms comes from U X, U W, U X U^T and
 U W U^T (four GEMMs) as in ldos_ipm.py, summed onto constraints. Every other
 constraint is stored dense and costs three GEMMs per iteration.
@@ -61,17 +61,18 @@ def one_row(I, J, V, cand, n):
     return u
 
 
-def row_terms(I, J, V, n):
-    """Splits a constraint's entries into at most two row terms Sym(e_k u^T); [] if it needs more."""
-    cand = np.bincount(np.r_[I, J]).argmax()
-    in1 = (I == cand) | (J == cand)
-    if np.all(in1):
-        return [(cand, one_row(I, J, V, cand, n))]
-    I2, J2, V2 = I[~in1], J[~in1], V[~in1]
-    cand2 = np.bincount(np.r_[I2, J2]).argmax()
-    if not np.all((I2 == cand2) | (J2 == cand2)):
-        return []
-    return [(cand, one_row(I[in1], J[in1], V[in1], cand, n)), (cand2, one_row(I2, J2, V2, cand2, n))]
+def row_terms(I, J, V, n, max_terms=4):
+    """Splits a constraint's entries into at most max_terms row terms Sym(e_k u^T), greedily by the
+    row that touches the most remaining entries; [] if it needs more."""
+    terms = []
+    while len(I):
+        if len(terms) == max_terms:
+            return []
+        cand = np.bincount(np.r_[I, J]).argmax()
+        on = (I == cand) | (J == cand)
+        terms.append((cand, one_row(I[on], J[on], V[on], cand, n)))
+        I, J, V = I[~on], J[~on], V[~on]
+    return terms
 
 
 def read_sdpa(path):
