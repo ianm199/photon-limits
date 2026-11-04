@@ -214,6 +214,7 @@ class Supernodal:
         self.tpos = np.empty(nnz, dtype=np.int64)
         self.tpos = pos_of_id[tid]                  # at CSC position q: (i,j) there, T has (j,i)'s id
         self.colof = np.repeat(np.arange(n), np.diff(M.indptr))
+        self.keys = self.colof.astype(np.int64) * n + self.E.indices.astype(np.int64)  # sorted: CSC order
         # gather positions of full blocks X[C, nu] in supernodal order
         lookup = sp.csc_matrix((np.arange(1, nnz + 1, dtype=np.float64), M.indices, M.indptr), shape=(n, n))
         self.pos = []
@@ -384,8 +385,7 @@ def max_step_cliques(sym, d, dd):
 
 def positions(sym, a, b):
     """Positions in E' data of the entries X[a, b] (all must lie on E')."""
-    n = sym.n
-    keys = sym.colof.astype(np.int64) * n + sym.E.indices.astype(np.int64)
+    n, keys = sym.n, sym.keys
     k = np.asarray(b, dtype=np.int64) * n + np.asarray(a, dtype=np.int64)
     p = np.minimum(np.searchsorted(keys, k), len(keys) - 1)
     assert (keys[p] == k).all(), "entry outside E'"
