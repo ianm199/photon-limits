@@ -1,0 +1,56 @@
+{
+  "c_nu": 1100.0,
+  "certified_objective": null,
+  "certified_physical_bound": null,
+  "certifier": {
+    "name": "certify",
+    "source_sha256": "5ef669548e1d32260310962b0537f56e026ec05991ed2d9f4f1eed649b92950d",
+    "version": "0.1.0"
+  },
+  "correction": null,
+  "grid": [
+    249,
+    241
+  ],
+  "identity_direction_index": 51843,
+  "inputs": {
+    "spec_sha256": "92dce563710fd90d072bf6deb1503d930f9ea879b49ee7f1624213c7859496e5",
+    "y_sha256": "043426305d6a61c371b3c55e1a85838fe05fb615c9aba2bf9db5feab2c52e924"
+  },
+  "m": 51843,
+  "mode": "sparse-ldos",
+  "n_px": 25921,
+  "physical_bound_direction": null,
+  "proof": {
+    "assembly_error": 5.389265017804971e-12,
+    "factor_nnz": 10744269,
+    "l_row_scale": 0.00006103515625,
+    "saddle_size": 145940,
+    "scale": 1.6456502921053608,
+    "shifts": [
+      {
+        "beta": 0.0625,
+        "error_bound": 5.432800890100785e-12,
+        "negative_pivots": 60009,
+        "proven": false,
+        "residual": 4.3258863727635384e-14,
+        "sigma": 5.8465243032847555e-15
+      },
+      {
+        "beta": 0.015625,
+        "error_bound": 5.455345900088561e-12,
+        "negative_pivots": 60009,
+        "proven": false,
+        "residual": 6.580387371541105e-14,
+        "sigma": 1.4616310758211889e-15
+      }
+    ]
+  },
+  "r_dependence": null,
+  "raw_objective": 1277.4765408434605,
+  "sense": {
+    "offset": "1.0",
+    "scale": "0.9154560861218917"
+  },
+  "status": "refused: verification failed: no shift proved F(y') positive definite on null(L) after 16 corrections"
+}

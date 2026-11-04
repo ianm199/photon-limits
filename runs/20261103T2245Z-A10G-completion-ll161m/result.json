@@ -1,0 +1,77 @@
+{
+ "n": 25922,
+ "N": 25921,
+ "supernodes": 859,
+ "nnz_lower_Eprime": 1597215,
+ "nnz_full_Eprime": 3181388,
+ "per_row": 122.5,
+ "max_clique": 706,
+ "symbolic_s": 5.14,
+ "argv": [
+  "--inst",
+  "in/field-sym-L161-imchi4.json",
+  "--out",
+  "runs/20261103T2245Z-A10G-completion-ll161m",
+  "--time-limit",
+  "8000",
+  "--device",
+  "gpu",
+  "--eps",
+  "1e-12",
+  "--x0",
+  "1e5",
+  "--s0",
+  "1e3",
+  "--dstall",
+  "1e-9",
+  "--mirror",
+  "--inplace-schur",
+  "--relax",
+  "leaf",
+  "--block",
+  "2048"
+ ],
+ "mirror": {
+  "blocks": [
+   {
+    "n": 13042,
+    "N": 13041,
+    "supernodes": 859,
+    "nnz_lower_Eprime": 1597215,
+    "nnz_full_Eprime": 3181388,
+    "per_row": 122.5,
+    "max_clique": 706
+   },
+   {
+    "n": 12880,
+    "N": 13041,
+    "supernodes": 826,
+    "nnz_lower_Eprime": 1567016,
+    "nnz_full_Eprime": 3121152,
+    "per_row": 121.7,
+    "max_clique": 718
+   }
+  ],
+  "asym_U": 4.2818563375889714e-08,
+  "asym_r": 1.2257459733279434e-08
+ },
+ "iters": 72,
+ "wall_s": 7735.8,
+ "final": {
+  "it": 71,
+  "pobj": 1277.4363534834238,
+  "dobj": 1277.4765408434603,
+  "pinf": 0.5573487305430529,
+  "dinf": 2.7265806528373495e-13,
+  "gap": 1.5723290150340398e-05,
+  "mu": 1.6137487858185235e-06,
+  "wall": 7684.79,
+  "stop": "schur_not_pd"
+ },
+ "eta_dual_raw": 1170.473674193087,
+ "eta_best_raw": 1170.473674193087,
+ "best_it": 71,
+ "eta_primal": 1170.3605372762595,
+ "y_sha256": "043426305d6a61c371b3c55e1a85838fe05fb615c9aba2bf9db5feab2c52e924",
+ "done": true
+}

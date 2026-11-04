@@ -433,7 +433,10 @@ before, 13.9 s with mirror and batched solves, 11.1 s with every mode. The
 (estimate). The 7λ run waits for Ian. Low loss (Im χ 1e-4, ε 1e-12, X₀ 1e5)
 certifies on the CPU: 1λ 4.5732850007 (the dense IPM's ε 2e-11 certificate is
 2e-5 higher), 2λ 205.11629419 (dense 205.1162948), and the symmetric 81-cell
-instance 217.95470913 with `--mirror`. Run list in HANDOFF, 2026-11-03. Each step names its falsifier. Steps 1 and 2 are independent.
+instance 217.95470913 with `--mirror`. At 4λ low loss (161 cells, mirror,
+A10G, 72 iterations) the dual converged to gap 1.6e-5 at η ≈ 1170.47 but is
+**not certified**: the sparse-ldos assembly error (5.4e-12) exceeds ε = 1e-12,
+so the run needs ε of about 2e-11. Run list in HANDOFF, 2026-11-03. Each step names its falsifier. Steps 1 and 2 are independent.
 
 1. **Symmetric ladder (builder, $0–3).** Build odd-cell instances at 1, 2 and
    3λ (41, 81, 121 cells), mirror-averaged. Certify each with sym_ipm.py on the
