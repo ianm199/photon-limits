@@ -1,0 +1,86 @@
+{
+ "format": "ldos-design-field-v1",
+ "name": "field-sym-L241-imchi2",
+ "N": 58081,
+ "L_cells": 241,
+ "chi": {
+  "re": 5.0,
+  "im": 0.01
+ },
+ "rho_vac": 0.6602479953231047,
+ "scale": 0.915455995652383,
+ "coordinates": "w' = (E_D (pixel order k = i * L_cells + j), s); P = U w'",
+ "pixel_constraint": "conj(u_j . w') (v_j . w') = 0, Re and Im parts, v_j = u_j / chi - e_j",
+ "objective": "eta = 1 + scale * Re(conj(s) * (-1/2) r . w') / rho_vac",
+ "layout": {
+  "nx": 329,
+  "ny": 321,
+  "src": [
+   40,
+   160
+  ],
+  "design_first_cell": [
+   48,
+   40
+  ]
+ },
+ "source_row": "axis",
+ "mirror_symmetric": true,
+ "build": {
+  "N": 58081,
+  "n_q": 960,
+  "grid_cells": 105609,
+  "background_cells": 47528,
+  "nnz_U": 1209121,
+  "seconds": 2.84
+ },
+ "files": {
+  "U_rowptr": {
+   "file": "field-sym-L241-imchi2.U_rowptr.bin",
+   "dtype": "<i8",
+   "len": 58082,
+   "sha256": "1db1d004af9c60f9b9f462c4e3d4d02003df0c7670cb69a67be18fb05ca470f9"
+  },
+  "U_col": {
+   "file": "field-sym-L241-imchi2.U_col.bin",
+   "dtype": "<i8",
+   "len": 1209121,
+   "sha256": "507d86d3a4a18358190d2a4fe9ef1b1731fbb4627b96126b60dce2794b700d6d"
+  },
+  "U_val": {
+   "file": "field-sym-L241-imchi2.U_val.bin",
+   "dtype": "<c16",
+   "len": 1209121,
+   "sha256": "81ffc903390b5f0941cf4b48a43ddc4b12fa5a79b86394cb58a5e9b3ca697a08"
+  },
+  "r_idx": {
+   "file": "field-sym-L241-imchi2.r_idx.bin",
+   "dtype": "<i8",
+   "len": 961,
+   "sha256": "36539064fc62360bd21ec4e588993f9c957029770e95185e196fe5c28b447a18"
+  },
+  "r_val": {
+   "file": "field-sym-L241-imchi2.r_val.bin",
+   "dtype": "<c16",
+   "len": 961,
+   "sha256": "de03a221f18c41e0714732eaa8fda0ce6f647b56faed14c9963ada838e7f0888"
+  },
+  "xy": {
+   "file": "field-sym-L241-imchi2.xy.bin",
+   "dtype": "<i8",
+   "len": 116162,
+   "sha256": "f211c4cb14188e2f1dd92571d330f6a40641501a436d64a97f2c073cde80be72"
+  }
+ },
+ "sense": {
+  "scale": 0.915455995652383,
+  "offset": 1.0
+ },
+ "normalization": {
+  "theta": 0.0,
+  "w_re": 0.0,
+  "w_im": 1.0,
+  "kappa": 1100.0,
+  "note": "placeholder: no dense spec, so y is not tied to a certifiable instance"
+ }
+}

@@ -12,10 +12,11 @@ Results:
 - **Fast GCD's ε is the cheap lever at 4λ.** In the same 240 s, ε 1e-7
   certifies 27.614351, 0.046% above the tight certificate 27.601784. The
   previous best fast-GCD certificate was 27.703616 (+0.37%).
-- **No sharper 10λ value is certified.** ε 1e-7 reached a GCD value of 55.842
-  and ε 1e-5 (warm) reached 56.193, against the certified 59.632. Neither
-  dual passes the certifier's binary64 inertia count. The 10λ section
-  explains why.
+- **Sharper 10λ duals certify only through the correction, pending review.**
+  ε 1e-7 reached a GCD value of 55.842 and ε 1e-5 (warm) reached 56.193,
+  against the certified 59.632. Both fail the certifier's direct proof. A
+  faster correction search in certifier/ certifies them at 56.403 and 56.557;
+  that change awaits an independent review (docs/certifier-sharpening.md).
 - **7λ tight fits on one H100 at 65 s per iteration.** The projection was
   180 s. It needs `--block 2048` (`--block 4096` runs out of memory in the
   Schur build), and it peaks at 78.8 GB of 80. The full run should cost
@@ -75,15 +76,16 @@ proof error at ε 1e-7, so ε 1e-8 likely certifies at 4λ too (not run).
   faster correction search, ε 1e-7 iteration 25 certifies 56.40340288924479
   and ε 1e-5 warm iteration 7 certifies 56.55681726246573, pending an
   independent review of that change.
-- What would unlock a sharper 10λ: a shift search whose inertia count runs in
-  double-double, or ε between 1e-5 and 1e-4 run cold. This is a certifier
-  change, so it belongs to whoever owns certifier/.
+- What remains for a sharper 10λ claim: the independent review of the
+  correction-search change, or a dual that certifies directly (ε between
+  1e-5 and 1e-4 run cold, or a 1% larger y_ν from the converter).
 
 ## Tight 7λ: timing and memory
 
 Instance: field-sym-L281-imchi2 (281 cells, `--source-row axis`, N = 78,961,
 Im χ 1e-2), with placeholder normalization because no dense spec exists at
-7λ. It needs `ldos_field_spec.py` before a run can certify. Flags: `--eps
+7λ. The pod ran a 32-thread build of it; the committed instance is the
+one-thread rebuild, with its spec (see "Instances and specs"). Flags: `--eps
 2e-8 --x0 1000 --s0 1000 --relax leaf --mirror --batch-solves
 --inplace-schur`, with completion/ at b995993. That code predates b10b393's
 SDPT3 step rules.
@@ -128,8 +130,27 @@ Projection for the full 7λ run (confidence 0.6 within 1.5×): 80–110
 iterations (the 4λ mirror gate took 78) at 65–70 s is 1.5–2.1 h. That costs
 $10–15 at us-east-1's $6.88/h, or $13–19 at eu-west-2's $8.94/h. The
 2026-11-03 projection was 4–5.5 h. Use `--block 1536` or smaller for memory
-headroom, because later iterations add refinement passes. Build the
-certifiable 7λ spec first.
+headroom, because later iterations add refinement passes.
+
+## Instances and specs, 3λ to 10λ
+
+Every field instance in instances/field now has a `certify sparse-ldos` spec.
+The new mirror-family instances (`--source-row axis`, Im χ 1e-2) are
+field-sym-L121 (3λ), L201 (5λ), L241 (6λ), L281 (7λ, rebuilt), L321 (8λ)
+and L401 (10λ, N = 160,801). Specs were also added for the offset-family
+field-L1p5 and field-L3. Builds take 1.3–9.8 s and specs 0.8–9.4 s on one
+desktop thread with the BLAS pin from cb4a307. The new instances carry the
+placeholder normalization (κ = 1100), like field-sym-L161, whose spec
+certified the 4λ gate.
+
+Checks: each spec agrees with its instance JSON (pixel count, χ, ρ_vac,
+normalization, sense). The 4λ mirror spec, regenerated with today's builder,
+differs from the committed one only in the incident field (4e-15 relative,
+the thread-count roundoff), and the gate dual certifies 27.747845523957296
+against both. The binaries are gitignored; rebuild with
+`env/sparse.sh builder/ldos_field.py --L L --source-row axis --imchi 1e-2
+--out instances/field --name field-sym-L<40L+1>-imchi2` and check the
+sha256s in the JSON.
 
 ## 4λ mirror gate
 
@@ -142,9 +163,9 @@ and 1 of this gate to 1e-11 in step length.
 
 ## Other findings
 
-- builder/ldos_field.py took 1,085 s on about 15 desktop cores for the 7λ
-  mirror instance, against 2.3 s at 4λ. That is far worse than its N
-  scaling. It needs the same kind of profiling as positions().
+- builder/ldos_field.py took 1,085 s for the 7λ mirror instance with 32
+  BLAS threads on a desktop at load 73. With cb4a307's one-thread pin it
+  takes 6.6 s.
 - pod/bounds_pod.sh priced p5.4xlarge at $0.00/h. The AWS Pricing API
   returns a Capacity Block entry at $0 before the on-demand $6.88 entry, and
   the script took the first one. The lookup now filters on

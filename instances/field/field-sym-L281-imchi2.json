@@ -7,8 +7,8 @@
   "re": 5.0,
   "im": 0.01
  },
- "rho_vac": 0.6602479634530651,
- "scale": 0.9154559643746948,
+ "rho_vac": 0.6602479634530664,
+ "scale": 0.915455964374696,
  "coordinates": "w' = (E_D (pixel order k = i * L_cells + j), s); P = U w'",
  "pixel_constraint": "conj(u_j . w') (v_j . w') = 0, Re and Im parts, v_j = u_j / chi - e_j",
  "objective": "eta = 1 + scale * Re(conj(s) * (-1/2) r . w') / rho_vac",
@@ -32,7 +32,7 @@
   "grid_cells": 133209,
   "background_cells": 54248,
   "nnz_U": 1645841,
-  "seconds": 1084.81
+  "seconds": 4.36
  },
  "files": {
   "U_rowptr": {
@@ -51,7 +51,7 @@
    "file": "field-sym-L281-imchi2.U_val.bin",
    "dtype": "<c16",
    "len": 1645841,
-   "sha256": "800afc17641560ef4a0f95c1606636b66e42a3226dcab8c78df9b4a17f4ff138"
+   "sha256": "fe19877c75a6be738be20d10aa5def9bd0c8d8bb0bfdcbeb2ce940168df35545"
   },
   "r_idx": {
    "file": "field-sym-L281-imchi2.r_idx.bin",
@@ -63,7 +63,7 @@
    "file": "field-sym-L281-imchi2.r_val.bin",
    "dtype": "<c16",
    "len": 1121,
-   "sha256": "9da26dc176e9da24a7b7f682a1692f2aff73e4a76805ca45f95b2757dbb589e4"
+   "sha256": "d419eaa6418f6c3782a90b8d5ad2debfd60903deea14672c8b744b735a35967c"
   },
   "xy": {
    "file": "field-sym-L281-imchi2.xy.bin",
@@ -73,7 +73,7 @@
   }
  },
  "sense": {
-  "scale": 0.9154559643746948,
+  "scale": 0.915455964374696,
   "offset": 1.0
  },
  "normalization": {
