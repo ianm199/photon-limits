@@ -58,7 +58,7 @@ Each ceiling is the value of a dual-feasible point of a semidefinite (Shor) rela
 
 ## Known issues already identified, with fixes pending
 
-These were found while assembling this dossier and are not yet fixed in the repo. Verify them; don't spend time rediscovering them.
+These were found while assembling this dossier. Commits 2fb8ee0 and 445fdd5 fixed all of them except the 56.40 bundle and its verify2 run, and the commit-level hash gap for certificates made before 2026-11-04. The rest of this dossier still describes the repo at 1921f31. Check that the fixes are right rather than rediscovering the issues.
 
 - The showcase page's "every number checked by two independent verifiers" claim, the 0.97865 label, and "silicon" wording.
 - HANDOFF "Certifier" hash (6478382b) against the current source (f4f4a005); HANDOFF and bundles still name 59.632 as the 10λ claim while the page shows 56.40.
