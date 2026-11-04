@@ -1,0 +1,58 @@
+diff --git a/2026-11-photonics-agents/bounds/ipm/ldos_ipm_gpu.py b/2026-11-photonics-agents/bounds/ipm/ldos_ipm_gpu.py
+index 8443d7e..4e39db7 100644
+--- a/2026-11-photonics-agents/bounds/ipm/ldos_ipm_gpu.py
++++ b/2026-11-photonics-agents/bounds/ipm/ldos_ipm_gpu.py
+@@ -755,7 +755,7 @@ def outer_rows(Y, u, v):
+ 
+ 
+ def solve(pr, kop, max_iter=150, tol=1e-9, ptol=1e-8, dstall=0.0, x0=1.0, s0=1.0,
+-          log=None, time_limit=None, on_iter=None, lowmem=False, schur_host=False, mp_gap=0.0, mp_fft=True):
++          log=None, time_limit=None, on_iter=None, lowmem=False, schur_host=False, mp_gap=0.0, mp_fft=True, refine=0):
+     be = pr.be
+     xp = be.xp
+     n, m, N = pr.n, pr.m, pr.N
+@@ -951,6 +951,27 @@ def solve(pr, kop, max_iter=150, tol=1e-9, ptol=1e-8, dstall=0.0, x0=1.0, s0=1.0
+         be.free()
+         tm("corr")
+         dX, dy, dS, U = direction(sigma, Hc, "corr")
++        if refine:
++            # Iterative refinement of dy against the exact operator: the defect A(dX) - Rp is the
++            # primal residual a full step would leave.
++            nbn = 1 + float(xp.linalg.norm(pr.b))
++            dvec = pr.A(dX) - Rp
++            rec["defect"] = float(xp.linalg.norm(dvec)) / nbn
++            for _ in range(refine):
++                ddy = msolve(dvec)
++                dy += ddy
++                dS += pr.At(ddy)
++                gam = 0.5 * (ddy[:N] - 1j * ddy[N:2 * N])
++                Ur = kop.khmul(W[:N], xp.conj(gam))
++                axpy_rows(Ur[:N], gam, P2 if P2 is not None else kop.kmul(W))
++                Ur[N] += ddy[2 * N] * W[N]
++                Dr = mm(X, Ur, low)
++                herm_(Dr)
++                dX -= Dr
++                del Ur, Dr
++                dvec = pr.A(dX) - Rp
++                rec.setdefault("defect_ref", []).append(float(xp.linalg.norm(dvec)) / nbn)
++            tm("refine")
+         del Hc, W, U, P2
+         if not schur_host:
+             del Mf
+@@ -1530,6 +1551,7 @@ def main(argv=None):
+     ap.add_argument("--x0", type=float, default=1000.0)
+     ap.add_argument("--s0", type=float, default=1000.0)
+     ap.add_argument("--time-limit", type=float)
++    ap.add_argument("--refine", type=int, default=0)
+     ap.add_argument("--mp-gap", type=float, default=0.0,
+                     help="direction GEMMs in complex64 on TF32 tensor cores, and K-product FFTs in complex64, "
+                          "while the relative gap is above this (0: never)")
+@@ -1582,7 +1604,7 @@ def main(argv=None):
+         else:
+             X, y, hist = solve(pr, kop, max_iter=a.max_iter, tol=a.tol, ptol=a.ptol, dstall=a.dstall, x0=a.x0,
+                                s0=a.s0, log=log, time_limit=a.time_limit, on_iter=save_y, lowmem=a.lowmem,
+-                               schur_host=a.schur_host, mp_gap=a.mp_gap)
++                               schur_host=a.schur_host, mp_gap=a.mp_gap, refine=a.refine)
+     yh = full_y(y)
+     ys = sdpa_y(yh, N, nz["kappa"], nz["w_re"], nz["w_im"])
+     np.save(os.path.join(a.out, "y.npy"), ys)

@@ -886,6 +886,72 @@ rules), runs/20261104T033000Z-c8a.16xlarge-steprule-L2-imchi4-gpucpu-sdpt3-dstal
 (1λ, the two production solvers). The old 2λ trace is
 runs/20261103T004334Z-H100SXM-l1route-fft-L2-imchi4-old.
 
+## Low-loss primal crawl: the Schur solve runs out of digits (2026-11-04)
+
+At 2λ, Im χ 1e-4, the dual converges while pinf climbs from 1e-3 to 0.3
+below gap 1e-4, and `--dstall 1e-8` ends the run with the primal
+infeasible ("Step rule"). In exact arithmetic pinf cannot rise: the next
+residual is (1 − ap) times the current one plus ap times the Newton defect
+A(dX) − Rp. A rising pinf therefore means the defect is not zero, which
+leaves three candidates. All tests ran on CPU, desktop and one c8a.16xlarge
+pod, for $4.97.
+
+| Claim | Confidence before | Falsifier | Verdict |
+|---|---:|---|---|
+| The crawl is Newton-solve error: the computed dy leaves a defect, and pinf follows it | 0.6 | defect far below pinf while pinf climbs | **confirmed** at 1λ and 2λ |
+| pinf sits at the fp64 floor for evaluating A(X) with a huge X | 0.3 | refined defect below 1e-10 | **refuted**: refined defects reach 4e-12 (1λ) and 3e-11 (2λ) |
+| Iterative refinement of dy removes the crawl | 0.5 | refined defect stays near the raw defect | **refuted below gap 2e-4** |
+
+- **The repro needs size, not only low loss.** At 0.5λ the dual and primal
+  converge in 41 iterations for every Im χ from 1e-4 to 1e-7, and tr X* stays
+  at 5,797. tr X* is 1.2e6 at 1λ and about 1e10 at 2λ. The smallest case
+  that shows the defect is 1λ.
+- **At 1λ the defect tracks the Schur solve's residual.** Without
+  refinement, the full-step defect grows from 1e-10 at gap 1e-1 to 1e-6 at
+  gap 1e-6. The relative residual of the Schur solve grows from 1e-12 to
+  1e-7 over the same span. pinf follows the defect: at iteration 48 a defect
+  of 8.5e-7 and ap = 0.88 give the next pinf of 7.5e-7. Two refinement
+  steps (dy += M⁻¹(defect)) bring the defect to 3–5e-12. pinf then stays at
+  4e-12 for the whole run, and Im χ 1e-6 converges in 62 iterations against
+  71, with the same η to ten digits.
+- **At 2λ refinement works until gap 2e-4, then stops contracting.** From
+  iteration 51 to 72 it holds pinf at 1e-8. Over the same iterations the
+  defect holds the unrefined run's pinf at 1e-3 to 0.1, so its climb below
+  gap 1e-4 is the end of a crawl that began at iteration 51. From iteration 72 the
+  second refinement step barely improves on the first: 1.8e-2 against
+  1.8e-2 at iteration 75, 1.8e-1 against 2.0e-1 at 77. Refinement contracts
+  only while the computed Schur solve has relative error below 1. Past gap
+  2e-4 the fp64 Cholesky factor of M carries no correct digits for the
+  directions that matter.
+- **The count and the bound do not change.** The refined run stops on
+  `--dstall 1e-8` at 79 iterations, as before. It certifies 205.1162943
+  (λ_min ≥ 7.9e-13) against 205.1162945. Its gap at the stop is 6.4e-6
+  against 1.7e-3. Refinement costs 15.4 s of a 55.7 s iteration at 2λ on
+  the pod (two GEMMs and two K products), so `--refine` was not added to
+  the dense solver. The patch is in the run folder.
+- **What the crawl costs.** It costs no certified bound: y alone carries the
+  bound. It costs the primal, so the relaxation value stays bracketed only
+  by the ε shift, and the late iterations, which run until the dual stops
+  moving.
+- **Open, not tested.** Why M loses rank that fast near this optimum. The
+  likely cause is weak strict complementarity: at 2λ, S(y*) has eigenvalue
+  gaps of 1e-10 to 1e-9 of λ_max above its zeros (HANDOFF prior-art note), so X and S
+  have no clean split. A test is to log cond(M) per iteration at 1λ low
+  loss, and the smallest eigenvalues of X and S, and check whether cond(M)
+  grows like 1/μ² (degenerate) or 1/μ. A fix would need a Schur solve with
+  more digits near the end (extended-precision refinement of the factor, or
+  a factorization of a better-scaled system). A cheaper path is to accept
+  the dual at the stall, which the solver already does.
+
+Runs: runs/20261104T1200Z-desktop-crawl-L0p5 (0.5λ, four loss values, and
+the specs used at 1λ), runs/20261104T1710Z-c8a.16xlarge-crawl-L1-* (1λ, three
+loss values, with and without refinement; `ldos_diag.py` is the
+instrumented CPU reference),
+runs/20261104T1725Z-c8a.16xlarge-crawl-L2-imchi4-gpucpu-refine2-dstall (2λ;
+`refine.patch` is the solver change). The completion IPM shows the same
+signature in its own `defect` and `defect_refined` fields at 4λ low loss
+(runs/20261103T2245Z-A10G-completion-ll161m, iterations 56–70).
+
 ## 7λ design: the dense route
 
 Ian chose dense first for 6.5λ and 7λ. A separate agent builds the sparse
