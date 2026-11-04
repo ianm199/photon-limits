@@ -1,0 +1,140 @@
+{
+  "c_nu": 100000000000.0,
+  "certified_objective": 30.504750826751352,
+  "certified_physical_bound": 28.925761379014987,
+  "certifier": {
+    "name": "certify",
+    "source_sha256": "5ef669548e1d32260310962b0537f56e026ec05991ed2d9f4f1eed649b92950d",
+    "version": "0.1.0"
+  },
+  "corrected_proof": {
+    "assembly_error": 2.9078811898715075e-14,
+    "factor_nnz": 3887863,
+    "l_row_scale": 0.00006103515625,
+    "saddle_size": 60161,
+    "scale": 1.9065469266719595,
+    "shifts": [
+      {
+        "beta": 0.0625,
+        "error_bound": 9.663473436729667e-14,
+        "negative_pivots": 26880,
+        "proven": false,
+        "residual": 7.587355476309505e-17,
+        "sigma": 4.0012627519129e-14
+      },
+      {
+        "beta": 0.25,
+        "error_bound": 1.1342391215388632e-13,
+        "negative_pivots": 26880,
+        "proven": false,
+        "residual": 7.650374273635303e-17,
+        "sigma": 8.05499372193049e-15
+      },
+      {
+        "beta": 0.015625,
+        "error_bound": 3.7286770709290543e-14,
+        "negative_pivots": 26880,
+        "proven": false,
+        "residual": 7.101350006051226e-17,
+        "sigma": 1.0446034471065017e-14
+      },
+      {
+        "beta": 1.0,
+        "error_bound": 1.1314519937503909e-13,
+        "negative_pivots": 26880,
+        "proven": false,
+        "residual": 7.131153316402903e-17,
+        "sigma": 2.739488249748866e-15
+      },
+      {
+        "beta": 0.00390625,
+        "error_bound": 2.95743327179235e-14,
+        "negative_pivots": 26880,
+        "proven": true,
+        "residual": 7.218236010451671e-17,
+        "sigma": 5.1889958052323984e-14
+      }
+    ]
+  },
+  "correction": {
+    "applied": true,
+    "attempts": 15,
+    "objective_increase": 17.547469759094576,
+    "t": 1.7547469759094575e-10,
+    "y_nu_corrected": 3.050475082675135e-10,
+    "y_nu_raw": 1.2957281067656775e-10
+  },
+  "grid": [
+    168,
+    160
+  ],
+  "identity_direction_index": 12801,
+  "inputs": {
+    "spec_sha256": "fea4c3f446b05107c824f830a280a4eec3503c97f82977fba33a77f459ef5172",
+    "y_sha256": "e1833987fffd8b84eb76829606e51babf20c29268c2a598995837c85ec7cf855"
+  },
+  "m": 12801,
+  "method": "sparse-ldos: field form z = (u, P, s) with L z = 0; F(y) proven positive definite on null(L) from the inertia of [[F + beta (E^H L + L^H E), L^H], [L, 0]]: double-double LDL^H witness of K - sigma I, at most rows(L) negative pivots, verified residual plus assembly error below sigma",
+  "mode": "sparse-ldos",
+  "n_px": 6400,
+  "physical_bound_direction": "upper",
+  "proof": {
+    "assembly_error": 2.85795134105225e-14,
+    "factor_nnz": 3887863,
+    "l_row_scale": 0.00006103515625,
+    "saddle_size": 60161,
+    "scale": 1.6456502921053606,
+    "shifts": [
+      {
+        "beta": 0.0625,
+        "error_bound": null,
+        "negative_pivots": 26881,
+        "proven": false,
+        "residual": null,
+        "sigma": 3.815857530153107e-16
+      },
+      {
+        "beta": 0.25,
+        "error_bound": null,
+        "negative_pivots": 26881,
+        "proven": false,
+        "residual": null,
+        "sigma": 2.617815637112546e-18
+      },
+      {
+        "beta": 0.015625,
+        "error_bound": null,
+        "negative_pivots": 26881,
+        "proven": false,
+        "residual": null,
+        "sigma": 3.6540776895529717e-16
+      },
+      {
+        "beta": 1.0,
+        "error_bound": null,
+        "negative_pivots": 26881,
+        "proven": false,
+        "residual": null,
+        "sigma": 1.1593647368721378e-16
+      }
+    ]
+  },
+  "proof_error_bound": 2.95743327179235e-14,
+  "r_dependence": {
+    "c_nu_y_nu": 30.504750826751352,
+    "note": "row nu is a constraint of the instance (metadata), so no trace bound R enters",
+    "r_free": true,
+    "row_nu_role": "constraint",
+    "trace_bound": {
+      "status": "not checked"
+    }
+  },
+  "raw_objective": 12.957281067656777,
+  "rigor": "rigorous: IEEE 754 binary64 round-to-nearest; every bound is checked by an exact residual computation and exact rational arithmetic (see README.md, Guarantee)",
+  "sense": {
+    "offset": "1",
+    "scale": "0.915456137885424"
+  },
+  "shift": 5.1889958052323984e-14,
+  "status": "certified"
+}

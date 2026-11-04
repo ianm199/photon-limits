@@ -1,0 +1,6 @@
+/workspace/src/dolphindes/dolphindes/photonics/_base_photonics.py:322: UserWarning: If both ji and ei are specified then ji is ignored.
+  warnings.warn("If both ji and ei are specified then ji is ignored.")
+/workspace/in/rip.py:145: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 1.7595215527863211e-22.
+  v = v - B @ la.solve(G, np.real(B.conj().T @ v), assume_a="pos")
+/workspace/in/rip.py:145: LinAlgWarning: An ill-conditioned matrix detected: slice 0 has rcond = 1.7595215527866592e-22.
+  v = v - B @ la.solve(G, np.real(B.conj().T @ v), assume_a="pos")
