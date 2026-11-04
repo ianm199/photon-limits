@@ -1,0 +1,3 @@
+cupy 14.2.0 after setStream(s) + dgemm outside 'with s': handle stream == s: False handle stream == current: True
+inside 'with s': handle stream == s: True
+b'NVIDIA L4'

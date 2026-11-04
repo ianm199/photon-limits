@@ -1,0 +1,11 @@
+DONE probe
+head exit 1
+DONE headcheck
+check exit 0
+DONE check
+20261104T06Z-L4-ooc-L0p5-b48-a exit 0
+20261104T06Z-L4-ooc-L0p5-b48-b exit 0
+20261104T06Z-L4-ooc-symL21-b40-dev-a exit 0
+20261104T06Z-L4-ooc-symL21-b40-dev-b exit 0
+20261104T06Z-L4-ooc-symL21-b40-hybrid exit 0
+DONE runs

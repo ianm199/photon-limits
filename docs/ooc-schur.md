@@ -8,7 +8,7 @@ At 10λ with `--mirror`, the completion IPM's Schur matrix M has m = 2·80,601 +
 - `completion/cipm.py --schur-ooc` builds M straight into the host tiles, factors in place and solves out of core. The flag is off by default.
 - Correctness on the CPU with tiny tiles: all 23 checks of `completion/check_ooc.py` pass. The tiled Schur build equals the in-core build bit for bit, for one block and for the two mirror blocks. End to end, 0.5λ certifies 1.6465721696 and 1λ certifies 3.8100939958 (`certify sparse-ldos`, no correction).
 - The 10λ factorization models at 41 s on the H100, against 37 s in core at the measured 38 TFLOPS. It stays compute-bound at any device budget from 20 to 60 GB. Each Schur solve streams the factor twice and models at 4 to 7 s.
-- The 10λ iteration models at 210 to 310 s, which is 4 to 9.5 hours and $28 to $65 for a full run on one p5.4xlarge. The GPU path has not run: the desktop has no CUDA device, and no pods ran tonight.
+- The 10λ iteration models at 210 to 310 s, which is 4 to 9.5 hours and $28 to $65 for a full run on one p5.4xlarge. The GPU path passes its correctness checks on an L4 (Progress, 2026-11-04 06:25Z). It has not run on an H100.
 
 ## Facts this rests on
 
@@ -91,7 +91,7 @@ The model charges each super-panel its own upload. The left-update GEMMs overlap
 
 ## GPU plan for the next session
 
-No GPU has run this code. The order is cheapest first, and each step gates the next.
+Step A ran on 2026-11-04 (Progress). The order is cheapest first, and each step gates the next.
 
 **Step A: CuPy correctness on a small GPU** (g6.xlarge L4 or g5.xlarge A10G, about 20 minutes, under $1).
 
@@ -115,7 +115,7 @@ No GPU has run this code. The order is cheapest first, and each step gates the n
 
 ## Not done
 
-- The GPU backend is written against cuBLAS and cuSOLVER through raw pointers and has never run.
+- The GPU backend has run only at tiny sizes on an L4. Its speed and the host link are unmeasured.
 - The forward sweep of the first solve could run inside the factorization, saving one sweep per iteration (about 2 to 4 s at 10λ).
 - The download of each super-panel's last panel and its own upload are not overlapped with compute. The model charges them, about 4 s at 10λ.
 
@@ -133,3 +133,8 @@ No GPU has run this code. The order is cheapest first, and each step gates the n
 - 2026-11-04 05:33Z: 0.5λ end to end with `--schur-ooc --block 48 --ooc-device-gb 0.001` (5 super-panels): 40 iterations, certified **1.6465721695557** (`certify sparse-ldos`, certifier 5ef66954, no correction). The in-core control at `--block 48` also takes 40 iterations and certifies the same value. field-sym-L21 (mirror, hybrid solves): 38 iterations, certified 1.6830279113586. Runs: runs/20261104T0532Z-desktop-ooc-*.
 - 2026-11-04 05:40Z: 1λ end to end with `--schur-ooc --block 128 --ooc-device-gb 0.012` (6 super-panels), two resumed chunks: 50 iterations, certified **3.8100939958460**, no correction. Run: runs/20261104T0532Z-desktop-ooc-L1-imchi2-b128.
 - 2026-11-04 05:55Z: the 1λ in-core control at `--block 128` takes 49 iterations and certifies 3.8100939958390. The OOC run's step lengths match the control to about 1e-9 through iteration 30. They first differ by more than 1e-6 at iteration 35 (gap 0.2), where roundoff grows along the path, as in the GPU-against-CPU match at 0.5λ. `./check.sh` passes 11 of 11 with the refactored Schur build, and the completion 1λ iterate-match is exact. Code: commit cba9ca9. Desktop only, no pods, $0.
+- 2026-11-04 06:25Z, Step A on one AWS g6.xlarge (L4, CuPy 14.2.0), 22 minutes, $0.31. **Bug found and fixed:** CuPy's cuBLAS and cuSOLVER wrappers bind the handle to CuPy's current stream on every call, so the backend's `setStream` to its compute stream had no effect. Every GEMM, SYRK, TRSM and POTRF ran on the legacy default stream, unordered against the non-blocking copy streams. A probe on the pod showed the handle's stream equal to the current stream after a `dgemm` issued with the compute stream set. At commit e5296ef, `check_ooc.py --gpu` failed its first matrix: the factorization reported not positive definite. The fix issues each library call inside `with s:`. It also orders the copy and compute streams after CuPy's current stream at the start of `factor()` and `solve()`, because device buffers come from that stream's memory pool.
+- 2026-11-04 06:25Z: after the fix, `check_ooc.py --gpu` passes 23 of 23 in 14 s. Factor errors, backward errors and solve residuals match the CPU run (backward error 4e-16 to 3e-13, equal to numpy's on the saved Schur matrices). The two build checks needed a GPU tolerance. The in-core GPU Schur build is not bit-stable against itself: three repeats differ by up to 1.2e-17 of max |M| at 0.5λ. The tiled build differs from the in-core build by the same amount (1.2e-17 at 0.5λ, 9e-21 at 21 cells), so on the GPU the check now requires agreement to 1e-15 of the largest entry. The CPU check still requires bit equality. `check_ooc.py` passes 23 of 23 on the CPU, and `./check.sh` passes 11 of 11.
+- 2026-11-04 06:25Z: end to end on the L4 with `--device gpu --schur-ooc`, certified with `certify sparse-ldos` on the desktop (certifier source f4f4a005, no correction in any run). 0.5λ, `--block 48 --ooc-device-gb 0.001 --ooc-chunk-rows 64 --ooc-cache-gb 0.0003` (5 super-panels, streamed and cached device solves), two repeats: 40 iterations each, certified **1.6465721695557** and 1.6465721695556. field-sym-L21 mirror, `--block 40 --ooc-device-gb 0.0006 --ooc-chunk-rows 50` (3 super-panels): two repeats with `--ooc-cache-gb 0.0002` device solves, and one with `--ooc-solve hybrid`. All three take 38 iterations and certify **1.6830279113586**. Both values match the CPU runs to 1e-13.
+- 2026-11-04 06:25Z: the GPU runs are not bit-stable across repeats (different y sha256), so the literal Step A no-go fires. The cause is upstream of the OOC code: the in-core GPU Schur build differs between repeats, as above. Repeat-to-repeat step lengths first differ by 1e-9 at iterations 9 to 14 and by 1e-6 at iterations 31 to 36. That matches the GPU-against-CPU drift here (1e-6 at iterations 35 and 36) and the 1λ OOC-against-control drift on the CPU (iteration 35). Bit stability is therefore not a usable gate on the GPU. Step B's iterate-match tolerance (1e-6 over 3 iterations) still is. Runs: runs/20261104T06Z-L4-ooc-*.
+- 2026-11-04: a first launch went to the wrong AWS account. The shell had `AWS_PROFILE=dev`, and `bounds_pod.sh` used an inherited profile. That pod ran 3 minutes ($0.04) and was taken down with its key pair and security group. `bounds_pod.sh` now uses the sandbox profile unless `BOUNDS_AWS_PROFILE` names another, and saves the profile in the slot's state file. `gpu_pod.sh setup` now waits up to 10 minutes for the dpkg lock, which unattended-upgrades holds on a fresh AMI.

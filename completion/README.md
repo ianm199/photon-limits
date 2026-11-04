@@ -111,8 +111,8 @@ before an H100 is involved.
   each column slab to the host. The Cholesky is left-looking by super-panels as wide
   as `--ooc-device-gb` allows. The last super-panel, plus `--ooc-cache-gb` more, stays
   on the device for the solves. `--ooc-solve hybrid` applies the other panels with the
-  host BLAS. Like `--inplace-schur`, a failed factorization stops the run. CPU-checked
-  only: 0.5λ and 1λ certify with tiny tiles. The GPU path has not run
-  (docs/ooc-schur.md).
+  host BLAS. Like `--inplace-schur`, a failed factorization stops the run. With tiny
+  tiles, 0.5λ and 1λ certify on the CPU, and 0.5λ and the 21-cell mirror instance certify on
+  an L4. It has not run at H100 sizes (docs/ooc-schur.md).
 - Threads: numpy and scipy each load their own OpenBLAS, so the thread count
   doubles. Keep `OMP_NUM_THREADS` at or below half the cores.

@@ -1,0 +1,85 @@
+{
+ "n": 442,
+ "N": 441,
+ "supernodes": 23,
+ "nnz_lower_Eprime": 10809,
+ "nnz_full_Eprime": 21386,
+ "per_row": 46.6,
+ "max_clique": 108,
+ "symbolic_s": 0.04,
+ "argv": [
+  "--inst",
+  "instances/field/field-sym-L21-imchi2.json",
+  "--eps",
+  "1e-10",
+  "--x0",
+  "1000",
+  "--s0",
+  "1000",
+  "--device",
+  "gpu",
+  "--schur-ooc",
+  "--block",
+  "40",
+  "--ooc-device-gb",
+  "0.0006",
+  "--ooc-chunk-rows",
+  "50",
+  "--ooc-cache-gb",
+  "0.0002",
+  "--time-limit",
+  "600",
+  "--out",
+  "../runs/20261104T06Z-L4-ooc-symL21-b40-dev-b"
+ ],
+ "source_row": "axis",
+ "mirror_mode": true,
+ "mirror": {
+  "blocks": [
+   {
+    "n": 232,
+    "N": 231,
+    "supernodes": 23,
+    "nnz_lower_Eprime": 10809,
+    "nnz_full_Eprime": 21386,
+    "per_row": 46.6,
+    "max_clique": 108
+   },
+   {
+    "n": 210,
+    "N": 231,
+    "supernodes": 20,
+    "nnz_lower_Eprime": 8991,
+    "nnz_full_Eprime": 17772,
+    "per_row": 42.8,
+    "max_clique": 90
+   }
+  ],
+  "asym_U": 2.1584895887072822e-10,
+  "asym_r": 2.0499678943265567e-10
+ },
+ "ooc": {
+  "tiles": 12,
+  "host_gb": 0.001,
+  "alloc_s": 0.01
+ },
+ "iters": 38,
+ "wall_s": 61.1,
+ "final": {
+  "it": 37,
+  "pobj": 0.7461072475973938,
+  "dobj": 0.746107248063519,
+  "pinf": 3.136507519519792e-11,
+  "dinf": 5.254772458473983e-14,
+  "gap": 1.8703255691726402e-10,
+  "mu": 1.0546130598947232e-12,
+  "wall": 60.7,
+  "stop": "converged"
+ },
+ "eta_dual_raw": 1.683027911358585,
+ "eta_best_raw": 1.683027911358585,
+ "best_it": 37,
+ "eta_primal": 1.6830273480331503,
+ "y_sha256": "16c7370609d94ed3193890c05b1ad77be55f679d81102f5410908ad3e28e1d9b",
+ "done": true
+}

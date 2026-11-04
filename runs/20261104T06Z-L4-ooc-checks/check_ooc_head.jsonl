@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/workspace/headtree/completion/check_ooc.py", line 190, in <module>
+    main()
+  File "/workspace/headtree/completion/check_ooc.py", line 181, in main
+    check_random(backend)
+  File "/workspace/headtree/completion/check_ooc.py", line 92, in check_random
+    check_matrix(f"random m=1000 tiles=37 budget={budget_cols} cols chunk={chunk}", M,
+  File "/workspace/headtree/completion/check_ooc.py", line 67, in check_matrix
+    x = st.solve(b)
+        ^^^^^^^^^^^
+  File "/workspace/headtree/completion/ooc_cholesky.py", line 530, in solve
+    assert self.factored
+           ^^^^^^^^^^^^^
+AssertionError

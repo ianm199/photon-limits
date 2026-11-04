@@ -153,7 +153,10 @@ class NumpyBackend:
 
 class CupyBackend:
     """cuBLAS/cuSOLVER on raw pointers, cudaMemcpy2DAsync between pinned host panels and
-    column-major device buffers."""
+    column-major device buffers.
+
+    CuPy's library wrappers bind the handle to CuPy's current stream on every call, so each
+    call runs inside `with s:` to land on stream s."""
     name = "gpu"
 
     def __init__(self):
@@ -217,8 +220,7 @@ class CupyBackend:
         self.cublas.setStream(self.hb, cur)
         self.cusolver.setStream(self.hs, cur)
 
-    def _b(self, s):
-        self.cublas.setStream(self.hb, s.ptr)
+    def _b(self):
         self.cublas.setPointerMode(self.hb, self.cublas.CUBLAS_POINTER_MODE_HOST)
         return self.hb
 
@@ -228,25 +230,26 @@ class CupyBackend:
         if C.rows == 0 or C.cols == 0 or k == 0:
             return
         al, be = np.array(alpha), np.array(beta)
-        cb.dgemm(self._b(s), cb.CUBLAS_OP_N if ta == "N" else cb.CUBLAS_OP_T,
-                 cb.CUBLAS_OP_N if tb == "N" else cb.CUBLAS_OP_T, C.rows, C.cols, k,
-                 al.ctypes.data, self.ptr(A), A.ld, self.ptr(B), B.ld, be.ctypes.data, self.ptr(C), C.ld)
+        with s:
+            cb.dgemm(self._b(), cb.CUBLAS_OP_N if ta == "N" else cb.CUBLAS_OP_T,
+                     cb.CUBLAS_OP_N if tb == "N" else cb.CUBLAS_OP_T, C.rows, C.cols, k,
+                     al.ctypes.data, self.ptr(A), A.ld, self.ptr(B), B.ld, be.ctypes.data, self.ptr(C), C.ld)
 
     def syrk_lower(self, C, A, alpha, s):
         cb = self.cublas
         al = np.array(alpha)
-        cb.dsyrk(self._b(s), cb.CUBLAS_FILL_MODE_LOWER, cb.CUBLAS_OP_N, C.rows, A.cols,
-                 al.ctypes.data, self.ptr(A), A.ld, self.one.ctypes.data, self.ptr(C), C.ld)
+        with s:
+            cb.dsyrk(self._b(), cb.CUBLAS_FILL_MODE_LOWER, cb.CUBLAS_OP_N, C.rows, A.cols,
+                     al.ctypes.data, self.ptr(A), A.ld, self.one.ctypes.data, self.ptr(C), C.ld)
 
     def potrf(self, A, s):
         cs, cp = self.cusolver, self.cp
-        cs.setStream(self.hs, s.ptr)
         lo = self.cublas.CUBLAS_FILL_MODE_LOWER
-        lwork = cs.dpotrf_bufferSize(self.hs, lo, A.rows, self.ptr(A), A.ld)
-        work = cp.empty(max(lwork, 1), dtype=cp.float64)
-        with s:                                     # zeroed on s, ahead of dpotrf on s
+        with s:
+            lwork = cs.dpotrf_bufferSize(self.hs, lo, A.rows, self.ptr(A), A.ld)
+            work = cp.empty(max(lwork, 1), dtype=cp.float64)
             info = cp.zeros(1, dtype=cp.int32)
-        cs.dpotrf(self.hs, lo, A.rows, self.ptr(A), A.ld, work.data.ptr, lwork, info.data.ptr)
+            cs.dpotrf(self.hs, lo, A.rows, self.ptr(A), A.ld, work.data.ptr, lwork, info.data.ptr)
         self.pending.append(work)                   # freed after the next ok()
         return info
 
@@ -259,15 +262,17 @@ class CupyBackend:
         cb = self.cublas
         if B.rows == 0:
             return
-        cb.dtrsm(self._b(s), cb.CUBLAS_SIDE_RIGHT, cb.CUBLAS_FILL_MODE_LOWER, cb.CUBLAS_OP_T,
-                 cb.CUBLAS_DIAG_NON_UNIT, B.rows, B.cols, self.one.ctypes.data, self.ptr(L), L.ld,
-                 self.ptr(B), B.ld)
+        with s:
+            cb.dtrsm(self._b(), cb.CUBLAS_SIDE_RIGHT, cb.CUBLAS_FILL_MODE_LOWER, cb.CUBLAS_OP_T,
+                     cb.CUBLAS_DIAG_NON_UNIT, B.rows, B.cols, self.one.ctypes.data, self.ptr(L), L.ld,
+                     self.ptr(B), B.ld)
 
     def trsm_left(self, L, B, trans, s):
         cb = self.cublas
-        cb.dtrsm(self._b(s), cb.CUBLAS_SIDE_LEFT, cb.CUBLAS_FILL_MODE_LOWER,
-                 cb.CUBLAS_OP_T if trans else cb.CUBLAS_OP_N, cb.CUBLAS_DIAG_NON_UNIT, B.rows, B.cols,
-                 self.one.ctypes.data, self.ptr(L), L.ld, self.ptr(B), B.ld)
+        with s:
+            cb.dtrsm(self._b(), cb.CUBLAS_SIDE_LEFT, cb.CUBLAS_FILL_MODE_LOWER,
+                     cb.CUBLAS_OP_T if trans else cb.CUBLAS_OP_N, cb.CUBLAS_DIAG_NON_UNIT, B.rows, B.cols,
+                     self.one.ctypes.data, self.ptr(L), L.ld, self.ptr(B), B.ld)
 
     def to_device(self, a):
         return self.cp.asarray(a, order="F")
@@ -413,7 +418,11 @@ class TiledSPD:
         comp, h2d, d2h = self.streams()
         if be.name == "gpu":
             be.cp.get_default_memory_pool().free_all_blocks()
-        sps = superpanels(self.bounds, self.budget, self.chunk_rows)
+        # Device buffers come from the pool of CuPy's current stream; order the copy and
+        # compute streams after its queued work before reusing them.
+        be.after_current(h2d)
+        be.after_current(comp)
+        sps =superpanels(self.bounds, self.budget, self.chunk_rows)
         st = dict(superpanels=len(sps), widths=[t[k1] - t[k0] for k0, k1 in sps], h2d_gb=0.0, d2h_gb=0.0,
                   gflop=0.0, factor_s=0.0)
         t0 = time.time()
@@ -561,6 +570,7 @@ class TiledSPD:
             zd = be.to_device(R)
             Zd = Mat(zd.ravel(order="K"), 0, m, m, k)
             be.after_current(comp)
+            be.after_current(h2d)
             for j, L in self._sweep(range(self.p), comp, h2d):
                 self._fwd(be, j, L, Zd, comp)
             for j, L in self._sweep(reversed(range(self.p)), comp, h2d):

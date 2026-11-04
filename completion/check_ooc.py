@@ -9,7 +9,8 @@
    iterations at 0.5λ and 1λ.
 3. The tiled Schur build (DevOps.schur_ooc) against the in-core build, for the plain 0.5λ
    instance and the two mirror blocks of the 21-cell symmetric instance: lower triangles
-   and A(W) must agree bit for bit.
+   and A(W) must agree bit for bit on the CPU, and to 1e-15 of their largest entry on the
+   GPU, whose build is not bit-stable between repeats.
 Each line is one check; the last line is a JSON summary with "ok".
 """
 
@@ -160,9 +161,15 @@ def check_build(backend):
                          chunk_rows=100)
         AWo = devs[0].schur_ooc(st, *fs[0], peers=[(d, *f) for d, f in zip(devs[1:], fs[1:])])
         Lo = st.lower_dense()
-        same = np.array_equal(np.tril(M), Lo) and np.array_equal(AW, AWo)
+        if backend == "cpu":
+            same = np.array_equal(np.tril(M), Lo) and np.array_equal(AW, AWo)
+        else:
+            # The GPU build differs from itself between repeats by about 1e-17 of max |M|.
+            same = (np.abs(np.tril(M) - Lo).max() <= 1e-15 * np.abs(M).max()
+                    and np.abs(AW - AWo).max() <= 1e-15 * np.abs(AW).max())
         record(f"tiled Schur build = in-core build, {inst} ({len(probs)} block{'s' * (len(probs) > 1)})", same,
-               m=2 * N + 1, max_diff=float(np.abs(np.tril(M) - Lo).max()), aw_diff=float(np.abs(AW - AWo).max()))
+               m=2 * N + 1, max_diff=float(np.abs(np.tril(M) - Lo).max()), rel_diff=float(np.abs(np.tril(M) - Lo).max() / np.abs(M).max()),
+               aw_diff=float(np.abs(AW - AWo).max()))
         ok = st.factor()
         x = st.solve(AW)
         cf = sla.cho_factor(M, lower=True)
