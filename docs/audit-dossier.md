@@ -2235,7 +2235,7 @@ merged large cliques (confidence 0.85); why is open (docs/overnight-2026-11-03.m
 | 2λ low loss ε 1e-12 | 90 | 49 min total | 6 threads | 205.11629419 |
 | 2.025λ mirror low loss | 75 | 20 min total | | 217.95470913 (different instance) |
 | 4.025λ mirror low loss ε 1e-12 | 72, stopped `schur_not_pd` | about 110 | A10G | **not certified** (assembly error 5.4e-12 > ε) |
-| 7λ mirror (281 cells) | 3 timed iterations only | 65 | H100, `--block 2048`, 78.8 GB peak | none; placeholder normalization; pre-b10b393 code |
+| 7λ mirror (281 cells) | 57 (SDPT3), stopped `primal_guard` | 70.6 | H100, `--block 1536`, 72.3 GB peak | **43.623002736** (axis instance; not comparable with GCD's 43.69 on 280 offset cells) |
 
 CPU ladder, c8a.16xlarge 16 threads (docs/overnight-2026-11-03.md, 08:40Z): completion 3.4 / 12.6 /
 40 / 93 / 198 s at 1 / 1.5 / 2 / 2.5 / 3λ; memory 0.82–19.1 GB. Fit 1.5λ–3λ: time N^1.99, memory

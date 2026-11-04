@@ -1,0 +1,1 @@
+{"predicted_s": 7200, "limit_s": 14400, "instance": "field-sym-L281-imchi2", "host": "p5.4xlarge", "args": "--eps 2e-8 --x0 1000 --s0 1000 --relax leaf --block 1536 --mirror --batch-solves --inplace-schur"}

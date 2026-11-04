@@ -171,16 +171,35 @@ and 1 of this gate to 1e-11 in step length.
   the script took the first one. The lookup now filters on
   marketoption=OnDemand.
 
+## Tight 7λ result (evening, Runpod H100 SXM)
+
+The full tight 7λ run certifies **43.62300273604818** on field-sym-L281-imchi2
+(281 cells, axis family, Im χ 1e-2, ε 2e-8), with no correction. No AWS
+region had a p5.4xlarge, so it ran on one Runpod H100 SXM (AP-IN-1, $3.99/h)
+for 1.46 h and $5.84.
+
+- **Gate first.** The 4λ mirror gate with the SDPT3 step rules took 53
+  iterations and 678 s (78 and 1,041 s before b10b393). It certifies
+  27.74784552392282, equal to the earlier certificate to 3e-11.
+- **7λ.** `--eps 2e-8 --x0 1000 --s0 1000 --relax leaf --block 1536 --mirror
+  --batch-solves --inplace-schur`: 57 iterations, 4,032 s, 70.6 s per
+  iteration, 72.3 GB peak, GPU at 100%. It stopped on the primal guard at gap
+  5.5e-9 with the dual residual at 3e-13. The last step raised pinf to 0.059,
+  so the run's primal estimate (43.080) is not a valid lower value.
+- **Certificate.** `certify sparse-ldos` (source 68afc945…) on the desktop in
+  27 s: shift σ 6.4e-9, proof error 6.7e-13, y sha256 dbe0b053…, spec sha256
+  94c98875….
+- **Comparison.** GCD's 43.69 is on the 280-cell offset instance, a different
+  problem, so the two numbers do not rank against each other.
+
+Runs: runs/20261104T2132Z-H100-completion-L161m-gate, -completion-L281m-full,
+and -metrics (gpu.csv, host.txt).
+
 ## Next
 
-1. **Full tight 7λ run.** Everything is ready: field-sym-L281-imchi2 and its
-   spec. Use one p5.4xlarge with `--eps 2e-8 --x0 1000 --s0 1000 --relax leaf
-   --mirror --batch-solves --inplace-schur --block 1536`, `--time-limit` at 2×
-   a 7,200 s prediction, and `--resume` checkpoints. Certify with `certify
-   sparse-ldos` against the spec. Expect 1.5–2.1 h and $10–19. Then compare
-   with a fast-GCD run on the same 281-cell instance; GCD's 43.69 is on the
-   280-cell offset instance, a different problem. The run now uses b10b393's
-   SDPT3 step rules, so rerun the 4λ mirror gate first (about 18 minutes).
+1. **Fast GCD on the 281-cell axis instance.** The tight 7λ certificate
+   43.623 has no GCD value on the same instance yet. Run fast GCD at ε 1e-7
+   with `--max-c 1500` on field-sym-L281-imchi2 and report its gap to 43.623.
 2. **Sharper 10λ claim.** It waits on the independent review of the
    correction-search change in certifier/. The candidates are 56.403 (ε 1e-7)
    and 56.557 (ε 1e-5 warm). See docs/certifier-sharpening.md.
