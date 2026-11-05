@@ -1,0 +1,43 @@
+{
+ "problem": "runs/20261105T225031Z-x3d-ballrule-R02/instances/ball-R0.2-d0.1-r20-tangential-inside-problem.npz",
+ "chi": [
+  10.0,
+  0.01
+ ],
+ "sets": "global",
+ "objective": "radiative",
+ "alpha": 1.1969943996355526e-05,
+ "voxels": 215,
+ "mc": 1,
+ "theta": null,
+ "kappa": null,
+ "lambda_min_F_nu": null,
+ "eps": 0.0,
+ "iters": 32,
+ "setup_s": 0.01,
+ "wall_s": 22.34,
+ "final": {
+  "it": 31,
+  "pobj": 31.341372125231654,
+  "dobj": 31.341372129089173,
+  "pinf": 4.0926109776793594e-11,
+  "dinf": 7.887687158735379e-17,
+  "gap": 6.057400311563143e-11,
+  "mu": 5.9695337768238004e-12,
+  "wall": 22.32,
+  "stop": "converged"
+ },
+ "eta_dual_raw": 5.567004113894189,
+ "x_spectrum": [
+  1.0,
+  5.844455656201889e-13,
+  5.310486717858902e-13,
+  4.860852283406394e-13,
+  4.61403822945579e-13,
+  4.463818901296128e-13,
+  4.2084283567205694e-13,
+  4.1106130309827815e-13
+ ],
+ "x_rank_1e3": 1,
+ "threads": "16"
+}

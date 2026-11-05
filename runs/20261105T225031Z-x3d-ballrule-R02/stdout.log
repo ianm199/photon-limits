@@ -1,0 +1,19 @@
+{"case": "green-progress", "columns_done": 127, "columns": 127, "seconds": 8.8}
+{"wall_s": 8.786, "case": "ball-build", "name": "ball-R0.2-d0.1-r12-tangential-inside", "R": 0.2, "d": 0.1, "res": 12, "orient": "tangential", "rule": "inside", "voxels": 42, "complex_unknowns": 126, "fdfd_unknowns": 196209, "volume_ratio": 0.7253154958615019, "build_s": 8.77, "factor_s": 5.597697650002374, "solve_s": 2.7584273050015327, "peak_gb": 3.950305938720703, "resid": 1.5054982919343284e-15, "threads": "16"}
+{"sets": "global", "objective": "radiative", "voxels": 42, "mc": 1, "iters": 27, "wall_s": 7.13, "eta_dual_raw": 9.25997147520866, "x_rank_1e3": 1, "certificate": null}
+{"case": "green-progress", "columns_done": 256, "columns": 319, "seconds": 17.7}
+{"case": "green-progress", "columns_done": 319, "columns": 319, "seconds": 20.3}
+{"wall_s": 20.321, "case": "ball-build", "name": "ball-R0.2-d0.1-r16-tangential-inside", "R": 0.2, "d": 0.1, "res": 16, "orient": "tangential", "rule": "inside", "voxels": 106, "complex_unknowns": 318, "fdfd_unknowns": 260709, "volume_ratio": 0.7722667221561083, "build_s": 20.28, "factor_s": 9.163069181002356, "solve_s": 10.110367665001831, "peak_gb": 5.708404541015625, "resid": 2.296772338216819e-15, "threads": "16"}
+{"sets": "global", "objective": "radiative", "voxels": 106, "mc": 1, "iters": 32, "wall_s": 15.93, "eta_dual_raw": 4.000119415073764, "x_rank_1e3": 1, "certificate": null}
+{"case": "green-progress", "columns_done": 256, "columns": 646, "seconds": 24.2}
+{"case": "green-progress", "columns_done": 512, "columns": 646, "seconds": 33.5}
+{"case": "green-progress", "columns_done": 646, "columns": 646, "seconds": 38.4}
+{"wall_s": 38.494, "case": "ball-build", "name": "ball-R0.2-d0.1-r20-tangential-inside", "R": 0.2, "d": 0.1, "res": 20, "orient": "tangential", "rule": "inside", "voxels": 215, "complex_unknowns": 645, "fdfd_unknowns": 317400, "volume_ratio": 0.801991705424004, "build_s": 38.45, "factor_s": 13.224236526999448, "solve_s": 24.0153047720014, "peak_gb": 7.711235046386719, "resid": 4.067377546830752e-15, "threads": "16"}
+{"sets": "global", "objective": "radiative", "voxels": 215, "mc": 1, "iters": 32, "wall_s": 22.34, "eta_dual_raw": 5.567004113894189, "x_rank_1e3": 1, "certificate": null}
+{"case": "green-progress", "columns_done": 256, "columns": 1153, "seconds": 35.8}
+{"case": "green-progress", "columns_done": 512, "columns": 1153, "seconds": 48.3}
+{"case": "green-progress", "columns_done": 768, "columns": 1153, "seconds": 60.8}
+{"case": "green-progress", "columns_done": 1024, "columns": 1153, "seconds": 73.0}
+{"case": "green-progress", "columns_done": 1153, "columns": 1153, "seconds": 79.5}
+{"wall_s": 79.529, "case": "ball-build", "name": "ball-R0.2-d0.1-r24-tangential-inside", "R": 0.2, "d": 0.1, "res": 24, "orient": "tangential", "rule": "inside", "voxels": 384, "complex_unknowns": 1152, "fdfd_unknowns": 412500, "volume_ratio": 0.8289319952702878, "build_s": 79.49, "factor_s": 21.427503832001094, "solve_s": 56.54549027799658, "peak_gb": 10.955592155456543, "resid": 5.971138425895382e-15, "threads": "16"}
+{"sets": "global", "objective": "radiative", "voxels": 384, "mc": 1, "iters": 43, "wall_s": 47.86, "eta_dual_raw": 5.1273525407906435, "x_rank_1e3": 1, "certificate": null}

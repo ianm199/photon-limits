@@ -1,0 +1,36 @@
+{"case": "green-progress", "columns_done": 256, "columns": 5812, "seconds": 445.4}
+{"case": "green-progress", "columns_done": 512, "columns": 5812, "seconds": 481.7}
+{"case": "green-progress", "columns_done": 768, "columns": 5812, "seconds": 518.1}
+{"case": "green-progress", "columns_done": 1024, "columns": 5812, "seconds": 554.5}
+{"case": "green-progress", "columns_done": 1280, "columns": 5812, "seconds": 591.1}
+{"case": "green-progress", "columns_done": 1536, "columns": 5812, "seconds": 627.1}
+{"case": "green-progress", "columns_done": 1792, "columns": 5812, "seconds": 663.2}
+{"case": "green-progress", "columns_done": 2048, "columns": 5812, "seconds": 699.5}
+{"case": "green-progress", "columns_done": 2304, "columns": 5812, "seconds": 735.6}
+{"case": "green-progress", "columns_done": 2560, "columns": 5812, "seconds": 771.9}
+{"case": "green-progress", "columns_done": 2816, "columns": 5812, "seconds": 808.2}
+{"case": "green-progress", "columns_done": 3072, "columns": 5812, "seconds": 844.4}
+{"case": "green-progress", "columns_done": 3328, "columns": 5812, "seconds": 880.8}
+{"case": "green-progress", "columns_done": 3584, "columns": 5812, "seconds": 916.9}
+{"case": "green-progress", "columns_done": 3840, "columns": 5812, "seconds": 952.7}
+{"case": "green-progress", "columns_done": 4096, "columns": 5812, "seconds": 988.9}
+{"case": "green-progress", "columns_done": 4352, "columns": 5812, "seconds": 1025.2}
+{"case": "green-progress", "columns_done": 4608, "columns": 5812, "seconds": 1061.6}
+{"case": "green-progress", "columns_done": 4864, "columns": 5812, "seconds": 1097.8}
+{"case": "green-progress", "columns_done": 5120, "columns": 5812, "seconds": 1134.1}
+{"case": "green-progress", "columns_done": 5376, "columns": 5812, "seconds": 1170.3}
+{"case": "green-progress", "columns_done": 5632, "columns": 5812, "seconds": 1206.5}
+{"case": "green-progress", "columns_done": 5812, "columns": 5812, "seconds": 1232.0}
+{"wall_s": 1232.31, "case": "ball-build", "name": "ball-R0.5-d0.1-r16-tangential-inside", "R": 0.5, "d": 0.1, "res": 16, "orient": "tangential", "rule": "inside", "voxels": 1937, "complex_unknowns": 5811, "fdfd_unknowns": 625704, "volume_ratio": 0.9031732170966835, "build_s": 1232.07, "factor_s": 406.36177833500005, "solve_s": 823.156018796999, "peak_gb": 19.211952209472656, "resid": 2.315846689286535e-15, "threads": "12"}
+{"case": "global-dual-progress", "evals": 50, "l1": -8.78907128925444, "l2": 20011.006339548338, "eta": 188634516.13053647, "seconds": 21.8}
+{"case": "global-dual-progress", "evals": 75, "l1": -9.01318497772827, "l2": 19959.71172305184, "eta": 186004693.0017868, "seconds": 37.6}
+{"case": "global-dual-progress", "evals": 100, "l1": -5.117104150879778, "l2": 14968.307359604645, "eta": 157870849.78135452, "seconds": 54.8}
+{"case": "global-dual-progress", "evals": 125, "l1": -2.680137697445276, "l2": 8577.520826403314, "eta": 93934066.73016565, "seconds": 71.3}
+{"case": "global-dual-progress", "evals": 150, "l1": -0.022829301213411313, "l2": 530.0742659047378, "eta": 9245060.490362233, "seconds": 86.1}
+{"case": "global-dual-progress", "evals": 175, "l1": -0.03129008229351133, "l2": 155.75837770969318, "eta": 2004952.6549885182, "seconds": 99.2}
+{"case": "global-dual-progress", "evals": 200, "l1": -0.0028932352469773215, "l2": 19.38472505579132, "eta": 272520.2607314228, "seconds": 114.0}
+{"case": "global-dual-progress", "evals": 300, "l1": -7.347180668948429e-06, "l2": 0.026009609280240625, "eta": 535.2537334454711, "seconds": 169.7}
+{"case": "global-dual-progress", "evals": 325, "l1": -3.734196284672608e-06, "l2": 0.0066996896806533635, "eta": 297.4368375770709, "seconds": 184.2}
+{"case": "global-dual-progress", "evals": 375, "l1": -3.6380077949976945e-06, "l2": 0.005395734652571007, "eta": 279.47504485489674, "seconds": 217.4}
+{"case": "global-dual-progress", "evals": 400, "l1": -3.591130107159459e-06, "l2": 0.005284283537497783, "eta": 279.4421297409184, "seconds": 234.6}
+{"case": "global-dual", "problem": "ball-R0.5-d0.1-r16-tangential-inside-problem.npz", "chi": "(10+0.01j)", "objective": "radiative", "N": 5811, "eta_bound": 279.442128744658, "l1": -3.589980552204546e-06, "l2": 0.005281900915155062, "evals": 400, "seconds": 234.6, "asym_u_eig_range": [-1.4928760751976828, -9.999989999791616e-05]}

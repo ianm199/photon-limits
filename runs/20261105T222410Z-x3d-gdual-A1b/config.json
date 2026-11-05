@@ -1,0 +1,1 @@
+{"label":"gdual-A1b","cmd":"python research/3d/global_dual.py runs/20261105T211017Z-x3d-a1-R05-tangential/instances/ball-R0.5-d0.1-r16-tangential-problem.npz --chi 10+0.01j --objective radiative ","threads":8,"cores":"0-7","predicted_s":600,"git_head":"3aa77f8","code_sha256_16":"f0b7aa384e5af5a0","started":"2026-11-05T22:24:10Z"}

@@ -1,0 +1,1 @@
+research/3d/a1.sh: line 7: 49820 Killed                  python research/3d/ball.py --R "$R" --d "$D" --res "$RES" --orient "$O" --chi "$CHI" --exact-trials 1

@@ -1,0 +1,12 @@
+{"case": "global-dual-progress", "evals": 75, "l1": -8.170732085993395, "l2": 19955.85961999731, "eta": 90065838.05401894, "seconds": 50.4}
+{"case": "global-dual-progress", "evals": 100, "l1": -3.246368114099166, "l2": 9310.038507280646, "eta": 45186229.1246913, "seconds": 74.4}
+{"case": "global-dual-progress", "evals": 125, "l1": -1.1200589517025565, "l2": 4846.735614730525, "eta": 27634376.870718367, "seconds": 90.9}
+{"case": "global-dual-progress", "evals": 150, "l1": -0.0840610721788074, "l2": 2655.2176076340165, "eta": 21815317.398533642, "seconds": 113.9}
+{"case": "global-dual-progress", "evals": 175, "l1": -0.08099540006284012, "l2": 2517.705821773239, "eta": 20661486.702135313, "seconds": 138.2}
+{"case": "global-dual-progress", "evals": 225, "l1": -0.012099947440644142, "l2": 49.61121345008127, "eta": 279718.19937906944, "seconds": 177.4}
+{"case": "global-dual-progress", "evals": 250, "l1": -0.0006256296971326415, "l2": 5.57607479280647, "eta": 41539.828664607136, "seconds": 196.9}
+{"case": "global-dual-progress", "evals": 325, "l1": -7.546949888019e-05, "l2": 0.17205579508742394, "eta": 3390.61525070924, "seconds": 256.1}
+{"case": "global-dual-progress", "evals": 350, "l1": -7.726524187310463e-05, "l2": 0.1763859778977302, "eta": 3390.1128815965044, "seconds": 279.3}
+{"case": "global-dual-progress", "evals": 375, "l1": -7.72485992145823e-05, "l2": 0.1763444365700868, "eta": 3390.112816849452, "seconds": 302.6}
+{"case": "global-dual-progress", "evals": 400, "l1": -7.724746041338954e-05, "l2": 0.1763417604126788, "eta": 3390.1128164293987, "seconds": 325.9}
+{"case": "global-dual", "problem": "ball-R0.5-d0.1-r16-tangential-problem.npz", "chi": "(10+0.01j)", "objective": "radiative", "N": 6459, "eta_bound": 3390.1128164293395, "l1": -7.724744940298995e-05, "l2": 0.17634173530598374, "evals": 400, "seconds": 325.9, "asym_u_eig_range": [-1.5991709063027557, -9.999989999802709e-05]}

@@ -1,0 +1,1 @@
+{"label":"select-L8","cmd":"python research/3d/select.py runs/20261105T195712Z-x3d-scale-L8/instances/x2-Lc8-r12-dc2-problem.npz --chi 5+0.1j --random-control ","threads":16,"cores":"16-31","predicted_s":2400,"git_head":"3aa77f8","code_sha256_16":"2726362633ed194f","started":"2026-11-05T22:16:28Z"}

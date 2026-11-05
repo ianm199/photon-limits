@@ -167,7 +167,11 @@ def fast_direction(G, E, chi):
     N = G.shape[0]
     KP = -G + np.eye(N) / chi
     Hre, Him = 0.5 * (KP + KP.conj().T), 0.5 * (-1j * KP + (-1j * KP).conj().T)
-    lmin = lambda B: float(spla.eigsh(B, k=1, which="SA", tol=1e-8, return_eigenvectors=False)[0])  # noqa: E731
+    def lmin(B):
+        # Dense below a few thousand: ARPACK can stall on small dense matrices.
+        if B.shape[0] <= 3000:
+            return float(np.linalg.eigvalsh(B)[0])
+        return float(spla.eigsh(B, k=1, which="SA", tol=1e-8, return_eigenvectors=False)[0])
     grid = np.linspace(-math.pi, math.pi, 25)[:-1]
     q = [lmin(-(math.cos(t) * Him + math.sin(t) * Hre)) for t in grid]
     th = float(round(grid[int(np.argmax(q))], 4))

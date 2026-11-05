@@ -1,0 +1,43 @@
+{
+ "problem": "runs/20261105T223109Z-x3d-ballgrid-R02/instances/ball-R0.2-d0.1-r12-tangential-problem.npz",
+ "chi": [
+  10.0,
+  0.01
+ ],
+ "sets": "global",
+ "objective": "radiative",
+ "alpha": 6.875167932831161e-05,
+ "voxels": 59,
+ "mc": 1,
+ "theta": null,
+ "kappa": null,
+ "lambda_min_F_nu": null,
+ "eps": 0.0,
+ "iters": 39,
+ "setup_s": 0.0,
+ "wall_s": 11.73,
+ "final": {
+  "it": 38,
+  "pobj": 126.254799205783,
+  "dobj": 126.25479921578379,
+  "pinf": 4.739566927251669e-10,
+  "dinf": 1.2012679205744203e-16,
+  "gap": 3.944935257721432e-11,
+  "mu": 5.889303027772533e-11,
+  "wall": 11.73,
+  "stop": "converged"
+ },
+ "eta_dual_raw": 17.99339995015555,
+ "x_spectrum": [
+  1.0,
+  3.1912879589051266e-12,
+  2.1587893887667633e-12,
+  9.029596750031049e-13,
+  6.469829061477064e-13,
+  5.548208544466432e-13,
+  4.672651342426347e-13,
+  4.404084544441478e-13
+ ],
+ "x_rank_1e3": 1,
+ "threads": "16"
+}

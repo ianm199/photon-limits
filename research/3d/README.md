@@ -124,6 +124,51 @@ were slow (45 s per iteration at n ≈ 6,460 on 16 cores) and were stopped to di
 | A misread figure | 0.2 | The paper's text and data |
 | A bug in our global constraint | 0.1 | `global_dual.py`: the same bound from its two-multiplier dual, independent of the IPM |
 
+**A1 diagnosis so far.**
+- The paper's global curve uses the same two constraints we do: global real and reactive
+  power on the one dipole's field (`docs/lit-review/2026-11-05-2008.08168-formulation.md`). So
+  the gap is not a formulation difference. The paper gives no dipole orientation, basis or
+  convergence study.
+- Our global solve at R = 0.5λ ended rank 1. So on our grid a polarization field meets both
+  constraints and reaches 1,061: our discretized problem genuinely allows more than 220.
+- An independent two-multiplier dual (`global_dual.py`, Nelder–Mead) stalled at 3,390, a valid
+  but loose bound: the minimum sits where Q turns semidefinite. Not conclusive either way.
+- The paper's global curve at Re χ = 10, Im χ = 1e-2, d = 0.1λ reads 1.0, 3.1, 4.9, 24, 62, 124,
+  200 at R/λ = 0.10, 0.15, 0.20, 0.25, 0.30, 0.40, 0.50. Our radial smoke-test ball at R = 0.15λ
+  (λ/16) gives 4.87, 1.6× theirs; at R = 0.5λ we are 5× theirs (tangential). If our R = 0.2λ
+  grid series converges near 4.9, the gap grows with size, which points at their basis
+  truncation at large R.
+
+- **The voxel rule near the dipole dominates.** With the strict rule (a voxel joins the ball only
+  if all three of its components lie within R), the same ball has 1,937 voxels (volume ratio
+  0.90) and its global bound is at most 279.4 (two-multiplier dual, a valid upper bound;
+  `runs/20261105T222426Z-x3d-a1-inside`). The centroid rule gave 1,061. Dropping the outer 10% of
+  volume cut the bound at least 3.8×: the surface voxels nearest the dipole set the value through
+  the d⁻³ near field, and the centroid rule put material closer than 0.1λ. The paper reads 200.
+- **R = 0.2λ, centroid rule:** global 17.99 (λ/12), 13.60 (λ/16) against the paper's 4.9.
+  `ballrule.sh` runs the strict rule on the same grids; the two rules bracket the ball from
+  outside and inside and should meet as h shrinks.
+- **Fix:** `fast_direction` used ARPACK on small dense matrices, which spun for 15 minutes at
+  n = 406. It now uses a dense eigensolver below n = 3,000.
+
+- **A1 reproduced at R = 0.2λ.** Global radiated-power bound, tangential, χ = 10 + 0.01i,
+  d = 0.1λ (`runs/20261105T225028Z-x3d-ballgrid-R02b`, `runs/20261105T225031Z-x3d-ballrule-R02`):
+
+| Grid | Centroid rule (material slightly outside R) | Strict rule (inside R) |
+|---|---:|---:|
+| λ/12 | 17.99 | 9.26 |
+| λ/16 | 13.60 | 4.00 |
+| λ/20 | 6.38 | 5.57 |
+| λ/24 | 7.77 | 5.13 |
+
+  The paper reads 4.9 (4.4–5.4). The strict rule at λ/24 sits 5% above it, inside the reading
+  band; the two rules close in as the grid refines, with staircase wobble. The 5× gap at R = 0.5λ
+  and λ/16 came from the surface voxels nearest the dipole.
+- **First A2 signal at R = 0.2λ.** Per-component radiated-power bound, centroid rule: 6.55
+  (λ/16), 4.12 (λ/20), 4.60 (λ/24). The paper's best value there is 4.9 (global and shell
+  coincide at R = 0.2λ). Within discretization noise; the real test is R = 0.3λ, where the paper
+  reads 62 (global) and 20 (8 shells). `a2.sh` runs it with both rules at λ/20 and λ/24.
+
 ## Selective 3×3 rows
 
 `research/3d/select.py` starts from the per-component set. After each solve it scores every

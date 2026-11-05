@@ -142,3 +142,18 @@
 {"t":"2026-11-05T22:24:11Z","event":"bg-start","label":"gdual-A1b","seconds":0,"code":"f0b7aa384e5af5a0","threads":8,"cores":"0-7","status":"started","cmd":"python research/3d/global_dual.py runs/20261105T211017Z-x3d-a1-R05-tangential/instances/ball-R0.5-d0.1-r16-tangential-problem.npz --chi 10+0.01j --objective radiative "}
 {"t":"2026-11-05T22:24:26Z","event":"push","label":"-","seconds":0.44,"code":"3a7984bc5ae69a7b","threads":12,"cores":"8-15","status":"","cmd":""}
 {"t":"2026-11-05T22:24:27Z","event":"bg-start","label":"a1-inside","seconds":0,"code":"3a7984bc5ae69a7b","threads":12,"cores":"8-15","status":"started","cmd":"bash -c python\\ research/3d/ball.py\\ --R\\ 0.5\\ --d\\ 0.1\\ --res\\ 16\\ --orient\\ tangential\\ --chi\\ 10+0.01j\\ --rule\\ inside\\ --exact-trials\\ 0\\ \\&\\&\\ python\\ research/3d/global_dual.py\\ \\$RUN_DIR/instances/ball-R0.5-d0.1-r16-tangential-inside-problem.npz\\ --chi\\ 10+0.01j\\ --objective\\ radiative "}
+{"t":"2026-11-05T22:30:24Z","event":"pull","label":"-","seconds":0.45,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-05T22:30:28Z","event":"pull","label":"-","seconds":0.38,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-05T22:31:09Z","event":"push","label":"-","seconds":0.64,"code":"4220ae2f2f5a561d","threads":16,"cores":"16-31","status":"","cmd":""}
+{"t":"2026-11-05T22:31:10Z","event":"bg-start","label":"ballgrid-R02","seconds":0,"code":"4220ae2f2f5a561d","threads":16,"cores":"16-31","status":"started","cmd":"bash -c while\\ \\[\\ \\!\\ -f\\ runs/20261105T221627Z-x3d-select-L8/exit_code\\ \\]\\;\\ do\\ sleep\\ 20\\;\\ done\\;\\ bash\\ research/3d/ballgrid.sh\\ 0.2\\ 0.1\\ tangential\\ 10+0.01j\\ 0.3\\ 12\\ 16\\ 20\\ 24 "}
+{"t":"2026-11-05T22:49:40Z","event":"pull","label":"-","seconds":5.49,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-05T22:50:02Z","event":"pull","label":"-","seconds":0.38,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-05T22:50:28Z","event":"push","label":"-","seconds":0.43,"code":"f425f601c47af75a","threads":16,"cores":"16-31","status":"","cmd":""}
+{"t":"2026-11-05T22:50:30Z","event":"bg-start","label":"ballgrid-R02b","seconds":0,"code":"f425f601c47af75a","threads":16,"cores":"16-31","status":"started","cmd":"bash research/3d/ballgrid.sh 0.2 0.1 tangential 10+0.01j 0.3 16 20 24 "}
+{"t":"2026-11-05T22:50:31Z","event":"push","label":"-","seconds":0.43,"code":"ed6b5c1efceafcd4","threads":16,"cores":"0-15","status":"","cmd":""}
+{"t":"2026-11-05T22:50:32Z","event":"bg-start","label":"ballrule-R02","seconds":0,"code":"ed6b5c1efceafcd4","threads":16,"cores":"0-15","status":"started","cmd":"bash research/3d/ballrule.sh 0.2 0.1 tangential 10+0.01j 0.3 12 16 20 24 "}
+{"t":"2026-11-05T22:58:58Z","event":"pull","label":"-","seconds":1.04,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-05T22:59:46Z","event":"push","label":"-","seconds":0.43,"code":"bd5eeec40d3e6420","threads":16,"cores":"0-15","status":"","cmd":""}
+{"t":"2026-11-05T22:59:48Z","event":"bg-start","label":"a2-R03-inside","seconds":0,"code":"bd5eeec40d3e6420","threads":16,"cores":"0-15","status":"started","cmd":"bash research/3d/a2.sh 0.3 0.1 tangential 10+0.01j 0.3 inside 20 24 "}
+{"t":"2026-11-05T22:59:49Z","event":"push","label":"-","seconds":0.42,"code":"bd5eeec40d3e6420","threads":16,"cores":"16-31","status":"","cmd":""}
+{"t":"2026-11-05T22:59:50Z","event":"bg-start","label":"a2-R03-centroid","seconds":0,"code":"bd5eeec40d3e6420","threads":16,"cores":"16-31","status":"started","cmd":"bash research/3d/a2.sh 0.3 0.1 tangential 10+0.01j 0.3 centroid 20 24 "}
