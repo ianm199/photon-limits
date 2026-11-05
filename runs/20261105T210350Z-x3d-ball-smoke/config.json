@@ -1,0 +1,1 @@
+{"label":"ball-smoke","cmd":"python research/3d/ball.py --R 0.15 --d 0.1 --res 16 --orient radial --chi 10+0.01j 5+0.1j --exact-trials 2 ","threads":4,"cores":"12-15","predicted_s":120,"git_head":"40b07cb","code_sha256_16":"0f9fffe62fe15256","started":"2026-11-05T21:03:50Z"}

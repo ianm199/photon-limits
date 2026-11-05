@@ -1,0 +1,11 @@
+{"wall_s": 185.35, "case": "x2-build", "group": "+++", "Lc": 8, "res": 12, "dc": 2, "voxels": 512, "complex_unknowns": 1536, "fdfd_unknowns": 272976, "build_s": 144.41, "threads": "16", "margin_wl": 0.5, "resid": 1.5101445213028317e-15, "perturbed": 0, "problem": null, "factor_s": 71.43908142100008, "solve_s": 71.93340517300021, "fill": 359381488, "peak_gb": 5.924388885498047, "recip_relerr": 1.3331741950092342e-15, "asym_min_eig_rel": -5.88685146292713e-14}
+{"wall_s": 2216.238, "case": "x2-sets", "chi": "(5+0.1j)", "n": 3073, "m": {"comp": 3073, "full": 9217}, "theta": -0.0, "kappa": 220, "lambda_min_F_nu": 0.002110317098370943, "sets_s": 2030.89}
+{"wall_s": 2226.293, "case": "x2-exact", "chi": "(5+0.1j)", "design": "voxel", "eta_sdp": 1.5426618866078234, "eta_fdfd": 1.542661886607826, "eta_relerr": -1.7763568394002505e-15, "max_resid_comp": 3.0888975206094223e-16, "max_resid_full": 3.0888975206094223e-16}
+{"wall_s": 2226.293, "case": "x2-exact", "chi": "(5+0.1j)", "design": "anisotropic", "eta_sdp": 1.7806200557880851, "max_resid_comp": 4.992031469805577e-16, "max_resid_full": 0.02987557498311707}
+{"wall_s": 2254.58, "case": "x2-instance", "chi": "(5+0.1j)", "set": "comp", "m": 3073, "n": 3073}
+{"wall_s": 2327.704, "case": "x2-instance", "chi": "(5+0.1j)", "set": "full", "m": 9217, "n": 3073}
+{"wall_s": 2403.347, "case": "x2-sets", "chi": "(12+0.1j)", "n": 3073, "m": {"comp": 3073, "full": 9217}, "theta": -0.0, "kappa": 1000, "lambda_min_F_nu": 0.00035709787916041516, "sets_s": 75.64}
+{"wall_s": 2414.048, "case": "x2-exact", "chi": "(12+0.1j)", "design": "voxel", "eta_sdp": 2.3403484701471076, "eta_fdfd": 2.3403436224104, "eta_relerr": 2.071378177648242e-06, "max_resid_comp": 4.98144530086933e-16, "max_resid_full": 4.98144530086933e-16}
+{"wall_s": 2414.049, "case": "x2-exact", "chi": "(12+0.1j)", "design": "anisotropic", "eta_sdp": 1.7530201146218216, "max_resid_comp": 3.853327589137617e-16, "max_resid_full": 0.05975972050025944}
+{"wall_s": 2442.505, "case": "x2-instance", "chi": "(12+0.1j)", "set": "comp", "m": 3073, "n": 3073}
+{"wall_s": 2515.866, "case": "x2-instance", "chi": "(12+0.1j)", "set": "full", "m": 9217, "n": 3073}

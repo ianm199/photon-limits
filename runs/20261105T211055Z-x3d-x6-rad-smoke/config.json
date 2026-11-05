@@ -1,0 +1,1 @@
+{"label":"x6-rad-smoke","cmd":"python research/3d/x6.py runs/20261105T210350Z-x3d-ball-smoke/instances/ball-R0.15-d0.1-r16-radial-problem.npz --chi 10+0.01j --objective radiative --starts 2 --workers 2 --flips 200 --verify-fdfd ","threads":1,"cores":"30-31","predicted_s":120,"git_head":"40b07cb","code_sha256_16":"f48e7c03c0d66987","started":"2026-11-05T21:10:55Z"}

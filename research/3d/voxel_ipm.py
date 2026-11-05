@@ -101,6 +101,95 @@ class VoxelProblem(ldos_ipm.Problem):
         return M
 
 
+class AggProblem(ldos_ipm.Problem):
+    """Constraints that are sums of per-component constraints over groups of components:
+    one group for a global constraint, radial bins of voxels for shells. A is the N x g 0/1
+    membership matrix; every operator is the per-component one folded through A."""
+
+    def __init__(self, G, E, g, chi, rho_vac, A, eps=0.0):
+        super().__init__(G, E, g, chi, rho_vac, eps)
+        self.Agg = A
+        self.mc = A.shape[1]
+        self.m = 2 * self.mc + 1
+        bb = np.zeros(self.m)
+        bb[-1] = 1.0
+        self.b = bb
+
+    def A(self, H):
+        N = self.N
+        d = self.Agg.T @ np.einsum("jl,lj->j", self.K, H[:, :N])
+        return np.concatenate([d.real, d.imag, [H[N, N].real]])
+
+    def At(self, y):
+        N, mc = self.N, self.mc
+        gam = self.Agg @ (y[:mc] - 1j * y[mc:2 * mc])
+        Y = np.zeros((self.n, self.n), dtype=np.complex128)
+        Y[:N, :] = gam[:, None] * self.K
+        S = 0.5 * (Y + Y.conj().T)
+        S[N, N] += y[2 * mc]
+        return S
+
+    def schur(self, X, W):
+        N, K, KH, A, mc = self.N, self.K, self.KH, self.Agg, self.mc
+        P1, P2 = K @ X, K @ W
+        P3, P4 = P1 @ KH, P2 @ KH
+        f = lambda T: A.T @ T @ A  # noqa: E731
+        T1 = P1[:, :N] * P2[:, :N].T
+        T1a, T2a, T3a = f(T1), f(P3 * W[:N, :N].T), f(X[:N, :N] * P4.T)
+        T4a = T1a.conj().T
+        M = np.empty((2 * mc + 1, 2 * mc + 1))
+        M[:mc, :mc] = (T1a + T2a + T3a + T4a).real / 4
+        M[:mc, mc:2 * mc] = (-1j * T1a + 1j * T2a - 1j * T3a + 1j * T4a).real / 4
+        M[mc:2 * mc, :mc] = (-1j * T1a - 1j * T2a + 1j * T3a + 1j * T4a).real / 4
+        M[mc:2 * mc, mc:2 * mc] = (-T1a + T2a + T3a - T4a).real / 4
+        s = N
+        u = A.T @ (W[s, :N] * P1[:, s])
+        v = A.T @ (np.conj(P2[:, s]) * X[:N, s])
+        M[:mc, 2 * mc] = (u + v).real / 2
+        M[mc:2 * mc, 2 * mc] = (-1j * u + 1j * v).real / 2
+        M[2 * mc, :2 * mc] = M[:2 * mc, 2 * mc]
+        M[2 * mc, 2 * mc] = (X[s, s] * W[s, s]).real
+        return M
+
+
+def subtract_absorption(pr, alpha):
+    """Radiated power: the objective loses alpha |P_j|^2 per component (w^H C w form)."""
+    N = pr.N
+    pr.C[np.arange(N), np.arange(N)] -= alpha
+    pr.F0[np.arange(N), np.arange(N)] -= alpha
+
+
+def fast_direction(G, E, chi):
+    """build_g4.best_direction for large n, in complex Hermitian form with Lanczos: theta maximizes
+    lambda_min of the P block of -(cos t Herm(-i K) + sin t Herm(K)), then kappa minimizes
+    kappa / lambda_min of the full form plus kappa e_s e_s^H."""
+    import scipy.sparse.linalg as spla
+    N = G.shape[0]
+    KP = -G + np.eye(N) / chi
+    Hre, Him = 0.5 * (KP + KP.conj().T), 0.5 * (-1j * KP + (-1j * KP).conj().T)
+    lmin = lambda B: float(spla.eigsh(B, k=1, which="SA", tol=1e-8, return_eigenvectors=False)[0])  # noqa: E731
+    grid = np.linspace(-math.pi, math.pi, 25)[:-1]
+    q = [lmin(-(math.cos(t) * Him + math.sin(t) * Hre)) for t in grid]
+    th = float(round(grid[int(np.argmax(q))], 4))
+    n = N + 1
+    Kpad = np.zeros((n, n), dtype=np.complex128)
+    Kpad[:N, :N] = KP
+    Kpad[:N, N] = -E
+    Fre, Fim = 0.5 * (Kpad + Kpad.conj().T), 0.5 * (-1j * Kpad + (-1j * Kpad).conj().T)
+    base = -(math.cos(th) * Fim + math.sin(th) * Fre)
+    best = None
+    for k in 10.0 ** np.linspace(-4, 6, 21):
+        B = base.copy()
+        B[N, N] += k
+        lam = lmin(B)
+        if lam > 0 and (best is None or k / lam < best[0]):
+            best = (k / lam, k, lam)
+    kappa = float(f"{best[1]:.2g}")
+    B = base.copy()
+    B[N, N] += kappa
+    return th, kappa, lmin(B)
+
+
 def sdpa_y(y, pr, kappa, w_re, w_im):
     """Internal (Re all, Im all, t) to SDPA (Re_i, Im_i interleaved, then y_m); the normalization
     direction is -sum over the diagonal (a == b) constraints, as in build_g4."""
@@ -119,7 +208,11 @@ def main():
     ap.add_argument("problem")
     ap.add_argument("--chi", type=complex, required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--sets", choices=["comp", "full"], default="full")
+    ap.add_argument("--sets", choices=["comp", "full", "global", "shells"], default="full")
+    ap.add_argument("--shells", type=float, nargs="+", default=[0.6, 0.85, 0.87, 0.89, 0.91, 0.93, 0.95, 0.97],
+                    help="inner radii over R of the shells (2008.08168 Fig. 2); a core below the first is its own group")
+    ap.add_argument("--objective", choices=["total", "radiative"], default="total")
+    ap.add_argument("--certify", action="store_true", help="comp + total only: write a dense-ldos spec and certify")
     ap.add_argument("--eps", type=float, default=0.0)
     ap.add_argument("--tol", type=float, default=1e-10)
     ap.add_argument("--max-iter", type=int, default=150)
@@ -128,34 +221,88 @@ def main():
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     z = np.load(a.problem)
-    G, E, g, rho_vac = z["G"], z["E_i"], z["g_src"], float(z["rho_vac"])
-    V = int(z["nvox"])
+    G, E, g, rho_vac, scale = z["G"], z["E_i"], z["g_src"], float(z["rho_vac"]), float(z["scale"])
+    V, N = int(z["nvox"]), G.shape[0]
     chi = a.chi
-
-    class P:
-        pass
-    p = P()
-    p.G, p.E_i, p.g_src, p.rho_vac = G, E, g, rho_vac
-    _, Cs, n = ldos.sdp_data_sparse(p, chi)
-    tg = None if n < 800 else np.linspace(-0.3, 0.3, 13)
-    theta, kappa, lam, _ = best_direction(Cs, n, tg)
-    ai, bi = pairs(V, a.sets)
-    pr = VoxelProblem(G, E, g, chi, rho_vac, ai, bi, a.eps)
+    t0 = time.perf_counter()
+    theta = kappa = lam = None
+    if a.sets in ("comp", "full"):
+        if 2 * N + 1 < 800:
+            class P:
+                pass
+            p = P()
+            p.G, p.E_i, p.g_src, p.rho_vac = G, E, g, rho_vac
+            _, Cs, n = ldos.sdp_data_sparse(p, chi)
+            theta, kappa, lam, _ = best_direction(Cs, n, None)
+        else:
+            theta, kappa, lam = fast_direction(G, E, chi)
+        ai, bi = pairs(V, a.sets)
+        pr = VoxelProblem(G, E, g, chi, rho_vac, ai, bi, a.eps)
+    else:
+        if a.sets == "global":
+            grp = np.zeros(V, dtype=int)
+        else:
+            grp = np.searchsorted(np.array(sorted(a.shells)), np.asarray(z["vox_r"]), side="right")
+        used = np.unique(grp)
+        grp = np.searchsorted(used, grp)
+        Agg = np.zeros((N, len(used)))
+        Agg[np.arange(N), np.tile(grp, 3)] = 1.0
+        pr = AggProblem(G, E, g, chi, rho_vac, Agg, a.eps)
+    alpha = 0.0
+    if a.objective == "radiative":
+        h = float(z["h"])
+        alpha = 0.5 * 2 * math.pi * h**3 * chi.imag / abs(chi) ** 2 / (rho_vac * scale)
+        subtract_absorption(pr, alpha)
+    setup_s = time.perf_counter() - t0
     t = time.perf_counter()
     with open(os.path.join(a.out, "trace.jsonl"), "w") as log:
         X, y, S, hist = ldos_ipm.solve(pr, max_iter=a.max_iter, tol=a.tol, x0=a.x0, s0=a.s0, log=log)
     wall = time.perf_counter() - t
-    ys = sdpa_y(y, pr, kappa, math.sin(theta), math.cos(theta))
     # Rank of the primal: a rank-1 X means the relaxation is tight at this instance.
     ev = np.linalg.eigvalsh(0.5 * (X + X.conj().T))[::-1]
-    x_spectrum = [float(v / ev[0]) for v in ev[:8]]
-    np.savetxt(os.path.join(a.out, "y.txt"), ys, fmt="%.17g")
-    res = dict(problem=a.problem, chi=[chi.real, chi.imag], sets=a.sets, voxels=V, mc=pr.mc, m_sdpa=len(ys),
-               theta=theta, kappa=kappa, eps=a.eps, iters=len(hist), wall_s=round(wall, 2), final=hist[-1],
-               eta_dual_raw=1 + float(z["scale"]) * kappa * ys[-1], x_spectrum=x_spectrum,
-               x_rank_1e3=int((ev > 1e-3 * ev[0]).sum()))
+    res = dict(problem=a.problem, chi=[chi.real, chi.imag], sets=a.sets, objective=a.objective, alpha=alpha,
+               voxels=V, mc=pr.mc, theta=theta, kappa=kappa, lambda_min_F_nu=lam, eps=a.eps, iters=len(hist),
+               setup_s=round(setup_s, 2), wall_s=round(wall, 2), final=hist[-1],
+               eta_dual_raw=1 + scale * float(y[-1]), x_spectrum=[float(v / ev[0]) for v in ev[:8]],
+               x_rank_1e3=int((ev > 1e-3 * ev[0]).sum()), threads=os.environ.get("OMP_NUM_THREADS"))
+    if a.sets in ("comp", "full"):
+        ys = sdpa_y(y, pr, kappa, math.sin(theta), math.cos(theta))
+        np.savetxt(os.path.join(a.out, "y.txt"), ys, fmt="%.17g")
+    if a.certify and a.sets == "comp" and a.objective == "total":
+        res["certificate"] = certify_dense(a.out, G, E, g, chi, rho_vac, scale, theta, kappa, y, pr)
     json.dump(res, open(os.path.join(a.out, "result.json"), "w"), indent=1)
-    print(json.dumps({k: res[k] for k in ("sets", "voxels", "mc", "iters", "wall_s", "eta_dual_raw", "x_rank_1e3", "x_spectrum")}), flush=True)
+    print(json.dumps({k: res.get(k) for k in ("sets", "objective", "voxels", "mc", "iters", "wall_s", "eta_dual_raw",
+                                              "x_rank_1e3", "certificate")}), flush=True)
+
+
+def certify_dense(out, G, E, g, chi, rho_vac, scale, theta, kappa, y, pr):
+    """Write a dense-ldos-v1 spec and G file and run `certify dense-ldos` on the dense IPM's y."""
+    import hashlib
+    import subprocess
+    N = G.shape[0]
+    raw = np.ascontiguousarray(G, dtype="<c16").tobytes()
+    open(os.path.join(out, "G.c128"), "wb").write(raw)
+    spec = {"format": "dense-ldos-v1", "name": os.path.basename(out), "n_px": N,
+            "g_sha256": hashlib.sha256(raw).hexdigest(), "g_file": "G.c128",
+            "chi": {"re": chi.real, "im": chi.imag},
+            "incident_field": {"re": [float(v) for v in E.real], "im": [float(v) for v in E.imag]},
+            "source_coupling": {"re": [float(v) for v in g.real], "im": [float(v) for v in g.imag]},
+            "rho_vac": rho_vac,
+            "normalization": {"theta": theta, "w_re": math.sin(theta), "w_im": math.cos(theta), "kappa": kappa},
+            "sense": {"scale": scale, "offset": 1.0}, "identity_direction_index": 2 * N + 1,
+            "provenance": "research/3d/voxel_ipm.py"}
+    json.dump(spec, open(os.path.join(out, "spec.json"), "w"))
+    yd = ldos_ipm.sdpa_y(y, N, kappa, math.sin(theta), math.cos(theta))
+    np.save(os.path.join(out, "y_dense.npy"), yd)
+    cert = os.path.join(ROOT, "certifier", "target", "release", "certify")
+    subprocess.run([cert, "dense-ldos", "--spec", os.path.join(out, "spec.json"), "--g", os.path.join(out, "G.c128"),
+                    "--y", os.path.join(out, "y_dense.npy"), "--out", os.path.join(out, "certificate.json")],
+                   capture_output=True, text=True)
+    cp = os.path.join(out, "certificate.json")
+    if not os.path.exists(cp):
+        return None
+    cj = json.load(open(cp))
+    return {k: cj.get(k) for k in ("certified_physical_bound", "c_nu", "raw_objective", "delta")}
 
 
 if __name__ == "__main__":

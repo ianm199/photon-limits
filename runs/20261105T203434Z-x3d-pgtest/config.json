@@ -1,0 +1,1 @@
+{"label":"pgtest","cmd":"bash -c sleep\\ 2\\ \\&\\ sleep\\ 3\\;\\ echo\\ done ","threads":1,"cores":"0","predicted_s":null,"git_head":"460b839","code_sha256_16":"ffb4d48747bfac40","started":"2026-11-05T20:34:34Z"}

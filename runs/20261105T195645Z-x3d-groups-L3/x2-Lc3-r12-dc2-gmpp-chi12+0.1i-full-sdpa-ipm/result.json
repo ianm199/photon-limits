@@ -1,0 +1,28 @@
+{
+ "sdpa": "/workspace/jobs/20261105T195645Z-groups-L3/runs/20261105T195645Z-x3d-groups-L3/instances/x2-Lc3-r12-dc2-gmpp-chi12+0.1i-full.dat-s",
+ "n": 163,
+ "m": 487,
+ "n_lp": 0,
+ "rank2": 972,
+ "dense": 1,
+ "eps": 0.0,
+ "fix_zero": [],
+ "read_s": 0.2,
+ "iters": 21,
+ "wall_s": 0.7,
+ "final": {
+  "it": 20,
+  "pobj": 18.97030366714737,
+  "dobj": 18.970303703848156,
+  "pinf": 2.637028122052636e-10,
+  "dinf": 2.41780784337964e-16,
+  "gap": 9.424810984657102e-10,
+  "mu": 2.2409515507840393e-10,
+  "wall": 0.54,
+  "stop": "converged"
+ },
+ "dual_raw": 18.970303703848156,
+ "primal_unshifted": 18.97030366714737,
+ "trace_X": 424.60426248113265,
+ "y_sha256": "c05ee17849bfe74a10fdd388a6f59618c02b1e4884c11a29027f183c2ec41c77"
+}

@@ -1,0 +1,19 @@
+{"wall_s": 0.097, "case": "x6-progress", "start": 0, "beta": 1, "eta_projected": 3.2087800522424463, "seconds": 0.1}
+{"wall_s": 0.102, "case": "x6-progress", "start": 0, "beta": 2, "eta_projected": 3.2087800522424463, "seconds": 0.1}
+{"wall_s": 0.107, "case": "x6-progress", "start": 0, "beta": 4, "eta_projected": 3.2087800522424463, "seconds": 0.1}
+{"wall_s": 0.112, "case": "x6-progress", "start": 0, "beta": 8, "eta_projected": 3.2087800522424463, "seconds": 0.1}
+{"wall_s": 0.114, "case": "x6-progress", "start": 0, "beta": 16, "eta_projected": 3.2087800522424463, "seconds": 0.1}
+{"wall_s": 0.112, "case": "x6-progress", "start": 1, "beta": 1, "eta_projected": 3.2023517925488445, "seconds": 0.1}
+{"wall_s": 0.117, "case": "x6-progress", "start": 1, "beta": 2, "eta_projected": 3.2023517925488445, "seconds": 0.1}
+{"wall_s": 0.119, "case": "x6-progress", "start": 0, "beta": 32, "eta_projected": 3.2087800522424463, "seconds": 0.1}
+{"wall_s": 0.122, "case": "x6-progress", "start": 1, "beta": 4, "eta_projected": 3.2023517925488445, "seconds": 0.1}
+{"wall_s": 0.124, "case": "x6-progress", "start": 0, "beta": 64, "eta_projected": 3.2087800522424463, "seconds": 0.1}
+{"wall_s": 0.126, "case": "x6-progress", "start": 0, "beta": 128, "eta_projected": 3.2087800522424463, "seconds": 0.1}
+{"wall_s": 0.127, "case": "x6-progress", "start": 1, "beta": 8, "eta_projected": 3.2023517925488445, "seconds": 0.1}
+{"wall_s": 0.129, "case": "x6-progress", "start": 1, "beta": 16, "eta_projected": 3.2023517925488445, "seconds": 0.1}
+{"wall_s": 0.134, "case": "x6-progress", "start": 1, "beta": 32, "eta_projected": 3.2023517925488445, "seconds": 0.1}
+{"wall_s": 0.136, "case": "x6-progress", "start": 1, "beta": 64, "eta_projected": 3.2023517925488445, "seconds": 0.1}
+{"wall_s": 0.141, "case": "x6-progress", "start": 1, "beta": 128, "eta_projected": 3.2023517925488445, "seconds": 0.1}
+{"wall_s": 0.252, "case": "x6-start", "problem": "ball-R0.15-d0.1-r16-radial-problem.npz", "chi": "(10+0.01j)", "start": 0, "eta_projected": 3.2087800522424463, "eta_binary": 3.2087800522424463, "fill": 0.6666666666666666, "flip_evals": 57, "seconds": 0.24}
+{"wall_s": 0.259, "case": "x6-start", "problem": "ball-R0.15-d0.1-r16-radial-problem.npz", "chi": "(10+0.01j)", "start": 1, "eta_projected": 3.2023517925488445, "eta_binary": 3.2087800522424463, "fill": 0.6666666666666666, "flip_evals": 58, "seconds": 0.24}
+{"wall_s": 197.154, "case": "x6-best", "problem": "ball-R0.15-d0.1-r16-radial-problem.npz", "chi": "(10+0.01j)", "eta": 3.2087800522424463, "mask": "001001000100011111110110011110111111111010111011111110110", "eta_fdfd": 3.2087800522424526, "eta_relerr": -1.887379141862766e-15}

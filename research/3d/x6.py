@@ -40,21 +40,27 @@ def emit(rec):
 
 
 class Model:
-    def __init__(self, z, chi):
+    def __init__(self, z, chi, objective="total"):
         self.G, self.E_i, self.g = z["G"], z["E_i"], z["g_src"]
         self.V = int(z["nvox"])
         self.N = self.G.shape[0]
         self.chi = chi
         self.c = -0.5 * float(z["scale"]) / float(z["rho_vac"])
+        # Radiated power drops beta sum |P|^2 (absorption in the material), beta = scale * alpha.
+        self.beta = 0.0
+        if objective == "radiative":
+            h = float(z["h"])
+            self.beta = 0.5 * 2 * np.pi * h**3 * chi.imag / abs(chi) ** 2 / float(z["rho_vac"])
 
     def eta_grad(self, rho):
         d = self.chi * np.tile(rho, 3)
         A = np.eye(self.N) - d[:, None] * self.G
         P = np.linalg.solve(A, d * self.E_i)
-        eta = 1 + self.c * float(np.real(self.g @ P))
+        eta = 1 + self.c * float(np.real(self.g @ P)) - self.beta * float(np.sum(np.abs(P) ** 2))
         E = self.E_i + self.G @ P
-        lam = np.linalg.solve(A.T, self.g)
-        gc = self.c * np.real(self.chi * lam * E)
+        # One adjoint for both terms: A^T nu = c g - 2 beta conj(P), d eta / d rho_j = Re(nu_j chi E_j).
+        nu = np.linalg.solve(A.T, self.c * self.g - 2 * self.beta * np.conj(P))
+        gc = np.real(self.chi * nu * E)
         return eta, gc.reshape(3, self.V).sum(axis=0)
 
 
@@ -65,7 +71,7 @@ def project(x, beta):
     return y, dy
 
 
-def run_start(model, theta, stage_iter):
+def run_start(model, theta, stage_iter, progress=None):
     for beta in BETAS:
         def fun(th):
             rho, dr = project(th, beta)
@@ -74,6 +80,8 @@ def run_start(model, theta, stage_iter):
         r = minimize(fun, theta, jac=True, method="L-BFGS-B", bounds=[(0, 1)] * len(theta),
                      options={"maxiter": stage_iter})
         theta = r.x
+        if progress:
+            progress(beta, -r.fun)
     return theta
 
 
@@ -101,10 +109,12 @@ def flip_polish(model, mask, budget):
 
 def _start(job):
     """One start in a worker process: (k, theta0) -> record and mask."""
-    z, chi, k, theta0, stage_iter, flips = job
-    model = Model(z, chi)
+    z, chi, k, theta0, stage_iter, flips, objective = job
+    model = Model(z, chi, objective)
     t = time.perf_counter()
-    theta = run_start(model, theta0, stage_iter)
+    theta = run_start(model, theta0, stage_iter,
+                      lambda b, e: emit({"case": "x6-progress", "start": k, "beta": b, "eta_projected": e,
+                                         "seconds": round(time.perf_counter() - t, 1)}))
     grey, _ = model.eta_grad(project(theta, BETAS[-1])[0])
     mask, eta, evals = flip_polish(model, theta > 0.5, flips)
     return dict(start=k, eta_projected=grey, eta_binary=eta, fill=float(mask.mean()), flip_evals=evals,
@@ -119,6 +129,7 @@ def main():
     ap.add_argument("--stage-iter", type=int, default=60)
     ap.add_argument("--flips", type=int, default=2000)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--objective", choices=["total", "radiative"], default="total")
     ap.add_argument("--workers", type=int, default=8, help="parallel starts; run with THREADS=1")
     ap.add_argument("--verify-fdfd", action="store_true")
     a = ap.parse_args()
@@ -127,8 +138,8 @@ def main():
     for chi in a.chi:
         V = int(z["nvox"])
         thetas = [np.full(V, 0.5)] + [rng.random(V) for _ in range(a.starts - 1)]
-        zd = {k: z[k] for k in ("G", "E_i", "g_src", "nvox", "scale", "rho_vac")}
-        jobs = [(zd, chi, k, th, a.stage_iter, a.flips) for k, th in enumerate(thetas)]
+        zd = {k: z[k] for k in ("G", "E_i", "g_src", "nvox", "scale", "rho_vac", "h")}
+        jobs = [(zd, chi, k, th, a.stage_iter, a.flips, a.objective) for k, th in enumerate(thetas)]
         best = None
         with mp.get_context("fork").Pool(a.workers) as pool:
             for rec, mask in pool.imap_unordered(_start, jobs):
@@ -144,7 +155,10 @@ def main():
             chi_vec = np.zeros(M0.shape[0], dtype=np.complex128)
             chi_vec[z["idx"][np.tile(best[1], 3)]] = chi
             f = L.Factor(L.material_operator(M0, chi_vec), "mkl")
-            rho, _ = L.point_source_ldos(f, dims, h, int(z["s"]))
+            rho, Ef = L.point_source_ldos(f, dims, h, int(z["s"]))
+            if a.objective == "radiative":
+                # Radiated = source power - absorption in the material, from the FDFD field.
+                rho -= 0.5 * L.OMEGA * h**3 * chi.imag * float(np.sum(np.abs(Ef[z["idx"][np.tile(best[1], 3)]]) ** 2))
             rec["eta_fdfd"] = rho / float(z["rho_vac_unscaled"])
             rec["eta_relerr"] = best[0] / rec["eta_fdfd"] - 1
         emit(rec)

@@ -1,0 +1,8 @@
+{"sets": "global", "objective": "total", "voxels": 57, "mc": 1, "iters": 24, "wall_s": 1.32, "eta_dual_raw": 4.889428440269533, "x_rank_1e3": 2, "certificate": null}
+{"sets": "shells", "objective": "total", "voxels": 57, "mc": 7, "iters": 27, "wall_s": 1.69, "eta_dual_raw": 4.851266669206259, "x_rank_1e3": 2, "certificate": null}
+{"sets": "comp", "objective": "total", "voxels": 57, "mc": 171, "iters": 28, "wall_s": 1.4, "eta_dual_raw": 3.8350961286247682, "x_rank_1e3": 4, "certificate": {"certified_physical_bound": 3.8350991274512714, "c_nu": 9.600000000000001, "raw_objective": 63.05208844650557, "delta": 5.6546239272694385e-11}}
+{"sets": "full", "objective": "total", "voxels": 57, "mc": 513, "iters": 31, "wall_s": 2.39, "eta_dual_raw": 3.2376960453759853, "x_rank_1e3": 6, "certificate": null}
+{"sets": "global", "objective": "radiative", "voxels": 57, "mc": 1, "iters": 28, "wall_s": 2.06, "eta_dual_raw": 4.8733507919911805, "x_rank_1e3": 2, "certificate": null}
+{"sets": "shells", "objective": "radiative", "voxels": 57, "mc": 7, "iters": 26, "wall_s": 2.89, "eta_dual_raw": 4.835523375453284, "x_rank_1e3": 2, "certificate": null}
+{"sets": "comp", "objective": "radiative", "voxels": 57, "mc": 171, "iters": 28, "wall_s": 1.48, "eta_dual_raw": 3.8302880466944655, "x_rank_1e3": 4, "certificate": null}
+{"sets": "full", "objective": "radiative", "voxels": 57, "mc": 513, "iters": 30, "wall_s": 2.03, "eta_dual_raw": 3.2353531936833084, "x_rank_1e3": 6, "certificate": null}

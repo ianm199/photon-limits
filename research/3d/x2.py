@@ -71,6 +71,12 @@ def build(Lc, res, dc, margin_wl, npml, batch=256, group="+++"):
         return L.unknown(dims, c, *w)
     idx = np.array([comp(c, v) for c in range(3) for v in vox])
     s = L.unknown(dims, 2, x0 + Lc // 2, y0 + Lc // 2, z0 + Lc - 1 + dc)
+    return green_problem(dims, h, npml, idx, s, len(vox), batch)
+
+
+def green_problem(dims, h, npml, idx, s, nvox, batch=256):
+    """G0 on the design unknowns idx, the source coupling and incident field for a unit dipole
+    on unknown s, normalized so max |E_i| = 1 on the design (scale is the source amplitude)."""
     t = time.perf_counter()
     M0 = L.vacuum_operator(dims, h, npml)
     f0 = L.Factor(M0, "mkl")
@@ -97,7 +103,7 @@ def build(Lc, res, dc, margin_wl, npml, batch=256, group="+++"):
     p.E_i = E_i * p.scale
     p.rho_vac = -0.5 * float(np.real(E_src)) * p.scale**2
     p.rho_vac_unscaled = -0.5 * float(np.real(E_src))
-    p.dims, p.h, p.idx, p.s, p.M0, p.f0, p.nvox = dims, h, idx, s, M0, f0, len(vox)
+    p.dims, p.h, p.idx, p.s, p.M0, p.f0, p.nvox = dims, h, idx, s, M0, f0, nvox
     p.resid, p.perturbed = resid, f0.perturbed
     p.factor_s, p.solve_s, p.fill, p.peak_gb = f0.factor_s, f0.solve_s, f0.fill, (f0.peak_kb or 0) / 2**20
     p.build_s = time.perf_counter() - t

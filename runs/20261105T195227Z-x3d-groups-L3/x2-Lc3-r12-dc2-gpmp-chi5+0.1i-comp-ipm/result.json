@@ -1,0 +1,32 @@
+{
+ "spec": "/workspace/jobs/20261105T195227Z-groups-L3/runs/20261105T195227Z-x3d-groups-L3/x2-Lc3-r12-dc2-gpmp-chi5+0.1i-comp.spec.json",
+ "device": "cpu",
+ "N": 81,
+ "eps": 0.0,
+ "iters": 23,
+ "gop": "dense",
+ "wall_s": 0.1,
+ "final": {
+  "it": 22,
+  "pobj": 11.434737304726168,
+  "dobj": 11.434737310572388,
+  "pinf": 2.6956646589275532e-11,
+  "dinf": 5.0672472176049904e-17,
+  "gap": 2.449245156301645e-10,
+  "mu": 6.825911110054887e-11,
+  "wall": 0.08,
+  "rd_err": 5.0672472176049904e-17,
+  "stop": "converged"
+ },
+ "eta_dual_raw": 2.0841455218006493,
+ "eta_primal": 2.0841455212463598,
+ "trace_X": 27.820088111509534,
+ "mirror": false,
+ "y_sha256": "7ec8e19c62489d72bf300f36cb7afa911132033681b6f5da45e1b87d487a6d9c",
+ "env": {
+  "solver_sha256": "fd3f7cb89d395bda",
+  "host": "ip-172-31-11-43",
+  "numpy": "2.5.4",
+  "device": "cpu"
+ }
+}

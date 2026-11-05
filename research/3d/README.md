@@ -80,6 +80,36 @@ Sources: `runs/20261105T191025Z-x3d-x3-L4`, `runs/20261105T191207Z-x3d-x3-L5`,
 \* margin 0.25λ (`runs/20261105T1840Z-x3d-x2-sweep`); the margin moves the χ = 5 values by 1.5e-5.
 Sources: `runs/20261105T185040Z-x3d-x2-L3-t1`, `runs/20261105T185436Z-x3d-x6-L3`.
 
+**512 voxels (Lc = 8, h = λ/12, dc = 2, margin 0.5λ)**, `runs/20261105T195712Z-x3d-scale-L8`:
+χ = 5 + 0.1i certified per component 8.13673 and full 3×3 **6.08525** (raw dual 6.08465,
+R = 220). The voxel IPM took 255 s, 56 iterations, on 16 cores; the G build took 144 s and
+6 GB. λ₂/λ₁ of X is 0.24, so this instance should show a real gap to the best design.
+
+**512 voxels, design floor and χ = 12.** Best design at χ = 5: 4.2539 (16 starts, spread
+4.107–4.254), against the 6.08525 ceiling: a 43% gap. The gap at χ = 5 grows with size: 0.03%,
+0.9%, 5.8%, 43% for 27, 64, 125, 512 voxels. χ = 12 certified: per component 92.498, full 3×3
+54.486. Sources: `runs/20261105T205203Z-x3d-x6-L8`, `runs/20261105T195712Z-x3d-scale-L8`.
+
+## Phase A: the 2008.08168 ball
+
+`research/3d/ball.py` builds a voxelized ball with the dipole d above its surface (radial: an
+Ez node; tangential: an Ex node). `voxel_ipm.py` adds the global and shell constraint sets
+(sums of per-component constraints over all voxels, or over radial bins of voxel centroids) and
+the radiated-power objective (total minus absorption, `--objective radiative`). X6 takes the same
+objective.
+
+Checks on a small ball (R = 0.15λ, d = 0.1λ, λ/16, 57 voxels, χ = 10 + 0.01i,
+`runs/20261105T210350Z-x3d-ball-smoke`, `runs/*-x3d-ball-sets`):
+- Total and radiated enhancement of random designs match independent FDFD solves to 1e-15. The
+  FDFD side computes radiated power from the field's absorption, so the absorption weight is
+  checked independently.
+- The ordering holds: global 4.889 ≥ shells 4.851 ≥ per component 3.835 (certified 3.83510)
+  ≥ full 3×3 3.238 (total). Radiated sits just below total for each set.
+- Radiated-power bracket: full 3×3 ceiling 3.2354, best design 3.2088 (FDFD re-score to 2e-15).
+
+The paper's shells are 0.02R thick, thinner than a voxel at λ/16, so on our grid the shell set
+is the paper's shells as the grid resolves them. The global set reproduces cleanly.
+
 ## The full 3×3 set in the structured IPM
 
 `research/3d/voxel_ipm.py` runs ipm/ldos_ipm.py with constraint i as an index pair (a, b):

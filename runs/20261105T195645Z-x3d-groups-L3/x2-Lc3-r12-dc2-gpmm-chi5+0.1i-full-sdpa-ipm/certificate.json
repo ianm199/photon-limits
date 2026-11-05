@@ -1,0 +1,63 @@
+{
+  "block_sizes": [
+    163
+  ],
+  "blocks": [
+    {
+      "block": 1,
+      "corrected_lambda_min_lower_bound": 1.1863776013257303e-9,
+      "corrected_weyl_lower_bound": 6.621180584177722e-10,
+      "d_lower_bound": 0.0692564765360547,
+      "lambda_min_estimate": 1.884636638133231e-14,
+      "lambda_min_lower_bound": -7.585028292059084e-13,
+      "method": "dense: faer eigvalsh estimate + faer LLT witness + verified residual",
+      "proof_slack": 7.773491955872408e-13,
+      "size": 163
+    }
+  ],
+  "c_nu": 6.300000000000001,
+  "certified_objective": 0.70426653241778015,
+  "certified_physical_bound": 1.1882344037028206,
+  "certifier": {
+    "name": "certify",
+    "source_sha256": "68afc945965b08137abc0c63fe7e4394a61189de752ef9e43bcd8d06b7eaa5d7",
+    "version": "0.1.0"
+  },
+  "correction": {
+    "applied": true,
+    "attempts": 1,
+    "objective_increase": 6.029937624218997e-8,
+    "t": 9.571329562252373e-9,
+    "y_nu_corrected": 0.11178833847901269,
+    "y_nu_raw": 0.11178832890768313
+  },
+  "d": 0.0692564765360547,
+  "delta": 7.585028292059084e-13,
+  "identity_direction_index": 487,
+  "inputs": {
+    "meta_sha256": "298de410827d98f350f3cdbe159eda9b4896a3ae56703a8c16044f0f1b3194de",
+    "sdpa_sha256": "d381bfeee6abcdff8066c4577f5268b9e0e8400b1a956dbe2179d95107ef92f5",
+    "y_sha256": "ecc61a990c8946ad0138fdd2eaa841e3a5576330768255ef08be69766cea1bc4"
+  },
+  "lambda_min_estimate": 1.884636638133231e-14,
+  "lambda_min_lower_bound": -7.585028292059084e-13,
+  "m": 487,
+  "method": "lambda_min lower bounds from Cholesky witnesses with recomputed residuals; correction y' = y + t e_nu with t from Weyl's inequality; F(y') re-verified directly",
+  "physical_bound_direction": "upper",
+  "r_dependence": {
+    "c_nu_y_nu": 0.70426653241778015,
+    "note": "c_nu * y_nu != 0. If row nu is a redundant trace bound, the bound holds without row nu only if c_nu bounds tr(F_nu X) there (--trace-dual proves it). If row nu is a constraint of the problem, set identity_direction_role to \"constraint\"",
+    "r_free": false,
+    "row_nu_role": "undeclared",
+    "trace_bound": {
+      "status": "not checked"
+    }
+  },
+  "raw_objective": 0.7042664721184039,
+  "rigor": "rigorous: IEEE 754 binary64 round-to-nearest; every bound is checked by an exact residual computation and exact rational arithmetic (see README.md, Guarantee)",
+  "sense": {
+    "offset": "1.0",
+    "scale": "0.26727722394617126"
+  },
+  "status": "certified"
+}

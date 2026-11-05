@@ -1,0 +1,43 @@
+{
+ "problem": "runs/20261105T210350Z-x3d-ball-smoke/instances/ball-R0.15-d0.1-r16-radial-problem.npz",
+ "chi": [
+  10.0,
+  0.01
+ ],
+ "sets": "shells",
+ "objective": "total",
+ "alpha": 0.0,
+ "voxels": 57,
+ "mc": 7,
+ "theta": null,
+ "kappa": null,
+ "lambda_min_F_nu": null,
+ "eps": 0.0,
+ "iters": 27,
+ "setup_s": 0.0,
+ "wall_s": 1.69,
+ "final": {
+  "it": 26,
+  "pobj": 85.65156017157602,
+  "dobj": 85.65156017325688,
+  "pinf": 1.886390313873469e-12,
+  "dinf": 4.440694101446046e-16,
+  "gap": 9.755249309183503e-12,
+  "mu": 9.979911599964518e-12,
+  "wall": 1.69,
+  "stop": "converged"
+ },
+ "eta_dual_raw": 4.851266669206259,
+ "x_spectrum": [
+  1.0,
+  0.18697637150437416,
+  8.129805430233048e-13,
+  5.792591969724078e-13,
+  9.717969557665262e-14,
+  9.399738437589363e-14,
+  8.973223962973342e-14,
+  8.302987338804711e-14
+ ],
+ "x_rank_1e3": 2,
+ "threads": "4"
+}
