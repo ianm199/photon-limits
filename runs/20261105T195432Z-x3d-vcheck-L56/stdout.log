@@ -1,0 +1,6 @@
+{"sets": "comp", "voxels": 125, "mc": 375, "iters": 37, "wall_s": 11.61, "eta_dual_raw": 1.1852364214893956}
+{"sets": "full", "voxels": 125, "mc": 1125, "iters": 37, "wall_s": 13.33, "eta_dual_raw": 1.161755765206735}
+certified full 1.1617558149439187 R 27.0
+{"sets": "comp", "voxels": 216, "mc": 648, "iters": 37, "wall_s": 20.01, "eta_dual_raw": 1.165290858393246}
+{"sets": "full", "voxels": 216, "mc": 1944, "iters": 52, "wall_s": 38.05, "eta_dual_raw": 1.1433960415299365}
+certified full 1.1433962888398175 R 67.0

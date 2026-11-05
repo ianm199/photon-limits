@@ -53,7 +53,7 @@ class Prob:
     pass
 
 
-def build(Lc, res, dc, margin_wl, npml, batch=256):
+def build(Lc, res, dc, margin_wl, npml, batch=256, group="+++"):
     h = 1.0 / res
     mg = int(round(margin_wl / h))
     pad = mg + npml
@@ -61,7 +61,15 @@ def build(Lc, res, dc, margin_wl, npml, batch=256):
     x0 = y0 = z0 = pad
     vox = [(x0 + i, y0 + j, z0 + k) for i in range(Lc) for j in range(Lc) for k in range(Lc)]
     # Component-major design order: all Ex, then all Ey, then all Ez, voxel order within each.
-    idx = np.array([L.unknown(dims, c, *v) for c in range(3) for v in vox])
+    # group picks, per axis, which of the two Yee edges along that axis at the voxel's corner
+    # belongs to the voxel: '+' the edge at +h/2 (index i), '-' the edge at -h/2 (index i - 1).
+    back = [1 if g == "-" else 0 for g in group]
+
+    def comp(c, v):
+        w = list(v)
+        w[c] -= back[c]
+        return L.unknown(dims, c, *w)
+    idx = np.array([comp(c, v) for c in range(3) for v in vox])
     s = L.unknown(dims, 2, x0 + Lc // 2, y0 + Lc // 2, z0 + Lc - 1 + dc)
     t = time.perf_counter()
     M0 = L.vacuum_operator(dims, h, npml)
@@ -203,7 +211,8 @@ def write_instance(p, chi, F0, Cs, n, name, Cl, theta, kappa, lam, Fnu, args, ou
 
 
 def name_of(args, chi, setname):
-    return f"x2-Lc{args.Lc}-r{args.res}-dc{args.dc}-chi{chi.real:g}+{chi.imag:g}i-{setname}"
+    g = "" if args.group == "+++" else "-g" + args.group.replace("+", "p").replace("-", "m")
+    return f"x2-Lc{args.Lc}-r{args.res}-dc{args.dc}{g}-chi{chi.real:g}+{chi.imag:g}i-{setname}"
 
 
 def solve_and_certify(dat, args):
@@ -241,6 +250,7 @@ def solve_and_certify(dat, args):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--Lc", type=int, required=True)
+    ap.add_argument("--group", default="+++", help="Yee edge grouping per axis, e.g. +-+ (see build)")
     ap.add_argument("--problem", help="load a saved problem .npz instead of building G (skips the FDFD exactness check)")
     ap.add_argument("--res", type=int, default=12)
     ap.add_argument("--dc", type=int, default=2)
@@ -260,13 +270,13 @@ def main():
         p = load(args.problem)
         args.exact_trials = 0
     else:
-        p = build(args.Lc, args.res, args.dc, args.margin, args.npml)
+        p = build(args.Lc, args.res, args.dc, args.margin, args.npml, group=args.group)
     G = p.G
     if not args.problem:
-        np.savez(os.path.join(outdir, f"x2-Lc{args.Lc}-r{args.res}-dc{args.dc}-problem.npz"), G=G, E_i=p.E_i,
+        np.savez(os.path.join(outdir, name_of(args, 0j, "x")[: -len("-chi0+0i-x")] + "-problem.npz"), G=G, E_i=p.E_i,
              g_src=p.g_src, scale=p.scale, rho_vac=p.rho_vac, rho_vac_unscaled=p.rho_vac_unscaled,
              idx=p.idx, s=p.s, dims=np.array(p.dims), h=p.h, nvox=p.nvox, npml=args.npml)
-    emit({"case": "x2-build", "Lc": args.Lc, "res": args.res, "dc": args.dc, "voxels": p.nvox,
+    emit({"case": "x2-build", "group": args.group, "Lc": args.Lc, "res": args.res, "dc": args.dc, "voxels": p.nvox,
           "complex_unknowns": G.shape[0], "fdfd_unknowns": p.M0.shape[0] if p.M0 is not None else None, "build_s": round(getattr(p, "build_s", 0.0), 2),
           "threads": os.environ.get("OMP_NUM_THREADS"), "margin_wl": args.margin, "resid": getattr(p, "resid", None),
           "perturbed": p.perturbed if not args.problem else None, "problem": args.problem,

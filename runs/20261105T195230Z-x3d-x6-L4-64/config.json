@@ -1,0 +1,1 @@
+{"label":"x6-L4-64","cmd":"python research/3d/x6.py runs/20261105T185426Z-x3d-x2-L4-csdp/instances/x2-Lc4-r12-dc2-problem.npz --chi 12+0.1j --starts 64 --workers 16 --seed 7 --verify-fdfd ","threads":1,"cores":"16-31","predicted_s":600,"git_head":"08a207c","code_sha256_16":"1d300561cd3126f2","started":"2026-11-05T19:52:30Z"}

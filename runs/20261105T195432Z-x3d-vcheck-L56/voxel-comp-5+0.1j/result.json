@@ -1,0 +1,28 @@
+{
+ "problem": "runs/20261105T192338Z-x3d-refine-46/instances/x2-Lc6-r24-dc6-problem.npz",
+ "chi": [
+  5.0,
+  0.1
+ ],
+ "sets": "comp",
+ "voxels": 216,
+ "mc": 648,
+ "m_sdpa": 1297,
+ "theta": -0.35,
+ "kappa": 67,
+ "eps": 0.0,
+ "iters": 37,
+ "wall_s": 20.01,
+ "final": {
+  "it": 36,
+  "pobj": 0.5258983622988861,
+  "dobj": 0.525898362491822,
+  "pinf": 3.985364507517852e-12,
+  "dinf": 9.477393111510552e-18,
+  "gap": 9.403265301862177e-11,
+  "mu": 2.9660751710625613e-13,
+  "wall": 20.01,
+  "stop": "converged"
+ },
+ "eta_dual_raw": 1.165290858393246
+}

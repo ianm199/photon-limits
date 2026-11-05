@@ -31,8 +31,22 @@ Larger cubes, same grid and dipole distance (h = λ/12, dc = 2), margin 0.5λ:
 | 5 | 5 + 0.1i | 2.72935 | 2.25982 | 2.13684 | 5.8% |
 | 5 | 12 + 0.1i | 35.0904 | 20.1812 | 8.08488 | 150% |
 
-At χ = 12 the gap is either a loose relaxation or an optimizer stuck in local optima (16
-starts). More starts and pair flips decide which.
+**At χ = 12 the gap is mostly the relaxation, not the optimizer (confidence 0.8).**
+- 64 starts at Lc = 4 reach 3.2002, 1.4% above the 16-start floor; the top five starts
+  all sit at 3.15–3.20 (`runs/20261105T195230Z-x3d-x6-L4-64`).
+- The primal X of the full 3×3 relaxation is far from rank 1 exactly where the gap is
+  large (`research/3d/voxel_ipm.py`, `runs/20261105T195457Z-x3d-xrank`):
+
+| Instance | Gap to best design | λ₂/λ₁ of X | Eigenvalues above 1e-3 λ₁ |
+|---|---:|---:|---:|
+| Lc 3, χ 5 | 0.03% | 0.006 | 2 |
+| Lc 4, χ 5 | 0.94% | 0.094 | 5 |
+| Lc 5, χ 5 | 5.8% | 0.118 | 9 |
+| Lc 3, χ 12 | 13.9% | 0.246 | 8 |
+| Lc 4, χ 12 | 112% | 0.488 | 11 |
+| Lc 5, χ 12 | about 150% | 0.459 | 11 |
+
+So a tighter 3D bound at high index needs constraints beyond the per-voxel block.
 
 **Grid refinement of one instance** (`refine.sh`): a 0.25λ cube with the z-dipole Lc cells
 above it, h = λ/(4 Lc). Ceilings certified; floors from X6, re-scored by FDFD to 1e-15.
@@ -65,6 +79,17 @@ Sources: `runs/20261105T191025Z-x3d-x3-L4`, `runs/20261105T191207Z-x3d-x3-L5`,
 
 \* margin 0.25λ (`runs/20261105T1840Z-x3d-x2-sweep`); the margin moves the χ = 5 values by 1.5e-5.
 Sources: `runs/20261105T185040Z-x3d-x2-L3-t1`, `runs/20261105T185436Z-x3d-x6-L3`.
+
+## The full 3×3 set in the structured IPM
+
+`research/3d/voxel_ipm.py` runs ipm/ldos_ipm.py with constraint i as an index pair (a, b):
+row b of K conjugated at index a. Every Schur term is the per-component term gathered at
+those pairs, so the iteration is unchanged and the Schur matrix is (2·9V + 1)². It writes y
+in X2's SDPA order, so `certify --sdpa` checks it with no certifier change.
+
+- Lc = 3, λ/12, χ = 5: certified 1.249725318 vs `sdpa_ipm` 1.249725321, 7.4 s vs 16 s.
+- Lc = 5, λ/12: 17.6 s vs 37.6 s.
+- The per-component set reproduces the dense IPM.
 
 ## Loop audits
 

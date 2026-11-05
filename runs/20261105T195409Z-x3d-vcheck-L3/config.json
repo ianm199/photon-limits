@@ -1,0 +1,1 @@
+{"label":"vcheck-L3","cmd":"bash research/3d/vcheck.sh runs/20261105T192336Z-x3d-refine-35/instances/x2-Lc3-r12-dc3-problem.npz runs/20261105T192336Z-x3d-refine-35/instances/x2-Lc3-r12-dc3-chi5+0.1i 5+0.1j ","threads":8,"cores":"16-23","predicted_s":120,"git_head":"08a207c","code_sha256_16":"fe462d60952bf1cb","started":"2026-11-05T19:54:09Z"}
