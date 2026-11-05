@@ -1,0 +1,41 @@
+/workspace/src/dolphindes/dolphindes/photonics/_base_photonics.py:322: UserWarning: If both ji and ei are specified then ji is ignored.
+  warnings.warn("If both ji and ei are specified then ji is ignored.")
+Traceback (most recent call last):
+  File "/workspace/in/gcd/fast.py", line 612, in <module>
+    main()
+  File "/workspace/in/gcd/fast.py", line 596, in main
+    P, lags, stop = gcd.run(P0, lags0, on_iter)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/in/gcd/fast.py", line 498, in run
+    lags, fpen = self.opt.run(lags)
+                 ^^^^^^^^^^^^^^^^^^
+  File "/workspace/in/gcd/fast.py", line 349, in run
+    self.fx, self.g, H, xs = self.f(self.x, get_grad=True, get_hess=doN, penalty_vectors=self.pen)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/in/gcd/fast_gpu.py", line 199, in __call__
+    Fv = pb.allA(P, W).transpose(0, 2, 1).reshape(pb.n, -1)
+         ^^^^^^^^^^^^^
+  File "/workspace/in/gcd/fast_gpu.py", line 49, in allA
+    return (0.5 * (self.A1 @ a + self.A2H @ b)).reshape(self.n, k, m)
+                                 ~~~~~~~~~^~~
+  File "/workspace/dv/lib/python3.12/site-packages/cupyx/scipy/sparse/_base.py", line 195, in __matmul__
+    return self._matmul_dispatch(other)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/dv/lib/python3.12/site-packages/cupyx/scipy/sparse/_csr.py", line 262, in _matmul_dispatch
+    return csrmm(self, cupy.asfortranarray(other))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/dv/lib/python3.12/site-packages/cupyx/cusparse.py", line 1852, in spmm
+    c = _cupy.zeros((m, n), a.dtype, 'F')
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/dv/lib/python3.12/site-packages/cupy/_creation/basic.py", line 252, in zeros
+    a = cupy.ndarray(shape, dtype, order=order)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "cupy/_core/core.pyx", line 176, in cupy._core.core.ndarray.__new__
+  File "cupy/_core/core.pyx", line 282, in cupy._core.core._ndarray_base._init
+  File "cupy/cuda/memory.pyx", line 904, in cupy.cuda.memory.alloc
+  File "cupy/cuda/memory.pyx", line 1614, in cupy.cuda.memory.MemoryPool.malloc
+  File "cupy/cuda/memory.pyx", line 1635, in cupy.cuda.memory.MemoryPool.malloc
+  File "cupy/cuda/memory.pyx", line 1350, in cupy.cuda.memory.SingleDeviceMemoryPool.malloc
+  File "cupy/cuda/memory.pyx", line 1376, in cupy.cuda.memory.SingleDeviceMemoryPool._malloc
+  File "cupy/cuda/memory.pyx", line 1560, in cupy.cuda.memory.SingleDeviceMemoryPool._try_malloc
+cupy.cuda.memory.OutOfMemoryError: Out of memory allocating 15,751,772,160 bytes (allocated so far: 70,678,789,632 bytes).

@@ -1,0 +1,43 @@
+{
+ "n": 1601,
+ "N": 1600,
+ "supernodes": 168,
+ "nnz_lower_Eprime": 189565,
+ "nnz_full_Eprime": 377529,
+ "per_row": 118.4,
+ "max_clique": 438,
+ "symbolic_s": 0.11,
+ "argv": [
+  "--inst",
+  "instances/field/field-L1-imchi4.json",
+  "--eps",
+  "1e-11",
+  "--x0",
+  "1e5",
+  "--s0",
+  "1e3",
+  "--out",
+  "runs/20261105T0110Z-desktop-cipm-L1-imchi4-eps1e-11"
+ ],
+ "source_row": "offset",
+ "mirror_mode": false,
+ "iters": 52,
+ "wall_s": 148.7,
+ "final": {
+  "it": 51,
+  "pobj": 3.9032933157165437,
+  "dobj": 3.903293320700224,
+  "pinf": 9.913805362584674e-10,
+  "dinf": 9.17892453007087e-14,
+  "gap": 5.659037196808445e-10,
+  "mu": 3.1131546781792148e-12,
+  "wall": 148.55,
+  "stop": "converged"
+ },
+ "eta_dual_raw": 4.573294538024202,
+ "eta_best_raw": 4.573294538024202,
+ "best_it": 51,
+ "eta_primal": 4.573283936330183,
+ "y_sha256": "2f6cff64db8e0d4f47224bbd92dfa448c0622883398c42e3de7a72cd4a659a2a",
+ "done": true
+}

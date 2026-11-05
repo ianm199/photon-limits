@@ -1,0 +1,1 @@
+{"predicted_s": 3600, "L": 7.025, "imchi": 1e-2, "time_limit_s": 3600, "host": "runpod-h100-sxm", "args": "--ls fast --inner newton --batch 15 --batch-mode modes --max-c 1500 --eps 1e-7 --ckpt-s 600"}

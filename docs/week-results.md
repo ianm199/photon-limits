@@ -198,11 +198,41 @@ for 1.46 h and $5.84.
 Runs: runs/20261104T2132Z-H100-completion-L161m-gate, -completion-L281m-full,
 and -metrics (gpu.csv, host.txt).
 
+## Fast GCD on the same 7λ instance (night, Runpod H100 SXM, CA-MTL-1)
+
+Fast GCD certifies **43.425381803699864** on field-sym-L281-imchi2, 0.45% below
+the full completion IPM's 43.623002736 on the same instance. Both are verified
+upper bounds, so the cheaper method gives the tighter one at 7λ.
+
+- **Run.** `gcd/fast.py 7.025 1e-2 --gpu --ls fast --inner newton --batch 15
+  --batch-mode modes --max-c 1500 --eps 1e-7 --ckpt-s 600`. With L = 7.025,
+  dolphindes' geometry has 281 cells and the source on the middle row. GCD's
+  spec matches the committed one to 5e-14 (incident field) and 5e-15
+  (ρ_vac), with identical grid, PML, design and source.
+- **Stop.** The run ran out of GPU memory at iteration 61, with 1,022
+  constraints. It needed 15.8 GB more on top of 70.7 GB, so a 1,500 cap does
+  not fit 80 GB at 7λ. Use `--max-c 900` on one H100.
+- **Certificate.** Checkpoint 58 (GCD value 43.408282, 971 constraints)
+  certifies 43.425381803699864 with a correction, margin 168. The spec is
+  the committed field-sym-L281 spec byte for byte, except for the
+  normalization weight κ = 1e11. κ rescales the normalization row and does
+  not change the physical bound. At κ = 1100 the correction search fails.
+  Checkpoint 49 certifies 43.504301 (margin 26).
+- **What it means.** The full method's ε = 2e-8 shift costs at least 0.45% at
+  7λ. That is the ε · tr X* term, not a relaxation gap: GCD's subspace bounds
+  the same relaxation from above. A smaller ε, or a certifier that needs less
+  margin, would tighten the full method. docs/precision-research.md covers
+  this.
+- **Cost.** Two pods in EUR-NO-2 had PyPI downloads near 0.4 MB/s and were
+  replaced: $1.69 and $0.27. The CA-MTL-1 pod ran 0.99 h, $3.98, including
+  the 3λ lower bounds and the 1λ bracket and ε sweep on its CPU.
+  `DATA_CENTERS` in pod/runpod_pod.sh pins data centers.
+
+Runs: runs/20261105T0008Z-H100-gcdfast-L281-e7-c1500 (and -ckpt49, -ckpt58).
+
 ## Next
 
-1. **Fast GCD on the 281-cell axis instance.** The tight 7λ certificate
-   43.623 has no GCD value on the same instance yet. Run fast GCD at ε 1e-7
-   with `--max-c 1500` on field-sym-L281-imchi2 and report its gap to 43.623.
+1. **Precision and Schur accuracy.** docs/precision-research.md.
 2. **Sharper 10λ claim.** It waits on the independent review of the
    correction-search change in certifier/. The candidates are 56.403 (ε 1e-7)
    and 56.557 (ε 1e-5 warm). See docs/certifier-sharpening.md.
