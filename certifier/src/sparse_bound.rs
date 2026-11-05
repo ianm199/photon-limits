@@ -142,8 +142,18 @@ pub fn assemble(
     let ell = row_scale(m);
     let w2 = spec.omega_sq;
     let neg_lw2 = -(ell * w2);
-    if !neg_lw2.is_finite() || neg_lw2 == 0.0 {
+    if !neg_lw2.is_finite() || neg_lw2.abs() < f64::MIN_POSITIVE {
         return Err(CertError::Numerical("L scaling out of range".into()));
+    }
+    // ell M is exact only while every scaled entry stays in the normal range.
+    let normal = |x: f64, y: f64| x == 0.0 || (y.abs() >= f64::MIN_POSITIVE && y.is_finite());
+    if m.iter()
+        .flatten()
+        .any(|&(_, re, im)| !normal(re, ell * re) || !normal(im, ell * im))
+    {
+        return Err(CertError::Numerical(
+            "row scaling of L left the normal range".into(),
+        ));
     }
     // pixel of each grid point, if any
     let mut pix_of = vec![usize::MAX; ng];
@@ -859,7 +869,15 @@ impl QDd {
         let xl1 = xl.re.abs() + xl.im.abs();
         // Each part of b is two products and one sum: error at most
         // gamma_2 of their moduli. The omitted dl conj(xl) adds |dl| |xl|_1.
-        let rest = 2.0 * 2.0 * U * (dh.abs() * xl1 + dl.abs() * xh.m1) + dl.abs() * xl1;
+        // Underflow: when dh conj(xh) leaves the normal range its TwoProduct
+        // is inexact by at most 2 * 2^-1074 per part (four partial products,
+        // each rounded by at most 2^-1075), and each product in b may lose up
+        // to 2^-1075: about 6.5 * 2^-1074 in all. That error reaches the
+        // residual multiplied by x_i, and `add_term_dd` scales `rest` by
+        // |x_i|_1.
+        let rest = 2.0 * 2.0 * U * (dh.abs() * xl1 + dl.abs() * xh.m1)
+            + dl.abs() * xl1
+            + 16.0 * TINY;
         Self { q, b, rest }
     }
 }
@@ -909,7 +927,11 @@ fn add_term_dd(
 /// u PM; the plain sum of low, whose items total at most (2N + 8) u M + PM
 /// (1 + u) and each pass through at most 4N + 7 additions, gamma_{6N + 16}
 /// of that; and ER. We charge 2 u |v| + 2 (gamma_bound(6N + 16) ((2N + 8)
-/// u M + 2 PM) + 2 u PM + 2 ER) plus 64 (N + 1) 2^-1074 for underflow.
+/// u M + 2 PM) + 2 u PM + 2 ER) plus 64 (N + 1) 2^-1074 for underflow in the
+/// products and sums of the entry itself. Underflow inside a factor q, which
+/// x_i then multiplies, is charged per term inside ER as 16 * 2^-1074 |x_i|_1
+/// (`QDd::new`); the summation error of the items it enlarges, about
+/// gamma |x_i| 2^-1074, fits in that charge's slack.
 /// docs/certifier-sharpening.md has the derivation. Columns are processed
 /// independently and in parallel; each entry's value depends only on its
 /// own fixed summation order.
@@ -937,6 +959,7 @@ pub fn residual_entries_dd(
         ));
     }
     let p = &w.inv_perm;
+    crate::bound::validate_perm(p, n)?;
     let mut hp: Vec<Vec<(usize, c64)>> = vec![Vec::new(); n];
     for j in 0..n {
         for q in h.col_ptr[j]..h.col_ptr[j + 1] {
@@ -1105,6 +1128,11 @@ pub struct Attempt {
     pub sigma: f64,
     pub negatives: usize,
     pub residual: f64,
+    /// Entry error of the assembled K~ (`Saddle::err_norm`) for this beta.
+    pub assembly_error: f64,
+    /// Rounding bound of fl(K~ - sigma I).
+    pub shift_rounding: f64,
+    /// (assembly_error + shift_rounding + residual)(1 + 4u); proven when below sigma.
     pub total_err: f64,
     pub proven: bool,
 }
@@ -1138,6 +1166,8 @@ pub fn attempt(
             sigma,
             negatives,
             residual: f64::NAN,
+            assembly_error: sad.err_norm,
+            shift_rounding: e_shift,
             total_err: f64::NAN,
             proven: false,
         }));
@@ -1151,6 +1181,8 @@ pub fn attempt(
             sigma,
             negatives,
             residual: f64::NAN,
+            assembly_error: sad.err_norm,
+            shift_rounding: e_shift,
             total_err: f64::NAN,
             proven: false,
         }));
@@ -1169,6 +1201,8 @@ pub fn attempt(
         sigma,
         negatives,
         residual,
+        assembly_error: sad.err_norm,
+        shift_rounding: e_shift,
         total_err,
         proven: total_err < sigma && total_err.is_finite(),
     }))

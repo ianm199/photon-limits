@@ -39,6 +39,10 @@ fn usage() -> ExitCode {
 }
 
 fn main() -> ExitCode {
+    if let Err(e) = certify::exact::check_fp_env() {
+        eprintln!("REFUSED: {e}");
+        return ExitCode::from(2);
+    }
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.first().map(String::as_str) == Some("sandwich") {
         let rest = &args[1..];

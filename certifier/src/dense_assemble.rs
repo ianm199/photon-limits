@@ -337,3 +337,82 @@ pub fn fill(
 pub fn shift_err(max_abs_shifted_diag: f64) -> f64 {
     2.0 * U * max_abs_shifted_diag + TINY
 }
+
+#[cfg(test)]
+mod tests {
+    use num_rational::BigRational;
+    use num_traits::{Signed, Zero};
+
+    use super::Coefs;
+    use crate::dense_input::{CVec, DenseSpec};
+    use crate::exact::rat;
+
+    fn spec(n: usize, chi: (f64, f64), w: (f64, f64), kappa: f64, rho: f64) -> DenseSpec {
+        DenseSpec {
+            n_px: n,
+            g_sha256: String::new(),
+            chi_re: chi.0,
+            chi_im: chi.1,
+            incident: CVec { re: vec![0.0; n], im: vec![0.0; n] },
+            source: CVec { re: vec![0.0; n], im: vec![0.0; n] },
+            rho_vac: rho,
+            w_re: w.0,
+            w_im: w.1,
+            kappa,
+            scale: BigRational::zero(),
+            offset: BigRational::zero(),
+            scale_text: String::new(),
+            offset_text: String::new(),
+        }
+    }
+
+    fn within(computed: f64, exact: &BigRational, err: f64) -> bool {
+        (rat(computed).unwrap() - exact).abs() <= rat(err).unwrap()
+    }
+
+    /// Every coefficient against its exact rational value, on binary64 data that
+    /// are not short dyadic fractions and multipliers from subnormal to 1e250.
+    #[test]
+    fn coefficients_are_within_their_bounds_in_exact_arithmetic() {
+        let mut s = 0x9e3779b97f4a7c15u64;
+        let mut next = || {
+            s = s.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            ((s >> 11) as f64) / ((1u64 << 53) as f64)
+        };
+        let chis = [(5.0, 0.01), (5.0, 1e-4), (0.1, 0.3), (3.7e40, 1.1e-30)];
+        let scales = [1e-310, 3e-300, 0.1, 7.3, 1e100, 1e250];
+        let mut checked = 0;
+        for &chi in &chis {
+            for &(w, kappa, rho) in &[((0.0, 1.0), 1100.3, 0.6602482898024359), ((0.3, 0.7), 16964.00804358206, 0.1)] {
+                let n = 6;
+                let sp = spec(n, chi, w, kappa, rho);
+                for &sy in &scales {
+                    for &sn in &scales {
+                        let mut coef = vec![-sy * (0.9 + 0.1 * next())];
+                        for _ in 0..2 * n {
+                            coef.push(sy * (next() - 0.5) * 3.0);
+                        }
+                        coef.push(sn * (0.1 + next()));
+                        let Ok(co) = Coefs::new(&sp, &coef) else { continue };
+                        let cnu = rat(coef[2 * n + 1]).unwrap();
+                        for r in 0..n {
+                            let a = rat(coef[2 * r + 1]).unwrap() - &cnu * rat(w.0).unwrap();
+                            let b = rat(coef[2 * r + 2]).unwrap() - &cnu * rat(w.1).unwrap();
+                            assert!(within(co.a[r], &a, co.ea[r]), "a[{r}] chi {chi:?} sy {sy:e} sn {sn:e}");
+                            assert!(within(co.b[r], &b, co.eb[r]), "b[{r}] chi {chi:?} sy {sy:e} sn {sn:e}");
+                        }
+                        let (cr, ci) = (rat(chi.0).unwrap(), rat(chi.1).unwrap());
+                        let nrm = &cr * &cr + &ci * &ci;
+                        assert!(within(co.ci_re, &(&cr / &nrm), co.eci_re), "Re chi^-1 {chi:?}");
+                        assert!(within(co.ci_im, &(-&ci / &nrm), co.eci_im), "Im chi^-1 {chi:?}");
+                        let phi = rat(coef[0]).unwrap() / (rat(4.0).unwrap() * rat(rho).unwrap());
+                        assert!(within(co.phi, &phi, co.ephi), "phi");
+                        assert!(within(co.ss, &(cnu * rat(kappa).unwrap()), co.ess), "y_nu kappa");
+                        checked += 1;
+                    }
+                }
+            }
+        }
+        assert!(checked >= 200, "only {checked} cases assembled");
+    }
+}

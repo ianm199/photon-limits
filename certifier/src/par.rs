@@ -21,6 +21,8 @@ where
     std::thread::scope(|sc| {
         for _ in 0..workers {
             sc.spawn(|| {
+                // Each thread has its own floating-point control state.
+                crate::exact::check_fp_env().expect("floating-point environment");
                 loop {
                     let i = next.fetch_add(1, Ordering::Relaxed);
                     if i >= n_tasks {

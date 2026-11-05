@@ -558,28 +558,49 @@ fn dd_negatives_match_the_exact_sign_of_each_pivot() {
 }
 
 #[test]
-fn dd_residual_underflow_gap_stays_far_below_any_shift() {
-    // When q = d_k conj(x_jk) underflows, TwoProduct is no longer exact and
-    // its error, up to a few 2^-1074, is multiplied by x_ik (up to 1e280).
-    // The entry bound charges underflow only as 2^-1074 per product, so this
-    // entry can exceed its bound. The excess is bounded by about
-    // 1e280 * 2^-1070 per term, far below the assembly error that every
-    // proven shift exceeds; this test pins that size.
+fn dd_residual_underflow_inside_a_factor_stays_within_its_bound() {
+    // When q = d_k conj(x_jk) or a product in b underflows, its error of a
+    // few 2^-1074 is multiplied by x_ik (up to 1e280). Every entry must still
+    // be inside its bound, checked in exact arithmetic.
     let z = c64::new(0.0, 0.0);
     let mut worst = f64::NEG_INFINITY;
     let mut g = Lcg(11);
-    for _ in 0..64 {
+    for t in 0..192 {
         let x10 = c64::new(3e-10 * (1.0 + g.next()), -2e-10 * g.next());
         let x20 = c64::new(9e279 * g.sym(), 9e279 * g.sym());
         let d0 = 7e-301 * (1.0 + g.next());
+        // Low parts that put b and the omitted dl conj(xl) near underflow too.
+        let (x10l, x20l, d0l) = match t % 3 {
+            0 => (z, z, 0.0),
+            1 => (c64::new(1e-26 * g.sym(), 1e-26 * g.sym()), c64::new(9e263 * g.sym(), 0.0), 0.0),
+            _ => (z, c64::new(9e263 * g.sym(), 9e263 * g.sym()), 3e-317 * g.sym()),
+        };
         let c = handmade(
             3,
-            &[(1, 0, x10, z), (2, 0, x20, z)],
-            &[(d0, 0.0), (1.0, 0.0), (1.0, 0.0)],
+            &[(1, 0, x10, x10l), (2, 0, x20, x20l)],
+            &[(d0, d0l), (1.0, 0.0), (1.0, 0.0)],
             &[0.0, 0.0, 0.0],
         );
+        check(&c);
         worst = worst.max(max_excess(&c));
     }
     eprintln!("largest excess over the entry bound: {worst:e}");
-    assert_le!(worst, 1e-40);
+    assert_le!(worst, 0.0);
+}
+
+#[test]
+fn dd_residual_refuses_a_repeated_permutation_index() {
+    let mut c = make(5, 12, 0.4, 1e-16, true);
+    let n = c.w.inv_perm.len();
+    c.w.inv_perm[n - 1] = c.w.inv_perm[0];
+    assert!(residual_entries_dd(&c.h, &c.w, 2).is_err());
+    c.w.inv_perm[n - 1] = n;
+    assert!(residual_entries_dd(&c.h, &c.w, 2).is_err());
+    c.w.inv_perm.pop();
+    assert!(residual_entries_dd(&c.h, &c.w, 2).is_err());
+}
+
+#[test]
+fn floating_point_environment_is_the_one_the_bounds_assume() {
+    assert!(certify::exact::check_fp_env().is_ok());
 }

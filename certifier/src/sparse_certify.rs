@@ -323,6 +323,14 @@ fn proof_json(p: &Proof) -> Value {
                 "negative_pivots": a.negatives,
                 "error_bound": if a.total_err.is_finite() { json!(a.total_err) } else { Value::Null },
                 "residual": if a.residual.is_finite() { json!(a.residual) } else { Value::Null },
+                "assembly_error": a.assembly_error,
+                "shift_rounding": a.shift_rounding,
+                // sigma / total_err rounded to nearest; `proven` is the exact test.
+                "margin": if a.total_err.is_finite() && a.total_err > 0.0 {
+                    json!(a.sigma / a.total_err)
+                } else {
+                    Value::Null
+                },
                 "proven": a.proven,
             })
         })
@@ -365,7 +373,7 @@ pub fn certify_sparse(spec: &Path, y: &Path, opts: &SparseOptions) -> Outcome {
         rep.insert(k.into(), Value::Null);
     }
     let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        run(spec, y, opts, &mut rep)
+        crate::exact::check_fp_env().and_then(|()| run(spec, y, opts, &mut rep))
     }));
     let (status, certified) = match result {
         Ok(Ok(c)) => ("certified".to_owned(), Some(c)),
