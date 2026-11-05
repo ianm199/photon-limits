@@ -1,0 +1,1 @@
+{"label":"x3-L3","cmd":"python research/3d/x3.py runs/20261105T185040Z-x3d-x2-L3-t1/instances/x2-Lc3-r12-dc2-problem.npz --chi 5+0.1j 12+0.1j --sdpa-full runs/20261105T185040Z-x3d-x2-L3-t1/instances/x2-Lc3-r12-dc2-chi5+0.1i-full.dat-s ","threads":8,"cores":"0-7","predicted_s":180,"git_head":"18790ba","code_sha256_16":"16b1a931c4bf65c2","started":"2026-11-05T19:09:46Z"}

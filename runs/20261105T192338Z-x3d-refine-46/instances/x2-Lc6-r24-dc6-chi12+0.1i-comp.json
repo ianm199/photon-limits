@@ -1,0 +1,56 @@
+{
+  "name": "x2-Lc6-r24-dc6-chi12+0.1i-comp",
+  "description": "3D LDOS (Purcell) bound, z-dipole 6 cells above the top-face center of a 6^3 voxel cube, h = lambda/24, chi = (12+0.1j), constraint set 'comp'.",
+  "source": "research/3d/x2.py (docs/3d-plan.md X2)",
+  "sense": {
+    "scale": 0.3143019073306513,
+    "offset": 1.0,
+    "note": "physical_bound = 1 + scale c^T y = eta"
+  },
+  "identity_direction_index": 1297,
+  "expected": {
+    "value": null,
+    "source": "no published value"
+  },
+  "formulation": {
+    "constraint_set": "comp",
+    "theta": -0.2146,
+    "kappa": 100,
+    "lambda_min_F_nu": 0.0058734209311481975,
+    "certification_cost_R": 17025.852764898114,
+    "chi": [
+      12.0,
+      0.1
+    ],
+    "rho_vac": 0.104341582030729,
+    "grid": {
+      "h": 0.041666666666666664,
+      "Lc": 6,
+      "dc": 6,
+      "fdfd_dims": [
+        54,
+        54,
+        61
+      ],
+      "npml": 12
+    }
+  },
+  "provenance": "Built by research/3d/x2.py from builder/ldos3d.py.",
+  "dims": {
+    "m": 1297,
+    "block_sizes": [
+      1297
+    ],
+    "n_per_block": [
+      1297
+    ],
+    "block_kind": [
+      "sdp"
+    ],
+    "nnz_entries": 4201615
+  },
+  "sha256": "ab4839204f72873916be1bcb2e72b5f47b7ebf3d65706ce2c37c61e728272385",
+  "sdpa_sha256": "ab4839204f72873916be1bcb2e72b5f47b7ebf3d65706ce2c37c61e728272385",
+  "file_bytes": 159025772,
+  "embedding": "Complex Hermitian H = A + iB is embedded as the real symmetric [[A, -B], [B, A]]; each eigenvalue of H appears twice."
+}

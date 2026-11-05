@@ -53,7 +53,7 @@ class Prob:
     pass
 
 
-def build(Lc, res, dc, margin_wl, npml):
+def build(Lc, res, dc, margin_wl, npml, batch=256):
     h = 1.0 / res
     mg = int(round(margin_wl / h))
     pad = mg + npml
@@ -66,24 +66,43 @@ def build(Lc, res, dc, margin_wl, npml):
     t = time.perf_counter()
     M0 = L.vacuum_operator(dims, h, npml)
     f0 = L.Factor(M0, "mkl")
+    # Solve in column batches and keep only the design and source rows: the full solution
+    # block would be FDFD unknowns x (3V + 1) complex.
     cols = np.r_[s, idx]
-    rhs = np.zeros((M0.shape[0], len(cols)), dtype=np.complex128)
-    rhs[cols, np.arange(len(cols))] = 1.0
-    Minv = f0.solve(rhs)
+    rows = np.r_[s, idx]
+    Minv = np.empty((len(rows), len(cols)), dtype=np.complex128)
+    resid = 0.0
+    for b0 in range(0, len(cols), batch):
+        cb = cols[b0:b0 + batch]
+        rhs = np.zeros((M0.shape[0], len(cb)), dtype=np.complex128)
+        rhs[cb, np.arange(len(cb))] = 1.0
+        X = f0.solve(rhs)
+        if b0 == 0:
+            resid = float(np.linalg.norm(M0 @ X - rhs) / np.linalg.norm(rhs))
+        Minv[:, b0:b0 + len(cb)] = X[rows]
     p = Prob()
-    p.G = L.OMEGA**2 * Minv[idx][:, 1:]
-    p.g_src = L.OMEGA**2 * Minv[s, 1:]
-    E_i = 1j * L.OMEGA * Minv[idx, 0] / h**3
-    E_src = 1j * L.OMEGA * Minv[s, 0] / h**3
+    p.G = L.OMEGA**2 * Minv[1:, 1:]
+    p.g_src = L.OMEGA**2 * Minv[0, 1:]
+    E_i = 1j * L.OMEGA * Minv[1:, 0] / h**3
+    E_src = 1j * L.OMEGA * Minv[0, 0] / h**3
     p.scale = 1.0 / np.max(np.abs(E_i))
     p.E_i = E_i * p.scale
     p.rho_vac = -0.5 * float(np.real(E_src)) * p.scale**2
     p.rho_vac_unscaled = -0.5 * float(np.real(E_src))
     p.dims, p.h, p.idx, p.s, p.M0, p.f0, p.nvox = dims, h, idx, s, M0, f0, len(vox)
-    R = M0 @ Minv - rhs
-    p.resid = float(np.linalg.norm(R) / np.linalg.norm(rhs))
-    p.perturbed = f0.perturbed
+    p.resid, p.perturbed = resid, f0.perturbed
+    p.factor_s, p.solve_s, p.fill, p.peak_gb = f0.factor_s, f0.solve_s, f0.fill, (f0.peak_kb or 0) / 2**20
     p.build_s = time.perf_counter() - t
+    return p
+
+
+def load(path):
+    z = np.load(path)
+    p = Prob()
+    p.G, p.E_i, p.g_src = z["G"], z["E_i"], z["g_src"]
+    p.scale, p.rho_vac, p.rho_vac_unscaled = float(z["scale"]), float(z["rho_vac"]), float(z["rho_vac_unscaled"])
+    p.idx, p.s, p.dims, p.h, p.nvox = z["idx"], int(z["s"]), tuple(int(v) for v in z["dims"]), float(z["h"]), int(z["nvox"])
+    p.M0 = None
     return p
 
 
@@ -222,6 +241,7 @@ def solve_and_certify(dat, args):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--Lc", type=int, required=True)
+    ap.add_argument("--problem", help="load a saved problem .npz instead of building G (skips the FDFD exactness check)")
     ap.add_argument("--res", type=int, default=12)
     ap.add_argument("--dc", type=int, default=2)
     ap.add_argument("--chi", type=complex, nargs="+", default=[5 + 0.1j])
@@ -236,15 +256,22 @@ def main():
     args = ap.parse_args()
     outdir = os.path.join(RUN_DIR, "instances")
     os.makedirs(outdir, exist_ok=True)
-    p = build(args.Lc, args.res, args.dc, args.margin, args.npml)
+    if args.problem:
+        p = load(args.problem)
+        args.exact_trials = 0
+    else:
+        p = build(args.Lc, args.res, args.dc, args.margin, args.npml)
     G = p.G
-    np.savez(os.path.join(outdir, f"x2-Lc{args.Lc}-r{args.res}-dc{args.dc}-problem.npz"), G=G, E_i=p.E_i,
+    if not args.problem:
+        np.savez(os.path.join(outdir, f"x2-Lc{args.Lc}-r{args.res}-dc{args.dc}-problem.npz"), G=G, E_i=p.E_i,
              g_src=p.g_src, scale=p.scale, rho_vac=p.rho_vac, rho_vac_unscaled=p.rho_vac_unscaled,
              idx=p.idx, s=p.s, dims=np.array(p.dims), h=p.h, nvox=p.nvox, npml=args.npml)
     emit({"case": "x2-build", "Lc": args.Lc, "res": args.res, "dc": args.dc, "voxels": p.nvox,
-          "complex_unknowns": G.shape[0], "fdfd_unknowns": p.M0.shape[0], "build_s": round(p.build_s, 2),
-          "threads": os.environ.get("OMP_NUM_THREADS"), "margin_wl": args.margin, "resid": p.resid,
-          "perturbed": p.perturbed,
+          "complex_unknowns": G.shape[0], "fdfd_unknowns": p.M0.shape[0] if p.M0 is not None else None, "build_s": round(getattr(p, "build_s", 0.0), 2),
+          "threads": os.environ.get("OMP_NUM_THREADS"), "margin_wl": args.margin, "resid": getattr(p, "resid", None),
+          "perturbed": p.perturbed if not args.problem else None, "problem": args.problem,
+          "factor_s": getattr(p, "factor_s", None), "solve_s": getattr(p, "solve_s", None),
+          "fill": getattr(p, "fill", None), "peak_gb": getattr(p, "peak_gb", None),
           "recip_relerr": float(np.linalg.norm(G - G.T) / np.linalg.norm(G)),
           "asym_min_eig_rel": float((lambda e: e[0] / e[-1])(np.linalg.eigvalsh((G - G.conj().T) / 2j)))})
     rng = np.random.default_rng(0)
@@ -255,7 +282,7 @@ def main():
         theta, kappa, lam, Fnu = best_direction(Cs, n, tg)
         emit({"case": "x2-sets", "chi": str(chi), "n": n, "m": {k: len(v) + 1 for k, v in sets.items()},
               "theta": theta, "kappa": kappa, "lambda_min_F_nu": lam, "sets_s": round(time.perf_counter() - t, 2)})
-        for r in exactness(p, chi, F0, sets, rng, args.exact_trials):
+        for r in (exactness(p, chi, F0, sets, rng, args.exact_trials) if args.exact_trials else []):
             emit({"case": "x2-exact", "chi": str(chi), **r})
         for name, Cl in sets.items():
             full = write_instance(p, chi, F0, Cs, n, name, Cl, theta, kappa, lam, Fnu, args, outdir)

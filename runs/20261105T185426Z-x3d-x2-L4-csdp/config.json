@@ -1,0 +1,1 @@
+{"label":"x2-L4-csdp","cmd":"python research/3d/x2.py --Lc 4 --res 12 --dc 2 --chi 5+0.1j 12+0.1j --solve --certify ","threads":4,"cores":"24-27","predicted_s":900,"git_head":"438b7a1","code_sha256_16":"7ae943ce5904667b","started":"2026-11-05T18:54:27Z"}

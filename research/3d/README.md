@@ -22,6 +22,47 @@ FDFD solve (agreement 1e-15). Margin 0.5λ unless noted.
 | 12 + 0.1i | 4.6722* | 3.7266* | 2.7985* | 2.45798 | 13.9% |
 | 5 + 0.01i | 2.1936* | 2.0864* | 1.9627* | | |
 
+Larger cubes, same grid and dipole distance (h = λ/12, dc = 2), margin 0.5λ:
+
+| Lc | χ | Per component | Full 3×3 | Best design (X6) | Gap, full to design |
+|---|---|---:|---:|---:|---:|
+| 4 | 5 + 0.1i | 2.32383 | 2.05472 | 2.03560 | 0.94% |
+| 4 | 12 + 0.1i | 12.3672 | 6.77411 | 3.15484 | 115% |
+| 5 | 5 + 0.1i | 2.72935 | 2.25982 | 2.13684 | 5.8% |
+| 5 | 12 + 0.1i | 35.0904 | 20.1812 | 8.08488 | 150% |
+
+At χ = 12 the gap is either a loose relaxation or an optimizer stuck in local optima (16
+starts). More starts and pair flips decide which.
+
+**Grid refinement of one instance** (`refine.sh`): a 0.25λ cube with the z-dipole Lc cells
+above it, h = λ/(4 Lc). Ceilings certified; floors from X6, re-scored by FDFD to 1e-15.
+
+| h | χ = 5: per comp | full 3×3 | design | gap | χ = 12: per comp | full 3×3 | design | gap |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| λ/12 | 1.27872 | 1.24973 | 1.24941 | 0.03% | 1.49987 | 1.37128 | 1.34451 | 2.0% |
+| λ/16 | 1.20633 | 1.18131 | 1.18095 | 0.03% | 1.35011 | 1.27305 | 1.25532 | 1.4% |
+| λ/20 | 1.18524 | 1.16176 | 1.16039 | 0.12% | 1.27926 | 1.22100 | 1.21271 | 0.7% |
+| λ/24 | 1.16529 | 1.14340 | | | 1.24926 | 1.20030 | | |
+
+- Ceilings and floors move together, so the grid dependence is in the discretized physics; the
+  bound stays tight at every grid.
+- **Confound.** The dipole sits on an Ez point, so its height above the voxel layer's top is
+  0.25λ − h/2 and drifts with h. By the near-field d⁻³ law that explains about half of the
+  χ = 5 drop from λ/20 to λ/24. The next refinement holds the physical height fixed.
+
+**Cost** (32-core pod, pinned 12 threads): per-component dense IPM 5–83 s from Lc = 3 to 6.
+Full 3×3 through `sdpa_ipm`: 16, 36, 48, 659 s, about m^3.4 per iteration, which projects to
+2 h at Lc = 8. G build at Lc = 6, λ/24 (534k FDFD unknowns, 648 right-hand sides): 52 s factor,
+53 s solves, 16 GB peak. Scaling the full set past Lc = 6 needs the 3×3 voxel constraints
+inside the structured dense IPM.
+
+Sources: `runs/20261105T192336Z-x3d-refine-35`, `runs/20261105T192338Z-x3d-refine-46`,
+`runs/20261105T193005Z-x3d-x6-refine`, `runs/20261105T192829Z-x3d-x6p-L45`,
+`runs/20261105T193002Z-x3d-L4-chi12-full`.
+
+Sources: `runs/20261105T191025Z-x3d-x3-L4`, `runs/20261105T191207Z-x3d-x3-L5`,
+`runs/20261105T191211Z-x3d-x6-L45`.
+
 \* margin 0.25λ (`runs/20261105T1840Z-x3d-x2-sweep`); the margin moves the χ = 5 values by 1.5e-5.
 Sources: `runs/20261105T185040Z-x3d-x2-L3-t1`, `runs/20261105T185436Z-x3d-x6-L3`.
 
@@ -56,6 +97,36 @@ An Opus subagent audits the loop after each experiment round.
   - X2's tightening mixes two effects. The full set excludes anisotropic designs, so part of
     the gain comes from a smaller design space. X6 gives a design floor for each design space.
 
+**Audit 2 (19:20 UTC).** Audit 1's pinning, caching, snapshot and prediction fixes landed.
+What it found, and what changed:
+
+- **C5 had no valid test.** The jitter field was recorded but never used to pick cases. C5's
+  verdict is withdrawn above.
+- **Jobs ran from `/workspace/b`, which every push rewrites.** Each job now runs from its own
+  extraction of `code.tar.gz` under `/workspace/jobs`.
+- **Failures exited 0, and killed runs looked live.** `x3.py` exits 1 on any error.
+  `loop.sh kill LABEL` marks a run killed.
+- **`pull` copied every SDPA and G file.** Full-set SDPA files grow as N^2.04 and would reach
+  GB at Lc = 8. Pulls now skip `*.dat-s`, `*.G.c128` and `csdp.sol`.
+- **G was rebuilt for every run.** `x2.py --problem NPZ` loads a saved problem and skips the
+  FDFD exactness check, which has passed at 1e-15 every time and cost 30–40% of x2's time.
+- **The G build kept the full FDFD solution block** (FDFD unknowns × 3V), which would reach
+  950 GB at 1λ. It now solves in column batches and keeps only the design and source rows.
+  Build records now carry factor time, solve time, fill and peak memory.
+- **The 4-thread vs 1-thread CSDP test also changed the margin.** CSDP time does not depend
+  on threads (41 vs 46 s). Only the Clarabel run cleanly shows that margin 0.5 removes the
+  Asym(G) negativity.
+- **The bound had never been grid-refined.** `refine.sh` now fixes one physical instance (a
+  0.25λ cube, dipole 0.25λ above it) and runs Lc = 3–6 at h = λ/(4 Lc).
+- **Open from audit 2:**
+  - The χ = 12 certificate correction is 0.13–0.2% (R up to 2e6); use ε > 0 there.
+  - Run the other 7 Yee voxel groupings at Lc = 3 to measure how much the 3×3 tightening
+    depends on the grouping.
+  - The χ = 12 design floor has several local optima; it needs more starts and pair flips.
+  - X6 runs its starts serially; run them as parallel single-thread processes.
+  - Projection to 1λ: neither constraint set fits an 80 GB H100 without the symmetry split
+    (per-component about 135 GB peak, by the 2D 4λ run; full 3×3 Schur 166 GB).
+
 ## Open decisions
 
 - **Yee grid or a collocated volume-integral (DDA) grid for the dense route.** On the Yee
@@ -77,7 +148,8 @@ Predictions are written before the run that tests them.
 | C2 | The Yee vacuum LDOS converges to ω²/12π with O(h²) error, under 3% at λ/16 | 0.7 | Error above 3% at λ/16, or not shrinking about 4× from λ/16 to λ/32 | Confirmed: 5.2%, 3.56%, 1.97%, 1.25%, 0.86% at λ/10, 12, 16, 20, 24; successive ratios match (h₁/h₂)² within 2% (`runs/20261105T1831Z-x3d-ladder`) |
 | C3 | The G0 block on the design is reciprocal and its anti-Hermitian part is PSD | 0.85 | ‖G − Gᵀ‖/‖G‖ above 1e-10, or a negative eigenvalue of (G − Gᴴ)/2i below −1e-10 × the largest | Reciprocity confirmed (1e-15). The PSD half is falsified as written. It tripped twice: −2.4e-10 (3³-cell block, λ/10) and −1.1e-9 (X2 3³ voxel cube, λ/12); ladder blocks at λ/12–24 sit within −8e-14. Likely roundoff on a near-singular PSD matrix (a small region has few radiating channels), confidence 0.7. Certificates use the stored G, so this cannot make a bound invalid |
 | C4 | The native complex MKL PARDISO backend matches the pardiso real embedding | 0.9 | ρ differs by more than 1e-9 relative | Confirmed: identical to 1e-15, factor 2.4 s vs 5.6 s, peak 3.3 GB vs 8 GB at λ/10 (`runs/20261105T1830Z-x3d-r10-mkl`). scipy splu did not finish one factorization in 10 minutes |
-| C5 | The staircased sphere's Purcell factor converges toward Mie, first order in h | 0.65 | Error not shrinking with h, or above 15% at λ/24 for χ = 5 + 0.1i | Open. At a = 0.25λ the reference sits on a Mie resonance: χ = 12 tangential reads 0.89, 2.93, 0.87 for a = 0.24, 0.25, 0.26λ, and staircasing moves the effective radius by about h/2. χ = 5 tangential error +24%, +11%, −5%, +2% from λ/12 to λ/24; radial oscillates (−4%, +20%, −10%, +7%). The test moves to χ = 2 + 0.1i, where Mie is flat in a |
+| C5 | The staircased sphere's Purcell factor converges toward Mie, first order in h | 0.65 | Error not shrinking with h, or above 15% at λ/24 for χ = 5 + 0.1i | **No valid test yet** (audit 2). Every case so far has `mie_jitter_rel_excess` above C5's own 15% bar: the best is 0.19. So these runs cannot separate solver error from staircasing, and the earlier "consistent" verdict is withdrawn. Next: screen χ, a and gap with Mie alone (milliseconds) for jitter under 0.05 before any FDFD run. Data, for the record: χ = 5 + 0.1i at gap 0.25λ with a/h and gap/h integers (`runs/20261105T185031Z-x3d-x1-chi2`). The excess error runs −12.9, −10.9, −9.5, −3.1, −0.6% (radial) and −11, −4.2, −4.8, −3.5, −3.1% (tangential) from λ/12 to λ/32. At λ/32 the tangential reference jitter is 0.19, so that test is real. χ = 2 cannot test: its excess is so small that an h/2 radius error moves it by 1.1–3.5× (error stalls near −12%). Staircasing is first order, and the equal-volume radius removes only part of it. Earlier run, gap 0.1λ: at a = 0.25λ the reference sits on a Mie resonance: χ = 12 tangential reads 0.89, 2.93, 0.87 for a = 0.24, 0.25, 0.26λ, and staircasing moves the effective radius by about h/2. χ = 5 tangential error +24%, +11%, −5%, +2% from λ/12 to λ/24; radial oscillates (−4%, +20%, −10%, +7%). The test moves to χ = 2 + 0.1i, where Mie is flat in a |
 | C6 | χ = 12 needs about twice the resolution of χ = 5 for the same error | 0.5 | The error ratio between them at equal h is under 1.3 or over 4 | Not testable at a = 0.25λ (resonance) |
 | C7 | The X2 SDP objective and constraints are exact for binary voxel designs | 0.9 | SDP objective off the FDFD forward Purcell by more than 1e-12, or any constraint residual above 1e-12 | Confirmed: 5.5e-16 and 1e-16 at Lc = 3. An anisotropic design satisfies the per-component and traced sets and violates full 3×3 by 8.7%, as designed |
+| C9 | `dense-ldos` certifies the 3D per-component set unchanged, and the 2D IPMs solve 3D instances unchanged | 0.7 | Certified values off CSDP's on the same instance by more than 1e-10, or the dense path rejects a y the SDPA path accepts | Confirmed at Lc = 3 (`runs/20261105T190946Z-x3d-x3-L3`). Dense IPM + `certify dense-ldos`: 2.084145564649 vs CSDP 2.084145564766, 3.3 s vs 12 s. `ipm/sdpa_ipm.py` on the full 3×3 SDPA file: 1.960859183814 vs CSDP 1.960859183501, 11.4 s vs 41 s. The IPM needs `--gop dense`; its default FFT operator assumes 2D Toeplitz structure |
 | C8 | Full 3×3 voxel constraints tighten the bound by more than 1% of the excess (η − 1) over per-component | 0.5 | Tightening under 1% of the excess | Confirmed at Lc = 3, λ/12 (`runs/20261105T1840Z-x3d-x2-sweep`). χ = 5 + 0.1i: certified 2.1918 / 2.0841 / 1.9608 (traced / per component / full), 11.4% of the excess. χ = 12 + 0.1i: 4.6722 / 3.7266 / 2.7985, 34% of the excess. χ = 5 + 0.01i: 2.1936 / 2.0864 / 1.9627. Part of the gain is the smaller design space (see Audit 1) |

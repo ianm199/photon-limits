@@ -1,0 +1,28 @@
+{
+ "sdpa": "/workspace/b/runs/20261105T191028Z-x3d-x2-L56-build/instances/x2-Lc5-r12-dc2-chi5+0.1i-full.dat-s",
+ "n": 751,
+ "m": 2251,
+ "n_lp": 0,
+ "rank2": 4500,
+ "dense": 1,
+ "eps": 0.0,
+ "fix_zero": [],
+ "read_s": 3.5,
+ "iters": 28,
+ "wall_s": 37.4,
+ "final": {
+  "it": 27,
+  "pobj": 13.2876657114988,
+  "dobj": 13.287665738343318,
+  "pinf": 9.107538332142342e-12,
+  "dinf": 9.825934722428148e-16,
+  "gap": 9.7349755409707e-10,
+  "mu": 3.591397299631413e-11,
+  "wall": 33.95,
+  "stop": "converged"
+ },
+ "dual_raw": 13.287665738343318,
+ "primal_unshifted": 13.2876657114988,
+ "trace_X": 61.51960288188571,
+ "y_sha256": "64451337d11fd073278616e0f01afd0478d1e9b50a407e053650dd2c9ec40731"
+}

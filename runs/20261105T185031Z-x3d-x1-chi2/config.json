@@ -1,0 +1,1 @@
+{"label":"x1-chi2","cmd":"python research/3d/x1.py sphere --res 12 16 20 24 32 --chi 2+0.1j 5+0.1j --orient radial tangential --gap 0.25 --sym-check ","threads":20,"cores":"0-19","predicted_s":900,"git_head":"438b7a1","code_sha256_16":"8fe4cb7c54926058","started":"2026-11-05T18:50:32Z"}

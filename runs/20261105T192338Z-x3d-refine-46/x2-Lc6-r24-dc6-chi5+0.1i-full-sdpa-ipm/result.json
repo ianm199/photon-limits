@@ -1,0 +1,28 @@
+{
+ "sdpa": "/workspace/jobs/20261105T192338Z-refine-46/runs/20261105T192338Z-x3d-refine-46/instances/x2-Lc6-r24-dc6-chi5+0.1i-full.dat-s",
+ "n": 1297,
+ "m": 3889,
+ "n_lp": 0,
+ "rank2": 7776,
+ "dense": 1,
+ "eps": 0.0,
+ "fix_zero": [],
+ "read_s": 10.3,
+ "iters": 77,
+ "wall_s": 658.7,
+ "final": {
+  "it": 76,
+  "pobj": 0.45623662723906117,
+  "dobj": 0.4562366253348053,
+  "pinf": 5.986147517759132e-09,
+  "dinf": 5.66385009619271e-17,
+  "gap": 9.957032661983067e-10,
+  "mu": 7.961587329257422e-14,
+  "wall": 648.4,
+  "stop": "converged"
+ },
+ "dual_raw": 0.4562366253348053,
+ "primal_unshifted": 0.45623662723906117,
+ "trace_X": 214.99781900285546,
+ "y_sha256": "47ad210bb4316a234da5393fb296d36b7ce90fa1d7d076ec9d7c3136aee8da44"
+}

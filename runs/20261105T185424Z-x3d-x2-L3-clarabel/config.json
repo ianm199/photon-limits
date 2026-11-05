@@ -1,0 +1,1 @@
+{"label":"x2-L3-clarabel","cmd":"python research/3d/x2.py --Lc 3 --res 12 --dc 2 --chi 5+0.1j --solver clarabel --solve --certify ","threads":4,"cores":"20-23","predicted_s":200,"git_head":"438b7a1","code_sha256_16":"7ae943ce5904667b","started":"2026-11-05T18:54:24Z"}

@@ -1,0 +1,38 @@
+{"wall_s": 26.9, "case": "x2-build", "Lc": 5, "res": 12, "dc": 2, "voxels": 125, "complex_unknowns": 375, "fdfd_unknowns": 221892, "build_s": 26.88, "threads": "8", "margin_wl": 0.5, "resid": 1.5307702032223392e-15, "perturbed": 0, "recip_relerr": 1.279813832269058e-15, "asym_min_eig_rel": -1.265231417505506e-14}
+{"wall_s": 30.07, "case": "x2-sets", "chi": "(5+0.1j)", "n": 751, "m": {"comp": 751, "traced": 251, "full": 2251}, "theta": -0.3694, "kappa": 7.800000000000001, "lambda_min_F_nu": 0.015509897353855424, "sets_s": 3.17}
+{"wall_s": 42.659, "case": "x2-exact", "chi": "(5+0.1j)", "design": "voxel", "eta_sdp": 1.4698606117626476, "eta_fdfd": 1.469860611762648, "eta_relerr": -3.3306690738754696e-16, "max_resid_comp": 5.249613179922076e-17, "max_resid_traced": 6.108640791182051e-17, "max_resid_full": 1.1071911434017469e-16}
+{"wall_s": 42.659, "case": "x2-exact", "chi": "(5+0.1j)", "design": "anisotropic", "eta_sdp": 1.0437667054424018, "max_resid_comp": 2.093863608503381e-16, "max_resid_traced": 2.093863608503381e-16, "max_resid_full": 0.28567730815155373}
+x2-Lc5-r12-dc2-chi5+0.1i-comp: m=751 blocks=[751] sha256=0d09548d46ed20aa0bce5ce020712211554ffd36dbd74097214baa6851b23494
+{"wall_s": 44.406, "case": "x2-instance", "chi": "(5+0.1j)", "set": "comp", "m": 751, "n": 751}
+x2-Lc5-r12-dc2-chi5+0.1i-traced: m=251 blocks=[751] sha256=a32615c0349a0f0b4e3776bd0d82f6bab1c3ddd9e0c90b240d1c458819443e6e
+{"wall_s": 46.089, "case": "x2-instance", "chi": "(5+0.1j)", "set": "traced", "m": 251, "n": 751}
+x2-Lc5-r12-dc2-chi5+0.1i-full: m=2251 blocks=[751] sha256=4035bfa6daa913bb23cd1e039ac736ed2b34e82848acd3398bd554cd025051d5
+{"wall_s": 50.629, "case": "x2-instance", "chi": "(5+0.1j)", "set": "full", "m": 2251, "n": 751}
+{"wall_s": 53.294, "case": "x2-sets", "chi": "(12+0.1j)", "n": 751, "m": {"comp": 751, "traced": 251, "full": 2251}, "theta": -0.0, "kappa": 790, "lambda_min_F_nu": 0.000370214437832022, "sets_s": 2.66}
+{"wall_s": 66.337, "case": "x2-exact", "chi": "(12+0.1j)", "design": "voxel", "eta_sdp": 1.5746424606932603, "eta_fdfd": 1.5746424606932583, "eta_relerr": 1.3322676295501878e-15, "max_resid_comp": 3.401029807233454e-16, "max_resid_traced": 3.0485594453928963e-16, "max_resid_full": 3.401029807233454e-16}
+{"wall_s": 66.338, "case": "x2-exact", "chi": "(12+0.1j)", "design": "anisotropic", "eta_sdp": 1.585300188610392, "max_resid_comp": 1.9215325707089636e-16, "max_resid_traced": 2.0724382699793009e-16, "max_resid_full": 0.07051562160570328}
+x2-Lc5-r12-dc2-chi12+0.1i-comp: m=751 blocks=[751] sha256=1e10a68dab8e9d0104d661e576e18337c770394282420a36f276a56a50501b87
+{"wall_s": 68.067, "case": "x2-instance", "chi": "(12+0.1j)", "set": "comp", "m": 751, "n": 751}
+x2-Lc5-r12-dc2-chi12+0.1i-traced: m=251 blocks=[751] sha256=1e6e3365fa3450a687fe1be020742e30e75aab1b83b71a08e9c06c5e46e82cde
+{"wall_s": 69.712, "case": "x2-instance", "chi": "(12+0.1j)", "set": "traced", "m": 251, "n": 751}
+x2-Lc5-r12-dc2-chi12+0.1i-full: m=2251 blocks=[751] sha256=a74628af7ac106d948bd61928a6700820fb560aecd277afa5e5807eb63736a84
+{"wall_s": 74.272, "case": "x2-instance", "chi": "(12+0.1j)", "set": "full", "m": 2251, "n": 751}
+{"wall_s": 39.505, "case": "x2-build", "Lc": 6, "res": 12, "dc": 2, "voxels": 216, "complex_unknowns": 648, "fdfd_unknowns": 238140, "build_s": 39.47, "threads": "8", "margin_wl": 0.5, "resid": 1.543641785459229e-15, "perturbed": 0, "recip_relerr": 1.3083956243016685e-15, "asym_min_eig_rel": -5.691016054436563e-14}
+{"wall_s": 48.061, "case": "x2-sets", "chi": "(5+0.1j)", "n": 1297, "m": {"comp": 1297, "traced": 433, "full": 3889}, "theta": -0.0452, "kappa": 38, "lambda_min_F_nu": 0.0035845440501575173, "sets_s": 8.56}
+{"wall_s": 61.747, "case": "x2-exact", "chi": "(5+0.1j)", "design": "voxel", "eta_sdp": 1.264293801650695, "eta_fdfd": 1.2642938016506944, "eta_relerr": 4.440892098500626e-16, "max_resid_comp": 1.3683641972245514e-16, "max_resid_traced": 2.0461520706161516e-16, "max_resid_full": 1.3683641972245514e-16}
+{"wall_s": 61.747, "case": "x2-exact", "chi": "(5+0.1j)", "design": "anisotropic", "eta_sdp": 1.5942391192761023, "max_resid_comp": 5.4370014197633845e-17, "max_resid_traced": 4.41756365355775e-17, "max_resid_full": 0.03090202647743143}
+x2-Lc6-r12-dc2-chi5+0.1i-comp: m=1297 blocks=[1297] sha256=183e70b7d4bd858b45fc2458f4e8b82d662dc6490fa610bc6a3348509acd8430
+{"wall_s": 66.844, "case": "x2-instance", "chi": "(5+0.1j)", "set": "comp", "m": 1297, "n": 1297}
+x2-Lc6-r12-dc2-chi5+0.1i-traced: m=433 blocks=[1297] sha256=458a10435967dd4cdaaff93b1b1513e1bdc28ab10a5e51b709db39613ef769a6
+{"wall_s": 71.847, "case": "x2-instance", "chi": "(5+0.1j)", "set": "traced", "m": 433, "n": 1297}
+x2-Lc6-r12-dc2-chi5+0.1i-full: m=3889 blocks=[1297] sha256=e59e1ea5af10eb78da252115d6fcf348d763f2ac7a5a3f7c4424739379dd6486
+{"wall_s": 85.218, "case": "x2-instance", "chi": "(5+0.1j)", "set": "full", "m": 3889, "n": 1297}
+{"wall_s": 92.566, "case": "x2-sets", "chi": "(12+0.1j)", "n": 1297, "m": {"comp": 1297, "traced": 433, "full": 3889}, "theta": -0.0, "kappa": 860, "lambda_min_F_nu": 0.0003698318039777962, "sets_s": 7.35}
+{"wall_s": 106.524, "case": "x2-exact", "chi": "(12+0.1j)", "design": "voxel", "eta_sdp": 1.436153358030364, "eta_fdfd": 1.4361533580303656, "eta_relerr": -1.1102230246251565e-15, "max_resid_comp": 2.234498048647019e-16, "max_resid_traced": 2.746570518128628e-16, "max_resid_full": 2.769846539468701e-16}
+{"wall_s": 106.524, "case": "x2-exact", "chi": "(12+0.1j)", "design": "anisotropic", "eta_sdp": 1.6051278678341645, "max_resid_comp": 1.546783054605371e-16, "max_resid_traced": 1.7977653119367813e-16, "max_resid_full": 0.0923285375869617}
+x2-Lc6-r12-dc2-chi12+0.1i-comp: m=1297 blocks=[1297] sha256=66f79ca77bf4ac6810a1ca342537d539df969b4acd14879d7d035a9b1b4c4b0a
+{"wall_s": 111.583, "case": "x2-instance", "chi": "(12+0.1j)", "set": "comp", "m": 1297, "n": 1297}
+x2-Lc6-r12-dc2-chi12+0.1i-traced: m=433 blocks=[1297] sha256=99e801360ee47624b1d78ca5bf4693214a758c9aad01e1d476955339dde6a70a
+{"wall_s": 116.54, "case": "x2-instance", "chi": "(12+0.1j)", "set": "traced", "m": 433, "n": 1297}
+x2-Lc6-r12-dc2-chi12+0.1i-full: m=3889 blocks=[1297] sha256=561f09989b51efcd0224df578a84eb4975f2222cfa4d2bb1baa45aab60b09a3b
+{"wall_s": 129.827, "case": "x2-instance", "chi": "(12+0.1j)", "set": "full", "m": 3889, "n": 1297}

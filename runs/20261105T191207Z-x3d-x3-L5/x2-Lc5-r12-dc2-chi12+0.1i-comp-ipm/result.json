@@ -1,0 +1,32 @@
+{
+ "spec": "/workspace/b/runs/20261105T191207Z-x3d-x3-L5/x2-Lc5-r12-dc2-chi12+0.1i-comp.spec.json",
+ "device": "cpu",
+ "N": 375,
+ "eps": 0.0,
+ "iters": 37,
+ "gop": "dense",
+ "wall_s": 17.7,
+ "final": {
+  "it": 36,
+  "pobj": 358.84139652363103,
+  "dobj": 358.8413965526678,
+  "pinf": 5.290354967091365e-09,
+  "dinf": 6.840784900550687e-17,
+  "gap": 4.040274165767493e-11,
+  "mu": 1.7379404771103742e-10,
+  "wall": 17.72,
+  "rd_err": 6.840784900550687e-17,
+  "stop": "converged"
+ },
+ "eta_dual_raw": 35.02223521398748,
+ "eta_primal": 35.02223521123447,
+ "trace_X": 158210.95288681838,
+ "mirror": false,
+ "y_sha256": "afe6bec6f5afb6652fdde562f6efe9c81d9f1eb0fde09db0c6f1e3f57a4da51d",
+ "env": {
+  "solver_sha256": "fd3f7cb89d395bda",
+  "host": "ip-172-31-11-43",
+  "numpy": "2.5.4",
+  "device": "cpu"
+ }
+}

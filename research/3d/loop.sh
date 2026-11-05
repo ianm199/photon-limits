@@ -5,13 +5,16 @@
 #   research/3d/loop.sh run LABEL CMD...             # push code, run CMD in /workspace/b, pull the run dir
 #   research/3d/loop.sh bg LABEL CMD...              # same, detached; `status` and `pull` later
 #   research/3d/loop.sh status                       # one line per run: last record, elapsed, prediction
-#   research/3d/loop.sh pull
+#   research/3d/loop.sh kill LABEL                   # stop a background run and mark it killed
+#   research/3d/loop.sh pull                         # all run dirs, without .dat-s, .G.c128, csdp.sol
 #
 # Environment: THREADS (default 32) sets OMP/MKL/OpenBLAS threads; CORES (e.g. 0-7) pins the job
 # with taskset so concurrent jobs do not share cores; PREDICT is the predicted wall seconds.
 # A run gets runs/<UTC stamp>-x3d-LABEL/ with config.json (command, threads, cores, prediction,
 # git HEAD, code_sha256), code.tar.gz (the exact pushed sources), stdout.log, exit_code, and
-# whatever CMD writes to $RUN_DIR. loop-log.jsonl times every push, run and pull.
+# whatever CMD writes to $RUN_DIR. Each job runs from its own extraction of code.tar.gz under
+# /workspace/jobs, so later pushes cannot change code under a running job. loop-log.jsonl times
+# every push, run and pull.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
@@ -37,14 +40,14 @@ log() { printf '{"t":"%s","event":"%s","label":"%s","seconds":%s,"code":"%s","th
 push() {
   local t; t=$(now)
   (cd "$ROOT" && tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -czf "$TAR" \
-    builder/*.py research/3d/*.py research/3d/*.sh certifier/src certifier/Cargo.toml certifier/Cargo.lock)
+    builder/*.py ipm/*.py research/3d/*.py research/3d/*.sh certifier/src certifier/Cargo.toml certifier/Cargo.lock)
   CODE_SHA=$(sha256sum "$TAR" | cut -c1-16)
-  rsync -az -e "$RS" --relative --exclude target --exclude __pycache__ "$ROOT"/./builder/*.py "$ROOT/./research/3d/" "$ROOT/./certifier" "ubuntu@$IP:/workspace/b/"
+  rsync -az -e "$RS" --relative --exclude target --exclude __pycache__ "$ROOT"/./builder/*.py "$ROOT"/./ipm/*.py "$ROOT/./research/3d/" "$ROOT/./certifier" "ubuntu@$IP:/workspace/b/"
   log push - "$(since "$t")"
 }
 pull() {
   local t; t=$(now)
-  rsync -az -e "$RS" "ubuntu@$IP:/workspace/b/runs/" "$ROOT/runs/"
+  rsync -az -e "$RS" --exclude '*.dat-s' --exclude '*.G.c128' --exclude 'csdp.sol' "ubuntu@$IP:/workspace/b/runs/" "$ROOT/runs/"
   log pull - "$(since "$t")"
 }
 
@@ -65,18 +68,19 @@ case "${1:-}" in
       "$(date -u +%FT%TZ)" > "${TAR%.tar.gz}.json"
     scp -q -i "$KEY" -o UserKnownHostsFile="$KH" "$TAR" "ubuntu@$IP:/workspace/b/$rd/code.tar.gz"
     scp -q -i "$KEY" -o UserKnownHostsFile="$KH" "${TAR%.tar.gz}.json" "ubuntu@$IP:/workspace/b/$rd/config.json"
-    body="cd /workspace/b && export RUN_DIR=$rd PYTHONUNBUFFERED=1 OMP_NUM_THREADS=$THREADS OPENBLAS_NUM_THREADS=$THREADS MKL_NUM_THREADS=$THREADS PATH=/workspace/venv/bin:\$PATH && $pin$cmdstr"
+    job="/workspace/jobs/$stamp-$label"
+    body="mkdir -p $job && tar xzf /workspace/b/$rd/code.tar.gz -C $job && ln -s /workspace/b/runs $job/runs && ln -s /workspace/b/certifier/target $job/certifier/target && cd $job && export RUN_DIR=$rd PYTHONUNBUFFERED=1 OMP_NUM_THREADS=$THREADS OPENBLAS_NUM_THREADS=$THREADS MKL_NUM_THREADS=$THREADS PATH=/workspace/venv/bin:\$PATH && $pin$cmdstr"
     t=$(now)
     if [[ $mode == run ]]; then
       set +e
-      "${SSH[@]}" "bash -c $(printf '%q' "$body 2>&1 | tee $rd/stdout.log; echo \${PIPESTATUS[0]} > $rd/exit_code")"
+      "${SSH[@]}" "bash -c $(printf '%q' "$body 2>&1 | tee /workspace/b/$rd/stdout.log; echo \${PIPESTATUS[0]} > /workspace/b/$rd/exit_code")"
       set -e
       st=$("${SSH[@]}" "cat /workspace/b/$rd/exit_code" 2>/dev/null || echo "?")
       log run "$label" "$(since "$t")" "exit $st" "$cmdstr"
       pull
       echo "run dir: $rd (exit $st)"
     else
-      "${SSH[@]}" "nohup bash -c $(printf '%q' "$body > $rd/stdout.log 2>&1; echo \$? > $rd/exit_code") >/dev/null 2>&1 &"
+      "${SSH[@]}" "nohup bash -c $(printf '%q' "($body) > /workspace/b/$rd/stdout.log 2>&1; echo \$? > /workspace/b/$rd/exit_code") >/dev/null 2>&1 &"
       log bg-start "$label" 0 started "$cmdstr"
       echo "started: $rd"
     fi ;;
@@ -86,6 +90,10 @@ case "${1:-}" in
       el=$(( now - $(stat -c %Y $d/config.json) )); pr=$(grep -o "\"predicted_s\":[^,]*" $d/config.json | cut -d: -f2);
       idle=$(( now - $(stat -c %Y $d/stdout.log 2>/dev/null || echo $now) ));
       echo "$d [$st] elapsed ${el}s predicted ${pr}s quiet ${idle}s | $(tail -c 300 $d/stdout.log | tail -1 | cut -c1-220)"; done' ;;
+  kill)
+    # kill LABEL: stop every process of runs labelled LABEL and mark them killed.
+    "${SSH[@]}" "for d in /workspace/b/runs/*-x3d-$2; do [[ -f \$d/exit_code ]] && continue; b=\$(basename \$d);
+      pkill -f \"[/]workspace/jobs/\${b%%-x3d-*}-$2\" ; pkill -f \"[r]uns/\$b\"; echo killed > \$d/exit_code; echo \"killed \$b\"; done" ;;
   pull) pull ;;
   *) sed -n 2,16p "$0"; exit 64 ;;
 esac

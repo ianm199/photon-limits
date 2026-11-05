@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import multiprocessing as mp
 import os
 import sys
 import time
@@ -98,6 +99,18 @@ def flip_polish(model, mask, budget):
     return mask, eta, evals
 
 
+def _start(job):
+    """One start in a worker process: (k, theta0) -> record and mask."""
+    z, chi, k, theta0, stage_iter, flips = job
+    model = Model(z, chi)
+    t = time.perf_counter()
+    theta = run_start(model, theta0, stage_iter)
+    grey, _ = model.eta_grad(project(theta, BETAS[-1])[0])
+    mask, eta, evals = flip_polish(model, theta > 0.5, flips)
+    return dict(start=k, eta_projected=grey, eta_binary=eta, fill=float(mask.mean()), flip_evals=evals,
+                seconds=round(time.perf_counter() - t, 2)), mask
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("problem")
@@ -106,25 +119,22 @@ def main():
     ap.add_argument("--stage-iter", type=int, default=60)
     ap.add_argument("--flips", type=int, default=2000)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--workers", type=int, default=8, help="parallel starts; run with THREADS=1")
     ap.add_argument("--verify-fdfd", action="store_true")
     a = ap.parse_args()
     z = np.load(a.problem)
     rng = np.random.default_rng(a.seed)
     for chi in a.chi:
-        model = Model(z, chi)
+        V = int(z["nvox"])
+        thetas = [np.full(V, 0.5)] + [rng.random(V) for _ in range(a.starts - 1)]
+        zd = {k: z[k] for k in ("G", "E_i", "g_src", "nvox", "scale", "rho_vac")}
+        jobs = [(zd, chi, k, th, a.stage_iter, a.flips) for k, th in enumerate(thetas)]
         best = None
-        for k in range(a.starts):
-            t = time.perf_counter()
-            theta0 = np.full(model.V, 0.5) if k == 0 else rng.random(model.V)
-            theta = run_start(model, theta0, a.stage_iter)
-            grey, _ = model.eta_grad(project(theta, BETAS[-1])[0])
-            mask = theta > 0.5
-            mask, eta, evals = flip_polish(model, mask, a.flips)
-            emit({"case": "x6-start", "problem": os.path.basename(a.problem), "chi": str(chi), "start": k,
-                  "eta_projected": grey, "eta_binary": eta, "fill": float(mask.mean()), "flip_evals": evals,
-                  "seconds": round(time.perf_counter() - t, 2)})
-            if best is None or eta > best[0]:
-                best = (eta, mask)
+        with mp.get_context("fork").Pool(a.workers) as pool:
+            for rec, mask in pool.imap_unordered(_start, jobs):
+                emit({"case": "x6-start", "problem": os.path.basename(a.problem), "chi": str(chi), **rec})
+                if best is None or rec["eta_binary"] > best[0]:
+                    best = (rec["eta_binary"], mask)
         rec = {"case": "x6-best", "problem": os.path.basename(a.problem), "chi": str(chi), "eta": best[0],
                "mask": "".join("1" if b else "0" for b in best[1])}
         if a.verify_fdfd:
