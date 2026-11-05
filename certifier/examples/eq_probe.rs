@@ -56,14 +56,21 @@ fn main() {
             1.0
         }
     };
-    let lay = Layout { ng: sad.ng, nd: sad.nd };
+    let lay = Layout {
+        ng: sad.ng,
+        nd: sad.nd,
+    };
     let mut u: Vec<f64> = (0..sad.ng).map(|k| s2(lay.u(k))).collect();
     let mut p: Vec<f64> = (0..sad.nd).map(|j| s2(lay.p(j))).collect();
     let mut l: Vec<f64> = (0..sad.m_c).map(|k| s2(lay.lam(k))).collect();
     stats("u", &mut u);
     stats("P", &mut p);
     stats("lambda", &mut l);
-    println!("{{\"rows\": \"s\", \"s2\": {:e}, \"max_entry\": {:e}}}", s2(lay.s()), mx[lay.s()]);
+    println!(
+        "{{\"rows\": \"s\", \"s2\": {:e}, \"max_entry\": {:e}}}",
+        s2(lay.s()),
+        mx[lay.s()]
+    );
     let pre = sad.err_norm;
     equilibrate(&mut sad).unwrap();
     let fz = Factorizer::new(&sad.k, &lay, &sad.pix_of, threads).unwrap();

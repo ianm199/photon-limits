@@ -19,9 +19,11 @@
 //! itself (see `residual`), with rho bounded by Collatz-Wielandt
 //! (`abs_gram_rho`).
 //!
-//! The shift is found by bisection on Cholesky success: the bound is the
-//! highest shift that factored minus the error terms, so the proof slack is
-//! the bisection tolerance plus those terms.
+//! The shift sits just below the eigenvalue estimate. Small blocks take the
+//! estimate from a dense eigensolver and widen the gap 4x per failed
+//! factorization; large blocks bisect on Cholesky success. The bound is the
+//! shift that factored minus the error terms, so the proof slack is the gap
+//! plus those terms.
 
 use faer::dyn_stack::{MemBuffer, MemStack};
 use faer::linalg::cholesky::llt::factor::{
@@ -477,9 +479,9 @@ pub fn lambda_min_lower(ctx: &Ctx, co: &Coefs, buf: &mut [c64]) -> Result<DenseB
             }
         };
         let scale = asm.scale;
-        // Start one ulp of the scale below the estimate and widen 4x per
-        // failed factorization: the proof gives up only the gap that the
-        // Cholesky witness needs, not a fixed fraction of the scale.
+        // Start about one ulp of the scale below the estimate and widen 4x
+        // per failed factorization, so the proof gives up little more gap
+        // than the Cholesky witness needs.
         let mut gap = scale.max(est.abs()).max(f64::MIN_POSITIVE * 1e10) * (2.0f64).powi(-52);
         let mut tries = 0u32;
         for _ in 0..80 {
