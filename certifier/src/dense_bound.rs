@@ -477,7 +477,10 @@ pub fn lambda_min_lower(ctx: &Ctx, co: &Coefs, buf: &mut [c64]) -> Result<DenseB
             }
         };
         let scale = asm.scale;
-        let mut gap = scale.max(est.abs()).max(f64::MIN_POSITIVE * 1e10) * (2.0f64).powi(-40);
+        // Start one ulp of the scale below the estimate and widen 4x per
+        // failed factorization: the proof gives up only the gap that the
+        // Cholesky witness needs, not a fixed fraction of the scale.
+        let mut gap = scale.max(est.abs()).max(f64::MIN_POSITIVE * 1e10) * (2.0f64).powi(-52);
         let mut tries = 0u32;
         for _ in 0..80 {
             let s = est - gap;
