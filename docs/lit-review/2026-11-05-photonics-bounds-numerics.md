@@ -1,5 +1,11 @@
 # Low loss, large size and 3D in photonic bound computations: a source-verified review
 
+> **Corrected 2026-11-05 by `docs/lit-review/2026-11-05-3d-bounds.md`, section 2.** Q3 here has
+> errors. 2008.08168's authors are Molesky, Chao and Rodriguez. 1912.06699 has no cube and no
+> dielectric Purcell bound. Gertler's constraints are the full per-point block, not per-component.
+> "No per-voxel 3D bound", "no layered Green function in a bound" and "nothing certified" are false
+> as stated: Lee 2608.08492 has all three at 9 voxels.
+
 2026-11-04. Each source below was opened. Most were read from the arXiv e-print LaTeX and grepped;
 local copies live under `scratchpad/papers/`, `scratchpad/papers3d/` and `scratchpad/papers2526/`.
 Two subagents (Sonnet) swept the 3D and 2025–2026 literature. I re-opened their load-bearing

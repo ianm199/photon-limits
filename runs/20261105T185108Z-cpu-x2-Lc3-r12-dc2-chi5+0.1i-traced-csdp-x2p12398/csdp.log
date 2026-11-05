@@ -1,0 +1,32 @@
+CSDP 6.2.0
+Iter:  0 Ap: 0.00e+00 Pobj:  0.0000000e+00 Ad: 0.00e+00 Dobj:  0.0000000e+00 
+Iter:  1 Ap: 5.63e-01 Pobj:  2.1519549e+03 Ad: 7.05e-01 Dobj:  1.5165348e+01 
+Iter:  2 Ap: 3.60e-01 Pobj:  1.4985440e+03 Ad: 1.00e+00 Dobj:  7.5416063e+01 
+Iter:  3 Ap: 8.71e-01 Pobj:  2.3713221e+02 Ad: 1.00e+00 Dobj:  8.2232190e+01 
+Iter:  4 Ap: 9.41e-01 Pobj:  1.9967721e+01 Ad: 1.00e+00 Dobj:  8.5770572e+01 
+Iter:  5 Ap: 9.22e-01 Pobj:  7.0070650e+00 Ad: 1.00e+00 Dobj:  8.2205312e+01 
+Iter:  6 Ap: 1.00e+00 Pobj:  6.2760165e+00 Ad: 9.42e-01 Dobj:  6.8693746e+01 
+Iter:  7 Ap: 7.46e-01 Pobj:  6.9363477e+00 Ad: 7.34e-01 Dobj:  4.3348683e+01 
+Iter:  8 Ap: 4.37e-01 Pobj:  7.2415141e+00 Ad: 1.00e+00 Dobj:  3.3881416e+01 
+Iter:  9 Ap: 9.17e-01 Pobj:  8.0742076e+00 Ad: 9.51e-01 Dobj:  2.1626687e+01 
+Iter: 10 Ap: 9.83e-01 Pobj:  9.2746972e+00 Ad: 1.00e+00 Dobj:  1.9063890e+01 
+Iter: 11 Ap: 1.00e+00 Pobj:  1.0045891e+01 Ad: 1.00e+00 Dobj:  1.4598185e+01 
+Iter: 12 Ap: 9.95e-01 Pobj:  1.0995333e+01 Ad: 1.00e+00 Dobj:  1.3570133e+01 
+Iter: 13 Ap: 1.00e+00 Pobj:  1.1624855e+01 Ad: 1.00e+00 Dobj:  1.3027151e+01 
+Iter: 14 Ap: 1.00e+00 Pobj:  1.2165264e+01 Ad: 1.00e+00 Dobj:  1.2676737e+01 
+Iter: 15 Ap: 1.00e+00 Pobj:  1.2445937e+01 Ad: 1.00e+00 Dobj:  1.2587060e+01 
+Iter: 16 Ap: 1.00e+00 Pobj:  1.2548849e+01 Ad: 1.00e+00 Dobj:  1.2571148e+01 
+Iter: 17 Ap: 9.91e-01 Pobj:  1.2568092e+01 Ad: 9.86e-01 Dobj:  1.2570285e+01 
+Iter: 18 Ap: 9.84e-01 Pobj:  1.2570109e+01 Ad: 9.81e-01 Dobj:  1.2570251e+01 
+Iter: 19 Ap: 9.88e-01 Pobj:  1.2570247e+01 Ad: 9.86e-01 Dobj:  1.2570250e+01 
+Iter: 20 Ap: 9.96e-01 Pobj:  1.2570254e+01 Ad: 9.95e-01 Dobj:  1.2570253e+01 
+Iter: 21 Ap: 1.00e+00 Pobj:  1.2570255e+01 Ad: 1.00e+00 Dobj:  1.2570255e+01 
+Iter: 22 Ap: 6.61e-01 Pobj:  1.2570255e+01 Ad: 9.62e-01 Dobj:  1.2570255e+01 
+Success: SDP solved
+Primal objective value: 1.2570255e+01 
+Dual objective value: 1.2570255e+01 
+Relative primal infeasibility: 5.82e-12 
+Relative dual infeasibility: 5.28e-10 
+Real Relative Gap: 7.41e-11 
+XZ Relative Gap: 2.05e-10 
+DIMACS error measures: 5.82e-12 0.00e+00 9.11e-10 0.00e+00 7.41e-11 2.05e-10

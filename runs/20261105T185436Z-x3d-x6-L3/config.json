@@ -1,0 +1,1 @@
+{"label":"x6-L3","cmd":"python research/3d/x6.py runs/20261105T185040Z-x3d-x2-L3-t1/instances/x2-Lc3-r12-dc2-problem.npz --chi 5+0.1j 12+0.1j --starts 8 --verify-fdfd ","threads":4,"cores":"28-31","predicted_s":300,"git_head":"438b7a1","code_sha256_16":"7ae943ce5904667b","started":"2026-11-05T18:54:36Z"}

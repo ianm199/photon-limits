@@ -21,3 +21,5 @@ bundles/*/blobs/
 runs/*/state.npz
 runs/*/P.npy
 runs/*/*.sqlite
+# 3D X2 SDPA files are rebuilt from the saved .npz problem and the run's code.tar.gz.
+runs/*-x3d-*/instances/*.dat-s

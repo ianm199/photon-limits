@@ -9,9 +9,20 @@ dielectric cube up to 1λ on a side, at moderate loss (Si-like χ ≈ 12 + 0.1i)
 It is compared against the published global-constraint 3D bounds and against our
 own 3D inverse design.
 
-- No per-voxel 3D vector bound has been published
-  (`docs/lit-review/2026-11-05-photonics-bounds-numerics.md`, Q3; confidence 0.8).
-- The same review lists what a reviewer needs: an instance matched to published 3D
+- **What is new, stated narrowly** (`docs/lit-review/2026-11-05-3d-bounds.md`, which
+  corrects the earlier review's Q3):
+  - The only per-voxel 3D vector SDP bound published is 9 voxels. It is Lee, arXiv
+    2608.08492, a plasmonic absorption objective with a planar substrate Green tensor and
+    a dual eigenvalue shift whose rounding control is not stated.
+  - Published 3D bounds at wavelength scale use global or spherical-shell constraints
+    (2008.08168, 2102.10175).
+  - So the claim is scale (thousands of voxels) with a rounding-controlled certificate.
+    It also includes the first measurement of traced vs per-component vs full 3×3 voxel
+    constraints; no paper measures that.
+  - One threat is unread. Morrison et al., PR Applied 26, 034051 (2026), describe SDPs
+    with relaxed local Maxwell constraints for "fully three-dimensional" devices. Its full
+    text is paywalled. Read it before any public claim.
+- The earlier review listed what a reviewer needs: an instance matched to published 3D
   numbers, an explicit voxel constraint set with its tightening measured, a
   rounding-safe certificate with a grid-refinement study, and moderate loss. Each
   experiment below closes one of those items.
@@ -48,7 +59,7 @@ voxels (192 unknowns), 0.5λ is 512 (1,536), and 0.75λ is 1,728 (5,184).
 | X2 | How much do the full 3×3 voxel constraints tighten over per-component and traced sets? | 0.25λ and 0.5λ cubes, generic CPU SDP solver, every value certified | Tightening under 1%. Then the per-component set is the one to scale, and it needs no certifier change | 0.5 that 3×3 tightens by more than 1% |
 | X3 | Does `dense-ldos` certify the per-component 3D set as is? | 0.5λ, cross-checked against `certify --sdpa` on the same y | The two certificates disagree by more than 1e-10, or the dense path rejects a y the SDPA path accepts | 0.7 |
 | X4 | How do cost and certificate margin grow with size? | 0.25λ, 0.375λ, 0.5λ, 0.625λ, 0.75λ | Margin (shift over proof error) under 2 at 0.75λ. That would mean the 3D longitudinal block, which loss does not lift, breaks the f64 certificate before 1λ | 0.6 |
-| X5 | Do we reproduce a published 3D bound? | a voxelized ball with R/λ ≤ 1, global constraints only (2008.08168 or 1912.06699) | Our global-constraint value is off theirs by more than the discretization error | 0.7 |
+| X5 | Do we reproduce a published 3D bound? | 2008.08168 Fig. 2(b): a voxelized ball, χ = 10 + 0.01i, dipole at d = 0.1λ, global and 8-shell constraints, radiative objective | Our global and shell values are off theirs by more than the discretization error plus the figure-reading error | 0.6 |
 | X6 | How far below the ceiling is a 3D inverse design? | the X2 and X4 sizes | none; this is the floor of the bracket | — |
 
 Notes on each:
@@ -64,7 +75,18 @@ Notes on each:
   names a measured exponent below 1.2 as the falsifier for "a 6 µm cube needs a
   non-direct proof". Also measure what symmetry buys. A z-dipole on the cube's
   axis has a group of order 8, so the Schur matrix splits into blocks.
-- **X5.** Our per-voxel bound must sit at or below the published value on a
+- **X5.** The anchor is 2008.08168 Fig. 2(b). At R/λ = 0.5 it reads about 220 (global),
+  83 (8 shells, radii listed in the caption) and about 15 (their density-optimized design).
+  Their objective is radiative enhancement, which excludes absorption. That makes it a
+  quadratic objective in P, so X5 adds it next to the total LDOS. Their dipole orientation
+  and the reference point for d are unstated, so run both orientations. R/λ = 0.5 at λ/20
+  is about 4,200 voxels, which is past CPU; X5 runs on the smallest R where the figure
+  still reads cleanly. 1912.06699 has no dielectric Purcell bound and is dropped.
+- **X4, symmetry.** Capek et al. (arXiv 2006.00829) report that splitting a bound by its
+  point group can create a spurious duality gap, which they remove by combining
+  solutions across irreps. The dual value from a block-split solve stays valid; a primal
+  recovered from one block may not be.
+- **X5, the per-voxel bound.** Our per-voxel bound must sit at or below the published value on a
   region inside theirs. If it sits above, the instance or the solver is wrong.
 
 ## Gate to the GPU run

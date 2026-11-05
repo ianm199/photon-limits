@@ -1,0 +1,26 @@
+{
+  "instance": "x2-Lc3-r12-dc2-chi5+0.1i-traced",
+  "sha256": "e98731677d4dc89065454ec0237d15872a29cba53629ed2e20363e152e040cb6",
+  "solver": "csdp",
+  "hardware": "cpu",
+  "objective": 12.570254676322717,
+  "physical_bound": 2.191804923111174,
+  "certified": false,
+  "block_min_eig_of_F": [
+    -1.4008876003668708e-10
+  ],
+  "expected": null,
+  "rel_err_vs_expected": null,
+  "status": "solved",
+  "iterations": 22,
+  "solver_primal_obj": 12.570255,
+  "solver_dual_obj": 12.570255,
+  "solve_time_s": 4.688058376312256,
+  "solver_version": "6.1.1",
+  "settings": {
+    "axtol": 1e-09,
+    "atytol": 1e-09,
+    "objtol": 1e-09,
+    "maxiter": 500
+  }
+}

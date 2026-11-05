@@ -1,0 +1,1 @@
+{"label":"x2-L3-t4","cmd":"python research/3d/x2.py --Lc 3 --res 12 --dc 2 --chi 5+0.1j --solve --certify ","threads":4,"cores":"20-23","predicted_s":300,"git_head":"438b7a1","code_sha256_16":"8fe4cb7c54926058","started":"2026-11-05T18:50:37Z"}

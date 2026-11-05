@@ -1,0 +1,51 @@
+{"t":"2026-11-05T18:14:13Z","event":"push","label":"-","seconds":0.60,"git":"438b7a1"}
+{"t":"2026-11-05T18:17:45Z","event":"push","label":"-","seconds":1.89,"git":"438b7a1"}
+{"t":"2026-11-05T18:17:46Z","event":"run","label":"mie-check","seconds":0.30,"git":"438b7a1"}
+{"t":"2026-11-05T18:17:46Z","event":"pull","label":"-","seconds":0.38,"git":"438b7a1"}
+{"t":"2026-11-05T18:18:32Z","event":"push","label":"-","seconds":0.46,"git":"438b7a1"}
+{"t":"2026-11-05T18:18:33Z","event":"run","label":"mie-check","seconds":0.48,"git":"438b7a1"}
+{"t":"2026-11-05T18:18:33Z","event":"pull","label":"-","seconds":0.38,"git":"438b7a1"}
+{"t":"2026-11-05T18:18:53Z","event":"push","label":"-","seconds":0.46,"git":"438b7a1"}
+{"t":"2026-11-05T18:30:28Z","event":"push","label":"-","seconds":0.52,"git":"438b7a1+code:9fccb306b0"}
+{"t":"2026-11-05T18:30:28Z","event":"run","label":"r10-mkl","seconds":0.61,"git":"438b7a1+code:9fccb306b0"}
+{"t":"2026-11-05T18:30:29Z","event":"pull","label":"-","seconds":0.42,"git":"438b7a1+code:9fccb306b0"}
+{"t":"2026-11-05T18:30:39Z","event":"push","label":"-","seconds":0.40,"git":"438b7a1+code:3b23435cc3"}
+{"t":"2026-11-05T18:31:02Z","event":"run","label":"r10-mkl","seconds":22.50,"git":"438b7a1+code:3b23435cc3"}
+{"t":"2026-11-05T18:31:02Z","event":"pull","label":"-","seconds":0.36,"git":"438b7a1+code:3b23435cc3"}
+{"t":"2026-11-05T18:31:27Z","event":"push","label":"-","seconds":0.47,"git":"438b7a1+code:3b23435cc3"}
+{"t":"2026-11-05T18:31:27Z","event":"bg-start","label":"ladder","seconds":0.00,"git":"438b7a1+code:3b23435cc3"}
+{"t":"2026-11-05T18:32:04Z","event":"pull","label":"-","seconds":0.49,"git":"438b7a1+code:3b23435cc3"}
+{"t":"2026-11-05T18:33:14Z","event":"push","label":"-","seconds":0.49,"git":"438b7a1+code:3b23435cc3"}
+{"t":"2026-11-05T18:34:21Z","event":"pull","label":"-","seconds":0.40,"git":"438b7a1+code:e87f7bc7ec"}
+{"t":"2026-11-05T18:35:24Z","event":"push","label":"-","seconds":0.52,"git":"438b7a1+code:92fb31ae2d"}
+{"t":"2026-11-05T18:35:25Z","event":"run","label":"mie-scan","seconds":0.73,"git":"438b7a1+code:92fb31ae2d"}
+{"t":"2026-11-05T18:35:26Z","event":"pull","label":"-","seconds":0.43,"git":"438b7a1+code:92fb31ae2d"}
+{"t":"2026-11-05T18:35:42Z","event":"push","label":"-","seconds":0.49,"git":"438b7a1+code:92fb31ae2d"}
+{"t":"2026-11-05T18:37:21Z","event":"run","label":"x2-smoke","seconds":98.76,"git":"438b7a1+code:92fb31ae2d"}
+{"t":"2026-11-05T18:37:22Z","event":"pull","label":"-","seconds":0.46,"git":"438b7a1+code:92fb31ae2d"}
+{"t":"2026-11-05T18:37:50Z","event":"push","label":"-","seconds":0.48,"git":"438b7a1+code:1b90385940"}
+{"t":"2026-11-05T18:39:25Z","event":"run","label":"x2-smoke","seconds":95.46,"git":"438b7a1+code:1b90385940"}
+{"t":"2026-11-05T18:39:28Z","event":"pull","label":"-","seconds":3.40,"git":"438b7a1+code:1b90385940"}
+{"t":"2026-11-05T18:40:07Z","event":"pull","label":"-","seconds":0.44,"git":"438b7a1+code:1b90385940"}
+{"t":"2026-11-05T18:40:58Z","event":"push","label":"-","seconds":0.49,"git":"438b7a1+code:1b90385940"}
+{"t":"2026-11-05T18:40:58Z","event":"bg-start","label":"x2-sweep","seconds":0.00,"git":"438b7a1+code:1b90385940"}
+{"t":"2026-11-05T18:41:53Z","event":"pull","label":"-","seconds":0.45,"git":"438b7a1+code:1b90385940"}
+{"t":"2026-11-05T18:42:48Z","event":"pull","label":"-","seconds":0.51,"git":"438b7a1+code:a34b099ab0"}
+{"t":"2026-11-05T18:43:31Z","event":"push","label":"-","seconds":0.53,"git":"438b7a1+code:a34b099ab0"}
+{"t":"2026-11-05T18:43:31Z","event":"bg-start","label":"chi2","seconds":0.00,"git":"438b7a1+code:a34b099ab0"}
+{"t":"2026-11-05T18:48:04Z","event":"pull","label":"-","seconds":0.80,"git":"438b7a1+code:a34b099ab0"}
+{"t":"2026-11-05T18:48:35Z","event":"pull","label":"-","seconds":0.36,"git":"438b7a1+code:a34b099ab0"}
+{"t":"2026-11-05T18:50:31Z","event":"push","label":"-","seconds":0.82,"code":"8fe4cb7c54926058","threads":20,"cores":"0-19","status":"","cmd":""}
+{"t":"2026-11-05T18:50:33Z","event":"bg-start","label":"x1-chi2","seconds":0,"code":"8fe4cb7c54926058","threads":20,"cores":"0-19","status":"started","cmd":"python research/3d/x1.py sphere --res 12 16 20 24 32 --chi 2+0.1j 5+0.1j --orient radial tangential --gap 0.25 --sym-check "}
+{"t":"2026-11-05T18:50:36Z","event":"push","label":"-","seconds":1.02,"code":"8fe4cb7c54926058","threads":4,"cores":"20-23","status":"","cmd":""}
+{"t":"2026-11-05T18:50:38Z","event":"bg-start","label":"x2-L3-t4","seconds":0,"code":"8fe4cb7c54926058","threads":4,"cores":"20-23","status":"started","cmd":"python research/3d/x2.py --Lc 3 --res 12 --dc 2 --chi 5+0.1j --solve --certify "}
+{"t":"2026-11-05T18:50:40Z","event":"push","label":"-","seconds":0.48,"code":"8fe4cb7c54926058","threads":1,"cores":"24","status":"","cmd":""}
+{"t":"2026-11-05T18:50:45Z","event":"bg-start","label":"x2-L3-t1","seconds":0,"code":"8fe4cb7c54926058","threads":1,"cores":"24","status":"started","cmd":"python research/3d/x2.py --Lc 3 --res 12 --dc 2 --chi 5+0.1j --solve --certify --margin 0.5 "}
+{"t":"2026-11-05T18:53:54Z","event":"pull","label":"-","seconds":0.52,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-05T18:54:24Z","event":"push","label":"-","seconds":0.42,"code":"7ae943ce5904667b","threads":4,"cores":"20-23","status":"","cmd":""}
+{"t":"2026-11-05T18:54:25Z","event":"bg-start","label":"x2-L3-clarabel","seconds":0,"code":"7ae943ce5904667b","threads":4,"cores":"20-23","status":"started","cmd":"python research/3d/x2.py --Lc 3 --res 12 --dc 2 --chi 5+0.1j --solver clarabel --solve --certify "}
+{"t":"2026-11-05T18:54:26Z","event":"push","label":"-","seconds":0.43,"code":"7ae943ce5904667b","threads":4,"cores":"24-27","status":"","cmd":""}
+{"t":"2026-11-05T18:54:28Z","event":"bg-start","label":"x2-L4-csdp","seconds":0,"code":"7ae943ce5904667b","threads":4,"cores":"24-27","status":"started","cmd":"python research/3d/x2.py --Lc 4 --res 12 --dc 2 --chi 5+0.1j 12+0.1j --solve --certify "}
+{"t":"2026-11-05T18:54:36Z","event":"push","label":"-","seconds":0.41,"code":"7ae943ce5904667b","threads":4,"cores":"28-31","status":"","cmd":""}
+{"t":"2026-11-05T18:55:22Z","event":"run","label":"x6-L3","seconds":45.76,"code":"7ae943ce5904667b","threads":4,"cores":"28-31","status":"exit 0","cmd":"python research/3d/x6.py runs/20261105T185040Z-x3d-x2-L3-t1/instances/x2-Lc3-r12-dc2-problem.npz --chi 5+0.1j 12+0.1j --starts 8 --verify-fdfd "}
+{"t":"2026-11-05T18:55:23Z","event":"pull","label":"-","seconds":0.49,"code":"7ae943ce5904667b","threads":4,"cores":"28-31","status":"","cmd":""}
