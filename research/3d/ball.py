@@ -47,7 +47,7 @@ def absorption_weight(chi, h, rho_vac, scale):
     return 0.5 * L.OMEGA * h**3 * chi.imag / abs(chi) ** 2 / (rho_vac * scale)
 
 
-def build_ball(R, d, res, orient, margin_wl, npml):
+def build_ball(R, d, res, orient, margin_wl, npml, rule="centroid"):
     h = 1.0 / res
     pad = int(round(margin_wl / h)) + npml
     Lb = int(math.ceil(2 * R / h)) + 2
@@ -69,7 +69,13 @@ def build_ball(R, d, res, orient, margin_wl, npml):
         for j in range(lo[1], hi[1] + 1):
             for k in range(lo[2], hi[2] + 1):
                 r = np.linalg.norm((np.array([i, j, k]) + 1 / 6) * h - C)
-                if r < R:
+                if rule == "inside":
+                    # Every component of the voxel within R: no material sits outside the ball.
+                    comps = (np.array([i, j, k]) + 0.5 * np.eye(3)) * h
+                    ok = bool(np.all(np.linalg.norm(comps - C, axis=1) < R))
+                else:
+                    ok = r < R
+                if ok:
                     vox.append((i, j, k))
                     rr.append(r / R)
     idx = np.array([L.unknown(dims, c, *v) for c in range(3) for v in vox])
@@ -114,15 +120,17 @@ def main():
     ap.add_argument("--margin", type=float, default=0.5)
     ap.add_argument("--npml", type=int, default=12)
     ap.add_argument("--exact-trials", type=int, default=1)
+    ap.add_argument("--rule", choices=["centroid", "inside"], default="centroid",
+                    help="voxel membership: centroid within R, or all three components within R")
     a = ap.parse_args()
     os.makedirs(os.path.join(RUN_DIR, "instances"), exist_ok=True)
-    p = build_ball(a.R, a.d, a.res, a.orient, a.margin, a.npml)
-    name = f"ball-R{a.R:g}-d{a.d:g}-r{a.res}-{a.orient}"
+    p = build_ball(a.R, a.d, a.res, a.orient, a.margin, a.npml, a.rule)
+    name = f"ball-R{a.R:g}-d{a.d:g}-r{a.res}-{a.orient}" + ("" if a.rule == "centroid" else f"-{a.rule}")
     np.savez(os.path.join(RUN_DIR, "instances", name + "-problem.npz"), G=p.G, E_i=p.E_i, g_src=p.g_src,
              scale=p.scale, rho_vac=p.rho_vac, rho_vac_unscaled=p.rho_vac_unscaled, idx=p.idx, s=p.s,
              dims=np.array(p.dims), h=p.h, nvox=p.nvox, npml=a.npml, vox_r=p.vox_r, R=a.R, d=a.d)
     emit({"case": "ball-build", "name": name, "R": a.R, "d": a.d, "res": a.res, "orient": a.orient,
-          "voxels": p.nvox, "complex_unknowns": p.G.shape[0], "fdfd_unknowns": p.M0.shape[0],
+          "rule": a.rule, "voxels": p.nvox, "complex_unknowns": p.G.shape[0], "fdfd_unknowns": p.M0.shape[0],
           "volume_ratio": p.nvox * p.h**3 / (4 / 3 * math.pi * a.R**3), "build_s": round(p.build_s, 2),
           "factor_s": p.factor_s, "solve_s": p.solve_s, "peak_gb": p.peak_gb, "resid": p.resid,
           "threads": os.environ.get("OMP_NUM_THREADS")})

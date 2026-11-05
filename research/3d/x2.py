@@ -94,6 +94,8 @@ def green_problem(dims, h, npml, idx, s, nvox, batch=256):
         if b0 == 0:
             resid = float(np.linalg.norm(M0 @ X - rhs) / np.linalg.norm(rhs))
         Minv[:, b0:b0 + len(cb)] = X[rows]
+        print(json.dumps({"case": "green-progress", "columns_done": b0 + len(cb), "columns": len(cols),
+                          "seconds": round(time.perf_counter() - t, 1)}), flush=True)
     p = Prob()
     p.G = L.OMEGA**2 * Minv[1:, 1:]
     p.g_src = L.OMEGA**2 * Minv[0, 1:]

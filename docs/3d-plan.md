@@ -45,6 +45,20 @@ into devices people build. Each Phase B step reuses Phase A pieces, so the order
 - **The application sentence.** Each B step ends in one line a device engineer can use: "no
   structure of this material within this footprint can beat X, and the best published
   device reaches Y."
+- **The deliverable: a headroom atlas.** One page that places published devices against
+  certified ceilings for their own material and footprint, each with the fraction of the
+  maximum it reaches, our own best design as a reference floor, and the grid series behind
+  each ceiling. Published comparisons put theory-side designs against bounds on theory-side
+  instances (2008.08168, 2504.10469, Yao et al. 2005.05374). Measured devices against
+  certified per-device ceilings is likely new (confidence 0.6). The prior-art check is in
+  `docs/lit-review/2026-11-05-devices-vs-bounds.md`.
+- **What makes a point fair.**
+  - Our design region contains the device's.
+  - The figure of merit matches theirs: total or radiated, and single-frequency or averaged over
+    their bandwidth.
+  - The background matches: vacuum, a uniform medium, or a substrate.
+  - Measured brightness is not LDOS. Measured points carry their collection and excitation
+    factors, or are plotted as design values only.
 - **A fair comparison.** Our design region must contain theirs. A ceiling over a smaller
   region does not bound a bigger device.
 

@@ -110,6 +110,46 @@ Checks on a small ball (R = 0.15λ, d = 0.1λ, λ/16, 57 voxels, χ = 10 + 0.01i
 The paper's shells are 0.02R thick, thinner than a voxel at λ/16, so on our grid the shell set
 is the paper's shells as the grid resolves them. The global set reproduces cleanly.
 
+**A1, first result: the global bound does not reproduce yet.** On the published ball (R = 0.5λ,
+d = 0.1λ, χ = 10 + 0.01i, λ/16, 2,153 voxels, tangential dipole), our global radiated-power
+bound is 1,061.5. 2008.08168 Fig. 2(b) reads about 220, so we sit 0.68 decades above, against
+±0.1 decade of figure-reading error. Both ball builds pass exactness to 1e-15 and the voxel
+volume matches the ball to 0.4% (`runs/20261105T211017Z-x3d-a1-R05-tangential`). The A1 IPMs
+were slow (45 s per iteration at n ≈ 6,460 on 16 cores) and were stopped to diagnose first.
+
+| Candidate cause | Confidence | Test |
+|---|---:|---|
+| Grid near-field error: the dipole is 1.6 cells from the surface, and χ = 10 has 4.8 cells per material wavelength at λ/16 | 0.35 | Global bound against grid spacing on a smaller ball |
+| A different instance (d convention, orientation) | 0.35 | Radial run; the paper's text (subagent reading the LaTeX) |
+| A misread figure | 0.2 | The paper's text and data |
+| A bug in our global constraint | 0.1 | `global_dual.py`: the same bound from its two-multiplier dual, independent of the IPM |
+
+## Selective 3×3 rows
+
+`research/3d/select.py` starts from the per-component set. After each solve it scores every
+voxel by how much the relaxed X breaks its six off-diagonal constraints (zero for any real
+design), gives the worst voxels their full 3×3 block, and solves again. A random choice of voxels
+at the same counts is the control. The table gives the share of the full set's tightening
+captured (per-component bound minus selective bound, over per-component minus full; raw duals;
+`runs/20261105T221625Z-x3d-select-L45`, `runs/20261105T221627Z-x3d-select-L8`).
+
+| Voxels with 3×3 rows | 64, χ 5 | 64, χ 12 | 125, χ 5 | 125, χ 12 | 512, χ 5 |
+|---|---:|---:|---:|---:|---:|
+| 5% (by violation) | 34% | 51% | 42% | 45% | 51% |
+| 10% | 63% | 62% | 52% | 58% | 66% |
+| 20% | 71% | 68% | 64% | 70% | 77% |
+| 40% | 87% | 84% | 82% | 84% | |
+| 40% at random | 66% | 72% | 67% | | |
+
+- Ranking by violation beats random at every size.
+- The tightening has a long tail: about 70% from 20% of voxels, 85% from 40%.
+- Cost: 20% of voxels means 1.4× the per-component rows, so about 2× its Schur memory and
+  2.7× its factorization work; the full set is 9× and 27×.
+- At 1λ (8,000 voxels at λ/20): per-component is m ≈ 48k (18 GB); 20% selective is about 67k
+  (36 GB) and 40% about 86k (59 GB). Both fit one 80 GB H100 without the symmetry split, at
+  roughly 70–85% of the full set's tightening. That gives A4 a route that does not depend on a
+  symmetric voxel definition.
+
 ## The full 3×3 set in the structured IPM
 
 `research/3d/voxel_ipm.py` runs ipm/ldos_ipm.py with constraint i as an index pair (a, b):
@@ -192,6 +232,12 @@ command-line text that the processes did not contain. Fixes:
 Tested on a two-process job: group recorded, exit 0, group empty afterwards. The 3-minute
 stall rule from HANDOFF would have caught this 30 minutes earlier. `loop.sh status` shows the
 quiet time, but nothing watched it while I waited on exit codes.
+
+**Incident (21:17 UTC).** Two A1 ball builds (2,145 voxels, 625k FDFD unknowns each) launched
+in parallel; the kernel killed one (exit 137). One build peaks at 33 GB on the 61 GB pod: the
+factorization plus 256-column solution batches. The radial build now waits for the tangential
+one, and the G build prints one progress line per batch. Rule: estimate peak memory before
+launching parallel jobs; two builds of this size need a 128 GB instance.
 
 ## Open decisions
 
