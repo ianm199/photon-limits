@@ -152,6 +152,17 @@ What it found, and what changed:
   - Projection to 1λ: neither constraint set fits an 80 GB H100 without the symmetry split
     (per-component about 135 GB peak, by the 2D 4λ run; full 3×3 Schur 166 GB).
 
+**Incident (20:33 UTC).** The Lc = 8 build sat silent for 33 minutes at load 73 on 32 cores.
+Nine orphaned X6 processes were pinned to its cores, each at 99% CPU. Eight were pool workers;
+one was the sequential X6 job that `loop.sh kill` reported killed at 19:27. `kill` matched on
+command-line text that the processes did not contain. Fixes:
+- Background jobs start under `setsid` and record their process group in `pgid`.
+- At exit, a job stops every process left in its group.
+- `kill` stops the whole group.
+Tested on a two-process job: group recorded, exit 0, group empty afterwards. The 3-minute
+stall rule from HANDOFF would have caught this 30 minutes earlier. `loop.sh status` shows the
+quiet time, but nothing watched it while I waited on exit codes.
+
 ## Open decisions
 
 - **Yee grid or a collocated volume-integral (DDA) grid for the dense route.** On the Yee

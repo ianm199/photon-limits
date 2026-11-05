@@ -1,0 +1,593 @@
+<title>Photonics Bounds in 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap">
+<style>
+/* Layout: the showcase's scroll story, dark first. Each beat is a short text column above one figure. */
+:root {
+  --bg: #0b1117; --panel: #111a22; --panel-2: #0e161d; --line: #24313d; --fg: #e6ebf0; --muted: #9aaab8;
+  --accent: #2dd4bf; --accent-soft: #5eead4; --accent-bg: #0f2a27; --warm: #f2b867; --pub: #7d8b99; --bad: #ff8a9b; --lav: #b4a7f5;
+  --f-display: "Fraunces", Georgia, serif; --f-body: "IBM Plex Sans", system-ui, sans-serif; --f-mono: "IBM Plex Mono", ui-monospace, monospace;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 17.5px; line-height: 1.65; margin: 0; }
+.page { max-width: 1040px; margin: 0 auto; padding-block: 44px 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 60px; }
+.col { max-width: 660px; display: grid; gap: 14px; min-width: 0; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 600; line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(32px, 6vw, 52px); }
+h2 { font-size: clamp(24px, 3.6vw, 32px); }
+h3 { font-size: 21px; line-height: 1.25; }
+p { margin: 0; }
+ul, ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
+a { color: var(--accent-soft); }
+.kicker { font: 500 12.5px var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 20px; }
+.muted { color: var(--muted); }
+.hi { color: var(--accent-soft); }
+.warm { color: var(--warm); }
+code, .mono { font-family: var(--f-mono); font-size: .9em; }
+.beat { display: grid; gap: 20px; }
+.fig { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; display: grid; overflow: hidden; min-width: 0; }
+.fig-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.fig-label { font: 500 12.5px var(--f-mono); color: var(--muted); }
+.fig-expand { font: 500 12.5px var(--f-mono); color: var(--fg); background: #141d26; border: 1px solid #3b4856; border-radius: 3px; padding: 5px 10px; cursor: pointer; }
+.fig-expand:hover, .fig-expand:focus-visible { border-color: var(--accent); outline: none; }
+.stage { position: relative; height: clamp(320px, 58vw, 520px); }
+.stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.svgwrap { overflow-x: auto; padding: 14px; }
+.svgwrap svg { display: block; width: 100%; height: auto; min-width: 560px; }
+.fig figcaption { padding: 12px 14px; font-size: 14.5px; color: var(--muted); border-top: 1px solid var(--line); display: grid; gap: 6px; }
+.fig.is-open { position: fixed; inset: 0; z-index: 999; border-radius: 0; background: rgba(6,9,12,.98); display: flex; flex-direction: column; overflow: auto;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.fig.is-open .stage { flex: 1; height: auto; min-height: 60vh; }
+.fig.is-open .svgwrap svg { max-width: none; width: min(1500px, 94vw); margin: 0 auto; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 14px; border-top: 1px solid var(--line); }
+.btn { font: 500 13px var(--f-mono); color: var(--fg); background: #141d26; border: 1px solid #3b4856; border-radius: 3px; padding: 6px 10px; cursor: pointer; }
+.btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent-soft); background: var(--accent-bg); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.readout { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); padding: 12px 14px; border-top: 1px solid var(--line); }
+.readout div { display: grid; gap: 2px; min-width: 0; }
+.readout em { font: 500 11px var(--f-mono); font-style: normal; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.readout b { font: 600 22px var(--f-mono); font-variant-numeric: tabular-nums; }
+.punch { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+.punch .card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 16px; display: grid; gap: 6px; align-content: start; }
+.punch .big { font-family: var(--f-display); font-size: 34px; color: var(--accent-soft); line-height: 1.1; }
+.punch .card p { font-size: 15px; color: var(--muted); }
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font: 500 11.5px var(--f-mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); background: var(--panel); }
+td.num { text-align: right; font-family: var(--f-mono); }
+tr:last-child td { border-bottom: 0; }
+td .best { color: var(--accent-soft); font-weight: 600; }
+.quote { border-left: 3px solid var(--pub); padding: 6px 0 6px 14px; color: #c9d4de; font-size: 16px; }
+.quote cite { display: block; font: 12.5px var(--f-mono); font-style: normal; color: var(--muted); margin-top: 4px; }
+.road { display: grid; gap: 12px; counter-reset: r; list-style: none; padding: 0; }
+.road li { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--warm); border-radius: 0 6px 6px 0; padding: 12px 16px; display: grid; gap: 4px; }
+.road li b { font-family: var(--f-display); font-size: 18px; font-weight: 600; }
+.road li span { font-size: 15.5px; color: var(--muted); }
+.quiz { display: grid; gap: 10px; }
+.quiz details { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+.quiz summary { cursor: pointer; padding: 12px 16px; font-weight: 600; list-style: none; }
+.quiz summary::-webkit-details-marker { display: none; }
+.quiz summary::before { content: "+ "; font-family: var(--f-mono); color: var(--accent-soft); }
+.quiz details[open] summary::before { content: "− "; }
+.quiz details p { padding: 0 16px 14px; color: var(--muted); }
+.chart text { font-family: var(--f-mono); }
+footer { border-top: 1px solid var(--line); padding-top: 14px; color: var(--muted); font-size: 14px; display: grid; gap: 6px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<div class="page">
+
+<header class="col">
+  <span class="kicker">Side project · 3D track · 5 Nov 2026</span>
+  <h1>Proving a ceiling for a 3D light source, voxel by voxel</h1>
+  <p class="lede">The 2D work proved how much any pattern of material in a square can speed up a nearby light source. The 3D track asks the same question for a cube of voxels. This page covers the problem, what changes in 3D, what the literature has done, what one afternoon of CPU runs found, and what stands between here and a 1λ cube.</p>
+</header>
+
+<section class="beat">
+  <div class="col">
+    <h2>The problem in one scene</h2>
+    <p>A tiny light source sits just above a cube of voxels. Each voxel is either a high-index material or empty. The arrangement changes how fast the source emits. Physicists call that the Purcell enhancement: 1 means the source emits as it would in empty space, and 3 means three times faster.</p>
+    <p>Nobody can try every arrangement. A 5×5×5 cube already has 2<sup>125</sup> of them. So the project brackets the answer from both sides:</p>
+    <ul>
+      <li>A <b class="hi">ceiling</b>: a proven number that no arrangement can beat. It comes from a relaxation, and an independent checker certifies it in exact floating-point arithmetic.</li>
+      <li>A <b>floor</b>: the best arrangement an optimizer actually finds. Its value is re-checked with a separate field solver.</li>
+    </ul>
+    <p>When the ceiling and the floor nearly touch, the problem is solved for that cube. The scene shows the best arrangement found for each instance, with its certified ceiling.</p>
+  </div>
+  <figure class="fig" id="fig-voxels">
+    <div class="fig-bar"><span class="fig-label">Best designs found, with their certified ceilings</span><button class="fig-expand" type="button">⛶ expand</button></div>
+    <div class="stage"><canvas id="vox-canvas" role="img" aria-label="3D view of a cube of voxels. Filled voxels are teal blocks. A glowing source above the top face sends out expanding rings."></canvas></div>
+    <div class="controls" id="vox-buttons" role="group" aria-label="Instance"></div>
+    <div class="readout">
+      <div><em>Cube</em><b id="r-cube">3×3×3</b></div>
+      <div><em>Material χ</em><b id="r-chi">5 + 0.1i</b></div>
+      <div><em>Ceiling (full 3×3)</em><b id="r-ceil" class="hi">1.9609</b></div>
+      <div><em>Best design</em><b id="r-floor">1.9603</b></div>
+      <div><em>Gap</em><b id="r-gap">0.03%</b></div>
+    </div>
+    <figcaption>
+      <span>Drag to orbit. The grid is λ/12, so a 3×3×3 cube is 0.25λ on a side and a 5×5×5 cube is 0.42λ. The source points up and sits 2 voxels (0.17λ) above the center of the top face. χ = 5 + 0.1i is a moderate-index material such as titanium dioxide with some loss; χ = 12 + 0.1i is silicon-like.</span>
+      <span>At χ = 5 the full 3×3 ceiling sits within 0.03% to 6% of a real design. At χ = 12 the gap opens to 2.1–2.5× on the larger cubes. The section on results explains why.</span>
+    </figcaption>
+  </figure>
+</section>
+
+<section class="beat">
+  <div class="col">
+    <h2>How the ceiling is proven</h2>
+    <p>Maxwell's equations fix how the field in each voxel responds to everything else. In every voxel, one fact holds exactly: the material is either there or not. In equations, the polarization P in a voxel is either zero, or χ times the local field. So P times (P/χ − field) is zero in every voxel.</p>
+    <p>That gives one quadratic equation per voxel. Maximizing the Purcell enhancement subject to all of them is hard. The trick from the literature is to relax it: replace the vector of polarizations by a matrix that only has to be positive semidefinite. That relaxed problem is a semidefinite program (SDP), which a computer can solve to optimality. Its optimum can only sit above the true answer, so it is a ceiling.</p>
+    <p>The solver returns a dual certificate. Our checker, written separately in Rust, recomputes it with controlled rounding and either certifies the ceiling or refuses. Every ceiling on this page passed that checker.</p>
+  </div>
+</section>
+
+<section class="beat">
+  <div class="col">
+    <h2>What changes in 3D: the field has three components</h2>
+    <p>In 2D the field in each pixel was one number. In 3D it is a vector with x, y and z components. The field solver uses a Yee grid, the standard staggered grid for Maxwell's equations. On it, the three components of a voxel sit on three different edges of the cell.</p>
+    <p>The material choice is per voxel, so all three components share it. That gives three ways to write the voxel constraint, each stronger than the last:</p>
+    <ul>
+      <li><b>Traced:</b> one equation per voxel, the sum over the three components. This is what published 3D bounds use, summed over whole shells.</li>
+      <li><b>Per component:</b> one equation per component. Each component may pick material on its own, which allows "anisotropic" voxels no real structure has.</li>
+      <li><b>Full 3×3:</b> nine equations per voxel, one for every pair of components. They hold only when the whole voxel is material or the whole voxel is empty.</li>
+    </ul>
+  </div>
+  <figure class="fig" id="fig-sets">
+    <div class="fig-bar"><span class="fig-label">One voxel, three constraint sets</span><button class="fig-expand" type="button">⛶ expand</button></div>
+    <div class="svgwrap"><svg id="sets-svg" viewBox="0 0 960 330" role="img" aria-label="Left: a Yee cell with its x, y and z field components on three edges. Right: three 3 by 3 grids. Traced fills only the diagonal sum, per component fills the three diagonal cells, full fills all nine cells."></svg></div>
+    <figcaption>Left: the Yee cell. The x, y and z field components sit at the midpoints of three edges that meet at one corner. Right: each grid shows which products of components the constraint set pins to zero. Row a, column b stands for conj(P<sub>a</sub>) times (P<sub>b</sub>/χ − field<sub>b</sub>). The traced set pins only the sum of the diagonal. The full set pins every cell. Gertler et al. proved that the full per-point block is what makes the problem exact.</figcaption>
+  </figure>
+</section>
+
+<section class="beat">
+  <div class="col">
+    <h2>What the literature has</h2>
+    <p>The deep literature review read the source papers and walked the citation graphs of the key ones in both directions. Three groups of results matter here.</p>
+    <ul>
+      <li><b>3D bounds at wavelength scale use one or two global constraints, or concentric shells.</b> Molesky, Chao and Rodriguez bound a dipole beside a ball with 8 spherical shells (arXiv 2008.08168). Molesky et al. used 2 to 10 shells for dipole screening (2102.10175). Virally et al. reach 64λ³ with two global constraints, uncertified (2510.01128).</li>
+      <li><b>One per-voxel 3D bound exists, on 9 voxels.</b> Lee (2608.08492, Aug 2026) bounds plasmonic solar chemistry with one material variable per voxel. It uses a planar substrate Green tensor and an eigenvalue-shifted dual. The paper does not say whether rounding was controlled.</li>
+      <li><b>One paper is unread.</b> Morrison et al. (PR Applied 26, 034051, 2026) describe SDPs with relaxed local Maxwell constraints for "fully three-dimensional" devices. The full text is paywalled. It has to be read before any public claim.</li>
+    </ul>
+    <p>The field's own authors say 3D is open:</p>
+    <p class="quote">"When will such a method be viable on large two-dimensional 'square' design regions, or on three-dimensional design regions?"<cite>Gertler, Kuang, Christie, Miller, Sci. Adv. 2025</cite></p>
+    <p class="quote">"limit programs for three-dimensional photonic inverse design problems are presently limited by computational costs."<cite>Molesky et al., arXiv 2504.14083</cite></p>
+    <p>No paper compares traced, per-component and full 3×3 voxel constraints. The measurement below is the first.</p>
+  </div>
+  <figure class="fig" id="fig-map">
+    <div class="fig-bar"><span class="fig-label">Where the per-voxel work sits</span><button class="fig-expand" type="button">⛶ expand</button></div>
+    <div class="svgwrap"><svg id="map-svg" class="chart" viewBox="0 0 960 300" role="img" aria-label="Number of independent constraint regions in published 3D bounds, on a log axis. Global constraints at 1 to 2, shells at 2 to 10, Lee at 9 voxels, this project at 27 to 512 voxels certified, and the 1λ goal at 8,000."></svg></div>
+    <figcaption>Horizontal: how many independent regions a 3D bound constrains, on a log scale. More regions make a tighter bound and a harder solve. Grey marks are published; filled teal marks are certified here; the open ring is the goal, a 1λ cube at λ/20. Lee's 9-voxel bound is the only published per-voxel point. The 512-voxel ceiling is solved and its certificate is still running.</figcaption>
+  </figure>
+</section>
+
+<section class="beat">
+  <div class="col">
+    <h2>Result 1: the full 3×3 set matters, a lot</h2>
+    <p>Each row below is one instance. The marks show how far each ceiling sits above the best design found, as a ratio. A ratio of 1 means the ceiling is achieved.</p>
+    <p>At χ = 5 the full 3×3 ceiling is within 0.03% of the best design on the 3×3×3 cube, 0.9% on 4×4×4 and 5.8% on 5×5×5. The per-component ceiling is 6–28% above. The traced set, the kind published bounds use, is 12–21% above.</p>
+    <p>At χ = 12 everything loosens. The full set still halves the per-component gap, but it sits 2.1–2.5× above the best design on the larger cubes.</p>
+  </div>
+  <figure class="fig" id="fig-gap">
+    <div class="fig-bar"><span class="fig-label">Ceiling ÷ best design, per constraint set</span><button class="fig-expand" type="button">⛶ expand</button></div>
+    <div class="svgwrap"><svg id="gap-svg" class="chart" viewBox="0 0 960 360" role="img" aria-label="Dot chart on a log axis from 1 to 5. For six instances, the ratio of each ceiling to the best design: traced, per component and full 3 by 3."></svg></div>
+    <figcaption>Log axis. All ceilings are certified; each best design was re-scored with an independent FDFD solve to 1e-15. Traced ceilings exist only for the two smaller cubes. Margin 0.5λ, except the χ = 12 traced point on the 3×3×3 cube, which used 0.25λ; the margin moves values by about 1e-5.</figcaption>
+  </figure>
+</section>
+
+<section class="beat">
+  <div class="col">
+    <h2>Result 2: at high index the relaxation itself is loose</h2>
+    <p>A gap can come from two places. The optimizer may miss better designs, or the relaxation may be loose. Two checks point at the relaxation.</p>
+    <ul>
+      <li>64 random starts on the 4×4×4 χ = 12 cube reach 3.2002. That is 1.4% above 16 starts, and the top five all land between 3.15 and 3.20.</li>
+      <li>The relaxed matrix X is exactly rank 1 when the relaxation is tight. Its second eigenvalue grows with the gap: 0.006 of the first at the 0.03% gap, about 0.1 at gaps near 1–6%, and 0.46–0.49 at the χ = 12 gaps.</li>
+    </ul>
+    <p>So a tight high-index 3D bound needs constraints beyond the per-voxel block. Confidence 0.8.</p>
+  </div>
+  <figure class="fig" id="fig-rank">
+    <div class="fig-bar"><span class="fig-label">Gap against the rank signal</span><button class="fig-expand" type="button">⛶ expand</button></div>
+    <div class="svgwrap"><svg id="rank-svg" class="chart" viewBox="0 0 960 320" role="img" aria-label="Scatter: horizontal is the ratio of the second to the first eigenvalue of X, vertical is the ceiling divided by the best design on a log axis. Points rise together."></svg></div>
+    <figcaption>Each point is one instance under the full 3×3 set. Teal: χ = 5. Amber: χ = 12. A rank-1 relaxation sits in the bottom-left corner.</figcaption>
+  </figure>
+</section>
+
+<section class="beat">
+  <div class="col">
+    <h2>Result 3: coarse grids inflate the bound</h2>
+    <p>This series holds one physical instance fixed: a 0.25λ cube with the source 0.25λ above it. Only the grid changes, from λ/12 to λ/24.</p>
+    <p>The ceiling's excess (enhancement − 1) drops by 43% at χ = 5 and 46% at χ = 12 over that range. The best designs drop with it, and the bracket stays tight at every grid. So the grid dependence lives in the discretized physics, and the bound tracks it. Any 3D number we publish needs this series next to it.</p>
+    <p class="muted">One confound: the source sits on a grid point, so its height above the top layer of voxels shifts by half a cell as the grid changes. That accounts for about half of the χ = 5 drop between λ/20 and λ/24.</p>
+  </div>
+  <figure class="fig" id="fig-grid">
+    <div class="fig-bar"><span class="fig-label">Excess Purcell enhancement against grid spacing</span><button class="fig-expand" type="button">⛶ expand</button></div>
+    <div class="svgwrap"><svg id="grid-svg" class="chart" viewBox="0 0 960 330" role="img" aria-label="Two panels. Horizontal: grid spacing from lambda over 12 to lambda over 24. Vertical: excess enhancement. Lines for the per-component ceiling, the full 3 by 3 ceiling, and the best design, all falling as the grid refines."></svg></div>
+    <figcaption>Solid teal: full 3×3 ceiling. Dashed grey: per-component ceiling. White dots: best design (λ/24 designs are not run yet). All ceilings certified.</figcaption>
+  </figure>
+</section>
+
+<section class="beat">
+  <div class="col">
+    <h2>Result 4: the 2D solvers carry over, and one new one scales</h2>
+    <p>The 2D interior-point solver ran 3D instances unchanged, once its 2D-only FFT operator was switched off. The certifier accepted them unchanged too. For the full 3×3 set, a new solver treats each voxel constraint as an index pair. Its Schur matrix is built from the same few matrix products as in 2D.</p>
+  </div>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Full 3×3 problem</th><th>Constraints</th><th>CSDP</th><th>Clarabel</th><th>Generic SDPA IPM</th><th>Voxel IPM</th></tr></thead>
+      <tbody>
+        <tr><td>3×3×3 (27 voxels)</td><td class="num">487</td><td class="num">41 s</td><td class="num">221 s</td><td class="num">11 s</td><td class="num"><span class="best">4 s</span></td></tr>
+        <tr><td>4×4×4 (64)</td><td class="num">1,153</td><td class="num">&gt;15 min</td><td class="num">—</td><td class="num">10 s</td><td class="num"><span class="best">8 s</span></td></tr>
+        <tr><td>5×5×5 (125)</td><td class="num">2,251</td><td class="num">—</td><td class="num">—</td><td class="num">38 s</td><td class="num"><span class="best">18 s</span></td></tr>
+        <tr><td>6×6×6 (216), λ/24</td><td class="num">3,889</td><td class="num">—</td><td class="num">—</td><td class="num">659 s</td><td class="num"><span class="best">38 s</span></td></tr>
+        <tr><td>8×8×8 (512)</td><td class="num">9,217</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num"><span class="best">253 s</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="col muted">One AWS CPU instance (32 cores), each job pinned to 8–16 cores. The 8×8×8 run gives a raw ceiling of 6.085 at χ = 5; its certificate is still running. Building the field model for it (an FDFD factorization with 1,536 right-hand sides) took 144 s and 6 GB.</p>
+</section>
+
+<section class="beat">
+  <div class="col">
+    <h2>What we are pushing toward</h2>
+    <p>The end goal is a certified per-voxel ceiling for a source beside a 1λ cube at λ/20. That is 8,000 voxels, about 15 times the 512 solved today, and 900 times Lee's 9. It would be compared against the published shell bound on a ball and against our own designs. Four things stand in the way, ranked:</p>
+  </div>
+  <ol class="road">
+    <li><b>Memory at 1λ.</b><span>The full 3×3 Schur matrix there is 166 GB, and even the per-component solve needs about 135 GB. Neither fits one 80 GB GPU. The cube's mirror symmetries (a group of order 8) would split it into blocks of about 21 GB. Capek et al. warn that symmetry splits can create a spurious duality gap; the dual value stays valid.</span></li>
+    <li><b>A symmetric voxel.</b><span>On the Yee grid a voxel's three components sit on edges that meet at one corner, so any choice of grouping breaks the cube's mirrors. The symmetry split needs either a symmetric definition or a collocated grid, where all three components sit at the voxel center.</span></li>
+    <li><b>A structured certificate.</b><span>Today the full set is certified from SDPA text files, which reach 2.4 GB at 512 voxels and about 660 GB at 1λ. The checker needs a mode that reads the structured problem directly. That work goes on its own certifier branch.</span></li>
+    <li><b>Tightness at high index.</b><span>At χ = 12 the full 3×3 relaxation is loose by about 2×. Constraints that couple voxels, or a tighter formulation, are open research.</span></li>
+  </ol>
+  <div class="col">
+    <p>Before the GPU run, a CPU experiment anchors the setup to the literature. The anchor is Fig. 2(b) of arXiv 2008.08168: a ball with χ = 10 + 0.01i and the source at 0.1λ. There, at a ball radius of 0.5λ, the single global constraint gives about 220, 8 shells give about 83, and their optimized design reaches about 15. That paper bounds radiated power only, so the reproduction needs that objective added.</p>
+  </div>
+</section>
+
+<section class="beat">
+  <div class="col">
+    <h2>How the work runs</h2>
+    <p>Every run goes to one AWS CPU instance, never the desktop. Each run directory holds the exact code it ran, its command, thread count, predicted time and exit code. Every claim goes into a ledger with a confidence and a falsifier before the run that tests it.</p>
+    <p>An Opus subagent audits the loop after each round. The first audit found every job running 32 threads on 32 cores at once. The second found a test claim with no valid case behind it, and the withdrawn verdict is in the ledger. A later stall came from orphaned processes, now prevented by giving each job its own process group. Spend so far on the 3D track: about $4 of CPU time.</p>
+  </div>
+</section>
+
+<section class="beat">
+  <div class="col">
+    <h2>Check yourself</h2>
+  </div>
+  <div class="quiz">
+    <details><summary>Why is a ceiling from a relaxation guaranteed to sit above every real design?</summary><p>Every real design satisfies the per-voxel equations exactly, so it gives a rank-1 matrix that is feasible for the relaxed problem. The relaxed optimum is at least as large as any feasible point, so it is at least as large as every design's enhancement.</p></details>
+    <details><summary>Why can the per-component set never be tighter than the full 3×3 set?</summary><p>The full set contains every per-component equation (the diagonal of the 3×3 block) plus six more. Adding constraints can only shrink the feasible set, so the ceiling can only drop.</p></details>
+    <details><summary>The χ = 12 gap could be a bad optimizer. What two observations argue against that?</summary><p>Quadrupling the starts moved the best design by 1.4%, with the top five starts clustered. And the relaxed matrix is far from rank 1 exactly where the gap is large, which is what a loose relaxation looks like.</p></details>
+    <details><summary>Why does the 1λ goal need the cube's symmetry?</summary><p>The full 3×3 Schur matrix at 8,000 voxels is about 166 GB, more than one GPU holds. The order-8 mirror group splits it into blocks of about a sixty-fourth of the work each, and that only works if the voxel definition respects the mirrors.</p></details>
+    <details><summary>What would most change the novelty claim?</summary><p>The unread Morrison et al. paper. If it reports a 3D per-voxel SDP value as a bound at a size above a few hundred voxels, the claim narrows to certification and the constraint-set measurement.</p></details>
+  </div>
+</section>
+
+<footer>
+  <span>Source: <span class="mono">~/research-notes/2026-11-photonics-agents/bounds</span>, files <span class="mono">research/3d/README.md</span> (results, claim ledger, audits), <span class="mono">docs/3d-plan.md</span> and <span class="mono">docs/lit-review/2026-11-05-3d-bounds.md</span>.</span>
+  <span>The main project page: <a href="https://claude.ai/artifact/JTaKfTfB2tgS6M6ew3eN7o">Photonics Bounds Side Project</a>.</span>
+</footer>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function () {
+  const C = { accent: '#2dd4bf', soft: '#5eead4', warm: '#f2b867', pub: '#7d8b99', fg: '#e6ebf0', muted: '#9aaab8', line: '#24313d', panel2: '#0e161d', lav: '#b4a7f5' };
+  const NS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs, text) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
+
+  /* Instances: masks are voxel order i (x), j (y), k (z, top = Lc - 1). */
+  const INST = [
+    { key: '3³ · χ 5', Lc: 3, chi: '5 + 0.1i', c12: false, mask: '100111110111111111110111110', floor: 1.96030, comp: 2.08415, full: 1.96086, traced: 2.19183, l2: 0.006 },
+    { key: '3³ · χ 12', Lc: 3, chi: '12 + 0.1i', c12: true, mask: '100001100101111011110011010', floor: 2.45798, comp: 3.72671, full: 2.79861, traced: 4.67223, l2: 0.246 },
+    { key: '4³ · χ 5', Lc: 4, chi: '5 + 0.1i', c12: false, mask: '0100010001000100010001000111011001000111011101110100011001110110', floor: 2.03560, comp: 2.32383, full: 2.05472, traced: 2.47006, l2: 0.094 },
+    { key: '4³ · χ 12', Lc: 4, chi: '12 + 0.1i', c12: true, mask: '0111111110000110101100000111011001000111011100100100010000000000', floor: 3.20023, comp: 12.3672, full: 6.77411, traced: null, l2: 0.488 },
+    { key: '5³ · χ 5', Lc: 5, chi: '5 + 0.1i', c12: false, mask: '10100001000010000100001100010000100001110011000100001000011100111001110001000100001100011100010000100011000100000100001000010', floor: 2.13684, comp: 2.72935, full: 2.25982, traced: null, l2: 0.118 },
+    { key: '5³ · χ 12', Lc: 5, chi: '12 + 0.1i', c12: true, mask: '11011101111010010000110111011111100111101010000100101001111111111111111001010100101001111110111100101011100100100101001011011', floor: 8.08488, comp: 35.0904, full: 20.1812, traced: null, l2: 0.459 },
+  ];
+
+  /* ---------- Expand buttons: CSS lightbox, Escape closes. ---------- */
+  const resizers = [];
+  document.querySelectorAll('.fig-expand').forEach(function (b) {
+    b.addEventListener('click', function () {
+      const f = b.closest('.fig');
+      const open = f.classList.toggle('is-open');
+      b.textContent = open ? '✕ close' : '⛶ expand';
+      document.body.style.overflow = open ? 'hidden' : '';
+      resizers.forEach(function (r) { r(); });
+    });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    document.querySelectorAll('.fig.is-open').forEach(function (f) {
+      f.classList.remove('is-open'); f.querySelector('.fig-expand').textContent = '⛶ expand'; document.body.style.overflow = '';
+    });
+    resizers.forEach(function (r) { r(); });
+  });
+
+  /* ---------- Voxel scene ---------- */
+  function voxelScene() {
+    const canvas = document.getElementById('vox-canvas');
+    if (!window.THREE) { canvas.parentElement.innerHTML = '<p style="padding:20px;color:var(--muted)">The 3D view needs WebGL and three.js, which did not load.</p>'; return; }
+    let renderer;
+    try { renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false }); } catch (e) { canvas.parentElement.innerHTML = '<p style="padding:20px;color:var(--muted)">WebGL is not available in this view.</p>'; return; }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setClearColor(0x0e161d, 1);
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
+    camera.position.set(7.5, 6, 9.5);
+    const controls = new THREE.OrbitControls(camera, canvas);
+    controls.enableDamping = true; controls.autoRotate = true; controls.autoRotateSpeed = 0.7;
+    controls.enablePan = false; controls.minDistance = 5; controls.maxDistance = 30;
+    scene.add(new THREE.AmbientLight(0xffffff, 0.45));
+    const key = new THREE.DirectionalLight(0xffffff, 0.8); key.position.set(5, 9, 6); scene.add(key);
+    const rim = new THREE.DirectionalLight(0x5eead4, 0.35); rim.position.set(-6, -2, -5); scene.add(rim);
+    const group = new THREE.Group(); scene.add(group);
+    const srcLight = new THREE.PointLight(0xf2b867, 1.4, 14); scene.add(srcLight);
+    const src = new THREE.Mesh(new THREE.SphereGeometry(0.16, 24, 16), new THREE.MeshBasicMaterial({ color: 0xf2b867 }));
+    scene.add(src);
+    const arrow = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 0), 0.9, 0xf2b867, 0.28, 0.16);
+    scene.add(arrow);
+    const rings = [];
+    for (let i = 0; i < 4; i++) {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 20), new THREE.MeshBasicMaterial({ color: 0xf2b867, transparent: true, opacity: 0.12, wireframe: true }));
+      scene.add(m); rings.push({ m: m, phase: i / 4 });
+    }
+    const boxGeo = new THREE.BoxGeometry(0.92, 0.92, 0.92);
+    const edgeGeo = new THREE.EdgesGeometry(boxGeo);
+    const matFull = new THREE.MeshStandardMaterial({ color: 0x2dd4bf, roughness: 0.45, metalness: 0.05, transparent: true, opacity: 0.88 });
+    const matFull12 = new THREE.MeshStandardMaterial({ color: 0x1fb3a2, roughness: 0.4, metalness: 0.1, transparent: true, opacity: 0.9 });
+    const edgeMat = new THREE.LineBasicMaterial({ color: 0x5eead4, transparent: true, opacity: 0.55 });
+    const ghostMat = new THREE.LineBasicMaterial({ color: 0x3b4856, transparent: true, opacity: 0.5 });
+    let cur = 0, speed = 1;
+    function show(idx) {
+      cur = idx;
+      const it = INST[idx];
+      while (group.children.length) { const c = group.children.pop(); }
+      const L = it.Lc, off = (L - 1) / 2;
+      // Grid z is "up"; three.js y is up.
+      for (let i = 0; i < L; i++) for (let j = 0; j < L; j++) for (let k = 0; k < L; k++) {
+        const on = it.mask[i * L * L + j * L + k] === '1';
+        const pos = new THREE.Vector3(i - off, k - off, j - off);
+        if (on) {
+          const m = new THREE.Mesh(boxGeo, it.c12 ? matFull12 : matFull); m.position.copy(pos); group.add(m);
+          const e = new THREE.LineSegments(edgeGeo, edgeMat); e.position.copy(pos); group.add(e);
+        } else {
+          const e = new THREE.LineSegments(edgeGeo, ghostMat); e.position.copy(pos); e.scale.setScalar(0.35); group.add(e);
+        }
+      }
+      // Source: on the Ez point above the top-face center, 2 voxels up (cell units).
+      const sx = Math.floor(L / 2) - off, sz = Math.floor(L / 2) - off, sy = (L - 1) + 2 - off;
+      src.position.set(sx, sy, sz); srcLight.position.copy(src.position);
+      arrow.position.set(sx, sy - 0.45, sz);
+      rings.forEach(function (r) { r.m.position.copy(src.position); });
+      speed = Math.min(3, 0.6 + Math.log(it.floor) * 1.2);
+      const gap = it.full / it.floor - 1;
+      document.getElementById('r-cube').textContent = L + '×' + L + '×' + L;
+      document.getElementById('r-chi').textContent = it.chi;
+      document.getElementById('r-ceil').textContent = it.full.toFixed(4);
+      document.getElementById('r-floor').textContent = it.floor.toFixed(4);
+      document.getElementById('r-gap').textContent = gap < 0.1 ? (gap * 100).toFixed(gap < 0.01 ? 2 : 1) + '%' : (it.full / it.floor).toFixed(2) + '×';
+      document.getElementById('r-gap').style.color = gap < 0.1 ? 'var(--accent-soft)' : 'var(--warm)';
+      document.querySelectorAll('#vox-buttons .btn').forEach(function (b, i) { b.setAttribute('aria-pressed', i === idx ? 'true' : 'false'); });
+      camera.position.setLength(6 + L * 1.6);
+    }
+    const bar = document.getElementById('vox-buttons');
+    INST.forEach(function (it, i) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = it.key;
+      b.addEventListener('click', function () { show(i); }); bar.appendChild(b);
+    });
+    function resize() {
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      if (!w || !h) return;
+      renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    }
+    resizers.push(function () { setTimeout(resize, 30); });
+    window.addEventListener('resize', resize);
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) controls.autoRotate = false;
+    show(0); resize();
+    let t0 = performance.now();
+    function frame(t) {
+      const dt = (t - t0) / 1000; t0 = t;
+      if (!reduce) rings.forEach(function (r) {
+        r.phase = (r.phase + dt * 0.25 * speed) % 1;
+        const s = 0.25 + r.phase * 4.5; r.m.scale.setScalar(s); r.m.material.opacity = 0.16 * (1 - r.phase);
+      });
+      controls.update(); renderer.render(scene, camera);
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- Constraint-set diagram ---------- */
+  function setsDiagram() {
+    const s = document.getElementById('sets-svg');
+    s.appendChild(el('rect', { x: 0, y: 0, width: 960, height: 330, fill: C.panel2 }));
+    // Isometric Yee cell.
+    const o = [150, 215], u = 120;
+    const P = function (x, y, z) { return [o[0] + (x - y) * u * 0.87, o[1] + (x + y) * u * 0.5 - z * u]; };
+    const corners = [[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,0,1],[1,0,1],[0,1,1],[1,1,1]];
+    const edges = [[0,1],[0,2],[0,4],[1,3],[1,5],[2,3],[2,6],[3,7],[4,5],[4,6],[5,7],[6,7]];
+    edges.forEach(function (e) {
+      const a = P.apply(null, corners[e[0]]), b = P.apply(null, corners[e[1]]);
+      const dash = (e[0] === 0) ? null : '4 4';
+      const attrs = { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: e[0] === 0 ? C.muted : '#3b4856', 'stroke-width': e[0] === 0 ? 2 : 1.2 };
+      if (dash) attrs['stroke-dasharray'] = dash;
+      s.appendChild(el('line', attrs));
+    });
+    const comps = [ { lab: 'Ex', p: [0.5, 0, 0], col: C.soft }, { lab: 'Ey', p: [0, 0.5, 0], col: C.lav }, { lab: 'Ez', p: [0, 0, 0.5], col: C.warm } ];
+    comps.forEach(function (c) {
+      const q = P.apply(null, c.p);
+      s.appendChild(el('circle', { cx: q[0], cy: q[1], r: 8, fill: c.col }));
+      s.appendChild(el('text', { x: q[0] + 12, y: q[1] - 10, fill: c.col, 'font-family': 'IBM Plex Mono, monospace', 'font-size': 16, 'font-weight': 500 }, c.lab));
+    });
+    const c0 = P(0, 0, 0);
+    s.appendChild(el('text', { x: c0[0] - 18, y: c0[1] + 24, fill: C.muted, 'font-family': 'IBM Plex Mono, monospace', 'font-size': 12 }, 'corner (i, j, k)'));
+    s.appendChild(el('text', { x: 40, y: 30, fill: C.fg, 'font-family': 'Fraunces, Georgia, serif', 'font-size': 19, 'font-weight': 600 }, 'One Yee voxel'));
+    // Three 3x3 grids.
+    const sets = [
+      { t: 'Traced', sub: '2 real equations', mode: 'trace' },
+      { t: 'Per component', sub: '6 real equations', mode: 'diag' },
+      { t: 'Full 3×3', sub: '18 real equations', mode: 'full' },
+    ];
+    const labs = ['x', 'y', 'z'];
+    sets.forEach(function (st, si) {
+      const gx = 400 + si * 190, gy = 95, cs = 42;
+      s.appendChild(el('text', { x: gx, y: 50, fill: C.fg, 'font-family': 'Fraunces, Georgia, serif', 'font-size': 19, 'font-weight': 600 }, st.t));
+      s.appendChild(el('text', { x: gx, y: 72, fill: C.muted, 'font-family': 'IBM Plex Mono, monospace', 'font-size': 12 }, st.sub));
+      for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) {
+        const on = st.mode === 'full' || (a === b && st.mode !== 'trace');
+        const tr = st.mode === 'trace' && a === b;
+        s.appendChild(el('rect', { x: gx + b * cs, y: gy + a * cs, width: cs - 4, height: cs - 4, rx: 3,
+          fill: on ? '#0f2a27' : tr ? '#1d2a24' : '#141d26', stroke: on ? C.accent : tr ? C.warm : '#3b4856', 'stroke-width': on ? 1.6 : 1.2,
+          'stroke-dasharray': tr ? '3 3' : 'none' }));
+        s.appendChild(el('text', { x: gx + b * cs + (cs - 4) / 2, y: gy + a * cs + (cs - 4) / 2 + 5, 'text-anchor': 'middle',
+          fill: on ? C.soft : tr ? C.warm : '#5d6b79', 'font-family': 'IBM Plex Mono, monospace', 'font-size': 12 }, labs[a] + labs[b]));
+      }
+      if (st.mode === 'trace') s.appendChild(el('text', { x: gx, y: gy + 3 * cs + 26, fill: C.warm, 'font-family': 'IBM Plex Mono, monospace', 'font-size': 12 }, 'xx + yy + zz = 0'));
+      if (st.mode === 'diag') s.appendChild(el('text', { x: gx, y: gy + 3 * cs + 26, fill: C.soft, 'font-family': 'IBM Plex Mono, monospace', 'font-size': 12 }, 'each = 0'));
+      if (st.mode === 'full') s.appendChild(el('text', { x: gx, y: gy + 3 * cs + 26, fill: C.soft, 'font-family': 'IBM Plex Mono, monospace', 'font-size': 12 }, 'all nine = 0'));
+    });
+    s.appendChild(el('text', { x: 400, y: 300, fill: C.muted, 'font-family': 'IBM Plex Sans, sans-serif', 'font-size': 13.5 }, 'Rows: conj(P_a). Columns: P_b/χ − field_b. Teal cells are pinned to zero; the dashed amber cells only in sum.'));
+  }
+
+  /* ---------- Shared chart helpers ---------- */
+  function logx(v, lo, hi, x0, x1) { return x0 + (Math.log10(v) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo)) * (x1 - x0); }
+  function txt(s, x, y, t, attrs) { s.appendChild(el('text', Object.assign({ x: x, y: y, fill: C.muted, 'font-size': 12 }, attrs || {}), t)); }
+
+  /* ---------- Literature map ---------- */
+  function mapChart() {
+    const s = document.getElementById('map-svg');
+    s.appendChild(el('rect', { x: 0, y: 0, width: 960, height: 300, fill: C.panel2 }));
+    const x0 = 60, x1 = 920, lo = 0.7, hi = 20000, ya = 230;
+    s.appendChild(el('line', { x1: x0, y1: ya, x2: x1, y2: ya, stroke: '#5d6b79' }));
+    [1, 10, 100, 1000, 10000].forEach(function (v) {
+      const x = logx(v, lo, hi, x0, x1);
+      s.appendChild(el('line', { x1: x, y1: 40, x2: x, y2: ya, stroke: '#1f2a34' }));
+      txt(s, x, ya + 20, v.toLocaleString('en-US'), { 'text-anchor': 'middle' });
+    });
+    txt(s, (x0 + x1) / 2, ya + 44, 'independent constraint regions in the 3D bound (log)', { 'text-anchor': 'middle', 'font-family': 'IBM Plex Sans, sans-serif', 'font-size': 13 });
+    const pts = [
+      { v: 1, y: 196, lab: 'global, MoM (Gustafsson, Capek)', pub: true },
+      { v: 2, y: 160, lab: 'Virally 2025: 2 global, 64λ³', pub: true },
+      { v: 8, y: 196, lab: 'Molesky 2020: 8 shells', pub: true },
+      { v: 10, y: 124, lab: 'Molesky 2022: 10 shells', pub: true },
+      { v: 9, y: 88, lab: 'Lee 2026: 9 voxels', pub: true, voxel: true },
+      { v: 27, y: 160, lab: '27', ours: true },
+      { v: 64, y: 160, lab: '64', ours: true },
+      { v: 125, y: 160, lab: '125', ours: true },
+      { v: 216, y: 160, lab: '216', ours: true },
+      { v: 512, y: 160, lab: '512', ours: true, pending: true },
+      { v: 8000, y: 160, lab: '1λ goal: 8,000', goal: true },
+    ];
+    pts.forEach(function (p) {
+      const x = logx(p.v, lo, hi, x0, x1);
+      if (p.goal) {
+        s.appendChild(el('circle', { cx: x, cy: p.y, r: 9, fill: 'none', stroke: C.accent, 'stroke-width': 2, 'stroke-dasharray': '4 3' }));
+        txt(s, x, p.y - 18, p.lab, { 'text-anchor': 'middle', fill: C.soft });
+      } else if (p.ours) {
+        s.appendChild(el('circle', { cx: x, cy: p.y, r: 7, fill: p.pending ? C.panel2 : C.accent, stroke: C.accent, 'stroke-width': 2 }));
+        txt(s, x, p.y + 24, p.lab, { 'text-anchor': 'middle', fill: C.soft });
+      } else {
+        s.appendChild(el(p.voxel ? 'rect' : 'circle', p.voxel ? { x: x - 7, y: p.y - 7, width: 14, height: 14, fill: C.pub } : { cx: x, cy: p.y, r: 6, fill: C.pub }));
+        txt(s, x + 12, p.y + 4, p.lab, { fill: '#c9d4de' });
+      }
+    });
+    txt(s, logx(27, lo, hi, x0, x1) - 6, 132, 'this project, per voxel, full 3×3, certified', { fill: C.soft, 'font-family': 'IBM Plex Sans, sans-serif', 'font-size': 13 });
+    txt(s, x0, 26, 'Square: per voxel. Circle: global or shell constraints. Open teal: solved, certificate running.', { 'font-family': 'IBM Plex Sans, sans-serif', 'font-size': 12.5 });
+  }
+
+  /* ---------- Ratio chart ---------- */
+  function gapChart() {
+    const s = document.getElementById('gap-svg');
+    s.appendChild(el('rect', { x: 0, y: 0, width: 960, height: 360, fill: C.panel2 }));
+    const x0 = 170, x1 = 920, lo = 0.97, hi = 5, top = 50, rowh = 44;
+    [1, 1.1, 1.25, 1.5, 2, 3, 5].forEach(function (v) {
+      const x = logx(v, lo, hi, x0, x1);
+      s.appendChild(el('line', { x1: x, y1: top - 14, x2: x, y2: top + rowh * INST.length - 14, stroke: v === 1 ? '#5d6b79' : '#1f2a34' }));
+      txt(s, x, top + rowh * INST.length + 6, v === 1 ? '1 (tight)' : v + '×', { 'text-anchor': 'middle' });
+    });
+    INST.forEach(function (it, r) {
+      const y = top + r * rowh;
+      txt(s, x0 - 14, y + 4, it.key.replace('·', ' '), { 'text-anchor': 'end', fill: it.c12 ? C.warm : C.fg, 'font-size': 13 });
+      const ms = [ ['traced', it.traced, 'tri'], ['comp', it.comp, 'sq'], ['full', it.full, 'dot'] ];
+      let prev = null;
+      ms.forEach(function (m) {
+        if (m[1] == null) return;
+        const ratio = Math.min(m[1] / it.floor, hi * 0.98);
+        const x = logx(ratio, lo, hi, x0, x1);
+        if (prev != null) s.appendChild(el('line', { x1: prev, y1: y, x2: x, y2: y, stroke: '#3b4856', 'stroke-width': 1.5 }));
+        prev = x;
+        if (m[2] === 'dot') s.appendChild(el('circle', { cx: x, cy: y, r: 7, fill: C.accent }));
+        if (m[2] === 'sq') s.appendChild(el('rect', { x: x - 6, y: y - 6, width: 12, height: 12, fill: 'none', stroke: C.pub, 'stroke-width': 2 }));
+        if (m[2] === 'tri') s.appendChild(el('path', { d: 'M' + x + ' ' + (y - 7) + ' l7 12 l-14 0 z', fill: 'none', stroke: C.warm, 'stroke-width': 1.8 }));
+        if (m[0] === 'full') txt(s, x, y - 12, (m[1] / it.floor < 1.1 ? '+' + ((m[1] / it.floor - 1) * 100).toFixed(m[1] / it.floor < 1.01 ? 2 : 1) + '%' : (m[1] / it.floor).toFixed(2) + '×'), { 'text-anchor': 'middle', fill: C.soft, 'font-size': 11.5 });
+        if (m[1] / it.floor > hi * 0.98) txt(s, x + 10, y + 4, '→ ' + (m[1] / it.floor).toFixed(1) + '×', { fill: C.pub, 'font-size': 11.5 });
+      });
+    });
+    const ky = 22; let kx = x0;
+    s.appendChild(el('path', { d: 'M' + kx + ' ' + (ky - 6) + ' l6 11 l-12 0 z', fill: 'none', stroke: C.warm, 'stroke-width': 1.8 })); txt(s, kx + 12, ky + 4, 'traced'); kx += 90;
+    s.appendChild(el('rect', { x: kx - 6, y: ky - 6, width: 12, height: 12, fill: 'none', stroke: C.pub, 'stroke-width': 2 })); txt(s, kx + 12, ky + 4, 'per component'); kx += 150;
+    s.appendChild(el('circle', { cx: kx, cy: ky, r: 6, fill: C.accent })); txt(s, kx + 12, ky + 4, 'full 3×3');
+  }
+
+  /* ---------- Rank chart ---------- */
+  function rankChart() {
+    const s = document.getElementById('rank-svg');
+    s.appendChild(el('rect', { x: 0, y: 0, width: 960, height: 320, fill: C.panel2 }));
+    const x0 = 90, x1 = 900, y0 = 260, y1 = 30, lo = 1, hi = 3;
+    const X = function (v) { return x0 + v / 0.55 * (x1 - x0); };
+    const Y = function (v) { return y0 - (Math.log10(v) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo)) * (y0 - y1); };
+    [0, 0.1, 0.2, 0.3, 0.4, 0.5].forEach(function (v) { const x = X(v); s.appendChild(el('line', { x1: x, y1: y1, x2: x, y2: y0, stroke: '#1f2a34' })); txt(s, x, y0 + 18, v.toFixed(1), { 'text-anchor': 'middle' }); });
+    [1, 1.1, 1.5, 2, 3].forEach(function (v) { const y = Y(v); s.appendChild(el('line', { x1: x0, y1: y, x2: x1, y2: y, stroke: '#1f2a34' })); txt(s, x0 - 8, y + 4, v === 1 ? '1' : v + '×', { 'text-anchor': 'end' }); });
+    txt(s, (x0 + x1) / 2, y0 + 40, 'second eigenvalue of X ÷ first (0 means rank 1)', { 'text-anchor': 'middle', 'font-family': 'IBM Plex Sans, sans-serif', 'font-size': 13 });
+    txt(s, 18, 20, 'full 3×3 ceiling ÷ best design (log)', { 'font-family': 'IBM Plex Sans, sans-serif', 'font-size': 13 });
+    INST.forEach(function (it) {
+      const x = X(it.l2), y = Y(it.full / it.floor);
+      s.appendChild(el('circle', { cx: x, cy: y, r: 7, fill: it.c12 ? C.warm : C.accent }));
+      txt(s, x + 11, y + 4, it.key.replace('·', ''), { fill: it.c12 ? C.warm : C.soft, 'font-size': 11.5 });
+    });
+  }
+
+  /* ---------- Grid refinement ---------- */
+  function gridChart() {
+    const s = document.getElementById('grid-svg');
+    s.appendChild(el('rect', { x: 0, y: 0, width: 960, height: 330, fill: C.panel2 }));
+    const res = [12, 16, 20, 24];
+    const D = {
+      '5': { comp: [1.27872, 1.20633, 1.18524, 1.16529], full: [1.24973, 1.18131, 1.16176, 1.14340], floor: [1.24941, 1.18095, 1.16039, null] },
+      '12': { comp: [1.49987, 1.35011, 1.27926, 1.24926], full: [1.37128, 1.27305, 1.22100, 1.20030], floor: [1.34451, 1.25532, 1.21271, null] },
+    };
+    [['5', 'χ = 5 + 0.1i', 40, 0.30], ['12', 'χ = 12 + 0.1i', 500, 0.55]].forEach(function (p) {
+      const d = D[p[0]], gx = p[2], w = 400, top = 46, bot = 266, ymax = p[3];
+      const X = function (i) { return gx + 40 + i / 3 * (w - 70); };
+      const Y = function (v) { return bot - (v - 1) / ymax * (bot - top); };
+      txt(s, gx + 40, 28, p[1], { fill: C.fg, 'font-family': 'Fraunces, Georgia, serif', 'font-size': 17, 'font-weight': 600 });
+      for (let t = 0; t <= ymax + 1e-9; t += ymax > 0.4 ? 0.1 : 0.05) {
+        const y = Y(1 + t); s.appendChild(el('line', { x1: gx + 40, y1: y, x2: gx + w - 30, y2: y, stroke: '#1f2a34' }));
+        txt(s, gx + 32, y + 4, t.toFixed(2), { 'text-anchor': 'end' });
+      }
+      res.forEach(function (r, i) { txt(s, X(i), bot + 20, 'λ/' + r, { 'text-anchor': 'middle' }); });
+      function line(arr, attrs) {
+        let dstr = ''; arr.forEach(function (v, i) { if (v == null) return; dstr += (dstr ? ' L' : 'M') + X(i) + ' ' + Y(v); });
+        s.appendChild(el('path', Object.assign({ d: dstr, fill: 'none' }, attrs)));
+      }
+      line(d.comp, { stroke: C.pub, 'stroke-width': 2, 'stroke-dasharray': '5 4' });
+      line(d.full, { stroke: C.accent, 'stroke-width': 2.5 });
+      d.full.forEach(function (v, i) { s.appendChild(el('circle', { cx: X(i), cy: Y(v), r: 4, fill: C.accent })); });
+      d.floor.forEach(function (v, i) { if (v != null) s.appendChild(el('circle', { cx: X(i), cy: Y(v), r: 4.5, fill: C.fg })); });
+      txt(s, X(3) + 8, Y(d.comp[3]) - 6, 'per comp', { fill: C.pub, 'font-size': 11 });
+      txt(s, X(3) + 8, Y(d.full[3]) + 14, 'full 3×3', { fill: C.soft, 'font-size': 11 });
+    });
+    txt(s, 40, 316, 'Vertical: excess enhancement (enhancement − 1). White dots: best design.', { 'font-family': 'IBM Plex Sans, sans-serif', 'font-size': 12.5 });
+  }
+
+  setsDiagram(); mapChart(); gapChart(); rankChart(); gridChart();
+  voxelScene();
+})();
+</script>

@@ -99,3 +99,11 @@
 {"t":"2026-11-05T19:57:12Z","event":"push","label":"-","seconds":0.42,"code":"168ec04452eb0d01","threads":16,"cores":"16-31","status":"","cmd":""}
 {"t":"2026-11-05T19:57:13Z","event":"bg-start","label":"scale-L8","seconds":0,"code":"168ec04452eb0d01","threads":16,"cores":"16-31","status":"started","cmd":"bash research/3d/scale.sh 8 12 2 "}
 {"t":"2026-11-05T19:57:20Z","event":"pull","label":"-","seconds":0.42,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-05T19:57:28Z","event":"pull","label":"-","seconds":0.40,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-05T20:32:57Z","event":"pull","label":"-","seconds":0.99,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-05T20:34:34Z","event":"push","label":"-","seconds":0.42,"code":"ffb4d48747bfac40","threads":1,"cores":"0","status":"","cmd":""}
+{"t":"2026-11-05T20:34:35Z","event":"bg-start","label":"pgtest","seconds":0,"code":"ffb4d48747bfac40","threads":1,"cores":"0","status":"started","cmd":"bash -c sleep\\ 2\\ \\&\\ sleep\\ 3\\;\\ echo\\ done "}
+{"t":"2026-11-05T20:34:49Z","event":"push","label":"-","seconds":0.43,"code":"ffb4d48747bfac40","threads":16,"cores":"0-15","status":"","cmd":""}
+{"t":"2026-11-05T20:34:50Z","event":"bg-start","label":"vipm-L8","seconds":0,"code":"ffb4d48747bfac40","threads":16,"cores":"0-15","status":"started","cmd":"bash -c python\\ research/3d/voxel_ipm.py\\ runs/20261105T195712Z-x3d-scale-L8/instances/x2-Lc8-r12-dc2-problem.npz\\ --chi\\ 5+0.1j\\ --sets\\ full\\ --out\\ \\$RUN_DIR/full-5\\;\\ python\\ research/3d/voxel_ipm.py\\ runs/20261105T195712Z-x3d-scale-L8/instances/x2-Lc8-r12-dc2-problem.npz\\ --chi\\ 12+0.1j\\ --sets\\ full\\ --out\\ \\$RUN_DIR/full-12 "}
+{"t":"2026-11-05T20:39:06Z","event":"pull","label":"-","seconds":0.41,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-05T20:41:15Z","event":"pull","label":"-","seconds":0.46,"code":"","threads":32,"cores":"","status":"","cmd":""}

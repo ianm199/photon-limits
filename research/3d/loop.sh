@@ -4,7 +4,8 @@
 #   research/3d/loop.sh setup [sdp]                  # venv + backends on the pod (once)
 #   research/3d/loop.sh run LABEL CMD...             # push code, run CMD in /workspace/b, pull the run dir
 #   research/3d/loop.sh bg LABEL CMD...              # same, detached; `status` and `pull` later
-#   research/3d/loop.sh status                       # one line per run: last record, elapsed, prediction
+#   research/3d/loop.sh status                       # one line per run: last record, elapsed, prediction,
+#                                                    # quiet = seconds since any file in the run dir changed
 #   research/3d/loop.sh kill LABEL                   # stop a background run and mark it killed
 #   research/3d/loop.sh pull                         # all run dirs, without .dat-s, .G.c128, csdp.sol
 #
@@ -80,7 +81,9 @@ case "${1:-}" in
       pull
       echo "run dir: $rd (exit $st)"
     else
-      "${SSH[@]}" "nohup bash -c $(printf '%q' "($body) > /workspace/b/$rd/stdout.log 2>&1; echo \$? > /workspace/b/$rd/exit_code") >/dev/null 2>&1 &"
+      # setsid gives the job its own process group: on exit, and on `kill`, every process the
+      # job started (pool workers included) is stopped with it.
+      "${SSH[@]}" "setsid nohup bash -c $(printf '%q' "echo \$\$ > /workspace/b/$rd/pgid; ($body) > /workspace/b/$rd/stdout.log 2>&1; echo \$? > /workspace/b/$rd/exit_code; for q in \$(pgrep -g \$\$); do [ \$q != \$\$ ] && kill \$q 2>/dev/null; done; true") >/dev/null 2>&1 &"
       log bg-start "$label" 0 started "$cmdstr"
       echo "started: $rd"
     fi ;;
@@ -88,12 +91,12 @@ case "${1:-}" in
     "${SSH[@]}" 'cd /workspace/b/runs && now=$(date +%s); for d in *-x3d-*/; do d=${d%/}; [[ -f $d/config.json ]] || continue;
       st=$(cat $d/exit_code 2>/dev/null || echo live); [[ $st == live || $(( now - $(stat -c %Y $d/stdout.log) )) -lt 600 ]] || continue;
       el=$(( now - $(stat -c %Y $d/config.json) )); pr=$(grep -o "\"predicted_s\":[^,]*" $d/config.json | cut -d: -f2);
-      idle=$(( now - $(stat -c %Y $d/stdout.log 2>/dev/null || echo $now) ));
+      idle=$(( now - $(find $d -type f -printf "%T@\n" | sort -n | tail -1 | cut -d. -f1) ));
       echo "$d [$st] elapsed ${el}s predicted ${pr}s quiet ${idle}s | $(tail -c 300 $d/stdout.log | tail -1 | cut -c1-220)"; done' ;;
   kill)
-    # kill LABEL: stop every process of runs labelled LABEL and mark them killed.
-    "${SSH[@]}" "for d in /workspace/b/runs/*-x3d-$2; do [[ -f \$d/exit_code ]] && continue; b=\$(basename \$d);
-      pkill -f \"[/]workspace/jobs/\${b%%-x3d-*}-$2\" ; pkill -f \"[r]uns/\$b\"; echo killed > \$d/exit_code; echo \"killed \$b\"; done" ;;
+    # kill LABEL: stop the process group of every unfinished run labelled LABEL and mark it killed.
+    "${SSH[@]}" "for d in /workspace/b/runs/*-x3d-$2; do [[ -f \$d/exit_code ]] && continue;
+      [[ -f \$d/pgid ]] && kill -- -\$(cat \$d/pgid) 2>/dev/null; echo killed > \$d/exit_code; echo \"killed \$(basename \$d)\"; done" ;;
   pull) pull ;;
   *) sed -n 2,16p "$0"; exit 64 ;;
 esac
