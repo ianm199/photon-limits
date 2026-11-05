@@ -24,6 +24,7 @@
 # IMAGE defaults to runpod/base with CUDA 13.2 devel (nvcc, NVRTC, cuBLAS, cuFFT) and sshd.
 # pod/watch.sh prints one status line per live run on every pod, every 60 s (`watch.sh --once` for a snapshot).
 # DISK_GB defaults to 100. CUDA_VERSIONS (comma list, off by default; the API accepts 13.0 and below) filters hosts by driver.
+# DATA_CENTERS (comma list of Runpod data center ids, off by default) limits where the pod may land.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -144,14 +145,17 @@ create_payload() {
   local ttl_key=null cuda='[]'
   [[ "$TTL_KEY_MODE" == account ]] && ttl_key=$(jq -Rn --rawfile k "$API_KEY_FILE" '$k|rtrimstr("\n")')
   [[ -n "$CUDA_VERSIONS" ]] && cuda=$(jq -Rc 'split(",")' <<<"$CUDA_VERSIONS")
+  local dcs='[]'
+  [[ -n "${DATA_CENTERS:-}" ]] && dcs=$(jq -Rc 'split(",")' <<<"$DATA_CENTERS")
   jq -nc --arg name "$NAME" --arg image "$IMAGE" --arg gpu "$1" --argjson disk "$DISK_GB" --arg pub "$(cat "$KEY.pub")" \
-    --arg deadline "$2" --arg cmd "$START_CMD" --argjson ttlkey "$ttl_key" --argjson cuda "$cuda" '
+    --arg deadline "$2" --arg cmd "$START_CMD" --argjson ttlkey "$ttl_key" --argjson cuda "$cuda" --argjson dcs "$dcs" '
     {name: $name, imageName: $image, computeType: "GPU", gpuTypeIds: [$gpu], gpuCount: 1,
      cloudType: "SECURE", interruptible: false, supportPublicIp: true, ports: ["22/tcp"],
      containerDiskInGb: $disk, volumeInGb: 0, minRAMPerGPU: 8, minVCPUPerGPU: 2,
      env: ({PUBLIC_KEY: $pub, TTL_DEADLINE_EPOCH: $deadline} + (if $ttlkey then {TTL_API_KEY: $ttlkey} else {} end)),
      dockerStartCmd: ["bash", "-c", $cmd]}
-    + (if ($cuda|length) > 0 then {allowedCudaVersions: $cuda} else {} end)'
+    + (if ($cuda|length) > 0 then {allowedCudaVersions: $cuda} else {} end)
+    + (if ($dcs|length) > 0 then {dataCenterIds: $dcs} else {} end)'
 }
 
 # Runs on the pod over ssh: the timer process exists, the key it will use can read this pod, and a terminate of a
