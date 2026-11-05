@@ -72,9 +72,23 @@ into devices people build. Each Phase B step reuses Phase A pieces, so the order
 | X4 | How do cost and margin grow? | Voxel IPM: 4 s (27 voxels) to 255 s (512 voxels) for full 3×3; certificate corrections stay below 1e-3 at χ = 5 |
 | X6 | How far below the ceiling is a 3D inverse design? | 0.03% (27 voxels) to 5.8% (125) at χ = 5; 2.1–2.5× at χ = 12, where the relaxation is loose (primal rank) |
 
-## Gate to the GPU run (A4)
+## Gate to any GPU run
 
-The 1λ cube runs on one GPU once all of these hold:
+Every GPU run, at any size, first needs this from cloud CPU:
+
+1. **Correctness at that size.** The instance agrees with a known answer (exactness, a
+   published anchor where one exists), and the certificate path works on it.
+2. **Measured performance.** A per-iteration time measured on CPU, extrapolated to the target,
+   with `predicted_s` and a dollar estimate written down before launch.
+3. **A timing probe of 15 minutes or less** on the GPU with the real instance, iterate-matched
+   against the CPU run. The long run launches only if the probe matches the prediction; a run
+   past 2× its prediction is stopped and diagnosed.
+
+AWS CPU pods are shut down when their work ends, not left to the TTL.
+
+## Gate to the 1λ GPU run (A4)
+
+On top of the gate above, the 1λ cube runs on one GPU once all of these hold:
 
 1. A2 passes on CPU, so the per-voxel bound is anchored to a published instance.
 2. The voxel definition is mirror-symmetric, so the order-8 split applies (Capek et al.
