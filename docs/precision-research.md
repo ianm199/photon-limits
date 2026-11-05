@@ -105,8 +105,49 @@ ranks those targets:
 - a certified loss-scaling map;
 - a first certified 3D per-voxel bound.
 
-Budget: $232.50 of $300 spent. The $67.50 left covers the confirmation runs for 1–4. A 6λ
-offset run on an H200 would need the cap raised.
+Budget: $238.92 of $300 spent after the ε confirmation runs. The $61 left covers the
+confirmation runs for 3–5. A 6λ offset run on an H200 would need the cap raised.
+
+## Lever results, 2026-11-05 early morning
+
+- **Lever 1, dense mode: done.** The eigenvalue path's shift gap now starts at about one ulp of
+  the scale (2⁻⁵²) instead of 2⁻⁴⁰. On the 1λ low-loss sweep, proof slack falls from 3.55e-12
+  to 5e-15. ε 1e-13 certifies **4.5732840470** with no correction, against 26.66 before; the
+  ε → 0 limit is 4.5732839. The real 1λ instance needs the same 2 factorizations as before.
+  An independent review found no soundness issue. A new test fails on the old start, with gap
+  3.6e-12 against rounding 4.4e-14. Branch `certifier-underflow`, commits 97e650e and d5b9240.
+- **Lever 1, sparse mode: deprioritized.** `examples/eq_probe.rs` shows that the u, P and λ row
+  scalings do not change with loss. Only the s row does, because its largest entry is the bound
+  value: s² = 0.25 at 1λ (bound 3.9), 0.0625 at the 4λ Im χ 1e-2 gate (29), and 9.8e-4 at 4λ
+  low loss (1,277). The certifier sees about ε s² of the solver's margin. More decisive: the
+  raw 4λ low-loss dual has wrong inertia at the smallest positive shift, so it is infeasible
+  on null(L). Double-double assembly cannot fix a dual that is genuinely negative.
+- **Why the 4λ low-loss dual is infeasible.** From iteration 66 on, the completion IPM's
+  relative dual residual sits at 2.8–3.1e-13 and stops falling. That is the binary64 floor of
+  evaluating At(y), whose entries carry the field operator's 1/h² scale. At the same time the
+  Newton defect is 3e3–7e4 relative, so the Schur solve is useless. ε 1e-12 sat at or below
+  that floor. The 81-cell (2λ) case certified at ε 1e-12 with margin only 3.8 and a floor of
+  1.2e-13, so the floor grows with size. Prediction: ε about 1e-10 certifies at 4λ for about
+  0.3% (ε tr X\* ≈ 1e-10 × 3e10).
+- **Confirmed on an H100.** (`docs/week-results.md`, "Smaller ε".)
+  - 4λ at Im χ 1e-4 certifies for the first time: 1178.04 at ε 1e-10 and **1172.69** at
+    ε 3e-11, both with no correction. A line through the two reaches 1170.40 at ε = 0, next
+    to the uncertified ε 1e-12 dual of 1170.47. ε 1e-10 costs 0.65%, twice the prediction.
+    ε 3e-11 costs 0.19%.
+  - The bound rises 7.6e10 per unit ε. If the solver's ε·I sits on the same matrix and scale
+    the certificate scores, that slope is tr X\*, and it falls outside the model's 2.5e10 to
+    4.5e10 window, so the falsifier fires. The units have not been checked against each other,
+    so the model stands unrefuted for now (confidence 0.5 that it survives the check).
+  - The proof error stays at 5.4e-12 at both ε. ε 3e-11 clears it by 2.2×, so about 1.5e-11
+    is the smallest ε the sparse certifier can use at 4λ.
+  - 7λ at Im χ 1e-2 and ε 1e-10 certifies **43.0834**, against 43.623 at ε 2e-8 and fast
+    GCD's 43.4254. The ε 2e-8 run lost 1.24% to margin. The gain came from a 200× smaller ε
+    alone. The solver and the sparse certifier path are unchanged.
+- **Lever 2 refocused.** A Krylov Schur solve would let the primal and the late iterations go
+  further. It would not move the dual floor, which is the evaluation of At(y). Going below that
+  floor needs double-double y, a double-double At(y) for the last dual steps, and a certifier
+  that reads a double-double y. That chain is worth building only once ε tr X\* is a few
+  percent: at 6–7λ low loss, by the tr X\* model.
 
 ## Open questions the reviews could not settle
 

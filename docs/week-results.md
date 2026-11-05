@@ -230,6 +230,42 @@ upper bounds, so the cheaper method gives the tighter one at 7λ.
 
 Runs: runs/20261105T0008Z-H100-gcdfast-L281-e7-c1500 (and -ckpt49, -ckpt58).
 
+## Smaller ε (early morning, Runpod H100 SXM, AP-JP-1)
+
+The completion IPM at ε 1e-10 certifies **43.083377448529426** on
+field-sym-L281-imchi2. That is 1.24% below the ε 2e-8 run's 43.623 and 0.79%
+below fast GCD's 43.4254 on the same instance. The same ε certifies 4λ at
+Im χ 1e-4 for the first time.
+
+| Instance | ε | Certified | Correction | Shift σ | Proof error | Margin |
+|---|---:|---:|---|---:|---:|---:|
+| field-sym-L161-imchi4 (4λ, low loss) | 1e-10 | 1178.0370650768444 | none | 3.5e-11 | 5.4e-12 | 6.5 |
+| field-sym-L161-imchi4 (4λ, low loss) | 3e-11 | **1172.6881873190742** | none | 1.2e-11 | 5.4e-12 | 2.2 |
+| field-sym-L281-imchi2 (7λ) | 1e-10 | **43.083377448529426** | +1.4e-4 | 7.5e-13 | 6.1e-13 | 1.2 |
+
+- **Runs.** Same flags as the earlier runs, with only ε changed. The 4λ runs
+  took 72 and 74 iterations, 837 s and 905 s, and stopped on
+  `schur_not_pd` at gap 5e-5 and 1.1e-5. The 7λ run took 58 iterations and
+  4,267 s, and stopped on the primal guard at gap 1.2e-7. Every final primal
+  is infeasible (pinf 1.8, 6.0 and 0.0088), so no run gives a valid lower
+  value.
+- **What ε costs at 4λ low loss.** The two certified values differ by 5.35
+  for Δε 7e-11. A straight line through them reaches 1170.40 at ε = 0, close
+  to the uncertified ε 1e-12 dual of 1170.47. On that line ε 3e-11 costs
+  0.19% and ε 1e-10 costs 0.65%. The precision plan predicted 0.3% at ε
+  1e-10, so the cost is about 2× the prediction.
+- **Where the floor is.** The proof error stays at 5.4e-12, the binary64
+  assembly error of the saddle matrix. ε 3e-11 clears it by 2.2×. ε near
+  1.5e-11 is the smallest that can certify at 4λ without a sharper sparse
+  assembly.
+- **Certifier.** All three certificates come from the `certifier-underflow`
+  branch build (source 4278f5f1…), run on the pod. Spec sha256 matches the
+  committed specs (94c98875… and 92dce563…).
+- **Cost.** One pod, 2.03 h, $8.11.
+
+Runs: runs/20261105T0148Z-H100-completion-ll161m-eps1e-10, -ll161m-eps3e-11,
+-L281m-eps1e-10, and -metrics.
+
 ## Next
 
 1. **Precision and Schur accuracy.** docs/precision-research.md.
@@ -237,8 +273,9 @@ Runs: runs/20261105T0008Z-H100-gcdfast-L281-e7-c1500 (and -ckpt49, -ckpt58).
    correction-search change in certifier/. The candidates are 56.403 (ε 1e-7)
    and 56.557 (ε 1e-5 warm). See docs/certifier-sharpening.md.
 3. **Fast GCD at ε 1e-7 for every size.** It cost nothing extra at 4λ and
-   closed most of the gap to the tight bound. Try ε 1e-8 at 4λ, and rerun 7λ
-   at ε 1e-7.
+   closed most of the gap to the tight bound. The completion IPM at ε 1e-10
+   now beats it at 7λ (43.083 against 43.425) for about twice GCD's GPU
+   time. Which one wins at 10λ is untested.
 4. **Completion IPM speed.** backoff (10.7 s) and the CPU Lanczos dual step
    (6.7 s) are 27% of a 7λ iteration, and the GPU idles 28% of the time.
    `--batch-factors` and `--device-lanczos` exist but were never timed on an

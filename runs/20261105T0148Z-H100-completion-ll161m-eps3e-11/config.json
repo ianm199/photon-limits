@@ -1,0 +1,1 @@
+{"predicted_s": 1500, "limit_s": 3000, "instance": "field-sym-L161-imchi4", "host": "runpod-h100-sxm", "args": "--eps 3e-11 --x0 1e5 --s0 1e3 --relax leaf --block 4096 --mirror --batch-solves --inplace-schur --dstall 1e-9"}
