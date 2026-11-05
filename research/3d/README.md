@@ -169,6 +169,26 @@ were slow (45 s per iteration at n ≈ 6,460 on 16 cores) and were stopped to di
   coincide at R = 0.2λ). Within discretization noise; the real test is R = 0.3λ, where the paper
   reads 62 (global) and 20 (8 shells). `a2.sh` runs it with both rules at λ/20 and λ/24.
 
+- **A2 at R = 0.3λ, partial** (`runs/20261105T225946Z-x3d-a2-R03-inside`,
+  `runs/20261105T225949Z-x3d-a2-R03-centroid`). Radiated-power bounds, tangential, χ = 10 + 0.01i:
+
+| Bound | Strict λ/20 | Strict λ/24 | Centroid λ/20 | Centroid λ/24 | Paper |
+|---|---:|---:|---:|---:|---:|
+| Global | 85.1 | 99.6 | 109.7 | 170.9 | 62 |
+| Per component | 13.4 | | 18.2 | | 20 (8 shells) |
+| Per component, total LDOS, certified | 23.99 (raw 15.3) | | 36.26 (raw 21.6) | | |
+
+  - At R = 0.3λ our global bound sits above the paper's and rises with refinement, so A1 holds
+    at R = 0.2λ but not yet at 0.3λ. A bound that rises with refinement suggests the grid
+    resolves more near-field coupling; a truncated spherical-wave basis would undershoot more as
+    R grows (hypothesis, confidence 0.5, untested).
+  - On our own grid, per-voxel constraints tighten the bound about 6× over global (85 → 13.4,
+    110 → 18.2). The paper's shells tighten about 3× over its global at this radius.
+  - The certificate correction is large at Im χ = 0.01: 57% (15.3 → 24.0). The claim needs an
+    ε > 0 solve, as audit 2 recommended.
+  - Status: the raw per-voxel bounds sit below the paper's 20, but no certified number does, and
+    the instances do not agree yet at R = 0.3λ. No "tighter than published" claim yet.
+
 ## Selective 3×3 rows
 
 `research/3d/select.py` starts from the per-component set. After each solve it scores every

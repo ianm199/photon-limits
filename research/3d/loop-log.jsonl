@@ -157,3 +157,4 @@
 {"t":"2026-11-05T22:59:48Z","event":"bg-start","label":"a2-R03-inside","seconds":0,"code":"bd5eeec40d3e6420","threads":16,"cores":"0-15","status":"started","cmd":"bash research/3d/a2.sh 0.3 0.1 tangential 10+0.01j 0.3 inside 20 24 "}
 {"t":"2026-11-05T22:59:49Z","event":"push","label":"-","seconds":0.42,"code":"bd5eeec40d3e6420","threads":16,"cores":"16-31","status":"","cmd":""}
 {"t":"2026-11-05T22:59:50Z","event":"bg-start","label":"a2-R03-centroid","seconds":0,"code":"bd5eeec40d3e6420","threads":16,"cores":"16-31","status":"started","cmd":"bash research/3d/a2.sh 0.3 0.1 tangential 10+0.01j 0.3 centroid 20 24 "}
+{"t":"2026-11-05T23:47:23Z","event":"pull","label":"-","seconds":10.52,"code":"","threads":32,"cores":"","status":"","cmd":""}
