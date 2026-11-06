@@ -134,8 +134,15 @@ def weight_tensors(kind):
         return [np.diag([1.0, 0, 0]), np.diag([0, 1.0, 1.0])]
     if kind == "diag":
         return [np.diag(v) for v in e]
+    # Only m >= 0 blocks are built and m = 1 counts twice. That holds for weights A with RAR = A,
+    # R = diag(1, 1, -1): the m -> -m map sends the overlap of A to that of RAR. Weights mixing phi
+    # with r or theta flip sign there; the y -> -y mirror symmetry of a tangential (x) dipole makes
+    # their optimal multipliers zero, so "sym" is the complete set for this source.
     ws = [np.diag(v) for v in e]
-    for i, j in ((0, 1), (0, 2), (1, 2)):
+    pairs = ((0, 1),) if kind == "sym" else ((0, 1), (0, 2), (1, 2))
+    if kind == "full":
+        raise SystemExit("full: phi-mixing weights need explicit -m blocks; use sym")
+    for i, j in pairs:
         S = np.zeros((3, 3), dtype=np.complex128)
         S[i, j] = S[j, i] = 1.0
         A = np.zeros((3, 3), dtype=np.complex128)
@@ -355,6 +362,9 @@ def zones_dual(blocks_m, Os, rz, nb, nr, chi, objective, start, iters=200, tol=1
         return np.array(sol.x), str(sol.status)
 
     lam = np.asarray(start, dtype=float)
+    if iters == 0:
+        f, _, _, _ = evaluate(lam, False)
+        return 1 + f, lam, [("qmin_by_m", block_qmin(lam))]
     f, gr, H, _ = evaluate(lam, True)
     assert np.isfinite(f), "start point is not dual feasible"
     hist = []
@@ -400,10 +410,12 @@ def main():
     ap.add_argument("--bands", type=int, default=4, help="equal polar bands in theta")
     ap.add_argument("--band-edges-deg", type=float, nargs="*", default=None)
     ap.add_argument("--rzones", default="cell", help="'cell' (one radial zone per cell) or an integer count")
-    ap.add_argument("--weights", choices=["iso", "pol", "diag", "full"], default="iso",
+    ap.add_argument("--weights", choices=["iso", "pol", "diag", "sym", "full"], default="iso",
                     help="pointwise weight tensors per zone: identity; radial and tangential; the three "
                          "diagonal frame projections; all nine Hermitian 3x3 (the voxel 'full' analog)")
     ap.add_argument("--iters", type=int, default=200)
+    ap.add_argument("--eval-lam", default=None,
+                    help="evaluate the dual at these saved multipliers (same zones, any lmax) without optimizing")
     ap.add_argument("--checks-only", action="store_true")
     a = ap.parse_args()
     edges = np.linspace(0.0, a.R, a.nrad + 1)
@@ -450,7 +462,14 @@ def main():
     per_ang = np.tile(on, nb)                                                   # (na,)
     start = np.concatenate([np.outer(per_ang, lam_s[:nr]).ravel(), np.outer(per_ang, lam_s[nr:]).ravel()])
     t = time.perf_counter()
+    if a.eval_lam:
+        eta, _, hist = zones_dual(blocks_m, Os, rz, na, nr, a.chi, a.objective, np.load(a.eval_lam), iters=0)
+        emit({"case": "zones-eval", "lam": a.eval_lam, "lmax": a.lmax, "nrad": a.nrad, "weights": a.weights,
+              "eta_at_lam": eta, "feasible": bool(np.isfinite(eta)), "qmin_by_m": hist[0][1],
+              "eta_shells": shell_eta})
+        return
     eta, lam, hist = zones_dual(blocks_m, Os, rz, na, nr, a.chi, a.objective, start, iters=a.iters, log=emit)
+    np.save(os.path.join(RUN_DIR, f"lam-{a.weights}-l{a.lmax}-n{a.nrad}-b{nb}.npy"), lam)
     emit({"case": "sphere-zones", "R": a.R, "d": a.d, "chi": str(a.chi), "orient": a.orient, "objective": a.objective,
           "lmax": a.lmax, "nrad": a.nrad, "bands_deg": [round(math.degrees(x), 3) for x in be], "radial_zones": nr,
           "weights": a.weights, "zones": Z, "eta_bound": eta, "eta_shells": shell_eta, "eta_global": eta_g,

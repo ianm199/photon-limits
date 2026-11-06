@@ -202,7 +202,19 @@ radiated power:
 | Global | 4.961 | 63.33 | 4.9 / 62 |
 | 8 shells (paper's radii) | | 20.82 | 20 |
 | One shell per radial cell (128 cells) | | 19.21 | |
-| Radial cell × 4 polar bands (l_max 16, 16 cells) | | 18.40 (shells 18.91 at that size) | |
+| Radial cell × 4 polar bands, identity weight (l_max 16, 16 cells) | | 18.40 (shells 18.91 at that size) | |
+| … 11 pole-refined bands, identity weight | | 16.35 | |
+| … 4 bands, r̂r̂/θ̂θ̂/φ̂φ̂ weights | | 15.82 | |
+| Design floor: greedy axisymmetric zone unions, 11 bands | | 3.38 | |
+
+  - **The zone rows are l_max 16 estimates, not yet bounds on the ball.** The l ≤ l_max model
+    restricts P, so its dual value can rise as l_max grows; at l_max 16 the polar resolution is
+    about 11°, coarser than the 4° bands. Pending: the l_max 16 multipliers re-evaluated at l_max
+    20–32 (`--eval-lam`), then re-optimized (audit 3, `research/3d/audit-3-2026-11-06.md`).
+  - A "full" 3×3 run gave 13.45 and is withdrawn: weights mixing φ̂ with r̂ or θ̂ flip sign between
+    the m = 1 and m = −1 blocks, and only m ≥ 0 was built. The mirror symmetry of the x dipole
+    zeroes their optimal multipliers, so `--weights sym` (r̂r̂, θ̂θ̂, φ̂φ̂, r̂θ̂ ±) is the complete
+    φ-independent set.
 
   - Three independent computations agree on the global bound: ours, a Codex derivation (63.3314
     at 128 cells, l_max 32), and the authors' own code (github.com/PengningChao/emdb-sphere, 63.33;
