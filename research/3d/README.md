@@ -188,6 +188,11 @@ were slow (45 s per iteration at n ≈ 6,460 on 16 cores) and were stopped to di
     ε > 0 solve, as audit 2 recommended.
   - Status: the raw per-voxel bounds sit below the paper's 20, but no certified number does, and
     the instances do not agree yet at R = 0.3λ. No "tighter than published" claim yet.
+  - The λ/24 per-component solves were stopped unfinished at 2 h (1,386 and 1,560 voxels). The
+    λ/20 solves took 389 s and 630 s, and cubic scaling predicted about 37 and 60 min, so both
+    ran past 2× their prediction. The solver emits nothing until it ends, so the cause is
+    unknown: more iterations or slower ones. The λ/20 solves also ended "stalled" at 85 and 93
+    iterations. Before any rerun, `voxel_ipm.py` needs a per-iteration progress line.
 
 ## Selective 3×3 rows
 
