@@ -1,0 +1,1 @@
+{"label":"zones-sweepB","cmd":"bash -c for\\ w\\ in\\ pol\\ diag\\ full\\;\\ do\\ python\\ research/3d/sphere_zones.py\\ --R\\ 0.3\\ --lmax\\ 16\\ --nrad\\ 16\\ --bands\\ 4\\ --weights\\ \\$w\\;\\ done ","threads":16,"cores":"16-31","predicted_s":1500,"git_head":"7581c1e","code_sha256_16":"5289fa773911552e","started":"2026-11-06T06:10:09Z"}

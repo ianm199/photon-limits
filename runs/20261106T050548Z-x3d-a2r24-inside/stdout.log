@@ -44,3 +44,4 @@
 {"case": "direction-progress", "calls": 44, "calls_total": 46, "n": 4159, "lmin": 9.649462708587662e-05, "seconds": 65.2}
 {"case": "direction-progress", "calls": 45, "calls_total": 46, "n": 4159, "lmin": 9.89558815425111e-05, "seconds": 66.7}
 {"case": "direction-progress", "calls": 46, "calls_total": 46, "n": 4159, "lmin": 6.068825973844242e-05, "seconds": 68.2}
+{"sets": "comp", "objective": "radiative", "voxels": 1386, "mc": 4158, "iters": 88, "wall_s": 1410.33, "eta_dual_raw": 12.991968848252778, "x_rank_1e3": 8, "certificate": null}

@@ -175,24 +175,47 @@ were slow (45 s per iteration at n ≈ 6,460 on 16 cores) and were stopped to di
 | Bound | Strict λ/20 | Strict λ/24 | Centroid λ/20 | Centroid λ/24 | Paper |
 |---|---:|---:|---:|---:|---:|
 | Global | 85.1 | 99.6 | 109.7 | 170.9 | 62 |
-| Per component | 13.4 | | 18.2 | | 20 (8 shells) |
-| Per component, total LDOS, certified | 23.99 (raw 15.3) | | 36.26 (raw 21.6) | | |
+| Per component | 13.4 | 13.0 | 18.2 | 21.3 | 20 (8 shells) |
+| Per component, total LDOS, certified (tight margin) | 15.31 (raw 15.3) | | 21.61 (raw 21.6) | | |
 
-  - At R = 0.3λ our global bound sits above the paper's and rises with refinement, so A1 holds
-    at R = 0.2λ but not yet at 0.3λ. A bound that rises with refinement suggests the grid
-    resolves more near-field coupling; a truncated spherical-wave basis would undershoot more as
-    R grows (hypothesis, confidence 0.5, untested).
-  - On our own grid, per-voxel constraints tighten the bound about 6× over global (85 → 13.4,
-    110 → 18.2). The paper's shells tighten about 3× over its global at this radius.
-  - The certificate correction is large at Im χ = 0.01: 57% (15.3 → 24.0). The claim needs an
-    ε > 0 solve, as audit 2 recommended.
-  - Status: the raw per-voxel bounds sit below the paper's 20, but no certified number does, and
-    the instances do not agree yet at R = 0.3λ. No "tighter than published" claim yet.
-  - The λ/24 per-component solves were stopped unfinished at 2 h (1,386 and 1,560 voxels). The
-    λ/20 solves took 389 s and 630 s, and cubic scaling predicted about 37 and 60 min, so both
-    ran past 2× their prediction. The solver emits nothing until it ends, so the cause is
-    unknown: more iterations or slower ones. The λ/20 solves also ended "stalled" at 85 and 93
-    iterations. Before any rerun, `voxel_ipm.py` needs a per-iteration progress line.
+  - **The voxel grid is the wrong instance at χ = 10.** The continuum global bound is 63.33
+    (spherical waves, below), so the Yee grid at λ/20–24 overshoots it by 1.4–2.7×, and grid
+    per-voxel numbers bound the grid problem, not the ball. The λ/24 per-component values (13.0,
+    21.3) are recorded for the series only.
+  - The 57% certificate correction was the certifier's default margin (`--margin file`). With
+    `--margin tight` the certificates equal the raw duals (`runs/20261106T052455Z-x3d-cert-tight`,
+    predicted by the certificates review, `docs/lit-review/2026-11-06-certificates-and-convergence.md`).
+  - The first λ/24 attempt stalled in setup: `fast_direction` sent n > 3000 to ARPACK, which never
+    converged. Setup now uses a dense eigensolver at every size and prints one line per call (68 s
+    and 103 s at n = 4,159 and 4,681).
+
+### A2 in the continuum: spherical-wave bounds (`sphere_bound.py`, `sphere_zones.py`)
+
+The ball in a vector spherical-wave basis with piecewise-constant radial cells: no voxels, G0
+block diagonal in (l, m, M/N). Checks: the filled ball's total and radiated LDOS match Mie (0.1% at
+128 cells), Asym G is rank one per block, and the expansion of the incident field matches the
+dyadic Green's function pointwise (2.5e-4 at l_max 40). Tangential dipole, d = 0.1λ, χ = 10 + 0.01i,
+radiated power:
+
+| Constraints | R = 0.2λ | R = 0.3λ | Paper |
+|---|---:|---:|---:|
+| Global | 4.961 | 63.33 | 4.9 / 62 |
+| 8 shells (paper's radii) | | 20.82 | 20 |
+| One shell per radial cell (128 cells) | | 19.21 | |
+| Radial cell × 4 polar bands (l_max 16, 16 cells) | | 18.40 (shells 18.91 at that size) | |
+
+  - Three independent computations agree on the global bound: ours, a Codex derivation (63.3314
+    at 128 cells, l_max 32), and the authors' own code (github.com/PengningChao/emdb-sphere, 63.33;
+    `docs/lit-review/2026-11-06-spherical-wave-global-bound.md`). l_max 24 → 32 moves it 0.005,
+    so truncation (H1) is refuted and the voxel gap is grid error near the dipole.
+  - Radial locality is nearly exhausted: one constraint per thin shell gives 19.21, 8% under the
+    8-shell value. Polar bands (zone = radial cell × θ band, any pointwise 3×3 weight) keep m and
+    are the continuum analog of per-voxel constraints; no published bound uses them
+    (`docs/lit-review/2026-11-06-local-constraints-prior-art.md`, confidence 0.75).
+  - The zone dual's optimum sits on the PSD wall of the excited m = 1 block (a dark mode), so
+    plain Newton stalls; SQP with first-order eigenvalue walls (Clarabel QP) converges. Every
+    accepted iterate passed Cholesky on all m blocks, so each value is a valid dual bound on the
+    l ≤ l_max model.
 
 ## Selective 3×3 rows
 

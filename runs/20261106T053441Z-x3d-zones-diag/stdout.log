@@ -1,0 +1,26 @@
+{"wall_s": 0.092, "case": "zones-check", "field_relerr_lmax40": 0.0002466109838856827, "band_sum_identity_err": 6.912873051767576e-15}
+{"wall_s": 1.944, "case": "zones-built", "blocks": 17, "sizes": [784, 768, 720, 672, 624, 576, 528, 480, 432, 384, 336, 288, 240, 192, 144, 96, 48], "seconds": 1.9}
+/workspace/jobs/20261106T053441Z-zones-diag/research/3d/sphere_bound.py:220: ComplexWarning: Casting complex values to real discards the imaginary part
+  un = float(b["u"] @ b["u"])
+{"wall_s": 2.399, "case": "zones-reference", "eta_global": 61.24900587209059, "eta_shells": 18.910885753854334, "radial_zones": 16}
+{"wall_s": 2.877, "case": "zones-progress", "it": 0, "eta": 18.580033969189948, "newton_decrement": 1.525522057308855, "step": 0.25}
+{"wall_s": 3.447, "case": "zones-progress", "it": 1, "eta": 18.57706585299051, "newton_decrement": 0.761323996471786, "step": 0.00390625}
+{"wall_s": 4.091, "case": "zones-progress", "it": 2, "eta": 18.575589773477745, "newton_decrement": 0.7564913036775727, "step": 0.001953125}
+{"wall_s": 4.925, "case": "zones-progress", "it": 3, "eta": 18.575405696780848, "newton_decrement": 0.7540701973120113, "step": 0.000244140625}
+{"wall_s": 5.895, "case": "zones-progress", "it": 4, "eta": 18.57535969167474, "newton_decrement": 0.7537706614105737, "step": 6.103515625e-05}
+{"wall_s": 6.948, "case": "zones-progress", "it": 5, "eta": 18.57533669105039, "newton_decrement": 0.7536959598308619, "step": 3.0517578125e-05}
+{"wall_s": 8.133, "case": "zones-progress", "it": 6, "eta": 18.57533094111413, "newton_decrement": 0.7536585184774115, "step": 7.62939453125e-06}
+{"wall_s": 9.378, "case": "zones-progress", "it": 7, "eta": 18.57532806617621, "newton_decrement": 0.753649160664368, "step": 3.814697265625e-06}
+{"wall_s": 10.809, "case": "zones-progress", "it": 8, "eta": 18.575327706810683, "newton_decrement": 0.7536443392991715, "step": 4.76837158203125e-07}
+{"wall_s": 12.297, "case": "zones-progress", "it": 9, "eta": 18.57532752712806, "newton_decrement": 0.7536435868823563, "step": 2.384185791015625e-07}
+{"wall_s": 13.843, "case": "zones-progress", "it": 10, "eta": 18.575327437286845, "newton_decrement": 0.7536428947059581, "step": 1.1920928955078125e-07}
+{"wall_s": 15.471, "case": "zones-progress", "it": 11, "eta": 18.575327392366304, "newton_decrement": 0.7536415519026307, "step": 5.960464477539063e-08}
+{"wall_s": 17.271, "case": "zones-progress", "it": 12, "eta": 18.575327386751308, "newton_decrement": 0.7536320415350982, "step": 7.450580596923828e-09}
+{"wall_s": 19.127, "case": "zones-progress", "it": 13, "eta": 18.575327383943886, "newton_decrement": 0.7536149048136676, "step": 3.725290298461914e-09}
+{"wall_s": 21.123, "case": "zones-progress", "it": 14, "eta": 18.57532738324212, "newton_decrement": 0.7535201532961964, "step": 9.313225746154785e-10}
+{"wall_s": 23.307, "case": "zones-progress", "it": 15, "eta": 18.575327383154445, "newton_decrement": 0.7529546004914837, "step": 1.1641532182693481e-10}
+{"wall_s": 25.572, "case": "zones-progress", "it": 16, "eta": 18.575327383110682, "newton_decrement": 0.7520015223205558, "step": 5.820766091346741e-11}
+{"wall_s": 28.092, "case": "zones-progress", "it": 17, "eta": 18.575327383105233, "newton_decrement": 0.7482504024065468, "step": 7.275957614183426e-12}
+{"wall_s": 30.725, "case": "zones-progress", "it": 18, "eta": 18.575327383103875, "newton_decrement": 0.7450833756781688, "step": 1.8189894035458565e-12}
+{"wall_s": 33.544, "case": "zones-stuck", "it": 19, "eta": 18.575327383103875, "newton_decrement": 0.7384161700282469, "qmin_by_m": [4.307702807368564e-05, 3.0641707888057925e-16, 0.00023886025020253835, 0.008249543130845534, 0.016286817158428057, 0.01741075468522825, 0.017663253575382995, 0.017988468151941783, 0.0184615713735641, 0.01905277488849264, 0.019663732556004673, 0.020136454410073983, 0.020372348202695484, 0.020541742564379732, 0.02078450272311713, 0.021648948382364346, 0.02445976842609483]}
+{"wall_s": 33.544, "case": "sphere-zones", "R": 0.3, "d": 0.1, "chi": "(10+0.01j)", "orient": "tangential", "objective": "radiative", "lmax": 16, "nrad": 16, "bands_deg": [0.0, 45.0, 90.0, 135.0, 180.0], "radial_zones": 16, "zones": 64, "eta_bound": 18.575327383103875, "eta_shells": 18.910885753854334, "eta_global": 61.24900587209059, "newton_iters": 19, "last_decrement": 0.7450833756781688, "seconds": 31.1}

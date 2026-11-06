@@ -1,0 +1,66 @@
+{"wall_s": 0.075, "case": "zones-check", "field_relerr_lmax40": 0.0002466109838856827, "band_sum_identity_err": 5.405398351143731e-15}
+{"wall_s": 1.963, "case": "zones-built", "blocks": 17, "sizes": [784, 768, 720, 672, 624, 576, 528, 480, 432, 384, 336, 288, 240, 192, 144, 96, 48], "seconds": 1.9}
+{"wall_s": 2.44, "case": "zones-reference", "eta_global": 61.24900587209059, "eta_shells": 18.910885753854334, "radial_zones": 16}
+{"wall_s": 2.949, "case": "zones-progress", "it": 0, "eta": 18.798422644031234, "newton_decrement": 0.9625939471185858, "step": 0.125}
+{"wall_s": 3.234, "case": "zones-progress", "it": 1, "eta": 18.722303358072416, "newton_decrement": 0.6505660474270749, "step": 0.125}
+{"wall_s": 3.591, "case": "zones-progress", "it": 2, "eta": 18.71504482770665, "newton_decrement": 0.4682073554150228, "step": 0.015625}
+{"wall_s": 3.986, "case": "zones-progress", "it": 3, "eta": 18.7115240452338, "newton_decrement": 0.45242826319244744, "step": 0.0078125}
+{"wall_s": 4.422, "case": "zones-progress", "it": 4, "eta": 18.709789955385332, "newton_decrement": 0.44479593460261097, "step": 0.00390625}
+{"wall_s": 4.925, "case": "zones-progress", "it": 5, "eta": 18.709574654602562, "newton_decrement": 0.4410436825649074, "step": 0.00048828125}
+{"wall_s": 5.591, "case": "zones-progress", "it": 6, "eta": 18.709561209381267, "newton_decrement": 0.4405797334755419, "step": 3.0517578125e-05}
+{"wall_s": 6.314, "case": "zones-progress", "it": 7, "eta": 18.70955448716117, "newton_decrement": 0.44055077812532295, "step": 1.52587890625e-05}
+{"wall_s": 6.993, "case": "zones-progress", "it": 8, "eta": 18.709551126148746, "newton_decrement": 0.44053630155951423, "step": 7.62939453125e-06}
+{"wall_s": 7.776, "case": "zones-progress", "it": 9, "eta": 18.709549445666916, "newton_decrement": 0.4405290635539857, "step": 3.814697265625e-06}
+{"wall_s": 8.581, "case": "zones-progress", "it": 10, "eta": 18.709548605432143, "newton_decrement": 0.4405254446209031, "step": 1.9073486328125e-06}
+{"wall_s": 9.395, "case": "zones-progress", "it": 11, "eta": 18.709548395374128, "newton_decrement": 0.44052363517148574, "step": 4.76837158203125e-07}
+{"wall_s": 10.296, "case": "zones-progress", "it": 12, "eta": 18.709548342859694, "newton_decrement": 0.44052318281154557, "step": 1.1920928955078125e-07}
+{"wall_s": 11.275, "case": "zones-progress", "it": 13, "eta": 18.709548339577537, "newton_decrement": 0.44052306972167576, "step": 7.450580596923828e-09}
+{"wall_s": 12.296, "case": "zones-progress", "it": 14, "eta": 18.709548337936454, "newton_decrement": 0.440523062653554, "step": 3.725290298461914e-09}
+{"wall_s": 13.368, "case": "zones-progress", "it": 15, "eta": 18.709548337115915, "newton_decrement": 0.44052305911959694, "step": 1.862645149230957e-09}
+{"wall_s": 14.654, "case": "zones-progress", "it": 16, "eta": 18.709548337103108, "newton_decrement": 0.44052305735261743, "step": 2.9103830456733704e-11}
+{"wall_s": 16.033, "case": "zones-progress", "it": 17, "eta": 18.7095483370967, "newton_decrement": 0.4405230573247976, "step": 1.4551915228366852e-11}
+{"wall_s": 17.342, "case": "zones-progress", "it": 18, "eta": 18.709548337095086, "newton_decrement": 0.440523057311095, "step": 3.637978807091713e-12}
+{"wall_s": 18.563, "case": "sphere-zones", "R": 0.3, "d": 0.1, "chi": "(10+0.01j)", "orient": "tangential", "objective": "radiative", "lmax": 16, "nrad": 16, "bands_deg": [0.0, 90.0, 180.0], "radial_zones": 16, "zones": 32, "eta_bound": 18.709548337095086, "eta_shells": 18.910885753854334, "eta_global": 61.24900587209059, "newton_iters": 19, "last_decrement": 0.440523057311095, "seconds": 16.1}
+{"wall_s": 0.1, "case": "zones-check", "field_relerr_lmax40": 0.0002466109838856827, "band_sum_identity_err": 6.912873051767576e-15}
+{"wall_s": 2.052, "case": "zones-built", "blocks": 17, "sizes": [784, 768, 720, 672, 624, 576, 528, 480, 432, 384, 336, 288, 240, 192, 144, 96, 48], "seconds": 2.0}
+{"wall_s": 2.531, "case": "zones-reference", "eta_global": 61.24900587209059, "eta_shells": 18.910885753854334, "radial_zones": 16}
+{"wall_s": 3.029, "case": "zones-progress", "it": 0, "eta": 18.580033969189948, "newton_decrement": 1.525522057308855, "step": 0.25}
+{"wall_s": 3.62, "case": "zones-progress", "it": 1, "eta": 18.57706585299051, "newton_decrement": 0.761323996471786, "step": 0.00390625}
+{"wall_s": 4.324, "case": "zones-progress", "it": 2, "eta": 18.575589773477745, "newton_decrement": 0.7564913036775727, "step": 0.001953125}
+{"wall_s": 5.211, "case": "zones-progress", "it": 3, "eta": 18.575405696780848, "newton_decrement": 0.7540701973120113, "step": 0.000244140625}
+{"wall_s": 6.264, "case": "zones-progress", "it": 4, "eta": 18.57535969167474, "newton_decrement": 0.7537706614105737, "step": 6.103515625e-05}
+{"wall_s": 7.348, "case": "zones-progress", "it": 5, "eta": 18.57533669105039, "newton_decrement": 0.7536959598308619, "step": 3.0517578125e-05}
+{"wall_s": 8.619, "case": "zones-progress", "it": 6, "eta": 18.57533094111413, "newton_decrement": 0.7536585184774115, "step": 7.62939453125e-06}
+{"wall_s": 9.926, "case": "zones-progress", "it": 7, "eta": 18.57532806617621, "newton_decrement": 0.753649160664368, "step": 3.814697265625e-06}
+{"wall_s": 11.433, "case": "zones-progress", "it": 8, "eta": 18.575327706810683, "newton_decrement": 0.7536443392991715, "step": 4.76837158203125e-07}
+{"wall_s": 12.954, "case": "zones-progress", "it": 9, "eta": 18.57532752712806, "newton_decrement": 0.7536435868823563, "step": 2.384185791015625e-07}
+{"wall_s": 14.641, "case": "zones-progress", "it": 10, "eta": 18.575327437286845, "newton_decrement": 0.7536428947059581, "step": 1.1920928955078125e-07}
+{"wall_s": 16.439, "case": "zones-progress", "it": 11, "eta": 18.575327392366304, "newton_decrement": 0.7536415519026307, "step": 5.960464477539063e-08}
+{"wall_s": 18.265, "case": "zones-progress", "it": 12, "eta": 18.575327386751308, "newton_decrement": 0.7536320415350982, "step": 7.450580596923828e-09}
+{"wall_s": 20.204, "case": "zones-progress", "it": 13, "eta": 18.575327383943886, "newton_decrement": 0.7536149048136676, "step": 3.725290298461914e-09}
+{"wall_s": 22.352, "case": "zones-progress", "it": 14, "eta": 18.57532738324212, "newton_decrement": 0.7535201532961964, "step": 9.313225746154785e-10}
+{"wall_s": 24.743, "case": "zones-progress", "it": 15, "eta": 18.575327383154445, "newton_decrement": 0.7529546004914837, "step": 1.1641532182693481e-10}
+{"wall_s": 27.256, "case": "zones-progress", "it": 16, "eta": 18.575327383110682, "newton_decrement": 0.7520015223205558, "step": 5.820766091346741e-11}
+{"wall_s": 29.918, "case": "zones-progress", "it": 17, "eta": 18.575327383105233, "newton_decrement": 0.7482504024065468, "step": 7.275957614183426e-12}
+{"wall_s": 32.613, "case": "zones-progress", "it": 18, "eta": 18.575327383103875, "newton_decrement": 0.7450833756781688, "step": 1.8189894035458565e-12}
+{"wall_s": 35.351, "case": "sphere-zones", "R": 0.3, "d": 0.1, "chi": "(10+0.01j)", "orient": "tangential", "objective": "radiative", "lmax": 16, "nrad": 16, "bands_deg": [0.0, 45.0, 90.0, 135.0, 180.0], "radial_zones": 16, "zones": 64, "eta_bound": 18.575327383103875, "eta_shells": 18.910885753854334, "eta_global": 61.24900587209059, "newton_iters": 19, "last_decrement": 0.7450833756781688, "seconds": 32.8}
+{"wall_s": 0.155, "case": "zones-check", "field_relerr_lmax40": 0.0002466109838856827, "band_sum_identity_err": 5.348152476436496e-15}
+{"wall_s": 2.2, "case": "zones-built", "blocks": 17, "sizes": [784, 768, 720, 672, 624, 576, 528, 480, 432, 384, 336, 288, 240, 192, 144, 96, 48], "seconds": 2.0}
+{"wall_s": 2.713, "case": "zones-reference", "eta_global": 61.24900587209059, "eta_shells": 18.910885753854334, "radial_zones": 16}
+{"wall_s": 3.345, "case": "zones-progress", "it": 0, "eta": 18.32907362811116, "newton_decrement": 5.1012315347605774, "step": 0.125}
+{"wall_s": 3.935, "case": "zones-progress", "it": 1, "eta": 18.307299421576857, "newton_decrement": 2.7980346832647847, "step": 0.0078125}
+{"wall_s": 4.756, "case": "zones-progress", "it": 2, "eta": 18.30193092486694, "newton_decrement": 2.7513574112437356, "step": 0.001953125}
+{"wall_s": 5.617, "case": "zones-progress", "it": 3, "eta": 18.299256250701923, "newton_decrement": 2.740204527353205, "step": 0.0009765625}
+{"wall_s": 6.706, "case": "zones-progress", "it": 4, "eta": 18.298922519484623, "newton_decrement": 2.7340930089691025, "step": 0.0001220703125}
+{"wall_s": 7.938, "case": "zones-progress", "it": 5, "eta": 18.298839104191693, "newton_decrement": 2.7333940270164216, "step": 3.0517578125e-05}
+{"wall_s": 9.318, "case": "zones-progress", "it": 6, "eta": 18.298797398822618, "newton_decrement": 2.733223920847456, "step": 1.52587890625e-05}
+{"wall_s": 10.801, "case": "zones-progress", "it": 7, "eta": 18.29877654671195, "newton_decrement": 2.733138275562212, "step": 7.62939453125e-06}
+{"wall_s": 12.304, "case": "zones-progress", "it": 8, "eta": 18.298766120805126, "newton_decrement": 2.733094130596859, "step": 3.814697265625e-06}
+{"wall_s": 14.19, "case": "zones-progress", "it": 9, "eta": 18.298764817581237, "newton_decrement": 2.7330592415930557, "step": 4.76837158203125e-07}
+{"wall_s": 16.085, "case": "zones-progress", "it": 10, "eta": 18.298764654683158, "newton_decrement": 2.732976317852575, "step": 5.960464477539063e-08}
+{"wall_s": 18.37, "case": "zones-progress", "it": 11, "eta": 18.29876463432518, "newton_decrement": 2.7324001100271187, "step": 7.450580596923828e-09}
+{"wall_s": 20.773, "case": "zones-progress", "it": 12, "eta": 18.298764629240313, "newton_decrement": 2.7299230396647167, "step": 1.862645149230957e-09}
+{"wall_s": 23.48, "case": "zones-progress", "it": 13, "eta": 18.298764628927408, "newton_decrement": 2.68786683508693, "step": 1.1641532182693481e-10}
+{"wall_s": 26.695, "case": "zones-progress", "it": 14, "eta": 18.298764628918377, "newton_decrement": 2.4802461879929374, "step": 3.637978807091713e-12}
+{"wall_s": 29.979, "case": "zones-progress", "it": 15, "eta": 18.298764628913936, "newton_decrement": 2.440228637811881, "step": 1.8189894035458565e-12}
+{"wall_s": 33.167, "case": "sphere-zones", "R": 0.3, "d": 0.1, "chi": "(10+0.01j)", "orient": "tangential", "objective": "radiative", "lmax": 16, "nrad": 16, "bands_deg": [0.0, 22.5, 45.0, 67.5, 90.0, 112.5, 135.0, 157.5, 180.0], "radial_zones": 16, "zones": 128, "eta_bound": 18.298764628913936, "eta_shells": 18.910885753854334, "eta_global": 61.24900587209059, "newton_iters": 16, "last_decrement": 2.440228637811881, "seconds": 30.5}

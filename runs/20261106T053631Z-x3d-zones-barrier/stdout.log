@@ -1,0 +1,6 @@
+{"wall_s": 0.092, "case": "zones-check", "field_relerr_lmax40": 0.0002466109838856827, "band_sum_identity_err": 6.912873051767576e-15}
+{"wall_s": 1.952, "case": "zones-built", "blocks": 17, "sizes": [784, 768, 720, 672, 624, 576, 528, 480, 432, 384, 336, 288, 240, 192, 144, 96, 48], "seconds": 1.9}
+/workspace/jobs/20261106T053631Z-zones-barrier/research/3d/sphere_bound.py:220: ComplexWarning: Casting complex values to real discards the imaginary part
+  un = float(b["u"] @ b["u"])
+{"wall_s": 2.402, "case": "zones-reference", "eta_global": 61.24900587209059, "eta_shells": 18.910885753854334, "radial_zones": 16}
+{"wall_s": 418.773, "case": "zones-stage", "mu": 0.017910885753854366, "it": 200, "eta": 21.08257196901592, "eta_best": 18.910885753854366, "newton_decrement": 84.70132332469802, "step": 1.9073486328125e-06, "qmin_by_m": [1.4613703950966194e-12, 2.895108200635592e-05, 0.00039774099825431395, 0.002578619727958896]}

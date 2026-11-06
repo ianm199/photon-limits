@@ -1,0 +1,462 @@
+"""Radiated-power bound for the 2008.08168 ball with constraints local in radius and polar angle.
+
+  sphere_zones.py --R 0.3 --lmax 24 --nrad 32 --bands 8 [--band-edges-deg 0 10 20 ...] [--rzones cell|N]
+
+A zone is a radial group of cells times a polar band theta1 <= theta < theta2, theta measured from
+the z axis through the dipole. Multiplying by the band's indicator keeps m, couples every l and
+mixes the T and Psi components, so the problem splits into one block per m with shared multipliers:
+for zone z, Pi_z = O_band (x) diag(radial mask) on the index (l, component, radial cell), with
+O_band[(l,a),(l',b)] = int_band conj(W_lm^a) . W_l'm^b dOmega, W in {T, Psi, Y}. The constraint
+P^H Pi_z (U P - E) = 0 holds exactly in the l <= lmax model (G keeps l, and E is the model's
+incident field), so each value is a valid bound on that model; convergence in lmax, nrad and the
+band count carries it to the continuum, as for the global and shell bounds in sphere_bound.py.
+
+Gates, in order: the expansion of the incident field matches the free-space dyadic Green's function
+pointwise; the band overlaps sum to the identity; one band reproduces the shell bound.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import sys
+import time
+
+import numpy as np
+from scipy.special import spherical_jn, sph_harm_y
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, "..", "..", "builder"))
+import mie_ldos  # noqa: E402
+import sphere_bound as sb  # noqa: E402
+
+K, RHO0 = sb.K, sb.RHO0
+RUN_DIR = os.environ.get("RUN_DIR", ".")
+T0 = time.time()
+
+
+def emit(rec):
+    rec = {"wall_s": round(time.time() - T0, 3), **rec}
+    with open(os.path.join(RUN_DIR, "trace.jsonl"), "a") as f:
+        f.write(json.dumps(rec) + "\n")
+    print(json.dumps(rec), flush=True)
+
+
+def ylm(l, m, th):
+    """Y_lm(theta, phi = 0), Condon-Shortley, real for phi = 0."""
+    return np.real(sph_harm_y(l, m, th, 0.0)) if l >= abs(m) else np.zeros_like(th)
+
+
+def dylm(l, m, th):
+    """d Y_lm / d theta at phi = 0: m cot(theta) Y_lm + sqrt((l-m)(l+m+1)) Y_l,m+1."""
+    out = m / np.tan(th) * ylm(l, m, th) if m else np.zeros_like(th)
+    if m + 1 <= l:
+        out = out + math.sqrt((l - m) * (l + m + 1)) * ylm(l, m + 1, th)
+    return out
+
+
+def angular_index(m, lmax):
+    """[(l, comp)] in block order: per l, T, Psi, Y (l = 0 has only Y and appears for m = 0)."""
+    idx = []
+    for l in range(abs(m), lmax + 1):
+        if l == 0:
+            idx.append((0, "Y"))
+        else:
+            idx += [(l, "T"), (l, "P"), (l, "Y")]
+    return idx
+
+
+def overlaps(m, lmax, bands, q=None):
+    """O[b] for each band: the angular overlap matrix on angular_index(m, lmax)."""
+    idx = angular_index(m, lmax)
+    q = q or 2 * lmax + 16
+    tg, wg = np.polynomial.legendre.leggauss(q)
+    out = []
+    for th1, th2 in bands:
+        th = 0.5 * (th2 - th1) * (tg + 1) + th1
+        w = 0.5 * (th2 - th1) * wg * np.sin(th) * 2 * math.pi
+        s = np.sin(th)
+        ls = sorted({l for l, _ in idx})
+        Y = {l: ylm(l, m, th) for l in ls}
+        dY = {l: dylm(l, m, th) for l in ls}
+        A = len(idx)
+        O = np.zeros((A, A), dtype=np.complex128)
+        for i, (l, a) in enumerate(idx):
+            for j, (lp, b) in enumerate(idx):
+                if (a == "Y") != (b == "Y"):
+                    continue
+                if a == "Y":
+                    O[i, j] = np.sum(w * Y[l] * Y[lp])
+                    continue
+                nrm = 1 / math.sqrt(l * (l + 1) * lp * (lp + 1))
+                if a == b:
+                    f = dY[l] * dY[lp] + (m * m * Y[l] * Y[lp] / s**2 if m else 0)
+                    O[i, j] = nrm * np.sum(w * f)
+                else:
+                    f = (dY[l] * Y[lp] + Y[l] * dY[lp]) / s
+                    O[i, j] = nrm * (1j * m if a == "P" else -1j * m) * np.sum(w * f)
+        out.append(O)
+    return idx, out
+
+
+def frame_components(m, lmax, th):
+    """Local-frame (r, theta, phi) components of each angular basis function at phi = 0: (A, 3, q)."""
+    idx = angular_index(m, lmax)
+    s = np.sin(th)
+    out = np.zeros((len(idx), 3, len(th)), dtype=np.complex128)
+    cache = {}
+    for i, (l, a) in enumerate(idx):
+        if l not in cache:
+            cache[l] = (ylm(l, m, th), dylm(l, m, th))
+        y, dy = cache[l]
+        if a == "Y":
+            out[i, 0] = y
+            continue
+        rl = 1 / math.sqrt(l * (l + 1))
+        if a == "T":
+            out[i, 1] = 1j * m * y / s * rl
+            out[i, 2] = -dy * rl
+        else:
+            out[i, 1] = dy * rl
+            out[i, 2] = 1j * m * y / s * rl
+    return idx, out
+
+
+def weight_tensors(kind):
+    """Hermitian 3x3 weights in the local (r, theta, phi) frame for each constraint set."""
+    e = np.eye(3)
+    if kind == "iso":
+        return [e]
+    if kind == "pol":
+        return [np.diag([1.0, 0, 0]), np.diag([0, 1.0, 1.0])]
+    if kind == "diag":
+        return [np.diag(v) for v in e]
+    ws = [np.diag(v) for v in e]
+    for i, j in ((0, 1), (0, 2), (1, 2)):
+        S = np.zeros((3, 3), dtype=np.complex128)
+        S[i, j] = S[j, i] = 1.0
+        A = np.zeros((3, 3), dtype=np.complex128)
+        A[i, j], A[j, i] = 1j, -1j
+        ws += [S, A]
+    return ws
+
+
+def overlaps_tensor(m, lmax, bands, kind, q=None):
+    """O[b * nw + w] = int_band conj(c_a)^T A_w c_b dOmega on angular_index(m, lmax)."""
+    q = q or 2 * lmax + 16
+    tg, wg = np.polynomial.legendre.leggauss(q)
+    ws = weight_tensors(kind)
+    out = []
+    for th1, th2 in bands:
+        th = 0.5 * (th2 - th1) * (tg + 1) + th1
+        w = 0.5 * (th2 - th1) * wg * np.sin(th) * 2 * math.pi
+        idx, C = frame_components(m, lmax, th)
+        for A in ws:
+            AC = np.einsum("ij,bjq->biq", A, C)
+            out.append(np.einsum("aiq,biq,q->ab", np.conj(C), AC, w))
+    return idx, out
+
+
+def block(m, lmax, edges, R, d, chi, orient):
+    """(U, E, g, mult) for one m: index (l, comp, radial cell) in angular_index order."""
+    nrad = len(edges) - 1
+    idx = angular_index(m, lmax)
+    n = len(idx) * nrad
+    G = np.zeros((n, n), dtype=np.complex128)
+    E = np.zeros(n, dtype=np.complex128)
+    g = np.zeros(n, dtype=np.complex128)
+    xs = K * (R + d)
+    excited = (orient == "tangential" and abs(m) == 1) or (orient == "radial" and m == 0)
+    pos = 0
+    for l in sorted({l for l, _ in idx}):
+        if l == 0:
+            G[pos:pos + nrad, pos:pos + nrad] = -np.eye(nrad)
+            pos += nrad
+            continue
+        GM, uM = sb.blocks(l, "M", R, nrad, edges=edges)
+        GN, uN = sb.blocks(l, "N", R, nrad, edges=edges)
+        G[pos:pos + nrad, pos:pos + nrad] = GM
+        G[pos + nrad:pos + 3 * nrad, pos + nrad:pos + 3 * nrad] = GN
+        if excited:
+            sM, tM = source_m(l, "M", m, orient, xs)
+            sN, tN = source_m(l, "N", m, orient, xs)
+            E[pos:pos + nrad] = -K**2 * sM * uM
+            g[pos:pos + nrad] = 1j * K**3 * tM * uM
+            E[pos + nrad:pos + 3 * nrad] = -K**2 * sN * uN
+            g[pos + nrad:pos + 3 * nrad] = 1j * K**3 * tN * uN
+        pos += 3 * nrad
+    U = np.eye(n) / chi - G
+    mult = 2 if (excited and m != 0) else (1 if excited else 0)
+    return U, E, g, mult
+
+
+def source_m(l, sector, m, orient, xs):
+    """(s, t) for one (l, m): sphere_bound.source with the sign of m restored (N, tangential)."""
+    s, t, _ = sb.source(l, sector, orient, xs)
+    if orient == "tangential" and sector == "N":
+        s, t = m * s, m * t            # -m C D^h; sb.source returns the m = +1 value
+    return s, t
+
+
+def field_check(R, d, lmax, pts):
+    """Max relative error of the regular-wave expansion of E_inc against i k G(r, r_s) x_hat."""
+    xs = K * (R + d)
+    rs = np.array([0.0, 0.0, R + d])
+    worst = 0.0
+    for r, th, ph in pts:
+        rhat = np.array([math.sin(th) * math.cos(ph), math.sin(th) * math.sin(ph), math.cos(th)])
+        thh = np.array([math.cos(th) * math.cos(ph), math.cos(th) * math.sin(ph), -math.sin(th)])
+        phh = np.array([-math.sin(ph), math.cos(ph), 0.0])
+        Eexp = np.zeros(3, dtype=np.complex128)
+        for l in range(1, lmax + 1):
+            L = l * (l + 1)
+            x = K * r
+            jl, jlp = spherical_jn(l, x), spherical_jn(l, x, derivative=True)
+            Dj = jl / x + jlp
+            for m in (-1, 1):
+                Y = sph_harm_y(l, m, th, ph)
+                eps = 1e-6
+                dY = (sph_harm_y(l, m, th + eps, ph) - sph_harm_y(l, m, th - eps, ph)) / (2 * eps)
+                Psi = (dY * thh + 1j * m * Y / math.sin(th) * phh) / math.sqrt(L)
+                T = (1j * m * Y / math.sin(th) * thh - dY * phh) / math.sqrt(L)
+                sM, _ = source_m(l, "M", m, "tangential", xs)
+                sN, _ = source_m(l, "N", m, "tangential", xs)
+                Mj = jl * T
+                Nj = Dj * Psi + math.sqrt(L) * jl / x * Y * rhat
+                Eexp += -K**2 * (sM * Mj + sN * Nj)
+        rv = r * rhat
+        Eref = 1j * K * (mie_ldos.dyadic_green(rv - rs) @ np.array([1.0, 0.0, 0.0]))
+        worst = max(worst, float(np.linalg.norm(Eexp - Eref) / np.linalg.norm(Eref)))
+    return worst
+
+
+def zones_dual(blocks_m, Os, rz, nb, nr, chi, objective, start, iters=200, tol=1e-12, log=None):
+    """Damped Newton on the zone dual (see sphere_bound.shells_dual); multipliers lam = (l1, l2),
+    each of shape (nb bands, nr radial zones)."""
+    gam = chi.imag / abs(chi) ** 2
+    beta = K * gam / (2 * RHO0) if objective == "radiative" else 0.0
+    Z = nb * nr
+    nrad = len(rz)
+    onehot = np.stack([rz == k for k in range(nr)]).astype(float)               # (nr, nrad)
+
+    def lam_matrix(O, coef):
+        """sum over bands b and radial zones k of coef[b, k] O_b (x) diag(mask_k)."""
+        A = O[0].shape[0]
+        Lm = np.zeros((A * nrad, A * nrad), dtype=np.complex128)
+        for b in range(nb):
+            wcell = coef[b] @ onehot                                              # (nrad,)
+            Lm += np.kron(O[b], np.diag(wcell))
+        return Lm
+
+    def pi_apply(O, y):
+        """Pi_z y for every zone z = (b, k): (Z, n)."""
+        A = O[0].shape[0]
+        Y = y.reshape(A, nrad)
+        out = np.empty((nb, nr, A, nrad), dtype=np.complex128)
+        for b in range(nb):
+            OY = O[b] @ Y
+            out[b] = OY[None, :, :] * onehot[:, None, :]
+        return out.reshape(Z, A * nrad)
+
+    def tr_pi(O, M):
+        """tr(Pi_z M) for every zone: sum over a, a' of O_b[a, a'] M[(a', c), (a, c)] over cells c in zone."""
+        A = O[0].shape[0]
+        Md = np.einsum("pcqc->pqc", M.reshape(A, nrad, A, nrad))                # (a', a, cell)
+        out = np.empty((nb, nr), dtype=np.complex128)
+        for b in range(nb):
+            per_cell = np.einsum("ap,pac->c", O[b], Md)
+            out[b] = onehot @ per_cell
+        return out.reshape(Z)
+
+    def evaluate(lam, want, mu=0.0, keig=8):
+        """(F, grad F, approx Hess F, D): F = D + mu * sum_m -log det Q_m. With mu > 0 the barrier
+        Hessian is the Gauss-Newton term of each block's keig smallest eigenvalues."""
+        l1, l2 = lam[:Z].reshape(nb, nr), lam[Z:].reshape(nb, nr)
+        val, grad, hess, bar = 0.0, np.zeros(2 * Z), np.zeros((2 * Z, 2 * Z)), 0.0
+        for (U, E, g, mult), O in zip(blocks_m, Os):
+            L1, L2 = lam_matrix(O, l1), lam_matrix(O, l2)
+            W1, W2 = L1 @ U, L2 @ U
+            Q = beta * np.eye(len(U)) - 0.5 * (W1 + W1.conj().T) - (W2 - W2.conj().T) / 2j
+            try:
+                Lc = np.linalg.cholesky(Q)
+            except np.linalg.LinAlgError:
+                return np.inf, None, None, np.inf
+            if mu:
+                bar -= 2 * float(np.sum(np.log(np.real(np.diag(Lc)))))
+                if want:
+                    Qi = np.linalg.solve(Lc.conj().T, np.linalg.solve(Lc, np.eye(len(Q))))
+                    t = tr_pi(O, U @ Qi)
+                    grad[:Z] += mu * t.real
+                    grad[Z:] += mu * t.imag
+                    ev, qv = np.linalg.eigh(Q)
+                    for i in range(min(keig, len(ev))):
+                        q = qv[:, i]
+                        s = (np.conj(q)[None, :] * pi_apply(O, U @ q)).sum(axis=1)
+                        gi = -np.concatenate([s.real, s.imag])
+                        hess += mu * np.outer(gi, gi) / ev[i] ** 2
+            if not mult:
+                continue
+            r = -np.conj(g) / (2 * RHO0) - (L1 - 1j * L2) @ E
+            x = 0.5 * np.linalg.solve(Lc.conj().T, np.linalg.solve(Lc, r))
+            val += mult * float(np.real(np.vdot(r, x))) / 2
+            if want:
+                Ux = U @ x
+                PUx, PE, Px = pi_apply(O, Ux), pi_apply(O, E), pi_apply(O, x)
+                UhPx = (U.conj().T @ Px.T).T
+                res = (np.conj(x)[None, :] * (PUx - PE)).sum(axis=1)
+                grad[:Z] += mult * res.real
+                grad[Z:] += mult * res.imag
+                V = np.concatenate([-PE + PUx + UhPx, 1j * PE + (PUx - UhPx) / 1j]).T
+                Yv = np.linalg.solve(Lc, V)
+                hess += mult * 0.5 * np.real(Yv.conj().T @ Yv)
+        return val + mu * bar, grad, hess, val
+
+    def block_qmin(lam):
+        """Smallest eigenvalue of each m block's Q over its largest |eigenvalue|."""
+        l1, l2 = lam[:Z].reshape(nb, nr), lam[Z:].reshape(nb, nr)
+        out = []
+        for (U, E, g, mult), O in zip(blocks_m, Os):
+            W1, W2 = lam_matrix(O, l1) @ U, lam_matrix(O, l2) @ U
+            Q = beta * np.eye(len(U)) - 0.5 * (W1 + W1.conj().T) - (W2 - W2.conj().T) / 2j
+            ev = np.linalg.eigvalsh(Q)
+            out.append(float(ev[0] / np.abs(ev).max()))
+        return out
+
+    def walls(lam, keig):
+        """Each block's keig smallest eigenvalues of Q and their gradients in lam (first-order model)."""
+        l1, l2 = lam[:Z].reshape(nb, nr), lam[Z:].reshape(nb, nr)
+        vals, grads = [], []
+        for (U, E, g, mult), O in zip(blocks_m, Os):
+            W1, W2 = lam_matrix(O, l1) @ U, lam_matrix(O, l2) @ U
+            Q = beta * np.eye(len(U)) - 0.5 * (W1 + W1.conj().T) - (W2 - W2.conj().T) / 2j
+            ev, qv = np.linalg.eigh(Q)
+            for i in range(min(keig, len(ev))):
+                q = qv[:, i]
+                s = (np.conj(q)[None, :] * pi_apply(O, U @ q)).sum(axis=1)
+                vals.append(ev[i])
+                grads.append(-np.concatenate([s.real, s.imag]))
+        return np.array(vals), np.array(grads)
+
+    def qp_step(H, gr, wv, wg, rho, keep=0.1):
+        """min 1/2 s^T H s + gr^T s  s.t. wv + wg s >= keep * wv, |s|_inf <= rho (Clarabel)."""
+        import clarabel
+        import scipy.sparse as sp
+        nv = len(gr)
+        Hs = H + 1e-12 * np.abs(np.diag(H)).max() * np.eye(nv)
+        P = sp.csc_matrix(np.triu(0.5 * (Hs + Hs.T)))
+        A = sp.csc_matrix(np.vstack([-wg, np.eye(nv), -np.eye(nv)]))
+        b = np.concatenate([(1 - keep) * wv, np.full(2 * nv, rho)])
+        st = clarabel.DefaultSettings()
+        st.verbose = False
+        sol = clarabel.DefaultSolver(P, gr, A, b, [clarabel.NonnegativeConeT(len(b))], st).solve()
+        return np.array(sol.x), str(sol.status)
+
+    lam = np.asarray(start, dtype=float)
+    f, gr, H, _ = evaluate(lam, True)
+    assert np.isfinite(f), "start point is not dual feasible"
+    hist = []
+    rho = 0.1 * np.abs(lam).max()
+    for it in range(iters):
+        wv, wg = walls(lam, 6)
+        step, status = qp_step(H, gr, wv, wg, rho)
+        pred = float(-(gr @ step + 0.5 * step @ H @ step))
+        t = 1.0
+        while t > 1e-10:
+            fn, _, _, _ = evaluate(lam + t * step, False)
+            if np.isfinite(fn) and fn <= f - 0.25 * t * pred:
+                break
+            t *= 0.5
+        if t <= 1e-10:
+            rho *= 0.25
+            if log:
+                log({"case": "zones-reject", "it": it, "eta": 1 + f, "predicted": pred, "rho": rho, "qp": status})
+            if rho < 1e-12 * np.abs(lam).max():
+                break
+            continue
+        lam = lam + t * step
+        f, gr, H, _ = evaluate(lam, True)
+        rho = min(2 * rho, np.abs(lam).max()) if t == 1.0 else rho
+        hist.append((it, 1 + f, pred, t))
+        if log:
+            log({"case": "zones-progress", "it": it, "eta": 1 + f, "predicted_decrease": pred, "step": t,
+                 "rho": rho, "qp": status, "wall_min": float(wv.min() / np.abs(wv).max())})
+        if pred < tol * (1 + abs(f)):
+            break
+    return 1 + f, lam, hist
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--R", type=float, required=True)
+    ap.add_argument("--d", type=float, default=0.1)
+    ap.add_argument("--chi", type=complex, default=10 + 0.01j)
+    ap.add_argument("--orient", choices=["tangential"], default="tangential")
+    ap.add_argument("--objective", choices=["radiative", "total"], default="radiative")
+    ap.add_argument("--lmax", type=int, default=16)
+    ap.add_argument("--nrad", type=int, default=16)
+    ap.add_argument("--bands", type=int, default=4, help="equal polar bands in theta")
+    ap.add_argument("--band-edges-deg", type=float, nargs="*", default=None)
+    ap.add_argument("--rzones", default="cell", help="'cell' (one radial zone per cell) or an integer count")
+    ap.add_argument("--weights", choices=["iso", "pol", "diag", "full"], default="iso",
+                    help="pointwise weight tensors per zone: identity; radial and tangential; the three "
+                         "diagonal frame projections; all nine Hermitian 3x3 (the voxel 'full' analog)")
+    ap.add_argument("--iters", type=int, default=200)
+    ap.add_argument("--checks-only", action="store_true")
+    a = ap.parse_args()
+    edges = np.linspace(0.0, a.R, a.nrad + 1)
+    if a.band_edges_deg:
+        be = np.radians(np.asarray(a.band_edges_deg))
+    else:
+        be = np.linspace(0.0, math.pi, a.bands + 1)
+    bands = list(zip(be[:-1], be[1:]))
+    nb = len(bands)
+    rz = np.arange(a.nrad) if a.rzones == "cell" else (np.arange(a.nrad) * int(a.rzones)) // a.nrad
+    nr = int(rz.max()) + 1
+
+    pts = [(0.25, 0.3, 0.7), (0.1, 1.2, 2.0), (0.29, 0.05, 0.1), (0.2, 2.5, 4.0)]
+    fe = field_check(a.R, a.d, max(a.lmax, 40), [(min(r, a.R), th, ph) for r, th, ph in pts])
+    ident = tensor_vs_hand = 0.0
+    for m in (0, 1, 2):
+        _, Os = overlaps(m, a.lmax, bands)
+        ident = max(ident, float(np.abs(sum(Os) - np.eye(len(Os[0]))).max()))
+        _, Ot = overlaps_tensor(m, a.lmax, bands, "iso")
+        tensor_vs_hand = max(tensor_vs_hand, max(float(np.abs(x - y).max()) for x, y in zip(Os, Ot)))
+    emit({"case": "zones-check", "field_relerr_lmax40": fe, "band_sum_identity_err": ident,
+          "tensor_iso_vs_hand_err": tensor_vs_hand})
+    if a.checks_only:
+        return
+
+    t = time.perf_counter()
+    blocks_m, Os = [], []
+    for m in range(0, a.lmax + 1):
+        blocks_m.append(block(m, a.lmax, edges, a.R, a.d, a.chi, a.orient))
+        Os.append(overlaps_tensor(m, a.lmax, bands, a.weights)[1])
+    nw = len(weight_tensors(a.weights))
+    emit({"case": "zones-built", "blocks": len(blocks_m), "sizes": [len(b[0]) for b in blocks_m],
+          "seconds": round(time.perf_counter() - t, 1)})
+    bl = sb.build(a.R, a.d, a.chi, a.lmax, a.nrad, a.orient, edges=edges)
+    eta_g, lam_g, _, _ = sb.dual(bl, a.chi, a.objective)
+    shell_eta, lam_s, _ = sb.shells_dual(bl, a.chi, a.objective, rz, nr,
+                                         np.concatenate([np.full(nr, lam_g[0]), np.full(nr, lam_g[1])]))
+    emit({"case": "zones-reference", "eta_global": eta_g, "eta_shells": shell_eta, "radial_zones": nr})
+    na = nb * nw
+    Z = na * nr
+    # Start from the shell optimum: the diagonal weights in every band carry the shell multipliers
+    # (they sum to the identity), the off-diagonal ones zero. That point has the shell value.
+    on = np.array([float(np.allclose(A, np.diag(np.diag(A).real))) for A in weight_tensors(a.weights)])
+    per_ang = np.tile(on, nb)                                                   # (na,)
+    start = np.concatenate([np.outer(per_ang, lam_s[:nr]).ravel(), np.outer(per_ang, lam_s[nr:]).ravel()])
+    t = time.perf_counter()
+    eta, lam, hist = zones_dual(blocks_m, Os, rz, na, nr, a.chi, a.objective, start, iters=a.iters, log=emit)
+    emit({"case": "sphere-zones", "R": a.R, "d": a.d, "chi": str(a.chi), "orient": a.orient, "objective": a.objective,
+          "lmax": a.lmax, "nrad": a.nrad, "bands_deg": [round(math.degrees(x), 3) for x in be], "radial_zones": nr,
+          "weights": a.weights, "zones": Z, "eta_bound": eta, "eta_shells": shell_eta, "eta_global": eta_g,
+          "iters": len(hist), "last_predicted_decrease": hist[-1][2] if hist else None,
+          "seconds": round(time.perf_counter() - t, 1)})
+
+
+if __name__ == "__main__":
+    main()

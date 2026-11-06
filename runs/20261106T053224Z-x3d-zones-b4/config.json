@@ -1,0 +1,1 @@
+{"label":"zones-b4","cmd":"bash -c for\\ b\\ in\\ 2\\ 4\\ 8\\;\\ do\\ python\\ research/3d/sphere_zones.py\\ --R\\ 0.3\\ --lmax\\ 16\\ --nrad\\ 16\\ --bands\\ \\$b\\;\\ done ","threads":16,"cores":"0-15","predicted_s":300,"git_head":"7581c1e","code_sha256_16":"e29c5fe56fc32c13","started":"2026-11-06T05:32:24Z"}
