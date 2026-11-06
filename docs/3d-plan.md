@@ -13,8 +13,8 @@ into devices people build. Each Phase B step reuses Phase A pieces, so the order
 | Step | Goal | Status |
 |---|---|---|
 | A0 | A verified 3D builder, the three voxel constraint sets measured, the 2D solvers and certifier carried over, a structured full 3×3 IPM | Done. Certified up to 512 voxels; full 3×3 within 0.03–6% of real designs at χ = 5 |
-| A1 | Reproduce a published 3D bound: 2008.08168 Fig. 2(b), a ball with χ = 10 + 0.01i, dipole at d = 0.1λ, global and 8-shell constraints, radiated-power objective | Next |
-| A2 | Beat it: a certified per-voxel bound on the same ball, below their 8-shell value, with our design floor beside their ≈ 15 | After A1 |
+| A1 | Reproduce a published 3D bound: 2008.08168 Fig. 2(b), a ball with χ = 10 + 0.01i, dipole at d = 0.1λ, global and 8-shell constraints, radiated-power objective | Done in a spherical-wave basis: global 4.961 (R = 0.2λ) and 63.33 (0.3λ), 8 shells 20.8; matches the paper and the authors' code. The Yee voxel grid overshoots at χ = 10 |
+| A2 | Beat it: a bound on the same ball below their 8-shell value, with our design floor beside it | In progress: zones local in radius and polar angle with pointwise 3×3 weights give about 16 (shells 19.2, paper 20); stable under l_max and radial refinement so far; needs an optimality-certified solver and a continuum (high-l) argument before any claim. Axisymmetric design floor 3.4 |
 | A3 | Make A2 publishable: grid refinement, and traced vs per-component vs full 3×3 on the published instance | After A2 |
 | A4 | Scale to the 1λ cube (8,000 voxels): symmetric voxels, the order-8 split, a structured certificate, one GPU run | After A3 |
 | A5 | High-index tightness: constraints beyond the per-voxel block, where χ = 12 is loose by about 2× | Research, open-ended |

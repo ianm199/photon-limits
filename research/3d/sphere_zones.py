@@ -25,6 +25,7 @@ import sys
 import time
 
 import numpy as np
+import scipy.linalg as sla
 from scipy.special import spherical_jn, sph_harm_y
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -241,7 +242,7 @@ def field_check(R, d, lmax, pts):
 
 
 def zones_dual(blocks_m, Os, rz, nb, nr, chi, objective, start, iters=200, tol=1e-12, log=None,
-               diag_mask=None, margin=1e-9):
+               diag_mask=None, margin=1e-9, method="sqp", gap_tol=1e-6):
     """Damped Newton on the zone dual (see sphere_bound.shells_dual); multipliers lam = (l1, l2),
     each of shape (nb bands, nr radial zones)."""
     gam = chi.imag / abs(chi) ** 2
@@ -362,6 +363,47 @@ def zones_dual(blocks_m, Os, rz, nb, nr, chi, objective, start, iters=200, tol=1
         sol = clarabel.DefaultSolver(P, gr, A, b, [clarabel.NonnegativeConeT(len(b))], st).solve()
         return np.array(sol.x), str(sol.status)
 
+    def barrier(lam):
+        """-sum_m log det Q_m with its exact gradient and Hessian (codex-zone-solver-2026-11-06.md):
+        X = Q^-1, Y = U X, W = U X U^H; d_bk = tr(O_b Y_kk); T_bc^kl = tr(O_b Y_kl O_c Y_lk),
+        V_bc^kl = tr(O_b W_kl O_c X_lk); H = 1/2 [[Re(T+V), Im(T-V)], [Im(T+V), Re(V-T)]]."""
+        l1, l2 = lam[:Z].reshape(nb, nr), lam[Z:].reshape(nb, nr)
+        val, g, H = 0.0, np.zeros(2 * Z), np.zeros((2 * Z, 2 * Z))
+        for (U, E, gsrc, mult), O in zip(blocks_m, Os):
+            W1, W2 = lam_matrix(O, l1) @ U, lam_matrix(O, l2) @ U
+            Q = beta * np.eye(len(U)) - 0.5 * (W1 + W1.conj().T) - (W2 - W2.conj().T) / 2j
+            try:
+                Lc = np.linalg.cholesky(Q)
+            except np.linalg.LinAlgError:
+                return np.inf, None, None
+            val -= 2 * float(np.sum(np.log(np.real(np.diag(Lc)))))
+            Li = sla.solve_triangular(Lc, np.eye(len(Q)), lower=True)
+            X = Li.conj().T @ Li
+            Y = U @ X
+            Wm = Y @ U.conj().T
+            A = O[0].shape[0]
+            Ob = np.stack(O)                                                     # (nb, A, A)
+            Y4, X4, W4 = (M.reshape(A, nrad, A, nrad) for M in (Y, X, Wm))
+            # Per radial cell, then summed into radial zones through onehot.
+            dcell = np.einsum("bij,jcic->bc", Ob, Y4)                            # (nb, nrad)
+            d = dcell @ onehot.T                                                 # (nb, nr)
+            g[:Z] += d.real.ravel()
+            g[Z:] += d.imag.ravel()
+            Hc = np.zeros((2, 2, nb, nrad, nb, nrad))
+            for k in range(nrad):
+                for l in range(nrad):
+                    Tc = Y4[:, k, :, l] @ Ob @ Y4[:, l, :, k]                    # (nb, A, A)
+                    Vc = W4[:, k, :, l] @ Ob @ X4[:, l, :, k]
+                    T = np.einsum("bij,cji->bc", Ob, Tc)
+                    V = np.einsum("bij,cji->bc", Ob, Vc)
+                    Hc[0, 0, :, k, :, l] = 0.5 * (T + V).real
+                    Hc[0, 1, :, k, :, l] = 0.5 * (T - V).imag
+                    Hc[1, 0, :, k, :, l] = 0.5 * (T + V).imag
+                    Hc[1, 1, :, k, :, l] = 0.5 * (V - T).real
+            Hz = np.einsum("pqbkcl,rk,sl->pqbrcs", Hc, onehot, onehot)           # cells -> radial zones
+            H += Hz.reshape(2, 2, Z, Z).transpose(0, 2, 1, 3).reshape(2 * Z, 2 * Z)
+        return val, g, H
+
     lam = np.asarray(start, dtype=float)
     if iters == 0:
         f, _, _, _ = evaluate(lam, False)
@@ -386,6 +428,58 @@ def zones_dual(blocks_m, Os, rz, nb, nr, chi, objective, start, iters=200, tol=1
     f, gr, H, _ = evaluate(lam, True)
     assert np.isfinite(f), "start point is not dual feasible"
     hist = []
+    if method == "ipm":
+        # Feasible path following on F_mu = D - mu sum_m log det Q_m with exact Hessians. At an exact
+        # center D - D* <= mu * sum_m n_m; every iterate is strictly feasible, so its D is a bound.
+        ntot = sum(len(b[0]) for b in blocks_m)
+        mu = 0.05 * abs(f) / ntot
+        v = np.random.default_rng(1).standard_normal(2 * Z) * np.abs(lam).max() * 1e-6
+        b0, g0, H0 = barrier(lam)
+        bp, gp, _ = barrier(lam + v)
+        bm, gm, _ = barrier(lam - v)
+        if log:
+            log({"case": "zones-ipm-fdcheck",
+                 "grad_relerr": abs((bp - bm) / 2 - g0 @ v) / abs(g0 @ v),
+                 "hess_relerr": float(np.linalg.norm((gp - gm) / 2 - H0 @ v) / np.linalg.norm(H0 @ v))})
+        it = 0
+        while mu * ntot > gap_tol * abs(f):
+            for _ in range(60):
+                D, gD, HD, _ = evaluate(lam, True)
+                bv, gb, Hb = barrier(lam)
+                Fv, gF, HF = D + mu * bv, gD + mu * gb, HD + mu * Hb
+                s = np.sqrt(np.abs(np.diag(HF))) + 1e-300
+                Hs, gs = HF / np.outer(s, s), gF / s
+                Hs = 0.5 * (Hs + Hs.T)
+                tau = 0.0
+                while True:
+                    try:
+                        Lh = np.linalg.cholesky(Hs + tau * np.eye(len(Hs)))
+                        step = -sla.cho_solve((Lh, True), gs) / s
+                        dec = float(-gF @ step)
+                        if dec > 0:
+                            break
+                    except np.linalg.LinAlgError:
+                        pass
+                    tau = max(1e-12, 10 * tau)
+                t = 1.0
+                while t > 1e-12:
+                    Fn = evaluate(lam + t * step, False, mu)[0]
+                    if np.isfinite(Fn) and Fn <= Fv - 0.01 * t * dec:
+                        break
+                    t *= 0.5
+                if t <= 1e-12:
+                    break
+                lam = lam + t * step
+                it += 1
+                f = evaluate(lam, False)[0]
+                hist.append((it, 1 + f, dec, t))
+                if dec < 1e-3 * mu:
+                    break
+            if log:
+                log({"case": "zones-ipm-stage", "it": it, "mu": mu, "eta": 1 + f, "gap_bound": mu * ntot,
+                     "newton_decrement": dec, "step": t})
+            mu *= 0.3
+        return 1 + f, lam, hist
     rho = 0.1 * np.abs(lam).max()
     for it in range(iters):
         wv, wg = walls(lam, 6)
@@ -468,6 +562,7 @@ def main():
                     help="pointwise weight tensors per zone: identity; radial and tangential; the three "
                          "diagonal frame projections; all nine Hermitian 3x3 (the voxel 'full' analog)")
     ap.add_argument("--iters", type=int, default=200)
+    ap.add_argument("--method", choices=["sqp", "ipm"], default="sqp")
     ap.add_argument("--eval-lam", default=None,
                     help="evaluate the dual at these saved multipliers (same zones, any lmax) without optimizing")
     ap.add_argument("--warm-from", nargs=3, metavar=("LAM", "WEIGHTS", "EDGES_DEG"), default=None,
@@ -551,7 +646,7 @@ def main():
         else:
             return
     eta, lam, hist = zones_dual(blocks_m, Os, rz, na, nr, a.chi, a.objective, start, iters=a.iters, log=emit,
-                                diag_mask=per_ang)
+                                diag_mask=per_ang, method=a.method)
     np.save(os.path.join(RUN_DIR, f"lam-{a.weights}-l{a.lmax}-n{a.nrad}-b{nb}.npy"), lam)
     emit({"case": "sphere-zones", "R": a.R, "d": a.d, "chi": str(a.chi), "orient": a.orient, "objective": a.objective,
           "lmax": a.lmax, "nrad": a.nrad, "bands_deg": [round(math.degrees(x), 3) for x in be], "radial_zones": nr,
