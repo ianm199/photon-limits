@@ -210,7 +210,8 @@ radiated power:
 | … 4 bands, r̂r̂/θ̂θ̂/φ̂φ̂, l_max 24, corrected zone sources: **certified on the l ≤ 24, 16-cell model** | | **15.83406** (shells 18.94) | |
 | … 8 bands, r̂r̂/θ̂θ̂/φ̂φ̂, l_max 24, corrected zone sources: **certified on the same model** | | **15.81527** | |
 | Greedy axisymmetric zone union, 11 bands (not a physical design: residual about 1) | | 3.38 at l_max 16; 2.97 at l_max 48 | |
-| **Best layered sphere (exact multilayer Mie): a physical design floor** | 1.363 (the filled ball) | **3.700** | |
+| Best layered sphere (exact multilayer Mie) | 1.363 (the filled ball) | 3.700 | |
+| **Best axisymmetric design (BOR FDFD, grid-validated): a physical design floor** | **2.198** | **6.982** | |
 
   - **The layered floor** (`research/3d/layered_design.py`, `runs/20261106T1812*-x3d-layered-R03-s*`).
     A radial-only pattern does not mix harmonics, so its multilayer Mie coefficients are exact,
@@ -223,8 +224,37 @@ radiated power:
     the best found, not a proven optimum. The design is a vacuum core to 0.108λ and χ shells over
     0.108–0.188λ, 0.206–0.225λ and 0.244–0.300λ. At R = 0.2λ the filled ball is the best layered
     design found (1.363), against the global bound 4.96.
-  - **The gap at R = 0.3λ is 4.3×**: the best zone bound 15.82 against the layered floor 3.70. The
-    floor covers layered designs only; banded or non-axisymmetric designs could sit higher.
+  - **The gap at R = 0.3λ is 2.3×**: the certified zone bound 15.83 (finite model) against the
+    axisymmetric floor 6.98 below. Non-axisymmetric designs could sit higher.
+  - **The axisymmetric floor** (`research/3d/bor_design.py`, written by an Opus subagent; run
+    with `research/3d/bor_loop.sh` on slot bor).
+    - **Method.** A body-of-revolution FDFD solve in (ρ, z) for m = ±1, with a PML and anisotropic
+      subpixel averaging at the ball surface. Topology optimization uses adjoint gradients, a
+      filter and projection, and continuation to a binary mask on λ/200 design pixels clipped
+      to the ball. Each m carries half of the x-dipole's power by the y → −y mirror, and an
+      m = −1 solve reproduces m = +1 to 7e-15.
+    - **Gates.**
+      - Vacuum power matches the analytic value to 5e-6 at λ/800.
+      - The homogeneous ball converges at first order to Mie: 0.60% high at λ/800, and the
+        extrapolation lands within 0.13%.
+      - The 3.70 layered sphere reads 1.7% low at λ/800 and extrapolates to −0.10%.
+      - The adjoint gradient matches finite differences to 1.3e-8.
+      - PML and domain changes move the result by 6e-6.
+    - **Result.** R = 0.3λ: η_rad = 6.9568, 6.9775, 6.9816, 6.9822 at λ/400, 600, 800 and 1000,
+      extrapolating to 6.985–6.990. Source work minus absorption equals the outgoing flux on
+      two boxes to 7e-8. The reported floor is the finest-grid value, **6.982**
+      (`runs/20261106T224453Z-bor-val-R03-refine`, picture `design.png`). R = 0.2λ: **2.198**
+      (`runs/20261106T223657Z-bor-val-R02-half`), against 1.363 for the best layered design.
+    - **The design** is mostly material (56%). It has a hollow central cavity, an air funnel
+      opening toward the dipole, ring grooves near the equator and an undercut on the lower
+      surface.
+    - **Caveats.**
+      - The surface treatment converges at first order. The value depends on the outer skin:
+        an earlier mask with every surface-touching design pixel removed drops from 6.95 to
+        2.87.
+      - Starts from the layered sphere and the full ball reach 6.95–6.99. Random starts stop
+        near 4.3, so the search is local.
+      - An independent solver that represents the curved surface exactly has not checked it.
 
   - **The zone rows are l_max 16 estimates, not yet bounds on the ball.** The l ≤ l_max model
     restricts P, so its dual value can rise as l_max grows; at l_max 16 the polar resolution is
@@ -526,3 +556,4 @@ Predictions are written before the run that tests them.
 | C15 | A layered sphere reaches a radiated enhancement of 3.70 at R = 0.3λ | 0.9 | The exact recursion disagreeing with the homogeneous Mie code, energy conservation, or the zone model on the same mask | **Holds**: all three gates agree to 2e-16, 4e-16 and 1e-4 (64 cells). 3.700481519 from two seeds at 512 and 1024 cells. Best found, not proven optimal among layered designs |
 | C16 | The 4- and 8-band zone duals are rigorous upper bounds on the l ≤ 24, 16-cell model | 0.85 | A gap in the checker's error analysis, a self-test case where the certified value falls below 60-digit arithmetic, or a float mismatch with the solver's own evaluation | **Holds**: 15.834058023491333 and 15.815265831277824 at an anchor backoff of 1e-10 of the block norm. The self-test bounds sit 6e-12 above 60-digit values and refuse an infeasible point. The solver's evaluation matches to 1e-15. A Codex review found no underbound in the production runs; its hardening items are fixed. Scope: the finite model only |
 | C17 | Fixed zone multipliers can be lifted to finer radial bases at a cost that shrinks with each doubling | 0.6 | A doubling whose certifying backoff or cost stops shrinking, or a refinement where no backoff certifies | **Holds over three doublings** (finite tests only): misses 3.7e-5, 1.4e-5, 1.9e-6; costs +1.77 (16→32 cells), +0.27 (32→64), +0.07 (64→128). One multiplier set certifies 16.121, 16.402, 16.472 on 32, 64, 128 cells. Angular refinement l_max 24 → 32 costs +0.02 |
+| C18 | An axisymmetric χ = 10 structure in the R = 0.3λ ball reaches η_rad ≥ 6.98 | 0.75 | An independent solver that represents the curved surface exactly reading more than 0.5% lower on the same mask | **Holds on the BOR FDFD gates**: grid series 6.957 → 6.982 (λ/400 to λ/1000), energy balance to 7e-8, and the Mie and layered gates extrapolate within 0.13% and 0.10%. Not yet checked by an independent solver |

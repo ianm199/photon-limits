@@ -1,0 +1,1 @@
+{"label":"val-R03-refine","cmd":"python research/3d/bor_design.py validate --mask runs/20261106T222653Z-bor-opt-p200-R03-refine/mask.npz --s 2 3 4 5 --png ","threads":16,"cores":"","predicted_s":120,"git_head":"350cb92","code_sha256_16":"1146b1f7ccbc8120","started":"2026-11-06T22:44:54Z"}

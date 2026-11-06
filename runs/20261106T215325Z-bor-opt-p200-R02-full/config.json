@@ -1,0 +1,1 @@
+{"label":"opt-p200-R02-full","cmd":"python research/3d/bor_design.py opt --p 200 --s 2 --R 0.2 --start full --rfilt 2 ","threads":4,"cores":"8-11","predicted_s":1800,"git_head":"70639c1","code_sha256_16":"25d0898b20d40b5b","started":"2026-11-06T21:53:25Z"}

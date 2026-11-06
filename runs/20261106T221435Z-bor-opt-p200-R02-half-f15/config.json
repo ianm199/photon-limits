@@ -1,0 +1,1 @@
+{"label":"opt-p200-R02-half-f15","cmd":"python research/3d/bor_design.py opt --p 200 --s 2 --R 0.2 --start half --rfilt 1.5 --iters 60 ","threads":4,"cores":"12-15","predicted_s":1500,"git_head":"70639c1","code_sha256_16":"1146b1f7ccbc8120","started":"2026-11-06T22:14:35Z"}

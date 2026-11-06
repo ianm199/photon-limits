@@ -1,0 +1,1 @@
+{"label":"opt-p200-R03-layered-f15","cmd":"python research/3d/bor_design.py opt --p 200 --s 2 --R 0.3 --start layered --rfilt 1.5 --iters 60 ","threads":4,"cores":"0-3","predicted_s":1800,"git_head":"70639c1","code_sha256_16":"25d0898b20d40b5b","started":"2026-11-06T21:53:21Z"}

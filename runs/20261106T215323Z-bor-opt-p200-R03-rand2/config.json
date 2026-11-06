@@ -1,0 +1,1 @@
+{"label":"opt-p200-R03-rand2","cmd":"python research/3d/bor_design.py opt --p 200 --s 2 --R 0.3 --start rand:2 --rfilt 2 ","threads":4,"cores":"4-7","predicted_s":1800,"git_head":"70639c1","code_sha256_16":"25d0898b20d40b5b","started":"2026-11-06T21:53:23Z"}

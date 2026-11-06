@@ -1,0 +1,59 @@
+{"t":"2026-11-06T21:24:14Z","event":"push","label":"-","seconds":0.47,"code":"92422c84f35277b1","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-06T21:25:15Z","event":"push","label":"-","seconds":0.42,"code":"92422c84f35277b1","threads":16,"cores":"","status":"","cmd":""}
+{"t":"2026-11-06T21:25:18Z","event":"run","label":"checks","seconds":2.32,"code":"92422c84f35277b1","threads":16,"cores":"","status":"exit 0","cmd":"python research/3d/bor_design.py checks --res 100 "}
+{"t":"2026-11-06T21:25:18Z","event":"pull","label":"-","seconds":0.41,"code":"92422c84f35277b1","threads":16,"cores":"","status":"","cmd":""}
+{"t":"2026-11-06T21:25:26Z","event":"push","label":"-","seconds":0.42,"code":"92422c84f35277b1","threads":16,"cores":"","status":"","cmd":""}
+{"t":"2026-11-06T21:26:09Z","event":"run","label":"gate-R03","seconds":41.79,"code":"92422c84f35277b1","threads":16,"cores":"","status":"exit 0","cmd":"python research/3d/bor_design.py gate --res 100 200 300 400 600 800 "}
+{"t":"2026-11-06T21:26:09Z","event":"pull","label":"-","seconds":0.43,"code":"92422c84f35277b1","threads":16,"cores":"","status":"","cmd":""}
+{"t":"2026-11-06T21:26:43Z","event":"push","label":"-","seconds":0.46,"code":"0630ae78ff821b0b","threads":4,"cores":"","status":"","cmd":""}
+{"t":"2026-11-06T21:26:45Z","event":"push","label":"-","seconds":0.42,"code":"0630ae78ff821b0b","threads":4,"cores":"","status":"","cmd":""}
+{"t":"2026-11-06T21:26:47Z","event":"push","label":"-","seconds":0.42,"code":"0630ae78ff821b0b","threads":4,"cores":"","status":"","cmd":""}
+{"t":"2026-11-06T21:26:48Z","event":"push","label":"-","seconds":0.40,"code":"0630ae78ff821b0b","threads":4,"cores":"","status":"","cmd":""}
+{"t":"2026-11-06T21:26:56Z","event":"push","label":"-","seconds":0.41,"code":"0630ae78ff821b0b","threads":4,"cores":"0-3","status":"","cmd":""}
+{"t":"2026-11-06T21:26:58Z","event":"bg-start","label":"opt-p200-layered","seconds":0,"code":"0630ae78ff821b0b","threads":4,"cores":"0-3","status":"started","cmd":"python research/3d/bor_design.py opt --p 200 --s 2 --rfilt 2 --start layered "}
+{"t":"2026-11-06T21:26:59Z","event":"push","label":"-","seconds":0.41,"code":"0630ae78ff821b0b","threads":4,"cores":"4-7","status":"","cmd":""}
+{"t":"2026-11-06T21:27:00Z","event":"bg-start","label":"opt-p200-half","seconds":0,"code":"0630ae78ff821b0b","threads":4,"cores":"4-7","status":"started","cmd":"python research/3d/bor_design.py opt --p 200 --s 2 --rfilt 2 --start half "}
+{"t":"2026-11-06T21:27:01Z","event":"push","label":"-","seconds":0.40,"code":"0630ae78ff821b0b","threads":4,"cores":"8-11","status":"","cmd":""}
+{"t":"2026-11-06T21:27:02Z","event":"bg-start","label":"opt-p200-rand1","seconds":0,"code":"0630ae78ff821b0b","threads":4,"cores":"8-11","status":"started","cmd":"python research/3d/bor_design.py opt --p 200 --s 2 --rfilt 2 --start rand:1 "}
+{"t":"2026-11-06T21:27:03Z","event":"push","label":"-","seconds":0.39,"code":"0630ae78ff821b0b","threads":4,"cores":"12-15","status":"","cmd":""}
+{"t":"2026-11-06T21:27:05Z","event":"bg-start","label":"opt-p200-full","seconds":0,"code":"0630ae78ff821b0b","threads":4,"cores":"12-15","status":"started","cmd":"python research/3d/bor_design.py opt --p 200 --s 2 --rfilt 2 --start full "}
+{"t":"2026-11-06T21:35:38Z","event":"push","label":"-","seconds":0.53,"code":"69c3d62e2421c5cf","threads":2,"cores":"0-1","status":"","cmd":""}
+{"t":"2026-11-06T21:36:14Z","event":"run","label":"gate-domain","seconds":34.09,"code":"69c3d62e2421c5cf","threads":2,"cores":"0-1","status":"exit 0","cmd":"python research/3d/bor_design.py gate --case mie layered --res 400 --pml 0.4 --rho-int 0.8 "}
+{"t":"2026-11-06T21:36:14Z","event":"pull","label":"-","seconds":0.56,"code":"69c3d62e2421c5cf","threads":2,"cores":"0-1","status":"","cmd":""}
+{"t":"2026-11-06T21:36:15Z","event":"push","label":"-","seconds":0.45,"code":"69c3d62e2421c5cf","threads":2,"cores":"0-1","status":"","cmd":""}
+{"t":"2026-11-06T21:36:35Z","event":"run","label":"gate-nsub32","seconds":16.76,"code":"69c3d62e2421c5cf","threads":2,"cores":"0-1","status":"exit 0","cmd":"python research/3d/bor_design.py gate --case mie layered --res 400 --nsub 32 "}
+{"t":"2026-11-06T21:36:35Z","event":"pull","label":"-","seconds":0.56,"code":"69c3d62e2421c5cf","threads":2,"cores":"0-1","status":"","cmd":""}
+{"t":"2026-11-06T21:52:05Z","event":"push","label":"-","seconds":0.38,"code":"5cb77bf804ba53df","threads":16,"cores":"","status":"","cmd":""}
+{"t":"2026-11-06T21:52:43Z","event":"run","label":"val-layered","seconds":36.87,"code":"5cb77bf804ba53df","threads":16,"cores":"","status":"exit 0","cmd":"python research/3d/bor_design.py validate --mask runs/20261106T212656Z-bor-opt-p200-layered/mask.npz --s 2 3 4 5 --png "}
+{"t":"2026-11-06T21:52:44Z","event":"pull","label":"-","seconds":0.42,"code":"5cb77bf804ba53df","threads":16,"cores":"","status":"","cmd":""}
+{"t":"2026-11-06T21:53:04Z","event":"pull","label":"-","seconds":0.38,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-06T21:53:20Z","event":"push","label":"-","seconds":0.48,"code":"25d0898b20d40b5b","threads":4,"cores":"0-3","status":"","cmd":""}
+{"t":"2026-11-06T21:53:22Z","event":"bg-start","label":"opt-p200-R03-layered-f15","seconds":0,"code":"25d0898b20d40b5b","threads":4,"cores":"0-3","status":"started","cmd":"python research/3d/bor_design.py opt --p 200 --s 2 --R 0.3 --start layered --rfilt 1.5 --iters 60 "}
+{"t":"2026-11-06T21:53:23Z","event":"push","label":"-","seconds":0.42,"code":"25d0898b20d40b5b","threads":4,"cores":"4-7","status":"","cmd":""}
+{"t":"2026-11-06T21:53:24Z","event":"bg-start","label":"opt-p200-R03-rand2","seconds":0,"code":"25d0898b20d40b5b","threads":4,"cores":"4-7","status":"started","cmd":"python research/3d/bor_design.py opt --p 200 --s 2 --R 0.3 --start rand:2 --rfilt 2 "}
+{"t":"2026-11-06T21:53:25Z","event":"push","label":"-","seconds":0.43,"code":"25d0898b20d40b5b","threads":4,"cores":"8-11","status":"","cmd":""}
+{"t":"2026-11-06T21:53:27Z","event":"bg-start","label":"opt-p200-R02-full","seconds":0,"code":"25d0898b20d40b5b","threads":4,"cores":"8-11","status":"started","cmd":"python research/3d/bor_design.py opt --p 200 --s 2 --R 0.2 --start full --rfilt 2 "}
+{"t":"2026-11-06T21:53:28Z","event":"push","label":"-","seconds":0.40,"code":"25d0898b20d40b5b","threads":4,"cores":"12-15","status":"","cmd":""}
+{"t":"2026-11-06T21:53:29Z","event":"bg-start","label":"opt-p200-R02-half","seconds":0,"code":"25d0898b20d40b5b","threads":4,"cores":"12-15","status":"started","cmd":"python research/3d/bor_design.py opt --p 200 --s 2 --R 0.2 --start half --rfilt 2 "}
+{"t":"2026-11-06T22:14:30Z","event":"push","label":"-","seconds":0.41,"code":"1146b1f7ccbc8120","threads":4,"cores":"4-7","status":"","cmd":""}
+{"t":"2026-11-06T22:14:31Z","event":"bg-start","label":"gate-R02","seconds":0,"code":"1146b1f7ccbc8120","threads":4,"cores":"4-7","status":"started","cmd":"python research/3d/bor_design.py gate --R 0.2 --case vacuum mie --res 100 200 300 400 600 800 "}
+{"t":"2026-11-06T22:14:32Z","event":"push","label":"-","seconds":0.40,"code":"1146b1f7ccbc8120","threads":4,"cores":"8-11","status":"","cmd":""}
+{"t":"2026-11-06T22:14:34Z","event":"bg-start","label":"opt-p200-R02-rand1","seconds":0,"code":"1146b1f7ccbc8120","threads":4,"cores":"8-11","status":"started","cmd":"python research/3d/bor_design.py opt --p 200 --s 2 --R 0.2 --start rand:1 --rfilt 2 "}
+{"t":"2026-11-06T22:14:35Z","event":"push","label":"-","seconds":0.43,"code":"1146b1f7ccbc8120","threads":4,"cores":"12-15","status":"","cmd":""}
+{"t":"2026-11-06T22:14:36Z","event":"bg-start","label":"opt-p200-R02-half-f15","seconds":0,"code":"1146b1f7ccbc8120","threads":4,"cores":"12-15","status":"started","cmd":"python research/3d/bor_design.py opt --p 200 --s 2 --R 0.2 --start half --rfilt 1.5 --iters 60 "}
+{"t":"2026-11-06T22:24:18Z","event":"push","label":"-","seconds":0.42,"code":"1146b1f7ccbc8120","threads":8,"cores":"0-7","status":"","cmd":""}
+{"t":"2026-11-06T22:25:13Z","event":"run","label":"val-R03-f15","seconds":53.89,"code":"1146b1f7ccbc8120","threads":8,"cores":"0-7","status":"exit 0","cmd":"python research/3d/bor_design.py validate --mask runs/20261106T215320Z-bor-opt-p200-R03-layered-f15/mask.npz --s 2 3 4 5 --png --msplit "}
+{"t":"2026-11-06T22:25:14Z","event":"pull","label":"-","seconds":0.44,"code":"1146b1f7ccbc8120","threads":8,"cores":"0-7","status":"","cmd":""}
+{"t":"2026-11-06T22:25:28Z","event":"push","label":"-","seconds":0.43,"code":"1146b1f7ccbc8120","threads":8,"cores":"0-7","status":"","cmd":""}
+{"t":"2026-11-06T22:26:21Z","event":"run","label":"val-R03-f15-inner","seconds":51.92,"code":"1146b1f7ccbc8120","threads":8,"cores":"0-7","status":"exit 0","cmd":"python research/3d/bor_design.py validate --mask runs/20261106T215320Z-bor-opt-p200-R03-layered-f15/mask.npz --s 2 3 4 5 --inner "}
+{"t":"2026-11-06T22:26:22Z","event":"pull","label":"-","seconds":0.46,"code":"1146b1f7ccbc8120","threads":8,"cores":"0-7","status":"","cmd":""}
+{"t":"2026-11-06T22:26:41Z","event":"pull","label":"-","seconds":0.38,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-06T22:26:53Z","event":"push","label":"-","seconds":0.51,"code":"1146b1f7ccbc8120","threads":8,"cores":"0-7","status":"","cmd":""}
+{"t":"2026-11-06T22:26:54Z","event":"bg-start","label":"opt-p200-R03-refine","seconds":0,"code":"1146b1f7ccbc8120","threads":8,"cores":"0-7","status":"started","cmd":"python research/3d/bor_design.py opt --p 200 --s 2 --R 0.3 --start mask:runs/20261106T215320Z-bor-opt-p200-R03-layered-f15/mask.npz --rfilt 1.0 --betas 8 16 32 64 --iters 50 "}
+{"t":"2026-11-06T22:36:57Z","event":"push","label":"-","seconds":0.43,"code":"1146b1f7ccbc8120","threads":4,"cores":"8-11","status":"","cmd":""}
+{"t":"2026-11-06T22:38:24Z","event":"run","label":"val-R02-half","seconds":85.64,"code":"1146b1f7ccbc8120","threads":4,"cores":"8-11","status":"exit 0","cmd":"python research/3d/bor_design.py validate --mask runs/20261106T215328Z-bor-opt-p200-R02-half/mask.npz --s 2 3 4 5 --png --msplit "}
+{"t":"2026-11-06T22:38:24Z","event":"pull","label":"-","seconds":0.42,"code":"1146b1f7ccbc8120","threads":4,"cores":"8-11","status":"","cmd":""}
+{"t":"2026-11-06T22:44:53Z","event":"push","label":"-","seconds":0.51,"code":"1146b1f7ccbc8120","threads":16,"cores":"","status":"","cmd":""}
+{"t":"2026-11-06T22:45:31Z","event":"run","label":"val-R03-refine","seconds":36.60,"code":"1146b1f7ccbc8120","threads":16,"cores":"","status":"exit 0","cmd":"python research/3d/bor_design.py validate --mask runs/20261106T222653Z-bor-opt-p200-R03-refine/mask.npz --s 2 3 4 5 --png "}
+{"t":"2026-11-06T22:45:31Z","event":"pull","label":"-","seconds":0.41,"code":"1146b1f7ccbc8120","threads":16,"cores":"","status":"","cmd":""}
+{"t":"2026-11-06T22:45:38Z","event":"pull","label":"-","seconds":0.33,"code":"","threads":32,"cores":"","status":"","cmd":""}

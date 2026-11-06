@@ -1,0 +1,1 @@
+{"label":"gate-R02","cmd":"python research/3d/bor_design.py gate --R 0.2 --case vacuum mie --res 100 200 300 400 600 800 ","threads":4,"cores":"4-7","predicted_s":300,"git_head":"70639c1","code_sha256_16":"1146b1f7ccbc8120","started":"2026-11-06T22:14:30Z"}

@@ -1,0 +1,1 @@
+{"label":"val-R03-f15-inner","cmd":"python research/3d/bor_design.py validate --mask runs/20261106T215320Z-bor-opt-p200-R03-layered-f15/mask.npz --s 2 3 4 5 --inner ","threads":8,"cores":"0-7","predicted_s":200,"git_head":"70639c1","code_sha256_16":"1146b1f7ccbc8120","started":"2026-11-06T22:25:28Z"}

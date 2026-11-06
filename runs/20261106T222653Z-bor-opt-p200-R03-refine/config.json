@@ -1,0 +1,1 @@
+{"label":"opt-p200-R03-refine","cmd":"python research/3d/bor_design.py opt --p 200 --s 2 --R 0.3 --start mask:runs/20261106T215320Z-bor-opt-p200-R03-layered-f15/mask.npz --rfilt 1.0 --betas 8 16 32 64 --iters 50 ","threads":8,"cores":"0-7","predicted_s":1200,"git_head":"70639c1","code_sha256_16":"1146b1f7ccbc8120","started":"2026-11-06T22:26:53Z"}

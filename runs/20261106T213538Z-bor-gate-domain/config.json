@@ -1,0 +1,1 @@
+{"label":"gate-domain","cmd":"python research/3d/bor_design.py gate --case mie layered --res 400 --pml 0.4 --rho-int 0.8 ","threads":2,"cores":"0-1","predicted_s":null,"git_head":"70639c1","code_sha256_16":"69c3d62e2421c5cf","started":"2026-11-06T21:35:39Z"}

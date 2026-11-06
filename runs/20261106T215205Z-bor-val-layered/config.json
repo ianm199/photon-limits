@@ -1,0 +1,1 @@
+{"label":"val-layered","cmd":"python research/3d/bor_design.py validate --mask runs/20261106T212656Z-bor-opt-p200-layered/mask.npz --s 2 3 4 5 --png ","threads":16,"cores":"","predicted_s":300,"git_head":"70639c1","code_sha256_16":"5cb77bf804ba53df","started":"2026-11-06T21:52:06Z"}
