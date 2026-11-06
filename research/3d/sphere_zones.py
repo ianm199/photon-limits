@@ -6,10 +6,11 @@ A zone is a radial group of cells times a polar band theta1 <= theta < theta2, t
 the z axis through the dipole. Multiplying by the band's indicator keeps m, couples every l and
 mixes the T and Psi components, so the problem splits into one block per m with shared multipliers:
 for zone z, Pi_z = O_band (x) diag(radial mask) on the index (l, component, radial cell), with
-O_band[(l,a),(l',b)] = int_band conj(W_lm^a) . W_l'm^b dOmega, W in {T, Psi, Y}. The constraint
-P^H Pi_z (U P - E) = 0 holds exactly in the l <= lmax model (G keeps l, and E is the model's
-incident field), so each value is a valid bound on that model; convergence in lmax, nrad and the
-band count carries it to the continuum, as for the global and shell bounds in sphere_bound.py.
+O_band[(l,a),(l',b)] = int_band conj(W_lm^a) . W_l'm^b dOmega, W in {T, Psi, Y}. For P in the
+l <= lmax model S the constraint is P^H (Pi_z U P - c_z) = 0 with c_z = S^H Pi_z E: a band mixes l,
+so c_z takes the incident field from a larger expansion (--source-lmax) through rectangular
+overlaps, not the l <= lmax field alone. Every dual-feasible point bounds the model. The model
+restricts P, so the optimized value can rise as lmax and nrad grow; it is not a continuum bound.
 
 Gates, in order: the expansion of the incident field matches the free-space dyadic Green's function
 pointwise; the band overlaps sum to the identity; one band reproduces the shell bound.
@@ -168,6 +169,67 @@ def overlaps_tensor(m, lmax, bands, kind, q=None):
     return idx, out
 
 
+def overlaps_rect(m, lmax, lsrc, bands, kind, q=None):
+    """O[b * nw + w] = int_band conj(c_a)^T A_w c_s dOmega, a on angular_index(m, lmax), s on
+    angular_index(m, lsrc)."""
+    q = q or lmax + lsrc + 16
+    tg, wg = np.polynomial.legendre.leggauss(q)
+    ws = weight_tensors(kind)
+    out = []
+    for th1, th2 in bands:
+        th = 0.5 * (th2 - th1) * (tg + 1) + th1
+        w = 0.5 * (th2 - th1) * wg * np.sin(th) * 2 * math.pi
+        _, Cs = frame_components(m, lmax, th)
+        _, Cb = frame_components(m, lsrc, th)
+        for A in ws:
+            AC = np.einsum("ij,bjq->biq", A, Cb)
+            out.append(np.einsum("aiq,biq,q->ab", np.conj(Cs), AC, w))
+    return out
+
+
+def regular_u(l, sector, edges, q=32):
+    """u_i = int_cell r^2 w^j dr / sqrt(V_i), index (component, cell): the regular part of sb.blocks."""
+    a, b = edges[:-1], edges[1:]
+    V = (b**3 - a**3) / 3
+    t, wq = np.polynomial.legendre.leggauss(q)
+    t, wq = 0.5 * (t + 1), 0.5 * wq
+    r = a[:, None] + (b - a)[:, None] * t[None, :]
+    wr = (b - a)[:, None] * wq[None, :] * r**2
+    J = np.einsum("nq,nqc->nc", wr, sb.radial_w(l, K * r, sector, "j"))
+    return (J / np.sqrt(V)[:, None]).T.reshape(-1)
+
+
+def source_vec(m, lsrc, edges, R, d, orient):
+    """The incident field on angular_index(m, lsrc) x radial cells, as in block's E."""
+    nrad = len(edges) - 1
+    idx = angular_index(m, lsrc)
+    E = np.zeros(len(idx) * nrad, dtype=np.complex128)
+    if not ((orient == "tangential" and abs(m) == 1) or (orient == "radial" and m == 0)):
+        return E
+    xs = K * (R + d)
+    pos = 0
+    for l in sorted({l for l, _ in idx}):
+        if l == 0:
+            pos += nrad
+            continue
+        sM, _ = source_m(l, "M", m, orient, xs)
+        sN, _ = source_m(l, "N", m, orient, xs)
+        E[pos:pos + nrad] = -K**2 * sM * regular_u(l, "M", edges)
+        E[pos + nrad:pos + 3 * nrad] = -K**2 * sN * regular_u(l, "N", edges)
+        pos += 3 * nrad
+    return E
+
+
+def zone_sources(Orect, Ebig, rz):
+    """c_z = S^H Pi_z E for every zone z = (angular index, radial zone), shape (Z, n)."""
+    nrad = len(rz)
+    nr = int(rz.max()) + 1
+    onehot = np.stack([rz == k for k in range(nr)]).astype(float)
+    Y = Ebig.reshape(Orect[0].shape[1], nrad)
+    out = [(O @ Y)[None, :, :] * onehot[:, None, :] for O in Orect]               # (nr, A, nrad) each
+    return np.stack(out).reshape(len(Orect) * nr, -1)
+
+
 def block(m, lmax, edges, R, d, chi, orient):
     """(U, E, g, mult) for one m: index (l, comp, radial cell) in angular_index order."""
     nrad = len(edges) - 1
@@ -242,9 +304,10 @@ def field_check(R, d, lmax, pts):
 
 
 def zones_dual(blocks_m, Os, rz, nb, nr, chi, objective, start, iters=200, tol=1e-12, log=None,
-               diag_mask=None, margin=1e-9, method="sqp", gap_tol=1e-6):
+               diag_mask=None, margin=1e-9, method="sqp", gap_tol=1e-6, PEs=None):
     """Damped Newton on the zone dual (see sphere_bound.shells_dual); multipliers lam = (l1, l2),
-    each of shape (nb bands, nr radial zones)."""
+    each of shape (nb bands, nr radial zones). PEs[i] holds block i's zone sources c_z (Z, n);
+    None takes Pi_z E with the block's own E."""
     gam = chi.imag / abs(chi) ** 2
     beta = K * gam / (2 * RHO0) if objective == "radiative" else 0.0
     Z = nb * nr
@@ -285,7 +348,7 @@ def zones_dual(blocks_m, Os, rz, nb, nr, chi, objective, start, iters=200, tol=1
         Hessian is the Gauss-Newton term of each block's keig smallest eigenvalues."""
         l1, l2 = lam[:Z].reshape(nb, nr), lam[Z:].reshape(nb, nr)
         val, grad, hess, bar = 0.0, np.zeros(2 * Z), np.zeros((2 * Z, 2 * Z)), 0.0
-        for (U, E, g, mult), O in zip(blocks_m, Os):
+        for i_blk, ((U, E, g, mult), O) in enumerate(zip(blocks_m, Os)):
             L1, L2 = lam_matrix(O, l1), lam_matrix(O, l2)
             W1, W2 = L1 @ U, L2 @ U
             Q = beta * np.eye(len(U)) - 0.5 * (W1 + W1.conj().T) - (W2 - W2.conj().T) / 2j
@@ -308,12 +371,13 @@ def zones_dual(blocks_m, Os, rz, nb, nr, chi, objective, start, iters=200, tol=1
                         hess += mu * np.outer(gi, gi) / ev[i] ** 2
             if not mult:
                 continue
-            r = -np.conj(g) / (2 * RHO0) - (L1 - 1j * L2) @ E
+            PE = pi_apply(O, E) if PEs is None or PEs[i_blk] is None else PEs[i_blk]
+            r = -np.conj(g) / (2 * RHO0) - (l1.ravel() - 1j * l2.ravel()) @ PE
             x = 0.5 * np.linalg.solve(Lc.conj().T, np.linalg.solve(Lc, r))
             val += mult * float(np.real(np.vdot(r, x))) / 2
             if want:
                 Ux = U @ x
-                PUx, PE, Px = pi_apply(O, Ux), pi_apply(O, E), pi_apply(O, x)
+                PUx, Px = pi_apply(O, Ux), pi_apply(O, x)
                 UhPx = (U.conj().T @ Px.T).T
                 res = (np.conj(x)[None, :] * (PUx - PE)).sum(axis=1)
                 grad[:Z] += mult * res.real
@@ -569,8 +633,12 @@ def main():
                     help="start from a coarser run's multipliers: its file, weight set, and band edges as one "
                          "comma-separated string; every new band must lie inside one old band, and the old "
                          "weights must be iso, diag (into diag or sym) or the same set")
+    ap.add_argument("--source-lmax", type=int, default=None,
+                    help="expansion order of the incident field in the zone sources c_z (default max(lmax + 32, 64)); "
+                         "equal to --lmax reproduces the truncated source")
     ap.add_argument("--checks-only", action="store_true")
     a = ap.parse_args()
+    lsrc = a.source_lmax if a.source_lmax is not None else max(a.lmax + 32, 64)
     edges = np.linspace(0.0, a.R, a.nrad + 1)
     if a.band_edges_deg:
         be = np.radians(np.asarray(a.band_edges_deg))
@@ -591,6 +659,25 @@ def main():
         tensor_vs_hand = max(tensor_vs_hand, max(float(np.abs(x - y).max()) for x, y in zip(Os, Ot)))
     emit({"case": "zones-check", "field_relerr_lmax40": fe, "band_sum_identity_err": ident,
           "tensor_iso_vs_hand_err": tensor_vs_hand})
+    rz_cell = np.arange(a.nrad)
+    _, E_l, _, _ = block(1, a.lmax, edges, a.R, a.d, a.chi, a.orient)
+    E_src = source_vec(1, lsrc, edges, a.R, a.d, a.orient)
+    E_same = source_vec(1, a.lmax, edges, a.R, a.d, a.orient)
+    c_iso = zone_sources(overlaps_rect(1, a.lmax, lsrc, bands, "iso"), E_src, rz_cell)
+    c_same = zone_sources(overlaps_rect(1, a.lmax, a.lmax, bands, "iso"), E_same, rz_cell)
+    _, O_sq = overlaps(1, a.lmax, bands)
+    A1 = O_sq[0].shape[0]
+    c_trunc = np.concatenate([((O @ E_l.reshape(A1, a.nrad))[None] * np.eye(a.nrad)[:, None, :]).reshape(a.nrad, -1)
+                              for O in O_sq])
+    E_lsrc_half = source_vec(1, (a.lmax + lsrc) // 2, edges, a.R, a.d, a.orient)
+    c_half = zone_sources(overlaps_rect(1, a.lmax, (a.lmax + lsrc) // 2, bands, "iso"), E_lsrc_half, rz_cell)
+    nrm = float(np.linalg.norm(c_iso))
+    emit({"case": "zones-source-check", "source_lmax": lsrc,
+          "source_vec_vs_block_err": float(np.abs(E_same - E_l).max() / np.abs(E_l).max()),
+          "sum_of_zone_sources_vs_truncated_E_err": float(np.abs(c_iso.sum(axis=0) - E_l).max() / np.abs(E_l).max()),
+          "rect_at_lmax_vs_square_err": float(np.linalg.norm(c_same - c_trunc) / np.linalg.norm(c_trunc)),
+          "tail_correction_rel": float(np.linalg.norm(c_iso - c_trunc) / nrm),
+          "source_lmax_halfway_change_rel": float(np.linalg.norm(c_iso - c_half) / nrm)})
     if a.checks_only:
         return
 
@@ -600,8 +687,15 @@ def main():
         blocks_m.append(block(m, a.lmax, edges, a.R, a.d, a.chi, a.orient))
         Os.append(overlaps_tensor(m, a.lmax, bands, a.weights)[1])
     nw = len(weight_tensors(a.weights))
+    PEs = []
+    for m, blk in enumerate(blocks_m):
+        if not blk[3]:
+            PEs.append(None)
+            continue
+        PEs.append(zone_sources(overlaps_rect(m, a.lmax, lsrc, bands, a.weights),
+                                source_vec(m, lsrc, edges, a.R, a.d, a.orient), rz))
     emit({"case": "zones-built", "blocks": len(blocks_m), "sizes": [len(b[0]) for b in blocks_m],
-          "seconds": round(time.perf_counter() - t, 1)})
+          "source_lmax": lsrc, "seconds": round(time.perf_counter() - t, 1)})
     bl = sb.build(a.R, a.d, a.chi, a.lmax, a.nrad, a.orient, edges=edges)
     eta_g, lam_g, _, _ = sb.dual(bl, a.chi, a.objective)
     shell_eta, lam_s, _ = sb.shells_dual(bl, a.chi, a.objective, rz, nr,
@@ -625,7 +719,7 @@ def main():
 
         def at(theta):
             return zones_dual(blocks_m, Os, rz, na, nr, a.chi, a.objective,
-                              theta * lam_in + (1 - theta) * start, iters=0)
+                              theta * lam_in + (1 - theta) * start, iters=0, PEs=PEs)
 
         eta1, _, hist = at(1.0)
         lo, hi = 0.0, 1.0
@@ -646,10 +740,11 @@ def main():
         else:
             return
     eta, lam, hist = zones_dual(blocks_m, Os, rz, na, nr, a.chi, a.objective, start, iters=a.iters, log=emit,
-                                diag_mask=per_ang, method=a.method)
+                                diag_mask=per_ang, method=a.method, PEs=PEs)
     np.save(os.path.join(RUN_DIR, f"lam-{a.weights}-l{a.lmax}-n{a.nrad}-b{nb}.npy"), lam)
     emit({"case": "sphere-zones", "R": a.R, "d": a.d, "chi": str(a.chi), "orient": a.orient, "objective": a.objective,
-          "lmax": a.lmax, "nrad": a.nrad, "bands_deg": [round(math.degrees(x), 3) for x in be], "radial_zones": nr,
+          "lmax": a.lmax, "nrad": a.nrad, "source_lmax": lsrc,
+          "bands_deg": [round(math.degrees(x), 3) for x in be], "radial_zones": nr,
           "weights": a.weights, "zones": Z, "eta_bound": eta, "eta_shells": shell_eta, "eta_global": eta_g,
           "iters": len(hist), "last_predicted_decrease": hist[-1][2] if hist else None,
           "seconds": round(time.perf_counter() - t, 1)})
