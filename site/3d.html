@@ -84,7 +84,7 @@ footer { border-top: 1px solid var(--line); padding-top: 14px; color: var(--mute
   <span class="kicker">Side project · 3D track · updated 6 Nov 2026</span>
   <h1>Proving a ceiling for a 3D light source, voxel by voxel</h1>
   <p class="lede">The 2D work proved how much any pattern of material in a square can speed up a nearby light source. The 3D track asks the same question for a cube of voxels, and for the ball from the main published 3D result. This page covers the problem, what changes in 3D, what the literature has done, what two days of CPU runs found, and what comes next.</p>
-  <p class="lede">The newest result: on the published ball, constraints local in both radius and polar angle bring the computed bound from about 19 for the finest shells, and 20 in the paper, down to about 16. We found no earlier computed 3D bound with polar-band constraints. The number is not yet a claim. An independent review found two defects to fix first, and the section on it says what they are.</p>
+  <p class="lede">The newest result: on the published ball, constraints local in both radius and polar angle bring the computed bound from about 19 for the finest shells, and 20 in the paper, down to about 16. We found no earlier computed 3D bound with polar-band constraints. The number is not yet a claim. An independent review found two defects. The source defect is now fixed, and fixing it moved the bound by under 0.2%. The other showed that our design score of 3.38 was not a physical design.</p>
 </header>
 
 <section class="beat">
@@ -257,8 +257,8 @@ footer { border-top: 1px solid var(--line); padding-top: 14px; color: var(--mute
   </div>
   <figure class="fig" id="fig-zones">
     <div class="fig-bar"><span class="fig-label">Zones on the ball, and the bound each constraint set gives</span><button class="fig-expand" type="button">⛶ expand</button></div>
-    <div class="svgwrap"><svg id="zones-svg" class="chart" viewBox="0 0 960 400" role="img" aria-label="Left: a cross-section of the ball with the dipole above its top. Radial rings and polar band cuts divide it into zones; extra cuts crowd near the top pole. Right: a log-axis dot chart of radiated-power bounds at R = 0.3 lambda: global 63.33, 8 shells 20.82, per-cell shells 19.21, zones with one weight 18.40 and 16.35, zones with three weights 15.86 and 15.84, and the best design 3.38."></svg></div>
-    <figcaption>Left: a meridian slice of the ball. The amber dot is the dipole, 0.1λ above the top pole, pointing sideways. Solid cuts are the 4 polar bands at 45° steps. Dashed cuts are the extra pole bands at 7°, 14°, 21° and 30°. Right: radiated-power bounds at R = 0.3λ, log axis. Grey ticks are the paper's values. "One weight" uses the identity; "three weights" uses the radial, polar and azimuthal directions separately. The white dot is a candidate design score, not yet validated. Every teal value is a dual value in the truncated model, and the zone values still lack the source correction.</figcaption>
+    <div class="svgwrap"><svg id="zones-svg" class="chart" viewBox="0 0 960 400" role="img" aria-label="Left: a cross-section of the ball with the dipole above its top. Radial rings and polar band cuts divide it into zones; extra cuts crowd near the top pole. Right: a log-axis dot chart of radiated-power bounds at R = 0.3 lambda: global 63.33, 8 shells 20.82, per-cell shells 19.21, zones with one weight 18.40 and 16.35, zones with three weights 15.83 and 15.82 after the source correction."></svg></div>
+    <figcaption>Left: a meridian slice of the ball. The amber dot is the dipole, 0.1λ above the top pole, pointing sideways. Solid cuts are the 4 polar bands at 45° steps. Dashed cuts are the extra pole bands at 7°, 14°, 21° and 30°. Right: radiated-power bounds at R = 0.3λ, log axis. Grey ticks are the paper's values. "One weight" uses the identity; "three weights" uses the radial, polar and azimuthal directions separately. Every teal value is a dual value in the truncated model. The two outlined zone values include the source correction.</figcaption>
   </figure>
   <div class="col">
     <p>Two refinements test whether the gain is real or an artefact of the truncation:</p>
@@ -271,20 +271,25 @@ footer { border-top: 1px solid var(--line); padding-top: 14px; color: var(--mute
         <tr><td>l<sub>max</sub> 24, 16 radial cells</td><td class="num">15.855</td><td class="num">18.94</td><td class="num">16.3%</td></tr>
         <tr><td>l<sub>max</sub> 32, 16 radial cells</td><td class="num">15.864</td><td class="num">18.94</td><td class="num">16.2%</td></tr>
         <tr><td>l<sub>max</sub> 24, 32 radial cells</td><td class="num">16.139</td><td class="num">19.18</td><td class="num">15.9%</td></tr>
+        <tr><td>l<sub>max</sub> 24, 16 radial cells, corrected source</td><td class="num">15.834</td><td class="num">18.94</td><td class="num">16.4%</td></tr>
       </tbody>
     </table>
   </div>
   <div class="col">
     <p>The gap to shells holds at about 16% as both cutoffs rise. Finer angles add little once the weights are pointwise: the extra pole bands move 15.855 to 15.843.</p>
-    <p>Four reasons it is not a claim yet. The first two are defects an independent Codex review found on 6 Nov; reading the code confirms both.</p>
+    <p>An independent Codex review on 6 Nov found two defects, and reading the code confirmed both. A cloud CPU run has now checked both.</p>
     <ul>
-      <li><b>The zone constraints use a cut-off source.</b> The code truncates the dipole's field at l<sub>max</sub> and then applies the band weights to it. Polar bands mix harmonics, so the correct constraint also needs the weighted part of the omitted high-l field. That term is missing. It vanishes for the global and shell constraints, so the anchors are unaffected. Its size for the zones is unknown until it is computed.</li>
+      <li><b>The zone source term was cut off. Fixing it moved the bound by under 0.2%.</b> The code truncated the dipole's field at l<sub>max</sub> before applying the band weights. Polar bands mix harmonics, so the correct constraint also needs the weighted part of the omitted high-l field. Each zone's source now comes from a field expansion to l = 64, and going to l = 96 changes it by 1e-8. Re-optimized, 4 bands read 15.834 (was 15.855) and 8 bands read 15.815 (was 15.843). Run with the old cutoff, the new code reproduces 15.855 to 11 digits.</li>
+      <li><b>The old multipliers do not transfer.</b> Without re-optimizing, the saved 4-band multipliers read 2,503 under the corrected source. At those points the dual matrix is singular to 3e-17, so a 0.2% change in the source lands on a near-null direction and the value blows up. A certified value will need a point backed away from that wall.</li>
+      <li><b>The 3.38 design was not physical.</b> The design search used a compressed material indicator, so its polarization need not solve Maxwell's equations on the pattern. A power-balance residual tests this: it is zero for a physical solution. The filled ball passes at 1e-14 and matches Mie to 0.4%. The 3.38 pattern fails at every basis tried, with residuals of 0.57 to 1.00, and its score falls to 2.97 at l<sub>max</sub> 48. There is no validated design floor yet.</li>
+    </ul>
+    <p>Three reasons the bound is still not a claim:</p>
+    <ul>
       <li><b>The model is truncated, and that cuts the wrong way for a proof.</b> The values bound the problem restricted to harmonics up to l<sub>max</sub> and polarization constant in each radial cell. Restricting the polarization can only lower the optimized dual, so refinement can raise it. The paper's code truncates too, but differently, so the agreement on 63.33 is a numerical match. A proof for the continuous ball needs a bound on everything left out.</li>
       <li><b>The checker has not run.</b> Any multiplier set that keeps the dual matrix positive definite gives a valid bound for the model. Every accepted iterate passed a floating-point Cholesky test, but some matrices sit near singular, and a floating-point test does not certify those. The independent checker still has to run with controlled rounding.</li>
       <li><b>The solver is not proven optimal.</b> That limits how tight the bound is, but does not affect whether it is valid. One run with one zone per radial cell stalled at 16.29 from a cold start. Its constraints contain a set that already reached 16.14, so the solver stalled well short of the optimum.</li>
     </ul>
     <p>One withdrawn value: a run with weights that mix the azimuthal direction with the others gave 13.45. Those weights flip sign between the m = 1 and m = −1 blocks, and only m ≥ 0 was built, so that value is not a bound. The ball's mirror symmetry lets their multipliers be set to zero at an optimum, so the φ-independent weights lose nothing by dropping them. Weights that vary with φ remain untried.</p>
-    <p class="muted">The 3.38 design value is a candidate, not a floor. The design search solves with a compressed material indicator that is only exact as l<sub>max</sub> grows, so the design is not guaranteed to satisfy even the model's own constraints. It needs a separate Maxwell solve of the same pattern before it counts.</p>
   </div>
 </section>
 
@@ -294,7 +299,7 @@ footer { border-top: 1px solid var(--line); padding-top: 14px; color: var(--mute
     <p><b>Next: make the ball result defensible.</b> Ranked after the Codex review:</p>
   </div>
   <ol class="road">
-    <li><b>Fix the source term and check the design.</b><span>Build each zone's source term from the full dipole field, resolved separately from the polarization basis. Re-solve the 3.38 pattern with a consistent Maxwell solver. Both checks are cheap and need no new optimization.</span></li>
+    <li><b>A physical design floor.</b><span>The source fix is done, and the 3.38 zone design turned out not to be physical. Layered spheres are exact in this basis, because radial-only patterns do not mix harmonics. A layered-sphere search gives a real floor cheaply. Banded patterns then need a solver that is exact on the pattern itself.</span></li>
     <li><b>Certify a corrected incumbent.</b><span>Take the best corrected multiplier set and verify every block, the unexcited ones too, with outward rounding. A new solver is only worth building if this verified value is too loose.</span></li>
     <li><b>The continuum argument.</b><span>Prove positivity on everything the model leaves out: higher harmonics, finer radial structure, and their coupling to the kept modes. A cheap first test is a pointwise high-frequency check inside each zone: one negative direction rules out the multipliers. A paper limited to the finite model can defer this, but a claim about the real ball needs it.</span></li>
     <li><b>A controlled convergence series.</b><span>Hold the zones fixed and refine the basis from 16 to 32 to 64 radial cells. Then add constraint families one at a time: scalar shells, shells with three weights, scalar bands, bands with three weights. That shows how much of the gain comes from angle and how much from the weights.</span></li>
@@ -610,9 +615,8 @@ footer { border-top: 1px solid var(--line); padding-top: 14px; color: var(--mute
       { lab: 'Shell per radial cell', v: 19.21 },
       { lab: '4 bands, one weight', v: 18.40 },
       { lab: '11 bands, one weight', v: 16.35 },
-      { lab: '4 bands, three weights', v: 15.855, best: true },
-      { lab: '8 bands, three weights', v: 15.843, best: true },
-      { lab: 'Candidate design', v: 3.38, design: true },
+      { lab: '4 bands, three weights', v: 15.834, best: true },
+      { lab: '8 bands, three weights', v: 15.815, best: true },
     ];
     txt(s, 360, 30, 'Radiated-power bound at R = 0.3λ', { fill: C.fg, 'font-family': 'Fraunces, Georgia, serif', 'font-size': 17, 'font-weight': 600 });
     const yb = top + rowh * rows.length - 14;

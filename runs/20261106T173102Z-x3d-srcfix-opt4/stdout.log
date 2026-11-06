@@ -1,0 +1,20 @@
+{"wall_s": 0.171, "case": "zones-check", "field_relerr_lmax40": 0.0002466109838856827, "band_sum_identity_err": 2.5691254679216513e-15, "tensor_iso_vs_hand_err": 4.440892098500626e-16}
+{"wall_s": 0.703, "case": "zones-source-check", "source_lmax": 64, "source_vec_vs_block_err": 0.0, "sum_of_zone_sources_vs_truncated_E_err": 2.2304635839935828e-15, "rect_at_lmax_vs_square_err": 3.621145174971458e-16, "tail_correction_rel": 0.0018958100362908756, "source_lmax_halfway_change_rel": 1.532864922593626e-06}
+{"wall_s": 4.711, "case": "zones-built", "blocks": 25, "sizes": [1168, 1152, 1104, 1056, 1008, 960, 912, 864, 816, 768, 720, 672, 624, 576, 528, 480, 432, 384, 336, 288, 240, 192, 144, 96, 48], "source_lmax": 64, "seconds": 4.0}
+/workspace/jobs/20261106T173102Z-srcfix-opt4/research/3d/sphere_bound.py:220: ComplexWarning: Casting complex values to real discards the imaginary part
+  un = float(b["u"] @ b["u"])
+{"wall_s": 5.379, "case": "zones-reference", "eta_global": 61.474440828461994, "eta_shells": 18.938440420545053, "radial_zones": 16}
+{"wall_s": 9.821, "case": "zones-eval", "lam": "runs/20261106T064507Z-x3d-lam-transfer2/lam-diag-l24-n16-b4.npy", "lmax": 24, "nrad": 16, "source_lmax": 64, "weights": "diag", "eta_at_lam": 2502.731876425445, "feasible": true, "qmin_min": 3.091733849096308e-17, "theta_feasible": 1.0, "eta_at_theta": 2502.731876425445, "eta_shells": 18.938440420545053}
+{"wall_s": 66.252, "case": "zones-repair", "qmin_before": 3.091733849096308e-17, "alpha": 1.0686562745831907e-09, "qmin_after": 1.0006406840290203e-09}
+Traceback (most recent call last):
+  File "/workspace/jobs/20261106T173102Z-srcfix-opt4/research/3d/sphere_zones.py", line 754, in <module>
+    main()
+  File "/workspace/jobs/20261106T173102Z-srcfix-opt4/research/3d/sphere_zones.py", line 742, in main
+    eta, lam, hist = zones_dual(blocks_m, Os, rz, na, nr, a.chi, a.objective, start, iters=a.iters, log=emit,
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/jobs/20261106T173102Z-srcfix-opt4/research/3d/sphere_zones.py", line 550, in zones_dual
+    step, status = qp_step(H, gr, wv, wg, rho)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/jobs/20261106T173102Z-srcfix-opt4/research/3d/sphere_zones.py", line 418, in qp_step
+    import clarabel
+ModuleNotFoundError: No module named 'clarabel'

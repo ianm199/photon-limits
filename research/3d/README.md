@@ -207,7 +207,9 @@ radiated power:
 | … 4 bands, r̂r̂/θ̂θ̂/φ̂φ̂ weights | | 15.82 | |
 | … the same at l_max 24, 32 cells, 16 radial zones | | 16.14 (shells 19.18) | |
 | … 8 bands (the 4 bands plus pole cuts at 7°, 14°, 21°, 30°), r̂r̂/θ̂θ̂/φ̂φ̂, l_max 24 | | 15.843 | |
-| Candidate design score (not a validated floor): greedy axisymmetric zone unions, 11 bands | | 3.38 | |
+| … 4 bands, r̂r̂/θ̂θ̂/φ̂φ̂, l_max 24, corrected zone sources | | 15.834 (shells 18.94) | |
+| … 8 bands, r̂r̂/θ̂θ̂/φ̂φ̂, l_max 24, corrected zone sources | | 15.815 | |
+| Greedy axisymmetric zone union, 11 bands (not a physical design: residual about 1) | | 3.38 at l_max 16; 2.97 at l_max 48 | |
 
   - **The zone rows are l_max 16 estimates, not yet bounds on the ball.** The l ≤ l_max model
     restricts P, so its dual value can rise as l_max grows; at l_max 16 the polar resolution is
@@ -236,13 +238,33 @@ radiated power:
     - **The zone source term is wrong.** `block` truncates E at l_max (`sphere_zones.py:191-197`)
       and the constraints apply the band weights to that truncated E (line 315). A physical
       constraint needs S†A_z E_physical; the missing piece S†A_z(I − SS†)E is nonzero because
-      bands mix l. It vanishes for global and shell weights, so the anchors stand. Its effect on
-      the zone values is unmeasured. Fix: rectangular overlaps against a separately converged
-      source, or the analytic dipole field.
-    - **3.38 is a candidate design score, not a floor.** `sphere_design.py` solves
-      P = χΠ_W(E + GP) with a compressed indicator; Π_W² ≠ Π_W in a truncated basis, so the
-      global residual χ*F†(Π_W² − Π_W)F is generally nonzero. The docstring's feasibility claim is
-      wrong. Fix: a consistent Maxwell solve of the saved mask.
+      bands mix l. It vanishes for global and shell weights, so the anchors stand.
+      **Fixed and measured** (`runs/20261106T1730*-x3d-srcfix-*`): the zone sources now come from
+      an incident-field expansion to l = 64. The tail changes them by 0.19% (4 bands) and 0.30%
+      (8 bands); l = 96 changes them by 1e-8 more. Re-optimized, 4 bands read 15.834 (was 15.855)
+      and 8 bands 15.815 (was 15.843). Gates: zone sources summed over all zones equal the
+      truncated E to 2e-15, and `--source-lmax 24` reproduces 15.85542605768 exactly.
+    - **The old multipliers alone are useless under the corrected source.** Evaluated without
+      re-optimizing, the saved 4-band set reads 2,503 and the 8-band set 18,417 or infeasible.
+      The dual matrix's smallest eigenvalue at those points is about 3e-17. A 0.2% change in the
+      linear term then lands on a near-null direction, and r†Q⁻¹r blows up. A verified incumbent
+      therefore needs a point backed off the wall, with its value stated at that margin.
+    - **3.38 is not a physical design.** `sphere_design.py` solves P = χΠ_W(E + GP) with a
+      compressed indicator; Π_W² ≠ Π_W in a truncated basis, so P need not satisfy the material
+      equation. `--check-trace` on the saved mask (`runs/20261106T173106Z-x3d-srcfix-design`):
+
+      | Basis (l_max × cells) | η | \|residual\| | Filled ball vs Mie | Filled ball residual |
+      |---|---:|---:|---:|---:|
+      | 16 × 16 | 3.372 | 1.00 | 7.1% | 5e-15 |
+      | 24 × 32 | 3.369 | 0.91 | 1.7% | 2e-15 |
+      | 32 × 32 | 3.181 | 0.87 | 1.7% | 4e-15 |
+      | 48 × 64 | 2.967 | 0.57 | 0.43% | 1e-14 |
+
+      The residual is P†(UP − E)/P†UP and is zero for a physical solution. The filled ball passes
+      it to 1e-14 and converges to Mie, so the test works; the mask fails it at every basis, and
+      its score falls with refinement. The source correction moves η by 0.1%. There is no
+      validated design floor yet. Layered spheres (radial-only masks) are diagonal in l, so their
+      indicator is exact and they give a physical floor at once.
     - **Floating-point Cholesky is not a certificate** for the near-singular matrices at the
       optimum. Values are candidate duals until a bounded-arithmetic check passes.
     - **Restriction runs the wrong way for a proof.** Restricting P lowers the optimized dual for
@@ -418,6 +440,6 @@ Predictions are written before the run that tests them.
 | C8 | Full 3×3 voxel constraints tighten the bound by more than 1% of the excess (η − 1) over per-component | 0.5 | Tightening under 1% of the excess | Confirmed at Lc = 3, λ/12 (`runs/20261105T1840Z-x3d-x2-sweep`). χ = 5 + 0.1i: certified 2.1918 / 2.0841 / 1.9608 (traced / per component / full), 11.4% of the excess. χ = 12 + 0.1i: 4.6722 / 3.7266 / 2.7985, 34% of the excess. χ = 5 + 0.01i: 2.1936 / 2.0864 / 1.9627. Part of the gain is the smaller design space (see Audit 1) |
 | C10 | The 2008.08168 R = 0.3λ global bound is about 62, and our voxel grid overshoots it (H2), rather than the paper truncating l (H1) | 0.5 → 0.97 | A converged spherical-wave global bound far above 62 | **Confirmed**: 63.33 three ways (ours, Codex, the authors' emdb-sphere code); l_max 24 → 32 moves it 0.005. Voxel global 85–171 is grid error |
 | C11 | The 57% certificate inflation at Im χ = 0.01 is intrinsic to low loss | 0.5 | Certificates near the raw dual with a different margin setting | **Refuted**: `--margin tight` certifies 15.31 and 21.61 against raw 15.3 and 21.6; the default `file` margin caused it |
-| C12 | Constraints local in polar angle tighten the continuum bound well below radial shells at R = 0.3λ | 0.6 | The angular gain shrinking toward zero as l_max or the radial basis is refined | **Holds so far**: 4 bands, r̂r̂/θ̂θ̂/φ̂φ̂ weights, 15.82 / 15.86 / 15.86 at l_max 16 / 24 / 32, 16.14 with a 32-cell radial basis (shells 19.18), and 15.843 with pole cuts added: about 16% below per-cell shells, 22% below the 8-shell 20.8. Values are SQP iterates in the l ≤ l_max model: candidate duals (floating-point Cholesky only), built on the uncorrected source (C13), not a continuum certificate |
-| C13 | The zone source term is consistent with the physical dipole field | implicit, never stated | S†A_z(I − SS†)E nonzero for band weights | **Refuted** by code reading (independent review, 6 Nov): constraints use the l ≤ l_max source; the band-mixed tail is missing. Effect on the zone values unmeasured |
-| C14 | 3.38 is a design floor for the ball | 0.7 | A nonzero global residual for the compressed-mask solution | **Refuted as stated**: the compressed indicator is not idempotent, so the design need not satisfy the model's constraints. 3.38 is a candidate score until a consistent Maxwell solve of the mask |
+| C12 | Constraints local in polar angle tighten the continuum bound well below radial shells at R = 0.3λ | 0.6 | The angular gain shrinking toward zero as l_max or the radial basis is refined | **Holds so far**: 4 bands, r̂r̂/θ̂θ̂/φ̂φ̂ weights, 15.82 / 15.86 / 15.86 at l_max 16 / 24 / 32, 16.14 with a 32-cell radial basis (shells 19.18), and 15.843 with pole cuts added: about 16% below per-cell shells, 22% below the 8-shell 20.8. Values are SQP iterates in the l ≤ l_max model: candidate duals (floating-point Cholesky only), not a continuum certificate. With corrected zone sources (C13): 15.834 (4 bands) and 15.815 (8 bands) |
+| C13 | The zone source term is consistent with the physical dipole field | implicit, never stated | S†A_z(I − SS†)E nonzero for band weights | **Refuted** by code reading (independent review, 6 Nov): constraints use the l ≤ l_max source; the band-mixed tail was missing. Fixed with a source expansion to l = 64; re-optimized values drop 0.13–0.18% (15.855 → 15.834, 15.843 → 15.815) |
+| C14 | 3.38 is a design floor for the ball | 0.7 | A nonzero global residual for the compressed-mask solution | **Refuted as stated**: the compressed indicator is not idempotent, so the design need not satisfy the model's constraints. **Measured**: the mask's residual is 0.57–1.00 at every basis up to l_max 48 × 64 cells, against 1e-14 for the filled ball, and its score falls to 2.97. No validated design floor exists yet |

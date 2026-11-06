@@ -1,0 +1,6 @@
+{"wall_s": 0.286, "case": "zones-check", "field_relerr_lmax40": 0.0002466109838856827, "band_sum_identity_err": 2.312386393477084e-15, "tensor_iso_vs_hand_err": 4.440892098500626e-16}
+{"wall_s": 0.941, "case": "zones-source-check", "source_lmax": 64, "source_vec_vs_block_err": 0.0, "sum_of_zone_sources_vs_truncated_E_err": 1.7888954582248543e-15, "rect_at_lmax_vs_square_err": 3.84226044682828e-16, "tail_correction_rel": 0.0030182456228003765, "source_lmax_halfway_change_rel": 4.993522476981991e-06}
+{"wall_s": 5.18, "case": "zones-built", "blocks": 25, "sizes": [1168, 1152, 1104, 1056, 1008, 960, 912, 864, 816, 768, 720, 672, 624, 576, 528, 480, 432, 384, 336, 288, 240, 192, 144, 96, 48], "source_lmax": 64, "seconds": 4.2}
+{"wall_s": 5.846, "case": "zones-reference", "eta_global": 61.474440828461994, "eta_shells": 18.938440420545053, "radial_zones": 16}
+{"wall_s": 11.812, "case": "zones-eval", "lam": "runs/20261106T075948Z-x3d-zones-union/lam-diag-l24-n16-b8.npy", "lmax": 24, "nrad": 16, "source_lmax": 64, "weights": "diag", "eta_at_lam": 18417.291468590498, "feasible": true, "qmin_min": -4.759241426805788e-18, "theta_feasible": 1.0, "eta_at_theta": 18417.291468590498, "eta_shells": 18.938440420545053}
+{"wall_s": 85.264, "case": "zones-repair", "qmin_before": -4.759241426805788e-18, "alpha": 1.0686562745831907e-09, "qmin_after": 1.0008277115540808e-09}
