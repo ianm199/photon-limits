@@ -1,0 +1,7 @@
+{"wall_s": 0.104, "case": "zones-check", "field_relerr_lmax40": 0.0002466109838856827, "band_sum_identity_err": 6.912873051767576e-15, "tensor_iso_vs_hand_err": 3.3306690738754696e-16}
+{"wall_s": 1.904, "case": "zones-built", "blocks": 17, "sizes": [784, 768, 720, 672, 624, 576, 528, 480, 432, 384, 336, 288, 240, 192, 144, 96, 48], "seconds": 1.8}
+/workspace/jobs/20261106T080055Z-zones-ipm/research/3d/sphere_bound.py:220: ComplexWarning: Casting complex values to real discards the imaginary part
+  un = float(b["u"] @ b["u"])
+{"wall_s": 2.359, "case": "zones-reference", "eta_global": 61.24900587209059, "eta_shells": 18.910885753854334, "radial_zones": 16}
+{"wall_s": 14.29, "case": "zones-ipm-fdcheck", "grad_relerr": 1.26290457422541e-08, "hess_relerr": 3.167063730198354e-08}
+{"wall_s": 156.957, "case": "zones-ipm-stage", "it": 27, "mu": 0.0001224759693234024, "eta": 16.572244003342234, "gap_bound": 0.8955442876927183, "newton_decrement": -0.004487841461056519, "step": 4.76837158203125e-07}

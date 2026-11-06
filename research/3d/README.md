@@ -205,6 +205,8 @@ radiated power:
 | Radial cell × 4 polar bands, identity weight (l_max 16, 16 cells) | | 18.40 (shells 18.91 at that size) | |
 | … 11 pole-refined bands, identity weight | | 16.35 | |
 | … 4 bands, r̂r̂/θ̂θ̂/φ̂φ̂ weights | | 15.82 | |
+| … the same at l_max 24, 32 cells, 16 radial zones | | 16.14 (shells 19.18) | |
+| … 8 bands (the 4 bands plus pole cuts at 7°, 14°, 21°, 30°), r̂r̂/θ̂θ̂/φ̂φ̂, l_max 24 | | 15.843 | |
 | Design floor: greedy axisymmetric zone unions, 11 bands | | 3.38 | |
 
   - **The zone rows are l_max 16 estimates, not yet bounds on the ball.** The l ≤ l_max model
@@ -215,9 +217,19 @@ radiated power:
     near converged); 7 pole bands with the identity weight read 16.65 (16) and 16.69 (24). Shells at
     the same 16 cells: 18.94. The saved l_max 16 multipliers alone are infeasible at higher l_max
     by about 2e-6 relative (they sit on the wall), so the transfer needs the re-optimization.
-  - Pending before any claim: radial basis refinement at fixed zones (32 cells, 16 radial zones),
-    the solver upgrade (exact barrier Hessian with block generation, `codex-zone-solver-2026-11-06.md`),
-    and the source-tail term (constraints use the l ≤ l_max incident field; 3.4% of its amplitude
+  - **Radial basis refinement holds the gain.** 32 cells with 16 radial zones read 16.14 against
+    shells 19.18 at the same basis (`runs/20261106T065330Z-x3d-zones-conv2`).
+  - **Finer angular zones add little once the weights are pointwise.** Adding pole cuts to the 4
+    bands moves 15.855 to 15.843 (`runs/20261106T075948Z-x3d-zones-union`). On 7 pole bands,
+    the r̂θ̂ weights move 16.681 to 16.675 (`runs/20261106T070610Z-x3d-zones-chain2`).
+  - **The SQP solver fails from a cold start on large sets.** One radial zone per cell at 32 cells
+    stalled at 16.290 with a 4e-9 trust region after 114 iterations
+    (`runs/20261106T083457Z-x3d-zones-rz32`, killed). Its constraints contain the 16-zone set,
+    whose value is 16.14, so the optimum is at most 16.14. Every SQP value is a valid dual value;
+    none is known to be optimal.
+  - Pending before any claim: an optimality-certified solver (the exact-barrier IPM passes
+    finite-difference checks but does not center: 16.557 where SQP reaches 15.818;
+    `codex-zone-solver-2026-11-06.md`), and the source-tail term (constraints use the l ≤ l_max incident field; 3.4% of its amplitude
     lies beyond l = 16, 0.46% beyond 24).
   - A "full" 3×3 run gave 13.45 and is withdrawn: weights mixing φ̂ with r̂ or θ̂ flip sign between
     the m = 1 and m = −1 blocks, and only m ≥ 0 was built. The mirror symmetry of the x dipole
@@ -380,4 +392,4 @@ Predictions are written before the run that tests them.
 | C8 | Full 3×3 voxel constraints tighten the bound by more than 1% of the excess (η − 1) over per-component | 0.5 | Tightening under 1% of the excess | Confirmed at Lc = 3, λ/12 (`runs/20261105T1840Z-x3d-x2-sweep`). χ = 5 + 0.1i: certified 2.1918 / 2.0841 / 1.9608 (traced / per component / full), 11.4% of the excess. χ = 12 + 0.1i: 4.6722 / 3.7266 / 2.7985, 34% of the excess. χ = 5 + 0.01i: 2.1936 / 2.0864 / 1.9627. Part of the gain is the smaller design space (see Audit 1) |
 | C10 | The 2008.08168 R = 0.3λ global bound is about 62, and our voxel grid overshoots it (H2), rather than the paper truncating l (H1) | 0.5 → 0.97 | A converged spherical-wave global bound far above 62 | **Confirmed**: 63.33 three ways (ours, Codex, the authors' emdb-sphere code); l_max 24 → 32 moves it 0.005. Voxel global 85–171 is grid error |
 | C11 | The 57% certificate inflation at Im χ = 0.01 is intrinsic to low loss | 0.5 | Certificates near the raw dual with a different margin setting | **Refuted**: `--margin tight` certifies 15.31 and 21.61 against raw 15.3 and 21.6; the default `file` margin caused it |
-| C12 | Constraints local in polar angle tighten the continuum bound well below radial shells at R = 0.3λ | 0.6 | The angular gain shrinking toward zero as l_max or the radial basis is refined | **Holds so far**: 4 bands, r̂r̂/θ̂θ̂/φ̂φ̂ weights, 15.82 / 15.86 / 15.86 at l_max 16 / 24 / 32, and 16.14 with a 32-cell radial basis (shells 19.18): about 16% below per-cell shells, 22% below the 8-shell 20.8. Values are SQP iterates (valid, optimality unproven) in the l ≤ l_max model, not a continuum certificate |
+| C12 | Constraints local in polar angle tighten the continuum bound well below radial shells at R = 0.3λ | 0.6 | The angular gain shrinking toward zero as l_max or the radial basis is refined | **Holds so far**: 4 bands, r̂r̂/θ̂θ̂/φ̂φ̂ weights, 15.82 / 15.86 / 15.86 at l_max 16 / 24 / 32, 16.14 with a 32-cell radial basis (shells 19.18), and 15.843 with pole cuts added: about 16% below per-cell shells, 22% below the 8-shell 20.8. Values are SQP iterates (valid, optimality unproven) in the l ≤ l_max model, not a continuum certificate |

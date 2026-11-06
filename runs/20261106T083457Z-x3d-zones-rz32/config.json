@@ -1,0 +1,1 @@
+{"label":"zones-rz32","cmd":"python research/3d/sphere_zones.py --R 0.3 --lmax 24 --nrad 32 --bands 4 --weights diag --iters 150 ","threads":8,"cores":"0-7","predicted_s":5400,"git_head":"414e480","code_sha256_16":"390fc5beacd6ea5c","started":"2026-11-06T08:34:57Z"}

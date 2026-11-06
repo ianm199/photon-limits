@@ -1,0 +1,1 @@
+{"label":"zones-ipm2","cmd":"python research/3d/sphere_zones.py --R 0.3 --lmax 16 --nrad 16 --bands 4 --weights diag --method ipm ","threads":8,"cores":"0-7","predicted_s":1200,"git_head":"414e480","code_sha256_16":"390fc5beacd6ea5c","started":"2026-11-06T08:04:01Z"}

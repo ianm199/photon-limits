@@ -1,0 +1,12 @@
+{"wall_s": 0.105, "case": "zones-check", "field_relerr_lmax40": 0.0002466109838856827, "band_sum_identity_err": 6.912873051767576e-15, "tensor_iso_vs_hand_err": 3.3306690738754696e-16}
+{"wall_s": 1.914, "case": "zones-built", "blocks": 17, "sizes": [784, 768, 720, 672, 624, 576, 528, 480, 432, 384, 336, 288, 240, 192, 144, 96, 48], "seconds": 1.8}
+/workspace/jobs/20261106T080401Z-zones-ipm2/research/3d/sphere_bound.py:220: ComplexWarning: Casting complex values to real discards the imaginary part
+  un = float(b["u"] @ b["u"])
+{"wall_s": 2.373, "case": "zones-reference", "eta_global": 61.24900587209059, "eta_shells": 18.910885753854334, "radial_zones": 16}
+{"wall_s": 13.912, "case": "zones-ipm-fdcheck", "grad_relerr": 1.26290457422541e-08, "hess_relerr": 3.167063730198354e-08}
+{"wall_s": 311.575, "case": "zones-ipm-stage", "it": 60, "mu": 0.0001224759693234024, "eta": 16.56503310148174, "gap_bound": 0.8955442876927183, "newton_decrement": 0.000265478040462952, "step": 1.0}
+{"wall_s": 599.599, "case": "zones-ipm-stage", "it": 120, "mu": 3.6742790797020716e-05, "eta": 16.559505932877357, "gap_bound": 0.2686632863078155, "newton_decrement": 0.00010578115779735775, "step": 1.0}
+{"wall_s": 891.244, "case": "zones-ipm-stage", "it": 180, "mu": 1.1022837239106215e-05, "eta": 16.55806908984841, "gap_bound": 0.08059898589234464, "newton_decrement": 3.4616375666041144e-05, "step": 1.0}
+{"wall_s": 1183.183, "case": "zones-ipm-stage", "it": 240, "mu": 3.3068511717318645e-06, "eta": 16.557682830837777, "gap_bound": 0.02417969576770339, "newton_decrement": 1.2988244772083046e-05, "step": 1.0}
+{"wall_s": 1471.332, "case": "zones-ipm-stage", "it": 300, "mu": 9.920553515195593e-07, "eta": 16.557510483193976, "gap_bound": 0.007253908730311018, "newton_decrement": 7.064116358368455e-06, "step": 0.5}
+{"wall_s": 1760.302, "case": "zones-ipm-stage", "it": 360, "mu": 2.976166054558678e-07, "eta": 16.55743818191525, "gap_bound": 0.0021761726190933054, "newton_decrement": 3.1085375914591262e-06, "step": 0.5}

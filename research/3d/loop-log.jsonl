@@ -246,3 +246,4 @@
 {"t":"2026-11-06T08:04:02Z","event":"bg-start","label":"zones-ipm2","seconds":0,"code":"390fc5beacd6ea5c","threads":8,"cores":"0-7","status":"started","cmd":"python research/3d/sphere_zones.py --R 0.3 --lmax 16 --nrad 16 --bands 4 --weights diag --method ipm "}
 {"t":"2026-11-06T08:34:57Z","event":"push","label":"-","seconds":0.42,"code":"390fc5beacd6ea5c","threads":8,"cores":"0-7","status":"","cmd":""}
 {"t":"2026-11-06T08:34:59Z","event":"bg-start","label":"zones-rz32","seconds":0,"code":"390fc5beacd6ea5c","threads":8,"cores":"0-7","status":"started","cmd":"python research/3d/sphere_zones.py --R 0.3 --lmax 24 --nrad 32 --bands 4 --weights diag --iters 150 "}
+{"t":"2026-11-06T11:06:50Z","event":"pull","label":"-","seconds":0.46,"code":"","threads":32,"cores":"","status":"","cmd":""}
