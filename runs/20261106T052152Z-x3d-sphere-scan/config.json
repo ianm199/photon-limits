@@ -1,0 +1,1 @@
+{"label":"sphere-scan","cmd":"nice -n 10 python research/3d/sphere_scan.py --R 0.2 --lmax 16 --nrad 32 ","threads":1,"cores":"","predicted_s":120,"git_head":"81bdbf9","code_sha256_16":"bfb7f28d74cf9574","started":"2026-11-06T05:21:52Z"}

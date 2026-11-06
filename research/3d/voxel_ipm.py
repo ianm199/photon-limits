@@ -163,15 +163,19 @@ def fast_direction(G, E, chi):
     """build_g4.best_direction for large n, in complex Hermitian form with Lanczos: theta maximizes
     lambda_min of the P block of -(cos t Herm(-i K) + sin t Herm(K)), then kappa minimizes
     kappa / lambda_min of the full form plus kappa e_s e_s^H."""
-    import scipy.sparse.linalg as spla
+    import scipy.linalg as sla
     N = G.shape[0]
     KP = -G + np.eye(N) / chi
     Hre, Him = 0.5 * (KP + KP.conj().T), 0.5 * (-1j * KP + (-1j * KP).conj().T)
+    t0, calls = time.perf_counter(), [0]
+
     def lmin(B):
-        # Dense below a few thousand: ARPACK can stall on small dense matrices.
-        if B.shape[0] <= 3000:
-            return float(np.linalg.eigvalsh(B)[0])
-        return float(spla.eigsh(B, k=1, which="SA", tol=1e-8, return_eigenvectors=False)[0])
+        # Dense at every size: ARPACK's smallest-algebraic mode does not converge on these spectra.
+        v = float(sla.eigh(B, eigvals_only=True, subset_by_index=[0, 0], driver="evr", check_finite=False)[0])
+        calls[0] += 1
+        print(json.dumps({"case": "direction-progress", "calls": calls[0], "calls_total": 46, "n": B.shape[0],
+                          "lmin": v, "seconds": round(time.perf_counter() - t0, 1)}), flush=True)
+        return v
     grid = np.linspace(-math.pi, math.pi, 25)[:-1]
     q = [lmin(-(math.cos(t) * Him + math.sin(t) * Hre)) for t in grid]
     th = float(round(grid[int(np.argmax(q))], 4))

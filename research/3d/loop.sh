@@ -54,6 +54,7 @@ pull() {
 
 case "${1:-}" in
   setup)
+    "${SSH[@]}" "sudo mkdir -p /workspace && sudo chown ubuntu /workspace && mkdir -p /workspace/b/runs"
     push
     "${SSH[@]}" "bash /workspace/b/research/3d/pod_setup.sh ${2:-}" ;;
   run|bg)

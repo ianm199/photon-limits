@@ -1,0 +1,36 @@
+{"case": "green-progress", "columns_done": 256, "columns": 2698, "seconds": 38.5}
+{"case": "green-progress", "columns_done": 512, "columns": 2698, "seconds": 51.3}
+{"case": "green-progress", "columns_done": 768, "columns": 2698, "seconds": 64.2}
+{"case": "green-progress", "columns_done": 1024, "columns": 2698, "seconds": 77.0}
+{"case": "green-progress", "columns_done": 1280, "columns": 2698, "seconds": 89.8}
+{"case": "green-progress", "columns_done": 1536, "columns": 2698, "seconds": 102.6}
+{"case": "green-progress", "columns_done": 1792, "columns": 2698, "seconds": 115.4}
+{"case": "green-progress", "columns_done": 2048, "columns": 2698, "seconds": 128.3}
+{"case": "green-progress", "columns_done": 2304, "columns": 2698, "seconds": 141.1}
+{"case": "green-progress", "columns_done": 2560, "columns": 2698, "seconds": 154.1}
+{"case": "green-progress", "columns_done": 2698, "columns": 2698, "seconds": 161.2}
+{"wall_s": 161.308, "case": "ball-build", "name": "ball-R0.3-d0.1-r20-tangential", "R": 0.3, "d": 0.1, "res": 20, "orient": "tangential", "rule": "centroid", "voxels": 899, "complex_unknowns": 2697, "fdfd_unknowns": 405000, "volume_ratio": 0.993613151663986, "build_s": 161.25, "factor_s": 24.018185275999713, "solve_s": 135.65120827000283, "peak_gb": 10.736664772033691, "resid": 3.992392855170399e-15, "threads": "16"}
+{"sets": "global", "objective": "radiative", "voxels": 899, "mc": 1, "iters": 51, "wall_s": 278.41, "eta_dual_raw": 109.71187277257714, "x_rank_1e3": 1, "certificate": null}
+{"sets": "comp", "objective": "radiative", "voxels": 899, "mc": 2697, "iters": 93, "wall_s": 630.22, "eta_dual_raw": 18.181553103159327, "x_rank_1e3": 8, "certificate": null}
+{"sets": "comp", "objective": "total", "voxels": 899, "mc": 2697, "iters": 77, "wall_s": 502.0, "eta_dual_raw": 21.610171656069415, "x_rank_1e3": 8, "certificate": {"certified_physical_bound": 36.26076744354547, "c_nu": 32000.0, "raw_objective": 141.43867090641373, "delta": 1.6320499500300228e-13}}
+{"case": "green-progress", "columns_done": 256, "columns": 4681, "seconds": 63.1}
+{"case": "green-progress", "columns_done": 512, "columns": 4681, "seconds": 82.3}
+{"case": "green-progress", "columns_done": 768, "columns": 4681, "seconds": 101.3}
+{"case": "green-progress", "columns_done": 1024, "columns": 4681, "seconds": 120.4}
+{"case": "green-progress", "columns_done": 1280, "columns": 4681, "seconds": 139.5}
+{"case": "green-progress", "columns_done": 1536, "columns": 4681, "seconds": 158.8}
+{"case": "green-progress", "columns_done": 1792, "columns": 4681, "seconds": 177.7}
+{"case": "green-progress", "columns_done": 2048, "columns": 4681, "seconds": 196.9}
+{"case": "green-progress", "columns_done": 2304, "columns": 4681, "seconds": 215.9}
+{"case": "green-progress", "columns_done": 2560, "columns": 4681, "seconds": 235.0}
+{"case": "green-progress", "columns_done": 2816, "columns": 4681, "seconds": 254.1}
+{"case": "green-progress", "columns_done": 3072, "columns": 4681, "seconds": 273.1}
+{"case": "green-progress", "columns_done": 3328, "columns": 4681, "seconds": 291.9}
+{"case": "green-progress", "columns_done": 3584, "columns": 4681, "seconds": 310.9}
+{"case": "green-progress", "columns_done": 3840, "columns": 4681, "seconds": 329.9}
+{"case": "green-progress", "columns_done": 4096, "columns": 4681, "seconds": 349.1}
+{"case": "green-progress", "columns_done": 4352, "columns": 4681, "seconds": 368.1}
+{"case": "green-progress", "columns_done": 4608, "columns": 4681, "seconds": 387.1}
+{"case": "green-progress", "columns_done": 4681, "columns": 4681, "seconds": 393.5}
+{"wall_s": 393.634, "case": "ball-build", "name": "ball-R0.3-d0.1-r24-tangential", "R": 0.3, "d": 0.1, "res": 24, "orient": "tangential", "rule": "centroid", "voxels": 1560, "complex_unknowns": 4680, "fdfd_unknowns": 544500, "volume_ratio": 0.997788512825347, "build_s": 393.51, "factor_s": 41.5484503100015, "solve_s": 349.79080670699113, "peak_gb": 16.205493927001953, "resid": 6.0452311281786294e-15, "threads": "16"}
+{"sets": "global", "objective": "radiative", "voxels": 1560, "mc": 1, "iters": 44, "wall_s": 712.85, "eta_dual_raw": 170.94733374868616, "x_rank_1e3": 1, "certificate": null}

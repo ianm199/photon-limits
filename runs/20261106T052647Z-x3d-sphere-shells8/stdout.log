@@ -1,0 +1,50 @@
+/workspace/jobs/20261106T052647Z-sphere-shells8/research/3d/sphere_bound.py:220: ComplexWarning: Casting complex values to real discards the imaginary part
+  un = float(b["u"] @ b["u"])
+{"wall_s": 0.993, "case": "sphere-global", "R": 0.3, "cells": 40, "lmax": 24, "eta_bound": 62.964923036878936, "seconds": 0.3}
+{"wall_s": 1.235, "case": "shells-progress", "it": 0, "eta": 49.661222065141125, "newton_decrement": 21.910374614916734, "step": 1.0}
+{"wall_s": 1.236, "case": "shells-progress", "it": 1, "eta": 44.17727617112605, "newton_decrement": 8.776388443215003, "step": 1.0}
+{"wall_s": 1.236, "case": "shells-progress", "it": 2, "eta": 40.62259255728282, "newton_decrement": 5.307744630177974, "step": 1.0}
+{"wall_s": 1.236, "case": "shells-progress", "it": 3, "eta": 37.563408622081255, "newton_decrement": 4.534415503415252, "step": 1.0}
+{"wall_s": 1.236, "case": "shells-progress", "it": 4, "eta": 34.826381510067556, "newton_decrement": 4.044198333187627, "step": 1.0}
+{"wall_s": 1.236, "case": "shells-progress", "it": 5, "eta": 32.335449878201814, "newton_decrement": 3.6743191912203064, "step": 1.0}
+{"wall_s": 1.236, "case": "shells-progress", "it": 6, "eta": 30.056155035897977, "newton_decrement": 3.3590139946363937, "step": 1.0}
+{"wall_s": 1.236, "case": "shells-progress", "it": 7, "eta": 27.97904216861492, "newton_decrement": 3.060377019859387, "step": 1.0}
+{"wall_s": 1.236, "case": "shells-progress", "it": 8, "eta": 26.11374930072386, "newton_decrement": 2.7507324926499965, "step": 1.0}
+{"wall_s": 1.236, "case": "shells-progress", "it": 9, "eta": 24.489011123237066, "newton_decrement": 2.4032680623683373, "step": 1.0}
+{"wall_s": 1.236, "case": "shells-progress", "it": 10, "eta": 23.15371662238293, "newton_decrement": 1.9891255416264892, "step": 1.0}
+{"wall_s": 1.236, "case": "shells-progress", "it": 11, "eta": 22.1576793911363, "newton_decrement": 1.4991998394813701, "step": 1.0}
+{"wall_s": 1.236, "case": "shells-progress", "it": 12, "eta": 21.476194917532723, "newton_decrement": 1.0275711331887671, "step": 1.0}
+{"wall_s": 1.236, "case": "shells-progress", "it": 13, "eta": 21.02910338325908, "newton_decrement": 0.6804993443409921, "step": 1.0}
+{"wall_s": 1.236, "case": "shells-progress", "it": 14, "eta": 20.786944397311373, "newton_decrement": 0.38031619677654827, "step": 1.0}
+{"wall_s": 1.236, "case": "shells-progress", "it": 15, "eta": 20.700294397034217, "newton_decrement": 0.14303030868556968, "step": 1.0}
+{"wall_s": 1.236, "case": "shells-progress", "it": 16, "eta": 20.68478487663941, "newton_decrement": 0.027509778599534813, "step": 1.0}
+{"wall_s": 1.236, "case": "shells-progress", "it": 17, "eta": 20.68403678858665, "newton_decrement": 0.0014445705404161995, "step": 1.0}
+{"wall_s": 1.236, "case": "shells-progress", "it": 18, "eta": 20.68403451869768, "newton_decrement": 4.530274340780073e-06, "step": 1.0}
+{"wall_s": 1.236, "case": "shells-progress", "it": 19, "eta": 20.68403451867514, "newton_decrement": 4.508874642815594e-11, "step": 1.0}
+{"wall_s": 1.236, "case": "shells-progress", "it": 20, "eta": 20.684034518675134, "newton_decrement": 4.475043740226338e-21, "step": 1.0}
+{"wall_s": 1.236, "case": "shells-progress", "it": 20, "eta": 20.684034518675134, "newton_decrement": 4.475043740226338e-21, "step": 1.0}
+{"wall_s": 1.236, "case": "sphere-shells", "R": 0.3, "d": 0.1, "chi": "(10+0.01j)", "orient": "tangential", "objective": "radiative", "cells": 40, "lmax": 24, "shells": 9, "shell_mode": "cuts", "cuts": [0.6, 0.85, 0.87, 0.89, 0.91, 0.93, 0.95, 0.97], "eta_bound": 20.684034518675134, "eta_global": 62.964923036878936, "newton_iters": 21, "last_decrement": 4.475043740226338e-21, "seconds": 0.2}
+{"wall_s": 2.982, "case": "sphere-global", "R": 0.3, "cells": 72, "lmax": 24, "eta_bound": 63.24868887149217, "seconds": 0.5}
+{"wall_s": 4.035, "case": "shells-progress", "it": 0, "eta": 49.90879420498405, "newton_decrement": 22.027856029738857, "step": 1.0}
+{"wall_s": 4.035, "case": "shells-progress", "it": 1, "eta": 44.4791603856753, "newton_decrement": 8.680344979600045, "step": 1.0}
+{"wall_s": 4.035, "case": "shells-progress", "it": 2, "eta": 40.92822061448912, "newton_decrement": 5.299983605878868, "step": 1.0}
+{"wall_s": 4.035, "case": "shells-progress", "it": 3, "eta": 37.863499397665514, "newton_decrement": 4.542435459558168, "step": 1.0}
+{"wall_s": 4.035, "case": "shells-progress", "it": 4, "eta": 35.11801760454652, "newton_decrement": 4.056957277934677, "step": 1.0}
+{"wall_s": 4.035, "case": "shells-progress", "it": 5, "eta": 32.617091121301094, "newton_decrement": 3.6894032053397106, "step": 1.0}
+{"wall_s": 4.035, "case": "shells-progress", "it": 6, "eta": 30.326343906079828, "newton_decrement": 3.3761606997604825, "step": 1.0}
+{"wall_s": 4.035, "case": "shells-progress", "it": 7, "eta": 28.235936757581907, "newton_decrement": 3.080079905713191, "step": 1.0}
+{"wall_s": 4.035, "case": "shells-progress", "it": 8, "eta": 26.35497467181338, "newton_decrement": 2.773730529335174, "step": 1.0}
+{"wall_s": 4.035, "case": "shells-progress", "it": 9, "eta": 24.711843034193326, "newton_decrement": 2.430106214805245, "step": 1.0}
+{"wall_s": 4.035, "case": "shells-progress", "it": 10, "eta": 23.356145903344974, "newton_decrement": 2.019050388430078, "step": 1.0}
+{"wall_s": 4.035, "case": "shells-progress", "it": 11, "eta": 22.34072601491937, "newton_decrement": 1.5281308908512135, "step": 1.0}
+{"wall_s": 4.035, "case": "shells-progress", "it": 12, "eta": 21.642294712102338, "newton_decrement": 1.0523102154958606, "step": 1.0}
+{"wall_s": 4.035, "case": "shells-progress", "it": 13, "eta": 21.179109733281756, "newton_decrement": 0.7042178183981567, "step": 1.0}
+{"wall_s": 4.035, "case": "shells-progress", "it": 14, "eta": 20.925078312357716, "newton_decrement": 0.39853151498547745, "step": 1.0}
+{"wall_s": 4.035, "case": "shells-progress", "it": 15, "eta": 20.833030598390316, "newton_decrement": 0.15179873121503756, "step": 1.0}
+{"wall_s": 4.035, "case": "shells-progress", "it": 16, "eta": 20.816261189556982, "newton_decrement": 0.029681549566275927, "step": 1.0}
+{"wall_s": 4.035, "case": "shells-progress", "it": 17, "eta": 20.81541098882604, "newton_decrement": 0.0016384250103933479, "step": 1.0}
+{"wall_s": 4.035, "case": "shells-progress", "it": 18, "eta": 20.815408083077482, "newton_decrement": 5.797747871946713e-06, "step": 1.0}
+{"wall_s": 4.035, "case": "shells-progress", "it": 19, "eta": 20.815408083040595, "newton_decrement": 7.379430039312605e-11, "step": 1.0}
+{"wall_s": 4.035, "case": "shells-progress", "it": 20, "eta": 20.81540808304056, "newton_decrement": 1.1977588738989111e-20, "step": 1.0}
+{"wall_s": 4.035, "case": "shells-progress", "it": 20, "eta": 20.81540808304056, "newton_decrement": 1.1977588738989111e-20, "step": 1.0}
+{"wall_s": 4.035, "case": "sphere-shells", "R": 0.3, "d": 0.1, "chi": "(10+0.01j)", "orient": "tangential", "objective": "radiative", "cells": 72, "lmax": 24, "shells": 9, "shell_mode": "cuts", "cuts": [0.6, 0.85, 0.87, 0.89, 0.91, 0.93, 0.95, 0.97], "eta_bound": 20.81540808304056, "eta_global": 63.24868887149217, "newton_iters": 21, "last_decrement": 1.1977588738989111e-20, "seconds": 1.1}

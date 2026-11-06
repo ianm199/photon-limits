@@ -1,0 +1,1 @@
+{"label":"sphere-R03","cmd":"nice -n 10 python research/3d/sphere_bound.py --R 0.3 --lmax 8 12 16 24 32 --nrad 32 64 128 ","threads":1,"cores":"","predicted_s":300,"git_head":"81bdbf9","code_sha256_16":"019b3d750445f47d","started":"2026-11-06T05:24:09Z"}

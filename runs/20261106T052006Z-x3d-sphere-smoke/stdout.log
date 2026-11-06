@@ -1,0 +1,5 @@
+{"wall_s": 0.398, "case": "sphere-check", "R": 0.2, "nrad": 32, "lmax": 16, "g_sym_relerr": 0.0, "asym_rank1_relerr": 1.4101481106472525e-15, "eta_ball": 1.3685423745442553, "eta_mie": 1.3731442633923758, "ball_relerr": -0.0033513513261538286}
+/workspace/jobs/20261106T052006Z-sphere-smoke/research/3d/sphere_bound.py:177: ComplexWarning: Casting complex values to real discards the imaginary part
+  un = float(b["u"] @ b["u"])
+{"wall_s": 0.788, "case": "sphere-bound", "R": 0.2, "d": 0.1, "chi": "(10+0.01j)", "orient": "tangential", "objective": "radiative", "nrad": 32, "lmax": 8, "eta_bound": 58.64273317755377, "eta_dense_check": 58.64273317755378, "l1": -0.003324529637634798, "l2": 0.5750271598466481, "nfev": 481, "seconds": 0.4}
+{"wall_s": 1.542, "case": "sphere-bound", "R": 0.2, "d": 0.1, "chi": "(10+0.01j)", "orient": "tangential", "objective": "radiative", "nrad": 32, "lmax": 16, "eta_bound": 60.985166378911245, "eta_dense_check": 60.985166378911266, "l1": -0.0033063977568291384, "l2": 0.5555290733788568, "nfev": 978, "seconds": 0.8}

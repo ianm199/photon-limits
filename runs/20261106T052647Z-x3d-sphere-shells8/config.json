@@ -1,0 +1,1 @@
+{"label":"sphere-shells8","cmd":"nice -n 10 python research/3d/sphere_bound.py --R 0.3 --lmax 24 --nrad 32 64 --shells 0.6 0.85 0.87 0.89 0.91 0.93 0.95 0.97 ","threads":2,"cores":"","predicted_s":300,"git_head":"81bdbf9","code_sha256_16":"9d08a3acc47cafb0","started":"2026-11-06T05:26:47Z"}

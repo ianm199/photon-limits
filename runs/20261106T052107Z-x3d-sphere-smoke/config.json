@@ -1,0 +1,1 @@
+{"label":"sphere-smoke","cmd":"nice -n 10 python research/3d/sphere_bound.py --R 0.2 --lmax 16 --nrad 32 ","threads":1,"cores":"","predicted_s":30,"git_head":"81bdbf9","code_sha256_16":"bcb3f0323b58ac7a","started":"2026-11-06T05:21:07Z"}

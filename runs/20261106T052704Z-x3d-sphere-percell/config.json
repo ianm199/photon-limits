@@ -1,0 +1,1 @@
+{"label":"sphere-percell","cmd":"nice -n 10 python research/3d/sphere_bound.py --R 0.3 --lmax 24 --nrad 16 32 64 128 --per-cell ","threads":2,"cores":"","predicted_s":600,"git_head":"81bdbf9","code_sha256_16":"9d08a3acc47cafb0","started":"2026-11-06T05:27:04Z"}
