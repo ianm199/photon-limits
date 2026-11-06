@@ -8,6 +8,7 @@ The table maps each claude.ai artifact to its source. Snapshot: 2026-11-04.
 | Photonics Bounds Side Project (showcase, the main page) | https://claude.ai/artifact/JTaKfTfB2tgS6M6ew3eN7o | `site/showcase.html` | Republished 2026-11-05 as a new artifact; private until shared. Self-contained HTML; Three.js loads from jsDelivr. |
 | Photonics Bounds Side Project (old showcase) | https://claude.ai/artifact/WSv44Ghp8S1bsRZkaNRK6V | `site/showcase.html` at 2fb8ee0 | Shared as "anyone with link". Published from another account, so this session cannot update it. Stale since 2026-11-04. |
 | Photonics Bounds in 3D (the 3D track) | https://claude.ai/artifact/QDLGBf4qQsvbTngWMXcYp4 | `site/3d.html` | Published 2026-11-05, updated 2026-11-06 with the spherical-wave ball (Results 5 and 6); private until shared. Data from research/3d/README.md; Three.js loads from jsDelivr. |
+| A2 Continuum Review (Codex independent review of the ball work) | https://claude.ai/artifact/H1r72SgSxwd7ZVkBTenz1Q | `docs/review-2026-11-06-a2-continuum.html` | Published 2026-11-06; private until shared. Written by Codex GPT-6 Astra with web search. |
 | How the Bounds Work | https://claude.ai/artifact/XzfSrtRpmqcX8YbjNQ2HaQ | `site/how-bounds-work.html` | Self-contained. |
 | Photonic Bounds Frontier | https://claude.ai/artifact/GwZYr141uoyfUS5uhHHKCn | `site/frontier.html` | Published copy matches the file. |
 | The Bounds Journey | https://claude.ai/artifact/4nTuZ77UCHfHeSTRTAxFiA | `site/journey.html` | Published copy matches the file. |

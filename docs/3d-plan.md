@@ -14,7 +14,7 @@ into devices people build. Each Phase B step reuses Phase A pieces, so the order
 |---|---|---|
 | A0 | A verified 3D builder, the three voxel constraint sets measured, the 2D solvers and certifier carried over, a structured full 3×3 IPM | Done. Certified up to 512 voxels; full 3×3 within 0.03–6% of real designs at χ = 5 |
 | A1 | Reproduce a published 3D bound: 2008.08168 Fig. 2(b), a ball with χ = 10 + 0.01i, dipole at d = 0.1λ, global and 8-shell constraints, radiated-power objective | Done in a spherical-wave basis: global 4.961 (R = 0.2λ) and 63.33 (0.3λ), 8 shells 20.8; matches the paper and the authors' code. The Yee voxel grid overshoots at χ = 10 |
-| A2 | Beat it: a bound on the same ball below their 8-shell value, with our design floor beside it | In progress: zones local in radius and polar angle with pointwise 3×3 weights give about 16 (shells 19.2, paper 20); stable under l_max and radial refinement so far; needs an optimality-certified solver and a continuum (high-l) argument before any claim. Axisymmetric design floor 3.4 |
+| A2 | Beat it: a bound on the same ball below their 8-shell value, with our design floor beside it | In progress: zones local in radius and polar angle with pointwise 3×3 weights give about 16 (shells 19.2, paper 20); stable under l_max and radial refinement so far; needs the source-term fix, a verified incumbent and a continuum argument before any claim (independent review, `docs/review-2026-11-06-a2-continuum.html`). Candidate design score 3.4, not yet validated |
 | A3 | Make A2 publishable: grid refinement, and traced vs per-component vs full 3×3 on the published instance | After A2 |
 | A4 | Scale to the 1λ cube (8,000 voxels): symmetric voxels, the order-8 split, a structured certificate, one GPU run | After A3 |
 | A5 | High-index tightness: constraints beyond the per-voxel block, where χ = 12 is loose by about 2× | Research, open-ended |
@@ -30,9 +30,13 @@ into devices people build. Each Phase B step reuses Phase A pieces, so the order
   solve dominated by n³ products: minutes per iteration on CPU. The per-component set in A2
   has 6,400 rows and is cheap. The full 3×3 set has about 19,000 rows: a 12 GB Schur matrix,
   which needs a 128 GB CPU instance.
-- **One unread threat.** Morrison et al., PR Applied 26, 034051 (2026), describe SDPs with
-  relaxed local Maxwell constraints for "fully three-dimensional" devices. The full text is
-  paywalled. Read it before any public claim.
+- **Coverage gaps.** Morrison et al., PR Applied 26, 034051 (2026), is now read (author copy): its
+  SDPs seed designs on a 2D effective-index slice and give no 3D bound. Chao's 2023 thesis and
+  the untitled manuscript in preparation cited as ref. [21] of 2610.42003 remain unread. Novelty
+  confidence for a computed 3D polar-band bound is 0.65 (`docs/review-2026-11-06-a2-continuum.html`).
+- **Device atlas novelty.** Multiport work already compares bounds with measured programmable
+  microwave systems (2602.14152, 2608.30729). Novelty rests on certified volumetric LDOS ceilings,
+  not on putting a measured device beside a bound.
 
 ### Phase B: applications
 

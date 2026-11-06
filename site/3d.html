@@ -84,7 +84,7 @@ footer { border-top: 1px solid var(--line); padding-top: 14px; color: var(--mute
   <span class="kicker">Side project · 3D track · updated 6 Nov 2026</span>
   <h1>Proving a ceiling for a 3D light source, voxel by voxel</h1>
   <p class="lede">The 2D work proved how much any pattern of material in a square can speed up a nearby light source. The 3D track asks the same question for a cube of voxels, and for the ball from the main published 3D result. This page covers the problem, what changes in 3D, what the literature has done, what two days of CPU runs found, and what comes next.</p>
-  <p class="lede">The newest result: on the published ball, constraints local in both radius and polar angle bring the bound from the paper's 20 down to about 16. No published 3D bound uses angle-local constraints, as far as we can find. The number is not yet a claim. The section on it says why.</p>
+  <p class="lede">The newest result: on the published ball, constraints local in both radius and polar angle bring the computed bound from about 19 for the finest shells, and 20 in the paper, down to about 16. We found no earlier computed 3D bound with polar-band constraints. The number is not yet a claim. An independent review found two defects to fix first, and the section on it says what they are.</p>
 </header>
 
 <section class="beat">
@@ -150,8 +150,8 @@ footer { border-top: 1px solid var(--line); padding-top: 14px; color: var(--mute
     <ul>
       <li><b>3D bounds at wavelength scale use one or two global constraints, or concentric shells.</b> Molesky, Chao and Rodriguez bound a dipole beside a ball with 8 spherical shells (arXiv 2008.08168). Molesky et al. used 2 to 10 shells for dipole screening (2102.10175). Virally et al. reach 64λ³ with two global constraints, uncertified (2510.01128).</li>
       <li><b>One per-voxel 3D bound exists, on 9 voxels.</b> Lee (2608.08492, Aug 2026) bounds plasmonic solar chemistry with one material variable per voxel. It uses a planar substrate Green tensor and an eigenvalue-shifted dual. The paper does not say whether rounding was controlled.</li>
-      <li><b>No published 3D bound constrains angle.</b> Every 3D bound with sub-region constraints uses concentric radial shells. The closest angle-local work is 2D: Amaolo et al. put one constraint on each polar wedge cell (2610.42003, Oct 2026). The Rodriguez group's review (2109.05667) says non-symmetric local constraints "may be anticipated" to tighten the bound near the dipole, with no method or number. Confidence 0.75 that nothing beyond shells is published.</li>
-      <li><b>Two sources are still unread.</b> Morrison et al. (PR Applied 26, 034051, 2026) describe SDPs with relaxed local Maxwell constraints for "fully three-dimensional" devices. The abstract and an APS talk frame it as convex preoptimization for design, but the full text is paywalled. The Gearbox paper also cites a Princeton manuscript in preparation. Both have to be checked before any public claim.</li>
+      <li><b>No published 3D bound constrains angle.</b> Every 3D bound with sub-region constraints uses concentric radial shells. The closest angle-local work is 2D: Amaolo et al. put one constraint on each polar wedge cell (2610.42003, Oct 2026). The Rodriguez group's review (2109.05667) says non-symmetric local constraints "may be anticipated" to tighten the bound near the dipole, with no method or number. The general theory already allows any pointwise 3×3 weight on any region (2102.10175, Eq. 11), so the open part is the computation, not the idea. Confidence 0.65 that no computed 3D polar-band bound is published.</li>
+      <li><b>Two coverage gaps remain.</b> Chao's 2023 Princeton thesis exists but its full text could not be opened. The Gearbox paper also cites an untitled Princeton manuscript in preparation. Morrison et al. (PR Applied 26, 034051, 2026) is now read: its SDPs seed designs on a 2D slice, and it gives no 3D bound.</li>
     </ul>
     <p>The field's own authors say 3D is open:</p>
     <p class="quote">"When will such a method be viable on large two-dimensional 'square' design regions, or on three-dimensional design regions?"<cite>Gertler, Kuang, Christie, Miller, Sci. Adv. 2025</cite></p>
@@ -240,7 +240,8 @@ footer { border-top: 1px solid var(--line); padding-top: 14px; color: var(--mute
     <ul>
       <li>Global bound: <b class="hi">4.961</b> at R = 0.2λ and <b class="hi">63.33</b> at R = 0.3λ. The paper reads about 4.9 and 62.</li>
       <li>8 shells at the paper's radii: <b class="hi">20.82</b>. The paper reads about 20.</li>
-      <li>Three independent computations agree on 63.33: our code, a separate derivation by Codex, and the authors' own code (github.com/PengningChao/emdb-sphere).</li>
+      <li>Two independent codes agree on 63.33: ours and the authors' own (github.com/PengningChao/emdb-sphere, 63.3326 at its tightest setting). A Codex derivation matches too, but it shares our Green function and source, so it is a check of the algebra.</li>
+      <li>The paper's text describes a radial dipole, while the authors' shipped example and our match use a tangential one. The tangential instance is the one reproduced here.</li>
       <li>Raising the harmonic cutoff l<sub>max</sub> from 24 to 32 moves the global bound by 0.005. The filled ball matches Mie theory to 0.1%.</li>
     </ul>
     <p>The lesson for the voxel work: at χ = 10, a grid ceiling bounds the grid problem, which overshoots the ball's own bound by 1.4–2.7×. Per-voxel numbers at high index need a convergence series before they say anything about a real shape.</p>
@@ -257,7 +258,7 @@ footer { border-top: 1px solid var(--line); padding-top: 14px; color: var(--mute
   <figure class="fig" id="fig-zones">
     <div class="fig-bar"><span class="fig-label">Zones on the ball, and the bound each constraint set gives</span><button class="fig-expand" type="button">⛶ expand</button></div>
     <div class="svgwrap"><svg id="zones-svg" class="chart" viewBox="0 0 960 400" role="img" aria-label="Left: a cross-section of the ball with the dipole above its top. Radial rings and polar band cuts divide it into zones; extra cuts crowd near the top pole. Right: a log-axis dot chart of radiated-power bounds at R = 0.3 lambda: global 63.33, 8 shells 20.82, per-cell shells 19.21, zones with one weight 18.40 and 16.35, zones with three weights 15.86 and 15.84, and the best design 3.38."></svg></div>
-    <figcaption>Left: a meridian slice of the ball. The amber dot is the dipole, 0.1λ above the top pole, pointing sideways. Solid cuts are the 4 polar bands at 45° steps. Dashed cuts are the extra pole bands at 7°, 14°, 21° and 30°. Right: radiated-power bounds at R = 0.3λ, log axis. Grey ticks are the paper's values. "One weight" uses the identity; "three weights" uses the radial, polar and azimuthal directions separately. The white dot is the best design found, an axisymmetric pattern of zones. Every teal value is a dual value in the truncated model.</figcaption>
+    <figcaption>Left: a meridian slice of the ball. The amber dot is the dipole, 0.1λ above the top pole, pointing sideways. Solid cuts are the 4 polar bands at 45° steps. Dashed cuts are the extra pole bands at 7°, 14°, 21° and 30°. Right: radiated-power bounds at R = 0.3λ, log axis. Grey ticks are the paper's values. "One weight" uses the identity; "three weights" uses the radial, polar and azimuthal directions separately. The white dot is a candidate design score, not yet validated. Every teal value is a dual value in the truncated model, and the zone values still lack the source correction.</figcaption>
   </figure>
   <div class="col">
     <p>Two refinements test whether the gain is real or an artefact of the truncation:</p>
@@ -275,27 +276,29 @@ footer { border-top: 1px solid var(--line); padding-top: 14px; color: var(--mute
   </div>
   <div class="col">
     <p>The gap to shells holds at about 16% as both cutoffs rise. Finer angles add little once the weights are pointwise: the extra pole bands move 15.855 to 15.843.</p>
-    <p>Three reasons it is not a claim yet:</p>
+    <p>Four reasons it is not a claim yet. The first two are defects an independent Codex review found on 6 Nov; reading the code confirms both.</p>
     <ul>
-      <li><b>The model is truncated.</b> The values bound the problem restricted to harmonics up to l<sub>max</sub> and polarization constant in each radial cell. That is the same kind of truncation the paper's numbers carry, so the comparison is fair, but neither is a proof for the continuous ball.</li>
-      <li><b>The checker has not run.</b> Every accepted iterate passed a positivity check on every block, and any multiplier set that passes gives a valid bound for the model. The independent checker still has to certify them with controlled rounding.</li>
+      <li><b>The zone constraints use a cut-off source.</b> The code truncates the dipole's field at l<sub>max</sub> and then applies the band weights to it. Polar bands mix harmonics, so the correct constraint also needs the weighted part of the omitted high-l field. That term is missing. It vanishes for the global and shell constraints, so the anchors are unaffected. Its size for the zones is unknown until it is computed.</li>
+      <li><b>The model is truncated, and that cuts the wrong way for a proof.</b> The values bound the problem restricted to harmonics up to l<sub>max</sub> and polarization constant in each radial cell. Restricting the polarization can only lower the optimized dual, so refinement can raise it. The paper's code truncates too, but differently, so the agreement on 63.33 is a numerical match. A proof for the continuous ball needs a bound on everything left out.</li>
+      <li><b>The checker has not run.</b> Any multiplier set that keeps the dual matrix positive definite gives a valid bound for the model. Every accepted iterate passed a floating-point Cholesky test, but some matrices sit near singular, and a floating-point test does not certify those. The independent checker still has to run with controlled rounding.</li>
       <li><b>The solver is not proven optimal.</b> That limits how tight the bound is, but does not affect whether it is valid. One run with one zone per radial cell stalled at 16.29 from a cold start. Its constraints contain a set that already reached 16.14, so the solver stalled well short of the optimum.</li>
     </ul>
-    <p>One withdrawn value: a run with weights that mix the azimuthal direction with the others gave 13.45. Those weights flip sign between the m = 1 and m = −1 blocks, and only m ≥ 0 was built, so that value is not a bound. The ball's mirror symmetry zeroes their best multipliers anyway, so nothing is lost by dropping them.</p>
-    <p class="muted">The best design found reaches 3.38, so the bracket on this ball is still wide: 3.38 to about 16. Part of that gap is the design search, which only tried axisymmetric zone patterns.</p>
+    <p>One withdrawn value: a run with weights that mix the azimuthal direction with the others gave 13.45. Those weights flip sign between the m = 1 and m = −1 blocks, and only m ≥ 0 was built, so that value is not a bound. The ball's mirror symmetry lets their multipliers be set to zero at an optimum, so the φ-independent weights lose nothing by dropping them. Weights that vary with φ remain untried.</p>
+    <p class="muted">The 3.38 design value is a candidate, not a floor. The design search solves with a compressed material indicator that is only exact as l<sub>max</sub> grows, so the design is not guaranteed to satisfy even the model's own constraints. It needs a separate Maxwell solve of the same pattern before it counts.</p>
   </div>
 </section>
 
 <section class="beat">
   <div class="col">
     <h2>What we are pushing toward</h2>
-    <p><b>Next: make the ball result defensible.</b> Ranked:</p>
+    <p><b>Next: make the ball result defensible.</b> Ranked after the Codex review:</p>
   </div>
   <ol class="road">
-    <li><b>A convergence series.</b><span>Add 64 radial cells, warm-started from the 32-cell multipliers, so the zone bound has a full series in both cutoffs at the paper's standard of evidence.</span></li>
-    <li><b>Certify the best multipliers.</b><span>Run the 15.843 and 16.14 multiplier sets through the independent checker with its tight margin.</span></li>
-    <li><b>Move the dipole closer.</b><span>Sweep d = 0.1, 0.05 and 0.025λ with pole-refined bands. Published radiated-power bounds grow as d<sup>−3</sup> as the dipole approaches, which the literature calls an artefact of the bound. If angle-local zones break that trend, it is a much bigger result than 16 against 20.</span></li>
-    <li><b>A continuum certificate (optional).</b><span>Bound what the truncation leaves out: harmonics above l<sub>max</sub>, and the incident field's own tail (0.46% of its amplitude lies beyond l = 24). This would go beyond what the paper offers.</span></li>
+    <li><b>Fix the source term and check the design.</b><span>Build each zone's source term from the full dipole field, resolved separately from the polarization basis. Re-solve the 3.38 pattern with a consistent Maxwell solver. Both checks are cheap and need no new optimization.</span></li>
+    <li><b>Certify a corrected incumbent.</b><span>Take the best corrected multiplier set and verify every block, the unexcited ones too, with outward rounding. A new solver is only worth building if this verified value is too loose.</span></li>
+    <li><b>The continuum argument.</b><span>Prove positivity on everything the model leaves out: higher harmonics, finer radial structure, and their coupling to the kept modes. A cheap first test is a pointwise high-frequency check inside each zone: one negative direction rules out the multipliers. A paper limited to the finite model can defer this, but a claim about the real ball needs it.</span></li>
+    <li><b>A controlled convergence series.</b><span>Hold the zones fixed and refine the basis from 16 to 32 to 64 radial cells. Then add constraint families one at a time: scalar shells, shells with three weights, scalar bands, bands with three weights. That shows how much of the gain comes from angle and how much from the weights.</span></li>
+    <li><b>Move the dipole closer.</b><span>Sweep d = 0.1, 0.05 and 0.025λ. Published radiated-power bounds grow as d<sup>−3</sup>, and the Rodriguez review expects localized constraints to help near the dipole. Nobody has shown whether they do. The hot spot shrinks with d, so each point needs its harmonic and radial cutoffs refined until they stop mattering. Otherwise the cutoff alone can fake a flattening.</span></li>
   </ol>
   <div class="col">
     <p><b>Later: the 1λ cube.</b> The end goal is a certified per-voxel ceiling for a source beside a 1λ cube at λ/20. That is 8,000 voxels, about 15 times the 512 solved today, and 900 times Lee's 9. Result 5 adds a condition: the cube needs a material where the grid converges, or its own grid series. Four things stand in the way, ranked:</p>
@@ -313,7 +316,7 @@ footer { border-top: 1px solid var(--line); padding-top: 14px; color: var(--mute
     <h2>How the work runs</h2>
     <p>Every run goes to one AWS CPU instance, never the desktop. Each run directory holds the exact code it ran, its command, thread count, predicted time and exit code. Every claim goes into a ledger with a confidence and a falsifier before the run that tests it.</p>
     <p>An Opus subagent audits the loop after each round. The first audit found every job running 32 threads on 32 cores at once. The second found a test claim with no valid case behind it, and the withdrawn verdict is in the ledger. A later stall came from orphaned processes, now prevented by giving each job its own process group. A third audit caught the spherical zone values being read as bounds on the ball before the harmonic cutoff was tested.</p>
-    <p>Codex (GPT-6 Astra) derived the spherical-wave global bound independently and designed the zone solver. Three literature subagents checked the global formulation, the certificate costs and the prior art on local constraints. Spend so far on the 3D track: about $24 of CPU time across two instance sessions.</p>
+    <p>Codex (GPT-6 Astra) derived the spherical-wave global bound independently and designed the zone solver. Three literature subagents checked the global formulation, the certificate costs and the prior art on local constraints. Codex then reviewed the whole ball thread independently, with its own literature search. It verified all 92 cited arXiv IDs, found the two defects above, and corrected two misreadings in our notes. One was the claim that strong duality fails above R ≈ 0.3λ: the published paper reports strong duality in all its examples. Spend so far on the 3D track: about $24 of CPU time across two instance sessions.</p>
   </div>
 </section>
 
@@ -335,7 +338,7 @@ footer { border-top: 1px solid var(--line); padding-top: 14px; color: var(--mute
 
 <footer>
   <span>Source: <span class="mono">~/research-notes/2026-11-photonics-agents/bounds</span>, files <span class="mono">research/3d/README.md</span> (results, claim ledger, audits), <span class="mono">research/3d/sphere_bound.py</span> and <span class="mono">sphere_zones.py</span> (the ball), <span class="mono">docs/3d-plan.md</span> and <span class="mono">docs/lit-review/</span>.</span>
-  <span>The main project page: <a href="https://claude.ai/artifact/JTaKfTfB2tgS6M6ew3eN7o">Photonics Bounds Side Project</a>.</span>
+  <span>The main project page: <a href="https://claude.ai/artifact/JTaKfTfB2tgS6M6ew3eN7o">Photonics Bounds Side Project</a>. The independent review of the ball work: <a href="https://claude.ai/artifact/H1r72SgSxwd7ZVkBTenz1Q">A2 Continuum Review</a>.</span>
 </footer>
 
 </div>
@@ -609,7 +612,7 @@ footer { border-top: 1px solid var(--line); padding-top: 14px; color: var(--mute
       { lab: '11 bands, one weight', v: 16.35 },
       { lab: '4 bands, three weights', v: 15.855, best: true },
       { lab: '8 bands, three weights', v: 15.843, best: true },
-      { lab: 'Best design found', v: 3.38, design: true },
+      { lab: 'Candidate design', v: 3.38, design: true },
     ];
     txt(s, 360, 30, 'Radiated-power bound at R = 0.3λ', { fill: C.fg, 'font-family': 'Fraunces, Georgia, serif', 'font-size': 17, 'font-weight': 600 });
     const yb = top + rowh * rows.length - 14;

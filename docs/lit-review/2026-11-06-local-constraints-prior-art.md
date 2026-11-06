@@ -94,3 +94,13 @@ Confidence is 0 to 1 that the claim is correct as stated.
 2. Test polarization-resolved shell constraints (finding 6) in the current code before building θ bands. It needs no basis change.
 3. Pick θ-band edges from the gap: the first band should end near d/(R + d) ≈ 0.25 rad (finding 7), then refine.
 4. Ask the Princeton group for ref. [21] of 2610.42003 and for Chao's thesis. Reading only, so I sent nothing.
+
+## Corrections from the independent review (6 Nov)
+
+Codex (GPT-6 Astra) re-searched the literature independently: `docs/review-2026-11-06-a2-continuum.html`, section 03.
+
+- **Finding 8 is wrong.** A statement that strong duality holds below R ≈ 0.3λ does not imply it fails above. The published PRR version of 2008.08168 reports strong duality in all its examples (Fig. 2 caption and §III).
+- **Finding 7 overstates.** Local constraints can tighten total-LDOS bounds too, so "only the radiative objective can be repaired" is false in general. The review (2109.05667) expects tighter limits; it does not call d⁻³ growth an artefact as a theorem.
+- **Finding 1 confidence drops to 0.65.** The general theory already permits arbitrary pointwise 3×3 weights (2102.10175, Eq. 11). The defensible claim is narrow: no earlier computed 3D polar-band bound found for this radiative-Purcell setting.
+- **Coverage.** Chao's thesis is located (Princeton, defended 18 July 2023, "Probing Fundamental Performance Limits in Photonics Design"); its full text was inaccessible. Morrison et al. is public through the Ma Lab author copy: 2D effective-index SDPs seed 3D designs, with no 3D bound.
+- **Finding 6 detail.** r̂× weights can mix the M and tangential N copies of the same (l, m); they do not all keep separate M/N blocks.

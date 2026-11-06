@@ -207,7 +207,7 @@ radiated power:
 | … 4 bands, r̂r̂/θ̂θ̂/φ̂φ̂ weights | | 15.82 | |
 | … the same at l_max 24, 32 cells, 16 radial zones | | 16.14 (shells 19.18) | |
 | … 8 bands (the 4 bands plus pole cuts at 7°, 14°, 21°, 30°), r̂r̂/θ̂θ̂/φ̂φ̂, l_max 24 | | 15.843 | |
-| Design floor: greedy axisymmetric zone unions, 11 bands | | 3.38 | |
+| Candidate design score (not a validated floor): greedy axisymmetric zone unions, 11 bands | | 3.38 | |
 
   - **The zone rows are l_max 16 estimates, not yet bounds on the ball.** The l ≤ l_max model
     restricts P, so its dual value can rise as l_max grows; at l_max 16 the polar resolution is
@@ -227,27 +227,53 @@ radiated power:
     (`runs/20261106T083457Z-x3d-zones-rz32`, killed). Its constraints contain the 16-zone set,
     whose value is 16.14, so the optimum is at most 16.14. Every SQP value is a valid dual value;
     none is known to be optimal.
-  - Pending before any claim: an optimality-certified solver (the exact-barrier IPM passes
-    finite-difference checks but does not center: 16.557 where SQP reaches 15.818;
-    `codex-zone-solver-2026-11-06.md`), and the source-tail term (constraints use the l ≤ l_max incident field; 3.4% of its amplitude
-    lies beyond l = 16, 0.46% beyond 24).
+  - Solver optimality is not needed for validity. Weak duality makes any multiplier set with a
+    positive-definite dual matrix a bound on the model, so optimality only sets tightness. The
+    exact-barrier IPM passes finite-difference checks but does not center (16.557 where SQP
+    reaches 15.818; `codex-zone-solver-2026-11-06.md`); it is deferred.
+  - **Independent review, 6 Nov** (`docs/review-2026-11-06-a2-continuum.html`, Codex GPT-6 Astra).
+    Its corrections, each checked against the code:
+    - **The zone source term is wrong.** `block` truncates E at l_max (`sphere_zones.py:191-197`)
+      and the constraints apply the band weights to that truncated E (line 315). A physical
+      constraint needs S†A_z E_physical; the missing piece S†A_z(I − SS†)E is nonzero because
+      bands mix l. It vanishes for global and shell weights, so the anchors stand. Its effect on
+      the zone values is unmeasured. Fix: rectangular overlaps against a separately converged
+      source, or the analytic dipole field.
+    - **3.38 is a candidate design score, not a floor.** `sphere_design.py` solves
+      P = χΠ_W(E + GP) with a compressed indicator; Π_W² ≠ Π_W in a truncated basis, so the
+      global residual χ*F†(Π_W² − Π_W)F is generally nonzero. The docstring's feasibility claim is
+      wrong. Fix: a consistent Maxwell solve of the saved mask.
+    - **Floating-point Cholesky is not a certificate** for the near-singular matrices at the
+      optimum. Values are candidate duals until a bounded-arithmetic check passes.
+    - **Restriction runs the wrong way for a proof.** Restricting P lowers the optimized dual for
+      a fixed constraint family, so refinement can raise it. "The paper truncates too" holds as a
+      numerical match only: the authors' Arnoldi/Taylor radial basis truncates differently.
+    - **`sym` is complete only among φ-independent weights.** φ-dependent weights (cos 2φ, coupling
+      m to m ± 2) are valid and untried.
+    - Plan reordered: source fix and design check, then a verified incumbent, then the continuum
+      complement, then a matched convergence and ablation series, then the d sweep with cutoffs
+      refined at each d.
   - A "full" 3×3 run gave 13.45 and is withdrawn: weights mixing φ̂ with r̂ or θ̂ flip sign between
     the m = 1 and m = −1 blocks, and only m ≥ 0 was built. The mirror symmetry of the x dipole
     zeroes their optimal multipliers, so `--weights sym` (r̂r̂, θ̂θ̂, φ̂φ̂, r̂θ̂ ±) is the complete
     φ-independent set.
 
-  - Three independent computations agree on the global bound: ours, a Codex derivation (63.3314
-    at 128 cells, l_max 32), and the authors' own code (github.com/PengningChao/emdb-sphere, 63.33;
-    `docs/lit-review/2026-11-06-spherical-wave-global-bound.md`). l_max 24 → 32 moves it 0.005,
+  - Two independent codes agree on the global bound: ours and the authors' own
+    (github.com/PengningChao/emdb-sphere, 63.3326 at its tightest tolerance;
+    `docs/lit-review/2026-11-06-spherical-wave-global-bound.md`). A Codex derivation (63.3314 at
+    128 cells, l_max 32) shares our G, source and normalization, so it checks the algebra only.
+    The paper's text describes a radial dipole; the authors' shipped example and our match are
+    tangential. l_max 24 → 32 moves it 0.005,
     so truncation (H1) is refuted and the voxel gap is grid error near the dipole.
-  - Radial locality is nearly exhausted: one constraint per thin shell gives 19.21, 8% under the
-    8-shell value. Polar bands (zone = radial cell × θ band, any pointwise 3×3 weight) keep m and
-    are the continuum analog of per-voxel constraints; no published bound uses them
-    (`docs/lit-review/2026-11-06-local-constraints-prior-art.md`, confidence 0.75).
+  - Scalar radial shells saturate: one constraint per thin shell gives 19.21, 8% under the
+    8-shell value. That does not exhaust radial locality: shells with tensor weights are untried.
+    Polar bands (zone = radial cell × θ band, any pointwise 3×3 weight) keep m. The general theory
+    already allows such weights (2102.10175, Eq. 11); we found no computed 3D polar-band bound
+    (confidence 0.65 after the independent review, down from 0.75).
   - The zone dual's optimum sits on the PSD wall of the excited m = 1 block (a dark mode), so
     plain Newton stalls; SQP with first-order eigenvalue walls (Clarabel QP) converges. Every
-    accepted iterate passed Cholesky on all m blocks, so each value is a valid dual bound on the
-    l ≤ l_max model.
+    accepted iterate passed floating-point Cholesky on all m blocks: candidate dual values on the
+    l ≤ l_max model, not yet verified.
 
 ## Selective 3×3 rows
 
@@ -392,4 +418,6 @@ Predictions are written before the run that tests them.
 | C8 | Full 3×3 voxel constraints tighten the bound by more than 1% of the excess (η − 1) over per-component | 0.5 | Tightening under 1% of the excess | Confirmed at Lc = 3, λ/12 (`runs/20261105T1840Z-x3d-x2-sweep`). χ = 5 + 0.1i: certified 2.1918 / 2.0841 / 1.9608 (traced / per component / full), 11.4% of the excess. χ = 12 + 0.1i: 4.6722 / 3.7266 / 2.7985, 34% of the excess. χ = 5 + 0.01i: 2.1936 / 2.0864 / 1.9627. Part of the gain is the smaller design space (see Audit 1) |
 | C10 | The 2008.08168 R = 0.3λ global bound is about 62, and our voxel grid overshoots it (H2), rather than the paper truncating l (H1) | 0.5 → 0.97 | A converged spherical-wave global bound far above 62 | **Confirmed**: 63.33 three ways (ours, Codex, the authors' emdb-sphere code); l_max 24 → 32 moves it 0.005. Voxel global 85–171 is grid error |
 | C11 | The 57% certificate inflation at Im χ = 0.01 is intrinsic to low loss | 0.5 | Certificates near the raw dual with a different margin setting | **Refuted**: `--margin tight` certifies 15.31 and 21.61 against raw 15.3 and 21.6; the default `file` margin caused it |
-| C12 | Constraints local in polar angle tighten the continuum bound well below radial shells at R = 0.3λ | 0.6 | The angular gain shrinking toward zero as l_max or the radial basis is refined | **Holds so far**: 4 bands, r̂r̂/θ̂θ̂/φ̂φ̂ weights, 15.82 / 15.86 / 15.86 at l_max 16 / 24 / 32, 16.14 with a 32-cell radial basis (shells 19.18), and 15.843 with pole cuts added: about 16% below per-cell shells, 22% below the 8-shell 20.8. Values are SQP iterates (valid, optimality unproven) in the l ≤ l_max model, not a continuum certificate |
+| C12 | Constraints local in polar angle tighten the continuum bound well below radial shells at R = 0.3λ | 0.6 | The angular gain shrinking toward zero as l_max or the radial basis is refined | **Holds so far**: 4 bands, r̂r̂/θ̂θ̂/φ̂φ̂ weights, 15.82 / 15.86 / 15.86 at l_max 16 / 24 / 32, 16.14 with a 32-cell radial basis (shells 19.18), and 15.843 with pole cuts added: about 16% below per-cell shells, 22% below the 8-shell 20.8. Values are SQP iterates in the l ≤ l_max model: candidate duals (floating-point Cholesky only), built on the uncorrected source (C13), not a continuum certificate |
+| C13 | The zone source term is consistent with the physical dipole field | implicit, never stated | S†A_z(I − SS†)E nonzero for band weights | **Refuted** by code reading (independent review, 6 Nov): constraints use the l ≤ l_max source; the band-mixed tail is missing. Effect on the zone values unmeasured |
+| C14 | 3.38 is a design floor for the ball | 0.7 | A nonzero global residual for the compressed-mask solution | **Refuted as stated**: the compressed indicator is not idempotent, so the design need not satisfy the model's constraints. 3.38 is a candidate score until a consistent Maxwell solve of the mask |

@@ -150,3 +150,11 @@ Useful for us: it solves a sparse field-space SDP of 1e7 variables on one workst
 - Any evidence that a first-order or GPU low-rank SDP solver reaches 1e-8 on a problem with a 1e-10 spectral gap.
 - Explanation of the 3× runtime overshoot at 1,386 voxels (finding 2).
 - The Hsu, Monticone, Alù and Fan-group numerics. The subagent did not cover them.
+
+## Corrections from the independent review (6 Nov)
+
+From `docs/review-2026-11-06-a2-continuum.html`, section 03:
+
+- The Gearbox paper's "could not find an initial dual-feasible point" limitation belongs to its main lossless χ = 2 figure, not the χ = 5 + 10⁻⁶i supplemental case. Ref. [21] carries no title; "lossless limits" was inferred from context.
+- Burer–Monteiro guarantees: Cifuentes gives separate generic-cost and generic-constraint results (1904.07147, Theorems 1–3). Genericity of constraints is not a universal requirement.
+- Morrison et al. is not irrelevant: its local residual-product relaxation is related methodology and reports relaxed objectives, though it gives no 3D upper bound.
