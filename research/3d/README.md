@@ -207,8 +207,8 @@ radiated power:
 | … 4 bands, r̂r̂/θ̂θ̂/φ̂φ̂ weights | | 15.82 | |
 | … the same at l_max 24, 32 cells, 16 radial zones | | 16.14 (shells 19.18) | |
 | … 8 bands (the 4 bands plus pole cuts at 7°, 14°, 21°, 30°), r̂r̂/θ̂θ̂/φ̂φ̂, l_max 24 | | 15.843 | |
-| … 4 bands, r̂r̂/θ̂θ̂/φ̂φ̂, l_max 24, corrected zone sources | | 15.834 (shells 18.94) | |
-| … 8 bands, r̂r̂/θ̂θ̂/φ̂φ̂, l_max 24, corrected zone sources | | 15.815 | |
+| … 4 bands, r̂r̂/θ̂θ̂/φ̂φ̂, l_max 24, corrected zone sources: **certified on the l ≤ 24, 16-cell model** | | **15.83406** (shells 18.94) | |
+| … 8 bands, r̂r̂/θ̂θ̂/φ̂φ̂, l_max 24, corrected zone sources: **certified on the same model** | | **15.81527** | |
 | Greedy axisymmetric zone union, 11 bands (not a physical design: residual about 1) | | 3.38 at l_max 16; 2.97 at l_max 48 | |
 | **Best layered sphere (exact multilayer Mie): a physical design floor** | 1.363 (the filled ball) | **3.700** | |
 
@@ -281,7 +281,7 @@ radiated power:
       validated design floor yet. Layered spheres (radial-only masks) are diagonal in l, so their
       indicator is exact and they give a physical floor at once.
     - **Floating-point Cholesky is not a certificate** for the near-singular matrices at the
-      optimum. Values are candidate duals until a bounded-arithmetic check passes.
+      optimum. **Resolved for the finite model** by `research/3d/zone_certify.py` (C16 below).
     - **Restriction runs the wrong way for a proof.** Restricting P lowers the optimized dual for
       a fixed constraint family, so refinement can raise it. "The paper truncates too" holds as a
       numerical match only: the authors' Arnoldi/Taylor radial basis truncates differently.
@@ -290,6 +290,38 @@ radiated power:
     - Plan reordered: source fix and design check, then a verified incumbent, then the continuum
       complement, then a matched convergence and ablation series, then the d sweep with cutoffs
       refined at each d.
+  - **Bounded-arithmetic certificate on the finite model** (`research/3d/zone_certify.py`;
+    `runs/20261106T212434Z-x3d-cert4-b4`, `runs/20261106T212436Z-x3d-cert4-b8`). The check
+    assembles each block's dual matrix Q_m in float with an entrywise bound on its distance from
+    the exact Q_m. It uses a float Cholesky factor of Q_m − sI only as a witness: the residual,
+    recomputed with a rounding bound, proves λ_min(Q_m) > 0. It then bounds r†Q⁻¹r through an
+    identity that holds for any trial vector, and finishes in exact rational arithmetic, rounding
+    up. At the solver's own multipliers, every block sits about 3e-11 of its norm past what the
+    rounding bound can resolve, so the point is refused. Moving 1e-10 of the norm along the
+    passive anchor (l2 += t/γ on the diagonal weights, which adds tI to every Q_m) certifies:
+    - 4 bands: **15.834058023491333** (decimal rounded up; float value 15.834057998851186)
+    - 8 bands: **15.815265831277824** (float value 15.815265803525918)
+
+    Runs with other thread counts differ in the 15th digit, because the BLAS summation order
+    changes; each run's value is a valid bound.
+
+    The backoff costs 1.3e-6 and the rounding terms 2.5e-8. Gates:
+    - A self-test at l_max 3 against 60-digit arithmetic certifies 6e-12 above the exact value,
+      also 1e-8 from the wall. It refuses a point outside, and corrupted witnesses only weaken
+      the bound. It fails the process on any miss (`runs/20261106T212428Z-x3d-cert-selftest3`).
+    - `sphere_zones.py --eval-lam` on the certified multipliers matches the checker's float value
+      to 1e-15 (`runs/20261106T19525*-x3d-cert-xcheck-*`).
+    - A Codex review (`docs/review-2026-11-06-zone-certify.md`) found no underbound in either
+      production run. It gave counterexamples for out-of-range inputs, for a decimal printed below
+      the binary bound, and for denormals-as-zero arithmetic. The checker now refuses inputs
+      outside [2^-1022, 2^500], probes the arithmetic (round to nearest, gradual underflow in
+      NumPy and multithreaded OpenBLAS), refuses any non-finite intermediate, and emits the bound
+      as a hex float and an upward-rounded decimal. Re-run with those fixes, both values agree to
+      the 15th digit. The instance is rebuilt from the solver's own routines and recorded by
+      per-array hashes; the solver does not save its arrays, so the two are tied by the 1e-15
+      float agreement above.
+
+    The certificate covers the stored l ≤ 24, 16-cell model. It is not yet a bound on the ball.
   - A "full" 3×3 run gave 13.45 and is withdrawn: weights mixing φ̂ with r̂ or θ̂ flip sign between
     the m = 1 and m = −1 blocks, and only m ≥ 0 was built. The mirror symmetry of the x dipole
     zeroes their optimal multipliers, so `--weights sym` (r̂r̂, θ̂θ̂, φ̂φ̂, r̂θ̂ ±) is the complete
@@ -459,3 +491,4 @@ Predictions are written before the run that tests them.
 | C13 | The zone source term is consistent with the physical dipole field | implicit, never stated | S†A_z(I − SS†)E nonzero for band weights | **Refuted** by code reading (independent review, 6 Nov): constraints use the l ≤ l_max source; the band-mixed tail was missing. Fixed with a source expansion to l = 64; re-optimized values drop 0.13–0.18% (15.855 → 15.834, 15.843 → 15.815) |
 | C14 | 3.38 is a design floor for the ball | 0.7 | A nonzero global residual for the compressed-mask solution | **Refuted as stated**: the compressed indicator is not idempotent, so the design need not satisfy the model's constraints. **Measured**: the mask's residual is 0.57–1.00 at every basis up to l_max 48 × 64 cells, against 1e-14 for the filled ball, and its score falls to 2.97. No validated design floor exists yet |
 | C15 | A layered sphere reaches a radiated enhancement of 3.70 at R = 0.3λ | 0.9 | The exact recursion disagreeing with the homogeneous Mie code, energy conservation, or the zone model on the same mask | **Holds**: all three gates agree to 2e-16, 4e-16 and 1e-4 (64 cells). 3.700481519 from two seeds at 512 and 1024 cells. Best found, not proven optimal among layered designs |
+| C16 | The 4- and 8-band zone duals are rigorous upper bounds on the l ≤ 24, 16-cell model | 0.85 | A gap in the checker's error analysis, a self-test case where the certified value falls below 60-digit arithmetic, or a float mismatch with the solver's own evaluation | **Holds**: 15.834058023491333 and 15.815265831277824 at an anchor backoff of 1e-10 of the block norm. The self-test bounds sit 6e-12 above 60-digit values and refuse an infeasible point. The solver's evaluation matches to 1e-15. A Codex review found no underbound in the production runs; its hardening items are fixed. Scope: the finite model only |

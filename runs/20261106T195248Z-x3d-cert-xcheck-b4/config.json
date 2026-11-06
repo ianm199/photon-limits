@@ -1,0 +1,1 @@
+{"label":"cert-xcheck-b4","cmd":"python research/3d/sphere_zones.py --R 0.3 --lmax 24 --nrad 16 --bands 4 --weights diag --eval-lam runs/20261106T195046Z-x3d-cert-b4/lam-certified.npy --iters 0 ","threads":8,"cores":"0-7","predicted_s":60,"git_head":"024b78d","code_sha256_16":"a6d2a6b84aa45cf8","started":"2026-11-06T19:52:48Z"}

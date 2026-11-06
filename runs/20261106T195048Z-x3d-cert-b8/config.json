@@ -1,0 +1,1 @@
+{"label":"cert-b8","cmd":"python research/3d/zone_certify.py --lmax 24 --nrad 16 --band-edges-deg 0 7 14 21 30 45 90 135 180 --weights diag --lam runs/20261106T173728Z-x3d-srcfix-opt8b/lam-diag-l24-n16-b8.npy ","threads":8,"cores":"8-15","predicted_s":900,"git_head":"024b78d","code_sha256_16":"a6d2a6b84aa45cf8","started":"2026-11-06T19:50:49Z"}

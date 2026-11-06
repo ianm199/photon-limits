@@ -279,3 +279,73 @@
 {"t":"2026-11-06T18:12:20Z","event":"push","label":"-","seconds":0.43,"code":"09858a643af6bb29","threads":1,"cores":"4-7","status":"","cmd":""}
 {"t":"2026-11-06T18:12:21Z","event":"bg-start","label":"layered-R03-s3","seconds":0,"code":"09858a643af6bb29","threads":1,"cores":"4-7","status":"started","cmd":"python research/3d/layered_design.py --levels 32 64 128 256 512 1024 --restarts 600 --keep 12 --seed 3 --model-check 0 "}
 {"t":"2026-11-06T18:13:23Z","event":"pull","label":"-","seconds":0.40,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-06T19:49:40Z","event":"push","label":"-","seconds":0.50,"code":"a6d2a6b84aa45cf8","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-06T19:50:33Z","event":"push","label":"-","seconds":0.43,"code":"a6d2a6b84aa45cf8","threads":16,"cores":"","status":"","cmd":""}
+{"t":"2026-11-06T19:50:37Z","event":"run","label":"cert-selftest","seconds":2.90,"code":"a6d2a6b84aa45cf8","threads":16,"cores":"","status":"exit 0","cmd":"python research/3d/zone_certify.py --selftest "}
+{"t":"2026-11-06T19:50:38Z","event":"pull","label":"-","seconds":0.41,"code":"a6d2a6b84aa45cf8","threads":16,"cores":"","status":"","cmd":""}
+{"t":"2026-11-06T19:50:46Z","event":"push","label":"-","seconds":0.41,"code":"a6d2a6b84aa45cf8","threads":8,"cores":"0-7","status":"","cmd":""}
+{"t":"2026-11-06T19:50:47Z","event":"bg-start","label":"cert-b4","seconds":0,"code":"a6d2a6b84aa45cf8","threads":8,"cores":"0-7","status":"started","cmd":"python research/3d/zone_certify.py --lmax 24 --nrad 16 --bands 4 --weights diag --lam runs/20261106T173727Z-x3d-srcfix-opt4b/lam-diag-l24-n16-b4.npy "}
+{"t":"2026-11-06T19:50:48Z","event":"push","label":"-","seconds":0.41,"code":"a6d2a6b84aa45cf8","threads":8,"cores":"8-15","status":"","cmd":""}
+{"t":"2026-11-06T19:50:50Z","event":"bg-start","label":"cert-b8","seconds":0,"code":"a6d2a6b84aa45cf8","threads":8,"cores":"8-15","status":"started","cmd":"python research/3d/zone_certify.py --lmax 24 --nrad 16 --band-edges-deg 0 7 14 21 30 45 90 135 180 --weights diag --lam runs/20261106T173728Z-x3d-srcfix-opt8b/lam-diag-l24-n16-b8.npy "}
+{"t":"2026-11-06T19:52:30Z","event":"pull","label":"-","seconds":0.40,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-06T19:52:48Z","event":"push","label":"-","seconds":1.27,"code":"a6d2a6b84aa45cf8","threads":8,"cores":"0-7","status":"","cmd":""}
+{"t":"2026-11-06T19:52:49Z","event":"bg-start","label":"cert-xcheck-b4","seconds":0,"code":"a6d2a6b84aa45cf8","threads":8,"cores":"0-7","status":"started","cmd":"python research/3d/sphere_zones.py --R 0.3 --lmax 24 --nrad 16 --bands 4 --weights diag --eval-lam runs/20261106T195046Z-x3d-cert-b4/lam-certified.npy --iters 0 "}
+{"t":"2026-11-06T19:52:50Z","event":"push","label":"-","seconds":0.38,"code":"a6d2a6b84aa45cf8","threads":8,"cores":"8-15","status":"","cmd":""}
+{"t":"2026-11-06T19:52:51Z","event":"bg-start","label":"cert-xcheck-b8","seconds":0,"code":"a6d2a6b84aa45cf8","threads":8,"cores":"8-15","status":"started","cmd":"python research/3d/sphere_zones.py --R 0.3 --lmax 24 --nrad 16 --band-edges-deg 0 7 14 21 30 45 90 135 180 --weights diag --eval-lam runs/20261106T195048Z-x3d-cert-b8/lam-certified.npy --iters 0 "}
+{"t":"2026-11-06T19:53:33Z","event":"pull","label":"-","seconds":0.48,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-06T21:13:49Z","event":"push","label":"-","seconds":0.49,"code":"8683120fad212c1e","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-06T21:14:40Z","event":"push","label":"-","seconds":0.41,"code":"8683120fad212c1e","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-06T21:14:44Z","event":"run","label":"cert-selftest2","seconds":3.03,"code":"8683120fad212c1e","threads":32,"cores":"","status":"exit 0","cmd":"research/3d/xfer_jobs.sh selftest "}
+{"t":"2026-11-06T21:14:45Z","event":"pull","label":"-","seconds":0.43,"code":"8683120fad212c1e","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-06T21:14:54Z","event":"push","label":"-","seconds":0.40,"code":"8683120fad212c1e","threads":4,"cores":"0-3","status":"","cmd":""}
+{"t":"2026-11-06T21:14:56Z","event":"bg-start","label":"cert2-b4","seconds":0,"code":"8683120fad212c1e","threads":4,"cores":"0-3","status":"started","cmd":"research/3d/xfer_jobs.sh b4 "}
+{"t":"2026-11-06T21:14:57Z","event":"push","label":"-","seconds":0.41,"code":"8683120fad212c1e","threads":4,"cores":"4-7","status":"","cmd":""}
+{"t":"2026-11-06T21:14:58Z","event":"bg-start","label":"cert2-b8","seconds":0,"code":"8683120fad212c1e","threads":4,"cores":"4-7","status":"started","cmd":"research/3d/xfer_jobs.sh b8 "}
+{"t":"2026-11-06T21:14:59Z","event":"push","label":"-","seconds":0.39,"code":"8683120fad212c1e","threads":6,"cores":"8-13","status":"","cmd":""}
+{"t":"2026-11-06T21:15:00Z","event":"bg-start","label":"xfer-l32-n16","seconds":0,"code":"8683120fad212c1e","threads":6,"cores":"8-13","status":"started","cmd":"research/3d/xfer_jobs.sh xfer 32 16 "}
+{"t":"2026-11-06T21:15:01Z","event":"push","label":"-","seconds":0.43,"code":"8683120fad212c1e","threads":6,"cores":"14-19","status":"","cmd":""}
+{"t":"2026-11-06T21:15:03Z","event":"bg-start","label":"xfer-l24-n32","seconds":0,"code":"8683120fad212c1e","threads":6,"cores":"14-19","status":"started","cmd":"research/3d/xfer_jobs.sh xfer 24 32 "}
+{"t":"2026-11-06T21:15:04Z","event":"push","label":"-","seconds":0.41,"code":"8683120fad212c1e","threads":6,"cores":"20-25","status":"","cmd":""}
+{"t":"2026-11-06T21:15:05Z","event":"bg-start","label":"xfer-l32-n32","seconds":0,"code":"8683120fad212c1e","threads":6,"cores":"20-25","status":"started","cmd":"research/3d/xfer_jobs.sh xfer 32 32 "}
+{"t":"2026-11-06T21:15:06Z","event":"push","label":"-","seconds":0.42,"code":"8683120fad212c1e","threads":6,"cores":"26-31","status":"","cmd":""}
+{"t":"2026-11-06T21:15:07Z","event":"bg-start","label":"xfer-l40-n32","seconds":0,"code":"8683120fad212c1e","threads":6,"cores":"26-31","status":"started","cmd":"research/3d/xfer_jobs.sh xfer 40 32 "}
+{"t":"2026-11-06T21:15:55Z","event":"push","label":"-","seconds":0.48,"code":"d15b0bf4e8c9f7ac","threads":4,"cores":"0-3","status":"","cmd":""}
+{"t":"2026-11-06T21:15:56Z","event":"bg-start","label":"cert3-b4","seconds":0,"code":"d15b0bf4e8c9f7ac","threads":4,"cores":"0-3","status":"started","cmd":"research/3d/xfer_jobs.sh b4 "}
+{"t":"2026-11-06T21:15:57Z","event":"push","label":"-","seconds":0.41,"code":"d15b0bf4e8c9f7ac","threads":4,"cores":"4-7","status":"","cmd":""}
+{"t":"2026-11-06T21:15:58Z","event":"bg-start","label":"cert3-b8","seconds":0,"code":"d15b0bf4e8c9f7ac","threads":4,"cores":"4-7","status":"started","cmd":"research/3d/xfer_jobs.sh b8 "}
+{"t":"2026-11-06T21:15:59Z","event":"push","label":"-","seconds":0.42,"code":"d15b0bf4e8c9f7ac","threads":6,"cores":"8-13","status":"","cmd":""}
+{"t":"2026-11-06T21:16:01Z","event":"bg-start","label":"xfer-l32-n16","seconds":0,"code":"d15b0bf4e8c9f7ac","threads":6,"cores":"8-13","status":"started","cmd":"research/3d/xfer_jobs.sh xfer 32 16 "}
+{"t":"2026-11-06T21:16:02Z","event":"push","label":"-","seconds":0.38,"code":"d15b0bf4e8c9f7ac","threads":6,"cores":"14-19","status":"","cmd":""}
+{"t":"2026-11-06T21:16:03Z","event":"bg-start","label":"xfer-l24-n32","seconds":0,"code":"d15b0bf4e8c9f7ac","threads":6,"cores":"14-19","status":"started","cmd":"research/3d/xfer_jobs.sh xfer 24 32 "}
+{"t":"2026-11-06T21:16:04Z","event":"push","label":"-","seconds":0.42,"code":"d15b0bf4e8c9f7ac","threads":6,"cores":"20-25","status":"","cmd":""}
+{"t":"2026-11-06T21:16:06Z","event":"bg-start","label":"xfer-l32-n32","seconds":0,"code":"d15b0bf4e8c9f7ac","threads":6,"cores":"20-25","status":"started","cmd":"research/3d/xfer_jobs.sh xfer 32 32 "}
+{"t":"2026-11-06T21:16:07Z","event":"push","label":"-","seconds":0.42,"code":"d15b0bf4e8c9f7ac","threads":6,"cores":"26-31","status":"","cmd":""}
+{"t":"2026-11-06T21:16:08Z","event":"bg-start","label":"xfer-l40-n32","seconds":0,"code":"d15b0bf4e8c9f7ac","threads":6,"cores":"26-31","status":"started","cmd":"research/3d/xfer_jobs.sh xfer 40 32 "}
+{"t":"2026-11-06T21:18:00Z","event":"push","label":"-","seconds":0.41,"code":"b912370cac56dbcd","threads":12,"cores":"0-11","status":"","cmd":""}
+{"t":"2026-11-06T21:18:02Z","event":"bg-start","label":"opt32","seconds":0,"code":"b912370cac56dbcd","threads":12,"cores":"0-11","status":"started","cmd":"research/3d/xfer_jobs.sh opt32 "}
+{"t":"2026-11-06T21:18:03Z","event":"push","label":"-","seconds":0.41,"code":"b912370cac56dbcd","threads":6,"cores":"12-17","status":"","cmd":""}
+{"t":"2026-11-06T21:18:04Z","event":"bg-start","label":"xfer-l32-n16","seconds":0,"code":"b912370cac56dbcd","threads":6,"cores":"12-17","status":"started","cmd":"research/3d/xfer_jobs.sh xfer 32 16 "}
+{"t":"2026-11-06T21:18:05Z","event":"push","label":"-","seconds":0.40,"code":"b912370cac56dbcd","threads":6,"cores":"18-23","status":"","cmd":""}
+{"t":"2026-11-06T21:18:06Z","event":"bg-start","label":"xfer-l24-n32-fine","seconds":0,"code":"b912370cac56dbcd","threads":6,"cores":"18-23","status":"started","cmd":"research/3d/xfer_jobs.sh xfer 24 32 "}
+{"t":"2026-11-06T21:19:30Z","event":"push","label":"-","seconds":0.44,"code":"67aa81bf6c2c630d","threads":6,"cores":"12-17","status":"","cmd":""}
+{"t":"2026-11-06T21:19:32Z","event":"bg-start","label":"xfer-l32-n16","seconds":0,"code":"67aa81bf6c2c630d","threads":6,"cores":"12-17","status":"started","cmd":"research/3d/xfer_jobs.sh xfer 32 16 "}
+{"t":"2026-11-06T21:19:33Z","event":"push","label":"-","seconds":0.44,"code":"67aa81bf6c2c630d","threads":8,"cores":"24-31","status":"","cmd":""}
+{"t":"2026-11-06T21:19:34Z","event":"bg-start","label":"xfer-l32-n32","seconds":0,"code":"67aa81bf6c2c630d","threads":8,"cores":"24-31","status":"started","cmd":"research/3d/xfer_jobs.sh xfer 32 32 "}
+{"t":"2026-11-06T21:20:56Z","event":"push","label":"-","seconds":0.43,"code":"bbec41bd80f73750","threads":6,"cores":"18-23","status":"","cmd":""}
+{"t":"2026-11-06T21:20:58Z","event":"bg-start","label":"xfer-l24-n32-fine2","seconds":0,"code":"bbec41bd80f73750","threads":6,"cores":"18-23","status":"started","cmd":"research/3d/xfer_jobs.sh xfer 24 32 runs/20261106T195046Z-x3d-cert-b4/lam-certified.npy 1.1e-5 1.25e-5 1.5e-5 2e-5 3e-5 5e-5 "}
+{"t":"2026-11-06T21:20:59Z","event":"push","label":"-","seconds":0.43,"code":"bbec41bd80f73750","threads":6,"cores":"12-17","status":"","cmd":""}
+{"t":"2026-11-06T21:21:00Z","event":"bg-start","label":"xfer-l32-n16-fine","seconds":0,"code":"bbec41bd80f73750","threads":6,"cores":"12-17","status":"started","cmd":"research/3d/xfer_jobs.sh xfer 32 16 runs/20261106T195046Z-x3d-cert-b4/lam-certified.npy 2e-7 3e-7 5e-7 7e-7 "}
+{"t":"2026-11-06T21:21:24Z","event":"pull","label":"-","seconds":0.55,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-06T21:21:29Z","event":"pull","label":"-","seconds":0.47,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-06T21:22:47Z","event":"push","label":"-","seconds":0.44,"code":"021880a0b972fc9f","threads":6,"cores":"12-17","status":"","cmd":""}
+{"t":"2026-11-06T21:23:48Z","event":"run","label":"xfer-l24-n32-diag","seconds":59.95,"code":"021880a0b972fc9f","threads":6,"cores":"12-17","status":"exit 0","cmd":"research/3d/xfer_jobs.sh xfer 24 32 runs/20261106T195046Z-x3d-cert-b4/lam-certified.npy 0 1e-6 1e-5 1.1e-5 2e-5 5e-5 "}
+{"t":"2026-11-06T21:23:48Z","event":"pull","label":"-","seconds":0.44,"code":"021880a0b972fc9f","threads":6,"cores":"12-17","status":"","cmd":""}
+{"t":"2026-11-06T21:24:28Z","event":"push","label":"-","seconds":0.42,"code":"92422c84f35277b1","threads":4,"cores":"18-21","status":"","cmd":""}
+{"t":"2026-11-06T21:24:32Z","event":"run","label":"cert-selftest3","seconds":3.07,"code":"92422c84f35277b1","threads":4,"cores":"18-21","status":"exit 0","cmd":"research/3d/xfer_jobs.sh selftest "}
+{"t":"2026-11-06T21:24:33Z","event":"pull","label":"-","seconds":0.43,"code":"92422c84f35277b1","threads":4,"cores":"18-21","status":"","cmd":""}
+{"t":"2026-11-06T21:24:34Z","event":"push","label":"-","seconds":0.42,"code":"92422c84f35277b1","threads":5,"cores":"22-26","status":"","cmd":""}
+{"t":"2026-11-06T21:24:35Z","event":"bg-start","label":"cert4-b4","seconds":0,"code":"92422c84f35277b1","threads":5,"cores":"22-26","status":"started","cmd":"research/3d/xfer_jobs.sh b4 "}
+{"t":"2026-11-06T21:24:36Z","event":"push","label":"-","seconds":0.44,"code":"92422c84f35277b1","threads":5,"cores":"27-31","status":"","cmd":""}
+{"t":"2026-11-06T21:25:16Z","event":"run","label":"cert4-b8","seconds":39.04,"code":"92422c84f35277b1","threads":5,"cores":"27-31","status":"exit 0","cmd":"research/3d/xfer_jobs.sh b8 "}
+{"t":"2026-11-06T21:25:17Z","event":"pull","label":"-","seconds":0.43,"code":"92422c84f35277b1","threads":5,"cores":"27-31","status":"","cmd":""}
+{"t":"2026-11-06T21:25:23Z","event":"pull","label":"-","seconds":0.36,"code":"","threads":32,"cores":"","status":"","cmd":""}

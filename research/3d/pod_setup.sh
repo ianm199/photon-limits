@@ -4,7 +4,7 @@ set -uo pipefail
 cd /workspace 2>/dev/null || { sudo mkdir -p /workspace && sudo chown "$USER" /workspace && cd /workspace; }
 (python3 -m venv /workspace/venv || { sudo apt-get update -q && sudo apt-get install -y -q python3-venv && python3 -m venv /workspace/venv; }) >/dev/null
 P=/workspace/venv/bin/pip
-$P install -q numpy scipy clarabel   # the zone SQP solves its QP steps with Clarabel
+$P install -q numpy scipy clarabel mpmath   # Clarabel for the zone SQP; mpmath for the zone_certify self-test
 for pkg in pypardiso python-mumps; do
   if $P install -q "$pkg" >/tmp/pip-$pkg.log 2>&1; then echo "backend $pkg ok"; else echo "backend $pkg FAILED: $(tail -1 /tmp/pip-$pkg.log)"; fi
 done
