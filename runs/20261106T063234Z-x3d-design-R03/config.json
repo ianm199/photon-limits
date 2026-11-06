@@ -1,0 +1,1 @@
+{"label":"design-R03","cmd":"python research/3d/sphere_design.py --R 0.3 --lmax 16 --nrad 16 --band-edges-deg 0 4 8 12 16 20 25 30 40 60 90 180 --restarts 6 ","threads":8,"cores":"0-7","predicted_s":900,"git_head":"7581c1e","code_sha256_16":"b5b5bc97bc4d58b5","started":"2026-11-06T06:32:34Z"}

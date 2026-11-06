@@ -240,7 +240,8 @@ def field_check(R, d, lmax, pts):
     return worst
 
 
-def zones_dual(blocks_m, Os, rz, nb, nr, chi, objective, start, iters=200, tol=1e-12, log=None):
+def zones_dual(blocks_m, Os, rz, nb, nr, chi, objective, start, iters=200, tol=1e-12, log=None,
+               diag_mask=None, margin=1e-9):
     """Damped Newton on the zone dual (see sphere_bound.shells_dual); multipliers lam = (l1, l2),
     each of shape (nb bands, nr radial zones)."""
     gam = chi.imag / abs(chi) ** 2
@@ -365,6 +366,23 @@ def zones_dual(blocks_m, Os, rz, nb, nr, chi, objective, start, iters=200, tol=1
     if iters == 0:
         f, _, _, _ = evaluate(lam, False)
         return 1 + f, lam, [("qmin_by_m", block_qmin(lam))]
+    if diag_mask is not None:
+        # Anchor: l1 = 0, l2 = 1/gamma on the diagonal weights, so sum_z l2_z Pi_z = I / gamma and
+        # Q = beta + (1 + Asym G / gamma) >= beta + 1 on every block. Move the start toward it until
+        # every block's smallest eigenvalue clears margin (relative to its largest).
+        anchor = np.concatenate([np.zeros(Z), np.repeat(diag_mask / gam, nr)])
+        qm = min(block_qmin(lam))
+        if not qm >= margin:
+            lo, hi = 0.0, 1.0
+            for _ in range(40):
+                mid = 0.5 * (lo + hi)
+                if min(block_qmin((1 - mid) * lam + mid * anchor)) >= margin:
+                    hi = mid
+                else:
+                    lo = mid
+            lam = (1 - hi) * lam + hi * anchor
+            if log:
+                log({"case": "zones-repair", "qmin_before": qm, "alpha": hi, "qmin_after": min(block_qmin(lam))})
     f, gr, H, _ = evaluate(lam, True)
     assert np.isfinite(f), "start point is not dual feasible"
     hist = []
@@ -373,6 +391,16 @@ def zones_dual(blocks_m, Os, rz, nb, nr, chi, objective, start, iters=200, tol=1
         wv, wg = walls(lam, 6)
         step, status = qp_step(H, gr, wv, wg, rho)
         pred = float(-(gr @ step + 0.5 * step @ H @ step))
+        if status != "Solved" or not pred > 0:
+            # No certified descent from this model: shrink the trust region and re-solve.
+            rho *= 0.25
+            if log:
+                log({"case": "zones-reject", "it": it, "eta": 1 + f, "predicted": pred, "rho": rho, "qp": status})
+            if rho < 1e-12 * np.abs(lam).max():
+                break
+            continue
+        if pred < tol * (1 + abs(f)):
+            break
         t = 1.0
         while t > 1e-10:
             fn, _, _, _ = evaluate(lam + t * step, False)
@@ -393,9 +421,35 @@ def zones_dual(blocks_m, Os, rz, nb, nr, chi, objective, start, iters=200, tol=1
         if log:
             log({"case": "zones-progress", "it": it, "eta": 1 + f, "predicted_decrease": pred, "step": t,
                  "rho": rho, "qp": status, "wall_min": float(wv.min() / np.abs(wv).max())})
-        if pred < tol * (1 + abs(f)):
-            break
     return 1 + f, lam, hist
+
+
+def embed(lam_old, w_old, be_old, w_new, be_new, nr):
+    """Map multipliers onto a finer zone set with the same value: each new band takes its parent
+    band's values; iso spreads to every diagonal weight; diag maps onto the diagonal of sym."""
+    nw_old, nw_new = len(weight_tensors(w_old)), len(weight_tensors(w_new))
+    nb_old, nb_new = len(be_old) - 1, len(be_new) - 1
+    Zo, Zn = nb_old * nw_old * nr, nb_new * nw_new * nr
+    out = []
+    for part in (lam_old[:Zo], lam_old[Zo:]):
+        old = part.reshape(nb_old, nw_old, nr)
+        new = np.zeros((nb_new, nw_new, nr))
+        for b in range(nb_new):
+            mid = 0.5 * (be_new[b] + be_new[b + 1])
+            p = int(np.searchsorted(be_old, mid) - 1)
+            assert be_old[p] - 1e-9 <= be_new[b] and be_new[b + 1] <= be_old[p + 1] + 1e-9, "bands not nested"
+            if w_old == w_new:
+                new[b] = old[p]
+            elif w_old == "iso":
+                diag = [i for i, A in enumerate(weight_tensors(w_new)) if np.allclose(A, np.diag(np.diag(A).real))]
+                for i in diag:
+                    new[b, i] = old[p, 0]
+            elif w_old == "diag" and w_new == "sym":
+                new[b, :3] = old[p]
+            else:
+                raise SystemExit(f"cannot embed {w_old} into {w_new}")
+        out.append(new.ravel())
+    return np.concatenate(out)
 
 
 def main():
@@ -416,6 +470,10 @@ def main():
     ap.add_argument("--iters", type=int, default=200)
     ap.add_argument("--eval-lam", default=None,
                     help="evaluate the dual at these saved multipliers (same zones, any lmax) without optimizing")
+    ap.add_argument("--warm-from", nargs=3, metavar=("LAM", "WEIGHTS", "EDGES_DEG"), default=None,
+                    help="start from a coarser run's multipliers: its file, weight set, and band edges as one "
+                         "comma-separated string; every new band must lie inside one old band, and the old "
+                         "weights must be iso, diag (into diag or sym) or the same set")
     ap.add_argument("--checks-only", action="store_true")
     a = ap.parse_args()
     edges = np.linspace(0.0, a.R, a.nrad + 1)
@@ -462,13 +520,38 @@ def main():
     per_ang = np.tile(on, nb)                                                   # (na,)
     start = np.concatenate([np.outer(per_ang, lam_s[:nr]).ravel(), np.outer(per_ang, lam_s[nr:]).ravel()])
     t = time.perf_counter()
+    if a.warm_from:
+        start = embed(np.load(a.warm_from[0]), a.warm_from[1],
+                      np.radians([float(x) for x in a.warm_from[2].split(",")]), a.weights, be, nr)
     if a.eval_lam:
-        eta, _, hist = zones_dual(blocks_m, Os, rz, na, nr, a.chi, a.objective, np.load(a.eval_lam), iters=0)
+        # The saved point backed off toward this lmax's shell optimum (feasible at any lmax) until
+        # feasible: the largest feasible theta on the segment gives a valid value at this lmax.
+        lam_in = np.load(a.eval_lam)
+
+        def at(theta):
+            return zones_dual(blocks_m, Os, rz, na, nr, a.chi, a.objective,
+                              theta * lam_in + (1 - theta) * start, iters=0)
+
+        eta1, _, hist = at(1.0)
+        lo, hi = 0.0, 1.0
+        if not np.isfinite(eta1):
+            for _ in range(30):
+                mid = 0.5 * (lo + hi)
+                if np.isfinite(at(mid)[0]):
+                    lo = mid
+                else:
+                    hi = mid
+        theta = 1.0 if np.isfinite(eta1) else lo
+        eta_t, _, _ = at(theta)
         emit({"case": "zones-eval", "lam": a.eval_lam, "lmax": a.lmax, "nrad": a.nrad, "weights": a.weights,
-              "eta_at_lam": eta, "feasible": bool(np.isfinite(eta)), "qmin_by_m": hist[0][1],
-              "eta_shells": shell_eta})
-        return
-    eta, lam, hist = zones_dual(blocks_m, Os, rz, na, nr, a.chi, a.objective, start, iters=a.iters, log=emit)
+              "eta_at_lam": eta1, "feasible": bool(np.isfinite(eta1)), "qmin_min": float(min(hist[0][1])),
+              "theta_feasible": theta, "eta_at_theta": eta_t, "eta_shells": shell_eta})
+        if a.iters:
+            start = theta * lam_in + (1 - theta) * start
+        else:
+            return
+    eta, lam, hist = zones_dual(blocks_m, Os, rz, na, nr, a.chi, a.objective, start, iters=a.iters, log=emit,
+                                diag_mask=per_ang)
     np.save(os.path.join(RUN_DIR, f"lam-{a.weights}-l{a.lmax}-n{a.nrad}-b{nb}.npy"), lam)
     emit({"case": "sphere-zones", "R": a.R, "d": a.d, "chi": str(a.chi), "orient": a.orient, "objective": a.objective,
           "lmax": a.lmax, "nrad": a.nrad, "bands_deg": [round(math.degrees(x), 3) for x in be], "radial_zones": nr,

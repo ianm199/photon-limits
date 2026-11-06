@@ -209,8 +209,16 @@ radiated power:
 
   - **The zone rows are l_max 16 estimates, not yet bounds on the ball.** The l ≤ l_max model
     restricts P, so its dual value can rise as l_max grows; at l_max 16 the polar resolution is
-    about 11°, coarser than the 4° bands. Pending: the l_max 16 multipliers re-evaluated at l_max
-    20–32 (`--eval-lam`), then re-optimized (audit 3, `research/3d/audit-3-2026-11-06.md`).
+    about 11°, coarser than the 4° bands (audit 3, `research/3d/audit-3-2026-11-06.md`).
+  - **l_max convergence so far holds the angular gain.** Re-optimized from the previous l_max's
+    multipliers: 4 bands with r̂r̂/θ̂θ̂/φ̂φ̂ weights read 15.818 (l_max 16), 15.855 (24), 15.864 (32,
+    near converged); 7 pole bands with the identity weight read 16.65 (16) and 16.69 (24). Shells at
+    the same 16 cells: 18.94. The saved l_max 16 multipliers alone are infeasible at higher l_max
+    by about 2e-6 relative (they sit on the wall), so the transfer needs the re-optimization.
+  - Pending before any claim: radial basis refinement at fixed zones (32 cells, 16 radial zones),
+    the solver upgrade (exact barrier Hessian with block generation, `codex-zone-solver-2026-11-06.md`),
+    and the source-tail term (constraints use the l ≤ l_max incident field; 3.4% of its amplitude
+    lies beyond l = 16, 0.46% beyond 24).
   - A "full" 3×3 run gave 13.45 and is withdrawn: weights mixing φ̂ with r̂ or θ̂ flip sign between
     the m = 1 and m = −1 blocks, and only m ≥ 0 was built. The mirror symmetry of the x dipole
     zeroes their optimal multipliers, so `--weights sym` (r̂r̂, θ̂θ̂, φ̂φ̂, r̂θ̂ ±) is the complete
