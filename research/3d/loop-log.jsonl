@@ -247,3 +247,12 @@
 {"t":"2026-11-06T08:34:57Z","event":"push","label":"-","seconds":0.42,"code":"390fc5beacd6ea5c","threads":8,"cores":"0-7","status":"","cmd":""}
 {"t":"2026-11-06T08:34:59Z","event":"bg-start","label":"zones-rz32","seconds":0,"code":"390fc5beacd6ea5c","threads":8,"cores":"0-7","status":"started","cmd":"python research/3d/sphere_zones.py --R 0.3 --lmax 24 --nrad 32 --bands 4 --weights diag --iters 150 "}
 {"t":"2026-11-06T11:06:50Z","event":"pull","label":"-","seconds":0.46,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-06T17:30:08Z","event":"push","label":"-","seconds":4.30,"code":"1349f5f704a44028","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-06T17:30:58Z","event":"push","label":"-","seconds":0.54,"code":"1349f5f704a44028","threads":8,"cores":"0-7","status":"","cmd":""}
+{"t":"2026-11-06T17:31:01Z","event":"bg-start","label":"srcfix-rescore","seconds":0,"code":"1349f5f704a44028","threads":8,"cores":"0-7","status":"started","cmd":"bash research/3d/srcfix_jobs.sh rescore "}
+{"t":"2026-11-06T17:31:02Z","event":"push","label":"-","seconds":0.42,"code":"1349f5f704a44028","threads":8,"cores":"8-15","status":"","cmd":""}
+{"t":"2026-11-06T17:31:03Z","event":"bg-start","label":"srcfix-opt4","seconds":0,"code":"1349f5f704a44028","threads":8,"cores":"8-15","status":"started","cmd":"bash research/3d/srcfix_jobs.sh opt4 "}
+{"t":"2026-11-06T17:31:04Z","event":"push","label":"-","seconds":0.40,"code":"1349f5f704a44028","threads":12,"cores":"16-27","status":"","cmd":""}
+{"t":"2026-11-06T17:31:05Z","event":"bg-start","label":"srcfix-opt8","seconds":0,"code":"1349f5f704a44028","threads":12,"cores":"16-27","status":"started","cmd":"bash research/3d/srcfix_jobs.sh opt8 "}
+{"t":"2026-11-06T17:31:06Z","event":"push","label":"-","seconds":0.41,"code":"1349f5f704a44028","threads":4,"cores":"28-31","status":"","cmd":""}
+{"t":"2026-11-06T17:31:09Z","event":"bg-start","label":"srcfix-design","seconds":0,"code":"1349f5f704a44028","threads":4,"cores":"28-31","status":"started","cmd":"bash research/3d/srcfix_jobs.sh design "}

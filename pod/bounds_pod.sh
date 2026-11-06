@@ -217,9 +217,10 @@ case "${1:-}" in
     DOWN_WAIT="${DOWN_WAIT:-600}"; DOWN_SLEEP="${DOWN_SLEEP:-5}"   # seconds; each wait loop gives up after DOWN_WAIT
     DOWN_OK=1
     # A terminated instance can vanish from describe-instances within minutes, and the CLI waiter keeps retrying on
-    # InvalidInstanceID.NotFound, so poll by hand. "gone" counts as terminated.
+    # InvalidInstanceID.NotFound, so poll by hand. "gone" counts as terminated; so does "None", which
+    # describe-instances prints once the instance has left every reservation.
     inst_state() { aws ec2 describe-instances --instance-ids "$INSTANCE_ID" --query 'Reservations[0].Instances[0].State.Name' --output text 2>/dev/null || echo gone; }
-    ended() { [[ "$1" == terminated || "$1" == shutting-down || "$1" == gone ]]; }
+    ended() { [[ "$1" == terminated || "$1" == shutting-down || "$1" == gone || "$1" == None ]]; }
     FINAL=
     if [[ -n "${INSTANCE_ID:-}" ]]; then
       STATE_NAME=$(inst_state)

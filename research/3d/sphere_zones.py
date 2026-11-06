@@ -732,7 +732,7 @@ def main():
                     hi = mid
         theta = 1.0 if np.isfinite(eta1) else lo
         eta_t, _, _ = at(theta)
-        emit({"case": "zones-eval", "lam": a.eval_lam, "lmax": a.lmax, "nrad": a.nrad, "weights": a.weights,
+        emit({"case": "zones-eval", "lam": a.eval_lam, "lmax": a.lmax, "nrad": a.nrad, "source_lmax": lsrc, "weights": a.weights,
               "eta_at_lam": eta1, "feasible": bool(np.isfinite(eta1)), "qmin_min": float(min(hist[0][1])),
               "theta_feasible": theta, "eta_at_theta": eta_t, "eta_shells": shell_eta})
         if a.iters:
