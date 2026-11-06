@@ -1,0 +1,1 @@
+{"label":"layered-smoke","cmd":"python research/3d/layered_design.py --levels 16 --restarts 2 --model-check 16 ","threads":1,"cores":"","predicted_s":60,"git_head":"7e96723","code_sha256_16":"09858a643af6bb29","started":"2026-11-06T18:10:26Z"}

@@ -210,6 +210,21 @@ radiated power:
 | … 4 bands, r̂r̂/θ̂θ̂/φ̂φ̂, l_max 24, corrected zone sources | | 15.834 (shells 18.94) | |
 | … 8 bands, r̂r̂/θ̂θ̂/φ̂φ̂, l_max 24, corrected zone sources | | 15.815 | |
 | Greedy axisymmetric zone union, 11 bands (not a physical design: residual about 1) | | 3.38 at l_max 16; 2.97 at l_max 48 | |
+| **Best layered sphere (exact multilayer Mie): a physical design floor** | 1.363 (the filled ball) | **3.700** | |
+
+  - **The layered floor** (`research/3d/layered_design.py`, `runs/20261106T1812*-x3d-layered-R03-s*`).
+    A radial-only pattern does not mix harmonics, so its multilayer Mie coefficients are exact,
+    and every value is the radiated power of a buildable structure. Gates: the homogeneous ball
+    matches `mie_coefficients` to 2e-16; with real χ, total equals radiated power to 4e-16 on a
+    random layered mask; nmax 50 → 80 changes nothing. In the l ≤ 24 zone model the same mask has a
+    residual of 7e-14 and reads 3.6785 against the exact 3.6789 at 64 cells. Greedy flips refined
+    16 → 1024 cells: two seeds with 600 starts each reach 3.700481519 at 512 cells, unchanged at
+    1024. With 12 starts the search stops at 3.60, so the search is start-sensitive and 3.70 is
+    the best found, not a proven optimum. The design is a vacuum core to 0.108λ and χ shells over
+    0.108–0.188λ, 0.206–0.225λ and 0.244–0.300λ. At R = 0.2λ the filled ball is the best layered
+    design found (1.363), against the global bound 4.96.
+  - **The gap at R = 0.3λ is 4.3×**: the best zone bound 15.82 against the layered floor 3.70. The
+    floor covers layered designs only; banded or non-axisymmetric designs could sit higher.
 
   - **The zone rows are l_max 16 estimates, not yet bounds on the ball.** The l ≤ l_max model
     restricts P, so its dual value can rise as l_max grows; at l_max 16 the polar resolution is
@@ -443,3 +458,4 @@ Predictions are written before the run that tests them.
 | C12 | Constraints local in polar angle tighten the continuum bound well below radial shells at R = 0.3λ | 0.6 | The angular gain shrinking toward zero as l_max or the radial basis is refined | **Holds so far**: 4 bands, r̂r̂/θ̂θ̂/φ̂φ̂ weights, 15.82 / 15.86 / 15.86 at l_max 16 / 24 / 32, 16.14 with a 32-cell radial basis (shells 19.18), and 15.843 with pole cuts added: about 16% below per-cell shells, 22% below the 8-shell 20.8. Values are SQP iterates in the l ≤ l_max model: candidate duals (floating-point Cholesky only), not a continuum certificate. With corrected zone sources (C13): 15.834 (4 bands) and 15.815 (8 bands) |
 | C13 | The zone source term is consistent with the physical dipole field | implicit, never stated | S†A_z(I − SS†)E nonzero for band weights | **Refuted** by code reading (independent review, 6 Nov): constraints use the l ≤ l_max source; the band-mixed tail was missing. Fixed with a source expansion to l = 64; re-optimized values drop 0.13–0.18% (15.855 → 15.834, 15.843 → 15.815) |
 | C14 | 3.38 is a design floor for the ball | 0.7 | A nonzero global residual for the compressed-mask solution | **Refuted as stated**: the compressed indicator is not idempotent, so the design need not satisfy the model's constraints. **Measured**: the mask's residual is 0.57–1.00 at every basis up to l_max 48 × 64 cells, against 1e-14 for the filled ball, and its score falls to 2.97. No validated design floor exists yet |
+| C15 | A layered sphere reaches a radiated enhancement of 3.70 at R = 0.3λ | 0.9 | The exact recursion disagreeing with the homogeneous Mie code, energy conservation, or the zone model on the same mask | **Holds**: all three gates agree to 2e-16, 4e-16 and 1e-4 (64 cells). 3.700481519 from two seeds at 512 and 1024 cells. Best found, not proven optimal among layered designs |

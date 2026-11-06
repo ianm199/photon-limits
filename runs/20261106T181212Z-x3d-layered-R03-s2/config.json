@@ -1,0 +1,1 @@
+{"label":"layered-R03-s2","cmd":"python research/3d/layered_design.py --levels 16 32 64 128 256 512 1024 --restarts 600 --keep 12 --seed 2 --model-check 0 ","threads":1,"cores":"0-3","predicted_s":300,"git_head":"7e96723","code_sha256_16":"09858a643af6bb29","started":"2026-11-06T18:12:12Z"}

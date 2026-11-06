@@ -263,3 +263,19 @@
 {"t":"2026-11-06T17:37:28Z","event":"push","label":"-","seconds":0.42,"code":"e61f1c198e2910b6","threads":16,"cores":"16-31","status":"","cmd":""}
 {"t":"2026-11-06T17:37:30Z","event":"bg-start","label":"srcfix-opt8b","seconds":0,"code":"e61f1c198e2910b6","threads":16,"cores":"16-31","status":"started","cmd":"bash research/3d/srcfix_jobs.sh opt8 "}
 {"t":"2026-11-06T17:56:57Z","event":"pull","label":"-","seconds":0.43,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-06T18:09:50Z","event":"push","label":"-","seconds":2.09,"code":"09858a643af6bb29","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-06T18:10:26Z","event":"push","label":"-","seconds":0.41,"code":"09858a643af6bb29","threads":1,"cores":"","status":"","cmd":""}
+{"t":"2026-11-06T18:10:32Z","event":"run","label":"layered-smoke","seconds":1.41,"code":"09858a643af6bb29","threads":1,"cores":"","status":"exit 0","cmd":"python research/3d/layered_design.py --levels 16 --restarts 2 --model-check 16 "}
+{"t":"2026-11-06T18:10:35Z","event":"pull","label":"-","seconds":2.35,"code":"09858a643af6bb29","threads":1,"cores":"","status":"","cmd":""}
+{"t":"2026-11-06T18:10:59Z","event":"push","label":"-","seconds":0.47,"code":"09858a643af6bb29","threads":1,"cores":"0-1","status":"","cmd":""}
+{"t":"2026-11-06T18:11:00Z","event":"bg-start","label":"layered-R03","seconds":0,"code":"09858a643af6bb29","threads":1,"cores":"0-1","status":"started","cmd":"python research/3d/layered_design.py --levels 16 32 64 128 256 512 --restarts 12 "}
+{"t":"2026-11-06T18:11:01Z","event":"push","label":"-","seconds":0.41,"code":"09858a643af6bb29","threads":1,"cores":"2-3","status":"","cmd":""}
+{"t":"2026-11-06T18:11:02Z","event":"bg-start","label":"layered-R03-wide","seconds":0,"code":"09858a643af6bb29","threads":1,"cores":"2-3","status":"started","cmd":"python research/3d/layered_design.py --levels 16 32 64 128 256 512 --restarts 60 --keep 6 --seed 1 "}
+{"t":"2026-11-06T18:11:03Z","event":"push","label":"-","seconds":0.41,"code":"09858a643af6bb29","threads":1,"cores":"4-5","status":"","cmd":""}
+{"t":"2026-11-06T18:11:04Z","event":"bg-start","label":"layered-R02","seconds":0,"code":"09858a643af6bb29","threads":1,"cores":"4-5","status":"started","cmd":"python research/3d/layered_design.py --R 0.2 --levels 16 32 64 128 256 512 --restarts 12 --model-check 64 "}
+{"t":"2026-11-06T18:11:40Z","event":"pull","label":"-","seconds":0.44,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-06T18:12:12Z","event":"push","label":"-","seconds":0.49,"code":"09858a643af6bb29","threads":1,"cores":"0-3","status":"","cmd":""}
+{"t":"2026-11-06T18:12:14Z","event":"bg-start","label":"layered-R03-s2","seconds":0,"code":"09858a643af6bb29","threads":1,"cores":"0-3","status":"started","cmd":"python research/3d/layered_design.py --levels 16 32 64 128 256 512 1024 --restarts 600 --keep 12 --seed 2 --model-check 0 "}
+{"t":"2026-11-06T18:12:20Z","event":"push","label":"-","seconds":0.43,"code":"09858a643af6bb29","threads":1,"cores":"4-7","status":"","cmd":""}
+{"t":"2026-11-06T18:12:21Z","event":"bg-start","label":"layered-R03-s3","seconds":0,"code":"09858a643af6bb29","threads":1,"cores":"4-7","status":"started","cmd":"python research/3d/layered_design.py --levels 32 64 128 256 512 1024 --restarts 600 --keep 12 --seed 3 --model-check 0 "}
+{"t":"2026-11-06T18:13:23Z","event":"pull","label":"-","seconds":0.40,"code":"","threads":32,"cores":"","status":"","cmd":""}
