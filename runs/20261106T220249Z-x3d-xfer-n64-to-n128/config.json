@@ -1,0 +1,1 @@
+{"label":"xfer-n64-to-n128","cmd":"research/3d/xfer_jobs.sh xfer 24 128 runs/20261106T215847Z-x3d-xfer-n32-to-n64-edge/lam-certified.npy 0 1e-6 3e-6 1e-5 ","threads":30,"cores":"0-29","predicted_s":2400,"git_head":"70639c1","code_sha256_16":"4c3ee70968c1423c","started":"2026-11-06T22:02:50Z"}

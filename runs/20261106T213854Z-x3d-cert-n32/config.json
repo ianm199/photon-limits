@@ -1,0 +1,1 @@
+{"label":"cert-n32","cmd":"research/3d/xfer_jobs.sh xfer 24 32 runs/20261106T212633Z-x3d-opt32-short/lam-diag-l24-n32-b4.npy 0 1e-11 1e-10 3e-10 1e-9 1e-8 1e-7 1e-6 ","threads":16,"cores":"12-27","predicted_s":300,"git_head":"70639c1","code_sha256_16":"69c3d62e2421c5cf","started":"2026-11-06T21:38:55Z"}

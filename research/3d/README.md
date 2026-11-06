@@ -322,6 +322,39 @@ radiated power:
       float agreement above.
 
     The certificate covers the stored l ≤ 24, 16-cell model. It is not yet a bound on the ball.
+  - **First continuum tests** (`research/3d/zone_symbol.py`, `research/3d/xfer_jobs.sh`).
+    - **Pointwise high-frequency test: passes.** At high spatial frequency a polarization inside
+      one zone sees the symbol χ⁻¹I + q̂q̂ᵀ, and the zone dual acts as βI − Herm[Λ1(χ⁻¹I + q̂q̂ᵀ)]
+      − Asym[Λ2(χ⁻¹I + q̂q̂ᵀ)]. Over 20,000 directions in every zone, its smallest eigenvalue is
+      +0.0022 (4 bands) and +0.0022 (8 bands), about 7β. Sampling cannot prove positivity, and
+      the test does not cover zone interfaces.
+    - **Transfer of fixed multipliers to a finer basis**, same physical zones (16 radial, 4 bands).
+      Each row certifies the base multipliers on the larger model after the smallest anchor
+      backoff that passes; "miss" is the float λ_min estimate at zero backoff, relative to the
+      block norm:
+
+      | Base (certified) | Target | Miss | Certifying backoff | Certified bound | Cost |
+      |---|---|---:|---:|---:|---:|
+      | 16 cells, l_max 24: 15.834 | l_max 32 | 1.5e-6 | 5e-7 | 15.859 | +0.025 |
+      | 16 cells: 15.834 | 32 cells | 3.7e-5 (m = 1) | 4.5e-5 | 17.601 | +1.77 |
+      | 32 cells, re-optimized: 16.121 | l_max 32 | 6.2e-7 | 1e-6 | 16.141 | +0.020 |
+      | 32 cells: 16.121 | 64 cells | 1.4e-5 | 1e-5 | 16.387 | +0.27 |
+      | the 64-cell point above (9.5e-6 backoff: 16.402) | 128 cells | 1.9e-6 | 3e-6 more | 16.472 | +0.07 |
+
+      Followed from the 32-cell base, one fixed multiplier set certifies 16.121, 16.402 and
+      16.472 on 32, 64 and 128 cells (`runs/20261106T2158*-x3d-xfer-n32-to-n64-edge`,
+      `runs/20261106T2*-x3d-xfer-n64-to-n128*`). Just past the threshold the value itself blows
+      up (17.02 at 1.4e-6, 16.56 at 1.8e-6, 16.49 at 2.3e-6), so the best backoff sits a little
+      beyond it. Matched per-cell shells read 18.94, 19.18 and 19.26 at 16, 32 and 64 cells.
+
+      The 32-cell base is a 12-iteration SQP re-optimization with corrected sources
+      (`runs/20261106T212633Z-x3d-opt32-short`), certified at 16.121196 on its own model
+      (`runs/20261106T213854Z-x3d-cert-n32`); a longer run reached 16.1206. Angular refinement
+      is cheap. Radial refinement is the hard direction. The miss falls 3.7e-5, 1.4e-5, 1.9e-6
+      over three doublings, and the cost falls +1.77, +0.27, +0.07. The m = 1 block is the one
+      that fails. These are finite tests: they suggest a complement argument has room, and they
+      prove nothing about the continuum. A geometric tail would add about 0.03 beyond 128 cells,
+      but nothing yet justifies assuming geometric decay.
   - A "full" 3×3 run gave 13.45 and is withdrawn: weights mixing φ̂ with r̂ or θ̂ flip sign between
     the m = 1 and m = −1 blocks, and only m ≥ 0 was built. The mirror symmetry of the x dipole
     zeroes their optimal multipliers, so `--weights sym` (r̂r̂, θ̂θ̂, φ̂φ̂, r̂θ̂ ±) is the complete
@@ -492,3 +525,4 @@ Predictions are written before the run that tests them.
 | C14 | 3.38 is a design floor for the ball | 0.7 | A nonzero global residual for the compressed-mask solution | **Refuted as stated**: the compressed indicator is not idempotent, so the design need not satisfy the model's constraints. **Measured**: the mask's residual is 0.57–1.00 at every basis up to l_max 48 × 64 cells, against 1e-14 for the filled ball, and its score falls to 2.97. No validated design floor exists yet |
 | C15 | A layered sphere reaches a radiated enhancement of 3.70 at R = 0.3λ | 0.9 | The exact recursion disagreeing with the homogeneous Mie code, energy conservation, or the zone model on the same mask | **Holds**: all three gates agree to 2e-16, 4e-16 and 1e-4 (64 cells). 3.700481519 from two seeds at 512 and 1024 cells. Best found, not proven optimal among layered designs |
 | C16 | The 4- and 8-band zone duals are rigorous upper bounds on the l ≤ 24, 16-cell model | 0.85 | A gap in the checker's error analysis, a self-test case where the certified value falls below 60-digit arithmetic, or a float mismatch with the solver's own evaluation | **Holds**: 15.834058023491333 and 15.815265831277824 at an anchor backoff of 1e-10 of the block norm. The self-test bounds sit 6e-12 above 60-digit values and refuse an infeasible point. The solver's evaluation matches to 1e-15. A Codex review found no underbound in the production runs; its hardening items are fixed. Scope: the finite model only |
+| C17 | Fixed zone multipliers can be lifted to finer radial bases at a cost that shrinks with each doubling | 0.6 | A doubling whose certifying backoff or cost stops shrinking, or a refinement where no backoff certifies | **Holds over three doublings** (finite tests only): misses 3.7e-5, 1.4e-5, 1.9e-6; costs +1.77 (16→32 cells), +0.27 (32→64), +0.07 (64→128). One multiplier set certifies 16.121, 16.402, 16.472 on 32, 64, 128 cells. Angular refinement l_max 24 → 32 costs +0.02 |

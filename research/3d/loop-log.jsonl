@@ -349,3 +349,28 @@
 {"t":"2026-11-06T21:25:16Z","event":"run","label":"cert4-b8","seconds":39.04,"code":"92422c84f35277b1","threads":5,"cores":"27-31","status":"exit 0","cmd":"research/3d/xfer_jobs.sh b8 "}
 {"t":"2026-11-06T21:25:17Z","event":"pull","label":"-","seconds":0.43,"code":"92422c84f35277b1","threads":5,"cores":"27-31","status":"","cmd":""}
 {"t":"2026-11-06T21:25:23Z","event":"pull","label":"-","seconds":0.36,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-06T21:26:33Z","event":"push","label":"-","seconds":0.42,"code":"7c993f3803d0c150","threads":16,"cores":"12-27","status":"","cmd":""}
+{"t":"2026-11-06T21:26:34Z","event":"bg-start","label":"opt32-short","seconds":0,"code":"7c993f3803d0c150","threads":16,"cores":"12-27","status":"started","cmd":"research/3d/xfer_jobs.sh opt32 12 "}
+{"t":"2026-11-06T21:38:54Z","event":"push","label":"-","seconds":0.72,"code":"69c3d62e2421c5cf","threads":16,"cores":"12-27","status":"","cmd":""}
+{"t":"2026-11-06T21:40:55Z","event":"run","label":"cert-n32","seconds":113.16,"code":"69c3d62e2421c5cf","threads":16,"cores":"12-27","status":"exit 0","cmd":"research/3d/xfer_jobs.sh xfer 24 32 runs/20261106T212633Z-x3d-opt32-short/lam-diag-l24-n32-b4.npy 0 1e-11 1e-10 3e-10 1e-9 1e-8 1e-7 1e-6 "}
+{"t":"2026-11-06T21:40:55Z","event":"pull","label":"-","seconds":0.43,"code":"69c3d62e2421c5cf","threads":16,"cores":"12-27","status":"","cmd":""}
+{"t":"2026-11-06T21:41:06Z","event":"pull","label":"-","seconds":0.37,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-06T21:41:07Z","event":"push","label":"-","seconds":0.43,"code":"69c3d62e2421c5cf","threads":20,"cores":"0-19","status":"","cmd":""}
+{"t":"2026-11-06T21:41:08Z","event":"bg-start","label":"xfer-n32-to-n64","seconds":0,"code":"69c3d62e2421c5cf","threads":20,"cores":"0-19","status":"started","cmd":"research/3d/xfer_jobs.sh xfer 24 64 runs/20261106T213854Z-x3d-cert-n32/lam-certified.npy 0 1e-7 1e-6 3e-6 1e-5 2e-5 3e-5 5e-5 1e-4 "}
+{"t":"2026-11-06T21:41:11Z","event":"push","label":"-","seconds":0.41,"code":"69c3d62e2421c5cf","threads":10,"cores":"20-29","status":"","cmd":""}
+{"t":"2026-11-06T21:41:12Z","event":"bg-start","label":"xfer-n32-to-l32","seconds":0,"code":"69c3d62e2421c5cf","threads":10,"cores":"20-29","status":"started","cmd":"research/3d/xfer_jobs.sh xfer 32 32 runs/20261106T213854Z-x3d-cert-n32/lam-certified.npy 0 1e-7 3e-7 1e-6 3e-6 1e-5 "}
+{"t":"2026-11-06T21:45:55Z","event":"push","label":"-","seconds":0.40,"code":"5cb77bf804ba53df","threads":16,"cores":"0-15","status":"","cmd":""}
+{"t":"2026-11-06T21:45:57Z","event":"bg-start","label":"opt64","seconds":0,"code":"5cb77bf804ba53df","threads":16,"cores":"0-15","status":"started","cmd":"research/3d/xfer_jobs.sh optn 64 runs/20261106T213854Z-x3d-cert-n32/lam-certified.npy 12 "}
+{"t":"2026-11-06T21:45:58Z","event":"push","label":"-","seconds":0.41,"code":"5cb77bf804ba53df","threads":4,"cores":"30-31,28-29","status":"","cmd":""}
+{"t":"2026-11-06T21:45:59Z","event":"bg-start","label":"xfer-n16-to-n32-fine","seconds":0,"code":"5cb77bf804ba53df","threads":4,"cores":"30-31,28-29","status":"started","cmd":"research/3d/xfer_jobs.sh xfer 24 32 runs/20261106T195046Z-x3d-cert-b4/lam-certified.npy 3.5e-5 4e-5 4.5e-5 "}
+{"t":"2026-11-06T21:55:42Z","event":"push","label":"-","seconds":0.42,"code":"4c3ee70968c1423c","threads":14,"cores":"16-29","status":"","cmd":""}
+{"t":"2026-11-06T21:55:44Z","event":"bg-start","label":"xfer-n32-to-n64-fine","seconds":0,"code":"4c3ee70968c1423c","threads":14,"cores":"16-29","status":"started","cmd":"research/3d/xfer_jobs.sh xfer 24 64 runs/20261106T213854Z-x3d-cert-n32/lam-certified.npy 4e-6 5e-6 6e-6 7e-6 8e-6 "}
+{"t":"2026-11-06T21:58:47Z","event":"push","label":"-","seconds":0.43,"code":"4c3ee70968c1423c","threads":14,"cores":"16-29","status":"","cmd":""}
+{"t":"2026-11-06T22:02:17Z","event":"run","label":"xfer-n32-to-n64-edge","seconds":208.90,"code":"4c3ee70968c1423c","threads":14,"cores":"16-29","status":"exit 0","cmd":"research/3d/xfer_jobs.sh xfer 24 64 runs/20261106T213854Z-x3d-cert-n32/lam-certified.npy 9e-6 9.5e-6 "}
+{"t":"2026-11-06T22:02:17Z","event":"pull","label":"-","seconds":0.44,"code":"4c3ee70968c1423c","threads":14,"cores":"16-29","status":"","cmd":""}
+{"t":"2026-11-06T22:02:48Z","event":"pull","label":"-","seconds":0.37,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-06T22:02:49Z","event":"push","label":"-","seconds":0.43,"code":"4c3ee70968c1423c","threads":30,"cores":"0-29","status":"","cmd":""}
+{"t":"2026-11-06T22:02:51Z","event":"bg-start","label":"xfer-n64-to-n128","seconds":0,"code":"4c3ee70968c1423c","threads":30,"cores":"0-29","status":"started","cmd":"research/3d/xfer_jobs.sh xfer 24 128 runs/20261106T215847Z-x3d-xfer-n32-to-n64-edge/lam-certified.npy 0 1e-6 3e-6 1e-5 "}
+{"t":"2026-11-06T22:18:35Z","event":"push","label":"-","seconds":0.41,"code":"1146b1f7ccbc8120","threads":30,"cores":"0-29","status":"","cmd":""}
+{"t":"2026-11-06T22:18:37Z","event":"bg-start","label":"xfer-n64-to-n128-edge","seconds":0,"code":"1146b1f7ccbc8120","threads":30,"cores":"0-29","status":"started","cmd":"research/3d/xfer_jobs.sh xfer 24 128 runs/20261106T215847Z-x3d-xfer-n32-to-n64-edge/lam-certified.npy 1.4e-6 1.8e-6 2.3e-6 "}
+{"t":"2026-11-06T22:38:31Z","event":"pull","label":"-","seconds":0.48,"code":"","threads":32,"cores":"","status":"","cmd":""}

@@ -1,0 +1,1 @@
+{"label":"xfer-l24-n32-fine2","cmd":"research/3d/xfer_jobs.sh xfer 24 32 runs/20261106T195046Z-x3d-cert-b4/lam-certified.npy 1.1e-5 1.25e-5 1.5e-5 2e-5 3e-5 5e-5 ","threads":6,"cores":"18-23","predicted_s":300,"git_head":"024b78d","code_sha256_16":"bbec41bd80f73750","started":"2026-11-06T21:20:57Z"}
