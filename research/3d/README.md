@@ -275,8 +275,17 @@ radiated power:
           would cut η(1) to about 5.6. The BOR series is flat at λ/800–λ/1000, which is what a
           resonance sliding along the top of its peak would look like. So the flat series does
           not show the frequency is right to 0.1%.
-        - Next: optimize for a worst case over f ∈ [0.995, 1.005]. That floor would survive
-          solver and fabrication frequency errors.
+        - **BOR spectrum of the 6.996 mask** at λ/400 (`runs/20261107T043936Z-bor-spectrum-f3`).
+          Relative frequency f is the same mask with every length scaled by f.
+
+          | f | 0.98 | 0.99 | 0.995 | 1.000 | 1.005 | 1.01 | 1.02 |
+          |---|---|---|---|---|---|---|---|
+          | η_rad | 1.31 | 2.70 | 4.67 | 6.98 | 4.14 | 1.71 | 0.67 |
+
+          The peak sits at f = 1 in BOR, with a full width near 0.9%. A 0.5% frequency error
+          costs 35–40% of η, and a 1% error costs 60–75%.
+        - Next: a worst case over a band. `bor_design.py opt --freqs` maximizes a soft minimum
+          over several f. Runs for ±0.5%, ±1% and ±2% are in `runs/20261107T0440*-bor-band*`.
       - An independent solver that represents the curved surface exactly has not checked it.
 
   - **The zone rows are l_max 16 estimates, not yet bounds on the ball.** The l ≤ l_max model
