@@ -54,6 +54,7 @@ import time
 from fractions import Fraction
 
 import numpy as np
+import scipy.linalg as sla
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -348,9 +349,10 @@ def quad_upper(Q, eQ, r, er, mu, x=None):
     n = len(Q)
     if x is None:
         L = np.linalg.cholesky(Q)
-        x = np.linalg.solve(L.conj().T, np.linalg.solve(L, r))
+        cf = (L, True)
+        x = sla.cho_solve(cf, r)
         for _ in range(2):
-            x = x + np.linalg.solve(L.conj().T, np.linalg.solve(L, r - Q @ x))
+            x = x + sla.cho_solve(cf, r - Q @ x)
     ax = np.abs(x)
     aQ = np.abs(Q)
     # y~ = fl(Q~ x); |y~ - Q x| <= ey.

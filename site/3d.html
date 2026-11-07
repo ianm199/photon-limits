@@ -193,7 +193,7 @@ footer { border-top: 1px solid var(--line); padding-top: 14px; color: var(--mute
   <figure class="fig" id="fig-rank">
     <div class="fig-bar"><span class="fig-label">Gap against the rank signal</span><button class="fig-expand" type="button">⛶ expand</button></div>
     <div class="svgwrap"><svg id="rank-svg" class="chart" viewBox="0 0 960 320" role="img" aria-label="Scatter: horizontal is the ratio of the second to the first eigenvalue of X, vertical is the ceiling divided by the best design on a log axis. Points rise together."></svg></div>
-    <figcaption>Each point is one instance under the full 3×3 set. Teal: χ = 5. Amber: χ = 12. A rank-1 relaxation sits in the bottom-left corner.</figcaption>
+    <figcaption>Each point is one cube instance under the full 3×3 set, labeled by size and χ. A rank-1 relaxation sits in the bottom-left corner.</figcaption>
   </figure>
 </section>
 
@@ -686,6 +686,10 @@ footer { border-top: 1px solid var(--line); padding-top: 14px; color: var(--mute
     [1, 1.1, 1.5, 2, 3].forEach(function (v) { const y = Y(v); s.appendChild(el('line', { x1: x0, y1: y, x2: x1, y2: y, stroke: '#1f2a34' })); txt(s, x0 - 8, y + 4, v === 1 ? '1' : v + '×', { 'text-anchor': 'end' }); });
     txt(s, (x0 + x1) / 2, y0 + 40, 'second eigenvalue of X ÷ first (0 means rank 1)', { 'text-anchor': 'middle', 'font-family': 'IBM Plex Sans, sans-serif', 'font-size': 13 });
     txt(s, 18, 20, 'full 3×3 ceiling ÷ best design (log)', { 'font-family': 'IBM Plex Sans, sans-serif', 'font-size': 13 });
+    [['χ = 5 + 0.1i', C.accent, 700], ['χ = 12 + 0.1i', C.warm, 810]].forEach(function (k) {
+      s.appendChild(el('circle', { cx: k[2], cy: 16, r: 6, fill: k[1] }));
+      txt(s, k[2] + 11, 20, k[0], { fill: C.fg, 'font-family': 'IBM Plex Sans, sans-serif', 'font-size': 12.5 });
+    });
     INST.forEach(function (it) {
       const x = X(it.l2), y = Y(it.full / it.floor);
       s.appendChild(el('circle', { cx: x, cy: y, r: 7, fill: it.c12 ? C.warm : C.accent }));

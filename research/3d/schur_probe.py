@@ -62,6 +62,36 @@ def radial_split(R, nfine, ncoarse):
     return Pr, Pc
 
 
+def lean_block(blk, l1, l2, inst):
+    """lambda_min of Q and the block's D term only, assembled without the certifier's error matrices,
+    for fine models too large for the split."""
+    O, Um, rz, nr = blk["O"], blk["U"], inst["rz"], inst["nr"]
+    na, nrad = O.shape[0], len(rz)
+    onehot = np.stack([rz == k for k in range(nr)]).astype(float)
+    n = len(Um)
+    Q = inst["beta"] * np.eye(n, dtype=np.complex128)
+    for coef, f in ((l1, 0.5), (l2, 0.5j)):
+        wcell = coef.reshape(na, nr) @ onehot
+        Lm = np.zeros((n, n), dtype=np.complex128)
+        for b in range(na):
+            Lm += np.kron(O[b], np.diag(wcell[b]))
+        W = Lm @ Um
+        del Lm
+        # Q = beta I - Herm(W1) - (W2 - W2^H) / 2i, as zone_certify.assemble.
+        if f == 0.5:
+            Q -= 0.5 * (W + W.conj().T)
+        else:
+            Q -= (W - W.conj().T) / 2j
+        del W
+    Q = (Q + Q.conj().T) / 2
+    lq = float(sla.eigh(Q, eigvals_only=True, subset_by_index=[0, 0])[0])
+    rec = {"m": blk["m"], "n": n, "lmin_Q": lq}
+    if blk["mult"] and lq > 0:
+        r, _ = zc.rhs(blk, l1, l2, inst["rho0"])
+        rec["D_total"] = blk["mult"] / 4 * float(np.real(np.vdot(r, sla.cho_solve(sla.cho_factor(Q), r))))
+    return rec
+
+
 def probe_block(blk, l1, l2, inst, Pr, Pc):
     Q, _ = zc.assemble(blk, l1, l2, inst["beta"], inst["rz"], inst["nr"])
     nfine = Pr.shape[0]
@@ -121,33 +151,53 @@ def main():
     ap.add_argument("--rzones", default="16")
     ap.add_argument("--lam", required=True)
     ap.add_argument("--m", type=int, nargs="*", default=None, help="blocks to probe (default all)")
+    ap.add_argument("--backoff", type=float, nargs="+", default=[0.0])
+    ap.add_argument("--lean", action="store_true", help="lambda_min(Q) and the D term only, no split")
+    ap.add_argument("--qscale", type=float, default=1.9209, help="backoff unit: the m = 1 block norm at the 16.49 point")
     a = ap.parse_args()
     lsrc = max(a.lmax + 32, 64)
     be = np.linspace(0, math.pi, a.bands + 1)
     inst = zc.build_instance(a.R, a.d, a.chi, a.lmax, a.nfine, be, "diag", a.rzones, lsrc, stream=True)
-    lam = np.load(a.lam)
+    lam0 = np.load(a.lam)
     Z = inst["na"] * inst["nr"]
-    l1, l2 = lam[:Z], lam[Z:]
     emit({"case": "schur-instance", "lam": a.lam, "lmax": a.lmax, "nfine": a.nfine, "ncoarse": a.ncoarse,
-          "rzones": a.rzones, "bands": a.bands, "source_lmax": lsrc})
+          "rzones": a.rzones, "bands": a.bands, "source_lmax": lsrc, "backoff": a.backoff, "qscale": a.qscale})
     ms = a.m if a.m is not None else inst["ms"]
-    for nc in a.ncoarse:
-        Pr, Pc = radial_split(a.R, a.nfine, nc)
-        tot = {"D_base": 1.0, "D_schur_exact": 0.0, "D_total": 1.0, "D_theorem_term": 0.0}
-        worst = {"theta": -math.inf, "lmin_C": math.inf}
+    # Backoff moves lam along the certifier's anchor direction by t * qscale, as zone_certify --backoff.
+    lams = [lam0 + t * a.qscale * zc.anchor_dir(inst) for t in a.backoff]
+    if a.lean:
         for m in ms:
             blk = inst["block"](m)
-            t = time.perf_counter()
-            rec = probe_block(blk, l1, l2, inst, Pr, Pc)
-            rec.update({"case": "schur-block", "ncoarse": nc, "seconds": round(time.perf_counter() - t, 1)})
-            emit(rec)
-            for k in tot:
-                if k in rec:
-                    tot[k] += rec[k]
-            worst["theta"] = max(worst["theta"], rec.get("theta", math.inf))
-            worst["lmin_C"] = min(worst["lmin_C"], rec["lmin_C"])
-        emit({"case": "schur-summary", "ncoarse": nc, "nfine": a.nfine, "m_probed": ms, **tot,
-              "theta_max": worst["theta"], "lmin_C_min": worst["lmin_C"]})
+            for tb, lam in zip(a.backoff, lams):
+                t = time.perf_counter()
+                rec = lean_block(blk, lam[:Z], lam[Z:], inst)
+                emit({"case": "lean-block", "nfine": a.nfine, "backoff_rel": tb, **rec,
+                      "seconds": round(time.perf_counter() - t, 1)})
+        return
+    splits = {nc: radial_split(a.R, a.nfine, nc) for nc in a.ncoarse}
+    tot = {(t, nc): {"D_base": 1.0, "D_schur_exact": 0.0, "D_total": 1.0, "D_theorem_term": 0.0}
+           for t in a.backoff for nc in a.ncoarse}
+    worst = {k: {"theta": -math.inf, "lmin_C": math.inf, "lmin_Q": math.inf} for k in tot}
+    for m in ms:
+        blk = inst["block"](m)
+        for tb, lam in zip(a.backoff, lams):
+            for nc, (Pr, Pc) in splits.items():
+                t = time.perf_counter()
+                rec = probe_block(blk, lam[:Z], lam[Z:], inst, Pr, Pc)
+                rec.update({"case": "schur-block", "ncoarse": nc, "backoff_rel": tb,
+                            "seconds": round(time.perf_counter() - t, 1)})
+                emit(rec)
+                for k in tot[tb, nc]:
+                    if k in rec:
+                        tot[tb, nc][k] += rec[k]
+                w = worst[tb, nc]
+                w["theta"] = max(w["theta"], rec.get("theta", math.inf))
+                w["lmin_C"] = min(w["lmin_C"], rec["lmin_C"])
+                w["lmin_Q"] = min(w["lmin_Q"], rec["lmin_Q"])
+    for (tb, nc), v in tot.items():
+        emit({"case": "schur-summary", "ncoarse": nc, "nfine": a.nfine, "backoff_rel": tb, "m_probed": ms, **v,
+              "theta_max": worst[tb, nc]["theta"], "lmin_C_min": worst[tb, nc]["lmin_C"],
+              "lmin_Q_min": worst[tb, nc]["lmin_Q"]})
 
 
 if __name__ == "__main__":
