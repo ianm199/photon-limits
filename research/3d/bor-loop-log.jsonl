@@ -144,3 +144,11 @@
 {"t":"2026-11-07T04:50:13Z","event":"push","label":"-","seconds":0.46,"code":"2ee99b87bc3ea41c","threads":16,"cores":"48-63","status":"","cmd":""}
 {"t":"2026-11-07T04:50:23Z","event":"run","label":"probe-complement","seconds":9.03,"code":"2ee99b87bc3ea41c","threads":16,"cores":"48-63","status":"exit 0","cmd":"python research/3d/commutator_probe.py --cells 640 --l 24 32 48 64 96 128 192 --lmax 256 --base-cells 16 32 64 128 --lam runs/20261106T221835Z-x3d-xfer-n64-to-n128-edge/lam-certified.npy --tau-fit 0.002 "}
 {"t":"2026-11-07T04:50:24Z","event":"pull","label":"-","seconds":0.44,"code":"2ee99b87bc3ea41c","threads":16,"cores":"48-63","status":"","cmd":""}
+{"t":"2026-11-07T06:13:28Z","event":"pull","label":"-","seconds":0.46,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T06:13:42Z","event":"push","label":"-","seconds":0.48,"code":"2ee99b87bc3ea41c","threads":20,"cores":"0-19","status":"","cmd":""}
+{"t":"2026-11-07T06:13:44Z","event":"bg-start","label":"val-band05-lay","seconds":0,"code":"2ee99b87bc3ea41c","threads":20,"cores":"0-19","status":"started","cmd":"python research/3d/bor_design.py validate --mask runs/20261107T044039Z-bor-band05-lay/mask.npz --s 2 3 4 5 --png --freqs 0.995 0.9975 1 1.0025 1.005 "}
+{"t":"2026-11-07T06:13:44Z","event":"push","label":"-","seconds":0.43,"code":"2ee99b87bc3ea41c","threads":20,"cores":"20-39","status":"","cmd":""}
+{"t":"2026-11-07T06:13:46Z","event":"bg-start","label":"val-band10-lay","seconds":0,"code":"2ee99b87bc3ea41c","threads":20,"cores":"20-39","status":"started","cmd":"python research/3d/bor_design.py validate --mask runs/20261107T044042Z-bor-band10-lay/mask.npz --s 2 3 4 5 --png --freqs 0.99 0.995 1 1.005 1.01 "}
+{"t":"2026-11-07T06:13:46Z","event":"push","label":"-","seconds":0.45,"code":"2ee99b87bc3ea41c","threads":20,"cores":"40-63","status":"","cmd":""}
+{"t":"2026-11-07T06:13:48Z","event":"bg-start","label":"val-band20-lay","seconds":0,"code":"2ee99b87bc3ea41c","threads":20,"cores":"40-63","status":"started","cmd":"python research/3d/bor_design.py validate --mask runs/20261107T044048Z-bor-band20-lay/mask.npz --s 2 3 4 5 --png --freqs 0.98 0.985 0.99 0.995 1 1.005 1.01 1.015 1.02 "}
+{"t":"2026-11-07T06:20:01Z","event":"pull","label":"-","seconds":0.45,"code":"","threads":32,"cores":"","status":"","cmd":""}

@@ -19,7 +19,7 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
-SLOT=meep
+SLOT="${MEEP_SLOT:-meep}"
 source "$ROOT/pod/.secrets/pod-$SLOT.env"
 KEY="$ROOT/pod/.secrets/pod_key-$SLOT"
 KH="$ROOT/pod/.secrets/known_hosts-$SLOT"

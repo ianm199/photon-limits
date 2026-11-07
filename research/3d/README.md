@@ -284,8 +284,23 @@ radiated power:
 
           The peak sits at f = 1 in BOR, with a full width near 0.9%. A 0.5% frequency error
           costs 35–40% of η, and a 1% error costs 60–75%.
-        - Next: a worst case over a band. `bor_design.py opt --freqs` maximizes a soft minimum
-          over several f. Runs for ±0.5%, ±1% and ±2% are in `runs/20261107T0440*-bor-band*`.
+      - **Band-robust designs.** `bor_design.py opt --freqs` maximizes a soft minimum of η over
+        several f and keeps binary masks by the hard minimum. Six runs at λ/200 pixels
+        (`runs/20261107T0440*-bor-band*`), each validated by the grid series λ/400–λ/1000 at
+        five to nine frequencies across its band, with energy balance to 1e-6
+        (`runs/20261107T06134*-bor-val-band*`). The worst conservative value over the band:
+
+        | Band | Best start | Worst in band | At f = 1 | 6.996 mask, worst in band (λ/400) |
+        |---|---|---|---|---|
+        | ±0.5% | layered | **4.979** | 6.247 | 4.14 |
+        | ±1% | layered | **4.007** | 5.241 | 1.71 |
+        | ±2% | layered | **3.044** | 3.552 | 0.67 |
+
+        - Starting from the 6.996 mask did no better than starting from the layered sphere
+          (5.21 and 4.00 against 5.22 and 4.13 on the design grid).
+        - The grid series moves the resonance down in f as the grid refines. Values rise at
+          the low band edge and fall at the high one, and the high edge sets each minimum.
+        - The ±2% design is nearly flat: 3.04 to 3.55 across the band.
       - An independent solver that represents the curved surface exactly has not checked it.
 
   - **The zone rows are l_max 16 estimates, not yet bounds on the ball.** The l ≤ l_max model
