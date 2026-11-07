@@ -1,0 +1,1 @@
+{"label":"mask-r400-pml1","cmd":"mpirun -np 12 python research/3d/meep_eta.py --case mask --mask runs/20261106T222653Z-bor-opt-p200-R03-refine/mask.npz --res 400 --tol 1e-7 --dpml 1.0 ","threads":32,"cores":"","predicted_s":null,"git_head":"8ea01a9","code_sha256_16":"cd24baa6585371df","started":"2026-11-06T23:42:24Z"}

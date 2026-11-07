@@ -1,0 +1,20 @@
+Using MPI version 4.1, 4 processes
+{"wall_s": 0.001, "case": "setup", "meep": "1.35.0", "args": {"case": "vacuum", "res": [100.0], "src": "off", "m": 1, "R": 0.3, "d": 0.1, "mask": null, "rin": 0.6, "zin": 0.75, "dpml": 2.0, "fwidth": 0.2, "tol": 1e-09, "tmin": 20, "tmax": 3000, "courant": 0.5, "no_avg": false, "npts": 4000}, "nproc": 4, "eps_at_f": "(11+0.010000000000000002j)"}
+{"wall_s": 0.001, "case": "geometry", "objects": 0, "info": null, "material_volume_exact": null}
+-----------
+Initializing structure...
+Splitting into 4 chunks by voxels
+time for choose_chunkdivision = 0.00013922 s
+Working in Cylindrical dimensions.
+Computational cell is 2.6 x 0 x 5.5 with resolution 100
+time for set_epsilon = 0.0208565 s
+-----------
+Meep: using complex fields.
+on time step 3246 (time=16.23), 0.00123252 s/step
+on time step 6364 (time=31.82), 0.00128291 s/step
+on time step 10004 (time=50.02), 0.00109916 s/step
+ldos0:, 1.0, 0.1254070753405487
+run 0 finished at t = 65.33 (13066 timesteps)
+{"wall_s": 15.391, "case": "vacuum", "res": 100.0, "flux": [0.23211180018686808, 0.23203168629155135, 0.23200452254193688], "ldos": 0.1254070753405487, "src_amp": 5.0, "power_analytic_vacuum": 0.23254707510224862, "source_work": 0.2320528137943804, "meep_time": 65.33, "wall": 15.4, "r_src": 0.015, "grid": [260, 550], "geometry_check": null, "box_spread_rel": 0.0004623053296475272}
+
+Elapsed run time = 15.3912 s

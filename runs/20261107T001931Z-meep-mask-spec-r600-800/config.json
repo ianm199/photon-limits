@@ -1,0 +1,1 @@
+{"label":"mask-spec-r600-800","cmd":"mpirun -np 32 python research/3d/meep_eta.py --case mask --mask runs/20261106T222653Z-bor-opt-p200-R03-refine/mask.npz --res 600 800 --tol 1e-7 --dpml 1.0 --nfreq 41 --df 0.1 ","threads":32,"cores":"","predicted_s":null,"git_head":"75cc70f2","code_sha256_16":"ff7e7b15106236d3","started":"2026-11-07T00:19:32Z"}

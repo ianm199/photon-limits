@@ -1,0 +1,1 @@
+{"label":"vac-pad","cmd":"mpirun -np 4 python research/3d/meep_eta.py --case vacuum --res 100 --dpml 1.0 --rin 1.2 --zin 1.4 ","threads":32,"cores":"","predicted_s":null,"git_head":"8ea01a9","code_sha256_16":"859686846619746c","started":"2026-11-06T23:29:52Z"}

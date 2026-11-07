@@ -263,6 +263,20 @@ radiated power:
         6.996 (λ/400 to λ/1000), with energy balance to 7e-8. Its conservative value is
         **6.9956** (`runs/20261106T235904Z-bor-val-s2-lay-f3`). A perturbed restart gives 6.990.
         This axisymmetric optimum looks stable near 7.0.
+      - **Independent Meep check: consistent, not confirmed to 0.5%** (`research/3d/meep_eta.py`;
+        `runs/*-meep-*`, cylindrical FDTD with m = 1, PML 1λ).
+        - Gates: vacuum source work is within 2e-5. The homogeneous ball reads −0.48% at
+          res 200. The layered 3.70 extrapolates to +0.19%.
+        - The 6.982 mask has one resonance with Q ≈ 80. Meep places it at f₀ = 0.939, 0.971
+          and 0.982 (res 200, 400, 600). That extrapolates to about 1.006–1.013, with a peak of
+          about 6.9 ± 0.2. So η at exactly f = 1 is off-resonance in Meep and does not
+          converge at feasible resolution.
+        - **Consequence.** The floor rides a Q ≈ 80 resonance. A 0.3% error in its frequency
+          would cut η(1) to about 5.6. The BOR series is flat at λ/800–λ/1000, which is what a
+          resonance sliding along the top of its peak would look like. So the flat series does
+          not show the frequency is right to 0.1%.
+        - Next: optimize for a worst case over f ∈ [0.995, 1.005]. That floor would survive
+          solver and fabrication frequency errors.
       - An independent solver that represents the curved surface exactly has not checked it.
 
   - **The zone rows are l_max 16 estimates, not yet bounds on the ball.** The l ≤ l_max model
@@ -598,4 +612,4 @@ Predictions are written before the run that tests them.
 | C15 | A layered sphere reaches a radiated enhancement of 3.70 at R = 0.3λ | 0.9 | The exact recursion disagreeing with the homogeneous Mie code, energy conservation, or the zone model on the same mask | **Holds**: all three gates agree to 2e-16, 4e-16 and 1e-4 (64 cells). 3.700481519 from two seeds at 512 and 1024 cells. Best found, not proven optimal among layered designs |
 | C16 | The 4- and 8-band zone duals are rigorous upper bounds on the l ≤ 24, 16-cell model | 0.85 | A gap in the checker's error analysis, a self-test case where the certified value falls below 60-digit arithmetic, or a float mismatch with the solver's own evaluation | **Holds**: 15.834058023491333 and 15.815265831277824 at an anchor backoff of 1e-10 of the block norm. The self-test bounds sit 6e-12 above 60-digit values and refuse an infeasible point. The solver's evaluation matches to 1e-15. A Codex review found no underbound in the production runs; its hardening items are fixed. Scope: the finite model only |
 | C17 | Fixed zone multipliers can be lifted to finer radial bases at a cost that shrinks with each doubling | 0.6 | A doubling whose certifying backoff or cost stops shrinking, or a refinement where no backoff certifies | **Holds over three doublings** (finite tests only): misses 3.7e-5, 1.4e-5, 1.9e-6; costs +1.77 (16→32 cells), +0.27 (32→64), +0.07 (64→128). The 32-cell multipliers, moved along the anchor by a growing backoff, certify 16.121, 16.402, 16.472 on 32, 64, 128 cells (three multiplier points, not one). Angular refinement l_max 24 → 32 costs +0.02 |
-| C18 | An axisymmetric χ = 10 structure in the R = 0.3λ ball reaches η_rad ≥ 6.98 | 0.75 | An independent solver that represents the curved surface exactly reading more than 0.5% lower on the same mask | **Holds on the BOR FDFD gates**: grid series 6.957 → 6.982 (λ/400 to λ/1000), energy balance to 7e-8, and the Mie and layered gates extrapolate within 0.13% and 0.10%. Not yet checked by an independent solver |
+| C18 | An axisymmetric χ = 10 structure in the R = 0.3λ ball reaches η_rad ≥ 6.98 | 0.75 → 0.55 after the Meep check | An independent solver that represents the curved surface exactly reading more than 0.5% lower on the same mask | **Holds on the BOR FDFD gates**: grid series 6.957 → 6.982 (λ/400 to λ/1000), energy balance to 7e-8, and the Mie and layered gates extrapolate within 0.13% and 0.10%. Meep (independent FDTD) finds the same resonance, peak 6.9 ± 0.2, but cannot pin its frequency to the 0.1% that Q ≈ 80 requires, so η at exactly f = 1 is unconfirmed |
