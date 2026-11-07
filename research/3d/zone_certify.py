@@ -1,6 +1,6 @@
 """Verified upper bound for a zone dual point of sphere_zones.py, in bounded floating-point arithmetic.
 
-  zone_certify.py --R 0.3 --lmax 24 --nrad 16 --bands 4 --weights diag --lam LAM.npy [--backoff ...]
+  zone_certify.py --R 0.3 --lmax 24 --nrad 16 --bands 4 --weights diag --lam LAM.npy [--backoff ...] [--stream]
   zone_certify.py --selftest
 
 The instance is the stored float64 data of the l <= lmax model: per m block U_m, the zone overlaps
@@ -160,21 +160,27 @@ def validate_instance(inst, lam):
             why.append(f"{k} out of range")
     if not inst["rho0"] > 0:
         why.append("rho0 must be positive")
-    ms = [b["m"] for b in inst["blocks"]]
+    ms = inst["ms"] if "ms" in inst else [b["m"] for b in inst["blocks"]]
     if ms != list(range(len(ms))):
         why.append("blocks must be m = 0, 1, ..., lmax")
-    for b in inst["blocks"]:
-        if b["mult"] not in (0, 2) or (b["mult"] == 2) != (b["m"] == 1):
-            why.append(f"m={b['m']}: only m = 1 is excited, with multiplicity 2")
-        if b["mult"] and (b["PE"] is None or b["PE"].shape != (Z, len(b["U"]))):
-            why.append(f"m={b['m']}: source shape")
-        if not b["mult"] and b["PE"] is not None:
-            why.append(f"m={b['m']}: unexcited block carries a source")
-        for k in ("U", "O", "g", "PE"):
-            if b[k] is not None and not _range_ok(b[k]):
-                why.append(f"m={b['m']}: {k} out of range")
-        if len(b["U"]) * U * 2.0**20 >= 1:
-            why.append(f"m={b['m']}: block too large for the SAFE factor")
+    for b in inst.get("blocks", []):
+        why += validate_block(b, Z)
+    return why
+
+
+def validate_block(b, Z):
+    why = []
+    if b["mult"] not in (0, 2) or (b["mult"] == 2) != (b["m"] == 1):
+        why.append(f"m={b['m']}: only m = 1 is excited, with multiplicity 2")
+    if b["mult"] and (b["PE"] is None or b["PE"].shape != (Z, len(b["U"]))):
+        why.append(f"m={b['m']}: source shape")
+    if not b["mult"] and b["PE"] is not None:
+        why.append(f"m={b['m']}: unexcited block carries a source")
+    for k in ("U", "O", "g", "PE"):
+        if b[k] is not None and not _range_ok(b[k]):
+            why.append(f"m={b['m']}: {k} out of range")
+    if len(b["U"]) * U * 2.0**20 >= 1:
+        why.append(f"m={b['m']}: block too large for the SAFE factor")
     return why
 
 
@@ -189,42 +195,59 @@ def cmatmul(A, B):
 # Instance
 
 
-def build_instance(R, d, chi, lmax, nrad, be, weights, rzones, lsrc, orient="tangential", objective="radiative"):
-    """The stored data of sphere_zones.main for these settings, as plain arrays."""
+def build_instance(R, d, chi, lmax, nrad, be, weights, rzones, lsrc, orient="tangential", objective="radiative",
+                   stream=False):
+    """The stored data of sphere_zones.main for these settings, as plain arrays. With stream, the
+    blocks are left out and inst["block"](m) builds one on demand."""
     edges = np.linspace(0.0, R, nrad + 1)
     bands = list(zip(be[:-1], be[1:]))
     nb = len(bands)
     rz = np.arange(nrad) if rzones == "cell" else (np.arange(nrad) * int(rzones)) // nrad
-    nr = int(rz.max()) + 1
-    blocks = []
-    for m in range(0, lmax + 1):
+
+    def block(m):
         Um, E, g, mult = sz.block(m, lmax, edges, R, d, chi, orient)
         O = np.stack(sz.overlaps_tensor(m, lmax, bands, weights)[1])
         PE = None
         if mult:
             PE = sz.zone_sources(sz.overlaps_rect(m, lmax, lsrc, bands, weights),
                                  sz.source_vec(m, lsrc, edges, R, d, orient), rz)
-        blocks.append({"m": m, "U": Um, "O": O, "g": g, "mult": mult, "PE": PE})
+        fl = sz.sb._flush
+        return {"m": m, "U": fl(Um), "O": fl(O), "g": fl(g), "mult": mult, "PE": None if PE is None else fl(PE)}
+
+    nr = int(rz.max()) + 1
     chi = complex(chi)
     gm = chi.imag / abs(chi) ** 2
     beta = sz.K * gm / (2 * sz.RHO0) if objective == "radiative" else 0.0
     nw = len(sz.weight_tensors(weights))
     on = np.array([float(np.allclose(A, np.diag(np.diag(A).real))) for A in sz.weight_tensors(weights)])
-    return {"blocks": blocks, "beta": beta, "rho0": sz.RHO0, "gamma": gm, "rz": rz, "nr": nr,
-            "na": nb * nw, "diag_on": np.tile(on, nb)}
+    inst = {"beta": beta, "rho0": sz.RHO0, "gamma": gm, "rz": rz, "nr": nr, "na": nb * nw,
+            "diag_on": np.tile(on, nb), "ms": list(range(lmax + 1))}
+    if stream:
+        inst["block"] = block
+    else:
+        inst["blocks"] = [block(m) for m in inst["ms"]]
+    return inst
+
+
+def hash_block(h, b):
+    for k in ("U", "O", "g", "PE"):
+        if b[k] is not None:
+            h.update(np.ascontiguousarray(b[k]).tobytes())
+    h.update(str(b["mult"]).encode())
+
+
+def hash_tail(h, inst):
+    for k in ("beta", "rho0"):
+        h.update(np.float64(inst[k]).tobytes())
+    h.update(np.asarray(inst["rz"]).tobytes())
+    return h.hexdigest()
 
 
 def instance_sha(inst):
     h = hashlib.sha256()
     for b in inst["blocks"]:
-        for k in ("U", "O", "g", "PE"):
-            if b[k] is not None:
-                h.update(np.ascontiguousarray(b[k]).tobytes())
-        h.update(str(b["mult"]).encode())
-    for k in ("beta", "rho0"):
-        h.update(np.float64(inst[k]).tobytes())
-    h.update(np.asarray(inst["rz"]).tobytes())
-    return h.hexdigest()
+        hash_block(h, b)
+    return hash_tail(h, inst)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -365,45 +388,84 @@ def certify_point(inst, lam, log=None):
     if why:
         return "refused", math.inf, None, [{"status": "precondition", "reasons": why}]
     for blk in inst["blocks"]:
-        t = time.perf_counter()
-        with np.errstate(over="ignore", invalid="ignore"):
-            Q, eQ = assemble(blk, l1, l2, inst["beta"], inst["rz"], nr)
-        if not (np.all(np.isfinite(Q)) and np.all(np.isfinite(eQ))):
-            recs.append({"m": blk["m"], "status": "non-finite assembly"})
-            ok = False
-            break
-        mu, info = lambda_min_lower(Q, eQ)
-        rec = {"m": blk["m"], "n": len(Q), "mu": mu, **info}
-        if not mu > 0:
-            ok = False
-            recs.append(rec)
-            if log:
-                log({"case": "cert-block", **rec, "status": "not proven positive definite"})
-            break
-        if blk["mult"]:
-            r, er = rhs(blk, l1, l2, inst["rho0"])
-            try:
-                if not (np.all(np.isfinite(r)) and np.all(np.isfinite(er))):
-                    raise ArithmeticError("non-finite source term")
-                ub, qi = quad_upper(Q, eQ, r, er, mu)
-            except (ArithmeticError, ValueError, OverflowError, np.linalg.LinAlgError) as e:
-                recs.append({**rec, "status": f"quadratic bound failed: {e!r}"})
-                ok = False
-                break
-            total += blk["mult"] * ub / 4
-            dflt += blk["mult"] * qi["raw"] / 4
-            rec.update({"quad_ub": float(ub), **qi})
-        rec["seconds"] = round(time.perf_counter() - t, 2)
+        ok, rec, ub, raw = certify_block(inst, blk, l1, l2, log)
         recs.append(rec)
+        if not ok:
+            return "refused", math.inf, None, recs
+        total += ub
+        dflt += raw
+    return "certified", round_total(total), dflt, recs
+
+
+def certify_block(inst, blk, l1, l2, log=None):
+    """(ok, record, proven upper bound on mult r^H Q^-1 r / 4 as a Fraction, its float estimate)."""
+    t = time.perf_counter()
+    with np.errstate(over="ignore", invalid="ignore"):
+        Q, eQ = assemble(blk, l1, l2, inst["beta"], inst["rz"], inst["nr"])
+    if not (np.all(np.isfinite(Q)) and np.all(np.isfinite(eQ))):
+        return False, {"m": blk["m"], "status": "non-finite assembly"}, None, None
+    mu, info = lambda_min_lower(Q, eQ)
+    rec = {"m": blk["m"], "n": len(Q), "mu": mu, **info}
+    if not mu > 0:
         if log:
-            log({"case": "cert-block", **rec})
-    if not ok:
-        return "refused", math.inf, None, recs
+            log({"case": "cert-block", **rec, "status": "not proven positive definite"})
+        return False, rec, None, None
+    ub, raw = Fraction(0), 0.0
+    if blk["mult"]:
+        r, er = rhs(blk, l1, l2, inst["rho0"])
+        try:
+            if not (np.all(np.isfinite(r)) and np.all(np.isfinite(er))):
+                raise ArithmeticError("non-finite source term")
+            q, qi = quad_upper(Q, eQ, r, er, mu)
+        except (ArithmeticError, ValueError, OverflowError, np.linalg.LinAlgError) as e:
+            return False, {**rec, "status": f"quadratic bound failed: {e!r}"}, None, None
+        ub, raw = blk["mult"] * q / 4, blk["mult"] * qi["raw"] / 4
+        rec.update({"quad_ub": float(q), **qi})
+    rec["seconds"] = round(time.perf_counter() - t, 2)
+    if log:
+        log({"case": "cert-block", **rec})
+    return True, rec, ub, raw
+
+
+def round_total(total):
+    """The float at or above the exact Fraction total."""
     D = float(total)
     if Fraction(D) < total:
         D = math.nextafter(D, math.inf)
     assert Fraction(D) >= total and Fraction(decimal_up(D)) >= total
-    return "certified", D, dflt, recs
+    return D
+
+
+def certify_stream(inst, lams, log=None):
+    """certify_point for every lam in lams, building each m block once. Returns ([(status, D_ub,
+    D_float, records)] in lams order, instance sha256). A refused point skips its later blocks."""
+    Z = inst["na"] * inst["nr"]
+    why = [validate_instance(inst, lam) for lam in lams]
+    state = [{"ok": not w, "total": Fraction(1), "dflt": 1.0,
+              "recs": [] if not w else [{"status": "precondition", "reasons": w}]} for w in why]
+    h = hashlib.sha256()
+    for m in inst["ms"]:
+        blk = inst["block"](m)
+        hash_block(h, blk)
+        bad = validate_block(blk, Z)
+        for st in state:
+            if bad and st["ok"]:
+                st["ok"], st["recs"] = False, [{"status": "precondition", "reasons": bad}]
+        for i, (lam, st) in enumerate(zip(lams, state)):
+            if not st["ok"]:
+                continue
+            ok, rec, ub, raw = certify_block(inst, blk, lam[:Z], lam[Z:],
+                                             (lambda r, i=i: log({**r, "point": i})) if log else None)
+            st["recs"].append(rec)
+            if ok:
+                st["total"] += ub
+                st["dflt"] += raw
+            else:
+                st["ok"] = False
+        del blk
+    out = [("certified", round_total(st["total"]), st["dflt"], st["recs"]) if st["ok"]
+           else ("refused", math.inf, None, st["recs"]) for st in state]
+    return out, hash_tail(h, inst)
 
 
 def anchor_dir(inst):
@@ -606,6 +668,8 @@ def main():
     ap.add_argument("--source-lmax", type=int, default=None, help="default max(lmax + 32, 64), as in sphere_zones")
     ap.add_argument("--lam", default=None)
     ap.add_argument("--save-instance", action="store_true", help="write the instance arrays to instance.npz")
+    ap.add_argument("--stream", action="store_true",
+                    help="build one m block at a time and check every backoff point on it, for models too large to store")
     ap.add_argument("--backoff", type=float, nargs="*", default=[0, 1e-12, 1e-11, 1e-10, 3e-10, 1e-9, 3e-9, 1e-8, 1e-7, 1e-6])
     a = ap.parse_args()
     if a.selftest:
@@ -615,35 +679,46 @@ def main():
     emit({"case": "cert-environment", **env})
     lsrc = a.source_lmax or max(a.lmax + 32, 64)
     be = np.radians(a.band_edges_deg) if a.band_edges_deg else np.linspace(0, math.pi, a.bands + 1)
+    if a.stream and a.save_instance:
+        raise SystemExit("--save-instance needs the stored blocks; drop --stream")
     t = time.perf_counter()
-    inst = build_instance(a.R, a.d, a.chi, a.lmax, a.nrad, be, a.weights, a.rzones, lsrc, a.orient, a.objective)
+    inst = build_instance(a.R, a.d, a.chi, a.lmax, a.nrad, be, a.weights, a.rzones, lsrc, a.orient, a.objective,
+                          stream=a.stream)
     lam0 = np.load(a.lam)
-    sha = instance_sha(inst)
-    arrays = {"beta": inst["beta"], "rho0": inst["rho0"], "gamma": inst["gamma"], "rz": inst["rz"]}
-    for b in inst["blocks"]:
-        for k in ("U", "O", "g", "PE"):
-            if b[k] is not None:
-                arrays[f"m{b['m']}_{k}"] = b[k]
-        arrays[f"m{b['m']}_mult"] = b["mult"]
-    if a.save_instance:
-        np.savez_compressed(os.path.join(RUN_DIR, "instance.npz"), **arrays)
-    array_sha = {k: hashlib.sha256(np.ascontiguousarray(v).tobytes()).hexdigest()[:16] for k, v in arrays.items()}
-    emit({"case": "cert-instance", "lam": a.lam, "lam_sha256": hashlib.sha256(lam0.tobytes()).hexdigest(),
-          "instance_sha256": sha, "array_sha256_16": array_sha,
-          "instance_file": "instance.npz" if a.save_instance else None, "R": a.R, "d": a.d, "chi": str(a.chi),
-          "lmax": a.lmax, "nrad": a.nrad, "rzones": a.rzones, "bands_deg": [round(math.degrees(x), 3) for x in be],
-          "weights": a.weights, "orient": a.orient, "objective": a.objective, "source_lmax": lsrc,
-          "seconds": round(time.perf_counter() - t, 1)})
+    meta = {"lam": a.lam, "lam_sha256": hashlib.sha256(lam0.tobytes()).hexdigest(), "R": a.R, "d": a.d,
+            "chi": str(a.chi), "lmax": a.lmax, "nrad": a.nrad, "rzones": a.rzones,
+            "bands_deg": [round(math.degrees(x), 3) for x in be], "weights": a.weights, "orient": a.orient,
+            "objective": a.objective, "source_lmax": lsrc, "stream": a.stream}
+    if not a.stream:
+        sha = instance_sha(inst)
+        arrays = {"beta": inst["beta"], "rho0": inst["rho0"], "gamma": inst["gamma"], "rz": inst["rz"]}
+        for b in inst["blocks"]:
+            for k in ("U", "O", "g", "PE"):
+                if b[k] is not None:
+                    arrays[f"m{b['m']}_{k}"] = b[k]
+            arrays[f"m{b['m']}_mult"] = b["mult"]
+        if a.save_instance:
+            np.savez_compressed(os.path.join(RUN_DIR, "instance.npz"), **arrays)
+        array_sha = {k: hashlib.sha256(np.ascontiguousarray(v).tobytes()).hexdigest()[:16] for k, v in arrays.items()}
+        emit({"case": "cert-instance", **meta, "instance_sha256": sha, "array_sha256_16": array_sha,
+              "instance_file": "instance.npz" if a.save_instance else None,
+              "seconds": round(time.perf_counter() - t, 1)})
     d = anchor_dir(inst)
     # Scale t by the largest block norm at lam0 so the backoff list is relative.
     Z = inst["na"] * inst["nr"]
-    Q1, _ = assemble(inst["blocks"][1], lam0[:Z], lam0[Z:], inst["beta"], inst["rz"], inst["nr"])
+    b1 = inst["block"](1) if a.stream else inst["blocks"][1]
+    Q1, _ = assemble(b1, lam0[:Z], lam0[Z:], inst["beta"], inst["rz"], inst["nr"])
     qscale = float(np.abs(np.linalg.eigvalsh(Q1)).max())
-    best = None
-    for tb in a.backoff:
-        lam = lam0 + tb * qscale * d
+    del b1, Q1
+    lams = [lam0 + tb * qscale * d for tb in a.backoff]
+    if a.stream:
         t = time.perf_counter()
-        st, Dub, Df, recs = certify_point(inst, lam)
+        results, sha = certify_stream(inst, lams, log=emit)
+        emit({"case": "cert-instance", **meta, "instance_sha256": sha, "seconds": round(time.perf_counter() - t, 1)})
+    best = None
+    for i, (tb, lam) in enumerate(zip(a.backoff, lams)):
+        t = time.perf_counter()
+        st, Dub, Df, recs = results[i] if a.stream else certify_point(inst, lam)
         m1 = next((r for r in recs if r.get("m") == 1), {})
         if recs and recs[0].get("status") == "precondition":
             emit({"case": "cert-precondition", "backoff_rel": tb, "reasons": recs[0]["reasons"][:20]})

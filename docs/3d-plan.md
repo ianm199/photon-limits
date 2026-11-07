@@ -105,5 +105,6 @@ On top of the gate above, the 1λ cube runs on one GPU once all of these hold:
 
 - **Phase A on cloud CPU:** a few dollars per step; A2's full 3×3 set needs a 128 GB instance
   for about an hour.
-- **The 1λ GPU run:** priced from the fit before launch. Anything past the $300 cap needs
-  Ian's approval first.
+- **The 1λ GPU run:** priced from the fit before launch.
+- **Cap (2026-11-07):** Ian approved going a little past $300 on AWS CPU. Runpod GPU runs are
+  funded separately and still pass the GPU gate above. The ledger still records every dollar.

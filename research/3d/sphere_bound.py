@@ -68,9 +68,120 @@ def radial_edges(R, nrad, cuts=()):
     return R * e
 
 
+# Above this l, blocks() works with scaled Bessel functions: y_l(kr) overflows near r = 0 by l ~ 64.
+L_SCALED = 40
+
+
+def _log_dfact(n):
+    """log n!! for odd n >= -1."""
+    if n <= 0:
+        return 0.0
+    k = (n + 1) // 2
+    return math.lgamma(2 * k + 1) - k * math.log(2) - math.lgamma(k + 1)
+
+
+def _jhat(l, x, terms=40):
+    """j_l(x) (2l + 1)!! / x^l from its power series; accurate for x^2 << 4l."""
+    s = np.ones_like(x)
+    t = np.ones_like(x)
+    for k in range(1, terms):
+        t = t * (-x * x / 2) / (k * (2 * l + 2 * k + 1))
+        s = s + t
+    return s
+
+
+def _yhat(l, x):
+    """y_l(x) x^(l + 1) / (2l - 1)!! by the upward recurrence yhat_{n+1} = yhat_n - x^2 yhat_{n-1} / ((2n + 1)(2n - 1)),
+    which is stable for y. Returns (yhat_{l-1}, yhat_l)."""
+    a, b = -np.cos(x), -np.cos(x) - x * np.sin(x)
+    if l == 0:
+        return None, a
+    for n in range(1, l):
+        a, b = b, b - x * x * a / ((2 * n + 1) * (2 * n - 1))
+    return a, b
+
+
+def radial_w_scaled(l, x, sector, kind):
+    """(What, logS) with radial_w(l, x, sector, kind) = exp(logS)[..., None] * What, for l >= 2."""
+    lx = np.log(x)
+    if kind == "j":
+        logS = l * lx - _log_dfact(2 * l + 1)
+        jl, jm = _jhat(l, x), _jhat(l - 1, x)
+        z = jl.astype(np.complex128)
+        dz = ((2 * l + 1) * jm - l * jl).astype(np.complex128)
+    else:
+        logS = _log_dfact(2 * l - 1) - (l + 1) * lx
+        eps = np.exp((2 * l + 1) * lx - _log_dfact(2 * l + 1) - _log_dfact(2 * l - 1))
+        ym, yl = _yhat(l, x)
+        jl, jm = _jhat(l, x), _jhat(l - 1, x)
+        z = eps * jl + 1j * yl
+        dz = eps * ((2 * l + 1) * jm - l * jl) + 1j * (x * x * ym / (2 * l - 1) - l * yl)
+    if sector == "M":
+        return z[..., None], logS
+    return np.stack([dz, math.sqrt(l * (l + 1)) * z], axis=-1), logS - lx
+
+
+def _flush(a):
+    """Subnormal components to zero: they carry no accuracy, and the certifier refuses them."""
+    tiny = 2.0**-1022
+    a = np.array(a, copy=True)
+    for p in ([a.real, a.imag] if np.iscomplexobj(a) else [a]):
+        p[(p != 0) & (np.abs(p) < tiny)] = 0.0
+    return a
+
+
+def blocks_scaled(l, sector, R, nrad, q=32, edges=None):
+    """blocks() for large l, with every Bessel product formed as exp(log scale) times O(1) factors."""
+    if edges is None:
+        edges = np.linspace(0.0, R, nrad + 1)
+    nrad = len(edges) - 1
+    a, b = edges[:-1], edges[1:]
+    V = (b**3 - a**3) / 3
+    t, wq = np.polynomial.legendre.leggauss(q)
+    t, wq = 0.5 * (t + 1), 0.5 * wq
+    r = a[:, None] + (b - a)[:, None] * t[None, :]
+    wr = (b - a)[:, None] * wq[None, :] * r**2
+    Wj, sj = radial_w_scaled(l, K * r, sector, "j")
+    Wh, sh = radial_w_scaled(l, K * r, sector, "h")
+    # Per-cell references: j scaled at the outer edge, h at the inner edge, so every ratio is <= 1.
+    _, sjb = radial_w_scaled(l, K * b, sector, "j")
+    _, sha = radial_w_scaled(l, K * np.where(a > 0, a, b), sector, "h")
+    Jh = np.einsum("nq,nqc->nc", wr * np.exp(sj - sjb[:, None]), Wj)
+    # H on the innermost cell enters only r_i > r_j pairs, which it never has.
+    eh = np.where((a > 0)[:, None], sh - sha[:, None], -np.inf)
+    Hh = np.einsum("nq,nqc->nc", wr * np.exp(eh), Wh)
+    rp = a[:, None, None] + (r - a[:, None])[:, :, None] * t[None, None, :]
+    wrp = (r - a[:, None])[:, :, None] * wq[None, None, :] * rp**2
+    Wjp, sjp = radial_w_scaled(l, K * rp, sector, "j")
+    # h at the outer node times j at the inner node: the scale sh + sjp <= log(1 / (x (2l + 1))).
+    inner = np.einsum("nqs,nqsc->nqc", wrp * np.exp(sjp + sh[:, :, None]), Wjp)
+    F = np.einsum("nq,nqc,nqd->ncd", wr, Wh, inner)
+    c = Jh.shape[1]
+    n = nrad
+    s = np.sqrt(V)
+    G = np.zeros((c, n, c, n), dtype=np.complex128)
+    # r_i > r_j: H_i J_j = Hh_i Jh_j exp(sha_i + sjb_j), with b_j <= a_i.
+    scale = np.exp(np.clip(sha[:, None] + sjb[None, :], None, 700))
+    outer = np.einsum("ic,jd,ij->cidj", Hh / s[:, None], Jh / s[:, None], scale)
+    low = np.tril(np.ones((n, n), dtype=bool), -1)
+    G += np.where(low[None, :, None, :], outer, 0)
+    G += np.where(low.T[None, :, None, :], np.transpose(outer, (2, 3, 0, 1)), 0)
+    diag = (F + np.transpose(F, (0, 2, 1))) / V[:, None, None]
+    for cc in range(c):
+        for dd in range(c):
+            G[cc, np.arange(n), dd, np.arange(n)] += diag[:, cc, dd]
+    G = 1j * K**3 * G.reshape(c * n, c * n)
+    if sector == "N":
+        G[np.arange(n, 2 * n), np.arange(n, 2 * n)] -= 1.0
+    u = (Jh * np.exp(sjb)[:, None] / s[:, None]).T.reshape(-1)
+    return _flush(G), _flush(u)
+
+
 def blocks(l, sector, R, nrad, q=32, edges=None):
     """(G, u): the sector's Green block on the orthonormal shell basis, index (component, shell),
     and u_i = int_shell r^2 w^j dr / sqrt(V_i)."""
+    if l > L_SCALED:
+        return blocks_scaled(l, sector, R, nrad, q, edges)
     if edges is None:
         edges = np.linspace(0.0, R, nrad + 1)
     nrad = len(edges) - 1

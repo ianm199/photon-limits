@@ -508,6 +508,26 @@ radiated power:
           12,320 per m, about 13× the dense work of today's certificate.
         - Next on this route: re-check the 128-cell multiplier's feasibility on a 32-cell base,
           then price L = 128 against the GPU gate.
+      - **The 128-cell multiplier on a 32-cell base, and the Schur split measured** (2026-11-07).
+        - The 16.489803 multiplier certifies on 32 cells at l_max 48 at zero backoff: 16.361208,
+          margin 8.2e-6 of the block norm (`runs/20261107T174736Z-x3d-cert-n32-l48-lam1649`). At
+          l_max 24 the same multiplier gives 16.3483 on 32 cells, so l 24 → 48 adds 0.013.
+        - The l_max 64 instance overflowed: y_l(kr) passes 1e308 in the innermost cell by l ≈ 56.
+          `sphere_bound.blocks_scaled` forms every Bessel product as exp(log scale) times O(1)
+          factors for l > 40. It matches the direct blocks to 7e-14 at l = 20 to 48. The l ≤ 24,
+          128-cell instance is bit-identical to the certified one. `zone_certify --stream` builds
+          one m block at a time and gives the same hash and bounds as the stored path. The l_max
+          128 blocks (12,320 at m = 0) build in about 5 s each (`runs/20261107T175641Z-x3d-check-scaled`).
+        - `research/3d/schur_probe.py` splits the 128-cell, l_max 24 model into the 32-cell
+          subspace S and its complement (`runs/20261107T174734Z-x3d-schur-n128-lam1649`).
+          λ_min(C) is 0.0023 to 0.0026 on every m, near the pointwise margin c₀. The theorem's
+          scalar coupling ratio θ = λ_max(B^H A^-1 B)/λ_min(C) is 21 to 30, so its hypothesis
+          θ < 1 fails. Yet λ_min(C − B^H A^-1 B) stays at λ_min(C) on every m except m = 1
+          (0.00149).
+        - On m = 1 the exact Schur term is 0.141: 16.348 on S, 16.490 on 128 cells. The bound
+          ‖s‖²/λ_min(Schur) gives 2.75, 19× loose. The residual sits where the Schur complement
+          is large. A weighted version of the theorem is the next derivation
+          (`docs/derivation-2026-11-07-weighted-complement.md`).
 
       The 32-cell base is a 12-iteration SQP re-optimization with corrected sources
       (`runs/20261106T212633Z-x3d-opt32-short`), certified at 16.121196 on its own model

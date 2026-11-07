@@ -1,0 +1,154 @@
+"""Can the continuum complement theorem hold for a zone multiplier? A finite-model test.
+
+  schur_probe.py --lam LAM.npy --lmax 24 --nfine 128 --ncoarse 32 [--m 0 1 2 ...]
+
+docs/derivation-2026-11-06-continuum-complement.md splits Q on S + S_perp as [[A, B], [B^H, C]] and
+needs C >= c I and B B^H <= theta c A with theta < 1. Then r^H Q^-1 r <= r_S^H A^-1 r_S
++ rho^2 / (c (1 - theta)), where rho = ||r_perp - B^H A^-1 r_S||.
+
+Here S is the ncoarse-cell model and S_perp its complement inside the nfine-cell model, both at
+lmax. The cells are uniform, so every coarse cell is a union of fine cells and S is an exact
+subspace. The finite complement is a compression of the continuum one, so its c is an upper bound
+on the continuum c and its theta a lower bound. A finite theta >= 1 or c <= 0 refutes the route for
+this multiplier. Passing is necessary only. Float arithmetic: exploration, not an enclosure.
+
+Per m block it reports lambda_min of Q, A, C and of the Schur complement C - B^H A^-1 B, and
+theta = lambda_max(B^H A^-1 B) / c. For excited blocks it reports, in D units (mult / 4 times the
+quadratic form): the base term, the exact Schur term s^H (C - B^H A^-1 B)^-1 s, the theorem's term
+rho^2 / (c (1 - theta)), and the exact total r^H Q^-1 r.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import sys
+import time
+
+import numpy as np
+import scipy.linalg as sla
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import zone_certify as zc  # noqa: E402
+
+RUN_DIR = os.environ.get("RUN_DIR", ".")
+T0 = time.time()
+
+
+def emit(rec):
+    rec = {"wall_s": round(time.time() - T0, 2), **rec}
+    print(json.dumps(zc._strict(rec)), flush=True)
+    with open(os.path.join(RUN_DIR, "trace.jsonl"), "a") as f:
+        f.write(json.dumps(zc._strict(rec)) + "\n")
+
+
+def radial_split(R, nfine, ncoarse):
+    """(Pr, Pc): orthonormal columns spanning the coarse cells, and their complement, in the fine
+    normalized cell basis 1_j / sqrt(V_j)."""
+    assert nfine % ncoarse == 0
+    f = nfine // ncoarse
+    e = np.linspace(0.0, R, nfine + 1)
+    V = (e[1:] ** 3 - e[:-1] ** 3) / 3
+    Pr = np.zeros((nfine, ncoarse))
+    Pc = np.zeros((nfine, nfine - ncoarse))
+    for I in range(ncoarse):
+        j = slice(I * f, (I + 1) * f)
+        w = np.sqrt(V[j] / V[j].sum())
+        Pr[j, I] = w
+        Pc[j, I * (f - 1):(I + 1) * (f - 1)] = sla.null_space(w[None, :])
+    return Pr, Pc
+
+
+def probe_block(blk, l1, l2, inst, Pr, Pc):
+    Q, _ = zc.assemble(blk, l1, l2, inst["beta"], inst["rz"], inst["nr"])
+    nfine = Pr.shape[0]
+    na = len(Q) // nfine
+    I = np.eye(na)
+    P, Pp = np.kron(I, Pr), np.kron(I, Pc)
+    A = P.T @ Q @ P
+    B = P.T @ Q @ Pp
+    C = Pp.T @ Q @ Pp
+    A, C = (A + A.conj().T) / 2, (C + C.conj().T) / 2
+    scale = float(np.abs(sla.eigh(Q, eigvals_only=True, subset_by_index=[len(Q) - 1, len(Q) - 1])[0]))
+    lq = float(sla.eigh(Q, eigvals_only=True, subset_by_index=[0, 0])[0])
+    la = float(sla.eigh(A, eigvals_only=True, subset_by_index=[0, 0])[0])
+    lc = float(sla.eigh(C, eigvals_only=True, subset_by_index=[0, 0])[0])
+    rec = {"m": blk["m"], "n": len(Q), "n_base": len(A), "scale": scale, "lmin_Q": lq, "lmin_A": la, "lmin_C": lc}
+    if la <= 0:
+        rec["status"] = "base not positive definite"
+        return rec
+    cf = sla.cho_factor(A)
+    AiB = sla.cho_solve(cf, B)
+    M = B.conj().T @ AiB
+    M = (M + M.conj().T) / 2
+    lm = float(sla.eigh(M, eigvals_only=True, subset_by_index=[len(M) - 1, len(M) - 1])[0])
+    Sc = C - M
+    ls = float(sla.eigh(Sc, eigvals_only=True, subset_by_index=[0, 0])[0])
+    theta = lm / lc if lc > 0 else math.inf
+    # B^H A^-1 B <= theta_rel C gives C - B^H A^-1 B >= (1 - theta_rel) C: a split that does not need
+    # B^H A^-1 B below the smallest eigenvalue of C.
+    theta_rel = float(sla.eigh(M, C, eigvals_only=True, subset_by_index=[len(M) - 1, len(M) - 1])[0]) if lc > 0 else math.inf
+    rec.update({"lmax_BAiB": lm, "lmin_schur": ls, "theta": theta, "theta_rel": theta_rel,
+                "status": "theorem holds on this model" if (lc > 0 and theta < 1) else "theorem fails on this model"})
+    if blk["mult"]:
+        r, _ = zc.rhs(blk, l1, l2, inst["rho0"])
+        rS, rP = P.T @ r, Pp.T @ r
+        x = sla.cho_solve(cf, rS)
+        base = float(np.real(np.vdot(rS, x)))
+        s = rP - B.conj().T @ x
+        rho2 = float(np.real(np.vdot(s, s)))
+        exact_schur = float(np.real(np.vdot(s, np.linalg.solve(Sc, s)))) if ls > 0 else math.nan
+        total = float(np.real(np.vdot(r, np.linalg.solve(Q, r))))
+        k = blk["mult"] / 4
+        rec.update({"D_base": k * base, "D_schur_exact": k * exact_schur, "D_total": k * total,
+                    "rho2": rho2, "D_theorem_term": k * rho2 / (lc * (1 - theta)) if theta < 1 else math.inf,
+                    "D_schur_lmin_term": k * rho2 / ls if ls > 0 else math.inf})
+    return rec
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--R", type=float, default=0.3)
+    ap.add_argument("--d", type=float, default=0.1)
+    ap.add_argument("--chi", type=complex, default=10 + 0.01j)
+    ap.add_argument("--lmax", type=int, default=24)
+    ap.add_argument("--nfine", type=int, default=128)
+    ap.add_argument("--ncoarse", type=int, nargs="+", default=[32])
+    ap.add_argument("--bands", type=int, default=4)
+    ap.add_argument("--rzones", default="16")
+    ap.add_argument("--lam", required=True)
+    ap.add_argument("--m", type=int, nargs="*", default=None, help="blocks to probe (default all)")
+    a = ap.parse_args()
+    lsrc = max(a.lmax + 32, 64)
+    be = np.linspace(0, math.pi, a.bands + 1)
+    inst = zc.build_instance(a.R, a.d, a.chi, a.lmax, a.nfine, be, "diag", a.rzones, lsrc, stream=True)
+    lam = np.load(a.lam)
+    Z = inst["na"] * inst["nr"]
+    l1, l2 = lam[:Z], lam[Z:]
+    emit({"case": "schur-instance", "lam": a.lam, "lmax": a.lmax, "nfine": a.nfine, "ncoarse": a.ncoarse,
+          "rzones": a.rzones, "bands": a.bands, "source_lmax": lsrc})
+    ms = a.m if a.m is not None else inst["ms"]
+    for nc in a.ncoarse:
+        Pr, Pc = radial_split(a.R, a.nfine, nc)
+        tot = {"D_base": 1.0, "D_schur_exact": 0.0, "D_total": 1.0, "D_theorem_term": 0.0}
+        worst = {"theta": -math.inf, "lmin_C": math.inf}
+        for m in ms:
+            blk = inst["block"](m)
+            t = time.perf_counter()
+            rec = probe_block(blk, l1, l2, inst, Pr, Pc)
+            rec.update({"case": "schur-block", "ncoarse": nc, "seconds": round(time.perf_counter() - t, 1)})
+            emit(rec)
+            for k in tot:
+                if k in rec:
+                    tot[k] += rec[k]
+            worst["theta"] = max(worst["theta"], rec.get("theta", math.inf))
+            worst["lmin_C"] = min(worst["lmin_C"], rec["lmin_C"])
+        emit({"case": "schur-summary", "ncoarse": nc, "nfine": a.nfine, "m_probed": ms, **tot,
+              "theta_max": worst["theta"], "lmin_C_min": worst["lmin_C"]})
+
+
+if __name__ == "__main__":
+    main()
