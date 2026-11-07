@@ -254,6 +254,15 @@ radiated power:
         2.87.
       - Starts from the layered sphere and the full ball reach 6.95–6.99. Random starts stop
         near 4.3, so the search is local.
+      - **A 15-run search** (`runs/20261106T2317*-bor-s2-*`) found the same family:
+        - perturbed restarts of the best mask: 6.958–6.975 on the λ/400 grid
+        - layered and full starts with filters of 1 to 3 pixels: 6.89–6.976
+        - a random start with a 3-pixel filter: 4.32
+
+        The best, a layered start with a 3-pixel filter, validates at 6.976, 6.993, 6.996 and
+        6.996 (λ/400 to λ/1000), with energy balance to 7e-8. Its conservative value is
+        **6.9956** (`runs/20261106T235904Z-bor-val-s2-lay-f3`). A perturbed restart gives 6.990.
+        This axisymmetric optimum looks stable near 7.0.
       - An independent solver that represents the curved surface exactly has not checked it.
 
   - **The zone rows are l_max 16 estimates, not yet bounds on the ball.** The l ≤ l_max model
@@ -371,11 +380,44 @@ radiated power:
       | 32 cells: 16.121 | 64 cells | 1.4e-5 | 1e-5 | 16.387 | +0.27 |
       | the 64-cell point above (9.5e-6 backoff: 16.402) | 128 cells | 1.9e-6 | 3e-6 more | 16.472 | +0.07 |
 
-      Followed from the 32-cell base, one fixed multiplier set certifies 16.121, 16.402 and
-      16.472 on 32, 64 and 128 cells (`runs/20261106T2158*-x3d-xfer-n32-to-n64-edge`,
+      Followed from the 32-cell base, the 32-cell multipliers moved along the anchor certify
+      16.121, 16.402 and 16.472 on 32, 64 and 128 cells. Each step adds backoff, so these are
+      three different multiplier points, not one fixed multiplier evaluated on finer bases
+      (correction from the Codex derivation below; `runs/20261106T2158*-x3d-xfer-n32-to-n64-edge`,
       `runs/20261106T2*-x3d-xfer-n64-to-n128*`). Just past the threshold the value itself blows
       up (17.02 at 1.4e-6, 16.56 at 1.8e-6, 16.49 at 2.3e-6), so the best backoff sits a little
       beyond it. Matched per-cell shells read 18.94, 19.18 and 19.26 at 16, 32 and 64 cells.
+
+      **Continuum complement derivation** (Codex, `docs/derivation-2026-11-06-continuum-complement.md`).
+      - **Theorem.** Split Q on S ⊕ S⊥ as [[A, B], [B†, C]]. Suppose bounded arithmetic proves
+        A ⪰ μI, C ⪰ cI and BB† ⪯ ϑcA with ϑ < 1. Then D_∞(λ) ≤ d_S + ρ²/(4c(1 − ϑ)) at the same
+        λ, where ρ bounds the omitted part of the residual r − Qx.
+      - **The margin c on the omitted modes.** Write G = −N + K, with N the electrostatic
+        (gradient) projection, 0 ⪯ N ⪯ I, and K Hilbert–Schmidt. A comparison function τ(r)
+        and completing the square reduce c to three pieces: a pointwise scalar test, a compact
+        commutator [N, √τ] and a compact K. Every constant has an explicit formula.
+      - **Interfaces.** A positive pointwise symbol on both sides of a zone interface does not
+        prevent a negative direction. The derivation gives a flat-interface counterexample, so
+        the symbol test above is necessary only. The comparison-function route covers
+        interfaces.
+      - **Status.** At the 16.49 point, an uncertified scalar check of the pointwise test
+        finds c₀ ≈ 0.002. The crude commutator-tail bound decays only like 1/J, and at that
+        margin it needs auxiliary angular orders near 1,000. The predicted remaining
+        correction of 0.04–0.10 is heuristic. Nothing here is evaluated with enclosures yet.
+      - **Commutator probe** (`research/3d/commutator_probe.py`; `runs/*-bor-probe-commutator2`).
+        J_a and N both preserve l, so J_a splits into one radial operator per l. A Galerkin
+        probe on 1,280 cells with the derivation's τ seed confirms the conventions:
+        eig(N_l) ∈ [0, 1], and N − N² peaks at l(l+1)/(2l+1)². It finds λ_min(J_a) = −0.0081
+        (l = 1), −0.0063 (16), −0.0042 (32), −0.0025 (64), −0.0014 (128) and −0.0007 (256).
+        That is about 0.18/l above l ≈ 32, 8× below the crude bound and at the same rate.
+        - For l ≤ 24, removing the kept 128-cell modes leaves only −7e-6 to −4e-5, far
+          inside c₀ ≈ 0.002. The bad directions are smooth in r and lie in S.
+        - For l > 24 every mode is omitted. The term exceeds c₀ until l ≈ 90.
+        - So the derivation's construction with this τ cannot certify a base at l_max 24. The
+          options are a τ that trades pointwise margin for a smaller a′, keeping the
+          positive square term the derivation drops, or a base near l_max 90. The last one
+          puts each block near 10⁴ and is GPU work. Galerkin compression is exploration, not
+          an enclosure.
 
       The 32-cell base is a 12-iteration SQP re-optimization with corrected sources
       (`runs/20261106T212633Z-x3d-opt32-short`), certified at 16.121196 on its own model
@@ -555,5 +597,5 @@ Predictions are written before the run that tests them.
 | C14 | 3.38 is a design floor for the ball | 0.7 | A nonzero global residual for the compressed-mask solution | **Refuted as stated**: the compressed indicator is not idempotent, so the design need not satisfy the model's constraints. **Measured**: the mask's residual is 0.57–1.00 at every basis up to l_max 48 × 64 cells, against 1e-14 for the filled ball, and its score falls to 2.97. No validated design floor exists yet |
 | C15 | A layered sphere reaches a radiated enhancement of 3.70 at R = 0.3λ | 0.9 | The exact recursion disagreeing with the homogeneous Mie code, energy conservation, or the zone model on the same mask | **Holds**: all three gates agree to 2e-16, 4e-16 and 1e-4 (64 cells). 3.700481519 from two seeds at 512 and 1024 cells. Best found, not proven optimal among layered designs |
 | C16 | The 4- and 8-band zone duals are rigorous upper bounds on the l ≤ 24, 16-cell model | 0.85 | A gap in the checker's error analysis, a self-test case where the certified value falls below 60-digit arithmetic, or a float mismatch with the solver's own evaluation | **Holds**: 15.834058023491333 and 15.815265831277824 at an anchor backoff of 1e-10 of the block norm. The self-test bounds sit 6e-12 above 60-digit values and refuse an infeasible point. The solver's evaluation matches to 1e-15. A Codex review found no underbound in the production runs; its hardening items are fixed. Scope: the finite model only |
-| C17 | Fixed zone multipliers can be lifted to finer radial bases at a cost that shrinks with each doubling | 0.6 | A doubling whose certifying backoff or cost stops shrinking, or a refinement where no backoff certifies | **Holds over three doublings** (finite tests only): misses 3.7e-5, 1.4e-5, 1.9e-6; costs +1.77 (16→32 cells), +0.27 (32→64), +0.07 (64→128). One multiplier set certifies 16.121, 16.402, 16.472 on 32, 64, 128 cells. Angular refinement l_max 24 → 32 costs +0.02 |
+| C17 | Fixed zone multipliers can be lifted to finer radial bases at a cost that shrinks with each doubling | 0.6 | A doubling whose certifying backoff or cost stops shrinking, or a refinement where no backoff certifies | **Holds over three doublings** (finite tests only): misses 3.7e-5, 1.4e-5, 1.9e-6; costs +1.77 (16→32 cells), +0.27 (32→64), +0.07 (64→128). The 32-cell multipliers, moved along the anchor by a growing backoff, certify 16.121, 16.402, 16.472 on 32, 64, 128 cells (three multiplier points, not one). Angular refinement l_max 24 → 32 costs +0.02 |
 | C18 | An axisymmetric χ = 10 structure in the R = 0.3λ ball reaches η_rad ≥ 6.98 | 0.75 | An independent solver that represents the curved surface exactly reading more than 0.5% lower on the same mask | **Holds on the BOR FDFD gates**: grid series 6.957 → 6.982 (λ/400 to λ/1000), energy balance to 7e-8, and the Mie and layered gates extrapolate within 0.13% and 0.10%. Not yet checked by an independent solver |

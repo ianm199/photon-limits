@@ -1,0 +1,1 @@
+{"label":"probe-commutator2","cmd":"python research/3d/commutator_probe.py --cells 1280 --base-cells 128 --l 1 4 8 16 24 32 48 64 96 128 192 256 ","threads":4,"cores":"60-63","predicted_s":600,"git_head":"8ea01a9","code_sha256_16":"b440f28872e86a4d","started":"2026-11-06T23:35:48Z"}

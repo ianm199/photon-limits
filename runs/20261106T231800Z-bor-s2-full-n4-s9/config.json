@@ -1,0 +1,1 @@
+{"label":"s2-full-n4-s9","cmd":"python research/3d/bor_design.py opt --p 200 --s 2 --R 0.3 --start full --noise 0.4 --seed 9 --rfilt 2 --iters 60 ","threads":4,"cores":"48-51","predicted_s":2400,"git_head":"8ea01a9","code_sha256_16":"f01877d1161c5a55","started":"2026-11-06T23:18:01Z"}

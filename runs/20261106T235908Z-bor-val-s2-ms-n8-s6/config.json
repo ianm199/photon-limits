@@ -1,0 +1,1 @@
+{"label":"val-s2-ms-n8-s6","cmd":"python research/3d/bor_design.py validate --mask runs/20261106T231744Z-bor-s2-ms-n8-s6/mask.npz --s 2 3 4 5 --png ","threads":30,"cores":"30-59","predicted_s":200,"git_head":"8ea01a9","code_sha256_16":"7ead9d1171596242","started":"2026-11-06T23:59:08Z"}

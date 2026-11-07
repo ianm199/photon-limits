@@ -676,6 +676,8 @@ def make_start(des, a, rng):
         x = z["mask"].ravel()[des.pix].astype(float)
     else:
         raise ValueError(st)
+    if a.noise:
+        x = x + a.noise * (rng.random(des.npix) - 0.5)
     return np.clip(x, 0, 1)
 
 
@@ -685,7 +687,7 @@ def cmd_opt(a):
     g = Grid(p / a.s, 1, a.R, a.d)
     des = Design(g, p, a.s, a.chi, a.rfilt)
     emit({"case": "opt-setup", "p": p, "s": a.s, "h": g.h, "n": g.n, "npix": des.npix, "rfilt": a.rfilt, "start": a.start})
-    rng = np.random.default_rng(0)
+    rng = np.random.default_rng(a.seed)
     x = make_start(des, a, rng)
     best = {"v": -1}
     it = [0]
@@ -824,6 +826,8 @@ def main():
     ap.add_argument("--s", type=int, nargs="+", default=[2])
     ap.add_argument("--rfilt", type=float, default=1.5, help="filter radius in pixels")
     ap.add_argument("--start", default="layered")
+    ap.add_argument("--noise", type=float, default=0.0, help="uniform perturbation width added to the start")
+    ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--betas", type=float, nargs="+", default=[0, 2, 4, 8, 16, 32, 64])
     ap.add_argument("--iters", type=int, default=40)
     ap.add_argument("--polish", type=int, default=40)

@@ -1,0 +1,1 @@
+{"label":"val-s2-lay-f3","cmd":"python research/3d/bor_design.py validate --mask runs/20261106T231749Z-bor-s2-lay-f3/mask.npz --s 2 3 4 5 --png ","threads":30,"cores":"0-29","predicted_s":200,"git_head":"8ea01a9","code_sha256_16":"7ead9d1171596242","started":"2026-11-06T23:59:05Z"}
