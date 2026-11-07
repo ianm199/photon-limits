@@ -69,21 +69,22 @@ def lean_block(blk, l1, l2, inst):
     na, nrad = O.shape[0], len(rz)
     onehot = np.stack([rz == k for k in range(nr)]).astype(float)
     n = len(Um)
+    # Q = beta I - Herm(W1) - (W2 - W2^H) / 2i with W_k = L_k U, as zone_certify.assemble. Built in
+    # place so the peak is about four n x n complex arrays.
     Q = inst["beta"] * np.eye(n, dtype=np.complex128)
-    for coef, f in ((l1, 0.5), (l2, 0.5j)):
+    for k, coef in enumerate((l1, l2)):
         wcell = coef.reshape(na, nr) @ onehot
-        Lm = np.zeros((n, n), dtype=np.complex128)
+        W = np.zeros((n, n), dtype=np.complex128)
         for b in range(na):
-            Lm += np.kron(O[b], np.diag(wcell[b]))
-        W = Lm @ Um
-        del Lm
-        # Q = beta I - Herm(W1) - (W2 - W2^H) / 2i, as zone_certify.assemble.
-        if f == 0.5:
-            Q -= 0.5 * (W + W.conj().T)
-        else:
-            Q -= (W - W.conj().T) / 2j
+            W += np.kron(O[b], np.diag(wcell[b]))
+        W = W @ Um
+        # Herm(W1) = V + V^H with V = W1 / 2; (W2 - W2^H) / 2i = V + V^H with V = -i W2 / 2.
+        W *= 0.5 if k == 0 else -0.5j
+        Q -= W
+        Q -= W.conj().T
         del W
-    Q = (Q + Q.conj().T) / 2
+    Q += Q.conj().T
+    Q *= 0.5
     lq = float(sla.eigh(Q, eigvals_only=True, subset_by_index=[0, 0])[0])
     rec = {"m": blk["m"], "n": n, "lmin_Q": lq}
     if blk["mult"] and lq > 0:

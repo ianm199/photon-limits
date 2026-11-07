@@ -2,6 +2,9 @@
 
   zone_certify.py --R 0.3 --lmax 24 --nrad 16 --bands 4 --weights diag --lam LAM.npy [--backoff ...] [--stream]
   zone_certify.py --selftest
+  python -I research/3d/zone_certify.py --device gpu --stream --screen --lam LAM.npy --lmax 128 --nrad 32 --rzones 16
+  python -I research/3d/zone_certify.py --probe-gpu --lmax 128 --nrad 32
+  python -I research/3d/zone_certify.py --selftest-gpu --lmax 128 --nrad 32
 
 The instance is the stored float64 data of the l <= lmax model: per m block U_m, the zone overlaps
 O_m, the zone sources c_z (PE_m), the objective vector g_m, and the scalars beta and rho0. At
@@ -28,6 +31,7 @@ component. Every computed bound is multiplied by SAFE = 2 to cover rounding in t
 that covers the bound's own O(n) operations for n u < 2^-20 (asserted). Complex moduli (hypot) are
 taken to be within 1 ulp, which the 2u |.| terms cover. The final arithmetic is exact (fractions)
 and rounds up; the bound is emitted as a float hex string and as a decimal rounded toward +inf.
+The SAFE precondition includes flattened matrix-size reductions in Frobenius norms.
 
 Preconditions, checked before any work and recorded with the result: binary64 round-to-nearest
 arithmetic with gradual underflow, in NumPy and in multithreaded BLAS products; finite inputs with
@@ -35,10 +39,39 @@ every nonzero real component in [2^-1022, 2^500], so no input is subnormal and n
 overflows. Underflow in products is covered by the TINY slack. Overflow gives inf or nan, and any
 non-finite intermediate refuses the point.
 
+GPU arithmetic has the same proof and gamma bounds. CPU construction, validation, hashing,
+Fraction accumulation and final upward rounding are unchanged. All checked GPU products are
+four explicit binary64 cuBLAS DGEMMs per complex product, on a CUBLAS_PEDANTIC_MATH handle;
+TF32 and CUDA 13 FP64 emulation are disabled before importing CuPy. There is no complex GEMM
+or 3M in the checker. cuSOLVER eigenvalues, Cholesky factors and triangular solutions are
+untrusted complex128 witnesses. Ordinary elementwise operations and reductions must use
+binary64 round-to-nearest with gradual underflow. CUDA hypot's documented 2-ulp error does not
+meet the CPU assumption: GPU bound moduli instead use directed-up double intrinsics in
+a * sqrt(1 + (b/a)^2), a = max(|Re|, |Im|). These are upper bounds, so the existing allowances
+remain conservative. No fast-math kernels or reduced-precision reductions are used.
+
+The GPU gate checks DGEMM/ZGEMM and elementwise arithmetic, exact identities, underflow of
+inputs AND results, reductions and outward moduli. It runs square products at n = 512 and at
+the largest and excited production block sizes. Passing probes is necessary, not an exhaustive
+proof of the CUDA/library contracts. Versions, math-mode readback and sizes are recorded.
+--probe-gpu runs only this gate; --selftest-gpu also runs the analytic/reference tests and a
+CPU/GPU lmax=8, nrad=16 comparison. Both are pod jobs, not lightweight local checks.
+
+Only one block is resident on the GPU. Reusable real packing/product buffers and the CuPy pool
+serve successive products; dead assembly/residual matrices are released before the next phase.
+The conservative plan is 32 real n-by-n arrays plus 8 GiB solver/runtime allowance and 128 MiB
+for small block inputs: about 47.6 GB at n=12320. The pool is capped at the array budget; phase records
+include its sampled reserved high-water mark. Actual library scratch is version dependent.
+
 Near the PSD wall mu is tiny and the residual term ||r - Qx||^2 / mu dominates, so the point is
 first moved off the wall along the anchor direction (l2 += t / gamma on the diagonal weights adds
 at least t I to every Q_m when Asym G >= 0; validity does not rely on that). --backoff lists the
-t values, as multiples of the largest ||Q_m||; the smallest verified bound is reported.
+t values, as multiples of the estimated ||Q_1||; the smallest verified bound is reported.
+--screen checks m=1 at every backoff, ranks by its exact Fraction upper bound, then checks all
+other m at the best candidate, falling back on refusal. Cached checks are never substituted
+across multipliers. Skipped blocks are recorded; a final certificate still requires every m.
+Streaming fallback rebuilds/retransfers earlier blocks once per visit and checks their CPU
+hashes against the first visit. The canonical instance hash remains in m=0,1,... order.
 """
 
 from __future__ import annotations
@@ -51,6 +84,7 @@ import math
 import os
 import sys
 import time
+from contextlib import contextmanager
 from fractions import Fraction
 
 import numpy as np
@@ -65,6 +99,171 @@ SAFE = 2.0
 TINY = 2.0**-1000          # absolute slack per entry for underflow in products
 RUN_DIR = os.environ.get("RUN_DIR", ".")
 T0 = time.time()
+
+
+class Arithmetic:
+    """Array operations only; all proof formulas below are shared by CPU and GPU."""
+    def __init__(self, device="cpu"):
+        self.device, self.xp, self.scratch = device, np, {}
+        self.pool_peak = 0
+        if device == "cpu":
+            return
+        # Set BEFORE importing/initializing CUDA, including cuSOLVER's private handles.
+        settings = {"NVIDIA_TF32_OVERRIDE": "0", "CUBLAS_EMULATE_DOUBLE_PRECISION": "0",
+                    "CUBLAS_EMULATE_SINGLE_PRECISION": "0", "CUPY_ACCELERATORS": ""}
+        if "cupy" in sys.modules and any(os.environ.get(k) != v for k, v in settings.items()):
+            raise RuntimeError("GPU checker needs a fresh process with native FP64 settings")
+        os.environ.update(settings)
+        import cupy as cp
+        import cupyx
+        from cupy.cuda import cublas
+        from cupyx.scipy.linalg import solve_triangular
+        if cp.cuda.runtime.is_hip:
+            raise RuntimeError("the GPU proof requires CUDA cuBLAS")
+        self.xp, self.cb, self.cx, self.tri = cp, cublas, cupyx, solve_triangular
+        self.handle = cp.cuda.device.get_cublas_handle()
+        # CuPy 13/14 expose setMathMode but omit this enum. CUDA cublasMath_t ABI:
+        # https://docs.nvidia.com/cuda/nvmath-python/latest/bindings/generated/nvmath.bindings.cublas.Math.html
+        self.pedantic = getattr(cublas, "CUBLAS_PEDANTIC_MATH", 2)
+        cublas.setMathMode(self.handle, self.pedantic)
+        cublas.setPointerMode(self.handle, cublas.CUBLAS_POINTER_MODE_HOST)
+        self.alpha, self.zero = np.array(1.0), np.array(0.0)
+        self.native()
+        # CUDA's hypot is only documented to 2 ulp. Monotonic directed operations give a
+        # modulus upper bound even for subnormals and extreme exponent differences.
+        self.modulus = cp.ElementwiseKernel(
+            "float64 x, float64 y", "float64 z", r"""
+            double a = fmax(fabs(x), fabs(y)), b = fmin(fabs(x), fabs(y));
+            if (!isfinite(x) || !isfinite(y)) z = fabs(x) + fabs(y);
+            else if (a == 0.0) z = 0.0;
+            else {
+                double r = __ddiv_ru(b, a);
+                z = __dmul_ru(a, __dsqrt_ru(__dadd_ru(1.0, __dmul_ru(r, r))));
+            }
+            """, "cert_modulus_up", options=("--ftz=false",))
+        # Explicit double reduction, independent of CuPy's optional accelerator dispatch.
+        self.squares = cp.ReductionKernel("float64 x", "float64 y", "__dmul_rn(x, x)",
+                                          "__dadd_rn(a, b)", "y = a", "0.0", "cert_squares",
+                                          reduce_type="double", options=("--ftz=false",))
+
+    def native(self):
+        if self.device == "gpu":
+            if self.cb.getMathMode(self.handle) != self.pedantic:
+                raise ArithmeticError("cuBLAS math mode changed from PEDANTIC")
+            if self.cb.getPointerMode(self.handle) != self.cb.CUBLAS_POINTER_MODE_HOST:
+                raise ArithmeticError("cuBLAS pointer mode changed")
+
+    def sync(self):
+        if self.device == "gpu":
+            self.xp.cuda.get_current_stream().synchronize()
+            self.pool_peak = max(self.pool_peak, self.xp.get_default_memory_pool().total_bytes())
+
+    def clear(self):
+        self.sync()
+        self.scratch.clear()
+        if self.device == "gpu":
+            self.xp.get_default_memory_pool().free_all_blocks()
+
+    def buffer(self, name, shape):
+        a = self.scratch.get(name)
+        if a is None or a.shape != shape:
+            a = self.xp.empty(shape, dtype=self.xp.float64)
+            self.scratch[name] = a
+        return a
+
+    def abs(self, a):
+        if self.device == "gpu" and a.dtype.kind == "c":
+            return self.modulus(a.real, a.imag)
+        return self.xp.abs(a)
+
+    def dot(self, A, B, out=None):
+        """Real matrix/vector/dot products. GPU always calls the typed DGEMM API directly."""
+        if self.device == "cpu":
+            return np.matmul(A, B, out=out)
+        self.native()
+        if A.dtype != np.float64 or B.dtype != np.float64 or A.ndim not in (1, 2) or B.ndim not in (1, 2):
+            raise TypeError("checked DGEMM requires real float64 matrices/vectors")
+        avec, bvec = A.ndim == 1, B.ndim == 1
+        A = A.reshape(1, -1) if avec else A
+        B = B.reshape(-1, 1) if bvec else B
+        m, k = A.shape
+        kb, n = B.shape
+        if k != kb:
+            raise ValueError("DGEMM shape mismatch")
+        # Strided complex real/imag views and transposes use two reusable packing buffers.
+        if not A.flags.c_contiguous:
+            a = self.buffer("pack_a", A.shape)
+            a[...] = A
+            A = a
+        if not B.flags.c_contiguous:
+            b = self.buffer("pack_b", B.shape)
+            b[...] = B
+            B = b
+        shape = (() if avec and bvec else (n,) if avec else (m,) if bvec else (m, n))
+        C = self.xp.empty(shape, dtype=self.xp.float64) if out is None else out
+        if C.shape != shape or C.dtype != np.float64 or not C.flags.c_contiguous:
+            raise ValueError("DGEMM output must be contiguous float64 with the product shape")
+        # Row-major C = A B is column-major C^T = B^T A^T; leading dimensions are n,k,n.
+        self.cb.dgemm(self.handle, self.cb.CUBLAS_OP_N, self.cb.CUBLAS_OP_N, n, m, k,
+                      self.alpha.ctypes.data, B.data.ptr, n, A.data.ptr, k,
+                      self.zero.ctypes.data, C.data.ptr, n)
+        return C
+
+    def product(self, A, B):
+        """Four real products, with one reusable real result buffer on GPU."""
+        if self.device == "cpu":
+            return (A.real @ B.real - A.imag @ B.imag) + 1j * (A.real @ B.imag + A.imag @ B.real)
+        shape = (A.shape[0], B.shape[1]) if B.ndim == 2 else (A.shape[0],)
+        C = self.xp.empty(shape, dtype=self.xp.complex128)
+        tmp = self.buffer("product", shape)
+        C.real = self.dot(A.real, B.real, out=tmp)
+        C.real -= self.dot(A.imag, B.imag, out=tmp)
+        C.imag = self.dot(A.real, B.imag, out=tmp)
+        C.imag += self.dot(A.imag, B.real, out=tmp)
+        return C
+
+    def eigvalsh(self, Q):
+        if self.device == "cpu":
+            return np.linalg.eigvalsh(Q)
+        with self.cx.errstate(linalg="raise"):
+            return self.xp.linalg.eigvalsh(Q)
+
+    def cholesky(self, Q):
+        if self.device == "cpu":
+            return np.linalg.cholesky(Q)
+        with self.cx.errstate(linalg="raise"):
+            return self.xp.linalg.cholesky(Q)
+
+    def solve(self, L, r):
+        if self.device == "cpu":
+            return np.linalg.solve(L.conj().T, np.linalg.solve(L, r))
+        self.native()
+        # Keep a Fortran-order factor across all six triangular solves in quad_upper.
+        y = self.tri(L, r, lower=True)
+        return self.tri(L, y, lower=True, trans="C")
+
+    def block(self, blk):
+        if self.device == "cpu":
+            return blk
+        return {k: self.xp.asarray(v) if isinstance(v, np.ndarray) else v for k, v in blk.items()}
+
+
+CPU = Arithmetic()
+
+
+@contextmanager
+def phase(ops, times, name):
+    ops.sync()
+    t = time.perf_counter()
+    try:
+        yield
+    finally:
+        ops.sync()
+        times[name] += time.perf_counter() - t
+
+
+def phase_times():
+    return dict.fromkeys(("assembly", "eigen_estimate", "cholesky", "residual", "quad"), 0.0)
 
 
 def _strict(v):
@@ -94,10 +293,11 @@ def up(x):
     return float(x) * (1 + 4 * U) + TINY
 
 
-def fnorm_up(M):
+def fnorm_up(M, ops=CPU):
     """An upper bound on the Frobenius norm of a nonnegative real array."""
-    M = np.asarray(M, dtype=np.float64)
-    return up(math.sqrt(up(float(np.sum(M * M)) * (1 + gam(M.size + 2))))) * (1 + 4 * U)
+    M = ops.xp.asarray(M, dtype=ops.xp.float64)
+    sm = np.sum(M * M) if ops.device == "cpu" else ops.squares(M)
+    return up(math.sqrt(up(float(sm) * (1 + gam(M.size + 2))))) * (1 + 4 * U)
 
 
 def decimal_up(x):
@@ -133,6 +333,159 @@ def check_environment():
     bad = [k for k, v in probes.items() if not v]
     if bad:
         raise SystemExit(f"unsupported arithmetic environment: {bad}")
+    return rec
+
+
+def probe_dgemm_wide(ops, n, samples=48, seed=23):
+    """DGEMM against the gamma bound on entries whose exponents spread over 2^+-250 within every row:
+    a fixed-point or sliced FP64 emulation that matches identity products fails here. Checks an
+    n x n x n product, a matrix-vector product and a dot product at sampled entries, in Fractions."""
+    cp = ops.xp
+    rng = np.random.default_rng(seed)
+
+    def wide(shape):
+        return np.ldexp(rng.uniform(-1, 1, shape), rng.integers(-250, 251, shape))
+
+    def ok(Ah, Bh, Ch, ij):
+        g = Fraction(gam(n + 2))
+        for i, j in ij:
+            a, b = Ah[i], Bh[:, j]
+            exact = sum(Fraction(float(x)) * Fraction(float(y)) for x, y in zip(a, b))
+            mag = sum(abs(Fraction(float(x)) * Fraction(float(y))) for x, y in zip(a, b))
+            if abs(Fraction(float(Ch[i, j])) - exact) > g * mag + Fraction(TINY):
+                return False
+        return True
+
+    Ah, Bh = wide((n, n)), wide((n, n))
+    C = cp.asnumpy(ops.dot(cp.asarray(Ah), cp.asarray(Bh)))
+    ij = list(zip(rng.integers(0, n, samples), rng.integers(0, n, samples)))
+    out = {"dgemm_wide_gamma": ok(Ah, Bh, C, ij)}
+    v = wide((n, 1))
+    y = cp.asnumpy(ops.dot(cp.asarray(Ah), cp.asarray(v[:, 0])))[:, None]
+    out["dgemv_wide_gamma"] = ok(Ah, v, y, [(i, 0) for i in rng.integers(0, n, samples)])
+    s = float(ops.dot(cp.asarray(Ah[0]), cp.asarray(v[:, 0])))
+    out["ddot_wide_gamma"] = ok(Ah[:1], v, np.array([[s]]), [(0, 0)])
+    return out
+
+
+def check_environment_gpu(ops, sizes):
+    """Pod-only arithmetic gate, using the actual DGEMM wrapper at production square sizes.
+    ZGEMM is probed too, although the proof never uses it. A failing probe is fatal."""
+    cp, cb = ops.xp, ops.cb
+    sizes = sorted(set([512, *map(int, sizes)]))
+    if sizes[0] < 1:
+        raise ValueError("probe sizes must be positive")
+    nmax = max(sizes)
+    array_budget = 32 * 8 * nmax**2 + 128 * 1024**2
+    planned = array_budget + 8 * 1024**3
+    free, total = cp.cuda.runtime.memGetInfo()
+    emit({"case": "cert-gpu-memory-plan", "n_max": nmax, "array_budget_bytes": array_budget,
+          "solver_runtime_allowance_bytes": 8 * 1024**3, "planned_peak_bytes": planned,
+          "free_bytes": free, "total_bytes": total})
+    if free < planned:
+        raise SystemExit("GPU free memory is below the conservative peak plan")
+    cp.get_default_memory_pool().set_limit(size=array_budget)
+    x = cp.asarray([1.0, 1.0, -1.0, -1.0])
+    y = cp.asarray([U, U * (1 + 2 * U), -U, -U * (1 + 2 * U)])
+    expected = cp.asarray([1.0, math.nextafter(1.0, math.inf), -1.0, math.nextafter(-1.0, -math.inf)])
+    probes = {"elementwise_round_to_nearest": bool(cp.all(x + y == expected)),
+              "elementwise_subnormal_input": bool(cp.all(cp.asarray([2.0**-1070]) * 2.0**60 == 2.0**-1010)),
+              "elementwise_subnormal_output": bool(cp.all(cp.asarray([2.0**-1022]) * 0.5 == 2.0**-1023))}
+    # Exact CPU Fraction comparisons check the outward kernel, including exponent extremes.
+    rng = np.random.default_rng(19)
+    xy = np.ldexp(rng.uniform(-1, 1, (128, 2)), rng.integers(-1000, 501, (128, 2)))
+    xy = np.vstack([xy, [[0, 0], [2.0**-1074, 2.0**-1074], [2.0**-1022, 2.0**-1074],
+                         [2.0**500, 2.0**-1022], [3, 4]]])
+    ab = cp.asnumpy(ops.modulus(cp.asarray(xy[:, 0]), cp.asarray(xy[:, 1])))
+    probes["modulus_outward"] = all(Fraction(float(z))**2 >= Fraction(float(a))**2 + Fraction(float(b))**2
+                                    for (a, b), z in zip(xy, ab))
+    probes["modulus_tight"] = bool(np.all(ab <= np.hypot(xy[:, 0], xy[:, 1]) * (1 + 8 * U) + 2.0**-1073))
+    del x, y, expected
+    for n in sizes:
+        t = time.perf_counter()
+        checks = {}
+        idx = cp.arange(n, dtype=cp.uint64)
+        # Full binary64 mantissas, with normal and subnormal rows; exact identity products
+        # detect both input flushing and unintended precision conversion.
+        bits = (idx[:, None] * cp.uint64(6364136223846793005) + idx[None, :] * cp.uint64(1442695040888963407))
+        R = 1.0 + (bits & cp.uint64(2**52 - 1)).astype(cp.float64) * 2.0**-52
+        del bits, idx
+        R[::4] = 2.0**-1070
+        R[1::4] = 2.0**-1022
+        R[2::4] *= -1
+        I = cp.eye(n, dtype=cp.float64)
+        for complex_product in (False, True):
+            tag = "zgemm" if complex_product else "dgemm"
+            if complex_product:
+                A = R.astype(cp.complex128)
+                A.imag = -R
+                B = I.astype(cp.complex128)
+                C = cp.empty_like(A)
+                alpha, zero = np.array(1.0, dtype=np.complex128), np.array(0.0, dtype=np.complex128)
+
+                def gemm():
+                    ops.native()
+                    cb.zgemm(ops.handle, cb.CUBLAS_OP_N, cb.CUBLAS_OP_N, n, n, n,
+                              alpha.ctypes.data, B.data.ptr, n, A.data.ptr, n,
+                              zero.ctypes.data, C.data.ptr, n)
+            else:
+                A, B, C = R.copy(), I.copy(), cp.empty_like(R)
+
+                def gemm():
+                    ops.dot(A, B, out=C)
+
+            gemm()
+            checks[tag + "_identity_and_subnormal_input"] = bool(cp.all(C == A))
+            if complex_product:
+                packed = ops.dot(A.real.T, B.real)
+                checks["dgemm_packed_transpose_identity"] = bool(cp.all(packed == A.real.T))
+                del packed
+            A.fill(2.0**-1022 * (1 + 1j) if complex_product else 2.0**-1022)
+            B *= 0.5
+            gemm()
+            checks[tag + "_subnormal_output"] = bool(cp.all(C == A * 0.5))
+            A.fill(0)
+            B.fill(0)
+            vals = cp.asarray([1.0, 1.0, -1.0, -1.0])
+            incs = cp.asarray([U, U * (1 + 2 * U), -U, -U * (1 + 2 * U)])
+            rows = cp.arange(n) % 4
+            A[:, 0], A[:, 1] = vals[rows], incs[rows]
+            if complex_product:
+                A.imag[:, 0], A.imag[:, 1] = vals[rows], incs[rows]
+            B[:2, :] = 1
+            gemm()
+            expect = cp.asarray([1.0, math.nextafter(1.0, math.inf), -1.0, math.nextafter(-1.0, -math.inf)])[rows, None]
+            checks[tag + "_round_to_nearest"] = bool(cp.all(C.real == expect))
+            if complex_product:
+                checks[tag + "_round_to_nearest"] &= bool(cp.all(C.imag == expect))
+            del A, B, C, vals, incs, rows, expect
+        checks.update(probe_dgemm_wide(ops, n))
+        R.fill(1)
+        checks["reduction_exact"] = float(ops.squares(R)) == float(n * n)
+        R.fill(2.0**-530)
+        checks["reduction_subnormal_products"] = float(ops.squares(R)) == math.ldexp(float(n * n), -1060)
+        ops.sync()
+        rec = {"case": "cert-gpu-probe", "n": n, **checks, "seconds": time.perf_counter() - t}
+        emit(rec)
+        probes.update({f"n{n}_{k}": v for k, v in checks.items()})
+        del R, I
+        ops.clear()
+    ops.native()
+    props = cp.cuda.runtime.getDeviceProperties(cp.cuda.Device().id)
+    name = props["name"]
+    rec = {"device": "gpu", "gpu_name": name.decode() if isinstance(name, bytes) else name,
+           "compute_capability": [props["major"], props["minor"]],
+           "cupy": cp.__version__, "cuda_runtime": cp.cuda.runtime.runtimeGetVersion(),
+           "cuda_driver": cp.cuda.runtime.driverGetVersion(), "cublas": cb.getVersion(ops.handle),
+           "math_mode": cb.getMathMode(ops.handle), "math_mode_name": "CUBLAS_PEDANTIC_MATH",
+           "checked_product": "cublasDgemm; four real products per complex product",
+           "modulus": "directed-up FP64 intrinsics", "probe_sizes": sizes,
+           "environment": {k: os.environ[k] for k in ("NVIDIA_TF32_OVERRIDE", "CUBLAS_EMULATE_DOUBLE_PRECISION",
+                                                        "CUBLAS_EMULATE_SINGLE_PRECISION", "CUPY_ACCELERATORS")},
+           "probes": probes, "ok": all(probes.values())}
+    emit({"case": "cert-environment-gpu", **rec})
+    if not rec["ok"]:
+        raise SystemExit(f"unsupported GPU arithmetic environment: {[k for k, v in probes.items() if not v]}")
     return rec
 
 
@@ -180,16 +533,14 @@ def validate_block(b, Z):
     for k in ("U", "O", "g", "PE"):
         if b[k] is not None and not _range_ok(b[k]):
             why.append(f"m={b['m']}: {k} out of range")
-    if len(b["U"]) * U * 2.0**20 >= 1:
+    if (len(b["U"])**2 + 2) * U * 2.0**20 >= 1:
         why.append(f"m={b['m']}: block too large for the SAFE factor")
     return why
 
 
-def cmatmul(A, B):
+def cmatmul(A, B, ops=CPU):
     """(A B, |A| |B|) with the product from four real products; the second is a nonnegative bound."""
-    Ar, Ai, Br, Bi = A.real, A.imag, B.real, B.imag
-    C = (Ar @ Br - Ai @ Bi) + 1j * (Ar @ Bi + Ai @ Br)
-    return C, np.abs(A) @ np.abs(B)
+    return ops.product(A, B), ops.dot(ops.abs(A), ops.abs(B))
 
 
 # ---------------------------------------------------------------------------------------------
@@ -255,142 +606,181 @@ def instance_sha(inst):
 # Verified pieces
 
 
-def assemble(blk, l1, l2, beta, rz, nr):
+def assemble(blk, l1, l2, beta, rz, nr, ops=CPU):
     """(Q~, eQ): Q~ exactly Hermitian, |Q~ - Q| <= eQ entrywise (modulus)."""
+    xp = ops.xp
     O, Um = blk["O"], blk["U"]
     na, A = O.shape[0], O.shape[1]
     nrad = len(rz)
     N = A * nrad
     onehot = np.stack([rz == k for k in range(nr)]).astype(float)
     assert np.all(onehot.sum(axis=0) == 1), "radial zones must partition the cells"
-    absU = np.abs(Um)
+    onehot = xp.asarray(onehot)
+    l1, l2 = xp.asarray(l1), xp.asarray(l2)
+    absU = ops.abs(Um)
     parts = []
+    Lm = xp.zeros((N, N), dtype=xp.complex128)
+    aL = xp.zeros((N, N))
     for coef in (l1.reshape(na, nr), l2.reshape(na, nr)):
         # wcell picks one coefficient per cell (onehot is a partition), so it is exact.
-        wcell = coef @ onehot                                                   # (na, nrad)
-        Lm = np.zeros((N, N), dtype=np.complex128)
-        aL = np.zeros((N, N))
+        wcell = ops.dot(coef, onehot)                                         # (na, nrad)
+        Lm.fill(0)
+        aL.fill(0)
         for b in range(na):
-            Lm += np.kron(O[b], np.diag(wcell[b]))
-            aL += np.kron(np.abs(O[b]), np.diag(np.abs(wcell[b])))
+            # Same entrywise products/addition order as the dense Kronecker expression,
+            # without allocating a full n-by-n Kronecker temporary for each zone.
+            ab = ops.abs(O[b])
+            for cell in range(nrad):
+                Lm[cell::nrad, cell::nrad] += O[b] * wcell[b, cell]
+                aL[cell::nrad, cell::nrad] += ab * xp.abs(wcell[b, cell])
         eL = SAFE * (2 * gam(na + 2) * aL + TINY)                              # |Lm~ - Lm|
-        W, aW = cmatmul(Lm, Um)
+        W, aW = cmatmul(Lm, Um, ops)
         # |W~ - Lm U| <= sqrt2 gamma_{N+1} |Lm~||U| + eL |U|, and |Lm~| <= aL (1 + 2 gamma).
-        eW = SAFE * (2 * gam(N + 2) * aW * (1 + gam(N)) + (eL @ absU) * (1 + gam(N)) + TINY)
+        eW = SAFE * (2 * gam(N + 2) * aW * (1 + gam(N)) + ops.dot(eL, absU) * (1 + gam(N)) + TINY)
         parts.append((W, eW))
+        del eL, aW
+    del Lm, aL, absU
     (W1, e1), (W2, e2) = parts
     A1, B1, A2, B2 = W1.real, W1.imag, W2.real, W2.imag
     n = len(Um)
-    Qr = beta * np.eye(n) - 0.5 * (A1 + A1.T) - 0.5 * (B2 + B2.T)
+    Qr = beta * xp.eye(n) - 0.5 * (A1 + A1.T) - 0.5 * (B2 + B2.T)
     Qi = -0.5 * (B1 - B1.T) + 0.5 * (A2 - A2.T)
-    rnd = 4 * U * (abs(beta) * np.eye(n) + 0.5 * (np.abs(A1) + np.abs(A1.T) + np.abs(B2) + np.abs(B2.T))
-                   + 0.5 * (np.abs(B1) + np.abs(B1.T) + np.abs(A2) + np.abs(A2.T)))
+    rnd = 4 * U * (abs(beta) * xp.eye(n) + 0.5 * (xp.abs(A1) + xp.abs(A1.T) + xp.abs(B2) + xp.abs(B2.T))
+                   + 0.5 * (xp.abs(B1) + xp.abs(B1.T) + xp.abs(A2) + xp.abs(A2.T)))
     eQ = SAFE * (0.5 * (e1 + e1.T) + 0.5 * (e2 + e2.T) + rnd + TINY)
-    return Qr + 1j * Qi, eQ
+    Q = xp.empty((n, n), dtype=xp.complex128)
+    Q.real, Q.imag = Qr, Qi
+    return Q, eQ
 
 
-def lambda_min_lower(Q, eQ, shift_frac=0.5, witness_noise=0.0):
+def lambda_min_lower(Q, eQ, shift_frac=0.5, witness_noise=0.0, ops=CPU, times=None):
     """(mu, info): a proven lower bound on lambda_min of the exact Q, given |Q~ - Q| <= eQ.
     witness_noise > 0 corrupts the Cholesky witness (self-test only)."""
+    xp = ops.xp
+    times = phase_times() if times is None else times
     n = len(Q)
-    ev = np.linalg.eigvalsh(Q)
-    est, scale = float(ev[0]), float(np.abs(ev).max())
-    eq_norm = fnorm_up(eQ)
-    best = None
+    with phase(ops, times, "eigen_estimate"):
+        ev = ops.eigvalsh(Q)
+        est, scale = float(ev[0]), float(xp.abs(ev).max())
+    with phase(ops, times, "residual"):
+        eq_norm = fnorm_up(eQ, ops)
+    if not all(math.isfinite(v) for v in (est, scale, eq_norm)):
+        return -math.inf, {"estimate": est, "scale": scale, "status": "non-finite eigen estimate or assembly norm"}
+    best, seen, attempts = None, set(), 0
     for frac in (shift_frac, 0.9, 0.99, 0.0, -1.0):
         s = frac * est if est > 0 else est - abs(est) - 1e-14 * scale
-        H = Q - s * np.eye(n)
-        try:
-            L = np.linalg.cholesky(H)
-        except np.linalg.LinAlgError:
+        if s in seen:
             continue
-        if witness_noise:
-            L = L * (1 + witness_noise * np.random.default_rng(7).standard_normal(L.shape))
-        if not np.all(np.isfinite(L)):
+        seen.add(s)
+        attempts += 1
+        with phase(ops, times, "cholesky"):
+            H = Q.copy()
+            ii = xp.arange(n)
+            H[ii, ii] -= s
+            try:
+                L = ops.cholesky(H)
+            except np.linalg.LinAlgError:
+                del H
+                continue
+            if witness_noise:
+                L *= 1 + witness_noise * xp.asarray(np.random.default_rng(7).standard_normal(L.shape))
+            finite = bool(xp.all(xp.isfinite(L)))
+        if not finite:
+            del H, L
             continue
-        LL, aLL = cmatmul(L, L.conj().T)
-        D = LL - H
-        # |fl(L L^H) - L L^H| <= sqrt2 gamma_{n+1} |L||L|^T; the subtraction adds u |D~| per part.
-        eD = 2 * gam(n + 2) * aLL * (1 + gam(n)) + 2 * U * np.abs(D) + TINY
-        dnorm = fnorm_up(np.abs(D) + SAFE * eD)
-        # H = fl(Q~ - s I) differs from Q~ - s I by at most u |h_ii| on the diagonal.
-        shift_err = up(SAFE * U * float(np.abs(np.diag(H)).max()))
+        with phase(ops, times, "residual"):
+            LL, aLL = cmatmul(L, L.conj().T, ops)
+            del L
+            # Reuse LL for D, without retaining another complex n-by-n matrix.
+            LL -= H
+            D = LL
+            aD = ops.abs(D)
+            # |fl(L L^H) - L L^H| <= sqrt2 gamma_{n+1} |L||L|^T; the subtraction adds u |D~| per part.
+            eD = 2 * gam(n + 2) * aLL * (1 + gam(n)) + 2 * U * aD + TINY
+            dnorm = fnorm_up(aD + SAFE * eD, ops)
+            # H = fl(Q~ - s I) differs from Q~ - s I by at most u |h_ii| on the diagonal.
+            shift_err = up(SAFE * U * float(ops.abs(xp.diag(H)).max()))
+            del H, LL, D, aD, aLL, eD
         if not all(math.isfinite(v) for v in (s, dnorm, eq_norm, shift_err)):
             continue
         mu = float(Fraction(s) - Fraction(dnorm) - Fraction(eq_norm) - Fraction(shift_err))
         mu = math.nextafter(mu, -math.inf)
         if best is None or mu > best[0]:
             best = (mu, {"estimate": est, "scale": scale, "shift": s, "residual_norm": dnorm,
-                         "assembly_norm": eq_norm, "relative_estimate": est / scale})
+                         "assembly_norm": eq_norm, "relative_estimate": est / scale if scale else 0.0})
         if mu > 0:
             break
     if best is None:
-        return -math.inf, {"estimate": est, "scale": scale, "status": "no Cholesky witness"}
+        return -math.inf, {"estimate": est, "scale": scale, "status": "no Cholesky witness", "attempts": attempts}
+    best[1]["attempts"] = attempts
     return best
 
 
-def rhs(blk, l1, l2, rho0):
+def rhs(blk, l1, l2, rho0, ops=CPU):
     """(r~, er): |r~ - r| <= er entrywise (modulus)."""
+    xp = ops.xp
+    l1, l2 = xp.asarray(l1), xp.asarray(l2)
     PE, g = blk["PE"], blk["g"]
     Z = PE.shape[0]
     # Real divisions by 2 rho0 (exact doubling of a validated rho0): one rounding per component.
     a = (-g.real / (2 * rho0)) + 1j * (g.imag / (2 * rho0))
-    re = l1 @ PE.real + l2 @ PE.imag
-    im = l1 @ PE.imag - l2 @ PE.real
+    re = ops.dot(l1, PE.real) + ops.dot(l2, PE.imag)
+    im = ops.dot(l1, PE.imag) - ops.dot(l2, PE.real)
     r = a - (re + 1j * im)
-    aPE = (np.abs(l1) + np.abs(l2)) @ np.abs(PE)
-    er = SAFE * (2 * gam(Z + 2) * aPE * (1 + gam(Z)) + 2 * U * np.abs(a) + 4 * U * np.abs(r) + TINY)
+    aPE = ops.dot(xp.abs(l1) + xp.abs(l2), ops.abs(PE))
+    er = SAFE * (2 * gam(Z + 2) * aPE * (1 + gam(Z)) + 2 * U * ops.abs(a) + 4 * U * ops.abs(r) + TINY)
     return r, er
 
 
-def quad_upper(Q, eQ, r, er, mu, x=None):
+def quad_upper(Q, eQ, r, er, mu, x=None, ops=CPU):
     """A proven upper bound on r^H Q^-1 r for the exact Q, r, with lambda_min(Q) >= mu > 0. Any x
     gives a valid bound; the default is a refined float solve."""
     n = len(Q)
+    if not math.isfinite(mu) or mu <= 0:
+        raise ArithmeticError("quadratic bound needs a positive finite mu")
     if x is None:
-        L = np.linalg.cholesky(Q)
-        cf = (L, True)
-        x = sla.cho_solve(cf, r)
+        L = ops.xp.asfortranarray(ops.cholesky(Q))
+        x = ops.solve(L, r)
         for _ in range(2):
-            x = x + sla.cho_solve(cf, r - Q @ x)
-    ax = np.abs(x)
-    aQ = np.abs(Q)
+            x = x + ops.solve(L, r - (Q @ x if ops.device == "cpu" else ops.product(Q, x)))
+        del L
+    ax = ops.abs(x)
+    aQ = ops.abs(Q)
     # y~ = fl(Q~ x); |y~ - Q x| <= ey.
-    y = (Q.real @ x.real - Q.imag @ x.imag) + 1j * (Q.real @ x.imag + Q.imag @ x.real)
-    ey = SAFE * (2 * gam(2 * n + 2) * (aQ @ ax) * (1 + gam(n)) + (eQ @ ax) * (1 + gam(n)) + TINY)
+    y = ops.product(Q, x)
+    ey = SAFE * (2 * gam(2 * n + 2) * ops.dot(aQ, ax) * (1 + gam(n)) + ops.dot(eQ, ax) * (1 + gam(n)) + TINY)
+    del aQ
     # a = Re(r^H x)
-    a = float(r.real @ x.real + r.imag @ x.imag)
-    ea = SAFE * (gam(2 * n + 2) * float(np.abs(r) @ ax) + float(er @ ax) * (1 + gam(n)) + TINY)
+    a = float(ops.dot(r.real, x.real) + ops.dot(r.imag, x.imag))
+    ea = SAFE * (gam(2 * n + 2) * float(ops.dot(ops.abs(r), ax)) + float(ops.dot(er, ax)) * (1 + gam(n)) + TINY)
     # b = Re(x^H Q x)
-    b = float(x.real @ y.real + x.imag @ y.imag)
-    eb = SAFE * (gam(2 * n + 2) * float(ax @ np.abs(y)) + float(ax @ ey) * (1 + gam(n)) + TINY)
+    b = float(ops.dot(x.real, y.real) + ops.dot(x.imag, y.imag))
+    eb = SAFE * (gam(2 * n + 2) * float(ops.dot(ax, ops.abs(y))) + float(ops.dot(ax, ey)) * (1 + gam(n)) + TINY)
     s = r - y
-    es = er + ey + 2 * U * np.abs(s) + TINY
-    snorm = up(fnorm_up(np.abs(s)) + SAFE * fnorm_up(es))
+    es = er + ey + 2 * U * ops.abs(s) + TINY
+    snorm = up(fnorm_up(ops.abs(s), ops) + SAFE * fnorm_up(es, ops))
     F = Fraction
     for v in (a, ea, b, eb, snorm):
         if not math.isfinite(v):
             raise ArithmeticError("non-finite quadratic term")
     ub = 2 * (F(a) + F(ea)) - (F(b) - F(eb)) + F(snorm) ** 2 / F(mu)
-    raw = float(np.real(np.vdot(r, x)))
+    raw = float(np.real(np.vdot(r, x))) if ops.device == "cpu" else a
     return ub, {"raw": raw, "a": a, "ea": ea, "b": b, "eb": eb, "residual_norm_ub": snorm,
                 "residual_term": float(F(snorm) ** 2 / F(mu))}
 
 
-def certify_point(inst, lam, log=None):
+def certify_point(inst, lam, log=None, ops=CPU, witness_noise=0.0):
     """(status, D_ub, D_float, records): a proven upper bound on D(lam) for the stored instance."""
-    na, nr = inst["na"], inst["nr"]
-    Z = na * nr
-    l1, l2 = lam[:Z], lam[Z:]
-    total = Fraction(1)
-    dflt = 1.0
-    recs = []
-    ok = True
+    Z = inst["na"] * inst["nr"]
+    total, dflt, recs = Fraction(1), 1.0, []
     why = validate_instance(inst, lam)
     if why:
         return "refused", math.inf, None, [{"status": "precondition", "reasons": why}]
     for blk in inst["blocks"]:
-        ok, rec, ub, raw = certify_block(inst, blk, l1, l2, log)
+        device_blk = ops.block(blk)
+        ok, rec, ub, raw = certify_block(inst, device_blk, lam[:Z], lam[Z:], log, ops, witness_noise)
+        del device_blk
+        ops.clear()
         recs.append(rec)
         if not ok:
             return "refused", math.inf, None, recs
@@ -399,34 +789,45 @@ def certify_point(inst, lam, log=None):
     return "certified", round_total(total), dflt, recs
 
 
-def certify_block(inst, blk, l1, l2, log=None):
-    """(ok, record, proven upper bound on mult r^H Q^-1 r / 4 as a Fraction, its float estimate)."""
-    t = time.perf_counter()
-    with np.errstate(over="ignore", invalid="ignore"):
-        Q, eQ = assemble(blk, l1, l2, inst["beta"], inst["rz"], inst["nr"])
-    if not (np.all(np.isfinite(Q)) and np.all(np.isfinite(eQ))):
-        return False, {"m": blk["m"], "status": "non-finite assembly"}, None, None
-    mu, info = lambda_min_lower(Q, eQ)
-    rec = {"m": blk["m"], "n": len(Q), "mu": mu, **info}
-    if not mu > 0:
-        if log:
-            log({"case": "cert-block", **rec, "status": "not proven positive definite"})
-        return False, rec, None, None
-    ub, raw = Fraction(0), 0.0
-    if blk["mult"]:
-        r, er = rhs(blk, l1, l2, inst["rho0"])
-        try:
-            if not (np.all(np.isfinite(r)) and np.all(np.isfinite(er))):
-                raise ArithmeticError("non-finite source term")
-            q, qi = quad_upper(Q, eQ, r, er, mu)
-        except (ArithmeticError, ValueError, OverflowError, np.linalg.LinAlgError) as e:
-            return False, {**rec, "status": f"quadratic bound failed: {e!r}"}, None, None
-        ub, raw = blk["mult"] * q / 4, blk["mult"] * qi["raw"] / 4
-        rec.update({"quad_ub": float(q), **qi})
-    rec["seconds"] = round(time.perf_counter() - t, 2)
+def certify_block(inst, blk, l1, l2, log=None, ops=CPU, witness_noise=0.0):
+    """(ok, record, proven upper bound on mult r^H Q^-1 r / 4 as a Fraction, its float estimate).
+    blk must already have passed CPU validation and been transferred, if applicable."""
+    t, times = time.perf_counter(), phase_times()
+    xp = ops.xp
+    if ops.device == "gpu":
+        ops.pool_peak = xp.get_default_memory_pool().total_bytes()
+    rec = {"m": blk["m"], "n": len(blk["U"]), "device": ops.device}
+    ok, ub, raw = False, None, None
+    try:
+        with phase(ops, times, "assembly"), np.errstate(over="ignore", invalid="ignore"):
+            Q, eQ = assemble(blk, l1, l2, inst["beta"], inst["rz"], inst["nr"], ops)
+            if not (bool(xp.all(xp.isfinite(Q))) and bool(xp.all(xp.isfinite(eQ)))):
+                raise ArithmeticError("non-finite assembly")
+        mu, info = lambda_min_lower(Q, eQ, witness_noise=witness_noise, ops=ops, times=times)
+        rec.update({"mu": mu, **info})
+        if not mu > 0:
+            rec["status"] = "not proven positive definite"
+        else:
+            ub, raw = Fraction(0), 0.0
+            if blk["mult"]:
+                with phase(ops, times, "quad"):
+                    r, er = rhs(blk, l1, l2, inst["rho0"], ops)
+                    if not (bool(xp.all(xp.isfinite(r))) and bool(xp.all(xp.isfinite(er)))):
+                        raise ArithmeticError("non-finite source term")
+                    q, qi = quad_upper(Q, eQ, r, er, mu, ops=ops)
+                    ub, raw = blk["mult"] * q / 4, blk["mult"] * qi["raw"] / 4
+                    rec.update({"quad_ub": float(q), **qi})
+            ok = True
+            rec["status"] = "certified"
+    except (ArithmeticError, ValueError, np.linalg.LinAlgError) as e:
+        rec["status"] = f"check failed: {e!r}"
+    rec["seconds"] = round(time.perf_counter() - t, 6)
+    rec["phase_seconds"] = {k: round(v, 6) for k, v in times.items()}
+    if ops.device == "gpu":
+        rec["gpu_pool_peak_sampled_bytes"] = ops.pool_peak
     if log:
         log({"case": "cert-block", **rec})
-    return True, rec, ub, raw
+    return ok, rec, ub if ok else None, raw if ok else None
 
 
 def round_total(total):
@@ -438,7 +839,7 @@ def round_total(total):
     return D
 
 
-def certify_stream(inst, lams, log=None):
+def certify_stream(inst, lams, log=None, ops=CPU):
     """certify_point for every lam in lams, building each m block once. Returns ([(status, D_ub,
     D_float, records)] in lams order, instance sha256). A refused point skips its later blocks."""
     Z = inst["na"] * inst["nr"]
@@ -453,21 +854,160 @@ def certify_stream(inst, lams, log=None):
         for st in state:
             if bad and st["ok"]:
                 st["ok"], st["recs"] = False, [{"status": "precondition", "reasons": bad}]
+        device_blk = ops.block(blk) if not bad and any(st["ok"] for st in state) else None
         for i, (lam, st) in enumerate(zip(lams, state)):
             if not st["ok"]:
                 continue
-            ok, rec, ub, raw = certify_block(inst, blk, lam[:Z], lam[Z:],
-                                             (lambda r, i=i: log({**r, "point": i})) if log else None)
+            ok, rec, ub, raw = certify_block(inst, device_blk, lam[:Z], lam[Z:],
+                                             (lambda r, i=i: log({**r, "point": i})) if log else None, ops)
             st["recs"].append(rec)
             if ok:
                 st["total"] += ub
                 st["dflt"] += raw
             else:
                 st["ok"] = False
-        del blk
+        del device_blk, blk
+        ops.clear()
     out = [("certified", round_total(st["total"]), st["dflt"], st["recs"]) if st["ok"]
            else ("refused", math.inf, None, st["recs"]) for st in state]
     return out, hash_tail(h, inst)
+
+
+class BlockSource:
+    """CPU build/validation/hash; only digests survive a streaming visit."""
+    def __init__(self, inst):
+        self.inst = inst
+        self.ms = inst.get("ms", [b["m"] for b in inst.get("blocks", [])])
+        self.h, self.hashes = hashlib.sha256(), {}
+
+    def load(self, m):
+        blk = self.inst["block"](m) if "block" in self.inst else self.inst["blocks"][m]
+        h = hashlib.sha256()
+        hash_block(h, blk)
+        sha = h.hexdigest()
+        if m in self.hashes:
+            if sha != self.hashes[m]:
+                raise ArithmeticError(f"CPU stored floats changed on rebuild of m={m}")
+        else:
+            if m != len(self.hashes):
+                raise ArithmeticError("instance hashing must follow canonical m order")
+            hash_block(self.h, blk)
+            self.hashes[m] = sha
+        bad = validate_block(blk, self.inst["na"] * self.inst["nr"])
+        return blk, bad
+
+    def finish(self):
+        # Even if every candidate refused, hash the entire instance as before. No skipped
+        # feasibility checks are implied by this CPU-only construction/hash pass.
+        for m in self.ms:
+            if m not in self.hashes:
+                blk, _ = self.load(m)
+                del blk
+        return hash_tail(self.h, self.inst)
+
+
+def certify_backoffs(inst, lam0, backoffs, screen=False, log=None, ops=CPU):
+    """Transfer m=1 once for scale and all backoffs; cache verified results by (point,m).
+    Screen visits only the current best candidate's other blocks, then falls back on refusal.
+    Returns (results in input order, canonical instance hash, lams, qscale)."""
+    source = BlockSource(inst)
+    Z = inst["na"] * inst["nr"]
+    # The hash is deliberately the original concatenation, not a hash of block hashes.
+    blk, bad0 = source.load(0)
+    del blk
+    blk, bad1 = source.load(1)
+    if bad0 or bad1:
+        raise ValueError(f"instance precondition: {bad0 + bad1}")
+    device_blk = ops.block(blk)
+    del blk
+    times = phase_times()
+    with phase(ops, times, "assembly"):
+        Q, eQ = assemble(device_blk, lam0[:Z], lam0[Z:], inst["beta"], inst["rz"], inst["nr"], ops)
+        if not (bool(ops.xp.all(ops.xp.isfinite(Q))) and bool(ops.xp.all(ops.xp.isfinite(eQ)))):
+            raise ArithmeticError("non-finite backoff scale assembly")
+    with phase(ops, times, "eigen_estimate"):
+        qscale = float(ops.xp.abs(ops.eigvalsh(Q)).max())
+    del Q, eQ
+    if not math.isfinite(qscale) or qscale <= 0:
+        raise ArithmeticError("invalid backoff scale")
+    if log:
+        log({"case": "cert-backoff-scale", "m": 1, "qscale": qscale, "phase_seconds": times})
+    lams = [lam0 + tb * qscale * anchor_dir(inst) for tb in backoffs]
+    metadata = {k: v for k, v in inst.items() if k != "blocks"}
+    metadata["ms"] = source.ms
+    why = [validate_instance(metadata, lam) for lam in lams]
+    cache = [{} for _ in lams]
+
+    def check(i, m, block, bad):
+        if m not in cache[i]:
+            logger = (lambda r: log({**r, "point": i, "backoff_rel": backoffs[i]})) if log else None
+            if bad:
+                rec = {"m": m, "status": "precondition", "reasons": bad, "phase_seconds": phase_times()}
+                cache[i][m] = (False, rec, None, None)
+                if logger:
+                    logger({"case": "cert-block", **rec})
+            else:
+                cache[i][m] = certify_block(inst, block, lams[i][:Z], lams[i][Z:], logger, ops)
+        return cache[i][m][0]
+
+    for i in range(len(lams)):
+        if not why[i]:
+            check(i, 1, device_blk, [])
+    del device_blk
+    ops.clear()
+    viable = [i for i in range(len(lams)) if not why[i] and cache[i][1][0]]
+    ranked = sorted(viable, key=lambda i: (cache[i][1][2], i)) if screen else viable
+    if log and screen:
+        log({"case": "cert-screen-ranking", "points": ranked,
+             "m1_verified_values": [round_total(Fraction(1) + cache[i][1][2]) for i in ranked]})
+    remaining = [m for m in source.ms if m != 1]
+    if screen:
+        for i in ranked:
+            for m in remaining:
+                if m in cache[i]:
+                    if not cache[i][m][0]:
+                        break
+                    continue
+                blk, bad = source.load(m)
+                device_blk = ops.block(blk) if not bad else None
+                del blk
+                ok = check(i, m, device_blk, bad)
+                del device_blk
+                ops.clear()
+                if not ok:
+                    if log:
+                        log({"case": "cert-screen-fallback", "point": i, "refused_m": m})
+                    break
+            else:
+                break  # Best verified objective whose EVERY block passed.
+    else:
+        active = set(viable)
+        for m in remaining:
+            blk, bad = source.load(m)
+            device_blk = ops.block(blk) if active and not bad else None
+            del blk
+            for i in sorted(active):
+                if not check(i, m, device_blk, bad):
+                    active.remove(i)
+            del device_blk
+            ops.clear()
+    results = []
+    for i, checks in enumerate(cache):
+        recs = [checks[m][1] for m in sorted(checks)]
+        skipped = [m for m in source.ms if m not in checks]
+        refused = bool(why[i]) or any(not v[0] for v in checks.values())
+        complete = not refused and set(checks) == set(source.ms)
+        status = "certified" if complete else "refused" if refused else "screened"
+        if why[i]:
+            recs.insert(0, {"status": "precondition", "reasons": why[i]})
+        total = Fraction(1) + sum((v[2] for v in checks.values() if v[0]), Fraction(0))
+        raw = 1.0 + sum(v[3] for v in checks.values() if v[0])
+        results.append((status, round_total(total) if complete else math.inf, raw if complete else None, recs))
+        if log:
+            log({"case": "cert-skipped", "point": i, "status": status, "skipped_m": skipped,
+                 "reason": "higher ranked candidate certified" if status == "screened" else
+                           "candidate refused" if refused else "all blocks checked"})
+    return results, source.finish(), lams, qscale
 
 
 def anchor_dir(inst):
@@ -543,17 +1083,17 @@ def scalar_instance(beta, g, rho0, PE=0.0):
             "na": 1, "diag_on": np.array([1.0])}
 
 
-def selftest_exceptional():
+def selftest_exceptional(ops=CPU):
     """Analytic cases from the review: out-of-range inputs must be refused; the emitted decimal must
     bound the exact value."""
     lam = np.zeros(2)
     out = []
     for name, inst in (("overflow_rho0", scalar_instance(1.0, -2.0**1023, 2.0**1023)),
                        ("huge_source", scalar_instance(1.0, 0.0, 1.0, PE=2.0**1023))):
-        st, *_ = certify_point(inst, lam)
+        st, *_ = certify_point(inst, lam, ops=ops)
         out.append({"case": "cert-selftest-exceptional", "point": name, "status": st, "pass": st == "refused"})
     g = -11 * 2.0**-28
-    st, Dub, _, _ = certify_point(scalar_instance(1.0, g, 1.0), lam)
+    st, Dub, _, _ = certify_point(scalar_instance(1.0, g, 1.0), lam, ops=ops)
     exact = 1 + Fraction(121, 2**59)
     dec = decimal_up(Dub) if st == "certified" else None
     out.append({"case": "cert-selftest-exceptional", "point": "decimal_output", "status": st,
@@ -564,11 +1104,9 @@ def selftest_exceptional():
     return all(r["pass"] for r in out)
 
 
-def selftest():
+def selftest(ops=CPU):
     import mpmath as mp
-    env = check_environment()
-    emit({"case": "cert-environment", **env})
-    ok_exc = selftest_exceptional()
+    ok_exc = selftest_exceptional(ops)
     be = np.radians([0, 45, 90, 135, 180])
     inst = build_instance(0.3, 0.1, 10 + 0.01j, 3, 3, be, "diag", "cell", 24)
     Z = inst["na"] * inst["nr"]
@@ -600,27 +1138,29 @@ def selftest():
     pts.append(("near_wall_1e-8", base + lo * (1 - 1e-8) * 8 * v))
     pts.append(("outside", base + min(1.0, hi * 1.01) * 8 * v))
     def mpf(x):
+        if isinstance(x, float) and not math.isfinite(x):
+            return mp.mpf(str(x))
         x = Fraction(x)
         return mp.mpf(x.numerator) / x.denominator
 
     must = {"inside": "certified", "near_wall_1e-3": "certified", "outside": "refused"}
     for name, p in pts:
-        st, Dub, Df, recs = certify_point(inst, p)
+        st, Dub, Df, recs = certify_point(inst, p, ops=ops)
         lmins, Dex = exact_reference(inst, p)
-        mus = [r["mu"] for r in recs]
+        mus = [r["mu"] for r in recs if "mu" in r]
         # A refused point stops at the first unproven block; compare the blocks it reached.
         lmin_ok = all(mpf(mu) <= lm for mu, lm in zip(mus, lmins))
         exact_feasible = all(lm > 0 for lm in lmins)
-        res = {"case": "cert-selftest", "point": name, "status": st, "exact_feasible": bool(exact_feasible),
+        res = {"case": "cert-selftest", "device": ops.device, "point": name, "status": st, "exact_feasible": bool(exact_feasible),
                "blocks_checked": len(mus), "blocks_total": len(lmins),
-               "exact_lambda_min_min": float(min(lmins)), "proven_mu_min": float(min(mus)),
+               "exact_lambda_min_min": float(min(lmins)), "proven_mu_min": float(min(mus, default=-math.inf)),
                "mu_below_exact_on_checked_blocks": bool(lmin_ok)}
         if st == "certified":
             dec = decimal_up(Dub)
             res.update({"D_certified": Dub, "D_decimal_up": dec, "D_exact": float(Dex), "D_float": Df,
                         "certified_minus_exact_rel": float((mpf(Dub) - Dex) / Dex),
                         "bound_holds": bool(mpf(dec) >= Dex and mpf(Dub) >= Dex and len(mus) == len(lmins))})
-        res["pass"] = bool(lmin_ok and res.get("bound_holds", True) and st == must.get(name, st)
+        res["pass"] = bool(mus and lmin_ok and res.get("bound_holds", True) and st == must.get(name, st)
                            and (exact_feasible or st == "refused"))
         emit(res)
         results.append(res)
@@ -630,23 +1170,76 @@ def selftest():
     lmins, Dex = exact_reference(inst, p)
     blk = next(b for b in inst["blocks"] if b["mult"])
     quad_exact = (Dex - 1) * 4 / blk["mult"]
-    Q, eQ = assemble(blk, p[:Z], p[Z:], inst["beta"], inst["rz"], inst["nr"])
-    mu, _ = lambda_min_lower(Q, eQ)
-    r, er = rhs(blk, p[:Z], p[Z:], inst["rho0"])
-    x0 = np.linalg.solve(Q, r)
-    scaled = {str(sc): quad_upper(Q, eQ, r, er, mu, x=sc * x0)[0] for sc in (0.99, 0.999999, 1.000001, 1.01)}
-    noisy = {str(nz): lambda_min_lower(Q, eQ, witness_noise=nz)[0] for nz in (1e-12, 1e-8, 1e-4)}
+    device_blk = ops.block(blk)
+    Q, eQ = assemble(device_blk, p[:Z], p[Z:], inst["beta"], inst["rz"], inst["nr"], ops)
+    mu, _ = lambda_min_lower(Q, eQ, ops=ops)
+    r, er = rhs(device_blk, p[:Z], p[Z:], inst["rho0"], ops)
+    x0 = ops.solve(ops.cholesky(Q), r)
+    scaled = {str(sc): quad_upper(Q, eQ, r, er, mu, x=sc * x0, ops=ops)[0]
+              for sc in (0.99, 0.999999, 1.000001, 1.01)}
+    noisy = {str(nz): lambda_min_lower(Q, eQ, witness_noise=nz, ops=ops)[0] for nz in (1e-12, 1e-8, 1e-4)}
+    corrupt_mu, _ = lambda_min_lower(Q, eQ, witness_noise=10.0, ops=ops)
+    del device_blk, Q, eQ, r, er, x0
+    ops.clear()
+    corrupt_status, *_ = certify_point(inst, p, ops=ops, witness_noise=10.0)
     lm_blk = lmins[blk["m"]]
     ww = {"case": "cert-selftest-wrong-witness", "quad_exact": float(quad_exact),
           "scaled_x_excess_rel": {k: float((mpf(v) - quad_exact) / quad_exact) for k, v in scaled.items()},
           "scaled_x_all_valid": bool(all(mpf(v) >= quad_exact for v in scaled.values())),
-          "noisy_L_mu": noisy, "exact_lambda_min": float(lm_blk),
+          "noisy_L_mu": noisy, "exact_lambda_min": float(lm_blk), "device": ops.device,
+          "corrupted_mu": corrupt_mu, "corrupted_witness_refused": corrupt_mu <= 0 and corrupt_status == "refused",
           "noisy_L_all_valid": bool(all(v == -math.inf or mpf(v) <= lm_blk for v in noisy.values()))}
     emit(ww)
-    ok = ok_exc and all(r["pass"] for r in results) and ww["scaled_x_all_valid"] and ww["noisy_L_all_valid"]
+    ok = (ok_exc and all(r["pass"] for r in results) and ww["scaled_x_all_valid"]
+          and ww["noisy_L_all_valid"] and ww["corrupted_witness_refused"])
     emit({"case": "cert-selftest-summary", "ok": bool(ok)})
     if not ok:
         sys.exit(1)
+
+
+def selftest_gpu_compare(ops):
+    """Same CPU stored floats and lam, both full certificates. Run on the pod only. This lam certifies
+    15.488146541871942 on this model on CPU (runs/20261107T175641Z-x3d-check-scaled); push it to the pod."""
+    path = os.path.join(HERE, "../../runs/20261106T221835Z-x3d-xfer-n64-to-n128-edge/lam-certified.npy")
+    lam = np.load(path)
+    inst = build_instance(0.3, 0.1, 10 + 0.01j, 8, 32, np.linspace(0, math.pi, 5), "diag", "16", 64)
+    sha = instance_sha(inst)
+    cpu = certify_point(inst, lam, log=lambda r: emit({**r, "test": "cpu-gpu-real"}))
+    gpu = certify_point(inst, lam, log=lambda r: emit({**r, "test": "cpu-gpu-real"}), ops=ops)
+    both = cpu[0] == gpu[0] == "certified"
+    mu_cpu = np.array([r.get("mu", math.nan) for r in cpu[3]])
+    mu_gpu = np.array([r.get("mu", math.nan) for r in gpu[3]])
+    mu_close = both and np.allclose(mu_cpu, mu_gpu, rtol=1e-5, atol=1e-12)
+    bound_close = both and math.isclose(cpu[1], gpu[1], rel_tol=1e-7, abs_tol=1e-10)
+    rec = {"case": "cert-selftest-gpu-compare", "instance_sha256": sha,
+           "lam_sha256": hashlib.sha256(lam.tobytes()).hexdigest(), "cpu_status": cpu[0], "gpu_status": gpu[0],
+           "cpu_bound": cpu[1], "gpu_bound": gpu[1], "cpu_mu": mu_cpu.tolist(), "gpu_mu": mu_gpu.tolist(),
+           "mu_rtol": 1e-5, "mu_atol": 1e-12, "bound_rtol": 1e-7, "bound_atol": 1e-10,
+           "pass": bool(both and mu_close and bound_close and sha == instance_sha(inst))}
+    emit(rec)
+    if not rec["pass"]:
+        raise SystemExit("CPU/GPU real-instance comparison failed")
+
+
+def selftest_gpu_products(ops):
+    """Exact dyadic rectangular products catch packing, transpose and vector layout mistakes."""
+    cp = ops.xp
+    rng = np.random.default_rng(23)
+    A = (rng.integers(-8, 9, (4, 3)) + 1j * rng.integers(-8, 9, (4, 3))) / 8
+    B = (rng.integers(-8, 9, (3, 5)) + 1j * rng.integers(-8, 9, (3, 5))) / 8
+    checks = []
+    for order in ("C", "F"):
+        a, b = cp.array(A, order=order), cp.array(B, order=order)
+        checks.append(bool(cp.all(ops.product(a, b) == cp.asarray(A @ B))))
+        checks.append(bool(cp.all(ops.product(b.T, a.T) == cp.asarray(B.T @ A.T))))
+        checks.append(bool(cp.all(ops.product(a, b[:, 0]) == cp.asarray(A @ B[:, 0]))))
+        checks.append(float(ops.dot(a.real[0], b.real[:, 0])) == float(A.real[0] @ B.real[:, 0]))
+        checks.append(bool(cp.all(ops.dot(a.imag[0], b.real) == cp.asarray(A.imag[0] @ B.real))))
+        del a, b
+    ops.clear()
+    emit({"case": "cert-selftest-gpu-products", "pass": all(checks)})
+    if not all(checks):
+        raise SystemExit("GPU product/packing test failed")
 
 
 # ---------------------------------------------------------------------------------------------
@@ -655,6 +1248,10 @@ def selftest():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--selftest-gpu", action="store_true", help="pod-only GPU gate, reference tests and CPU/GPU comparison")
+    ap.add_argument("--probe-gpu", action="store_true", help="pod-only arithmetic gate at requested lmax/nrad sizes")
+    ap.add_argument("--device", choices=["cpu", "gpu"], default="cpu")
+    ap.add_argument("--screen", action="store_true", help="rank verified m=1 backoffs, then check all m at the best candidate")
     ap.add_argument("--R", type=float, default=0.3)
     ap.add_argument("--d", type=float, default=0.1)
     ap.add_argument("--chi", type=complex, default=10 + 0.01j)
@@ -674,11 +1271,28 @@ def main():
                     help="build one m block at a time and check every backoff point on it, for models too large to store")
     ap.add_argument("--backoff", type=float, nargs="*", default=[0, 1e-12, 1e-11, 1e-10, 3e-10, 1e-9, 3e-9, 1e-8, 1e-7, 1e-6])
     a = ap.parse_args()
-    if a.selftest:
-        selftest()
-        return
+    if a.lmax < 1 or a.nrad < 1 or a.bands < 1:
+        ap.error("lmax, nrad and bands must be positive (m=1 must exist)")
+    if not a.backoff or not all(math.isfinite(t) for t in a.backoff):
+        ap.error("backoff must contain finite values")
+    if not (a.selftest or a.selftest_gpu or a.probe_gpu) and a.lam is None:
+        ap.error("--lam is required")
     env = check_environment()
     emit({"case": "cert-environment", **env})
+    ops = Arithmetic("gpu" if a.selftest_gpu or a.probe_gpu else a.device)
+    if ops.device == "gpu":
+        check_environment_gpu(ops, [(3 * a.lmax + 1) * a.nrad, 3 * a.lmax * a.nrad])
+    if a.selftest_gpu:
+        selftest_gpu_products(ops)
+        selftest(ops)
+        selftest_gpu_compare(ops)
+        emit({"case": "cert-selftest-gpu-summary", "ok": True})
+        return
+    if a.selftest:
+        selftest(ops)
+        return
+    if a.probe_gpu:
+        return
     lsrc = a.source_lmax or max(a.lmax + 32, 64)
     be = np.radians(a.band_edges_deg) if a.band_edges_deg else np.linspace(0, math.pi, a.bands + 1)
     if a.stream and a.save_instance:
@@ -690,7 +1304,7 @@ def main():
     meta = {"lam": a.lam, "lam_sha256": hashlib.sha256(lam0.tobytes()).hexdigest(), "R": a.R, "d": a.d,
             "chi": str(a.chi), "lmax": a.lmax, "nrad": a.nrad, "rzones": a.rzones,
             "bands_deg": [round(math.degrees(x), 3) for x in be], "weights": a.weights, "orient": a.orient,
-            "objective": a.objective, "source_lmax": lsrc, "stream": a.stream}
+            "objective": a.objective, "source_lmax": lsrc, "stream": a.stream, "device": ops.device, "screen": a.screen}
     if not a.stream:
         sha = instance_sha(inst)
         arrays = {"beta": inst["beta"], "rho0": inst["rho0"], "gamma": inst["gamma"], "rz": inst["rz"]}
@@ -705,32 +1319,33 @@ def main():
         emit({"case": "cert-instance", **meta, "instance_sha256": sha, "array_sha256_16": array_sha,
               "instance_file": "instance.npz" if a.save_instance else None,
               "seconds": round(time.perf_counter() - t, 1)})
-    d = anchor_dir(inst)
-    # Scale t by the largest block norm at lam0 so the backoff list is relative.
-    Z = inst["na"] * inst["nr"]
-    b1 = inst["block"](1) if a.stream else inst["blocks"][1]
-    Q1, _ = assemble(b1, lam0[:Z], lam0[Z:], inst["beta"], inst["rz"], inst["nr"])
-    qscale = float(np.abs(np.linalg.eigvalsh(Q1)).max())
-    del b1, Q1
-    lams = [lam0 + tb * qscale * d for tb in a.backoff]
+    why = validate_instance({k: v for k, v in inst.items() if k != "blocks"}, lam0)
+    if why:
+        emit({"case": "zone-certificate", "status": "refused", "reasons": why})
+        return
+    t = time.perf_counter()
+    results, sweep_sha, lams, qscale = certify_backoffs(inst, lam0, a.backoff, a.screen, emit, ops)
+    if not a.stream and sweep_sha != sha:
+        raise ArithmeticError("instance hash changed during certification")
+    sha = sweep_sha
+    emit({"case": "cert-sweep", "seconds": time.perf_counter() - t, "qscale": qscale})
     if a.stream:
-        t = time.perf_counter()
-        results, sha = certify_stream(inst, lams, log=emit)
         emit({"case": "cert-instance", **meta, "instance_sha256": sha, "seconds": round(time.perf_counter() - t, 1)})
     best = None
     for i, (tb, lam) in enumerate(zip(a.backoff, lams)):
-        t = time.perf_counter()
-        st, Dub, Df, recs = results[i] if a.stream else certify_point(inst, lam)
+        st, Dub, Df, recs = results[i]
         m1 = next((r for r in recs if r.get("m") == 1), {})
         if recs and recs[0].get("status") == "precondition":
             emit({"case": "cert-precondition", "backoff_rel": tb, "reasons": recs[0]["reasons"][:20]})
         rec = {"case": "cert-point", "backoff_rel": tb, "status": st, "D_certified": Dub, "D_float": Df,
-               "mu_min_rel": min((r["mu"] / r["scale"] for r in recs if "scale" in r), default=math.nan),
-               "m1_mu_rel": m1.get("mu", math.nan) / m1.get("scale", 1.0),
-               "m1_residual_term": m1.get("residual_term"), "seconds": round(time.perf_counter() - t, 1)}
-        if st == "refused" and recs and "m" in recs[-1]:
-            rec.update({"refused_m": recs[-1]["m"], "refused_estimate_rel": recs[-1].get("relative_estimate"),
-                        "refused_mu": recs[-1].get("mu"), "refused_scale": recs[-1].get("scale")})
+               "mu_min_rel": min((r["mu"] / r["scale"] for r in recs if r.get("scale") and "mu" in r), default=math.nan),
+               "m1_mu_rel": m1.get("mu", math.nan) / (m1.get("scale") or 1.0),
+               "m1_residual_term": m1.get("residual_term"), "seconds": sum(r.get("seconds", 0) for r in recs),
+               "skipped_m": [m for m in inst["ms"] if m not in {r.get("m") for r in recs}]}
+        failed = next((r for r in recs if "m" in r and r.get("status") != "certified"), None)
+        if st == "refused" and failed:
+            rec.update({"refused_m": failed["m"], "refused_estimate_rel": failed.get("relative_estimate"),
+                        "refused_mu": failed.get("mu"), "refused_scale": failed.get("scale")})
         emit(rec)
         if st == "certified" and (best is None or Dub < best[1]):
             best = (tb, Dub, Df, lam, recs)
@@ -738,13 +1353,15 @@ def main():
         emit({"case": "zone-certificate", "status": "refused"})
         return
     tb, Dub, Df, lam, recs = best
+    if [r.get("m") for r in recs] != inst["ms"] or not all(r.get("status") == "certified" for r in recs):
+        raise ArithmeticError("final certificate does not cover every m")
     np.save(os.path.join(RUN_DIR, "lam-certified.npy"), lam)
     emit({"case": "zone-certificate", "status": "certified", "D_certified": Dub,
           "D_certified_hex": float.hex(Dub), "D_certified_decimal_up": decimal_up(Dub), "D_float_at_point": Df,
-          "backoff_rel": tb, "instance_sha256": sha,
+          "backoff_rel": tb, "instance_sha256": sha, "device": ops.device, "screen": a.screen,
           "lam_certified_sha256": hashlib.sha256(lam.tobytes()).hexdigest(),
           "blocks": [{k: r.get(k) for k in ("m", "n", "mu", "relative_estimate", "residual_norm", "assembly_norm",
-                                            "quad_ub", "raw", "residual_term")} for r in recs]})
+                                            "quad_ub", "raw", "residual_term", "phase_seconds", "attempts")} for r in recs]})
 
 
 if __name__ == "__main__":
