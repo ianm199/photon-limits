@@ -441,6 +441,23 @@ radiated power:
           positive square term the derivation drops, or a base near l_max 90. The last one
           puts each block near 10⁴ and is GPU work. Galerkin compression is exploration, not
           an enclosure.
+      - **The three options, measured** (`runs/20261107T044829Z-bor-probe-margin`,
+        `-044909Z-bor-probe-taufamily`, `-045013Z-bor-probe-complement`). None closes the gap
+        at l_max 24.
+        - A flatter τ. λ_min J_a scales linearly with the variation of τ. But by (10) the
+          pointwise margin c₀ is best when τ follows the multiplier's own |V| profile, and it
+          falls fast as τ flattens: 0.0021, −0.022, −0.047, −0.069 at half, quarter and tenth
+          variation. The largest c₀ for any continuous radial τ is 0.00212. The flattest τ
+          that keeps c₀ = 0.002 still leaves c₀ − |λ_min J(25)| = −0.0019.
+        - The positive square term a(N − N²)a can be kept. It is rank one per l and gains
+          at most 1.4e-4.
+        - A larger base. With the flattest τ at c₀ = 0.002, |J(l)| falls below c₀ at
+          l ≈ 60 and below c₀/2 at l ≈ 128. The base cells must also leave a small
+          complement for l ≤ L. That residue is up to −1.6e-3 at 16 cells, −9e-4 at 32 and
+          −5e-4 at 64. So 32 cells at L ≈ 128 leaves a margin near 1e-3. The blocks then reach
+          12,320 per m, about 13× the dense work of today's certificate.
+        - Next on this route: re-check the 128-cell multiplier's feasibility on a 32-cell base,
+          then price L = 128 against the GPU gate.
 
       The 32-cell base is a 12-iteration SQP re-optimization with corrected sources
       (`runs/20261106T212633Z-x3d-opt32-short`), certified at 16.121196 on its own model
