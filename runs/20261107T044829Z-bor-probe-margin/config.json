@@ -1,0 +1,1 @@
+{"label":"probe-margin","cmd":"python research/3d/commutator_probe.py --l --lam runs/20261106T221835Z-x3d-xfer-n64-to-n128-edge/lam-certified.npy --tau-scale 1 0.5 0.25 0.1 --tau-smooth 8 4 2 1 --tau-fit 0.0005 0.001 0.0015 0.002 ","threads":16,"cores":"48-63","predicted_s":null,"git_head":"a811db2d","code_sha256_16":"2ee99b87bc3ea41c","started":"2026-11-07T04:48:29Z"}

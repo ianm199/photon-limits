@@ -1,0 +1,1 @@
+{"label":"band20-lay","cmd":"python research/3d/bor_design.py opt --p 200 --s 2 --R 0.3 --rfilt 3 --iters 60 --start layered --freqs 0.98 0.99 1 1.01 1.02 ","threads":8,"cores":"40-47","predicted_s":7500,"git_head":"348e573e","code_sha256_16":"47ad7e57bae7cd52","started":"2026-11-07T04:40:49Z"}

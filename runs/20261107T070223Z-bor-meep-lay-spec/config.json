@@ -1,0 +1,1 @@
+{"label":"meep-lay-spec","cmd":"mpirun -np 24 python research/3d/meep_eta.py --case layered --res 300 600 --tol 1e-7 --dpml 1.0 --nfreq 65 --df 0.16 ","threads":1,"cores":"0-23","predicted_s":1500,"git_head":"7bc0edd4","code_sha256_16":"ecf8966fb40d8ef9","started":"2026-11-07T07:02:23Z"}

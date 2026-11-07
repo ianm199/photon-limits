@@ -1,0 +1,1 @@
+{"label":"meep-b10-r800","cmd":"mpirun -np 64 python research/3d/meep_eta.py --case mask --mask runs/20261107T044042Z-bor-band10-lay/mask.npz --res 800 --tol 1e-7 --dpml 1.0 --nfreq 33 --df 0.04 ","threads":1,"cores":"0-63","predicted_s":2100,"git_head":"7bc0edd4","code_sha256_16":"ecf8966fb40d8ef9","started":"2026-11-07T07:43:34Z"}

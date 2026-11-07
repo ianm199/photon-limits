@@ -1,0 +1,1 @@
+{"label":"spectrum-f3","cmd":"python research/3d/bor_design.py validate --mask runs/20261106T231749Z-bor-s2-lay-f3/mask.npz --s 2 --freqs 0.97 0.98 0.985 0.99 0.995 1.0 1.005 1.01 1.015 1.02 1.03 ","threads":48,"cores":"8-55","predicted_s":null,"git_head":"76086365","code_sha256_16":"47ad7e57bae7cd52","started":"2026-11-07T04:39:37Z"}

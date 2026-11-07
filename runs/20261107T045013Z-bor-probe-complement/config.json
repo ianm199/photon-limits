@@ -1,0 +1,1 @@
+{"label":"probe-complement","cmd":"python research/3d/commutator_probe.py --cells 640 --l 24 32 48 64 96 128 192 --lmax 256 --base-cells 16 32 64 128 --lam runs/20261106T221835Z-x3d-xfer-n64-to-n128-edge/lam-certified.npy --tau-fit 0.002 ","threads":16,"cores":"48-63","predicted_s":null,"git_head":"a811db2d","code_sha256_16":"2ee99b87bc3ea41c","started":"2026-11-07T04:50:13Z"}

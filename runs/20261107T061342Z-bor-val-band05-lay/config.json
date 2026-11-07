@@ -1,0 +1,1 @@
+{"label":"val-band05-lay","cmd":"python research/3d/bor_design.py validate --mask runs/20261107T044039Z-bor-band05-lay/mask.npz --s 2 3 4 5 --png --freqs 0.995 0.9975 1 1.0025 1.005 ","threads":20,"cores":"0-19","predicted_s":1200,"git_head":"e034f53f","code_sha256_16":"2ee99b87bc3ea41c","started":"2026-11-07T06:13:43Z"}

@@ -1,0 +1,7 @@
+{"wall_s": 0.019, "case": "opt-setup", "p": 0.02, "s": 1, "h": 0.0198, "n": 11989, "npix": 378, "rfilt": 1.5, "start": "layered", "freqs": [0.99, 1.0, 1.01], "tsoft": 0.05}
+{"wall_s": 0.349, "case": "opt-iter", "it": 1, "beta": 0.0, "eta_rad_soft": 1.2756216117918022, "eta_rad_by_f": [1.2756216537420402, 1.9751741057992296, 3.494276069193219], "gray": 0.44900577335529374, "factor_s": 0.32}
+{"wall_s": 1.339, "case": "opt-stage", "beta": 0.0, "eta_rad_density_soft": 1.814325167053264, "eta_rad_binary_min": 0.7900915049617462, "eta_rad_binary_by_f": [0.799293589166524, 0.790668069408542, 0.7900915049617462], "nit": 1, "gray": 0.44117033517134135}
+{"wall_s": 1.906, "case": "opt-iter", "it": 11, "beta": 8.0, "eta_rad_soft": 1.0908769461920624, "eta_rad_by_f": [2.6505597498594855, 1.3620135119059984, 1.091098188513418], "gray": 0.24802911379769615, "factor_s": 0.13}
+{"wall_s": 2.327, "case": "opt-stage", "beta": 8.0, "eta_rad_density_soft": 1.7224083009347093, "eta_rad_binary_min": 0.9166537288903267, "eta_rad_binary_by_f": [0.9166537288903267, 1.0763093209746197, 1.5788933390870026], "nit": 2, "gray": 0.2411304174194101}
+{"wall_s": 2.74, "case": "polish", "step": 0, "eta_rad_min": 1.3652314601724806}
+{"wall_s": 3.438, "case": "opt-result", "eta_rad_model_binary_min": 1.5383561134745314, "eta_rad_aniso_same_grid_by_f": [1.4038182036784375, 2.551603698180555, 1.6063359054562658], "eta_rad_aniso_same_grid_min": 1.4038182036784375, "fill": 0.6333333333333333, "mask_path": "runs/20261107T043918Z-bor-smoke-band/mask.npz"}
