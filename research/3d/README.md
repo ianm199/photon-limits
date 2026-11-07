@@ -211,7 +211,9 @@ radiated power:
 | … 8 bands, r̂r̂/θ̂θ̂/φ̂φ̂, l_max 24, corrected zone sources: **certified on the same model** | | **15.81527** | |
 | Greedy axisymmetric zone union, 11 bands (not a physical design: residual about 1) | | 3.38 at l_max 16; 2.97 at l_max 48 | |
 | Best layered sphere (exact multilayer Mie) | 1.363 (the filled ball) | 3.700 | |
-| **Best axisymmetric design (BOR FDFD, grid-validated): a physical design floor** | **2.198** | **6.982** | |
+| Best axisymmetric point design (BOR FDFD, grid-validated; frequency unconfirmed by Meep) | 2.198 | 6.982 | |
+| **Best axisymmetric design robust to a ±1% frequency error (BOR band minimum)** | | **4.007** | |
+| Axisymmetric design robust to ±2%, confirmed at f = 1 by Meep | | 3.044 | |
 
   - **The layered floor** (`research/3d/layered_design.py`, `runs/20261106T1812*-x3d-layered-R03-s*`).
     A radial-only pattern does not mix harmonics, so its multilayer Mie coefficients are exact,
@@ -224,8 +226,10 @@ radiated power:
     the best found, not a proven optimum. The design is a vacuum core to 0.108λ and χ shells over
     0.108–0.188λ, 0.206–0.225λ and 0.244–0.300λ. At R = 0.2λ the filled ball is the best layered
     design found (1.363), against the global bound 4.96.
-  - **The gap at R = 0.3λ is 2.3×**: the certified zone bound 15.83 (finite model) against the
-    axisymmetric floor 6.98 below. Non-axisymmetric designs could sit higher.
+  - **The gap at R = 0.3λ is 4.0×**: the certified zone bound 15.83 (finite model) against the
+    band-robust axisymmetric floor 4.0 below. It would be 2.3× against the 6.98 point design,
+    whose resonance frequency the two solvers do not yet agree on. Non-axisymmetric designs
+    could sit higher.
   - **The axisymmetric floor** (`research/3d/bor_design.py`, written by an Opus subagent; run
     with `research/3d/bor_loop.sh` on slot bor).
     - **Method.** A body-of-revolution FDFD solve in (ρ, z) for m = ±1, with a PML and anisotropic
@@ -301,6 +305,37 @@ radiated power:
         - The grid series moves the resonance down in f as the grid refines. Values rise at
           the low band edge and fall at the high one, and the high edge sets each minimum.
         - The ±2% design is nearly flat: 3.04 to 3.55 across the band.
+      - **Meep on the band designs: same peak heights, resonances about 1.5% lower**
+        (`runs/20261107T0621*-bor-meep-b*`, f from 0.92 to 1.08 in 0.25% steps).
+
+        | Design | BOR peak | Meep res 300 | Meep res 600 |
+        |---|---|---|---|
+        | ±1% | 5.24 near f = 1.00 | 5.37 at 0.983 | 5.32 at 0.985 |
+        | ±2% | 3.55 near f = 1.00 | 3.92 at 0.995 | 3.89 at 0.998 |
+
+        In Meep the ±2% design's upper edge collapses: 0.78 at f = 1.02, where BOR reads 3.04.
+        So the band floors hold only if the BOR frequency is right.
+      - **Both solvers get the layered sphere's spectrum right**
+        (`runs/20261107T070236Z-bor-bor-lay-spec`, `runs/20261107T070223Z-bor-meep-lay-spec`).
+        The exact solution peaks at f = 1.000 with 3.700. BOR peaks there too and converges
+        from above in f: at f = 1.005 it reads 3.16 at λ/400 and 2.94 at λ/800, against 2.71
+        exact. Meep peaks at f = 1.000 with 3.66 at res 300 and 600. So the 1.5% shift appears
+        only with pixelated masks. At res 600 one λ/200 design pixel spans 3 Meep cells; the
+        BOR grid aligns its edges exactly.
+      - **Meep at res 800 moves toward BOR** (`runs/20261107T074334Z-bor-meep-b10-r800`, 4
+        cells per pixel). On the ±1% design the peak sits at f = 0.983, 0.985 and 0.9875 at
+        res 300, 600 and 800, with height 5.37, 5.32 and 5.31. The aligned pair 600 and 800
+        extrapolates to 0.991 (second order) or 0.995 (first order). Meep's η at exactly
+        f = 1 rises 2.05, 2.53, 3.03 and extrapolates to 3.7–4.5.
+      - **What the floor is now.**
+        - η_rad(1) ≥ 3.04 holds in both solvers. It is the ±2% design's BOR band minimum, and
+          Meep reads 3.77 at f = 1 (res 600) and at least 3.39 across 0.98–1.00.
+        - η_rad(1) ≥ 4.0 holds if BOR's resonance frequencies are within 1% of the truth. BOR
+          converges from above in f, and Meep from below to within 0.5–0.9%. Meep's own
+          f = 1 extrapolation, 3.7–4.5, straddles it.
+        - The exact layered sphere's 3.70 needs no solver.
+        - The 6.98 point design is unconfirmed. Its peak height agrees in both solvers, but
+          its frequency is uncertain by more than its 0.9% linewidth.
       - An independent solver that represents the curved surface exactly has not checked it.
 
   - **The zone rows are l_max 16 estimates, not yet bounds on the ball.** The l ≤ l_max model
@@ -653,4 +688,5 @@ Predictions are written before the run that tests them.
 | C15 | A layered sphere reaches a radiated enhancement of 3.70 at R = 0.3λ | 0.9 | The exact recursion disagreeing with the homogeneous Mie code, energy conservation, or the zone model on the same mask | **Holds**: all three gates agree to 2e-16, 4e-16 and 1e-4 (64 cells). 3.700481519 from two seeds at 512 and 1024 cells. Best found, not proven optimal among layered designs |
 | C16 | The 4- and 8-band zone duals are rigorous upper bounds on the l ≤ 24, 16-cell model | 0.85 | A gap in the checker's error analysis, a self-test case where the certified value falls below 60-digit arithmetic, or a float mismatch with the solver's own evaluation | **Holds**: 15.834058023491333 and 15.815265831277824 at an anchor backoff of 1e-10 of the block norm. The self-test bounds sit 6e-12 above 60-digit values and refuse an infeasible point. The solver's evaluation matches to 1e-15. A Codex review found no underbound in the production runs; its hardening items are fixed. Scope: the finite model only |
 | C17 | Fixed zone multipliers can be lifted to finer radial bases at a cost that shrinks with each doubling | 0.6 | A doubling whose certifying backoff or cost stops shrinking, or a refinement where no backoff certifies | **Holds over three doublings** (finite tests only): misses 3.7e-5, 1.4e-5, 1.9e-6; costs +1.77 (16→32 cells), +0.27 (32→64), +0.07 (64→128). The 32-cell multipliers, moved along the anchor by a growing backoff, certify 16.121, 16.402, 16.472 on 32, 64, 128 cells (three multiplier points, not one). Angular refinement l_max 24 → 32 costs +0.02 |
-| C18 | An axisymmetric χ = 10 structure in the R = 0.3λ ball reaches η_rad ≥ 6.98 | 0.75 → 0.55 after the Meep check | An independent solver that represents the curved surface exactly reading more than 0.5% lower on the same mask | **Holds on the BOR FDFD gates**: grid series 6.957 → 6.982 (λ/400 to λ/1000), energy balance to 7e-8, and the Mie and layered gates extrapolate within 0.13% and 0.10%. Meep (independent FDTD) finds the same resonance, peak 6.9 ± 0.2, but cannot pin its frequency to the 0.1% that Q ≈ 80 requires, so η at exactly f = 1 is unconfirmed |
+| C18a | Revised from C18 (≥ 6.98 at 0.75 → 0.55): an axisymmetric χ = 10 structure in the ball reaches η_rad ≥ 4.0 at f = 1 | 0.65 | Meep at res ≥ 1000 settling more than 1% below BOR in resonance frequency, or a third solver doing so | **Holds on the band argument**: the ±1% band design's BOR minimum is 4.007 over five frequencies and a grid series. Meep's resonance converges upward to within 0.5–0.9% of BOR. A 3.04 floor (±2% design) holds directly in both solvers. The 6.98 point design is unconfirmed: its frequency is uncertain by more than its linewidth |
+| C18 | An axisymmetric χ = 10 structure in the R = 0.3λ ball reaches η_rad ≥ 6.98 | 0.75 → 0.55 → 0.3, superseded by C18a | An independent solver that represents the curved surface exactly reading more than 0.5% lower on the same mask | **Holds on the BOR FDFD gates**: grid series 6.957 → 6.982 (λ/400 to λ/1000), energy balance to 7e-8, and the Mie and layered gates extrapolate within 0.13% and 0.10%. Meep (independent FDTD) finds the same resonance, peak 6.9 ± 0.2, but cannot pin its frequency to the 0.1% that Q ≈ 80 requires, so η at exactly f = 1 is unconfirmed |
