@@ -2,8 +2,12 @@
 
   bor_design.py checks   [--res 100]                      operator, flux, gradient and m-split checks
   bor_design.py gate     --res 100 200 300 400 600 [--case vacuum mie layered]
-  bor_design.py opt      --p 100 --s 2 --start layered|half|full|rand:SEED [--betas 1 2 4 ...]
-  bor_design.py validate --mask runs/.../mask.npz --s 1 2 3 4 6 [--png]
+  bor_design.py opt      --p 100 --s 2 --start layered|half|full|rand:SEED [--betas 1 2 4 ...] [--freqs 0.99 1 1.01]
+  bor_design.py validate --mask runs/.../mask.npz --s 1 2 3 4 6 [--freqs ...] [--png]
+
+Frequency. chi does not disperse, so relative frequency f is the same structure with every length
+(R, d, pixel, grid step) scaled by f at fixed k. With several --freqs, opt maximizes a soft minimum
+over them and keeps binary masks by the hard minimum.
 
 Problem. Units lambda = 1, k = 2 pi. A unit current dipole x^ sits at (0, 0, R + d) outside a ball of
 radius R centered at the origin. (curl curl - k^2 eps) E = x^ delta, so E_inc = G0 x^ and every rate
@@ -681,12 +685,49 @@ def make_start(des, a, rng):
     return np.clip(x, 0, 1)
 
 
+def scaled(f, h, R, d):
+    """The grid at relative frequency f: with chi fixed, raising the frequency by f scales every length by f."""
+    return Grid(h * f, 1, R * f, d * f)
+
+
+class Band:
+    """One design scored at several relative frequencies; soft-min for the gradient, hard min for decisions."""
+
+    def __init__(self, a, p):
+        self.freqs, self.T = a.freqs, a.tsoft
+        self.cases = []
+        for f in self.freqs:
+            g = scaled(f, p / a.s, a.R, a.d)
+            self.cases.append((f, g, Design(g, p * f, a.s, a.chi, a.rfilt)))
+        des = self.cases[0][2]
+        for _, _, d in self.cases[1:]:
+            assert np.array_equal(d.pix, des.pix), "frequency scaling changed the design pixels"
+        self.des = des
+
+    def __call__(self, rho_pix, want_grad=False):
+        vals, grads, fac = [], [], 0.0
+        for _, g, d in self.cases:
+            eps, ea, eb = d.eps(rho_pix)
+            ev = evaluate(g, eps, want_grad)
+            vals.append(ev["eta_rad"])
+            fac += ev["factor_s"]
+            if want_grad:
+                grads.append(d.grad_pix(ev["G"], ea, eb))
+        v = np.array(vals)
+        e = np.exp(-(v - v.min()) / self.T)
+        soft = float(v.min() - self.T * math.log(e.sum()))
+        gr = sum(wi * gi for wi, gi in zip(e / e.sum(), grads)) if want_grad else None
+        return dict(soft=soft, min=float(v.min()), vals=[float(x) for x in v], G=gr, factor_s=fac)
+
+
 def cmd_opt(a):
     from scipy.optimize import minimize
     p = 1 / a.p
-    g = Grid(p / a.s, 1, a.R, a.d)
-    des = Design(g, p, a.s, a.chi, a.rfilt)
-    emit({"case": "opt-setup", "p": p, "s": a.s, "h": g.h, "n": g.n, "npix": des.npix, "rfilt": a.rfilt, "start": a.start})
+    band = Band(a, p)
+    des = band.des
+    g = band.cases[0][1]
+    emit({"case": "opt-setup", "p": p, "s": a.s, "h": g.h, "n": g.n, "npix": des.npix, "rfilt": a.rfilt, "start": a.start,
+          "freqs": a.freqs, "tsoft": a.tsoft})
     rng = np.random.default_rng(a.seed)
     x = make_start(des, a, rng)
     best = {"v": -1}
@@ -695,14 +736,13 @@ def cmd_opt(a):
     def fun(x, beta):
         rt = des.F @ x
         rp, drp = des.project(rt, beta)
-        eps, ea, eb = des.eps(rp)
-        ev = evaluate(g, eps, True)
-        gr = des.F.T @ (drp * des.grad_pix(ev["G"], ea, eb))
+        ev = band(rp, True)
+        gr = des.F.T @ (drp * ev["G"])
         it[0] += 1
         if it[0] % 10 == 1:
-            emit({"case": "opt-iter", "it": it[0], "beta": beta, "eta_rad": ev["eta_rad"], "eta_abs": ev["eta_abs"],
+            emit({"case": "opt-iter", "it": it[0], "beta": beta, "eta_rad_soft": ev["soft"], "eta_rad_by_f": ev["vals"],
                   "gray": float(np.mean(4 * rp * (1 - rp))), "factor_s": round(ev["factor_s"], 2)})
-        return -ev["eta_rad"], -gr
+        return -ev["soft"], -gr
     for beta in a.betas:
         r = minimize(fun, x, args=(beta,), jac=True, method="L-BFGS-B", bounds=[(0, 1)] * des.npix,
                      options={"maxiter": a.iters, "maxfun": int(a.iters * 1.5)})
@@ -710,20 +750,17 @@ def cmd_opt(a):
         np.savez(os.path.join(RUN_DIR, f"stage-{beta:g}.npz"), x=x, pix=des.pix)
         rp, _ = des.project(des.F @ x, beta)
         mask = des.to_mask(rp)
-        epsb, _, _ = des.eps(mask.ravel()[des.pix].astype(float))
-        vb = evaluate(g, epsb)["eta_rad"]
-        emit({"case": "opt-stage", "beta": beta, "eta_rad_density": -float(r.fun), "eta_rad_binary": vb, "nit": int(r.nit),
-              "gray": float(np.mean(4 * rp * (1 - rp)))})
-        if vb > best["v"]:
-            best = {"v": vb, "mask": mask.copy(), "beta": beta}
+        evb = band(mask.ravel()[des.pix].astype(float))
+        emit({"case": "opt-stage", "beta": beta, "eta_rad_density_soft": -float(r.fun), "eta_rad_binary_min": evb["min"],
+              "eta_rad_binary_by_f": evb["vals"], "nit": int(r.nit), "gray": float(np.mean(4 * rp * (1 - rp)))})
+        if evb["min"] > best["v"]:
+            best = {"v": evb["min"], "mask": mask.copy(), "beta": beta}
     mask = best["mask"]
-    # flip polish on the binary mask, scored by full solves
+    # flip polish on the binary mask: soft-min gradient ranks the flips, the band minimum accepts them
     xb = mask.ravel()[des.pix].astype(float)
-    cur = evaluate(g, des.eps(xb)[0])["eta_rad"]
+    cur = band(xb)["min"]
     for step in range(a.polish):
-        eps, ea, eb = des.eps(xb)
-        ev = evaluate(g, eps, True)
-        gp = des.grad_pix(ev["G"], ea, eb)
+        gp = band(xb, True)["G"]
         gain = gp * (1 - 2 * xb)
         order = np.argsort(-gain)
         improved = False
@@ -733,20 +770,22 @@ def cmd_opt(a):
             if len(cand) == 0:
                 break
             x2 = xb.copy(); x2[cand] = 1 - x2[cand]
-            v = evaluate(g, des.eps(x2)[0])["eta_rad"]
+            v = band(x2)["min"]
             if v > cur:
                 xb, cur, improved = x2, v, True
                 break
         if not improved:
             break
         if step % 5 == 0:
-            emit({"case": "polish", "step": step, "eta_rad": cur})
+            emit({"case": "polish", "step": step, "eta_rad_min": cur})
     mask = np.zeros((des.NI, 2 * des.NJ), bool)
     mask.ravel()[des.pix] = xb > 0.5
-    np.savez(os.path.join(RUN_DIR, "mask.npz"), mask=mask, p=p, R=a.R, d=a.d, chi=a.chi)
-    epsv = eps_aniso(g, mask_ind(mask, p, a.R), 1 + a.chi)
-    vv = evaluate(g, epsv)["eta_rad"]
-    emit({"case": "opt-result", "eta_rad_model_binary": cur, "eta_rad_aniso_same_grid": vv, "fill": float(mask.mean()),
+    np.savez(os.path.join(RUN_DIR, "mask.npz"), mask=mask, p=p, R=a.R, d=a.d, chi=a.chi, freqs=a.freqs)
+    vv = []
+    for f, gf, _ in band.cases:
+        vv.append(evaluate(gf, eps_aniso(gf, mask_ind(mask, p * f, a.R * f), 1 + a.chi))["eta_rad"])
+    emit({"case": "opt-result", "eta_rad_model_binary_min": cur, "eta_rad_aniso_same_grid_by_f": vv,
+          "eta_rad_aniso_same_grid_min": float(min(vv)), "fill": float(mask.mean()),
           "mask_path": os.path.join(RUN_DIR, "mask.npz")})
 
 
@@ -759,30 +798,37 @@ def cmd_validate(a):
         far_r = (I + 1) * p
         far_z = np.maximum(np.abs(J * p), np.abs((J + 1) * p))
         mask = mask & (far_r**2 + far_z**2 <= R**2 + 1e-12)
-    hs, vals, recs = [], [], []
-    for s in a.s:
-        g = Grid(p / s, 1, R, a.d)
-        eps = eps_aniso(g, mask_ind(mask, p, R), 1 + a.chi, nsub=a.nsub)
-        rec, Es = solve_case(g, eps, "validate", {"s": s, "p": p})
-        hs.append(g.h); vals.append(rec["eta_rad"]); recs.append(rec)
-        if a.msplit and s == a.s[0]:
-            gm = Grid(p / s, -1, R, a.d)
-            recm, _ = solve_case(gm, eps_aniso(gm, mask_ind(mask, p, R), 1 + a.chi, nsub=a.nsub), "validate-m-1", {"s": s})
-            emit({"case": "m-split", "s": s, "eta_rad_m+1": rec["eta_rad"], "eta_rad_m-1": recm["eta_rad"],
-                  "rel_diff": rec["eta_rad"] / recm["eta_rad"] - 1,
-                  "power_fraction_each_order": 0.5})
-    out = {"case": "validate-summary", "mask": a.mask, "inner": a.inner, "values": vals, "h": hs}
-    if len(vals) >= 3:
-        ex = richardson(hs, vals)
-        cands = [vals[int(np.argmin(hs))]] + [v for k, v in ex.items() if k != "p_fit"]
-        out.update(ex)
-        out["conservative"] = float(min(cands))
-        out["spread"] = float(max(cands) - min(cands))
-        fl = [max(abs(r["balance_box1_rel"]), abs(r["balance_box2_rel"])) for r in recs]
-        out["balance_worst_rel_finest"] = fl[int(np.argmin(hs))]
-    emit(out)
+    cons = []
+    for f in a.freqs:
+        hs, vals, recs = [], [], []
+        for s in a.s:
+            g = scaled(f, p / s, R, a.d)
+            eps = eps_aniso(g, mask_ind(mask, p * f, R * f), 1 + a.chi, nsub=a.nsub)
+            rec, Es = solve_case(g, eps, "validate", {"s": s, "p": p, "f": f})
+            hs.append(g.h / f); vals.append(rec["eta_rad"]); recs.append(rec)
+            if a.msplit and s == a.s[0] and f == a.freqs[0]:
+                gm = Grid(p * f / s, -1, R * f, a.d * f)
+                recm, _ = solve_case(gm, eps_aniso(gm, mask_ind(mask, p * f, R * f), 1 + a.chi, nsub=a.nsub),
+                                     "validate-m-1", {"s": s, "f": f})
+                emit({"case": "m-split", "s": s, "f": f, "eta_rad_m+1": rec["eta_rad"], "eta_rad_m-1": recm["eta_rad"],
+                      "rel_diff": rec["eta_rad"] / recm["eta_rad"] - 1,
+                      "power_fraction_each_order": 0.5})
+        out = {"case": "validate-summary", "mask": a.mask, "inner": a.inner, "f": f, "values": vals, "h": hs}
+        if len(vals) >= 3:
+            ex = richardson(hs, vals)
+            cands = [vals[int(np.argmin(hs))]] + [v for k, v in ex.items() if k != "p_fit"]
+            out.update(ex)
+            out["conservative"] = float(min(cands))
+            out["spread"] = float(max(cands) - min(cands))
+            fl = [max(abs(r["balance_box1_rel"]), abs(r["balance_box2_rel"])) for r in recs]
+            out["balance_worst_rel_finest"] = fl[int(np.argmin(hs))]
+            cons.append(out["conservative"])
+        emit(out)
+    if len(cons) == len(a.freqs) and len(a.freqs) > 1:
+        emit({"case": "validate-band", "mask": a.mask, "freqs": a.freqs, "conservative_by_f": cons,
+              "band_min_conservative": float(min(cons))})
     if a.png:
-        plot(mask, p, R, a.d, os.path.join(RUN_DIR, "design.png"), out.get("conservative"))
+        plot(mask, p, R, a.d, os.path.join(RUN_DIR, "design.png"), min(cons) if cons else None)
 
 
 def plot(mask, p, R, d, path, val):
@@ -831,6 +877,9 @@ def main():
     ap.add_argument("--betas", type=float, nargs="+", default=[0, 2, 4, 8, 16, 32, 64])
     ap.add_argument("--iters", type=int, default=40)
     ap.add_argument("--polish", type=int, default=40)
+    ap.add_argument("--freqs", type=float, nargs="+", default=[1.0],
+                    help="relative frequencies; opt maximizes the worst, validate runs the grid series at each")
+    ap.add_argument("--tsoft", type=float, default=0.05, help="soft-min temperature for the band objective")
     ap.add_argument("--mask")
     ap.add_argument("--png", action="store_true")
     ap.add_argument("--inner", action="store_true", help="validate the mask restricted to pixels entirely inside the ball")
