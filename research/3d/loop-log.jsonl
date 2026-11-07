@@ -609,3 +609,31 @@
 {"t":"2026-11-07T19:32:46Z","event":"pull","label":"-","seconds":0.36,"code":"","threads":32,"cores":"","status":"","cmd":""}
 {"t":"2026-11-07T19:33:21Z","event":"pull","label":"-","seconds":0.45,"code":"","threads":32,"cores":"","status":"","cmd":""}
 {"t":"2026-11-07T19:33:39Z","event":"pull","label":"-","seconds":0.43,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T20:35:46Z","event":"push","label":"-","seconds":0.51,"code":"f9f1a3750361be2e","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T20:36:29Z","event":"push","label":"-","seconds":0.43,"code":"f9f1a3750361be2e","threads":32,"cores":"0-31","status":"","cmd":""}
+{"t":"2026-11-07T20:36:30Z","event":"bg-start","label":"schur-tau-t0","seconds":0,"code":"f9f1a3750361be2e","threads":32,"cores":"0-31","status":"started","cmd":"python research/3d/schur_probe.py --lam runs/20261106T221835Z-x3d-xfer-n64-to-n128-edge/lam-certified.npy --nfine 128 --ncoarse 32 64 --m 0 1 2 --backoff 0 --tau "}
+{"t":"2026-11-07T20:36:31Z","event":"push","label":"-","seconds":0.44,"code":"f9f1a3750361be2e","threads":32,"cores":"32-63","status":"","cmd":""}
+{"t":"2026-11-07T20:36:33Z","event":"bg-start","label":"schur-tau-t2e-6","seconds":0,"code":"f9f1a3750361be2e","threads":32,"cores":"32-63","status":"started","cmd":"python research/3d/schur_probe.py --lam runs/20261106T221835Z-x3d-xfer-n64-to-n128-edge/lam-certified.npy --nfine 128 --ncoarse 32 64 --m 0 1 2 --backoff 2e-6 --tau "}
+{"t":"2026-11-07T20:36:39Z","event":"pull","label":"-","seconds":0.53,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T20:37:01Z","event":"pull","label":"-","seconds":0.52,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T20:37:22Z","event":"pull","label":"-","seconds":0.48,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T20:37:44Z","event":"pull","label":"-","seconds":0.42,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T20:38:05Z","event":"pull","label":"-","seconds":0.42,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T20:38:26Z","event":"pull","label":"-","seconds":0.48,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T20:38:48Z","event":"pull","label":"-","seconds":0.50,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T20:39:09Z","event":"pull","label":"-","seconds":0.41,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T20:39:31Z","event":"pull","label":"-","seconds":0.41,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T20:39:52Z","event":"pull","label":"-","seconds":0.53,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T20:40:13Z","event":"pull","label":"-","seconds":0.50,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T20:40:35Z","event":"pull","label":"-","seconds":0.37,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T20:40:56Z","event":"pull","label":"-","seconds":0.47,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T20:41:18Z","event":"pull","label":"-","seconds":0.49,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T20:41:39Z","event":"pull","label":"-","seconds":0.40,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T20:42:01Z","event":"pull","label":"-","seconds":0.41,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T20:42:22Z","event":"pull","label":"-","seconds":0.53,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T20:42:44Z","event":"pull","label":"-","seconds":0.52,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T20:43:05Z","event":"pull","label":"-","seconds":0.49,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T20:43:27Z","event":"pull","label":"-","seconds":0.40,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T20:43:48Z","event":"pull","label":"-","seconds":0.47,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T20:43:56Z","event":"pull","label":"-","seconds":0.39,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T20:44:12Z","event":"pull","label":"-","seconds":0.44,"code":"","threads":32,"cores":"","status":"","cmd":""}

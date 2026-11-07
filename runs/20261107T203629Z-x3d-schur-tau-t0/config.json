@@ -1,0 +1,1 @@
+{"label":"schur-tau-t0","cmd":"python research/3d/schur_probe.py --lam runs/20261106T221835Z-x3d-xfer-n64-to-n128-edge/lam-certified.npy --nfine 128 --ncoarse 32 64 --m 0 1 2 --backoff 0 --tau ","threads":32,"cores":"0-31","predicted_s":900,"git_head":"9ccf9330","code_sha256_16":"f9f1a3750361be2e","started":"2026-11-07T20:36:29Z"}

@@ -582,6 +582,28 @@ radiated power:
           at l_max 24, and an angular tail near 0.002 beyond l_max 128. The continuum value is
           plausibly 16.5–16.6. The certificate still needs the weighted complement enclosure
           (`docs/derivation-2026-11-07-weighted-complement.md`).
+      - **The weighted Schur test** (derivation (13)–(15); `schur_probe.py --tau`;
+        `runs/20261107T20362*-x3d-schur-tau-*`; 128 fine cells, l_max 24, m = 0, 1, 2). With
+        W_E the compressed multiplication by the cell averages of τ, κ* = λ_min(Σ, W_E) and the
+        m = 1 correction is Δ_τ = s^H W_E^-1 s / (2κ*):
+
+        | Base | Backoff | Exact Schur term | Δ_τ, seed τ | Δ_τ, flattest τ at c₀ 0.002 |
+        |---|---|---:|---:|---:|
+        | 32 cells | 0 | 0.141 | 1.52 | 1.67 |
+        | 64 cells | 0 | 0.083 | 0.51 | 0.50 |
+        | 32 cells | 2e-6 | 0.080 | 0.81 | 0.87 |
+        | 64 cells | 2e-6 | 0.030 | 0.31 | 0.28 |
+
+        - A scalar τ weight is 6–12× loose against the exact term, above the derivation's lower
+          limits (0.52 and 0.20 at zero backoff). κ* stays near 0.066–0.068 on m = 0 and 2, so the
+          weighted lower bound is positive on every block tested.
+        - Budget at 64 cells and backoff 2e-6, all float: base about 16.456; exact continuum
+          correction about 0.048 (16.504 − 16.456); at the measured 9.5× looseness, about 0.46.
+          That totals about 16.92, inside the derivation's 17 target with almost no room. A
+          weight that keeps angular or polarization structure is the lever.
+        - 64 cells at l_max 128 means blocks of 24,640: 9.7 GB per complex matrix. The
+          certifier's present array plan needs about 155 GB, so it needs the structured assembly
+          (the performance review's finding 3) before it fits one GPU.
 
       The 32-cell base is a 12-iteration SQP re-optimization with corrected sources
       (`runs/20261106T212633Z-x3d-opt32-short`), certified at 16.121196 on its own model

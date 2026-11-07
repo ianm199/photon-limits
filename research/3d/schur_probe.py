@@ -62,6 +62,25 @@ def radial_split(R, nfine, ncoarse):
     return Pr, Pc
 
 
+def tau_weights(a, nfine):
+    """Volume averages (13) of each comparison function tau over the fine cells: the seed and, for
+    each --tau-fit c0, the flattest tau meeting the pointwise margin (10), as commutator_probe."""
+    import types
+    import commutator_probe as cpb
+    ns = types.SimpleNamespace(tau_knots=cpb.TAU, tau_scale=[], tau_smooth=[], tau_fit=a.tau_fit, b=a.b,
+                               b_span=0.2)
+    margin = cpb.Margin(a.lam, complex(a.chi))
+    e = np.linspace(0.0, a.R, nfine + 1)
+    t, wq = np.polynomial.legendre.leggauss(8)
+    out = {}
+    for name, knots, _ in cpb.variants(ns, margin):
+        r = e[:-1, None] + (e[1:] - e[:-1])[:, None] * 0.5 * (t + 1)
+        w = (e[1:] - e[:-1])[:, None] * 0.5 * wq * r**2
+        tau = np.interp(r, np.linspace(0, a.R, len(knots)), knots)
+        out[name] = (w * tau).sum(1) / (w.sum(1))
+    return out
+
+
 def lean_block(blk, l1, l2, inst, gpu=False):
     """lambda_min of Q and the block's D term only, assembled without the certifier's error matrices,
     for fine models too large for the split."""
@@ -152,7 +171,7 @@ def lean_block(blk, l1, l2, inst, gpu=False):
     return rec
 
 
-def probe_block(blk, l1, l2, inst, Pr, Pc):
+def probe_block(blk, l1, l2, inst, Pr, Pc, weights=None):
     Q, _ = zc.assemble(blk, l1, l2, inst["beta"], inst["rz"], inst["nr"])
     nfine = Pr.shape[0]
     na = len(Q) // nfine
@@ -196,6 +215,17 @@ def probe_block(blk, l1, l2, inst, Pr, Pc):
         rec.update({"D_base": k * base, "D_schur_exact": k * exact_schur, "D_total": k * total,
                     "rho2": rho2, "D_theorem_term": k * rho2 / (lc * (1 - theta)) if theta < 1 else math.inf,
                     "D_schur_lmin_term": k * rho2 / ls if ls > 0 else math.inf})
+    # Weighted Schur test (derivation 2026-11-07, (13)-(15)): kappa* = lambda_min(Sigma, W_E) for the
+    # compressed multiplication weight W_E = Pp^T diag(wbar) Pp, and Delta_w = mult/4 s^H W_E^-1 s / kappa*.
+    for name, wbar in (weights or {}).items():
+        wf = np.tile(wbar, na)
+        We = Pp.T @ (wf[:, None] * Pp)
+        kap = float(sla.eigh(Sc, We, eigvals_only=True, subset_by_index=[0, 0])[0])
+        out = {"kappa": kap, "w_min": float(wbar.min()), "w_max": float(wbar.max())}
+        if blk["mult"] and kap > 0:
+            dw = blk["mult"] / 4 * float(np.real(np.vdot(s, sla.cho_solve(sla.cho_factor(We), s)))) / kap
+            out.update({"D_weighted": dw, "looseness": dw / rec["D_schur_exact"]})
+        rec[f"weight_{name}"] = out
     return rec
 
 
@@ -212,6 +242,9 @@ def main():
     ap.add_argument("--lam", required=True)
     ap.add_argument("--m", type=int, nargs="*", default=None, help="blocks to probe (default all)")
     ap.add_argument("--backoff", type=float, nargs="+", default=[0.0])
+    ap.add_argument("--tau", action="store_true", help="weighted Schur test with the tau seed and --tau-fit variants")
+    ap.add_argument("--tau-fit", type=float, nargs="*", default=[0.002])
+    ap.add_argument("--b", type=float, default=2.56249)
     ap.add_argument("--lean", action="store_true", help="lambda_min(Q) and the D term only, no split")
     ap.add_argument("--gpu", action="store_true", help="with --lean: eigenvalue and Cholesky on the GPU")
     ap.add_argument("--qscale", type=float, default=1.9209, help="backoff unit: the m = 1 block norm at the 16.49 point")
@@ -236,6 +269,9 @@ def main():
                       "seconds": round(time.perf_counter() - t, 1)})
         return
     splits = {nc: radial_split(a.R, a.nfine, nc) for nc in a.ncoarse}
+    weights = tau_weights(a, a.nfine) if a.tau else {}
+    if weights:
+        emit({"case": "schur-weights", **{k: [round(float(x), 6) for x in v] for k, v in weights.items()}})
     tot = {(t, nc): {"D_base": 1.0, "D_schur_exact": 0.0, "D_total": 1.0, "D_theorem_term": 0.0}
            for t in a.backoff for nc in a.ncoarse}
     worst = {k: {"theta": -math.inf, "lmin_C": math.inf, "lmin_Q": math.inf} for k in tot}
@@ -244,7 +280,7 @@ def main():
         for tb, lam in zip(a.backoff, lams):
             for nc, (Pr, Pc) in splits.items():
                 t = time.perf_counter()
-                rec = probe_block(blk, lam[:Z], lam[Z:], inst, Pr, Pc)
+                rec = probe_block(blk, lam[:Z], lam[Z:], inst, Pr, Pc, weights)
                 rec.update({"case": "schur-block", "ncoarse": nc, "backoff_rel": tb,
                             "seconds": round(time.perf_counter() - t, 1)})
                 emit(rec)
