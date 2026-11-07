@@ -1,0 +1,1 @@
+{"label":"schur-n128-backoff","cmd":"python research/3d/schur_probe.py --lam runs/20261106T221835Z-x3d-xfer-n64-to-n128-edge/lam-certified.npy --nfine 128 --ncoarse 64 --m 1 --backoff 0 3e-6 1e-5 3e-5 ","threads":16,"cores":"0-15","predicted_s":600,"git_head":"5adc7ecf","code_sha256_16":"c579235f6f2289c6","started":"2026-11-07T18:26:00Z"}

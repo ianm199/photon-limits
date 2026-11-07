@@ -1,0 +1,27 @@
+{"wall_s": 0.0, "case": "scaled-vs-direct", "nrad": 16, "l": 20, "sector": "M", "direct_finite": true, "G_rel": 2.35550584279479e-14, "u_rel": 1.0873865275927903e-14}
+{"wall_s": 0.0, "case": "scaled-vs-direct", "nrad": 16, "l": 20, "sector": "N", "direct_finite": true, "G_rel": 2.3366520308844593e-14, "u_rel": 1.0852572101697119e-14}
+{"wall_s": 0.0, "case": "scaled-vs-direct", "nrad": 16, "l": 30, "sector": "M", "direct_finite": true, "G_rel": 3.3865521716211426e-14, "u_rel": 7.998467279580765e-15}
+{"wall_s": 0.0, "case": "scaled-vs-direct", "nrad": 16, "l": 30, "sector": "N", "direct_finite": true, "G_rel": 6.73449584193603e-14, "u_rel": 3.4412032004052683e-14}
+{"wall_s": 0.0, "case": "scaled-vs-direct", "nrad": 16, "l": 40, "sector": "M", "direct_finite": true, "G_rel": 3.117766945674698e-14, "u_rel": 2.7190348201705507e-14}
+{"wall_s": 0.1, "case": "scaled-vs-direct", "nrad": 16, "l": 40, "sector": "N", "direct_finite": true, "G_rel": 5.504256418318787e-14, "u_rel": 5.4394353910780016e-14}
+{"wall_s": 0.1, "case": "scaled-vs-direct", "nrad": 16, "l": 48, "sector": "M", "direct_finite": true, "G_rel": 1.3196164992771667e-14, "u_rel": 5.544747387305258e-14}
+{"wall_s": 0.1, "case": "scaled-vs-direct", "nrad": 16, "l": 48, "sector": "N", "direct_finite": true, "G_rel": 4.0636196036061326e-14, "u_rel": 5.316421717488202e-14}
+{"wall_s": 0.1, "case": "scaled-vs-direct", "nrad": 16, "l": 56, "sector": "M", "direct_finite": true, "G_rel": 2.1216112730001566e-14, "u_rel": 8.911029725592827e-15}
+{"wall_s": 0.1, "case": "scaled-vs-direct", "nrad": 16, "l": 56, "sector": "N", "direct_finite": false, "G_rel": null, "u_rel": null}
+{"wall_s": 0.1, "case": "scaled-vs-direct", "nrad": 32, "l": 20, "sector": "M", "direct_finite": true, "G_rel": 2.40569448975545e-14, "u_rel": 1.148006132477052e-14}
+{"wall_s": 0.1, "case": "scaled-vs-direct", "nrad": 32, "l": 20, "sector": "N", "direct_finite": true, "G_rel": 2.515475311167227e-14, "u_rel": 1.1236998208040202e-14}
+{"wall_s": 0.1, "case": "scaled-vs-direct", "nrad": 32, "l": 30, "sector": "M", "direct_finite": true, "G_rel": 3.415154783922233e-14, "u_rel": 6.168992229920744e-15}
+{"wall_s": 0.2, "case": "scaled-vs-direct", "nrad": 32, "l": 30, "sector": "N", "direct_finite": true, "G_rel": 5.965503403755916e-14, "u_rel": 3.4903153908871465e-14}
+{"wall_s": 0.2, "case": "scaled-vs-direct", "nrad": 32, "l": 40, "sector": "M", "direct_finite": true, "G_rel": 3.0198587250145403e-14, "u_rel": 3.071748174885945e-14}
+{"wall_s": 0.2, "case": "scaled-vs-direct", "nrad": 32, "l": 40, "sector": "N", "direct_finite": true, "G_rel": 5.711529026299493e-14, "u_rel": 5.018469822438754e-14}
+{"wall_s": 0.2, "case": "scaled-vs-direct", "nrad": 32, "l": 48, "sector": "M", "direct_finite": true, "G_rel": 1.2237014079856182e-14, "u_rel": 5.548200476841278e-14}
+{"wall_s": 0.2, "case": "scaled-vs-direct", "nrad": 32, "l": 48, "sector": "N", "direct_finite": true, "G_rel": 4.956470906383688e-14, "u_rel": 5.512940302918366e-14}
+{"wall_s": 0.2, "case": "scaled-vs-direct", "nrad": 32, "l": 56, "sector": "M", "direct_finite": false, "G_rel": null, "u_rel": null}
+{"wall_s": 0.2, "case": "scaled-vs-direct", "nrad": 32, "l": 56, "sector": "N", "direct_finite": false, "G_rel": null, "u_rel": null}
+{"wall_s": 55.0, "case": "bit-identity-l24-n128", "sha": "5c10a2a56fe14197c628f63325699a7e34d232086d8d9d19201f5afb059e1c8f", "match": true}
+{"wall_s": 60.4, "case": "stream-vs-stored", "stored": [["certified", 15.488146541871942, 15.488146526203952], ["certified", 15.497351748818923, 15.497351733564736]], "stream": [["certified", 15.488146541871942, 15.488146526203952], ["certified", 15.497351748818923, 15.497351733564736]], "sha_match": true, "match": true}
+{"wall_s": 65.8, "case": "l128-block", "m": 0, "n": 12320, "precondition": [], "U_absmax": 1.0999999045455457, "seconds": 5.3}
+{"wall_s": 74.2, "case": "l128-block", "m": 1, "n": 12288, "precondition": [], "U_absmax": 1.088446476279073, "seconds": 8.5}
+{"wall_s": 75.9, "case": "l128-block", "m": 64, "n": 6240, "precondition": [], "U_absmax": 1.088446476279073, "seconds": 1.7}
+{"wall_s": 76.0, "case": "l128-block", "m": 127, "n": 192, "precondition": [], "U_absmax": 1.088446476279073, "seconds": 0.0}
+{"wall_s": 76.0, "case": "l128-block", "m": 128, "n": 96, "precondition": [], "U_absmax": 1.088446476279073, "seconds": 0.0}

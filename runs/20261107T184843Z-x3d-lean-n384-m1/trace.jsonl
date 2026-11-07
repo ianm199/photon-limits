@@ -1,0 +1,5 @@
+{"wall_s": 0.0, "case": "schur-instance", "lam": "runs/20261106T221835Z-x3d-xfer-n64-to-n128-edge/lam-certified.npy", "lmax": 24, "nfine": 128, "ncoarse": [32], "rzones": "16", "bands": 4, "source_lmax": 64, "backoff": [3e-06], "qscale": 1.9209}
+{"wall_s": 22.75, "case": "lean-block", "nfine": 128, "backoff_rel": 3e-06, "m": 1, "n": 9216, "lmin_Q": 1.1880050861539806e-05, "D_total": 15.507691138554161, "seconds": 19.7}
+{"wall_s": 0.0, "case": "schur-instance", "lam": "runs/20261106T221835Z-x3d-xfer-n64-to-n128-edge/lam-certified.npy", "lmax": 24, "nfine": 384, "ncoarse": [32], "rzones": "16", "bands": 4, "source_lmax": 64, "backoff": [3e-06, 2e-06], "qscale": 1.9209}
+{"wall_s": 405.04, "case": "lean-block", "nfine": 384, "backoff_rel": 3e-06, "m": 1, "n": 27648, "lmin_Q": 1.006291045257449e-05, "D_total": 15.518500969660474, "seconds": 391.5}
+{"wall_s": 788.05, "case": "lean-block", "nfine": 384, "backoff_rel": 2e-06, "m": 1, "n": 27648, "lmin_Q": 7.139231110302886e-06, "D_total": 15.501553285023496, "seconds": 383.0}

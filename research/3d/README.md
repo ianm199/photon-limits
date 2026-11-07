@@ -551,6 +551,37 @@ radiated power:
           C − B^H A^-1 B ⪰ 0.59 C there: the direct Schur theorem's coupling has room and
           refinement does not erode it. Float exploration on m = 1; the other blocks need
           positivity only.
+        - More backoffs and finer models (`runs/20261107T184843Z-x3d-lean-n384-m1`,
+          `runs/20261107T190301Z-x3d-lean-backoff-scan`; lean mode, m = 1, D including 1):
+
+          | Backoff | 128 cells | 256 | 384 |
+          |---|---:|---:|---:|
+          | 1e-6 | 16.4721 | 16.4974 | 16.5040 |
+          | 2e-6 | 16.4855 | 16.4986 | 16.5016 |
+          | 3e-6 | 16.5077 | 16.5166 | 16.5185 |
+
+          The steps fall about as h² at 2e-6 and 3e-6, with λ_min settling (7.1e-6 and 1.0e-5
+          on 384 cells). An h² extrapolation puts the radial limit near 16.505 at 2e-6, the
+          best of the three. A 512-cell run on CPU segfaulted inside LAPACK at n = 36,864; on the H100 (lean `--gpu`: L U formed block by block in l, Cholesky plus subspace iteration for λ_min, `runs/20261107T2015Z-H100-lean-n512`) it gives 16.502632 at 2e-6 (λ_min 7.04e-6) and 16.519181 at 3e-6 (9.96e-6). The 2e-6 steps run 0.0131, 0.0030, 0.0011, the h² ratio (0.36 against 0.35 predicted). Richardson puts the radial limit at 16.504 (2e-6) and 16.520 (3e-6).
+      - **The certifier on an H100** (Runpod, `--device gpu`; written by Codex, reviewed by an
+        Opus agent, `runs/20261107T1925Z-H100-*`).
+        - Gate: cuBLAS pedantic FP64 with readback; directed-up modulus kernel; identity,
+          subnormal, round-to-nearest and wide-exponent (2^±250 within every row) DGEMM, GEMV and
+          DOT probes against the γ bound at n = 12,320. All pass. The CPU path is bit-identical
+          to the pre-session code at the same thread count (15.834058023491323 at 8 threads; the
+          Nov 6 run's …314 came from that pod's BLAS threading).
+        - CPU against GPU: 16.363378848199915 and …964 at l_max 64; 15.488146541871942 and …930
+          on the self-test instance. Block time 21 s on the GPU against 403 s on 16 CPU threads.
+        - **32 cells at l_max 128, the 16.49 multiplier: certified 16.366016 at zero backoff and
+          16.422843 at backoff 2e-6.** 193 s of GPU time per point; 1,244 s in all, mostly CPU
+          block construction (predicted 1,000 s).
+        - The angular ladder on 32 cells: 16.3483, 16.3612, 16.3634, 16.3652, 16.3660 at l_max 24,
+          48, 64, 96, 128. Steps per unit l fall roughly as l^-2.7.
+        - What the finite evidence says about this multiplier at backoff 2e-6 (float, not a
+          continuum proof): about 16.42 on the 32-cell, l_max 128 base, a radial limit near 16.505
+          at l_max 24, and an angular tail near 0.002 beyond l_max 128. The continuum value is
+          plausibly 16.5–16.6. The certificate still needs the weighted complement enclosure
+          (`docs/derivation-2026-11-07-weighted-complement.md`).
 
       The 32-cell base is a 12-iteration SQP re-optimization with corrected sources
       (`runs/20261106T212633Z-x3d-opt32-short`), certified at 16.121196 on its own model
@@ -731,6 +762,6 @@ Predictions are written before the run that tests them.
 | C15 | A layered sphere reaches a radiated enhancement of 3.70 at R = 0.3λ | 0.9 | The exact recursion disagreeing with the homogeneous Mie code, energy conservation, or the zone model on the same mask | **Holds**: all three gates agree to 2e-16, 4e-16 and 1e-4 (64 cells). 3.700481519 from two seeds at 512 and 1024 cells. Best found, not proven optimal among layered designs |
 | C16 | The 4- and 8-band zone duals are rigorous upper bounds on the l ≤ 24, 16-cell model | 0.85 | A gap in the checker's error analysis, a self-test case where the certified value falls below 60-digit arithmetic, or a float mismatch with the solver's own evaluation | **Holds**: 15.834058023491333 and 15.815265831277824 at an anchor backoff of 1e-10 of the block norm. The self-test bounds sit 6e-12 above 60-digit values and refuse an infeasible point. The solver's evaluation matches to 1e-15. A Codex review found no underbound in the production runs; its hardening items are fixed. Scope: the finite model only |
 | C17 | Fixed zone multipliers can be lifted to finer radial bases at a cost that shrinks with each doubling | 0.6 | A doubling whose certifying backoff or cost stops shrinking, or a refinement where no backoff certifies | **Holds over three doublings** (finite tests only): misses 3.7e-5, 1.4e-5, 1.9e-6; costs +1.77 (16→32 cells), +0.27 (32→64), +0.07 (64→128). The 32-cell multipliers, moved along the anchor by a growing backoff, certify 16.121, 16.402, 16.472 on 32, 64, 128 cells (three multiplier points, not one). Angular refinement l_max 24 → 32 costs +0.02 |
-| C19 | At backoff 3e-6 the 16.49 zone multiplier has a finite radial limit near 16.52–16.55 on the l ≤ 24 model; at zero backoff it does not | 0.6 | A 512-cell m = 1 step above 0.009 at backoff 3e-6, or λ_min(512) below half of λ_min(256) | **Holds on 128 → 256 cells** (float, m = 1): step +0.0089, λ_min 1.19e-5 → 1.03e-5, θ_rel 0.41. At zero backoff the steps grow 0.058, 0.083, 0.115 |
+| C19 | At backoff 3e-6 the 16.49 zone multiplier has a finite radial limit near 16.52–16.55 on the l ≤ 24 model; at zero backoff it does not | 0.6 | A 512-cell m = 1 step above 0.009 at backoff 3e-6, or λ_min(512) below half of λ_min(256) | **Holds to 512 cells** (float, m = 1): at 3e-6 the steps are 0.0089, 0.0019, 0.0007 and λ_min settles near 1.0e-5; at 2e-6 they are 0.0131, 0.0030, 0.0011 (h²), λ_min 7.0e-6, limit ≈ 16.504. θ_rel 0.41. At zero backoff the steps grow 0.058, 0.083, 0.115 |
 | C18a | Revised from C18 (≥ 6.98 at 0.75 → 0.55): an axisymmetric χ = 10 structure in the ball reaches η_rad ≥ 4.0 at f = 1 | 0.65 | Meep at res ≥ 1000 settling more than 1% below BOR in resonance frequency, or a third solver doing so | **Holds on the band argument**: the ±1% band design's BOR minimum is 4.007 over five frequencies and a grid series. Meep's resonance converges upward to within 0.5–0.9% of BOR. A 3.04 floor (±2% design) holds directly in both solvers. The 6.98 point design is unconfirmed: its frequency is uncertain by more than its linewidth |
 | C18 | An axisymmetric χ = 10 structure in the R = 0.3λ ball reaches η_rad ≥ 6.98 | 0.75 → 0.55 → 0.3, superseded by C18a | An independent solver that represents the curved surface exactly reading more than 0.5% lower on the same mask | **Holds on the BOR FDFD gates**: grid series 6.957 → 6.982 (λ/400 to λ/1000), energy balance to 7e-8, and the Mie and layered gates extrapolate within 0.13% and 0.10%. Meep (independent FDTD) finds the same resonance, peak 6.9 ± 0.2, but cannot pin its frequency to the 0.1% that Q ≈ 80 requires, so η at exactly f = 1 is unconfirmed |

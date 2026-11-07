@@ -1,0 +1,1 @@
+{"label":"schur-n256-m1","cmd":"python research/3d/schur_probe.py --lam runs/20261106T221835Z-x3d-xfer-n64-to-n128-edge/lam-certified.npy --nfine 256 --ncoarse 128 --m 1 ","threads":48,"cores":"0-15,32-63","predicted_s":1800,"git_head":"87bd4681","code_sha256_16":"d56726ae5c23a845","started":"2026-11-07T18:18:04Z"}

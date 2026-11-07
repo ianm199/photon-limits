@@ -1,0 +1,1 @@
+{"label":"cpu-regress-gpuport","cmd":"bash -c python\\ research/3d/zone_certify.py\\ --selftest\\ \\&\\&\\ python\\ -I\\ research/3d/test_zone_certify.py\\ \\&\\&\\ research/3d/xfer_jobs.sh\\ b4 ","threads":16,"cores":"16-31","predicted_s":900,"git_head":"4f136fdf","code_sha256_16":"0d5f76c29bfb18da","started":"2026-11-07T19:02:21Z"}

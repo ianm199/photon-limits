@@ -62,33 +62,92 @@ def radial_split(R, nfine, ncoarse):
     return Pr, Pc
 
 
-def lean_block(blk, l1, l2, inst):
+def lean_block(blk, l1, l2, inst, gpu=False):
     """lambda_min of Q and the block's D term only, assembled without the certifier's error matrices,
     for fine models too large for the split."""
     O, Um, rz, nr = blk["O"], blk["U"], inst["rz"], inst["nr"]
     na, nrad = O.shape[0], len(rz)
     onehot = np.stack([rz == k for k in range(nr)]).astype(float)
     n = len(Um)
-    # Q = beta I - Herm(W1) - (W2 - W2^H) / 2i with W_k = L_k U, as zone_certify.assemble. Built in
-    # place so the peak is about four n x n complex arrays.
-    Q = inst["beta"] * np.eye(n, dtype=np.complex128)
+    # U couples only the components of one l: blocks of 3 nrad (nrad for l = 0) along the diagonal.
+    sizes = [nrad if l == 0 else 3 * nrad for l in sorted({l for l, _ in zc.sz.angular_index(blk["m"], len(inst["ms"]) - 1)})]
+    edges = np.concatenate([[0], np.cumsum(sizes)])
+    assert edges[-1] == n
+    Ub = [Um[s:e, s:e].copy() for s, e in zip(edges[:-1], edges[1:])]
+    rest = Um.copy()
+    for s, e in zip(edges[:-1], edges[1:]):
+        rest[s:e, s:e] = 0
+    assert not rest.any(), "U is not block diagonal in l"
+    del rest
+    if gpu:
+        import cupy as xp
+        from cupyx.scipy.linalg import solve_triangular as trsm
+    else:
+        xp, trsm = np, sla.solve_triangular
+    Ob = xp.asarray(O)
+    Ub = [xp.asarray(u) for u in Ub]
+    # Q = beta I - sum_k (V_k + V_k^H), V_1 = L_1 U / 2, V_2 = -i L_2 U / 2, as zone_certify.assemble.
+    # W = L U is formed in place block column by block column, so the peak is three n x n arrays.
+    Q = xp.zeros((n, n), dtype=np.complex128)
     for k, coef in enumerate((l1, l2)):
-        wcell = coef.reshape(na, nr) @ onehot
-        W = np.zeros((n, n), dtype=np.complex128)
-        for b in range(na):
-            W += np.kron(O[b], np.diag(wcell[b]))
-        W = W @ Um
-        # Herm(W1) = V + V^H with V = W1 / 2; (W2 - W2^H) / 2i = V + V^H with V = -i W2 / 2.
+        wcell = xp.asarray(coef.reshape(na, nr) @ onehot)
+        # L = sum_b kron(O_b, diag(w_b)) is diagonal in the cell index: write it through a view.
+        A = n // nrad
+        W = xp.zeros((n, n), dtype=np.complex128)
+        T = xp.einsum("bxy,bi->ixy", Ob, wcell.astype(np.complex128))
+        idx = xp.arange(nrad)
+        W.reshape(A, nrad, A, nrad)[:, idx, :, idx] = T
+        del T
+        for (s, e), u in zip(zip(edges[:-1], edges[1:]), Ub):
+            W[:, s:e] = W[:, s:e] @ u
         W *= 0.5 if k == 0 else -0.5j
-        Q -= W
-        Q -= W.conj().T
+        Q += W
         del W
-    Q += Q.conj().T
-    Q *= 0.5
+        if gpu:
+            xp.get_default_memory_pool().free_all_blocks()
+    # A separate conjugate copy: CuPy does not guard a kernel that reads the transpose of its output.
+    Qc = Q.conj().T.copy()
+    Q += Qc
+    del Qc
+    Q *= -1
+    Q[xp.arange(n), xp.arange(n)] += inst["beta"]
+    r = zc.rhs(blk, l1, l2, inst["rho0"])[0] if blk["mult"] else None
+    if gpu:
+        # A full eigendecomposition needs ~90 GB of cuSOLVER workspace at n = 37k. A Cholesky factor
+        # decides positivity; subspace iteration on Q^-1 with Rayleigh-Ritz estimates lambda_min.
+        import cupyx
+        try:
+            with cupyx.errstate(linalg="raise"):
+                L = xp.linalg.cholesky(Q)
+        except Exception as e:
+            return {"m": blk["m"], "n": n, "lmin_Q": None, "status": f"Cholesky failed: {e!r}", "device": "gpu"}
+        del Q
+        xp.get_default_memory_pool().free_all_blocks()
+
+        def lh(Z):
+            # L^H Z without a conjugated copy of L: conj(L^T conj(Z)).
+            return (L.T @ Z.conj()).conj()
+
+        def lhinv(Z):
+            return trsm(L, Z.conj(), lower=True, trans="T").conj()
+
+        X = xp.asarray(np.random.default_rng(5).standard_normal((n, 8)) + 0j)
+        for _ in range(60):
+            X = lhinv(trsm(L, X, lower=True))
+            X, _ = xp.linalg.qr(X)
+        Y = lh(X)
+        T = Y.conj().T @ Y
+        th, V = xp.linalg.eigh((T + T.conj().T) / 2)
+        v = X @ V[:, :1]
+        res = float(xp.linalg.norm(L @ lh(v) - th[0] * v))
+        rec = {"m": blk["m"], "n": n, "lmin_Q": float(th[0]), "lmin_residual": res, "device": "gpu"}
+        if r is not None:
+            y = trsm(L, xp.asarray(r), lower=True)
+            rec["D_total"] = blk["mult"] / 4 * float(xp.real(xp.vdot(y, y)))
+        return rec
     lq = float(sla.eigh(Q, eigvals_only=True, subset_by_index=[0, 0])[0])
     rec = {"m": blk["m"], "n": n, "lmin_Q": lq}
-    if blk["mult"] and lq > 0:
-        r, _ = zc.rhs(blk, l1, l2, inst["rho0"])
+    if r is not None and lq > 0:
         rec["D_total"] = blk["mult"] / 4 * float(np.real(np.vdot(r, sla.cho_solve(sla.cho_factor(Q), r))))
     return rec
 
@@ -154,6 +213,7 @@ def main():
     ap.add_argument("--m", type=int, nargs="*", default=None, help="blocks to probe (default all)")
     ap.add_argument("--backoff", type=float, nargs="+", default=[0.0])
     ap.add_argument("--lean", action="store_true", help="lambda_min(Q) and the D term only, no split")
+    ap.add_argument("--gpu", action="store_true", help="with --lean: eigenvalue and Cholesky on the GPU")
     ap.add_argument("--qscale", type=float, default=1.9209, help="backoff unit: the m = 1 block norm at the 16.49 point")
     a = ap.parse_args()
     lsrc = max(a.lmax + 32, 64)
@@ -171,7 +231,7 @@ def main():
             blk = inst["block"](m)
             for tb, lam in zip(a.backoff, lams):
                 t = time.perf_counter()
-                rec = lean_block(blk, lam[:Z], lam[Z:], inst)
+                rec = lean_block(blk, lam[:Z], lam[Z:], inst, gpu=a.gpu)
                 emit({"case": "lean-block", "nfine": a.nfine, "backoff_rel": tb, **rec,
                       "seconds": round(time.perf_counter() - t, 1)})
         return

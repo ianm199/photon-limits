@@ -1,0 +1,1 @@
+{"label":"cert-n32-l96-stream","cmd":"python research/3d/zone_certify.py --R 0.3 --lmax 96 --nrad 32 --rzones 16 --bands 4 --lam runs/20261106T221835Z-x3d-xfer-n64-to-n128-edge/lam-certified.npy --backoff 0 3e-7 --stream ","threads":16,"cores":"16-31","predicted_s":4800,"git_head":"87bd4681","code_sha256_16":"ad9e661bfce78657","started":"2026-11-07T17:58:39Z"}

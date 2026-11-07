@@ -1,0 +1,1 @@
+{"label":"cert-selftest-chosolve","cmd":"python research/3d/zone_certify.py --selftest ","threads":16,"cores":"0-15","predicted_s":300,"git_head":"5adc7ecf","code_sha256_16":"797aa9e16e5b403c","started":"2026-11-07T18:47:22Z"}

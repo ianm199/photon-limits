@@ -1,0 +1,1 @@
+{"label":"cpu-regress-bitexact","cmd":"bash -c python\\ research/3d/zone_certify.py\\ --selftest\\ \\&\\&\\ python\\ -I\\ research/3d/test_zone_certify.py\\ \\&\\&\\ research/3d/xfer_jobs.sh\\ b4 ","threads":4,"cores":"60-63","predicted_s":600,"git_head":"4f136fdf","code_sha256_16":"17f8f5e9e518bf58","started":"2026-11-07T19:18:22Z"}

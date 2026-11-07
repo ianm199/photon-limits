@@ -1,0 +1,1 @@
+{"label":"cpu-regress-b4-refcode","cmd":"python research/3d/zone_certify_ref.py --R 0.3 --lmax 24 --nrad 16 --bands 4 --lam runs/20261106T173727Z-x3d-srcfix-opt4b/lam-diag-l24-n16-b4.npy ","threads":8,"cores":"56-63","predicted_s":300,"git_head":"4f136fdf","code_sha256_16":"30e578cc170a37ab","started":"2026-11-07T19:20:23Z"}
