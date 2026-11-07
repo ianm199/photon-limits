@@ -14,6 +14,11 @@ restricts P, so the optimized value can rise as lmax and nrad grow; it is not a 
 
 Gates, in order: the expansion of the incident field matches the free-space dyadic Green's function
 pointwise; the band overlaps sum to the identity; one band reproduces the shell bound.
+
+--band-smooth EPS replaces indicators by a nonnegative C-infinity partition of unity with
+ramps of half-width EPS radians. EPS=0 uses the original arithmetic. See band_quadrature for
+the rule and test_band_smooth.py for accuracy checks. Smoothing interior edges does not remove
+the pole singularity of unequal theta/phi frame weights; nor are compact ramps analytic.
 """
 
 from __future__ import annotations
@@ -27,7 +32,7 @@ import time
 
 import numpy as np
 import scipy.linalg as sla
-from scipy.special import spherical_jn, sph_harm_y
+from scipy.special import expit, roots_legendre, spherical_jn, sph_harm_y
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -71,8 +76,103 @@ def angular_index(m, lmax):
     return idx
 
 
-def overlaps(m, lmax, bands, q=None):
+def validate_band_smooth(bands, band_smooth):
+    """Validate the smooth partition; leave historical sharp-band inputs untouched."""
+    if not math.isfinite(band_smooth) or band_smooth < 0:
+        raise ValueError("band-smooth must be finite and nonnegative")
+    if band_smooth == 0:
+        return
+    b = np.asarray(bands, dtype=float)
+    if (b.ndim != 2 or b.shape[1] != 2 or len(b) == 0 or not np.all(np.isfinite(b))
+            or b[0, 0] != 0 or b[-1, 1] != math.pi or np.any(b[:, 1] <= b[:, 0])
+            or np.any(b[:-1, 1] != b[1:, 0])):
+        raise ValueError("smooth bands must partition [0, pi] in increasing order")
+    if len(b) > 1 and band_smooth >= min(b[0, 1], math.pi - b[-1, 0]):
+        raise ValueError("band-smooth must leave a constant neighborhood of each pole")
+
+
+def band_partition(th, bands, band_smooth=0.0):
+    """phi[b,...], nonnegative and summing to one, including at both poles.
+
+    At edge e use S(t)=exp(-1/t)/(exp(-1/t)+exp(-1/(1-t))), t=(theta-e+eps)/(2eps),
+    extended by 0 and 1. Differences of the ordered cumulative steps give the partition.
+    This also permits overlapping ramps, without negative weights or renormalization.
+    """
+    validate_band_smooth(bands, band_smooth)
+    th = np.asarray(th, dtype=float)
+    if np.any(~np.isfinite(th)) or np.any((th < 0) | (th > math.pi)):
+        raise ValueError("theta must lie in [0, pi]")
+    edge = np.asarray([b[1] for b in bands[:-1]])
+    edge = edge.reshape((-1,) + (1,) * th.ndim)
+    if band_smooth == 0:
+        step = (th >= edge).astype(float)
+    else:
+        t = (th - edge + band_smooth) / (2 * band_smooth)
+        step = np.zeros_like(t)
+        step[t >= 1] = 1
+        inside = (t > 0) & (t < 1)
+        u = t[inside]
+        step[inside] = expit(1 / (1 - u) - 1 / u)
+    ends = np.ones((1,) + th.shape), np.zeros((1,) + th.shape)
+    cumulative = np.concatenate((ends[0], step, ends[1]), axis=0)
+    return cumulative[:-1] - cumulative[1:]
+
+
+def band_quadrature(bands, band_smooth, degree, q=None, refinement=1):
+    """Composite Gauss-Legendre in theta, returning theta, 2*pi*sin(theta)*dtheta, phi.
+
+    Split at every edge and e +/- eps. Each panel of width h uses
+    n=max(64, ceil(degree*h/2)+16), or q if supplied; refinement multiplies n.
+    Here degree is the sum of the two angular orders (2*J for a projection residual).
+    Nodes exclude the poles. The n-node rule is exact through polynomial degree 2*n-1;
+    on a panel its error is h**(2*n+1)*(n!)**4/((2*n+1)*((2*n)!)**3) times f^(2*n)(xi).
+    We do not enclose that derivative: numerical accuracy is checked by doubling n.
+    The tests require <1e-13 overlap/partition errors, including narrow/overlapping ramps.
+    """
+    validate_band_smooth(bands, band_smooth)
+    if degree < 0 or refinement < 1 or int(refinement) != refinement or (q is not None and q < 1):
+        raise ValueError("invalid angular quadrature order/refinement")
+    edges = np.asarray([bands[0][0], *[b[1] for b in bands]])
+    cuts = edges
+    if band_smooth:
+        cuts = np.unique(np.concatenate((edges, edges[1:-1] - band_smooth,
+                                          edges[1:-1] + band_smooth)))
+    ts, ws = [], []
+    rules = {}
+    for a, b in zip(cuts[:-1], cuts[1:]):
+        n = int(refinement) * (int(q) if q is not None else max(64, math.ceil(degree * (b-a)/2) + 16))
+        if n not in rules:
+            rules[n] = roots_legendre(n)
+        x, w = rules[n]
+        th = a + (b-a) * (x+1)/2
+        ts.append(th)
+        ws.append(math.pi * (b-a) * w * np.sin(th))
+    th, w = np.concatenate(ts), np.concatenate(ws)
+    return th, w, band_partition(th, bands, band_smooth)
+
+
+def smooth_overlaps_rect(m, lmax, lsrc, bands, kind, band_smooth, q=None):
+    """Smooth overlaps in the original (r, theta, phi) frame, band-major tensor order."""
+    th, w, phi = band_quadrature(bands, band_smooth, lmax + lsrc, q)
+    _, C = frame_components(m, lmax, th)
+    _, D = frame_components(m, lsrc, th) if lsrc != lmax else (None, C)
+    out = []
+    for p in phi:
+        active = p > 0
+        left = C[:, :, active].conj().reshape(len(C), -1)
+        right = D[:, :, active]
+        wp = w[active] * p[active]
+        for tensor in weight_tensors(kind):
+            weighted = np.einsum("ij,bjq->biq", tensor, right) * wp
+            out.append(left @ weighted.reshape(len(D), -1).T)
+    return out
+
+
+def overlaps(m, lmax, bands, q=None, band_smooth=0.0):
     """O[b] for each band: the angular overlap matrix on angular_index(m, lmax)."""
+    validate_band_smooth(bands, band_smooth)
+    if band_smooth:
+        return angular_index(m, lmax), smooth_overlaps_rect(m, lmax, lmax, bands, "iso", band_smooth, q)
     idx = angular_index(m, lmax)
     q = q or 2 * lmax + 16
     tg, wg = np.polynomial.legendre.leggauss(q)
@@ -153,8 +253,11 @@ def weight_tensors(kind):
     return ws
 
 
-def overlaps_tensor(m, lmax, bands, kind, q=None):
+def overlaps_tensor(m, lmax, bands, kind, q=None, band_smooth=0.0):
     """O[b * nw + w] = int_band conj(c_a)^T A_w c_b dOmega on angular_index(m, lmax)."""
+    validate_band_smooth(bands, band_smooth)
+    if band_smooth:
+        return angular_index(m, lmax), smooth_overlaps_rect(m, lmax, lmax, bands, kind, band_smooth, q)
     q = q or 2 * lmax + 16
     tg, wg = np.polynomial.legendre.leggauss(q)
     ws = weight_tensors(kind)
@@ -169,9 +272,12 @@ def overlaps_tensor(m, lmax, bands, kind, q=None):
     return idx, out
 
 
-def overlaps_rect(m, lmax, lsrc, bands, kind, q=None):
+def overlaps_rect(m, lmax, lsrc, bands, kind, q=None, band_smooth=0.0):
     """O[b * nw + w] = int_band conj(c_a)^T A_w c_s dOmega, a on angular_index(m, lmax), s on
     angular_index(m, lsrc)."""
+    validate_band_smooth(bands, band_smooth)
+    if band_smooth:
+        return smooth_overlaps_rect(m, lmax, lsrc, bands, kind, band_smooth, q)
     q = q or lmax + lsrc + 16
     tg, wg = np.polynomial.legendre.leggauss(q)
     ws = weight_tensors(kind)
@@ -621,6 +727,8 @@ def main():
     ap.add_argument("--nrad", type=int, default=16)
     ap.add_argument("--bands", type=int, default=4, help="equal polar bands in theta")
     ap.add_argument("--band-edges-deg", type=float, nargs="*", default=None)
+    ap.add_argument("--band-smooth", type=float, default=0.0, metavar="EPS",
+                    help="C-infinity ramp half-width in radians (0: original sharp bands)")
     ap.add_argument("--rzones", default="cell", help="'cell' (one radial zone per cell) or an integer count")
     ap.add_argument("--weights", choices=["iso", "pol", "diag", "sym", "full"], default="iso",
                     help="pointwise weight tensors per zone: identity; radial and tangential; the three "
@@ -645,6 +753,11 @@ def main():
     else:
         be = np.linspace(0.0, math.pi, a.bands + 1)
     bands = list(zip(be[:-1], be[1:]))
+    try:
+        validate_band_smooth(bands, a.band_smooth)
+    except ValueError as exc:
+        ap.error(str(exc))
+    smooth = {"band_smooth": a.band_smooth} if a.band_smooth else {}
     nb = len(bands)
     rz = np.arange(a.nrad) if a.rzones == "cell" else (np.arange(a.nrad) * int(a.rzones)) // a.nrad
     nr = int(rz.max()) + 1
@@ -653,24 +766,24 @@ def main():
     fe = field_check(a.R, a.d, max(a.lmax, 40), [(min(r, a.R), th, ph) for r, th, ph in pts])
     ident = tensor_vs_hand = 0.0
     for m in (0, 1, 2):
-        _, Os = overlaps(m, a.lmax, bands)
+        _, Os = overlaps(m, a.lmax, bands, **smooth)
         ident = max(ident, float(np.abs(sum(Os) - np.eye(len(Os[0]))).max()))
-        _, Ot = overlaps_tensor(m, a.lmax, bands, "iso")
+        _, Ot = overlaps_tensor(m, a.lmax, bands, "iso", **smooth)
         tensor_vs_hand = max(tensor_vs_hand, max(float(np.abs(x - y).max()) for x, y in zip(Os, Ot)))
-    emit({"case": "zones-check", "field_relerr_lmax40": fe, "band_sum_identity_err": ident,
+    emit({"case": "zones-check", **smooth, "field_relerr_lmax40": fe, "band_sum_identity_err": ident,
           "tensor_iso_vs_hand_err": tensor_vs_hand})
     rz_cell = np.arange(a.nrad)
     _, E_l, _, _ = block(1, a.lmax, edges, a.R, a.d, a.chi, a.orient)
     E_src = source_vec(1, lsrc, edges, a.R, a.d, a.orient)
     E_same = source_vec(1, a.lmax, edges, a.R, a.d, a.orient)
-    c_iso = zone_sources(overlaps_rect(1, a.lmax, lsrc, bands, "iso"), E_src, rz_cell)
-    c_same = zone_sources(overlaps_rect(1, a.lmax, a.lmax, bands, "iso"), E_same, rz_cell)
-    _, O_sq = overlaps(1, a.lmax, bands)
+    c_iso = zone_sources(overlaps_rect(1, a.lmax, lsrc, bands, "iso", **smooth), E_src, rz_cell)
+    c_same = zone_sources(overlaps_rect(1, a.lmax, a.lmax, bands, "iso", **smooth), E_same, rz_cell)
+    _, O_sq = overlaps(1, a.lmax, bands, **smooth)
     A1 = O_sq[0].shape[0]
     c_trunc = np.concatenate([((O @ E_l.reshape(A1, a.nrad))[None] * np.eye(a.nrad)[:, None, :]).reshape(a.nrad, -1)
                               for O in O_sq])
     E_lsrc_half = source_vec(1, (a.lmax + lsrc) // 2, edges, a.R, a.d, a.orient)
-    c_half = zone_sources(overlaps_rect(1, a.lmax, (a.lmax + lsrc) // 2, bands, "iso"), E_lsrc_half, rz_cell)
+    c_half = zone_sources(overlaps_rect(1, a.lmax, (a.lmax + lsrc) // 2, bands, "iso", **smooth), E_lsrc_half, rz_cell)
     nrm = float(np.linalg.norm(c_iso))
     emit({"case": "zones-source-check", "source_lmax": lsrc,
           "source_vec_vs_block_err": float(np.abs(E_same - E_l).max() / np.abs(E_l).max()),
@@ -685,16 +798,16 @@ def main():
     blocks_m, Os = [], []
     for m in range(0, a.lmax + 1):
         blocks_m.append(block(m, a.lmax, edges, a.R, a.d, a.chi, a.orient))
-        Os.append(overlaps_tensor(m, a.lmax, bands, a.weights)[1])
+        Os.append(overlaps_tensor(m, a.lmax, bands, a.weights, **smooth)[1])
     nw = len(weight_tensors(a.weights))
     PEs = []
     for m, blk in enumerate(blocks_m):
         if not blk[3]:
             PEs.append(None)
             continue
-        PEs.append(zone_sources(overlaps_rect(m, a.lmax, lsrc, bands, a.weights),
+        PEs.append(zone_sources(overlaps_rect(m, a.lmax, lsrc, bands, a.weights, **smooth),
                                 source_vec(m, lsrc, edges, a.R, a.d, a.orient), rz))
-    emit({"case": "zones-built", "blocks": len(blocks_m), "sizes": [len(b[0]) for b in blocks_m],
+    emit({"case": "zones-built", **smooth, "blocks": len(blocks_m), "sizes": [len(b[0]) for b in blocks_m],
           "source_lmax": lsrc, "seconds": round(time.perf_counter() - t, 1)})
     bl = sb.build(a.R, a.d, a.chi, a.lmax, a.nrad, a.orient, edges=edges)
     eta_g, lam_g, _, _ = sb.dual(bl, a.chi, a.objective)
@@ -732,7 +845,7 @@ def main():
                     hi = mid
         theta = 1.0 if np.isfinite(eta1) else lo
         eta_t, _, _ = at(theta)
-        emit({"case": "zones-eval", "lam": a.eval_lam, "lmax": a.lmax, "nrad": a.nrad, "source_lmax": lsrc, "weights": a.weights,
+        emit({"case": "zones-eval", **smooth, "lam": a.eval_lam, "lmax": a.lmax, "nrad": a.nrad, "source_lmax": lsrc, "weights": a.weights,
               "eta_at_lam": eta1, "feasible": bool(np.isfinite(eta1)), "qmin_min": float(min(hist[0][1])),
               "theta_feasible": theta, "eta_at_theta": eta_t, "eta_shells": shell_eta})
         if a.iters:
@@ -742,7 +855,7 @@ def main():
     eta, lam, hist = zones_dual(blocks_m, Os, rz, na, nr, a.chi, a.objective, start, iters=a.iters, log=emit,
                                 diag_mask=per_ang, method=a.method, PEs=PEs)
     np.save(os.path.join(RUN_DIR, f"lam-{a.weights}-l{a.lmax}-n{a.nrad}-b{nb}.npy"), lam)
-    emit({"case": "sphere-zones", "R": a.R, "d": a.d, "chi": str(a.chi), "orient": a.orient, "objective": a.objective,
+    emit({"case": "sphere-zones", **smooth, "R": a.R, "d": a.d, "chi": str(a.chi), "orient": a.orient, "objective": a.objective,
           "lmax": a.lmax, "nrad": a.nrad, "source_lmax": lsrc,
           "bands_deg": [round(math.degrees(x), 3) for x in be], "radial_zones": nr,
           "weights": a.weights, "zones": Z, "eta_bound": eta, "eta_shells": shell_eta, "eta_global": eta_g,

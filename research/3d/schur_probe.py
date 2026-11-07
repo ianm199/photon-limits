@@ -81,6 +81,40 @@ def tau_weights(a, nfine):
     return out
 
 
+def tensor_weights(a, nfine, lam, bands):
+    """Per (zone weight b, fine cell) lower envelopes of the comparison symbol F_tau of (9)-(10), one
+    per tau variant: F_tau is diagonal in (band, component), concave in tau, and tau is linear between
+    knots, so its minimum over a cell is attained at the cell's ends or at a knot inside it."""
+    import types
+    import commutator_probe as cpb
+    ns = types.SimpleNamespace(tau_knots=cpb.TAU, tau_scale=[], tau_smooth=[], tau_fit=a.tau_fit, b=a.b,
+                               b_span=0.2)
+    margin = cpb.Margin(a.lam, complex(a.chi), nb=bands)
+    nb3, nr = 3 * bands, margin.nr
+    l2 = lam[nb3 * nr:].reshape(nb3, nr).T
+    # The backoff adds one constant to every lambda_2 (diag weights): b moves with it, so F_tau
+    # changes only through the gamma lambda_2 term of D_0.
+    shift = l2 - margin.l2
+    assert np.ptp(shift) <= 1e-12 * max(1.0, np.abs(shift).max()), "backoff is not uniform in lambda_2"
+    ns.b = a.b + float(shift.mean())
+    margin.l1, margin.l2 = lam[:nb3 * nr].reshape(nb3, nr).T, l2
+    margin.d = margin.beta - margin.alpha * margin.l1 + margin.gamma * margin.l2
+    assert nfine % nr == 0
+    e = np.linspace(0.0, a.R, nfine + 1)
+    out = {}
+    for name, knots, b in cpb.variants(ns, margin):
+        kr = np.linspace(0, a.R, len(knots))
+        w = np.empty((nb3, nfine))
+        for i in range(nfine):
+            k = i * nr // nfine
+            rs = np.concatenate([[e[i], e[i + 1]], kr[(kr > e[i]) & (kr < e[i + 1])]])
+            tau = np.interp(rs, kr, knots)[:, None]
+            f = margin.d[k] - ((margin.l1[k] + tau) ** 2 + (margin.l2[k] - b) ** 2) / (4 * tau)
+            w[:, i] = f.min(0)
+        out[f"F_{name}"] = w
+    return out
+
+
 def lean_block(blk, l1, l2, inst, gpu=False):
     """lambda_min of Q and the block's D term only, assembled without the certifier's error matrices,
     for fine models too large for the split."""
@@ -171,7 +205,7 @@ def lean_block(blk, l1, l2, inst, gpu=False):
     return rec
 
 
-def probe_block(blk, l1, l2, inst, Pr, Pc, weights=None):
+def probe_block(blk, l1, l2, inst, Pr, Pc, weights=None, a_rank=()):
     Q, _ = zc.assemble(blk, l1, l2, inst["beta"], inst["rz"], inst["nr"])
     nfine = Pr.shape[0]
     na = len(Q) // nfine
@@ -218,13 +252,45 @@ def probe_block(blk, l1, l2, inst, Pr, Pc, weights=None):
     # Weighted Schur test (derivation 2026-11-07, (13)-(15)): kappa* = lambda_min(Sigma, W_E) for the
     # compressed multiplication weight W_E = Pp^T diag(wbar) Pp, and Delta_w = mult/4 s^H W_E^-1 s / kappa*.
     for name, wbar in (weights or {}).items():
-        wf = np.tile(wbar, na)
-        We = Pp.T @ (wf[:, None] * Pp)
-        kap = float(sla.eigh(Sc, We, eigvals_only=True, subset_by_index=[0, 0])[0])
+        if wbar.ndim == 1:
+            We = Pp.T @ (np.tile(wbar, na)[:, None] * Pp)
+        else:
+            # Tensor weight sum_b w_b(r) chi_b: assembled through the zone overlaps like L in assemble.
+            if wbar.min() <= 0:
+                rec[f"weight_{name}"] = {"status": "symbol not positive", "w_min": float(wbar.min())}
+                continue
+            O = blk["O"]
+            Wf = np.zeros((len(Q), len(Q)), dtype=np.complex128)
+            for bz in range(len(O)):
+                for cell in range(nfine):
+                    Wf[cell::nfine, cell::nfine] += O[bz] * wbar[bz, cell]
+            Wf = (Wf + Wf.conj().T) / 2
+            We = Pp.T @ Wf @ Pp
+            We = (We + We.conj().T) / 2
+            rec.setdefault("overlap_partition_err", float(np.abs(O.sum(0) - np.eye(na)).max()))
+        if not (blk["mult"] and a_rank):
+            kap = float(sla.eigh(Sc, We, eigvals_only=True, subset_by_index=[0, 0])[0])
+        else:
+            mu, V = sla.eigh(Sc, We)
+            kap = float(mu[0])
         out = {"kappa": kap, "w_min": float(wbar.min()), "w_max": float(wbar.max())}
         if blk["mult"] and kap > 0:
             dw = blk["mult"] / 4 * float(np.real(np.vdot(s, sla.cho_solve(sla.cho_factor(We), s)))) / kap
             out.update({"D_weighted": dw, "looseness": dw / rec["D_schur_exact"]})
+            if a_rank:
+                # Oracle rank profile: V is We-orthonormal, so s^H We^-1 s / kappa = sum |c|^2 / kappa and the
+                # exact term is sum |c|^2 / mu. Adding a rank-k positive term to the weight along the k
+                # directions with the largest gain |c|^2 (1/kappa - 1/mu) recovers them exactly. The
+                # minimal k for a given looseness says how much finite-rank structure a weight must carry.
+                c2 = np.abs(V.conj().T @ s) ** 2
+                gain = np.sort(c2 * (1 / kap - 1 / mu))[::-1]
+                k4 = blk["mult"] / 4
+                dk = k4 * (c2.sum() / kap - np.concatenate([[0.0], np.cumsum(gain)]))
+                loose = dk / rec["D_schur_exact"]
+                out["rank_profile"] = {str(k): float(loose[min(k, len(loose) - 1)]) for k in a_rank}
+                for target in (2.0, 1.5, 1.2):
+                    hit = np.nonzero(loose <= target)[0]
+                    out[f"rank_for_{target:g}x"] = int(hit[0]) if len(hit) else None
         rec[f"weight_{name}"] = out
     return rec
 
@@ -243,6 +309,9 @@ def main():
     ap.add_argument("--m", type=int, nargs="*", default=None, help="blocks to probe (default all)")
     ap.add_argument("--backoff", type=float, nargs="+", default=[0.0])
     ap.add_argument("--tau", action="store_true", help="weighted Schur test with the tau seed and --tau-fit variants")
+    ap.add_argument("--tensor", action="store_true",
+                    help="weighted Schur test with the per-(band, component) symbol F_tau of each tau variant")
+    ap.add_argument("--rank", type=int, nargs="*", default=[], help="oracle rank profile of each weight at these k")
     ap.add_argument("--tau-fit", type=float, nargs="*", default=[0.002])
     ap.add_argument("--b", type=float, default=2.56249)
     ap.add_argument("--lean", action="store_true", help="lambda_min(Q) and the D term only, no split")
@@ -272,6 +341,13 @@ def main():
     weights = tau_weights(a, a.nfine) if a.tau else {}
     if weights:
         emit({"case": "schur-weights", **{k: [round(float(x), 6) for x in v] for k, v in weights.items()}})
+    tensors = {}
+    if a.tensor:
+        for tb, lam in zip(a.backoff, lams):
+            tensors[tb] = tensor_weights(a, a.nfine, lam, a.bands)
+            emit({"case": "schur-tensor-weights", "backoff_rel": tb,
+                  **{k: {"min": float(v.min()), "max": float(v.max()), "argmin": [int(i) for i in np.unravel_index(v.argmin(), v.shape)]}
+                     for k, v in tensors[tb].items()}})
     tot = {(t, nc): {"D_base": 1.0, "D_schur_exact": 0.0, "D_total": 1.0, "D_theorem_term": 0.0}
            for t in a.backoff for nc in a.ncoarse}
     worst = {k: {"theta": -math.inf, "lmin_C": math.inf, "lmin_Q": math.inf} for k in tot}
@@ -280,7 +356,7 @@ def main():
         for tb, lam in zip(a.backoff, lams):
             for nc, (Pr, Pc) in splits.items():
                 t = time.perf_counter()
-                rec = probe_block(blk, lam[:Z], lam[Z:], inst, Pr, Pc, weights)
+                rec = probe_block(blk, lam[:Z], lam[Z:], inst, Pr, Pc, {**weights, **tensors.get(tb, {})}, a.rank)
                 rec.update({"case": "schur-block", "ncoarse": nc, "backoff_rel": tb,
                             "seconds": round(time.perf_counter() - t, 1)})
                 emit(rec)

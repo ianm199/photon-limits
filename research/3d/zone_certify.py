@@ -5,6 +5,8 @@
   python -I research/3d/zone_certify.py --device gpu --stream --screen --lam LAM.npy --lmax 128 --nrad 32 --rzones 16
   python -I research/3d/zone_certify.py --probe-gpu --lmax 128 --nrad 32
   python -I research/3d/zone_certify.py --selftest-gpu --lmax 128 --nrad 32
+  python -I research/3d/zone_certify.py --dry-plan --lmax 128 --nrad 64
+  python -I research/3d/zone_certify.py --dry-plan --lmax 24 --nrad 512
 
 The instance is the stored float64 data of the l <= lmax model: per m block U_m, the zone overlaps
 O_m, the zone sources c_z (PE_m), the objective vector g_m, and the scalars beta and rho0. At
@@ -39,12 +41,27 @@ every nonzero real component in [2^-1022, 2^500], so no input is subnormal and n
 overflows. Underflow in products is covered by the TINY slack. Overflow gives inf or nan, and any
 non-finite intermediate refuses the point.
 
-GPU arithmetic has the same proof and gamma bounds. CPU construction, validation, hashing,
+GPU arithmetic has the same proof, with gamma bounds for each actual inner dimension. CPU
+construction, validation, hashing, assembly, eigenvalues, residuals and solves keep their original
+arithmetic and summation order: CPU certificates remain bit-identical at a fixed thread count.
+GPU assembly checks every off-l-block entry of stored U for exact zero on CPU before transferring
+only its diagonal blocks (3 nrad per l, nrad for l=0). L=sum_b kron(O_b,diag(w_b)) is formed one
+block column at a time through a cell-diagonal reshaped view. No dense L, |L| or eL is allocated.
+For a k-column l block, W=L[:,s:e] U[s:e,s:e] and both magnitude/error products have inner
+dimension k: eW uses gamma_{k+2} and gamma_k, including nonzero TINY slack at structural cell
+zeros. V=W1-iW2 and its componentwise error are accumulated before tiled Hermitian symmetrization;
+the extra addition and symmetrization errors are included. This changes GPU summation order only.
+
 Fraction accumulation and final upward rounding are unchanged. All checked GPU products are
 four explicit binary64 cuBLAS DGEMMs per complex product, on a CUBLAS_PEDANTIC_MATH handle;
-TF32 and CUDA 13 FP64 emulation are disabled before importing CuPy. There is no complex GEMM
-or 3M in the checker. cuSOLVER eigenvalues, Cholesky factors and triangular solutions are
-untrusted complex128 witnesses. Ordinary elementwise operations and reductions must use
+TF32 and CUDA 13 FP64 emulation are disabled before importing CuPy. Complex GEMM is used only
+for untrusted Cholesky witness generation and its arithmetic probe, never for a proof product.
+The witness uses panel POTRF, TRSM and ZGEMM in one Fortran-order allocation, with queried panel
+workspace capped at 128 MiB. An untrusted inverse subspace iteration supplies the shift estimate;
+there is no dense GPU eigensolve. The GPU backoff scale is an untrusted infinity norm, so a given
+relative backoff need not denote the same lam as on CPU. Only residual verification accepts Q.
+cuSOLVER eigenvalues of the tiny Ritz matrix and triangular solutions are also untrusted.
+Ordinary elementwise operations and reductions must use
 binary64 round-to-nearest with gradual underflow. CUDA hypot's documented 2-ulp error does not
 meet the CPU assumption: GPU bound moduli instead use directed-up double intrinsics in
 a * sqrt(1 + (b/a)^2), a = max(|Re|, |Im|). These are upper bounds, so the existing allowances
@@ -55,13 +72,24 @@ inputs AND results, reductions and outward moduli. It runs square products at n 
 the largest and excited production block sizes. Passing probes is necessary, not an exhaustive
 proof of the CUDA/library contracts. Versions, math-mode readback and sizes are recorded.
 --probe-gpu runs only this gate; --selftest-gpu also runs the analytic/reference tests and a
-CPU/GPU lmax=8, nrad=16 comparison. Both are pod jobs, not lightweight local checks.
+CPU/GPU lmax=8, nrad=32 comparison. Both are pod jobs, not lightweight local checks.
 
-Only one block is resident on the GPU. Reusable real packing/product buffers and the CuPy pool
-serve successive products; dead assembly/residual matrices are released before the next phase.
-The conservative plan is 32 real n-by-n arrays plus 8 GiB solver/runtime allowance and 128 MiB
-for small block inputs: about 47.6 GB at n=12320. The pool is capped at the array budget; phase records
-include its sampled reserved high-water mark. Actual library scratch is version dependent.
+Only one block is resident on the GPU. Assembly retains V/eV, then overwrites them with Q~/eQ
+using pairs of tiles. Verification retains Q~, eQ, and the Cholesky witness L (2.5 complex arrays).
+Residual products use two block rows of L: their inner dimension remains n, with gamma_{n+2}
+and gamma_n, even though each result is only TILE by TILE. Each shifted H tile is reconstructed;
+its diagonal rounding is bounded separately. Squared tile Frobenius bounds are summed exactly
+as Fractions and their square root rounded up. quad_upper tiles Qx, |Q| |x| and eQ |x|, retaining
+the original n-dependent gammas. Neither phase forms a full |Q|, |L|, L^H, residual or residual
+error matrix.
+
+memory_plan includes compact inputs, packing/expression tiles, panel work and an 8 GiB runtime
+allowance. The square arithmetic gate is the peak (three complex arrays plus tiles): 38.674 GB
+at n=24640, 75.162 GB at n=36864, and 77.003 GB for the latter model's m=0 block, n=37376.
+--dry-plan prints every phase without building blocks, probing arithmetic or importing CuPy.
+Before any device blocks/probes, free memory must cover the plan; the array pool is capped.
+Phase records include its sampled reserved high-water mark. Actual library scratch is version
+dependent; CUDA allocation failure refuses the run rather than emitting a certificate.
 
 Near the PSD wall mu is tiny and the residual term ||r - Qx||^2 / mu dominates, so the point is
 first moved off the wall along the anchor direction (l2 += t / gamma on the diagonal weights adds
@@ -99,6 +127,91 @@ SAFE = 2.0
 TINY = 2.0**-1000          # absolute slack per entry for underflow in products
 RUN_DIR = os.environ.get("RUN_DIR", ".")
 T0 = time.time()
+TILE = 256
+PANEL = 1024
+RUNTIME_BYTES = 8 * 1024**3
+SMALL_BYTES = 128 * 1024**2
+
+
+def memory_plan(lmax, nrad, na=12, nr=None):
+    """Device bytes, including the arithmetic gate; no block construction or CUDA import.
+    Dense units are real binary64 arrays. Certificate phases retain at most Q, eQ, L
+    (5 units); the square ZGEMM probe retains A, B, C (6 units). Tile allowances cover
+    packing, products, bounds and expression temporaries, including a replacement buffer.
+    The runtime allowance is separate from the capped array pool; panel POTRF workspace
+    is capped at SMALL_BYTES and included in every phase's small-array allowance.
+    """
+    nr = nrad if nr is None else nr
+    if min(lmax, nrad, na, nr) < 1:
+        raise ValueError("positive lmax, nrad, na and nr required")
+    plans = []
+    for m, n in ((0, (3 * lmax + 1) * nrad), (1, 3 * lmax * nrad)):
+        if (n * n + 2) * U * 2.0**20 >= 1:
+            raise ValueError("block too large for the SAFE factor")
+        k, t = 3 * nrad, min(TILE, n)
+        # Compact U blocks, overlaps, PE and vectors. No dense device U.
+        inputs = 16 * ((9 * lmax + (m == 0)) * nrad**2 + na * (n // nrad)**2
+                       + na * nr * n + 8 * n)
+        phases = {
+            "assembly": 24 * n*n + 192 * n*k + 64 * k*k + inputs + SMALL_BYTES,
+            "symmetrize": 24 * n*n + 256 * t*t + inputs + SMALL_BYTES,
+            "cholesky_estimate": 40 * n*n + 64 * n*PANEL + inputs + SMALL_BYTES,
+            "residual": 40 * n*n + 128 * n*t + 256 * t*t + inputs + SMALL_BYTES,
+            "quad": 40 * n*n + 128 * n*t + inputs + SMALL_BYTES,
+            "arithmetic_gate": 48 * n*n + 128 * n*t + SMALL_BYTES,
+        }
+        budget = max(phases.values())
+        plans.append({"m": m, "n": n, "phase_array_bytes": phases,
+                      "array_budget_bytes": budget, "planned_peak_bytes": budget + RUNTIME_BYTES})
+    budget = max(p["array_budget_bytes"] for p in plans)
+    return {"lmax": lmax, "nrad": nrad, "na": na, "nr": nr, "n_max": plans[0]["n"],
+            "tile": TILE, "cholesky_panel": PANEL, "blocks": plans,
+            "array_budget_bytes": budget, "solver_runtime_allowance_bytes": RUNTIME_BYTES,
+            "planned_peak_bytes": budget + RUNTIME_BYTES,
+            "planned_peak_GB": (budget + RUNTIME_BYTES) / 1e9,
+            "planned_peak_GiB": (budget + RUNTIME_BYTES) / 1024**3}
+
+
+def check_gpu_memory(ops, plan):
+    ops.clear()
+    free, total = ops.xp.cuda.runtime.memGetInfo()
+    emit({"case": "cert-gpu-memory-plan", **plan, "free_bytes": free, "total_bytes": total})
+    if free < plan["planned_peak_bytes"]:
+        raise SystemExit("GPU free memory is below the conservative peak plan")
+    ops.xp.get_default_memory_pool().set_limit(size=plan["array_budget_bytes"])
+
+
+def block_slices(blk, nrad):
+    """l-block partition, including the scalar analytic test's explicit one-block layout."""
+    n = len(blk["U"])
+    first = nrad if blk["m"] == 0 else 0
+    sizes = blk.get("l_sizes", ([first] if first else []) + [3 * nrad] * ((n - first) // (3 * nrad)))
+    if not sizes or min(sizes) <= 0 or sum(sizes) != n or any(k % nrad for k in sizes):
+        raise ValueError("U shape does not match the l-block partition")
+    edges = np.cumsum([0, *sizes])
+    return [(int(s), int(e)) for s, e in zip(edges[:-1], edges[1:])]
+
+
+def structured_blocks(blk, nrad):
+    """Check ALL off-block entries exactly on CPU before discarding them. No dense copy."""
+    Um = blk["U"]
+    spans = block_slices(blk, nrad)
+    for s, e in spans:
+        if np.any(Um[s:e, :s]) or np.any(Um[s:e, e:]):
+            raise ValueError("U is not block diagonal in l")
+    return spans, [Um[s:e, s:e] for s, e in spans]
+
+
+def check_structure(blk, spans, n):
+    """Refuse a block whose stored shapes disagree with the radial grid: the structured
+    products must cover every column of the n x n matrix they assemble."""
+    O = blk["O"]
+    n_blk = blk["n"] if "n" in blk else len(blk["U"])
+    if O.ndim != 3 or O.shape[1] != O.shape[2] or n_blk != n:
+        raise ValueError(f"block shape {n_blk} disagrees with the radial grid ({n})")
+    ends = [0] + [e for _, e in spans]
+    if any(s != prev for (s, _), prev in zip(spans, ends[:-1])) or ends[-1] != n:
+        raise ValueError("structured spans do not cover the block")
 
 
 class Arithmetic:
@@ -167,6 +280,9 @@ class Arithmetic:
     def buffer(self, name, shape):
         a = self.scratch.get(name)
         if a is None or a.shape != shape:
+            # Do not retain the previous shape while allocating its replacement.
+            self.scratch.pop(name, None)
+            del a
             a = self.xp.empty(shape, dtype=self.xp.float64)
             self.scratch[name] = a
         return a
@@ -228,11 +344,53 @@ class Arithmetic:
         with self.cx.errstate(linalg="raise"):
             return self.xp.linalg.eigvalsh(Q)
 
-    def cholesky(self, Q):
+    def cholesky(self, Q, shift=0.0):
         if self.device == "cpu":
+            if shift:
+                raise ValueError("the CPU witness takes an already shifted matrix")
             return np.linalg.cholesky(Q)
-        with self.cx.errstate(linalg="raise"):
-            return self.xp.linalg.cholesky(Q)
+        # Untrusted blocked POTRF/TRSM/ZGEMM witness. Only one full factor allocation,
+        # already Fortran ordered for solves. Never ask cuSOLVER for an n-by-n workspace.
+        # Typed API signatures: cupy_backends/cuda/libs/{cublas,cusolver}.pxd.
+        from cupy_backends.cuda.libs import cusolver
+        cp, cb, n = self.xp, self.cb, len(Q)
+        self.clear()
+        L = cp.array(Q, order="F", copy=True)
+        ii = cp.arange(n)
+        L[ii, ii] -= shift
+        handle = cp.cuda.device.get_cusolver_handle()
+        info = cp.empty(1, dtype=cp.int32)
+        one = np.array(1.0, dtype=np.complex128)
+        minus = np.array(-1.0, dtype=np.complex128)
+        for s in range(0, n, PANEL):
+            e = min(s + PANEL, n)
+            k = e - s
+            diag = L[s:e, s:e]
+            size = cusolver.zpotrf_bufferSize(handle, cb.CUBLAS_FILL_MODE_LOWER, k, diag.data.ptr, n)
+            if size * 16 > SMALL_BYTES:
+                raise ArithmeticError("panel POTRF workspace exceeds memory plan")
+            work = cp.empty(size, dtype=cp.complex128)
+            cusolver.zpotrf(handle, cb.CUBLAS_FILL_MODE_LOWER, k, diag.data.ptr, n,
+                           work.data.ptr, size, info.data.ptr)
+            self.sync()
+            code = int(info[0])
+            del work
+            if code:
+                raise np.linalg.LinAlgError(f"panel POTRF info={code}, offset={s}")
+            if e < n:
+                panel, tail = L[e:, s:e], L[e:, e:]
+                self.native()
+                cb.ztrsm(self.handle, cb.CUBLAS_SIDE_RIGHT, cb.CUBLAS_FILL_MODE_LOWER,
+                         cb.CUBLAS_OP_C, cb.CUBLAS_DIAG_NON_UNIT, n - e, k,
+                         one.ctypes.data, diag.data.ptr, n, panel.data.ptr, n)
+                cb.zgemm(self.handle, cb.CUBLAS_OP_N, cb.CUBLAS_OP_C, n - e, n - e, k,
+                         minus.ctypes.data, panel.data.ptr, n, panel.data.ptr, n,
+                         one.ctypes.data, tail.data.ptr, n)
+            # Make the witness literally lower triangular, with only panel-size temporaries.
+            L[:s, s:e] = 0
+            diag[...] = cp.tril(diag)
+        self.sync()
+        return L
 
     def solve(self, L, r):
         if self.device == "cpu":
@@ -245,7 +403,14 @@ class Arithmetic:
     def block(self, blk):
         if self.device == "cpu":
             return blk
-        return {k: self.xp.asarray(v) if isinstance(v, np.ndarray) else v for k, v in blk.items()}
+        n = len(blk["U"])
+        nrad, rem = divmod(n, blk["O"].shape[1])
+        if rem or not nrad:
+            raise ValueError("U and O shapes disagree")
+        spans, blocks = structured_blocks(blk, nrad)
+        out = {k: self.xp.asarray(v) if isinstance(v, np.ndarray) else v for k, v in blk.items() if k != "U"}
+        out.update(n=n, spans=spans, U_blocks=[self.xp.asarray(v) for v in blocks])
+        return out
 
 
 CPU = Arithmetic()
@@ -375,16 +540,6 @@ def check_environment_gpu(ops, sizes):
     sizes = sorted(set([512, *map(int, sizes)]))
     if sizes[0] < 1:
         raise ValueError("probe sizes must be positive")
-    nmax = max(sizes)
-    array_budget = 32 * 8 * nmax**2 + 128 * 1024**2
-    planned = array_budget + 8 * 1024**3
-    free, total = cp.cuda.runtime.memGetInfo()
-    emit({"case": "cert-gpu-memory-plan", "n_max": nmax, "array_budget_bytes": array_budget,
-          "solver_runtime_allowance_bytes": 8 * 1024**3, "planned_peak_bytes": planned,
-          "free_bytes": free, "total_bytes": total})
-    if free < planned:
-        raise SystemExit("GPU free memory is below the conservative peak plan")
-    cp.get_default_memory_pool().set_limit(size=array_budget)
     x = cp.asarray([1.0, 1.0, -1.0, -1.0])
     y = cp.asarray([U, U * (1 + 2 * U), -U, -U * (1 + 2 * U)])
     expected = cp.asarray([1.0, math.nextafter(1.0, math.inf), -1.0, math.nextafter(-1.0, -math.inf)])
@@ -404,23 +559,26 @@ def check_environment_gpu(ops, sizes):
     for n in sizes:
         t = time.perf_counter()
         checks = {}
-        idx = cp.arange(n, dtype=cp.uint64)
-        # Full binary64 mantissas, with normal and subnormal rows; exact identity products
-        # detect both input flushing and unintended precision conversion.
-        bits = (idx[:, None] * cp.uint64(6364136223846793005) + idx[None, :] * cp.uint64(1442695040888963407))
-        R = 1.0 + (bits & cp.uint64(2**52 - 1)).astype(cp.float64) * 2.0**-52
-        del bits, idx
-        R[::4] = 2.0**-1070
-        R[1::4] = 2.0**-1022
-        R[2::4] *= -1
-        I = cp.eye(n, dtype=cp.float64)
         for complex_product in (False, True):
             tag = "zgemm" if complex_product else "dgemm"
+            dtype = cp.complex128 if complex_product else cp.float64
+            A = cp.empty((n, n), dtype=dtype)
+            B = cp.eye(n, dtype=dtype)
+            C = cp.empty_like(A)
+            idx = cp.arange(n, dtype=cp.uint64)
+            # Full binary64 mantissas. Tile initialization and comparisons so only the
+            # three square probe operands survive, even at n=37376.
+            for s in range(0, n, TILE):
+                bits = (idx[s:s + TILE, None] * cp.uint64(6364136223846793005)
+                        + idx[None, :] * cp.uint64(1442695040888963407))
+                A.real[s:s + TILE] = 1.0 + (bits & cp.uint64(2**52 - 1)).astype(cp.float64) * 2.0**-52
+            del bits, idx
+            A.real[::4] = 2.0**-1070
+            A.real[1::4] = 2.0**-1022
+            A.real[2::4] *= -1
             if complex_product:
-                A = R.astype(cp.complex128)
-                A.imag = -R
-                B = I.astype(cp.complex128)
-                C = cp.empty_like(A)
+                for s in range(0, n, TILE):
+                    A.imag[s:s + TILE] = -A.real[s:s + TILE]
                 alpha, zero = np.array(1.0, dtype=np.complex128), np.array(0.0, dtype=np.complex128)
 
                 def gemm():
@@ -429,21 +587,22 @@ def check_environment_gpu(ops, sizes):
                               alpha.ctypes.data, B.data.ptr, n, A.data.ptr, n,
                               zero.ctypes.data, C.data.ptr, n)
             else:
-                A, B, C = R.copy(), I.copy(), cp.empty_like(R)
-
                 def gemm():
                     ops.dot(A, B, out=C)
 
             gemm()
-            checks[tag + "_identity_and_subnormal_input"] = bool(cp.all(C == A))
+            checks[tag + "_identity_and_subnormal_input"] = all(
+                bool(cp.all(C[s:s + TILE] == A[s:s + TILE])) for s in range(0, n, TILE))
             if complex_product:
-                packed = ops.dot(A.real.T, B.real)
-                checks["dgemm_packed_transpose_identity"] = bool(cp.all(packed == A.real.T))
+                packed = ops.dot(A.real[:TILE].T, B.real[:TILE, :TILE])
+                checks["dgemm_packed_transpose_identity"] = bool(cp.all(packed == A.real[:TILE].T))
                 del packed
+                ops.clear()
             A.fill(2.0**-1022 * (1 + 1j) if complex_product else 2.0**-1022)
             B *= 0.5
             gemm()
-            checks[tag + "_subnormal_output"] = bool(cp.all(C == A * 0.5))
+            checks[tag + "_subnormal_output"] = all(
+                bool(cp.all(C[s:s + TILE] == A[s:s + TILE] * 0.5)) for s in range(0, n, TILE))
             A.fill(0)
             B.fill(0)
             vals = cp.asarray([1.0, 1.0, -1.0, -1.0])
@@ -455,11 +614,16 @@ def check_environment_gpu(ops, sizes):
             B[:2, :] = 1
             gemm()
             expect = cp.asarray([1.0, math.nextafter(1.0, math.inf), -1.0, math.nextafter(-1.0, -math.inf)])[rows, None]
-            checks[tag + "_round_to_nearest"] = bool(cp.all(C.real == expect))
+            checks[tag + "_round_to_nearest"] = all(
+                bool(cp.all(C.real[s:s + TILE] == expect[s:s + TILE])) for s in range(0, n, TILE))
             if complex_product:
-                checks[tag + "_round_to_nearest"] &= bool(cp.all(C.imag == expect))
+                checks[tag + "_round_to_nearest"] &= all(
+                    bool(cp.all(C.imag[s:s + TILE] == expect[s:s + TILE])) for s in range(0, n, TILE))
             del A, B, C, vals, incs, rows, expect
+            ops.clear()
         checks.update(probe_dgemm_wide(ops, n))
+        ops.clear()
+        R = cp.empty((n, n), dtype=cp.float64)
         R.fill(1)
         checks["reduction_exact"] = float(ops.squares(R)) == float(n * n)
         R.fill(2.0**-530)
@@ -468,7 +632,7 @@ def check_environment_gpu(ops, sizes):
         rec = {"case": "cert-gpu-probe", "n": n, **checks, "seconds": time.perf_counter() - t}
         emit(rec)
         probes.update({f"n{n}_{k}": v for k, v in checks.items()})
-        del R, I
+        del R
         ops.clear()
     ops.native()
     props = cp.cuda.runtime.getDeviceProperties(cp.cuda.Device().id)
@@ -548,20 +712,21 @@ def cmatmul(A, B, ops=CPU):
 
 
 def build_instance(R, d, chi, lmax, nrad, be, weights, rzones, lsrc, orient="tangential", objective="radiative",
-                   stream=False):
+                   stream=False, band_smooth=0.0):
     """The stored data of sphere_zones.main for these settings, as plain arrays. With stream, the
     blocks are left out and inst["block"](m) builds one on demand."""
     edges = np.linspace(0.0, R, nrad + 1)
     bands = list(zip(be[:-1], be[1:]))
+    sz.validate_band_smooth(bands, band_smooth)
     nb = len(bands)
     rz = np.arange(nrad) if rzones == "cell" else (np.arange(nrad) * int(rzones)) // nrad
 
     def block(m):
         Um, E, g, mult = sz.block(m, lmax, edges, R, d, chi, orient)
-        O = np.stack(sz.overlaps_tensor(m, lmax, bands, weights)[1])
+        O = np.stack(sz.overlaps_tensor(m, lmax, bands, weights, band_smooth=band_smooth)[1])
         PE = None
         if mult:
-            PE = sz.zone_sources(sz.overlaps_rect(m, lmax, lsrc, bands, weights),
+            PE = sz.zone_sources(sz.overlaps_rect(m, lmax, lsrc, bands, weights, band_smooth=band_smooth),
                                  sz.source_vec(m, lsrc, edges, R, d, orient), rz)
         fl = sz.sb._flush
         return {"m": m, "U": fl(Um), "O": fl(O), "g": fl(g), "mult": mult, "PE": None if PE is None else fl(PE)}
@@ -606,8 +771,96 @@ def instance_sha(inst):
 # Verified pieces
 
 
+def structured_products(blk, coef, rz, nr, ops=CPU):
+    """Yield (s,e,W[:,s:e],eW[:,s:e]); no full L, |L|, eL, W or eW.
+    Check the exact l-block zeros before using U. For k=e-s, every real product in
+    L[:,s:e] U[s:e,s:e], |L[:,s:e]| |U[s:e,s:e]| and eL |U| has inner dimension k.
+    Hence gamma_{k+2}, gamma_k replace gamma_{N+2}, gamma_N of dense assembly.
+    eL retains TINY even at structural cell zeros; it is not silently dropped.
+    CPU use is for small proof tests; production CPU assemble keeps its old arithmetic.
+    """
+    xp, O, nrad = ops.xp, blk["O"], len(rz)
+    na, A = O.shape[:2]
+    n = A * nrad
+    if "U_blocks" in blk:
+        spans, blocks = blk["spans"], blk["U_blocks"]
+    else:
+        spans, blocks = structured_blocks(blk, nrad)
+    check_structure(blk, spans, n)
+    onehot = np.stack([rz == k for k in range(nr)]).astype(float)
+    assert np.all(onehot.sum(axis=0) == 1), "radial zones must partition the cells"
+    wcell = ops.dot(xp.asarray(coef).reshape(na, nr), xp.asarray(onehot))
+    idx = xp.arange(nrad)
+    for (s, e), Um in zip(spans, blocks):
+        k, C = e - s, (e - s) // nrad
+        Lc = xp.zeros((n, k), dtype=xp.complex128)
+        aL = xp.zeros((n, k), dtype=xp.float64)
+        # Compact cell diagonals, accumulated in the same b order as the dense formula.
+        T = xp.zeros((nrad, A, C), dtype=xp.complex128)
+        aT = xp.zeros((nrad, A, C), dtype=xp.float64)
+        for b in range(na):
+            ob = O[b, :, s // nrad:e // nrad]
+            T += ob[None, :, :] * wcell[b, :, None, None]
+            aT += ops.abs(ob)[None, :, :] * xp.abs(wcell[b, :, None, None])
+        Lc.reshape(A, nrad, C, nrad)[:, idx, :, idx] = T
+        aL.reshape(A, nrad, C, nrad)[:, idx, :, idx] = aT
+        del T, aT
+        eL = SAFE * (2 * gam(na + 2) * aL + TINY)
+        del aL
+        W, aW = cmatmul(Lc, Um, ops)
+        del Lc
+        eW = SAFE * (2 * gam(k + 2) * aW * (1 + gam(k))
+                     + ops.dot(eL, ops.abs(Um)) * (1 + gam(k)) + TINY)
+        del eL, aW
+        yield s, e, W, eW
+        del W, eW
+
+
+def assemble_structured(blk, l1, l2, beta, rz, nr, ops=CPU):
+    """GPU assembly, also callable on tiny CPU fixtures. Store V=W1-iW2 and its bound,
+    then overwrite with Q=beta I-(V+V^H)/2 and eQ using disjoint pairs of tiles.
+    Each V addition has modulus error <=2u|V~|; the symmetrization/diagonal addition
+    has error <=4u ( (|V_ij|+|V_ji|)/2 + |beta| delta_ij ), with SAFE and TINY.
+    """
+    xp, n = ops.xp, blk["O"].shape[1] * len(rz)
+    V = xp.empty((n, n), dtype=xp.complex128)
+    E = xp.empty((n, n), dtype=xp.float64)
+    for part, coef in enumerate((l1, l2)):
+        for s, e, W, eW in structured_products(blk, coef, rz, nr, ops):
+            if part == 0:
+                V[:, s:e], E[:, s:e] = W, eW
+            else:
+                V.real[:, s:e] += W.imag
+                V.imag[:, s:e] -= W.real
+                E[:, s:e] = SAFE * (E[:, s:e] + eW + 2 * U * ops.abs(V[:, s:e]) + TINY)
+            del W, eW
+        ops.clear()
+    for s in range(0, n, TILE):
+        i = slice(s, min(s + TILE, n))
+        for t in range(0, s + 1, TILE):
+            j = slice(t, min(t + TILE, n))
+            a, b = V[i, j].copy(), V[j, i].conj().T.copy()
+            q = -0.5 * (a + b)
+            mag = 0.5 * (ops.abs(a) + ops.abs(b))
+            if s == t:
+                ii = xp.arange(len(q))
+                q[ii, ii] += beta
+                mag[ii, ii] += abs(beta)
+            eq = SAFE * (0.5 * (E[i, j] + E[j, i].T) + 4 * U * mag + TINY)
+            V[i, j], E[i, j] = q, eq
+            if s != t:
+                V[j, i], E[j, i] = q.conj().T, eq.T
+    ops.clear()
+    return V, E
+
+
 def assemble(blk, l1, l2, beta, rz, nr, ops=CPU):
-    """(Q~, eQ): Q~ exactly Hermitian, |Q~ - Q| <= eQ entrywise (modulus)."""
+    """(Q~, eQ): Q~ exactly Hermitian, |Q~ - Q| <= eQ entrywise (modulus).
+    GPU uses l-block products and gamma for their actual inner dimension; CPU retains
+    the original dense expression and summation order for bit-identical regressions.
+    """
+    if ops.device == "gpu":
+        return assemble_structured(blk, l1, l2, beta, rz, nr, ops)
     xp = ops.xp
     O, Um = blk["O"], blk["U"]
     na, A = O.shape[0], O.shape[1]
@@ -656,6 +909,8 @@ def assemble(blk, l1, l2, beta, rz, nr, ops=CPU):
 def lambda_min_lower(Q, eQ, shift_frac=0.5, witness_noise=0.0, ops=CPU, times=None):
     """(mu, info): a proven lower bound on lambda_min of the exact Q, given |Q~ - Q| <= eQ.
     witness_noise > 0 corrupts the Cholesky witness (self-test only)."""
+    if ops.device == "gpu":
+        return lambda_min_lower_tiled(Q, eQ, shift_frac, witness_noise, ops, times)
     xp = ops.xp
     times = phase_times() if times is None else times
     n = len(Q)
@@ -716,6 +971,128 @@ def lambda_min_lower(Q, eQ, shift_frac=0.5, witness_noise=0.0, ops=CPU, times=No
     return best
 
 
+def tiled_product(A, x, ops=CPU):
+    """Checked matrix-vector/thin-matrix product without a full-size packing buffer."""
+    xp = ops.xp
+    y = xp.empty((len(A), *x.shape[1:]), dtype=xp.complex128)
+    for s in range(0, len(A), TILE):
+        y[s:s + TILE] = ops.product(A[s:s + TILE], x)
+    return y
+
+
+def matrix_scale(Q, ops=CPU):
+    """Untrusted infinity-norm scale, tiled to avoid a dense |Q|."""
+    return max(float(ops.abs(Q[s:s + TILE]).sum(axis=1).max()) for s in range(0, len(Q), TILE))
+
+
+def minimum_estimate(Q, scale, ops=CPU):
+    """Untrusted inverse subspace iteration. Neither convergence nor an accurate factor is
+    assumed by the certificate; only the subsequently bounded residual can accept a shift.
+    A failed unshifted factor gives a negative fallback estimate, never a dense eigensolve.
+    """
+    xp, n = ops.xp, len(Q)
+    try:
+        L = ops.cholesky(Q)
+    except np.linalg.LinAlgError:
+        return -1e-14 * scale
+    X = xp.asarray(np.random.default_rng(5).standard_normal((n, min(8, n))) + 0j)
+    for _ in range(60):
+        X = ops.solve(L, X)
+        X, _ = xp.linalg.qr(X)
+    del L
+    ops.clear()
+    Y = tiled_product(Q, X, ops)
+    T = ops.product(X.conj().T, Y)
+    est = float(ops.eigvalsh((T + T.conj().T) * 0.5)[0])
+    del X, Y, T
+    ops.clear()
+    return est
+
+
+def residual_norm_tiled(Q, L, shift, ops=CPU):
+    """||LL^H-fl(Q~-shift I)||_F upper bound, from t-by-t residual tiles.
+    Products of block rows of L have inner dimension n, NOT t: retain gamma_{n+2}
+    and gamma_n. Reconstruct each shifted diagonal with the same subtraction as POTRF.
+    Sum squared tile-norm upper bounds as exact Fractions, then round the root upward.
+    No dense conjugate of L, |L|, residual, or componentwise residual bound is formed.
+    """
+    xp, n = ops.xp, len(Q)
+    squared = Fraction(0)
+    for s in range(0, n, TILE):
+        i = slice(s, min(s + TILE, n))
+        for t in range(0, n, TILE):
+            j = slice(t, min(t + TILE, n))
+            B = L[j].conj().T
+            D, aLL = cmatmul(L[i], B, ops)
+            del B
+            H = Q[i, j].copy()
+            if s == t:
+                ii = xp.arange(len(H))
+                H[ii, ii] -= shift
+            D -= H
+            aD = ops.abs(D)
+            eD = 2 * gam(n + 2) * aLL * (1 + gam(n)) + 2 * U * aD + TINY
+            norm = fnorm_up(aD + SAFE * eD, ops)
+            if not math.isfinite(norm):
+                return math.inf
+            squared += Fraction(norm)**2
+            del H, D, aLL, aD, eD
+    ops.clear()
+    return up(math.sqrt(up(float(squared))))
+
+
+def lambda_min_lower_tiled(Q, eQ, shift_frac=0.5, witness_noise=0.0, ops=CPU, times=None):
+    """Same shifted-witness proof as lambda_min_lower, with bounded GPU storage."""
+    xp, n = ops.xp, len(Q)
+    times = phase_times() if times is None else times
+    with phase(ops, times, "eigen_estimate"):
+        scale = matrix_scale(Q, ops)
+        est = minimum_estimate(Q, scale, ops)
+    with phase(ops, times, "residual"):
+        eq_norm = fnorm_up(eQ, ops)
+    if not all(math.isfinite(v) for v in (est, scale, eq_norm)):
+        return -math.inf, {"estimate": est, "scale": scale, "status": "non-finite eigen estimate or assembly norm"}
+    best, seen, attempts = None, set(), 0
+    # Smaller positive shifts can rescue an overestimated minimum; no heuristic accepts Q.
+    for frac in (shift_frac, 0.25, 0.125, 0.9, 0.99, 0.0, -1.0):
+        s = frac * est if est > 0 else est - abs(est) - 1e-14 * scale
+        if s in seen:
+            continue
+        seen.add(s)
+        attempts += 1
+        with phase(ops, times, "cholesky"):
+            try:
+                L = ops.cholesky(Q, shift=s)
+            except np.linalg.LinAlgError:
+                continue
+            if witness_noise:
+                rng = np.random.default_rng(7)
+                for i in range(0, n, TILE):
+                    L[i:i + TILE] *= 1 + witness_noise * xp.asarray(rng.standard_normal(L[i:i + TILE].shape))
+            finite = all(bool(xp.all(xp.isfinite(L[i:i + TILE]))) for i in range(0, n, TILE))
+        if not finite:
+            del L
+            continue
+        with phase(ops, times, "residual"):
+            dnorm = residual_norm_tiled(Q, L, s, ops)
+            shift_err = up(SAFE * U * float(ops.abs(xp.diag(Q) - s).max()))
+            del L
+            ops.clear()
+        if not all(math.isfinite(v) for v in (s, dnorm, eq_norm, shift_err)):
+            continue
+        mu = math.nextafter(float(Fraction(s) - Fraction(dnorm) - Fraction(eq_norm) - Fraction(shift_err)), -math.inf)
+        if best is None or mu > best[0]:
+            best = (mu, {"estimate": est, "scale": scale, "shift": s, "residual_norm": dnorm,
+                         "assembly_norm": eq_norm, "relative_estimate": est / scale if scale else 0.0,
+                         "estimate_method": "inverse subspace iteration", "scale_method": "infinity norm"})
+        if mu > 0:
+            break
+    if best is None:
+        return -math.inf, {"estimate": est, "scale": scale, "status": "no Cholesky witness", "attempts": attempts}
+    best[1]["attempts"] = attempts
+    return best
+
+
 def rhs(blk, l1, l2, rho0, ops=CPU):
     """(r~, er): |r~ - r| <= er entrywise (modulus)."""
     xp = ops.xp
@@ -742,14 +1119,24 @@ def quad_upper(Q, eQ, r, er, mu, x=None, ops=CPU):
         L = ops.xp.asfortranarray(ops.cholesky(Q))
         x = ops.solve(L, r)
         for _ in range(2):
-            x = x + ops.solve(L, r - (Q @ x if ops.device == "cpu" else ops.product(Q, x)))
+            x = x + ops.solve(L, r - (Q @ x if ops.device == "cpu" else tiled_product(Q, x, ops)))
         del L
     ax = ops.abs(x)
-    aQ = ops.abs(Q)
     # y~ = fl(Q~ x); |y~ - Q x| <= ey.
-    y = ops.product(Q, x)
-    ey = SAFE * (2 * gam(2 * n + 2) * ops.dot(aQ, ax) * (1 + gam(n)) + ops.dot(eQ, ax) * (1 + gam(n)) + TINY)
-    del aQ
+    if ops.device == "cpu":
+        aQ = ops.abs(Q)
+        y = ops.product(Q, x)
+        ey = SAFE * (2 * gam(2 * n + 2) * ops.dot(aQ, ax) * (1 + gam(n)) + ops.dot(eQ, ax) * (1 + gam(n)) + TINY)
+        del aQ
+    else:
+        ops.clear()
+        y = tiled_product(Q, x, ops)
+        ey = ops.xp.empty(n, dtype=ops.xp.float64)
+        for s in range(0, n, TILE):
+            i = slice(s, min(s + TILE, n))
+            ey[i] = SAFE * (2 * gam(2 * n + 2) * ops.dot(ops.abs(Q[i]), ax) * (1 + gam(n))
+                            + ops.dot(eQ[i], ax) * (1 + gam(n)) + TINY)
+        ops.clear()
     # a = Re(r^H x)
     a = float(ops.dot(r.real, x.real) + ops.dot(r.imag, x.imag))
     ea = SAFE * (gam(2 * n + 2) * float(ops.dot(ops.abs(r), ax)) + float(ops.dot(er, ax)) * (1 + gam(n)) + TINY)
@@ -796,7 +1183,7 @@ def certify_block(inst, blk, l1, l2, log=None, ops=CPU, witness_noise=0.0):
     xp = ops.xp
     if ops.device == "gpu":
         ops.pool_peak = xp.get_default_memory_pool().total_bytes()
-    rec = {"m": blk["m"], "n": len(blk["U"]), "device": ops.device}
+    rec = {"m": blk["m"], "n": blk["n"] if ops.device == "gpu" else len(blk["U"]), "device": ops.device}
     ok, ub, raw = False, None, None
     try:
         with phase(ops, times, "assembly"), np.errstate(over="ignore", invalid="ignore"):
@@ -926,12 +1313,16 @@ def certify_backoffs(inst, lam0, backoffs, screen=False, log=None, ops=CPU):
         if not (bool(ops.xp.all(ops.xp.isfinite(Q))) and bool(ops.xp.all(ops.xp.isfinite(eQ)))):
             raise ArithmeticError("non-finite backoff scale assembly")
     with phase(ops, times, "eigen_estimate"):
-        qscale = float(ops.xp.abs(ops.eigvalsh(Q)).max())
+        qscale = (float(ops.xp.abs(ops.eigvalsh(Q)).max()) if ops.device == "cpu" else matrix_scale(Q, ops))
     del Q, eQ
+    if ops.device == "gpu":
+        ops.clear()
     if not math.isfinite(qscale) or qscale <= 0:
         raise ArithmeticError("invalid backoff scale")
     if log:
-        log({"case": "cert-backoff-scale", "m": 1, "qscale": qscale, "phase_seconds": times})
+        log({"case": "cert-backoff-scale", "m": 1, "qscale": qscale,
+             "qscale_method": "max |eigenvalue|" if ops.device == "cpu" else "infinity norm",
+             "phase_seconds": times})
     lams = [lam0 + tb * qscale * anchor_dir(inst) for tb in backoffs]
     metadata = {k: v for k, v in inst.items() if k != "blocks"}
     metadata["ms"] = source.ms
@@ -1076,9 +1467,9 @@ def exact_reference(inst, lam, dps=60):
 def scalar_instance(beta, g, rho0, PE=0.0):
     """A two-block instance with 1x1 blocks and U = O = 0: Q = beta, r = -conj(g)/(2 rho0) - l PE."""
     z1, z3 = np.zeros((1, 1), dtype=np.complex128), np.zeros((1, 1, 1), dtype=np.complex128)
-    blocks = [{"m": 0, "U": z1, "O": z3, "g": np.zeros(1, dtype=np.complex128), "mult": 0, "PE": None},
+    blocks = [{"m": 0, "U": z1, "O": z3, "g": np.zeros(1, dtype=np.complex128), "mult": 0, "PE": None, "l_sizes": [1]},
               {"m": 1, "U": z1, "O": z3, "g": np.array([g], dtype=np.complex128), "mult": 2,
-               "PE": np.array([[PE]], dtype=np.complex128)}]
+               "PE": np.array([[PE]], dtype=np.complex128), "l_sizes": [1]}]
     return {"blocks": blocks, "beta": beta, "rho0": rho0, "gamma": 1e-3, "rz": np.array([0]), "nr": 1,
             "na": 1, "diag_on": np.array([1.0])}
 
@@ -1240,6 +1631,22 @@ def selftest_gpu_products(ops):
     emit({"case": "cert-selftest-gpu-products", "pass": all(checks)})
     if not all(checks):
         raise SystemExit("GPU product/packing test failed")
+    # Cross a POTRF panel boundary; test the leading dimensions, conjugate TRSM,
+    # trailing update, zeroed upper triangle, and the tiled checked residual together.
+    n = PANEL + 5
+    X = rng.integers(-4, 5, (n, 3)).astype(np.complex128) / 64
+    X.imag = rng.integers(-4, 5, (n, 3)) / 64
+    Qh = 2 * np.eye(n) + X @ X.conj().T
+    Q = cp.asarray(Qh)
+    L = ops.cholesky(Q, shift=0.125)
+    bound = residual_norm_tiled(Q, L, 0.125, ops)
+    upper_zero = all(bool(cp.all(L[:s, s:min(s + PANEL, n)] == 0)) for s in range(PANEL, n, PANEL))
+    good = math.isfinite(bound) and bound < 1e-7 and upper_zero
+    emit({"case": "cert-selftest-gpu-panel-witness", "n": n, "residual_norm": bound, "pass": good})
+    del Q, L
+    ops.clear()
+    if not good:
+        raise SystemExit("GPU panel witness/residual test failed")
 
 
 # ---------------------------------------------------------------------------------------------
@@ -1250,6 +1657,7 @@ def main():
     ap.add_argument("--selftest", action="store_true")
     ap.add_argument("--selftest-gpu", action="store_true", help="pod-only GPU gate, reference tests and CPU/GPU comparison")
     ap.add_argument("--probe-gpu", action="store_true", help="pod-only arithmetic gate at requested lmax/nrad sizes")
+    ap.add_argument("--dry-plan", action="store_true", help="print GPU memory plan without CUDA, probes or block construction")
     ap.add_argument("--device", choices=["cpu", "gpu"], default="cpu")
     ap.add_argument("--screen", action="store_true", help="rank verified m=1 backoffs, then check all m at the best candidate")
     ap.add_argument("--R", type=float, default=0.3)
@@ -1259,6 +1667,8 @@ def main():
     ap.add_argument("--nrad", type=int, default=16)
     ap.add_argument("--bands", type=int, default=4)
     ap.add_argument("--band-edges-deg", type=float, nargs="*", default=None)
+    ap.add_argument("--band-smooth", type=float, default=0.0, metavar="EPS",
+                    help="C-infinity ramp half-width in radians (0: original sharp bands)")
     ap.add_argument("--rzones", default="cell")
     # Only diagonal weights: the omitted m < 0 blocks then repeat the m > 0 ones.
     ap.add_argument("--weights", default="diag", choices=["diag"])
@@ -1273,6 +1683,11 @@ def main():
     a = ap.parse_args()
     if a.lmax < 1 or a.nrad < 1 or a.bands < 1:
         ap.error("lmax, nrad and bands must be positive (m=1 must exist)")
+    nb = len(a.band_edges_deg) - 1 if a.band_edges_deg else a.bands
+    nr = a.nrad if a.rzones == "cell" else 1 + (a.nrad - 1) * int(a.rzones) // a.nrad
+    if a.dry_plan:
+        emit({"case": "cert-gpu-memory-plan", **memory_plan(a.lmax, a.nrad, 3 * nb, nr), "dry": True})
+        return
     if not a.backoff or not all(math.isfinite(t) for t in a.backoff):
         ap.error("backoff must contain finite values")
     if not (a.selftest or a.selftest_gpu or a.probe_gpu) and a.lam is None:
@@ -1281,6 +1696,7 @@ def main():
     emit({"case": "cert-environment", **env})
     ops = Arithmetic("gpu" if a.selftest_gpu or a.probe_gpu else a.device)
     if ops.device == "gpu":
+        check_gpu_memory(ops, memory_plan(a.lmax, a.nrad, 3 * nb, nr))
         check_environment_gpu(ops, [(3 * a.lmax + 1) * a.nrad, 3 * a.lmax * a.nrad])
     if a.selftest_gpu:
         selftest_gpu_products(ops)
@@ -1299,12 +1715,14 @@ def main():
         raise SystemExit("--save-instance needs the stored blocks; drop --stream")
     t = time.perf_counter()
     inst = build_instance(a.R, a.d, a.chi, a.lmax, a.nrad, be, a.weights, a.rzones, lsrc, a.orient, a.objective,
-                          stream=a.stream)
+                          stream=a.stream, band_smooth=a.band_smooth)
     lam0 = np.load(a.lam)
     meta = {"lam": a.lam, "lam_sha256": hashlib.sha256(lam0.tobytes()).hexdigest(), "R": a.R, "d": a.d,
             "chi": str(a.chi), "lmax": a.lmax, "nrad": a.nrad, "rzones": a.rzones,
             "bands_deg": [round(math.degrees(x), 3) for x in be], "weights": a.weights, "orient": a.orient,
             "objective": a.objective, "source_lmax": lsrc, "stream": a.stream, "device": ops.device, "screen": a.screen}
+    if a.band_smooth:
+        meta["band_smooth"] = a.band_smooth
     if not a.stream:
         sha = instance_sha(inst)
         arrays = {"beta": inst["beta"], "rho0": inst["rho0"], "gamma": inst["gamma"], "rz": inst["rz"]}
