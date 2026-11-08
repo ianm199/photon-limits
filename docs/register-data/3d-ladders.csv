@@ -1,0 +1,36 @@
+ladder,layout,optimizer,l_max,source_l_max,cells,value,status,passes_E34,passes_interface,note,source
+sqp-4band,4 bands diag weights,SQP,24,64,16,15.834058023491333,SUPERSEDED,yes,yes,by Newton and E34 optima on the same instance; still a valid bound on the finite model,research/3d/README.md:441; claim C16
+sqp-4band,4 bands diag weights,SQP,24,64,32,16.121196,SUPERSEDED,yes,yes,by 15.177499 and 15.181342 on the same instance,research/3d/README.md:635-637; claims C20 C21
+sqp-8band,8 bands diag weights,SQP,24,64,16,15.815265831277824,SUPERSEDED,untested,untested,by Newton optima,research/3d/README.md:442
+sqp-multiplier-16.49,4 bands diag weights,fixed 128-cell SQP multiplier,24,,32,16.3483,SUPERSEDED,untested,untested,float; zero backoff,research/3d/README.md:558-560
+sqp-multiplier-16.49,4 bands diag weights,fixed 128-cell SQP multiplier,48,,32,16.361208,SUPERSEDED,untested,untested,zero backoff,research/3d/README.md:558-560
+sqp-multiplier-16.49,4 bands diag weights,fixed 128-cell SQP multiplier,64,,32,16.363379,SUPERSEDED,untested,untested,zero backoff,research/3d/README.md:558-560
+sqp-multiplier-16.49,4 bands diag weights,fixed 128-cell SQP multiplier,128,,32,16.366016,SUPERSEDED,untested,untested,zero backoff,research/3d/README.md:602-604
+sqp-multiplier-16.49,4 bands diag weights,fixed 128-cell SQP multiplier,128,,32,16.422843,SUPERSEDED,untested,untested,backoff 2e-6,research/3d/README.md:602-604
+newton-unconstrained,4 bands diag weights,centered Newton,8,64,16,14.674711,CERTIFIED-FINITE,no,untested,l_max 8 check; SQP 15.718659 on the same instance,research/3d/README.md:651-653
+newton-unconstrained,4 bands diag weights,centered Newton,24,64,16,14.936625,CERTIFIED-FINITE,no,untested,violates E34 so it says nothing about the ball,research/3d/README.md:645-650; runs/20261108T001245Z-x3d-zo16-fixed
+newton-unconstrained,4 bands diag weights,centered Newton,24,64,32,15.177499,CERTIFIED-FINITE,no,untested,,research/3d/README.md:703-705
+newton-unconstrained,4 bands diag weights,centered Newton,24,64,64,15.245759,CERTIFIED-FINITE,no,untested,local Rayleigh quotient below -0.00367,research/3d/README.md:703-705
+newton-unconstrained,4 bands diag weights,centered Newton,24,64,128,15.263497,CERTIFIED-FINITE,no,untested,,research/3d/README.md:703-705
+newton-unconstrained,4 bands diag weights,centered Newton,48,64,32,15.215666,CERTIFIED-FINITE,no,untested,,docs/cost-to-frontier.md:131
+newton-polar-caps,6 bands 10° caps untied,centered Newton,24,64,16,13.800343,CERTIFIED-FINITE,no,untested,,research/3d/README.md:710-715
+newton-polar-caps,6 bands 10° caps tied,centered Newton,24,64,16,13.838855,CERTIFIED-FINITE,no,untested,,research/3d/README.md:710-715
+e34-4band-sharp,4 sharp bands,centered Newton + E34,24,64,16,14.945395,CERTIFIED-FINITE,yes,yes,strongest ladder passing both known conditions,research/3d/README.md:658-661
+e34-4band-sharp,4 sharp bands,centered Newton + E34,24,64,32,15.181342,CERTIFIED-FINITE,yes,yes,interface margin +7.3e-5,research/3d/README.md:658-661; :680
+e34-4band-sharp,4 sharp bands,centered Newton + E34,24,64,64,15.248861,CERTIFIED-FINITE,yes,yes,,research/3d/README.md:658-661
+e34-4band-sharp,4 sharp bands,centered Newton + E34,24,64,128,15.266431,CERTIFIED-FINITE,yes,yes,interface margin +7.3e-5; Richardson about 15.272 is a float estimate,research/3d/README.md:661; runs/20261108-H100-e34-sharp-n128
+e34-10band-caps-uncut,10 bands 10° caps tied EPS 0.04,centered Newton + E34,24,64,16,12.650231,CERTIFIED-FINITE,yes,no,fails radial-interface condition; 12.437844 without E34,research/3d/README.md:661-663
+e34-10band-caps-uncut,10 bands 10° caps tied EPS 0.04,centered Newton + E34,24,64,32,12.870314,CERTIFIED-FINITE,yes,no,,research/3d/README.md:661
+e34-10band-caps-uncut,10 bands 10° caps tied EPS 0.04,centered Newton + E34,24,64,64,12.936678,CERTIFIED-FINITE,yes,no,trial Rayleigh quotient -3.458e-5,research/3d/README.md:661; :676
+e34-10band-caps-uncut,10 bands 10° caps tied EPS 0.04,centered Newton + E34,24,64,128,12.954397,CERTIFIED-FINITE,yes,no,,research/3d/README.md:661; runs/20261108-H100-e34-caps-n128
+e34-10band-caps-uncut,10 bands 10° caps tied EPS 0.04,centered Newton + E34,48,64,32,13.054900,CERTIFIED-FINITE,yes,no,,research/3d/README.md:668
+e34-10band-caps-uncut,10 bands 10° caps tied EPS 0.04,centered Newton + E34,64,64,32,13.087373,CERTIFIED-FINITE,yes,no,run directory lost at the H100 TTL; value read over ssh,research/3d/README.md:668-670
+e34-10band-caps-uncut,10 bands 10° caps tied EPS 0.04,centered Newton + E34,48,64,64,13.124766,CERTIFIED-FINITE,yes,no,run directory lost at the H100 TTL,research/3d/README.md:670
+e34-10band-caps-cut-repaired,10 bands 10° caps tied plus 24 interface cuts,centered Newton + E34 + cuts,24,64,16,12.650528,CERTIFIED-FINITE,yes,yes,only multi-band point passing both known conditions; 32 to 128 cells and l_max 48 need rerunning with cuts,research/3d/README.md:682-686; runs/20261108T055143Z-x3d-loop-caps
+e34-12band,12 equal bands,centered Newton + E34,48,,16,12.679623,CERTIFIED-FINITE,yes,untested,,research/3d/README.md:671-672
+e34-16band,16 equal bands,centered Newton + E34,48,,16,12.284350,CERTIFIED-FINITE,yes,untested,,research/3d/README.md:672
+e34-24band,24 equal bands 7.5° EPS 0.03,centered Newton + E34,48,,16,12.036915,CERTIFIED-FINITE,yes,no,interface fail inferred from the 16-cell cut loop (other cell counts not probed),research/3d/README.md:689-691
+e34-24band,24 equal bands 7.5° EPS 0.03,centered Newton + E34,48,,32,12.252236,CERTIFIED-FINITE,yes,no,interface fail inferred from the 16-cell cut loop (other cell counts not probed),research/3d/README.md:689-691
+e34-24band,24 equal bands 7.5° EPS 0.03,centered Newton + E34,48,,64,12.317555,CERTIFIED-FINITE,yes,no,interface fail inferred from the 16-cell cut loop (other cell counts not probed),research/3d/README.md:689-691; runs/20261108-H100-e34-eq24-l48-n64
+e34-24band,24 equal bands 7.5° EPS 0.03,centered Newton + E34,96,,32,12.293893,CERTIFIED-FINITE,yes,no,angular tail closer to 1/l than 1/l^2; interface fail inferred from the 16-cell cut loop,research/3d/README.md:694-697; runs/20261108-H100-e34-eq24-l96-n32
+e34-24band-cut-loop,24 equal bands plus 18 cuts after 3 rounds,centered Newton + E34 + cuts,24,64,16,11.951246,CERTIFIED-FINITE,yes,no,loop stopped at its round limit with witnesses remaining,research/3d/README.md:687-688; runs/20261108T055146Z-x3d-loop-eq24

@@ -1,0 +1,43 @@
+series,instance,size_lambda,unknowns,im_chi,value,kind,method,status,note,source
+ours-moderate-loss,offset 0.5λ,0.5,400,1e-2,1.6465721695572666,certified upper bound,tight or completion interior point,CLAIM,,bundles/ldos-L0p5-imchi2-tight; verify2/results/sparse_gate.jsonl
+ours-moderate-loss,offset 1λ,1,1600,1e-2,3.810093995839194,certified upper bound,tight or completion interior point,CLAIM,,bundles/ldos-L1-imchi2-tight; verify2/results/sparse_gate.jsonl
+ours-moderate-loss,offset 2λ,2,6400,1e-2,12.693390763829062,certified upper bound,tight or completion interior point,CLAIM,,bundles/ldos-L2-imchi2-tight; verify2/results/sparse_gate.jsonl
+ours-moderate-loss,offset 2.5λ,2.5,10000,1e-2,16.918908743836906,certified upper bound,sparse interior point,CLAIM,second checker is verify2 --residual dd,bundles/ldos-L2p5-imchi2-sparse-ipm; verify2/results/dd-bundles.jsonl
+ours-moderate-loss,offset 3λ,3,14400,1e-2,20.694912963058635,certified upper bound,tight GPU interior point (dense-ldos),CERTIFIED-1,no second checker for dense mode,bundles/ldos-L3-imchi2-tight
+ours-moderate-loss,offset 3λ,3,14400,1e-2,20.68942204331695,certified upper bound,fast GCD,CERTIFIED-1,input spec deleted so no bundle,bundles/README.md:124
+ours-moderate-loss,offset 4λ,4,25600,1e-2,27.60178390307106,certified upper bound,completion interior point (H100),CLAIM,,bundles/ldos-L4-imchi2-completion; verify2/results/sparse_gate.jsonl
+ours-moderate-loss,offset 4λ,4,25600,1e-2,27.607937,certified upper bound,fast GCD cap 1500 (A10G one hour),CERTIFIED-1,no bundle,HANDOFF.md:307; docs/constraint-selection-survey.md:206
+ours-moderate-loss,offset 4λ,4,25600,1e-2,27.703616,certified upper bound,fast GCD eps 1e-5,SUPERSEDED,by 27.614351 then 27.607937,docs/gcd-fast.md:77
+ours-moderate-loss,offset 5λ,5,40000,1e-2,35.22764478035901,certified upper bound,fast GCD,CLAIM,,bundles/ldos-L5-imchi2-gcd; verify2/results/sparse_gate.jsonl
+ours-moderate-loss,offset 6.5λ,6.5,67600,1e-2,48.39282063667613,certified upper bound,fast GCD,CERTIFIED-1,bundled; no verify2 run,bundles/ldos-L6p5-imchi2-gcd
+ours-moderate-loss,offset 7λ,7,78400,1e-2,43.68692110280283,certified upper bound,fast GCD eps 1e-5,CLAIM,margin 137 in verify2,bundles/ldos-L7-imchi2-gcd-eps1e-5; verify2/results/sparse_gate.jsonl
+ours-moderate-loss,offset 7λ,7,78400,1e-2,46.332068545096441,certified upper bound,fast GCD eps 1e-4,SUPERSEDED,by 43.68692110280283,bundles/ldos-L7-imchi2-gcd-eps1e-4
+ours-moderate-loss,axis 7λ (281 cells),7,78961,1e-2,43.62300273604818,certified upper bound,tight completion interior point eps 2e-8,SUPERSEDED,by 43.425381803699864 and 43.083377448529426 on the same instance,docs/week-results.md:183
+ours-moderate-loss,axis 7λ (281 cells),7,78961,1e-2,43.425381803699864,certified upper bound,fast GCD eps 1e-7,CERTIFIED-1,through a correction (margin 168); no bundle,docs/week-results.md:207
+ours-moderate-loss,axis 7λ (281 cells),7,78961,1e-2,43.083377448529426,certified upper bound,tight completion interior point eps 1e-10,CANDIDATE,branch build 4278f5f1; not rerun on merged master; no bundle,docs/week-results.md:239
+ours-moderate-loss,offset 10λ (400 cells),10,160000,1e-2,67.316660354035563,certified upper bound,fast GCD eps 3e-4,SUPERSEDED,by 59.632339585071165 then 56.40340288924479 (margin 8),bundles/ldos-L10-imchi2-gcd-eps3e-4
+ours-moderate-loss,offset 10λ (400 cells),10,160000,1e-2,59.632339585071165,certified upper bound,fast GCD eps 1e-4,SUPERSEDED,by 56.40340288924479; still a valid direct proof with no correction,bundles/ldos-L10-imchi2-gcd-eps1e-4
+ours-moderate-loss,offset 10λ (400 cells),10,160000,1e-2,56.40340288924479,certified upper bound,fast GCD eps 1e-7 (y_nu raised 1.01%),CLAIM,two checkers: certifier and verify2 --residual dd,bundles/ldos-L10-imchi2-gcd-eps1e-7; runs/20261108T130111Z-x3d-v2dd-L10
+ours-moderate-loss,axis 10λ (401 cells),10,160801,1e-2,56.296378626336996,certified upper bound,fast GCD eps 1e-7 k<=600 (H200),CERTIFIED-1,different instance from 56.403; only certified bound on field-sym-L401,docs/2d-10lambda-2026-11-07.md:241
+ours-moderate-loss,axis 10λ (401 cells),10,160801,1e-2,55.518751,uncertified dual value,tight completion interior point eps 1e-10,ESTIMATE,certifier refuses this dual,docs/2d-10lambda-2026-11-07.md:189
+ours-low-loss,offset 0.5λ,0.5,400,1e-4,1.6530915137294482,certified upper bound,recovered low-rank dual,CLAIM,,bundles/ldos-L0p5-imchi4-lowloss; verify2/results/dd-bundles.jsonl
+ours-low-loss,offset 1λ,1,1600,1e-4,4.573305135201875,certified upper bound,tight GPU interior point,CLAIM,proved relaxation bracket 4.5729808 to 4.5733051,bundles/ldos-L1-imchi4-princeton; docs/matched-1l-bracket.md:6
+ours-low-loss,offset 2λ,2,6400,1e-4,205.11629476243178,certified upper bound,tight GPU interior point (dense-ldos),CERTIFIED-1,,bundles/ldos-L2-imchi4-lowloss
+ours-low-loss,offset 3λ,3,14400,1e-4,687.1631559922779,certified upper bound,tight GPU interior point (dense-ldos),CERTIFIED-1,,bundles/ldos-L3-imchi4-lowloss
+ours-low-loss,axis 4λ,4,25921,1e-4,1172.6881873190742,certified upper bound,tight completion interior point eps 3e-11,CANDIDATE,branch build 4278f5f1; not rerun on merged master; no bundle,docs/week-results.md:247
+published-princeton,Fig. 2a local dual (GCD),0.5,400,1e-4,1.66,figure reading (+-0.03),GCD pixel-local dual,ESTIMATE,read from a raster,docs/g5b-princeton-reference.md:38
+published-princeton,Fig. 2a local dual (GCD),1,1600,1e-4,4.37,figure reading (+-0.03),GCD pixel-local dual,ESTIMATE,below the proved relaxation bracket for our instance; cause open,docs/g5b-princeton-reference.md:39
+published-princeton,Fig. 2a local dual (GCD),1.5,3600,1e-4,42,figure reading (+-2),GCD pixel-local dual,ESTIMATE,,docs/g5b-princeton-reference.md:40
+published-princeton,Fig. 2a local dual (GCD),2,6400,1e-4,235,figure reading (+-10),GCD pixel-local dual,ESTIMATE,,docs/g5b-princeton-reference.md:41
+published-princeton,Fig. 2a local dual (GCD),2.5,10000,1e-4,575,figure reading (+-20),GCD pixel-local dual,ESTIMATE,,docs/g5b-princeton-reference.md:42
+published-princeton,Fig. 2a local dual (GCD),3,14400,1e-4,782,figure reading (+-15),GCD pixel-local dual,ESTIMATE,,docs/g5b-princeton-reference.md:43
+published-princeton,Fig. 2a local dual (GCD),4,25600,1e-4,1300,figure reading (+-40),GCD pixel-local dual,ESTIMATE,,docs/g5b-princeton-reference.md:44
+published-princeton,Fig. 2a local dual (GCD),5,40000,1e-4,1720,figure reading (+-60),GCD pixel-local dual,ESTIMATE,,docs/g5b-princeton-reference.md:45
+published-princeton,Fig. 2a local dual (GCD),6,57600,1e-4,2140,figure reading (+-80),GCD pixel-local dual,ESTIMATE,largest published tight 2D case,docs/g5b-princeton-reference.md:46
+published-stanford,mode converter 60x96,,400,,0.981,published bound,SCS eps 1e-4 (original Julia 0.9815),REFUTED,reproduces only at SCS eps 1e-4; converged coded formulation 0.979039,HANDOFF.md:165
+ours-modeconv,60x96 published-code formulation,,400,,0.9790389479509478,certified upper bound,CSDP dual with correction,CLAIM,formulation has a factor-2 error,bundles/modeconv-60x96-published-code
+ours-modeconv,60x96 corrected,,400,,0.9786440515511001,certified upper bound,CSDP dual,CLAIM,bounds the capped problem (r_free false),bundles/modeconv-60x96
+ours-modeconv,60x96 plus phase equality,,400,,0.977067725989005,certified upper bound,CSDP dual,CLAIM,bounds the capped problem (r_free false),bundles/modeconv-60x96-phase
+ours-modeconv,120x192 (h = λ/120),,1600,,0.9747946136319208,certified upper bound,solver-rs dual after strict-feasibility repair,CLAIM,moves -0.0038 under 2x refinement so not converged,bundles/modeconv-120x192
+ours-modeconv-design-class,1560 px (λ/60) tau 0.1,,1560,,0.99629845,certified upper bound,block interior point with phase equality and transmission floor,CERTIFIED-1,bounds a design class; purity-only relaxation has no certifiable ceiling below 1,HANDOFF.md:170
+ours-modeconv-design-class,3660 px (λ/60) tau 0.1 M 1000,,3660,,0.99955531,certified upper bound,mirror-reduced block interior point,CERTIFIED-1,bounds a design class (stored-energy cap M),HANDOFF.md:170
