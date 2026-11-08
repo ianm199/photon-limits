@@ -184,6 +184,31 @@ exponents). Iterations: 53 at 4λ, 58 at 7λ, 62–68 projected at 10λ; 62–75
 | 14λ | 314,721 | 315,283 | 795–1,040 | 14–22 h | 398 GB | 100–124 GB if the estimate holds; up to about 235 GB if the whole 10λ pool peak is live | B200 if the estimate holds | 109–173 (B200) |
 | 20λ | 641,601 | 642,403 | 3,700–5,500 | 64–114 h | 1.65 TB | 220–300 GB | No single GPU | 340–910 if it fit (H200 to B200) |
 
+**Probe, 2026-11-08: not run. Host RAM blocked it before the GPU question was reached.**
+
+- field-sym-L561-imchi2 was built on an AWS c8a.4xlarge in 19 s, and its sparse spec in 20 s.
+  The symbolic analysis took 64 s and 10.7 GB. Each mirror block has about 10,400 supernodes,
+  25.6M lower entries of E′ (2.03× 10λ) and a largest clique of 2,413 (1,793 at 10λ). The Schur
+  lower triangle is 397.6 GB. Run: runs/20261108T0245Z-c8a.4xlarge-build-L561.
+- The run needs about 515 GB of host memory: the 398 GB of pinned tiles, plus about 115 GB for the
+  rest of the process. That figure doubles 10λ's 57 GB outside the tiles; 10λ's peak RSS was 162 GB.
+- Runpod's single-B200 pod had a container limit of 283 GB (US-CA-2; host 2.27 TB, 224 cores). It
+  was taken down before any copy, after 4.5 minutes and $0.60. No host offered a B200 with 480 GB
+  per GPU (`MIN_RAM_GB`, new in pod/runpod_pod.sh). No 2× B200 pod was in stock in six tries
+  between 03:05 and 06:10Z. A 2× B200 pod would have 566 GB at the same ratio.
+- A B300 host did offer 480 GB per GPU. That pod was taken down after 2 minutes and $0.28
+  without a run. The B300's published fp64 rate is a small fraction of the B200's, so its
+  timings would not answer the B200 question.
+- Projection from the measured 10λ run, which took 255 s per iteration on the H200 (36 s of it
+  the out-of-core factorization). The other 219 s scale as N^1.43 to N^2.0 to 570–840 s. The
+  factorization scales as m³ to 270 s at H200 fp64 speed, or about 450 s at the B200's lower fp64
+  peak. That gives 840–1,290 s per iteration, 14.5–27 h for 62–75 iterations, and $116–215 on one
+  B200 if one held it, or twice that on a 2× B200 pod. The upper end is close to this section's
+  1,500 s falsifier.
+- What decides the cell is still the device state outside the Schur matrix. The next attempt
+  needs a 2× B200 pod (about $16 for two iterations) or any B200 host with at least 520 GB.
+  Probe spend: $0.97 of $25.
+
 **(b) Dense IPM.** The repo's own projection (docs/l1-ldos-route.md) needs 2 × H200 at 5λ (51 GB
 Schur, 25.6 GB per matrix, about $53) and 8 × H200 at 6.5–7λ ($165–410). All of those need
 distributed dense algebra (cuSOLVERMp, SLATE), which does not exist here. One 7λ matrix is 98 GB,

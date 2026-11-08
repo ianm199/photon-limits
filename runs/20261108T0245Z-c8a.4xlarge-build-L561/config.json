@@ -1,0 +1,1 @@
+{"predicted_s": 300, "limit_s": 900, "host": "c8a.4xlarge", "steps": "ldos_field.py --L 14 --source-row axis, ldos_field_spec.py, symbolic_only.py"}

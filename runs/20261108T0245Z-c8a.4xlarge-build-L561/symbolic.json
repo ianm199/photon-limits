@@ -1,0 +1,28 @@
+{
+ "instance": "field-sym-L561-imchi2",
+ "N": 314721,
+ "blocks": [
+  {
+   "n": 157642,
+   "N": 157641,
+   "supernodes": 10405,
+   "nnz_lower_Eprime": 25592117,
+   "nnz_full_Eprime": 51026592,
+   "max_clique": 2348
+  },
+  {
+   "n": 157080,
+   "N": 157641,
+   "supernodes": 10345,
+   "nnz_lower_Eprime": 25070408,
+   "nnz_full_Eprime": 49983736,
+   "max_clique": 2413
+  }
+ ],
+ "schur_m": 315283,
+ "schur_dense_gb": 795.2,
+ "schur_lower_gb": 397.6,
+ "load_s": 0.12,
+ "symbolic_s": 64.21,
+ "peak_rss_gb": 10.69
+}
