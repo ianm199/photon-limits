@@ -1,0 +1,257 @@
+<meta name="dash-one-writer">
+<style>
+  .pb { display: grid; gap: var(--cds-gap-lg); font-family: var(--font-anthropic-sans); }
+  .pb h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
+  .pb h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+  .pb .lede { margin: var(--cds-gap-xs) 0 0; color: var(--color-fg); max-width: 70ch; line-height: 1.5; }
+  .pb .lede b { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .pb .note { margin: var(--cds-gap-xs) 0 var(--cds-gap-sm); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); max-width: 75ch; }
+  .pb .card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+  .pb .grid { display: grid; gap: var(--cds-gap-md); grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); }
+  .pb .chart { position: relative; min-height: 300px; }
+  .pb .tablebox { overflow-x: auto; }
+  .pb table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); }
+  .pb th { text-align: left; color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+  .pb td { padding: var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+  .pb td.num { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+  .pb td.scope { color: var(--color-fg-muted); min-width: 16rem; }
+  .pb .chip { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: var(--cds-font-size-caption); white-space: nowrap; border: 1px solid var(--color-border-line); }
+  .pb .chip.claim { color: var(--color-ok); border-color: var(--color-ok); }
+  .pb .chip.finite { color: var(--color-warn); border-color: var(--color-warn); }
+  .pb .chip.one { color: var(--color-fg); }
+  .pb .chip.pending, .pb .chip.estimate { color: var(--color-fg-muted); border-style: dashed; }
+  .pb .tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); border-radius: var(--cds-radius); box-shadow: var(--cds-shadow-popover); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); max-width: 18rem; z-index: 2; }
+  .pb .tip .k { color: var(--cds-text-secondary); }
+  .pb svg text { fill: var(--color-fg-muted); font-size: 11px; font-family: var(--font-anthropic-sans); }
+  .pb svg .lab { fill: var(--color-fg); }
+  .pb details { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .pb details dt { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); margin-top: var(--cds-gap-xs); }
+  .pb details dd { margin: 0 0 0 0; max-width: 75ch; }
+  [data-dash-source-state=empty] { color: transparent; }
+  [data-dash-source-state=refreshing] { opacity: .5; transition: opacity var(--cds-dur-slow); }
+</style>
+
+<div class="pb">
+  <header>
+    <h1 id="top">Photonic bounds results</h1>
+    <p class="lede">On the published dielectric ball, the strongest point that passes every known continuum check is certified at
+      <b data-draw="h7" data-source="headlines" data-field="value" data-where="id=H7">—</b> on a truncated model, against the published 8-shell bound of
+      <b data-draw="h9" data-source="headlines" data-field="value" data-where="id=H9">—</b>. The best validated design reaches
+      <b data-draw="h10" data-source="headlines" data-field="value" data-where="id=H10">—</b>. In 2D, the 10λ emitter bound of
+      <b data-draw="h1" data-source="headlines" data-field="value" data-where="id=H1">—</b> has two independent checkers.</p>
+  </header>
+
+  <section class="card" id="headlines">
+    <h2>Headline results</h2>
+    <p class="note">Each row carries its status. A CLAIM is bundled and checked by two independent checkers. CERTIFIED-FINITE bounds a truncated 3D model and is not yet a bound on the ball.</p>
+    <div class="tablebox">
+      <table data-source="headlines" data-row-key="id">
+        <thead><tr>
+          <th data-field="id">Id</th><th data-field="area">Area</th><th data-field="result">Result</th>
+          <th data-field="value">Value</th><th data-field="status">Status</th><th data-field="scope">Scope</th>
+        </tr></thead>
+        <tbody data-draw="headtable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" id="ball">
+    <h2>3D ball: certified bounds by radial grid</h2>
+    <p class="note">Each line re-optimizes the multiplier on each grid. Solid lines pass both known continuum necessary conditions; muted lines fail one or were superseded. Dashed lines mark the published 8-shell bound and the best validated design.</p>
+    <div class="chart" data-draw="ladderchart" data-source="ladders headlines"></div>
+  </section>
+
+  <div class="grid">
+    <section class="card" id="size">
+      <h2>2D: size of certified emitter bounds</h2>
+      <p class="note">Each dot is one certified bound, by number of design pixels. The dashed line is the largest tight case Princeton published. The hollow dot is the tight 10λ run, pending its certificate.</p>
+      <div class="chart" data-draw="sizechart" data-source="frontier princeton_max"></div>
+    </section>
+    <section class="card" id="cost">
+      <h2>2D: what a bound costs</h2>
+      <p class="note">Dollars per solver run against pixels, on one rented GPU. Both axes are logarithmic.</p>
+      <div class="chart" data-draw="costchart" data-source="cost"></div>
+    </section>
+  </div>
+
+  <details>
+    <summary>What each status means</summary>
+    <dl>
+      <dt>CLAIM</dt><dd>Bundled with its exact inputs and re-checked by the Rust certifier and by verify2, written independently.</dd>
+      <dt>CERTIFIED-1</dt><dd>Certified by the Rust certifier only.</dd>
+      <dt>CERTIFIED-FINITE</dt><dd>A certified upper bound on a truncated spherical-wave model of the ball. A bound on the ball itself needs the continuum argument, which is open.</dd>
+      <dt>VALIDATED</dt><dd>A design value confirmed by grid series and an independent solver.</dd>
+      <dt>ESTIMATE</dt><dd>A float computation, such as our reproduction of the published shells.</dd>
+      <dt>PENDING</dt><dd>A run in progress; the value is filled in when it certifies.</dd>
+    </dl>
+    <p>The full register, with superseded and refuted values, is docs/results-register.md in the project.</p>
+  </details>
+</div>
+
+<script>
+  dash.calc('princeton_max', {
+    title: 'Princeton largest tight case',
+    description: 'The largest pixel count among the published Princeton tight bounds.',
+    inputs: ['frontier'],
+    fn: (frontier) => [{unknowns: Math.max(...frontier.filter((r) => r.series === 'published-princeton').map((r) => Number(r.unknowns)))}],
+  });
+
+  const fmtV = (v) => (v === '' || v == null) ? 'pending' : d3.format('.6~f')(Number(v));
+  const rowById = (id) => { const h = dash.data('headlines'); return h.status === 'ok' ? h.data.find((r) => r.id === id) : null; };
+
+  for (const id of ['h1', 'h7', 'h9', 'h10']) {
+    dash.draw(id, (el) => { const r = rowById(id.toUpperCase()); el.textContent = r ? fmtV(r.value) : '—'; });
+  }
+
+  const chipClass = (s) => ({CLAIM: 'claim', 'CERTIFIED-FINITE': 'finite', 'CERTIFIED-1': 'one', PENDING: 'pending', ESTIMATE: 'estimate', VALIDATED: 'claim'})[s] || 'one';
+
+  dash.draw('headtable', (tb) => {
+    const h = dash.data('headlines');
+    tb.replaceChildren();
+    if (h.status !== 'ok') return;
+    for (const r of h.data) {
+      const tr = document.createElement('tr');
+      const cells = [r.id, r.area, r.result, fmtV(r.value), null, r.scope];
+      cells.forEach((c, i) => {
+        const td = document.createElement('td');
+        if (i === 3) td.className = 'num';
+        if (i === 5) td.className = 'scope';
+        if (i === 4) { const s = document.createElement('span'); s.className = 'chip ' + chipClass(r.status); s.textContent = r.status; td.append(s); }
+        else td.textContent = c;
+        tr.append(td);
+      });
+      tb.append(tr);
+    }
+  });
+
+  function tooltip(el) {
+    let t = el.querySelector('.tip');
+    if (!t) { t = document.createElement('div'); t.className = 'tip'; t.hidden = true; el.append(t); }
+    return {
+      show(ev, lines) {
+        t.replaceChildren(...lines.map(([k, v]) => { const d = document.createElement('div'); if (k) { const s = document.createElement('span'); s.className = 'k'; s.textContent = k + ' '; d.append(s); } d.append(document.createTextNode(v)); return d; }));
+        t.hidden = false;
+        const b = el.getBoundingClientRect(), w = t.offsetWidth, hh = t.offsetHeight;
+        let x = ev.clientX - b.left + 12, y = ev.clientY - b.top - hh - 8;
+        if (x + w > b.width) x = ev.clientX - b.left - w - 12;
+        if (y < 0) y = ev.clientY - b.top + 12;
+        t.style.left = Math.max(0, x) + 'px'; t.style.top = y + 'px';
+      },
+      hide() { t.hidden = true; },
+    };
+  }
+
+  function frame(el, h) {
+    el.querySelectorAll('svg').forEach((s) => s.remove());
+    const w = Math.max(280, el.clientWidth);
+    const svg = d3.select(el).insert('svg', ':first-child').attr('width', '100%').attr('viewBox', `0 0 ${w} ${h}`);
+    return {svg, w};
+  }
+
+  const LADDERS = [
+    {key: 'e34-10band-caps-cut', lmax: '24', name: '10 bands, tied caps, cuts', strong: true},
+    {key: 'e34-4band-sharp', lmax: '24', name: '4 bands with E34', strong: true},
+    {key: 'newton-unconstrained', lmax: '24', name: 'Newton, fails E34', strong: false},
+    {key: 'sqp-4band', lmax: '24', name: 'SQP, superseded', strong: false},
+  ];
+
+  dash.draw('ladderchart', (el) => {
+    const L = dash.data('ladders'), H = dash.data('headlines');
+    el.querySelectorAll('svg').forEach((s) => s.remove());
+    if (L.status !== 'ok' || H.status !== 'ok') return;
+    const pub = Number(rowById('H9').value), des = Number(rowById('H10').value);
+    const series = LADDERS.map((s, i) => ({...s, color: s.strong ? dash.colors[i] : 'var(--cds-chart-muted)',
+      pts: L.data.filter((r) => r.ladder === s.key && r.l_max === s.lmax).map((r) => ({cells: Number(r.cells), v: Number(r.value), r})).sort((a, b) => a.cells - b.cells)}))
+      .filter((s) => s.pts.length);
+    const h = 320, {svg, w} = frame(el, h);
+    const m = {t: 12, r: 170, b: 36, l: 44};
+    if (w < 520) m.r = 110;
+    const x = d3.scaleLog().base(2).domain([14, 140]).range([m.l, w - m.r]);
+    const y = d3.scaleLinear().domain([Math.floor(des - 1), Math.ceil(pub + 1)]).range([h - m.b, m.t]);
+    svg.append('g').attr('transform', `translate(0,${h - m.b})`).call(d3.axisBottom(x).tickValues([16, 32, 64, 128]).tickFormat(d3.format('d'))).attr('font-size', null).attr('font-family', null)
+      .call((g) => g.select('.domain').attr('stroke', 'var(--cds-chart-axis)')).call((g) => g.selectAll('line').attr('stroke', 'var(--cds-chart-axis)'));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6)).attr('font-size', null).attr('font-family', null)
+      .call((g) => g.select('.domain').remove()).call((g) => g.selectAll('line').attr('stroke', 'var(--cds-chart-grid)').attr('x2', w - m.l - m.r));
+    svg.append('text').attr('x', (m.l + w - m.r) / 2).attr('y', h - 4).attr('text-anchor', 'middle').text('radial cells');
+    for (const [v, label] of [[pub, 'published 8-shell'], [des, 'best design']]) {
+      svg.append('line').attr('x1', m.l).attr('x2', w - m.r).attr('y1', y(v)).attr('y2', y(v)).attr('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 3');
+      svg.append('text').attr('class', 'lab').attr('x', w - m.r + 6).attr('y', y(v) + 4).text(`${label} ${d3.format('.4~f')(v)}`);
+    }
+    const line = d3.line().x((d) => x(d.cells)).y((d) => y(d.v));
+    const tip = tooltip(el);
+    let lastY = -1e9;
+    const ends = series.map((s) => ({s, y: y(s.pts[s.pts.length - 1].v)})).sort((a, b) => a.y - b.y);
+    for (const e of ends) { e.ly = Math.max(e.y, lastY + 13); lastY = e.ly; }
+    for (const s of series) {
+      svg.append('path').attr('d', line(s.pts)).attr('fill', 'none').attr('stroke', s.color).attr('stroke-width', 2)
+        .attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round').attr('stroke-dasharray', s.strong ? null : '2 3');
+      svg.selectAll(null).data(s.pts).join('circle').attr('cx', (d) => x(d.cells)).attr('cy', (d) => y(d.v)).attr('r', 3.5).attr('fill', s.color)
+        .on('mousemove', (ev, d) => tip.show(ev, [[null, s.name], ['cells', String(d.cells)], ['value', d3.format('.6~f')(d.v)], ['status', d.r.status]]))
+        .on('mouseleave', () => tip.hide());
+      const e = ends.find((q) => q.s === s);
+      svg.append('text').attr('class', 'lab').attr('x', w - m.r + 6).attr('y', e.ly + 4).attr('fill', s.color)
+        .text(`${s.name} ${d3.format('.4~f')(s.pts[s.pts.length - 1].v)}`);
+    }
+  });
+
+  const family = (r) => {
+    if (r.series === 'published-princeton') return 'Princeton published, low loss';
+    if (r.series === 'ours-low-loss') return 'Ours, low loss, tight';
+    if (r.series !== 'ours-moderate-loss') return null;
+    return /GCD/.test(r.method) ? 'Ours, fast GCD' : 'Ours, tight interior point';
+  };
+  const FAM = ['Ours, tight interior point', 'Ours, fast GCD', 'Ours, low loss, tight', 'Princeton published, low loss'];
+
+  dash.draw('sizechart', (el) => {
+    const F = dash.data('frontier'), P = dash.data('princeton_max');
+    el.querySelectorAll('svg').forEach((s) => s.remove());
+    if (F.status !== 'ok' || P.status !== 'ok') return;
+    const pts = F.data.filter((r) => family(r) && Number(r.unknowns) > 0).map((r) => ({r, f: family(r), n: Number(r.unknowns), pending: /uncertified/.test(r.kind)}));
+    const h = 300, {svg, w} = frame(el, h);
+    const m = {t: 10, r: 16, b: 34, l: 10};
+    const lab = Math.min(170, w * 0.42);
+    const x = d3.scaleLog().domain([300, 250000]).range([m.l + lab, w - m.r]);
+    const y = d3.scaleBand().domain(FAM).range([m.t, h - m.b]).padding(0.4);
+    svg.append('g').attr('transform', `translate(0,${h - m.b})`).call(d3.axisBottom(x).ticks(5, '~s')).attr('font-size', null).attr('font-family', null)
+      .call((g) => g.select('.domain').attr('stroke', 'var(--cds-chart-axis)')).call((g) => g.selectAll('line').attr('stroke', 'var(--cds-chart-axis)'));
+    svg.append('text').attr('x', (m.l + lab + w - m.r) / 2).attr('y', h - 2).attr('text-anchor', 'middle').text('design pixels');
+    FAM.forEach((f) => svg.append('text').attr('class', 'lab').attr('x', m.l).attr('y', y(f) + y.bandwidth() / 2 + 4).text(f));
+    const pm = P.data[0].unknowns;
+    svg.append('line').attr('x1', x(pm)).attr('x2', x(pm)).attr('y1', m.t).attr('y2', h - m.b).attr('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 3');
+    const tip = tooltip(el);
+    svg.selectAll(null).data(pts).join('circle').attr('cx', (d) => x(d.n)).attr('cy', (d) => y(d.f) + y.bandwidth() / 2).attr('r', 5)
+      .attr('fill', (d) => d.pending ? 'none' : (d.f.startsWith('Princeton') ? 'var(--cds-chart-muted)' : dash.colors[FAM.indexOf(d.f)]))
+      .attr('stroke', (d) => d.f.startsWith('Princeton') ? 'var(--cds-chart-muted)' : dash.colors[FAM.indexOf(d.f)]).attr('stroke-width', 1.5).attr('fill-opacity', 0.85)
+      .on('mousemove', (ev, d) => tip.show(ev, [[null, d.r.instance], ['pixels', d3.format(',')(d.n)], [d.pending ? 'uncertified' : 'bound', d3.format('.6~f')(Number(d.r.value))], ['method', d.r.method]]))
+      .on('mouseleave', () => tip.hide());
+  });
+
+  const costFam = (r) => r.run_id.startsWith('2d-cipm') ? 'Completion interior point' : r.run_id.startsWith('2d-ipm') ? 'Dense interior point' : r.run_id.startsWith('2d-gcd') ? 'Fast GCD' : null;
+  const CF = ['Completion interior point', 'Dense interior point', 'Fast GCD'];
+
+  dash.draw('costchart', (el) => {
+    const C = dash.data('cost');
+    el.querySelectorAll('svg').forEach((s) => s.remove());
+    if (C.status !== 'ok') return;
+    const pts = C.data.filter((r) => costFam(r) && Number(r.usd) > 0 && Number(r.unknowns_or_model) > 0)
+      .map((r) => ({r, f: costFam(r), n: Number(r.unknowns_or_model), usd: Number(r.usd)}));
+    const h = 300, {svg, w} = frame(el, h);
+    const m = {t: 10, r: 16, b: 34, l: 46};
+    const x = d3.scaleLog().domain([1000, 250000]).range([m.l, w - m.r]);
+    const y = d3.scaleLog().domain([0.005, 50]).range([h - m.b, m.t]);
+    svg.append('g').attr('transform', `translate(0,${h - m.b})`).call(d3.axisBottom(x).ticks(4, '~s')).attr('font-size', null).attr('font-family', null)
+      .call((g) => g.select('.domain').attr('stroke', 'var(--cds-chart-axis)')).call((g) => g.selectAll('line').attr('stroke', 'var(--cds-chart-axis)'));
+    svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).tickValues([0.01, 0.1, 1, 10]).tickFormat((v) => '$' + d3.format('~g')(v))).attr('font-size', null).attr('font-family', null)
+      .call((g) => g.select('.domain').remove()).call((g) => g.selectAll('line').attr('stroke', 'var(--cds-chart-grid)').attr('x2', w - m.l - m.r));
+    svg.append('text').attr('x', (m.l + w - m.r) / 2).attr('y', h - 2).attr('text-anchor', 'middle').text('design pixels');
+    CF.forEach((f, i) => {
+      const g = svg.append('g').attr('transform', `translate(${m.l + 8},${m.t + 10 + i * 15})`);
+      g.append('circle').attr('r', 4).attr('fill', dash.colors[i]);
+      g.append('text').attr('class', 'lab').attr('x', 9).attr('y', 4).text(f);
+    });
+    const tip = tooltip(el);
+    svg.selectAll(null).data(pts).join('circle').attr('cx', (d) => x(d.n)).attr('cy', (d) => y(d.usd)).attr('r', 5).attr('fill', (d) => dash.colors[CF.indexOf(d.f)]).attr('fill-opacity', 0.85)
+      .on('mousemove', (ev, d) => tip.show(ev, [[null, d.r.size + ', ' + d.r.method], ['hardware', d.r.hardware], ['time', d3.format(',')(Number(d.r.seconds)) + ' s'], ['cost', '$' + d3.format('.2f')(d.usd)], ['outcome', d.r.outcome]]))
+      .on('mouseleave', () => tip.hide());
+  });
+</script>

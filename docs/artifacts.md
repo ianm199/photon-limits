@@ -41,3 +41,4 @@ When a headline number changes, update all of these together:
 - `HANDOFF.md`: the status table.
 
 `docs/audit-dossier.md` Part 4 lists every shown number with its certificate.
+- Photonic bounds results (dashboard), https://claude.ai/artifact/GAy8vEqACtqxCgnNtTEVVv — source `site/results-dashboard.html`, data `docs/register-data/{headlines,3d-ladders,2d-size-frontier,cost-per-run}.csv` (attached to the dashboard as fixed files), register `docs/results-register.md`. The tight 10λ row (H2) is PENDING: when the ε 1e-8 rerun certifies, set its value in headlines.csv, re-upload, and point the `headlines` dataset at the new file.

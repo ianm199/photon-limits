@@ -3,7 +3,7 @@ run_id,problem,size,unknowns_or_model,method,hardware,iterations,seconds,usd,usd
 2d-cipm-4l-gate,LDOS emitter Im chi 1e-2,4λ axis gate,25921,completion interior point mirror,Runpod H100 SXM,54,699,0.77,stated,certified 27.747845524,docs/cost-to-frontier.md:66
 2d-cipm-4l-lowloss,LDOS emitter Im chi 1e-4,4λ axis,25921,completion interior point eps 3e-11,Runpod H100 SXM,74,905,1.00,stated,certified 1172.688187319 (CANDIDATE),docs/cost-to-frontier.md:67
 2d-cipm-7l-e2e-8,LDOS emitter Im chi 1e-2,7λ axis,78961,completion interior point eps 2e-8,Runpod H100 SXM,57 (docs also say 58),4032,4.47,stated (pod 5.84),certified 43.623002736,docs/cost-to-frontier.md:68; docs/week-results.md:191
-2d-cipm-7l-e1e-10,LDOS emitter Im chi 1e-2,7λ axis,78961,completion interior point eps 1e-10,Runpod H100 SXM,58 (last trace index 57),4267,4.73,stated,certified 43.083377449 (CERTIFIED-1, bundled),docs/cost-to-frontier.md:69
+2d-cipm-7l-e1e-10,LDOS emitter Im chi 1e-2,7λ axis,78961,completion interior point eps 1e-10,Runpod H100 SXM,58 (last trace index 57),4267,4.73,stated,"certified 43.083377449 (CERTIFIED-1; bundled)",docs/cost-to-frontier.md:69
 2d-cipm-10l-ooc,LDOS emitter Im chi 1e-2,10λ axis,160801,completion interior point eps 1e-10 --schur-ooc,Runpod H200,65,16500,24,predicted at launch; wall equals prediction,dual 55.518751 refused by the certifier,docs/2d-10lambda-2026-11-07.md:138; :186-190
 2d-ipm-1l,LDOS emitter Im chi 1e-2,1λ offset,1600,tight dense interior point,Runpod H100 SXM,87,9.1,0.01,stated,certified 3.8100939959,docs/cost-to-frontier.md:86
 2d-ipm-2l,LDOS emitter Im chi 1e-2,2λ offset,6400,tight dense interior point,Runpod H100 SXM,71,74,0.08,stated,certified 12.693390766,docs/cost-to-frontier.md:87
