@@ -671,6 +671,11 @@ radiated power:
         lost). Steps fit roughly 1/l^2. E34 layouts at l_max 48, 16 cells, certified: 12 bands
         12.679623, 16 bands 12.284350, 24 bands 12.036915 (`runs/20261108T0205*-x3d-e34L-*`); 24 bands
         also has the smallest angular step (+0.086 from l_max 24).
+      - **Best E34 point so far:** 24 equal bands (7.5°, EPS 0.03, tied end bands), l_max 48, certified
+        12.036915 / 12.252236 / **12.317555** on 16 / 32 / 64 cells (`runs/20261108-H100-e34-eq24-l48-n{32,64}`).
+        Radial steps 0.215, 0.065 (ratio 0.30); a geometric tail puts the l_max 48 radial limit near 12.34,
+        and a 1/l² angular tail adds about 0.03 (float estimates). These bound the finite models; the
+        published 8-shell value is 20.8 and the validated single-frequency design is 7.0.
       - **Scope of everything below in this list:** these optima violate the continuum principal-symbol
         condition (E34), so they certify the finite models and nothing about the ball (C20).
         Re-optimization with E34 as a constraint is the next step.
