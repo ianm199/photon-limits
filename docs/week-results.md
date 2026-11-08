@@ -82,6 +82,10 @@ proof error at ε 1e-7, so ε 1e-8 likely certifies at 4λ too (not run).
 - What remains for a sharper 10λ claim: the independent review of the
   correction-search change, or a dual that certifies directly (ε between
   1e-5 and 1e-4 run cold, or a 1% larger y_ν from the converter).
+- Done 2026-11-07 (docs/2d-10lambda-2026-11-07.md). The review found the
+  correction sound. **56.40340288924479** is now the 10λ claim, certified by
+  the `certifier-underflow` build. The corrected dual also certifies with no
+  correction. Bundle: ldos-L10-imchi2-gcd-eps1e-7.
 
 ## Tight 7λ: timing and memory
 
@@ -269,9 +273,8 @@ Runs: runs/20261105T0148Z-H100-completion-ll161m-eps1e-10, -ll161m-eps3e-11,
 ## Next
 
 1. **Precision and Schur accuracy.** docs/precision-research.md.
-2. **Sharper 10λ claim.** It waits on the independent review of the
-   correction-search change in certifier/. The candidates are 56.403 (ε 1e-7)
-   and 56.557 (ε 1e-5 warm). See docs/certifier-sharpening.md.
+2. **Sharper 10λ claim.** Done 2026-11-07: 56.403 (ε 1e-7) is claimed after
+   an independent review (docs/2d-10lambda-2026-11-07.md).
 3. **Fast GCD at ε 1e-7 for every size.** It cost nothing extra at 4λ and
    closed most of the gap to the tight bound. The completion IPM at ε 1e-10
    now beats it at 7λ (43.083 against 43.425) for about twice GCD's GPU

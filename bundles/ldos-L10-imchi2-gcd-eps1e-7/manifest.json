@@ -1,0 +1,110 @@
+{
+  "format": "photonics-bounds-bundle-v1",
+  "name": "ldos-L10-imchi2-gcd-eps1e-7",
+  "claim": {
+    "text": "LDOS emitter, 10λ (160,000 pixels), Im χ 1e-2: fast GCD at ε 1e-7, iteration 25, field-form dual with y_nu raised 1.01 percent by the correction; y_corr is that corrected dual and certifies with no correction",
+    "shown": "56.40",
+    "where": "docs/2d-10lambda-2026-11-07.md, the sharpest 10λ claim"
+  },
+  "source_certificates": [
+    {
+      "path": "runs/20261108T0000Z-H200-gcd10-recert/e7-it25/cert.json",
+      "copy": "source/runs_20261108T0000Z-H200-gcd10-recert_e7-it25_cert.json",
+      "status": "certified",
+      "certified_physical_bound": 56.40340288924479,
+      "certifier_source_sha256": "82cb67530a3ff23d1830a1e59707fb8b21d89f7a87ee49b360979a1091038ced"
+    },
+    {
+      "path": "runs/20261108T0000Z-H200-gcd10-recert/e7-it25/cert-ycorr.json",
+      "copy": "source/runs_20261108T0000Z-H200-gcd10-recert_e7-it25_cert-ycorr.json",
+      "status": "certified",
+      "certified_physical_bound": 56.40340288924479,
+      "certifier_source_sha256": "82cb67530a3ff23d1830a1e59707fb8b21d89f7a87ee49b360979a1091038ced"
+    }
+  ],
+  "files": [
+    {
+      "role": "spec",
+      "name": "spec.json",
+      "sha256": "afd77959be451ec9df388256449a66d6c6cd33d271d25bc44b9711f17a7cc1a9",
+      "bytes": 6869959,
+      "location": "blob",
+      "origin": "runs/20261104T0550Z-desktop-shift-selection/e7-it25/spec.json"
+    },
+    {
+      "role": "y",
+      "name": "y.npy",
+      "sha256": "f7ce3cb2e995102544cb47e5fc1782e75362aa4ad0ffbb76e58d498136881f59",
+      "bytes": 2560136,
+      "location": "blob",
+      "origin": "runs/20261104T0550Z-desktop-shift-selection/e7-it25/y.npy"
+    },
+    {
+      "role": "y_corr",
+      "name": "y_corr.npy",
+      "sha256": "954c04b9c920eacdeef55a0c9338a42d65df8e7f97084e2d2a1afa0e751df8ed",
+      "bytes": 2560136,
+      "location": "blob",
+      "origin": "runs/20261108T0000Z-H200-gcd10-recert/e7-it25/y_corr.npy"
+    }
+  ],
+  "checks": [
+    {
+      "id": "certify",
+      "tool": "certify",
+      "args": [
+        "sparse-ldos",
+        "--spec",
+        "{spec}",
+        "--y",
+        "{y}"
+      ],
+      "expect": {
+        "status": "certified",
+        "certified_physical_bound": 56.40340288924479,
+        "certified_objective": 60.520017462700431,
+        "correction_applied": true
+      },
+      "exit_code": 0,
+      "wall_s": 644,
+      "tool_source_sha256": "82cb67530a3ff23d1830a1e59707fb8b21d89f7a87ee49b360979a1091038ced"
+    },
+    {
+      "id": "certify_direct",
+      "tool": "certify",
+      "args": [
+        "sparse-ldos",
+        "--spec",
+        "{spec}",
+        "--y",
+        "{y_corr}"
+      ],
+      "expect": {
+        "status": "certified",
+        "certified_physical_bound": 56.40340288924479,
+        "certified_objective": 60.520017462700431,
+        "correction_applied": false
+      },
+      "exit_code": 0,
+      "wall_s": 142,
+      "tool_source_sha256": "82cb67530a3ff23d1830a1e59707fb8b21d89f7a87ee49b360979a1091038ced"
+    }
+  ],
+  "tools": {
+    "certifier": {
+      "git_commit": "d5b924072a2b7ac62acdd538de788fe59823299a",
+      "branch": "certifier-underflow",
+      "tree_clean": true,
+      "command": "certifier/bin/certify",
+      "note": "recorded with a build of branch certifier-underflow on the Runpod H200 pod (CERTIFY stand-in that ran certify there); master at 2fb8ee0f gave the same values on 2026-11-04 (source f4f4a005)"
+    },
+    "verify2": {
+      "git_commit": "a38710d26bea6d1510ea30dd2e113ce9b1e092b4",
+      "tree_clean": true,
+      "command": "verify2/env.sh python3 verify2/verify2.py"
+    }
+  },
+  "created": "2026-11-08T00:13:04Z",
+  "host": "runpod-h200-twod (checks), desktop (manifest)",
+  "source_matches": true
+}

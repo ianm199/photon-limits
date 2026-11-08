@@ -95,6 +95,7 @@ the desktop with 16 threads.
 | ldos-L7-imchi2-gcd-eps1e-5 | 43.69 | 43.68692110280283 | sparse: same | spec 3.4 MB, y 1.3 MB | 28 s |
 | ldos-L10-imchi2-gcd-eps3e-4 | 67.32 | 67.316660354035563 | sparse: same | spec 6.9 MB, y 2.6 MB | 73 s, 10 GB |
 | ldos-L10-imchi2-gcd-eps1e-4 | 59.63 | 59.632339585071165 | sparse: same | spec 6.9 MB, y 2.6 MB | 69 s, 10 GB |
+| ldos-L10-imchi2-gcd-eps1e-7 | 56.40 | 56.40340288924479 (corrected y, and the corrected y′ directly) | sparse: refused, error bound 3× the shift | spec 6.9 MB, y and y′ 2.6 MB each | 13 min on 16 pod threads |
 | ldos-L0p5-imchi4-lowloss | 1.653 | 1.6530915137294482 | SDPA: same | SDPA 58 MB | 4 s |
 | ldos-L2-imchi4-lowloss | 205.1 | 205.11629476243178 (dense) | | G 655 MB | 47 s |
 | ldos-L3-imchi4-lowloss | 687.2 | 687.1631559922779 (dense) | | G 3.3 GB | 4 min, 7 GB |
