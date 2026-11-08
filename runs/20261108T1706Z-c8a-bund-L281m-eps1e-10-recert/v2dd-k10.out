@@ -1,0 +1,15 @@
+{
+  "mode": "sparse-ldos",
+  "checker": "verify2",
+  "inputs": {
+    "spec_sha256": "94c98875b0cb466b9f25b16e77d47cdffe42c82eac1cacad517fa505dac9c786",
+    "y_sha256": "4f746b8f7e6555212351c7f4daabb85bb032f1941bfde6da80d923d4cca4a746"
+  },
+  "correction": {
+    "applied": null
+  },
+  "status": "refused: no proof: {'sigma': 5.3892830961518925e-11, 'negative_eigenvalues_of_D': 133210, 'allowed': 133209, 'growth': {'max_abs_X': 5073754.596067895, 'max_abs_D': 16113662.782015333, 'max_abs_D_at': 'grid (115, 51)', 'max_abs_X_at': 'row grid (161, 191), column grid (138, 195)', 'smallest_pivot_eigenvalue': 2.798275090754032e-06, 'at': 'grid (138, 195)', 'pivots_below_1e-6': 0}}",
+  "certified_objective": null,
+  "certified_physical_bound": null,
+  "wall_s": 394.12
+}

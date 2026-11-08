@@ -1,0 +1,45 @@
+[    0.35 s] grid 369 x 361, 78961 pixels, n = 212171, constraints 133209
+[    2.24 s] exact F entries
+[    2.38 s] 1059393 scalar entries in the lower triangle, 212171 nodes
+[    2.41 s] scale exponents u +3 [+2, +3], lambda -12 [-12, -5], P +5 [+4, +5], s -3
+[    2.47 s] equilibrated; assembly error bound 7.165e-31
+[    3.04 s] 212171 nodes, 423611 lower blocks, factor 5485596 blocks
+[   16.83 s] smallest positive eigenvalue estimate 1.7246e-09; witness shift 8.6229e-10
+[   71.25 s] pivot scan 0: smallest 2.64e-08 at ('grid', 97989), {'<1e-4': 340, '<1e-5': 25, '<1e-6': 2, '<1e-7': 2, '<1e-8': 0}, factor 5485596 blocks, 0 nodes delayed
+[  124.54 s] pivot scan 1: smallest 3.05e-06 at ('grid', 25146), {'<1e-4': 346, '<1e-5': 10, '<1e-6': 0, '<1e-7': 0, '<1e-8': 0}, factor 5506567 blocks, 25 nodes delayed
+[  177.73 s] pivot scan 2: smallest 7.37e-06 at ('grid', 41334), {'<1e-4': 337, '<1e-5': 3, '<1e-6': 0, '<1e-7': 0, '<1e-8': 0}, factor 5511755 blocks, 33 nodes delayed
+[  230.89 s] pivot scan 3: smallest 1.45e-06 at ('grid', 61550), {'<1e-4': 343, '<1e-5': 3, '<1e-6': 0, '<1e-7': 0, '<1e-8': 0}, factor 5512259 blocks, 35 nodes delayed
+[  284.05 s] pivot scan 4: smallest 3.56e-06 at ('pixel', 319), {'<1e-4': 342, '<1e-5': 2, '<1e-6': 0, '<1e-7': 0, '<1e-8': 0}, factor 5512272 blocks, 37 nodes delayed
+[  284.06 s] double-double witness at sigma = 8.6229e-10
+[  284.48 s] growth {'max_abs_X': 1548759.2060871436, 'max_abs_D': 4849974.3827475505, 'max_abs_D_at': 'grid (208, 149)', 'max_abs_X_at': 'row grid (201, 158), column grid (208, 148)', 'smallest_pivot_eigenvalue': 3.5560463899075856e-06, 'at': 'pixel 319', 'pivots_below_1e-6': 0}
+[  284.48 s] witness pivots have 133210 > 133209 negative eigenvalues; sigma / 4
+[  339.05 s] double-double witness at sigma = 2.1557e-10
+[  339.47 s] growth {'max_abs_X': 6679577.558924033, 'max_abs_D': 31794049.85489285, 'max_abs_D_at': 'grid (92, 260)', 'max_abs_X_at': 'row grid (148, 226), column grid (92, 259)', 'smallest_pivot_eigenvalue': 1.2114614946767688e-06, 'at': 'grid (92, 259)', 'pivots_below_1e-6': 0}
+[  339.47 s] witness pivots have 133210 > 133209 negative eigenvalues; sigma / 4
+[  393.69 s] double-double witness at sigma = 5.3893e-11
+[  394.12 s] growth {'max_abs_X': 5073754.596067895, 'max_abs_D': 16113662.782015333, 'max_abs_D_at': 'grid (115, 51)', 'max_abs_X_at': 'row grid (161, 191), column grid (138, 195)', 'smallest_pivot_eigenvalue': 2.798275090754032e-06, 'at': 'grid (138, 195)', 'pivots_below_1e-6': 0}
+[  394.12 s] witness pivots have 133210 > 133209 negative eigenvalues; sigma / 4
+Command exited with non-zero status 2
+	Command being timed: "/workspace/venv/bin/python /workspace/b/verify2/sparse_ldos.py --spec /workspace/in/field-sym-L281-imchi2.sparse-spec.json --y y_corr_k10.npy --residual dd --threads 16 --out v2dd-k10.json"
+	User time (seconds): 393.18
+	System time (seconds): 1.06
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 6:34.35
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 2861576
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 4
+	Minor (reclaiming a frame) page faults: 755070
+	Voluntary context switches: 41
+	Involuntary context switches: 1098
+	Swaps: 0
+	File system inputs: 760
+	File system outputs: 152
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 2

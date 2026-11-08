@@ -1,0 +1,39 @@
+[    0.35 s] grid 369 x 361, 78961 pixels, n = 212171, constraints 133209
+[    2.21 s] exact F entries
+[    2.35 s] 1059393 scalar entries in the lower triangle, 212171 nodes
+[    2.38 s] scale exponents u +3 [+2, +3], lambda -12 [-12, -5], P +5 [+4, +5], s -3
+[    2.44 s] equilibrated; assembly error bound 7.133e-31
+[    3.01 s] 212171 nodes, 423611 lower blocks, factor 5485596 blocks
+[   16.80 s] smallest positive eigenvalue estimate 6.8102e-12; witness shift 3.4051e-12
+[   71.03 s] pivot scan 0: smallest 2.98e-07 at ('grid', 65183), {'<1e-4': 334, '<1e-5': 31, '<1e-6': 2, '<1e-7': 0, '<1e-8': 0}, factor 5485596 blocks, 0 nodes delayed
+[  124.40 s] pivot scan 1: smallest 1.99e-07 at ('grid', 66560), {'<1e-4': 355, '<1e-5': 7, '<1e-6': 2, '<1e-7': 0, '<1e-8': 0}, factor 5511251 blocks, 30 nodes delayed
+[  177.69 s] pivot scan 2: smallest 1.52e-06 at ('grid', 42508), {'<1e-4': 350, '<1e-5': 7, '<1e-6': 1, '<1e-7': 0, '<1e-8': 0}, factor 5513822 blocks, 36 nodes delayed
+[  230.87 s] pivot scan 3: smallest 2.09e-06 at ('grid', 60828), {'<1e-4': 350, '<1e-5': 9, '<1e-6': 1, '<1e-7': 0, '<1e-8': 0}, factor 5515085 blocks, 39 nodes delayed
+[  284.14 s] pivot scan 4: smallest 2.11e-06 at ('grid', 33477), {'<1e-4': 351, '<1e-5': 7, '<1e-6': 1, '<1e-7': 0, '<1e-8': 0}, factor 5516273 blocks, 43 nodes delayed
+[  284.15 s] double-double witness at sigma = 3.4051e-12
+[  284.57 s] growth {'max_abs_X': 2208801.2857190347, 'max_abs_D': 5806805.666716965, 'max_abs_D_at': 'grid (138, 171)', 'max_abs_X_at': 'row grid (135, 158), column grid (138, 170)', 'smallest_pivot_eigenvalue': 3.5635007084033887e-07, 'at': 's 0', 'pivots_below_1e-6': 1}
+[  333.16 s] residual bound 5.551e-11, assembly 7.133e-31, sigma 3.405e-12: not proven
+Command exited with non-zero status 2
+	Command being timed: "/workspace/venv/bin/python /workspace/b/verify2/sparse_ldos.py --spec /workspace/in/field-sym-L281-imchi2.sparse-spec.json --y y_corr_k1.npy --residual dd --threads 16 --out v2dd-k1.json"
+	User time (seconds): 639.23
+	System time (seconds): 1.98
+	Percent of CPU this job got: 191%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 5:34.60
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 3538924
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 8
+	Minor (reclaiming a frame) page faults: 1715013
+	Voluntary context switches: 96
+	Involuntary context switches: 1221
+	Swaps: 0
+	File system inputs: 936
+	File system outputs: 168
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 2

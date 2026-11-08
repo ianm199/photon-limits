@@ -6,29 +6,29 @@
     {
       "block": 1,
       "complex_size": 1601,
-      "d_lower_bound": 0.0002632627715019147,
+      "d_lower_bound": 0.00026326377142577934,
       "d_method": "dense complex: faer eigvalsh estimate + faer LLT witness + verified residual",
       "d_slack_parts": {
         "assembly": 4.909751779025176e-13,
-        "gap": 1.000444171950221e-9,
-        "residual_computed": 4.967093176696208e-13,
-        "residual_rounding": 2.4511545845135255e-13,
-        "shift": 0.0002632627729789637,
-        "shift_rounding": 2.4424900696145603e-13
+        "gap": 2.4424906541753444e-13,
+        "residual_computed": 7.727675633043629e-13,
+        "residual_rounding": 2.4511546070092066e-13,
+        "shift": 0.0002632637731788866,
+        "shift_rounding": 2.4424900696123394e-13
       },
       "factorizations": 2,
       "lambda_min_estimate": 1.0000000175642418e-10,
-      "lambda_min_lower_bound": 9.720508001349055e-11,
+      "lambda_min_lower_bound": 9.999535227903498e-11,
       "method": "dense complex: faer eigvalsh estimate + faer LLT witness + verified residual",
-      "proof_slack": 2.7949217429336256e-12,
+      "proof_slack": 4.6494773891977904e-15,
       "size": 3201,
       "slack_parts": {
         "assembly": 1.3919306397398163e-15,
-        "gap": 2.7917941530793617e-12,
-        "residual_computed": 3.697253978153897e-16,
-        "residual_rounding": 6.843434473259189e-16,
-        "shift": 9.720820760334481e-11,
-        "shift_rounding": 6.815903693825571e-16
+        "gap": 6.81590369400345e-16,
+        "residual_computed": 1.2100225735149664e-15,
+        "residual_rounding": 6.84343437152564e-16,
+        "shift": 9.999932016605477e-11,
+        "shift_rounding": 6.815903693819374e-16
       }
     }
   ],
@@ -37,7 +37,7 @@
   "certified_physical_bound": 3.810093995839194,
   "certifier": {
     "name": "certify",
-    "source_sha256": "5ef669548e1d32260310962b0537f56e026ec05991ed2d9f4f1eed649b92950d",
+    "source_sha256": "82cb67530a3ff23d1830a1e59707fb8b21d89f7a87ee49b360979a1091038ced",
     "version": "0.1.0"
   },
   "complex_size": 1601,
@@ -50,7 +50,7 @@
     "y_nu_corrected": 0.002790554666970737,
     "y_nu_raw": 0.002790554666970737
   },
-  "d": 0.0002632627715019147,
+  "d": 0.00026326377142577934,
   "delta": 0.0,
   "identity_direction_index": 3201,
   "inputs": {
@@ -59,7 +59,7 @@
     "y_sha256": "cae413ee16902125a0902fd8c800f6d34a5fbfd9ce5c2aa86b37b55651895c75"
   },
   "lambda_min_estimate": 1.0000000175642418e-10,
-  "lambda_min_lower_bound": 9.720508001349055e-11,
+  "lambda_min_lower_bound": 9.999535227903498e-11,
   "m": 3201,
   "method": "dense-ldos: F(y) assembled as a complex Hermitian matrix from G; lambda_min lower bounds from Cholesky witnesses with recomputed residuals; correction y' = y + t e_nu with t from Weyl's inequality; F(y') re-verified directly",
   "mode": "dense-ldos",

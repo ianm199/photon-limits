@@ -1,0 +1,117 @@
+{
+  "format": "photonics-bounds-bundle-v1",
+  "name": "ldos-L7-axis-imchi2-completion-eps1e-10",
+  "claim": {
+    "text": "LDOS emitter, 7λ axis instance field-sym-L281 (78,961 pixels), Im χ 1e-2: completion interior-point dual at ε 1e-10 (one H100), field form, with y_nu raised by the certifier's correction (t 1.23e-7); y_corr is that corrected dual and certifies with no correction",
+    "shown": "43.08",
+    "where": "docs/results-register.md, 7λ axis tight bound past Princeton's 57,600 unknowns"
+  },
+  "source_certificates": [
+    {
+      "path": "runs/20261105T0148Z-H100-completion-L281m-eps1e-10/cert-y_best.json",
+      "copy": "source/runs_20261105T0148Z-H100-completion-L281m-eps1e-10_cert-y_best.json",
+      "status": "certified",
+      "certified_physical_bound": 43.083377448529426,
+      "certifier_source_sha256": "4278f5f1e6b2f04f2b241b3b06231b14619cb9da6edf6f2219f83c1998a27872"
+    },
+    {
+      "path": "runs/20261108T1706Z-c8a-bund-L281m-eps1e-10-recert/cert.json",
+      "copy": "source/runs_20261108T1706Z-c8a-bund-L281m-eps1e-10-recert_cert.json",
+      "status": "certified",
+      "certified_physical_bound": 43.083377448529426,
+      "certifier_source_sha256": "82cb67530a3ff23d1830a1e59707fb8b21d89f7a87ee49b360979a1091038ced"
+    },
+    {
+      "path": "runs/20261108T1706Z-c8a-bund-L281m-eps1e-10-recert/cert-ycorr-k1.json",
+      "copy": "source/runs_20261108T1706Z-c8a-bund-L281m-eps1e-10-recert_cert-ycorr-k1.json",
+      "status": "certified",
+      "certified_physical_bound": 43.083377448529426,
+      "certifier_source_sha256": "82cb67530a3ff23d1830a1e59707fb8b21d89f7a87ee49b360979a1091038ced"
+    }
+  ],
+  "files": [
+    {
+      "role": "spec",
+      "name": "spec.json",
+      "sha256": "94c98875b0cb466b9f25b16e77d47cdffe42c82eac1cacad517fa505dac9c786",
+      "bytes": 3390292,
+      "location": "blob",
+      "origin": "instances/field/field-sym-L281-imchi2.sparse-spec.json"
+    },
+    {
+      "role": "y",
+      "name": "y.npy",
+      "sha256": "cfb8ce1c66cbeb07bb8a638818962b3aa0e3f1b1fdb71f430a5b4696a1771ae6",
+      "bytes": 1263512,
+      "location": "blob",
+      "origin": "runs/20261105T0148Z-H100-completion-L281m-eps1e-10/y_best.npy"
+    },
+    {
+      "role": "y_corr",
+      "name": "y_corr.npy",
+      "sha256": "1b9af2d79612f8c4c5e589a89736b298402de46e7562023581ff101cbbe9d2cb",
+      "bytes": 1263512,
+      "location": "blob",
+      "origin": "runs/20261108T1706Z-c8a-bund-L281m-eps1e-10-recert/y_corr_k1.npy"
+    }
+  ],
+  "checks": [
+    {
+      "id": "certify",
+      "tool": "certify",
+      "args": [
+        "sparse-ldos",
+        "--spec",
+        "{spec}",
+        "--y",
+        "{y}"
+      ],
+      "expect": {
+        "status": "certified",
+        "certified_physical_bound": 43.083377448529426,
+        "certified_objective": 45.96985446184138,
+        "correction_applied": true
+      },
+      "exit_code": 0,
+      "wall_s": 149,
+      "tool_source_sha256": "82cb67530a3ff23d1830a1e59707fb8b21d89f7a87ee49b360979a1091038ced"
+    },
+    {
+      "id": "certify_direct",
+      "tool": "certify",
+      "args": [
+        "sparse-ldos",
+        "--spec",
+        "{spec}",
+        "--y",
+        "{y_corr}"
+      ],
+      "expect": {
+        "status": "certified",
+        "certified_physical_bound": 43.083377448529426,
+        "certified_objective": 45.96985446184138,
+        "correction_applied": false
+      },
+      "exit_code": 0,
+      "wall_s": 45,
+      "tool_source_sha256": "82cb67530a3ff23d1830a1e59707fb8b21d89f7a87ee49b360979a1091038ced"
+    }
+  ],
+  "tools": {
+    "certifier": {
+      "git_commit": "d5b924072a2b7ac62acdd538de788fe59823299a",
+      "tree_clean": true,
+      "command": "certifier/bin/certify",
+      "note": "checks ran on the AWS c8a.16xlarge pod of slot bund through a CERTIFY/VERIFY2_SPARSE stand-in that ran them there; certifier built there with cargo from this commit, verify2 in a pip venv"
+    },
+    "verify2": {
+      "git_commit": "d7e4e7d605857fef883ac3c1cdedd69f06ea02ad",
+      "tree_clean": true,
+      "command": "verify2/env.sh python3 verify2/verify2.py",
+      "sparse_command": "verify2/env.sh python3 verify2/sparse_ldos.py"
+    }
+  },
+  "created": "2026-11-08T17:24:44Z",
+  "host": "aws-c8a.16xlarge-bund (checks), desktop (manifest)",
+  "source_matches": true
+}

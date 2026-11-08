@@ -4,7 +4,7 @@
   "certified_physical_bound": 27.60178390307106,
   "certifier": {
     "name": "certify",
-    "source_sha256": "5ef669548e1d32260310962b0537f56e026ec05991ed2d9f4f1eed649b92950d",
+    "source_sha256": "82cb67530a3ff23d1830a1e59707fb8b21d89f7a87ee49b360979a1091038ced",
     "version": "0.1.0"
   },
   "correction": {
@@ -37,11 +37,14 @@
     "scale": 1.816156674186949,
     "shifts": [
       {
+        "assembly_error": 2.497808494312189e-13,
         "beta": 0.0625,
         "error_bound": 2.5311430607169106e-13,
+        "margin": 44954.09271263053,
         "negative_pivots": 59520,
         "proven": true,
         "residual": 2.9301888517968214e-15,
+        "shift_rounding": 4.0326778867526006e-16,
         "sigma": 1.1378523982039941e-8
       }
     ]

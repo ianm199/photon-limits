@@ -1,0 +1,8 @@
+[    0.28 s] grid 369 x 361, 78961 pixels, n = 212171, constraints 133209
+[    2.19 s] exact F entries
+[    2.33 s] 1059393 scalar entries in the lower triangle, 212171 nodes
+[    2.36 s] scale exponents u +3 [+2, +3], lambda -12 [-12, -5], P +5 [+4, +5], s -3
+[    2.42 s] equilibrated; assembly error bound 7.133e-31
+[    2.97 s] 212171 nodes, 423611 lower blocks, factor 5485596 blocks
+[   17.08 s] smallest positive eigenvalue estimate 6.8102e-12; witness shift 3.4051e-12
+[   71.66 s] pivot scan 0: smallest 2.98e-07 at ('grid', 65183), {'<1e-4': 334, '<1e-5': 31, '<1e-6': 2, '<1e-7': 0, '<1e-8': 0}, factor 5485596 blocks, 0 nodes delayed

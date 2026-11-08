@@ -53,7 +53,9 @@ bundles/dist/<name>.tar.zst   the whole bundle with its large inputs (not in git
    inputs need no tarball.
 3. Run `bundles/<name>/verify.sh`. Set `CERTIFY_THREADS` to limit threads
    (the results do not depend on it), or `CERTIFY`/`VERIFY2` to use other
-   builds of the checkers.
+   builds of the checkers. Checks with tool `verify2-sparse` run
+   verify2/sparse_ldos.py: `VERIFY2_SPARSE` overrides it, and by default it is
+   `VERIFY2` with `verify2.py` replaced by `sparse_ldos.py`.
 
 Bundles whose inputs are all small re-check from a clone alone.
 
@@ -81,21 +83,22 @@ the desktop with 16 threads.
 
 | Bundle | Shown | Certified bound (certifier) | verify2 | Large inputs | verify.sh |
 |---|---|---|---|---:|---:|
-| ldos-L0p5-imchi2-tight | 1.65 | 1.6465721695572666 | sparse: same | none | 2 s |
-| ldos-L1-imchi2-tight | 3.81 | 3.810093995839194 (sparse and dense) | sparse: same | G 41 MB | 3 s |
-| ldos-L1-imchi4-princeton | 4.573 | 4.573305135201875 (sparse and dense) | | G 41 MB | 4 s |
-| ldos-L2-imchi2-tight | 12.69 | 12.693390763829062 | sparse: same | none | 2 s |
-| ldos-L2p5-imchi2-sparse-ipm | 16.92 | 16.918908743836906 | | none | 3 s |
+| ldos-L0p5-imchi2-tight | 1.65 | 1.6465721695572666 | dd: same, margin 3.9e15 | none | 20 s |
+| ldos-L1-imchi2-tight | 3.81 | 3.810093995839194 (sparse and dense) | dd: same, margin 2.2e12 | G 41 MB | 25 s |
+| ldos-L1-imchi4-princeton | 4.573 | 4.573305135201875 (sparse and dense) | dd: same, margin 2.9e11 | G 41 MB | 25 s |
+| ldos-L2-imchi2-tight | 12.69 | 12.693390763829062 | dd: 12.693390763829061, margin 2.6e7 | none | 45 s |
+| ldos-L2p5-imchi2-sparse-ipm | 16.92 | 16.918908743836906 | dd: 16.918908743836905, margin 9.5e7 | none | 35 s |
 | ldos-L3-imchi2-tight | 20.69 | 20.694912963058635 (dense) | | G 3.3 GB | 4 min, 7 GB |
-| ldos-L4-imchi2-completion | 27.60 | 27.60178390307106 | sparse: same | spec 1.1 MB | 9 s |
-| ldos-L5-imchi2-gcd | 35.23 | 35.22764478035901 | sparse: same | spec 1.7 MB | 19 s |
-| ldos-L6p5-imchi2-gcd | 48.39 | 48.39282063667613 | | spec 2.9 MB, y 1.1 MB | 22 s |
+| ldos-L4-imchi2-completion | 27.60 | 27.60178390307106 | dd: same, margin 2.0e6 | spec 1.1 MB | 80 s on 4 threads |
+| ldos-L5-imchi2-gcd | 35.23 | 35.22764478035901 | dd: same, margin 4.0e5 | spec 1.7 MB | 2.5 min on pod threads |
+| ldos-L6p5-imchi2-gcd | 48.39 | 48.39282063667613 | dd: same, margin 5.7e5 | spec 2.9 MB, y 1.1 MB | 4 min on pod threads |
 | ldos-L7-imchi2-gcd-first | 50.86 | 50.85566361276596 | sparse: same | spec 3.4 MB, y 1.3 MB | 25 s |
-| ldos-L7-imchi2-gcd-eps1e-4 | 46.33 | 46.332068545096441 | sparse: same | spec 3.4 MB, y 1.3 MB | 26 s |
-| ldos-L7-imchi2-gcd-eps1e-5 | 43.69 | 43.68692110280283 | sparse: same | spec 3.4 MB, y 1.3 MB | 28 s |
+| ldos-L7-imchi2-gcd-eps1e-4 | 46.33 | 46.332068545096441 | dd: same, margin 244 | spec 3.4 MB, y 1.3 MB | 6 min on pod threads |
+| ldos-L7-imchi2-gcd-eps1e-5 | 43.69 | 43.68692110280283 | dd: same, margin 8.8e3 | spec 3.4 MB, y 1.3 MB | 4.5 min on pod threads |
+| ldos-L7-axis-imchi2-completion-eps1e-10 | 43.08 | 43.083377448529426 (corrected y, and the corrected y′ directly) | dd: refused on y′, σ 3.4e-12 against error bound 5.6e-11 (runs/20261108T1706Z-c8a-bund-L281m-eps1e-10-recert); not a bundle check | spec 3.4 MB, y and y′ 1.3 MB each | 3.5 min on pod threads |
 | ldos-L10-imchi2-gcd-eps3e-4 | 67.32 | 67.316660354035563 | sparse: same | spec 6.9 MB, y 2.6 MB | 73 s, 10 GB |
 | ldos-L10-imchi2-gcd-eps1e-4 | 59.63 | 59.632339585071165 | sparse: same | spec 6.9 MB, y 2.6 MB | 69 s, 10 GB |
-| ldos-L10-imchi2-gcd-eps1e-7 | 56.40 | 56.40340288924479 (corrected y, and the corrected y′ directly) | sparse: refused, error bound 3× the shift | spec 6.9 MB, y and y′ 2.6 MB each | 13 min on 16 pod threads |
+| ldos-L10-imchi2-gcd-eps1e-7 | 56.40 | 56.40340288924479 (corrected y, and the corrected y′ directly) | sparse: refused, error bound 3× the shift; dd (separate run, runs/20261108T130111Z-x3d-v2dd-L10): same, margin 19.3 | spec 6.9 MB, y and y′ 2.6 MB each | 13 min on 16 pod threads |
 | ldos-L0p5-imchi4-lowloss | 1.653 | 1.6530915137294482 | SDPA: same | SDPA 58 MB | 4 s |
 | ldos-L2-imchi4-lowloss | 205.1 | 205.11629476243178 (dense) | | G 655 MB | 47 s |
 | ldos-L3-imchi4-lowloss | 687.2 | 687.1631559922779 (dense) | | G 3.3 GB | 4 min, 7 GB |
@@ -104,7 +107,7 @@ the desktop with 16 threads.
 | modeconv-60x96-published-code | 0.979 | 0.97903894795094782 (corrected) | SDPA: 0.9790383848265026 (corrected) | SDPA 45 MB | 4 s |
 | modeconv-120x192 | 0.97479 | 0.9747946136319208 | SDPA: same | SDPA 781 MB | 68 s |
 
-"same" means the same binary64 value. SDPA entries are checks inside the bundle. Sparse entries are separate runs of verify2/sparse_ldos.py on the bundle's inputs (verify2/results/sparse_gate.jsonl, about 15 minutes at 10λ); they are not bundle checks. Both checkers correct the
+"same" means the same binary64 value. SDPA and dd entries are checks inside the bundle; dd is verify2/sparse_ldos.py --residual dd, and its margin is the shift over the error bound. Sparse entries are separate runs of verify2/sparse_ldos.py on the bundle's inputs (verify2/results/sparse_gate.jsonl, about 15 minutes at 10λ); they are not bundle checks. Both checkers correct the
 published-code dual's y_nu; verify2's correction margin is smaller, so it
 prints the lower bound (verify2/README.md, "Differences from certifier/").
 The ladder bundles of the dense G at 1λ, 2λ and 3λ share one G file per size.
@@ -139,18 +142,19 @@ recorded, so they are the originals. Both bundles re-certify to the last digit.
 
 ## Open work
 
-- **Two sparse bundles have no verify2 run:** ldos-L1-imchi4-princeton (1λ,
-  Im χ 1e-4) and ldos-L2p5-imchi2-sparse-ipm (2.5λ). Each takes under a minute:
-  `verify2/env.sh python3 verify2/sparse_ldos.py --spec … --y …` on the
-  bundle's inputs, then add the row to verify2/results/sparse_gate.jsonl.
+- **The 10λ bundles have no verify2-dd bundle check.** They rely on separate
+  verify2 runs (sparse_gate.jsonl, and the 10λ ε 1e-7 dd run in
+  runs/20261108T130111Z-x3d-v2dd-L10). Adding the `verify2-dd` entry to their
+  claims.json checks and re-recording needs a pod: about 13 minutes and
+  64 GiB per bundle.
+- **verify2 refuses the 7λ axis ε 1e-10 corrected dual.** Its smallest
+  positive eigenvalue estimate is 6.8e-12, and the double-double residual
+  bound is 5.6e-11 at best. A second check needs a better-conditioned dual or a
+  sharper residual.
 - **Thin margin at 10λ ε 3e-4 (67.32):** verify2 proves it with a margin of 8
   (shift 6.0e-8, error bound 7.4e-9). The showcase's 59.63 has 109. Before
   calling 67.32 independently checked in public, widen it with a larger
   `--delay-tol` or a triple-double residual (verify2/README.md, Limits).
-- **verify2's sparse mode is not a check inside the bundles.** Adding it is one
-  `checks` entry per sparse bundle in claims.json (tool `verify2-sparse`, which
-  verify.sh does not know yet) and a re-record. verify.sh would then take
-  about 15 minutes at 10λ, single-threaded in the factorization.
 - **The 3λ dense tarballs are not built:** 3.3 GB each.
   `bundles/make_bundle.sh --pack ldos-L3-imchi2-tight ldos-L3-imchi4-lowloss`
   when publishing; the desktop disk was 97% full on 2026-11-03.

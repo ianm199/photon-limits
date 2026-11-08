@@ -1,0 +1,9 @@
+cert exit 0
+v2dd k1 exit 2
+v2dd k100 exit 2
+cert-ycorr k1 exit 0
+v2dd k10 exit 2
+all done
+cert-ycorr k100 exit 2
+cert-ycorr k10 exit 2
+v2dd k1 dt1e-4 exit 2

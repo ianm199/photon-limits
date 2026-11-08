@@ -11,9 +11,11 @@
 # $BUNDLE_BLOBS, then <bundle>/blobs/ (where the bundle's tarball unpacks
 # them), then bundles/dist/blobs/.
 #
-# Tools: CERTIFY (default <repo>/certifier/bin/certify) and VERIFY2 (default
-# <repo>/verify2/env.sh python3 <repo>/verify2/verify2.py). CERTIFY_THREADS sets
-# --threads for the dense-ldos and sparse-ldos modes; their output does not
+# Tools: CERTIFY (default <repo>/certifier/bin/certify), VERIFY2 (default
+# <repo>/verify2/env.sh python3 <repo>/verify2/verify2.py) for SDPA checks, and
+# VERIFY2_SPARSE (default: VERIFY2 with verify2.py replaced by sparse_ldos.py) for
+# verify2-sparse checks. CERTIFY_THREADS sets --threads for the certifier's
+# dense-ldos and sparse-ldos modes and for verify2-sparse; their output does not
 # depend on it. Needs bash, jq and sha256sum.
 set -euo pipefail
 
@@ -56,6 +58,7 @@ done < <(jq -r '.files[] | [.role, .name, .sha256, (.bytes|tostring), .location]
 
 certify="${CERTIFY:-$root/certifier/bin/certify}"
 verify2="${VERIFY2:-$root/verify2/env.sh python3 $root/verify2/verify2.py}"
+verify2_sparse="${VERIFY2_SPARSE:-${verify2%verify2.py}sparse_ldos.py}"
 out="$here/outputs"
 mkdir -p "$out"
 
@@ -79,6 +82,11 @@ for ((k = 0; k < nchecks; k++)); do
       fi
       cmd=("$certify" "${args[@]}" --out "$out/$id.json") ;;
     verify2) read -r -a v2 <<< "$verify2"; cmd=("${v2[@]}" "${args[@]}" --out "$out/$id.json") ;;
+    verify2-sparse)
+      read -r -a v2 <<< "$verify2_sparse"
+      [[ -n "${CERTIFY_THREADS:-}" ]] && args+=(--threads "$CERTIFY_THREADS")
+      cmd=(env OPENBLAS_NUM_THREADS="${OPENBLAS_NUM_THREADS:-1}" OMP_NUM_THREADS="${OMP_NUM_THREADS:-1}"
+           "${v2[@]}" "${args[@]}" --out "$out/$id.json") ;;
     *) die "unknown tool $tool" ;;
   esac
   echo "  run $id: $tool ${args[*]##*/}"

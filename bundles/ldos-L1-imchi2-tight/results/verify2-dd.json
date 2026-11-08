@@ -1,0 +1,54 @@
+{
+  "mode": "sparse-ldos",
+  "checker": "verify2",
+  "inputs": {
+    "spec_sha256": "a70f7b269f84aac9c101941f4e3b4c1e28cdcfe176d9aaf2353ad033a97bbcb1",
+    "y_sha256": "cae413ee16902125a0902fd8c800f6d34a5fbfd9ce5c2aa86b37b55651895c75"
+  },
+  "correction": {
+    "applied": false
+  },
+  "status": "certified",
+  "certified_objective": 3.069610133667811,
+  "certified_physical_bound": 3.810093995839194,
+  "physical_bound_direction": "upper",
+  "n_px": 1600,
+  "grid_points": 15360,
+  "nodes": 16961,
+  "lower_blocks": 33673,
+  "factor_blocks": 425987,
+  "shift": 6.0062019506204185e-09,
+  "attempts": [
+    {
+      "sigma": 6.0062019506204185e-09,
+      "negative_eigenvalues_of_D": 15360,
+      "allowed": 15360,
+      "growth": {
+        "max_abs_X": 2751.762275702738,
+        "max_abs_D": 21292.9314453741,
+        "max_abs_D_at": "grid (70, 45)",
+        "max_abs_X_at": "row grid (72, 53), column grid (72, 52)",
+        "smallest_pivot_eigenvalue": 4.337282385968866e-06,
+        "at": "s 0",
+        "pivots_below_1e-6": 0
+      },
+      "residual_method": "dd",
+      "residual_wall_s": 13.034,
+      "worst_row": {
+        "node_kind": "grid",
+        "slot": 0,
+        "computed_residual_part": 9.789539604227375e-22,
+        "rounding_part": 1.7797504838683898e-21
+      },
+      "max_computed_residual_rowsum": 9.789539604227375e-22,
+      "residual_bound": 2.7587044442911275e-21,
+      "assembly_bound": 1.2994780978110852e-31,
+      "error_bound": 2.7587044444210755e-21,
+      "proven": true,
+      "max_terms_per_entry": 7979
+    }
+  ],
+  "lanczos_estimate": 1.2012403901240837e-08,
+  "delayed_nodes": 0,
+  "wall_s": 17.24
+}

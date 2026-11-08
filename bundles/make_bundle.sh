@@ -119,7 +119,8 @@ build() {
      files: $files,
      checks: [$e.checks[] | {id, tool, args}],
      tools: {certifier: {git_commit: $cc, tree_clean: $cclean, command: "certifier/bin/certify"},
-             verify2: {git_commit: $vc, tree_clean: $vclean, command: "verify2/env.sh python3 verify2/verify2.py"}},
+             verify2: {git_commit: $vc, tree_clean: $vclean, command: "verify2/env.sh python3 verify2/verify2.py",
+                       sparse_command: "verify2/env.sh python3 verify2/sparse_ldos.py"}},
      created: $created, host: $host}' > "$dir/manifest.json"
   cp "$root/bundles/verify.sh" "$dir/verify.sh"
   chmod +x "$dir/verify.sh"

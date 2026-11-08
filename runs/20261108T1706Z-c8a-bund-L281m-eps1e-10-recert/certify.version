@@ -1,0 +1,7 @@
+usage:
+  certify --sdpa X.dat-s --meta X.json --y Y [--out R.json] [--trace-dual Z]
+  certify sandwich --result R.json --fom VALUE [--tolerance T]
+  certify dense-ldos --spec S.json --g G.bin --y Y [--out R.json] [--threads N] [--margin file|tight]
+  certify sparse-ldos --spec S.json --y Y [--out R.json] [--threads N] [--verbose 1]
+
+exit codes: 0 certified / consistent, 2 refused, 3 sandwich violation, 64 usage

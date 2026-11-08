@@ -51,23 +51,45 @@
         "correction_applied": false
       },
       "exit_code": 0,
-      "wall_s": 19,
-      "tool_source_sha256": "5ef669548e1d32260310962b0537f56e026ec05991ed2d9f4f1eed649b92950d"
+      "wall_s": 84,
+      "tool_source_sha256": "82cb67530a3ff23d1830a1e59707fb8b21d89f7a87ee49b360979a1091038ced"
+    },
+    {
+      "id": "verify2-dd",
+      "tool": "verify2-sparse",
+      "args": [
+        "--spec",
+        "{spec}",
+        "--y",
+        "{y}",
+        "--residual",
+        "dd"
+      ],
+      "expect": {
+        "status": "certified",
+        "certified_physical_bound": 35.22764478035901,
+        "certified_objective": 37.38863142317259,
+        "correction_applied": false
+      },
+      "exit_code": 0,
+      "wall_s": 162
     }
   ],
   "tools": {
     "certifier": {
-      "git_commit": "8b5a5221ee0a44ab6af59becd37034910c4c66a2",
+      "git_commit": "d5b924072a2b7ac62acdd538de788fe59823299a",
       "tree_clean": true,
-      "command": "certifier/bin/certify"
+      "command": "certifier/bin/certify",
+      "note": "checks ran on the AWS c8a.16xlarge pod of slot bund through a CERTIFY/VERIFY2_SPARSE stand-in that ran them there; certifier built there with cargo from this commit, verify2 in a pip venv"
     },
     "verify2": {
-      "git_commit": "dbdd8a2686644d3d5ed6ad8a9f48f41f2b89acac",
+      "git_commit": "d7e4e7d605857fef883ac3c1cdedd69f06ea02ad",
       "tree_clean": true,
-      "command": "verify2/env.sh python3 verify2/verify2.py"
+      "command": "verify2/env.sh python3 verify2/verify2.py",
+      "sparse_command": "verify2/env.sh python3 verify2/sparse_ldos.py"
     }
   },
-  "created": "2026-11-03T20:02:20Z",
-  "host": "desktop",
+  "created": "2026-11-08T17:09:23Z",
+  "host": "aws-c8a.16xlarge-bund (checks), desktop (manifest)",
   "source_matches": true
 }

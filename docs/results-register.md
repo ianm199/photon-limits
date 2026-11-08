@@ -5,7 +5,7 @@ are real. Many numbers changed within hours on 2026-11-07/08 and were corrected 
 docs. Quote a number from this page and from nowhere else. Where this page and another doc
 disagree, section 3 says which one is stale.
 
-Nothing here was recomputed on a pod. Checks done while compiling this page, all read only:
+The first compile of this page recomputed nothing on a pod. Its checks were all read only:
 
 - The ledger total was summed with jq over the `type: pod` lines of `ledger.jsonl`.
 - Five 3D certified values were compared with their run files (15.266431, 12.954397, 12.293893,
@@ -13,9 +13,11 @@ Nothing here was recomputed on a pod. Checks done while compiling this page, all
 - Every bundle manifest was compared with the tables in `README.md` and `bundles/README.md`.
 - `verify2/results/*.jsonl` and `runs/20261108T032451Z-x3d-bundle-gate/bundle-gate.txt` were read
   for the second-checker and merged-master claims.
-- Later on 2026-11-08, six sparse bundles through 4λ were re-recorded on the desktop with a
-  `verify2-dd` check (verify2 `--residual dd`) next to the merged-master certifier, and each
-  `verify.sh` passed. This promoted H2 and H3 to CLAIM.
+- Later on 2026-11-08, eleven sparse bundles through 7λ were re-recorded with a `verify2-dd`
+  check (verify2 `--residual dd`) next to the merged-master certifier, and each `verify.sh` passed.
+  The six through 4λ ran on the desktop; 5λ to 7λ ran their checks on the AWS pod of slot bund.
+  This promoted H2, H3 and 6.5λ to CLAIM. The 7λ axis ε 1e-10 dual was bundled the same day with
+  certifier checks only, because verify2 refuses it.
 
 ## Conventions
 
@@ -68,14 +70,14 @@ Do not quote these as results. Each is stale, refuted or uncertified.
 - 56.296379 ranked against 56.403403. They are different instances.
 - 55.518751 at 10λ (an uncertified dual that the certifier refuses).
 - 27.703616 as the best 4λ fast GCD value, and 43.623003 as the best 7λ axis value.
-- 43.083377 at 7λ and 1172.688187 at 4λ low loss (CANDIDATE until rerun on merged master).
+- 1172.688187 at 4λ low loss (CANDIDATE until rerun on merged master).
 - Any 3D value near 16.4, 15.834 or 16.12 as "the bound". They rest on SQP multipliers that the
   Newton optimizer beat (C20).
 - 14.936625 or 15.263497 as evidence of a tighter ball bound. They violate E34.
 - 13.45 (withdrawn), 3.38 (refuted), and "6.98 unconfirmed" (confirmed, now 7.00).
 - Voxel ball values such as 1,061.5. They are grid error.
 - Princeton's 4.37 as a valid bound, and 0.981 as a converged mode converter bound.
-- The spend cap as $200 or $300. The ledger total is $373.72.
+- The spend cap as $200 or $300. The ledger total is $380.21 (2026-11-08 17:41Z).
 
 ## 2. Tables by area
 
@@ -100,13 +102,13 @@ V2 `--residual dd` (`verify2/results/dd-bundles.jsonl`), or V2 SDPA mode.
 | 4λ fast GCD, offset | 27.607937 | CERTIFIED-1 | `HANDOFF.md:307`; `docs/constraint-selection-survey.md:206`. Cap 1,500, one hour, A10G. No bundle | none recorded | 0.9 | As above |
 | 4λ fast GCD ε 1e-7 | 27.614351 | CERTIFIED-1 | `docs/week-results.md:43`; `runs/20261104T0345Z-H100-gcdfast-L4-e7-k600`. No bundle | none recorded | 0.9 | As above |
 | 4λ fast GCD ε 1e-5 | 27.703616 | SUPERSEDED | By 27.614351, then 27.607937. Spec f2e10da7… is gone (`bundles/README.md:125`) | none | 0.95 | n/a |
-| 5λ, offset | 35.22764478035901 | CLAIM | B:ldos-L5-imchi2-gcd; V2 sparse | `bundles/ldos-L5-imchi2-gcd/verify.sh` | 0.97 | As above |
-| 6.5λ, offset | 48.39282063667613 | CERTIFIED-1 | B:ldos-L6p5-imchi2-gcd. No V2 run exists for it | `bundles/ldos-L6p5-imchi2-gcd/verify.sh` | 0.95 | As above; a V2 run would promote it to CLAIM |
-| 7λ, offset, ε 1e-5 | 43.68692110280283 | CLAIM | B:ldos-L7-imchi2-gcd-eps1e-5; V2 sparse (margin 137) | `bundles/ldos-L7-imchi2-gcd-eps1e-5/verify.sh` | 0.97 | As above |
-| 7λ, offset, ε 1e-4 and first run | 46.332068545096441; 50.85566361276596 | SUPERSEDED | By 43.68692110280283. B:ldos-L7-imchi2-gcd-eps1e-4, B:ldos-L7-imchi2-gcd-first | `bundles/<name>/verify.sh` | 0.97 | n/a |
+| 5λ, offset | 35.22764478035901 | CLAIM | B:ldos-L5-imchi2-gcd, with a verify2-dd check (margin 4.0e5); V2 sparse legacy also agrees | `bundles/ldos-L5-imchi2-gcd/verify.sh` | 0.97 | As above |
+| 6.5λ, offset | 48.39282063667613 | CLAIM | B:ldos-L6p5-imchi2-gcd, with a verify2-dd check (σ 1.01e-7, error bound 1.8e-13, margin 5.7e5), recorded on the bund pod 2026-11-08 | `bundles/ldos-L6p5-imchi2-gcd/verify.sh` (4 min on 16 threads) | 0.97 | As above |
+| 7λ, offset, ε 1e-5 | 43.68692110280283 | CLAIM | B:ldos-L7-imchi2-gcd-eps1e-5, with a verify2-dd check (margin 8.8e3; legacy V2 margin was 137) | `bundles/ldos-L7-imchi2-gcd-eps1e-5/verify.sh` | 0.97 | As above |
+| 7λ, offset, ε 1e-4 and first run | 46.332068545096441; 50.85566361276596 | SUPERSEDED | By 43.68692110280283. B:ldos-L7-imchi2-gcd-eps1e-4, B:ldos-L7-imchi2-gcd-first, each with a verify2-dd check (margins 244 and 2.0e5) | `bundles/<name>/verify.sh` | 0.97 | n/a |
 | 7λ, axis, tight ε 2e-8 | 43.62300273604818 | SUPERSEDED | By 43.425381803699864 and 43.083377448529426 on the same instance. `runs/20261104T2132Z-H100-completion-L281m-full`; reproduces on the underflow branch (`docs/certifier-underflow.md:66-69`) | read `cert.json` in the run | 0.95 | n/a |
 | 7λ, axis, fast GCD ε 1e-7 | 43.425381803699864 | CERTIFIED-1 | `runs/20261105T0008Z-H100-gcdfast-L281-e7-c1500-ckpt58`. Correction applied, margin 168, κ 1e11. No bundle | none recorded | 0.9 | As above |
-| 7λ, axis, tight ε 1e-10 | 43.083377448529426 | CANDIDATE | `runs/20261105T0148Z-H100-completion-L281m-eps1e-10`. Branch build 4278f5f1, correction 1.4e-4, no bundle, not rerun on merged master. The bundle attempt on 2026-11-08 did not run: Sandbox SSO had expired, so no pod could start | rerun `certify sparse-ldos` on the run's `y.npy` with merged master | 0.85 | A merged-master rerun that refuses or changes the value |
+| 7λ, axis, tight ε 1e-10 | 43.083377448529426 | CERTIFIED-1 | B:ldos-L7-axis-imchi2-completion-eps1e-10: merged master (source 82cb6753) reproduces the branch value and correction exactly (t 1.23e-7, σ 7.48e-13, error bound 6.10e-13), and the corrected y′ certifies directly. V2 `--residual dd` refuses y′: σ 3.41e-12 against a residual bound of 5.55e-11 (`runs/20261108T1706Z-c8a-bund-L281m-eps1e-10-recert`). Raising y_ν 10× or 100× more makes the certifier refuse | `bundles/ldos-L7-axis-imchi2-completion-eps1e-10/verify.sh` (3.5 min on 16 threads) | 0.9 | An exact count finding a negative eigenvalue of F(y′) on null(L); a sharper second checker deciding it |
 | 10λ, offset, ε 3e-4 | 67.316660354035563 | SUPERSEDED | By 59.63 and 56.403. B:ldos-L10-imchi2-gcd-eps3e-4. V2 margin only 8 (legacy residual) | `bundles/ldos-L10-imchi2-gcd-eps3e-4/verify.sh` | 0.97 | n/a |
 | 10λ, offset, ε 1e-4 | 59.632339585071165 | SUPERSEDED | By 56.40340288924479. Still a valid direct proof with no correction. B:ldos-L10-imchi2-gcd-eps1e-4; V2 margin 109 | `bundles/ldos-L10-imchi2-gcd-eps1e-4/verify.sh` | 0.98 | n/a |
 | 10λ, offset, ε 1e-5 warm | 56.55681726246573 | SUPERSEDED | By 56.40340288924479. `docs/2d-10lambda-2026-11-07.md:92`. No bundle | none recorded | 0.95 | n/a |
@@ -253,14 +255,14 @@ column gives the statement to use.
 | 8 | `docs/week-results.md:18-22` | The correction change "awaits an independent review". | The review is done (`:85-88`). The claim is 56.40340288924479. |
 | 9 | `docs/week-results.md:82-84` | "What remains for a sharper 10λ claim: the independent review." | Done 2026-11-07 (`:85-88`). |
 | 10 | `docs/week-results.md:279-281` | "verify2 refuses it: its error bound is 3× its shift." | verify2 `--residual dd` certifies it. |
-| 11 | `docs/week-results.md:207-209` | "The cheaper method gives the tighter one at 7λ" (GCD 43.425 against tight 43.623). | The tight completion IPM at ε 1e-10 gives 43.083377 (CANDIDATE), 0.79% below GCD (`:239-241`). 43.623 is SUPERSEDED. |
+| 11 | `docs/week-results.md:207-209` | "The cheaper method gives the tighter one at 7λ" (GCD 43.425 against tight 43.623). | The tight completion IPM at ε 1e-10 gives 43.083377 (CERTIFIED-1, bundled), 0.79% below GCD (`:239-241`). 43.623 is SUPERSEDED. |
 | 12 | `docs/week-results.md:191` against `:252` and `docs/cost-to-frontier.md:68` | The 7λ ε 2e-8 run took 57 iterations in one place and 58 in another. | Both 7λ traces end at iteration index 57. Say 58 iterations counting iteration 0, or 57 after it. |
 | 13 | `docs/cost-to-frontier.md:114`, `:281`, `:305-307` | verify2 refused the 10λ dual, "the second checker already fails at 10λ", and "past 7λ every number rests on one checker". | verify2 `--residual dd` certifies the 10λ 56.403 dual in 757 s on 16 threads. |
 | 14 | `docs/cost-to-frontier.md:71-78` | The 10λ tight run is pending at 33 iterations. | It finished: 65 iterations, 16,000 s of solve, dual 55.518751, refused by the certifier. |
 | 15 | `docs/cost-to-frontier.md:30-32` against `:290-292` | The first says a refused 10λ completion dual refutes the restricted claim. The second says the completion IPM "passes at 10λ". | The falsifier fired at ε 1e-10. No certified tight 10λ bound exists until the ε 1e-8 rerun. |
 | 16 | `docs/cost-to-frontier.md:52-53` | $300.78 in the ledger, with two pods not yet in it. | 138 pods, 142.18 h, $373.72. |
 | 17 | `HANDOFF.md:312` | Verify2 refuses y′. Ledger $370.60. | verify2 `--residual dd` certifies it. The ledger reads $373.72. `docs/2d-10lambda-2026-11-07.md:263` also says $370.60 and `docs/overnight-2026-11-07.md:62` says $372.86. |
-| 18 | `HANDOFF.md:311` | The 4λ low-loss and 7λ ε 1e-10 numbers "stay CANDIDATE until the branch is merged". | The branch merged as 1a7fb5d9. The numbers stay CANDIDATE because no bundle exists and nobody has rerun them on merged master. |
+| 18 | `HANDOFF.md:311` | The 4λ low-loss and 7λ ε 1e-10 numbers "stay CANDIDATE until the branch is merged". | The branch merged as 1a7fb5d9. The 7λ ε 1e-10 number reproduces on merged master and is bundled (CERTIFIED-1, B:ldos-L7-axis-imchi2-completion-eps1e-10). The 4λ low-loss number stays CANDIDATE: no bundle, no merged-master rerun. |
 | 19 | `HANDOFF.md:63` against `:87`, `:177`, `:205-206` | The spend cap is $300 in Rules and $200 elsewhere. | The cap went $200 → $300 (11-03) → a $400 night ceiling (`docs/overnight-2026-11-07.md:5-6`). The ledger is $373.72. No doc records a cap after 11-07. |
 | 20 | `HANDOFF.md:94` | Certifier source sha256 68afc945… "at the current commit". | That hash predates the merge. Branch builds report 82cb6753… (d5b92407), and the merged-master binary hashes to b8a0eae4…. |
 | 21 | `HANDOFF.md:169` (G4) | 0.5λ low loss certified 1.6538 and 1.654020. | 1.6530915137294482 on the same instance (B:ldos-L0p5-imchi4-lowloss). |
@@ -311,11 +313,11 @@ Cautions for plotting:
 ## 5. Open items that change this page
 
 - The tight 10λ rerun at ε about 1e-8 is in progress. A certificate would add a tight 10λ row.
-- The 4λ low-loss, 7λ ε 1e-10 and 1λ ε 1e-13 numbers need a merged-master rerun and a bundle.
-  The 7λ ε 1e-10 bundle needs a pod: its certifier correction is thin (σ 7.5e-13, error bound
-  6.1e-13), and verify2 must check the corrected dual y_corr, which may need a larger y_ν raise.
-- The 5λ to 10λ sparse bundles have no `verify2-dd` bundle check yet (about 5 minutes per 7λ
-  bundle and 13 minutes at 64 GiB per 10λ bundle, on a pod).
+- The 4λ low-loss and 1λ ε 1e-13 numbers need a merged-master rerun and a bundle.
+- The 7λ axis ε 1e-10 bound (43.083377) has one checker. verify2 refuses its corrected dual
+  (σ 3.4e-12 against a residual bound of 5.6e-11). A dual with a larger smallest eigenvalue on
+  null(L), or a sharper verify2 residual, would make it a CLAIM and a headline.
+- The 10λ sparse bundles have no `verify2-dd` bundle check (13 minutes at 64 GiB each, on a pod).
 - The capped and 24-band layouts need their 32 to 128-cell and l_max 48 rungs rerun with interface
   cuts.
 - Branch `certifier-exact-check` (c2534f2e) needs a review and a merge decision.
