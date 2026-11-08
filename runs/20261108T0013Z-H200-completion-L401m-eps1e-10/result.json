@@ -1,0 +1,104 @@
+{
+ "n": 160802,
+ "N": 160801,
+ "supernodes": 5383,
+ "nnz_lower_Eprime": 12591668,
+ "nnz_full_Eprime": 25102734,
+ "per_row": 156.2,
+ "max_clique": 1793,
+ "symbolic_s": 59.5,
+ "argv": [
+  "--inst",
+  "in/field-sym-L401-imchi2.json",
+  "--out",
+  "runs/20261108T0013Z-H200-completion-L401m-eps1e-10",
+  "--time-limit",
+  "21600",
+  "--device",
+  "gpu",
+  "--eps",
+  "1e-10",
+  "--x0",
+  "1000",
+  "--s0",
+  "1000",
+  "--relax",
+  "leaf",
+  "--block",
+  "1536",
+  "--mirror",
+  "--batch-solves",
+  "--schur-ooc",
+  "--ooc-device-gb",
+  "40",
+  "--resume"
+ ],
+ "source_row": "axis",
+ "mirror_mode": true,
+ "mirror": {
+  "blocks": [
+   {
+    "n": 80602,
+    "N": 80601,
+    "supernodes": 5383,
+    "nnz_lower_Eprime": 12591668,
+    "nnz_full_Eprime": 25102734,
+    "per_row": 156.2,
+    "max_clique": 1793
+   },
+   {
+    "n": 80200,
+    "N": 80601,
+    "supernodes": 5237,
+    "nnz_lower_Eprime": 12258204,
+    "nnz_full_Eprime": 24436208,
+    "per_row": 152.8,
+    "max_clique": 1725
+   }
+  ],
+  "asym_U": 6.5269623813398594e-06,
+  "asym_r": 3.5702414406841533e-07
+ },
+ "ooc": {
+  "tiles": 106,
+  "host_gb": 104.931,
+  "alloc_s": 0.0
+ },
+ "batch": [
+  {
+   "heights": 19,
+   "batched_supernodes": 5322,
+   "big_supernodes": 61,
+   "buckets": 67,
+   "clique_buckets": 9,
+   "big_cliques": 117
+  },
+  {
+   "heights": 19,
+   "batched_supernodes": 5180,
+   "big_supernodes": 57,
+   "buckets": 78,
+   "clique_buckets": 9,
+   "big_cliques": 115
+  }
+ ],
+ "iters": 65,
+ "wall_s": 15999.6,
+ "final": {
+  "it": 64,
+  "pobj": 59.55353253586488,
+  "dobj": 59.55366194374355,
+  "pinf": 0.04914784675620608,
+  "dinf": 4.96621177657894e-13,
+  "gap": 1.0774365284927203e-06,
+  "mu": 8.392997621194236e-10,
+  "wall": 15915.4,
+  "stop": "schur_not_pd"
+ },
+ "eta_dual_raw": 55.518751015256605,
+ "eta_best_raw": 55.518751015256605,
+ "best_it": 64,
+ "eta_primal": 55.51498693264078,
+ "y_sha256": "792c99ec00d2aae9994e9a7d1b2bf5902abf241e2178f6c9cafcab8531af8c89",
+ "done": true
+}

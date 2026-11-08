@@ -23,7 +23,8 @@
 # TTL_KEY_MODE=account passes the account key to the pod as TTL_API_KEY instead.
 # IMAGE defaults to runpod/base with CUDA 13.2 devel (nvcc, NVRTC, cuBLAS, cuFFT) and sshd.
 # pod/watch.sh prints one status line per live run on every pod, every 60 s (`watch.sh --once` for a snapshot).
-# DISK_GB defaults to 100. CUDA_VERSIONS (comma list, off by default; the API accepts 13.0 and below) filters hosts by driver.
+# DISK_GB defaults to 100. MIN_RAM_GB (default 8) is the least container RAM per GPU a host must offer.
+# GPU_COUNT (default 1) GPUs per pod; prices and the cap check scale with it. CUDA_VERSIONS (comma list, off by default; the API accepts 13.0 and below) filters hosts by driver.
 # DATA_CENTERS (comma list of Runpod data center ids, off by default) limits where the pod may land.
 set -euo pipefail
 
@@ -48,6 +49,8 @@ GRAPHQL="${RUNPOD_GRAPHQL:-https://api.runpod.io/graphql}"
 DEFAULT_GPU="NVIDIA H100 80GB HBM3"
 IMAGE="${IMAGE:-runpod/base:1.6.0-cuda1320-ubuntu2404}"
 DISK_GB="${DISK_GB:-100}"
+MIN_RAM_GB="${MIN_RAM_GB:-8}"
+GPU_COUNT="${GPU_COUNT:-1}"
 CAP_USD="${CAP_USD:-200}"
 CUDA_VERSIONS="${CUDA_VERSIONS:-}"
 TTL_KEY_MODE="${TTL_KEY_MODE:-pod}"
@@ -103,6 +106,7 @@ preflight() {
   G=$(gql 'query($id:String){ gpuTypes(input:{id:$id}) { id securePrice lowestPrice(input:{gpuCount:1,secureCloud:true}) { stockStatus } } }' \
         "$(jq -nc --arg id "$TYPE" '{id:$id}')") || { echo "GPU price query failed" >&2; exit 2; }
   PRICE=$(jq -r '.data.gpuTypes[0].securePrice // empty' <<<"$G")
+  [[ -n "$PRICE" ]] && PRICE=$(awk -v p="$PRICE" -v n="$GPU_COUNT" 'BEGIN{print p * n}')
   STOCK=$(jq -r '.data.gpuTypes[0].lowestPrice.stockStatus // "none"' <<<"$G")
   [[ -n "$PRICE" ]] || { echo "refusing: '$TYPE' has no secure-cloud on-demand price (see: runpod_pod.sh gpus)" >&2; exit 1; }
   BAL=$(gql 'query { myself { clientBalance } }' | jq -r '.data.myself.clientBalance')
@@ -147,11 +151,11 @@ create_payload() {
   [[ -n "$CUDA_VERSIONS" ]] && cuda=$(jq -Rc 'split(",")' <<<"$CUDA_VERSIONS")
   local dcs='[]'
   [[ -n "${DATA_CENTERS:-}" ]] && dcs=$(jq -Rc 'split(",")' <<<"$DATA_CENTERS")
-  jq -nc --arg name "$NAME" --arg image "$IMAGE" --arg gpu "$1" --argjson disk "$DISK_GB" --arg pub "$(cat "$KEY.pub")" \
+  jq -nc --arg name "$NAME" --arg image "$IMAGE" --arg gpu "$1" --argjson disk "$DISK_GB" --argjson ram "$MIN_RAM_GB" --argjson ngpu "$GPU_COUNT" --arg pub "$(cat "$KEY.pub")" \
     --arg deadline "$2" --arg cmd "$START_CMD" --argjson ttlkey "$ttl_key" --argjson cuda "$cuda" --argjson dcs "$dcs" '
-    {name: $name, imageName: $image, computeType: "GPU", gpuTypeIds: [$gpu], gpuCount: 1,
+    {name: $name, imageName: $image, computeType: "GPU", gpuTypeIds: [$gpu], gpuCount: $ngpu,
      cloudType: "SECURE", interruptible: false, supportPublicIp: true, ports: ["22/tcp"],
-     containerDiskInGb: $disk, volumeInGb: 0, minRAMPerGPU: 8, minVCPUPerGPU: 2,
+     containerDiskInGb: $disk, volumeInGb: 0, minRAMPerGPU: $ram, minVCPUPerGPU: 2,
      env: ({PUBLIC_KEY: $pub, TTL_DEADLINE_EPOCH: $deadline} + (if $ttlkey then {TTL_API_KEY: $ttlkey} else {} end)),
      dockerStartCmd: ["bash", "-c", $cmd]}
     + (if ($cuda|length) > 0 then {allowedCudaVersions: $cuda} else {} end)

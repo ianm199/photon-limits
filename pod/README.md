@@ -21,6 +21,7 @@ run every 60 s from each run's trace.jsonl and config.json (`predicted_s`).
 | BOUNDS_AWS_PROFILE, AWS_REGION | sandbox, us-east-1 | AWS profile and region (bounds_pod.sh); an inherited AWS_PROFILE is ignored, and each pod keeps the profile it was launched with |
 | BOUNDS_POD_OWNER | git user.email | Owner tag on AWS resources |
 | RUNPOD_API_KEY_FILE | ~/.config/runpod/api_key | Runpod key, read on every call and passed to curl on a pipe |
+| MIN_RAM_GB, GPU_COUNT | 8, 1 | Runpod: least container RAM per GPU a host must offer, and GPUs per pod (prices and the cap check scale with the count) |
 
 ## Files
 

@@ -270,6 +270,29 @@ Im χ 1e-4 for the first time.
 Runs: runs/20261105T0148Z-H100-completion-ll161m-eps1e-10, -ll161m-eps3e-11,
 -L281m-eps1e-10, and -metrics.
 
+## 10λ, night of 2026-11-07 (Runpod H200, US-GA-2)
+
+docs/2d-10lambda-2026-11-07.md has the details.
+
+- **56.40340288924479 is the 10λ claim.** An independent review found the
+  correction search sound. The branch `certifier-underflow` build reproduces
+  it, and the corrected dual also certifies with no correction. verify2
+  refuses it: its error bound is 3× its shift. Bundle:
+  ldos-L10-imchi2-gcd-eps1e-7.
+- **The tight completion IPM ran at 10λ, and its dual does not certify.**
+  field-sym-L401 at ε 1e-10 with `--schur-ooc` took 65 iterations and
+  16,500 s, as predicted, at 255 s per iteration. F(y) has one eigenvalue
+  between −1e-8 and −3e-9 on null(L), and raising y_ν does not move it. The
+  likely fix is a rerun at ε 1e-8 (about $24). The uncertified dual value is
+  55.519.
+- **Fast GCD certifies 56.296378626336996 on the same 401-cell instance.**
+  That took one hour at ε 1e-7 with k ≤ 600, through the correction. It is the
+  only certified bound on field-sym-L401. The tight dual's uncertified 55.519
+  sits 1.4% below it.
+- The H200 pod ran 6.38 h for $33.83. The 14λ probe for docs/cost-to-frontier.md
+  did not run: a Runpod B200 pod has 283 GB of RAM, and the probe needs about
+  515 GB.
+
 ## Next
 
 1. **Precision and Schur accuracy.** docs/precision-research.md.
@@ -278,7 +301,7 @@ Runs: runs/20261105T0148Z-H100-completion-ll161m-eps1e-10, -ll161m-eps3e-11,
 3. **Fast GCD at ε 1e-7 for every size.** It cost nothing extra at 4λ and
    closed most of the gap to the tight bound. The completion IPM at ε 1e-10
    now beats it at 7λ (43.083 against 43.425) for about twice GCD's GPU
-   time. Which one wins at 10λ is untested.
+   time. At 10λ (2026-11-07) only GCD certifies, at 56.296; the tight dual needs a rerun at ε about 1e-8.
 4. **Completion IPM speed.** backoff (10.7 s) and the CPU Lanczos dual step
    (6.7 s) are 27% of a 7λ iteration, and the GPU idles 28% of the time.
    `--batch-factors` and `--device-lanczos` exist but were never timed on an

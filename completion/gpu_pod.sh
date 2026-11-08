@@ -28,7 +28,7 @@ set -e
 export DEBIAN_FRONTEND=noninteractive
 S=$([ "$(id -u)" = 0 ] || echo sudo)
 $S apt-get -o DPkg::Lock::Timeout=600 update -q >/dev/null
-$S DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=600 install -y -q python3 python3-venv python3-dev build-essential libsuitesparse-dev pkg-config jq >/dev/null
+$S env DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=600 install -y -q python3 python3-venv python3-dev build-essential libsuitesparse-dev pkg-config jq >/dev/null
 python3 -m venv /workspace/venv
 /workspace/venv/bin/pip install -q numpy scipy packaging cython meson-python meson ninja setuptools wheel
 CFLAGS="-I/usr/include/suitesparse" /workspace/venv/bin/pip install -q --no-build-isolation scikit-sparse==0.5.0
