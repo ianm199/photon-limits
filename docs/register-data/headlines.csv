@@ -1,11 +1,11 @@
 id,area,result,value,status,scope,evidence
 H1,2D emitter,"10λ bound, fast GCD at ε 1e-7",56.40340288924479,CLAIM,"160,000-pixel LDOS instance at Im χ 1e-2; certified by the Rust certifier and by verify2 with double-double residuals (margin 19.3)",bundles/ldos-L10-imchi2-gcd-eps1e-7
 H2,2D emitter,"10λ tight bound, completion interior point at ε 1e-8",,PENDING,"160,801 pixels on one H200 with the out-of-core Schur matrix; rerun in progress, value to be filled when it certifies",docs/2d-10lambda-2026-11-07.md
-H3,2D emitter,"7λ tight bound, completion interior point at ε 1e-10",43.083377448529426,CERTIFIED-1,"78,961 pixels, past Princeton's largest tight case of 57,600 unknowns; verify2 refuses this dual's thin shift, and the ε 2e-8 value 43.623003 is being bundled for two checkers",bundles/ldos-L7-axis-imchi2-completion-eps1e-10
+H3,2D emitter,"7λ tight bound, completion interior point at ε 2e-8",43.62300273604818,CLAIM,"78,961 pixels, past Princeton's largest tight case of 57,600 unknowns; two checkers (verify2 margin 4.3e3); the sharper ε 1e-10 value 43.083377 is certified by one checker",bundles/ldos-L7-axis-imchi2-completion-eps2e-8
 H4,2D emitter,"4λ tight bound, completion interior point",27.60178390307106,CLAIM,"25,600 pixels at Im χ 1e-2; two checkers",bundles/ldos-L4-imchi2-completion
 H5,2D emitter,"1λ low-loss bound, Princeton's setup",4.573305135201875,CLAIM,"Im χ 1e-4; Princeton's Fig. 2a reads about 4.37, below our proved bracket",bundles/ldos-L1-imchi4-princeton
-H6,2D mode converter,"60×96 converter with the per-pixel phase equality",0.977067725989005,CLAIM,"Stanford's published 0.981 is an unconverged solve; two checkers",bundles/modeconv-60x96-phase
-H7,3D ball,"10 bands with tied 10° caps and interface cuts, 128 cells, l_max 24",12.954533791132212,CERTIFIED-FINITE,"Certified on the truncated spherical-wave model; passes both known continuum necessary conditions; not yet a bound on the ball",runs/20261108-H100-cut-caps-l24-n128
-H8,3D ball,"4 bands with E34, 128 cells, l_max 24",15.266431,CERTIFIED-FINITE,"Certified on the truncated model; passes both known necessary conditions",runs/20261108-H100-e34-sharp-n128
-H9,3D ball,"Published 8-shell bound (2008.08168), reproduced",20.82,ESTIMATE,"Our reproduction of the paper's shells; the paper reads about 20",research/3d/README.md
+H6,2D mode converter,60×96 converter with the per-pixel phase equality,0.977067725989005,CLAIM,Stanford's published 0.981 is an unconverged solve; two checkers,bundles/modeconv-60x96-phase
+H7,3D ball,"10 bands with tied 10° caps and interface cuts, 128 cells, l_max 24",12.954533791132212,CERTIFIED-FINITE,Certified on the truncated spherical-wave model; passes both known continuum necessary conditions; not yet a bound on the ball,runs/20261108-H100-cut-caps-l24-n128
+H8,3D ball,"4 bands with E34, 128 cells, l_max 24",15.266431,CERTIFIED-FINITE,Certified on the truncated model; passes both known necessary conditions,runs/20261108-H100-e34-sharp-n128
+H9,3D ball,"Published 8-shell bound (2008.08168), reproduced",20.82,ESTIMATE,Our reproduction of the paper's shells; the paper reads about 20,research/3d/README.md
 H10,3D ball,"Best validated design, single frequency",7.0,VALIDATED,"Axisymmetric χ = 10 design at f = 1, BOR grid series; worst case over f ± 1% is 4.007",docs/design-floors.md
