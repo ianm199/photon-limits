@@ -679,6 +679,11 @@ radiated power:
         pass. So the strongest point passing every known necessary condition is the 4-band E34 ladder,
         **15.266431** at 128 cells (l_max 24). The multi-band values below bound their finite models only.
         The 24-band arrays are untested (the probe refused their band-edge input).
+        **The cutting-plane repair works for the capped layout:** `interface_cut_loop.py` (Codex) at 16 cells,
+        l_max 24 stops after 2 rounds and 24 cuts with no interface witness and exact E34; the point certifies
+        **12.650528** on the finite model, 0.0003 above the uncut optimum (`runs/20261108T055143Z-x3d-loop-caps`). So at 16 cells the
+        capped multi-band class passes both known necessary conditions, 15% below the 4-band E34 point. Its
+        32–128-cell and l_max 48 rungs need re-running with the cuts.
       - **Best E34 point so far:** 24 equal bands (7.5°, EPS 0.03, tied end bands), l_max 48, certified
         12.036915 / 12.252236 / **12.317555** on 16 / 32 / 64 cells (`runs/20261108-H100-e34-eq24-l48-n{32,64}`).
         Radial steps 0.215, 0.065 (ratio 0.30); a geometric tail puts the l_max 48 radial limit near 12.34,

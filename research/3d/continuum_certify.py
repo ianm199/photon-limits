@@ -2203,7 +2203,7 @@ def main():
     ap.add_argument("--symbol-aux", type=Path, help="saved site-local E34 auxiliaries; default beside lam.npy")
     ap.add_argument("--symbol-margin", default="0.000001", help="exact decimal floor for saved E34 lift audit")
     ap.add_argument("--band-edges-deg", nargs="+",
-                    help="exact decimal nonuniform polar edges; supported by symbol/interface probes")
+                    help="decimal polar edges, separate or quoted/comma-separated; symbol/interface probes")
     ap.add_argument("--symbol-finite", action="store_true",
                     help="also test high-m finite matrices supported in the worst radial zone")
     ap.add_argument("--symbol-cutoffs", type=int, nargs="+", default=[64, 128])
@@ -2211,10 +2211,12 @@ def main():
     ap.add_argument("--symbol-quad", type=int, default=32, help="floating diagnostic radial quadrature order")
     a = ap.parse_args()
     if a.band_edges_deg:
+        from band_edge_args import decimal_band_edges
         try:
+            a.band_edges_deg = decimal_band_edges(a.band_edges_deg)
             edges = [F(x) for x in a.band_edges_deg]
-        except (ValueError, ZeroDivisionError):
-            ap.error("band edges must be finite decimal numbers")
+        except ValueError as error:
+            ap.error(str(error))
         if (not (a.symbol_probe or a.interface_probe) or a.comparison or len(edges) < 2 or edges[0] != 0
                 or edges[-1] != 180 or any(x >= y for x, y in zip(edges, edges[1:]))):
             ap.error("nonuniform edges require a symbol/interface probe without --comparison and edges 0,...,180")
