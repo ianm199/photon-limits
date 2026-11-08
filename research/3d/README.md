@@ -665,6 +665,12 @@ radiated power:
         optimizer gain is real within the E34 class. An Opus review found no refutation; its falsifiers pass: zone-source truncation (source l_max 64 vs 96) moves the capped l_max 8 value by 5e-10, and the symbol search finds no negative witness on any saved E34 point (`runs/20261108T021157Z-x3d-review-checks`). E34 is necessary, not sufficient: none of
         these points is proved feasible on the ball (`runs/20261108T0118*-x3d-e34-*`,
         `runs/20261108-H100-e34-*`).
+      - **Angular steps, capped E34 layout, 32 cells:** 12.870314 (l_max 24), 13.054900 (48), 13.087373
+        (64, certified on the H100; its run directory was lost when the pod reached its TTL before the
+        sync, so only the value read over ssh survives). l_max 48 at 64 cells certified 13.124766 (also
+        lost). Steps fit roughly 1/l^2. E34 layouts at l_max 48, 16 cells, certified: 12 bands
+        12.679623, 16 bands 12.284350, 24 bands 12.036915 (`runs/20261108T0205*-x3d-e34L-*`); 24 bands
+        also has the smallest angular step (+0.086 from l_max 24).
       - **Scope of everything below in this list:** these optima violate the continuum principal-symbol
         condition (E34), so they certify the finite models and nothing about the ball (C20).
         Re-optimization with E34 as a constraint is the next step.
