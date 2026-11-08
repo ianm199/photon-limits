@@ -1,0 +1,95 @@
+{
+  "format": "photonics-bounds-bundle-v1",
+  "name": "ldos-L7-axis-imchi2-completion-eps2e-8",
+  "claim": {
+    "text": "LDOS emitter, 7λ axis instance field-sym-L281 (78,961 pixels), Im χ 1e-2: completion interior-point dual at ε 2e-8 (one H100), field form, certified with no correction",
+    "shown": "43.62",
+    "where": "docs/results-register.md, the two-checker 7λ axis tight bound past Princeton's 57,600 unknowns"
+  },
+  "source_certificates": [
+    {
+      "path": "runs/20261104T2132Z-H100-completion-L281m-full/cert.json",
+      "copy": "source/runs_20261104T2132Z-H100-completion-L281m-full_cert.json",
+      "status": "certified",
+      "certified_physical_bound": 43.62300273604818,
+      "certifier_source_sha256": "68afc945965b08137abc0c63fe7e4394a61189de752ef9e43bcd8d06b7eaa5d7"
+    }
+  ],
+  "files": [
+    {
+      "role": "spec",
+      "name": "spec.json",
+      "sha256": "94c98875b0cb466b9f25b16e77d47cdffe42c82eac1cacad517fa505dac9c786",
+      "bytes": 3390292,
+      "location": "blob",
+      "origin": "instances/field/field-sym-L281-imchi2.sparse-spec.json"
+    },
+    {
+      "role": "y",
+      "name": "y.npy",
+      "sha256": "dbe0b053fdc2c316b54366ee8544e8bbecb6803ef7450b81e0468b80c131f28c",
+      "bytes": 1263512,
+      "location": "blob",
+      "origin": "runs/20261104T2132Z-H100-completion-L281m-full/y.npy"
+    }
+  ],
+  "checks": [
+    {
+      "id": "certify",
+      "tool": "certify",
+      "args": [
+        "sparse-ldos",
+        "--spec",
+        "{spec}",
+        "--y",
+        "{y}"
+      ],
+      "expect": {
+        "status": "certified",
+        "certified_physical_bound": 43.62300273604818,
+        "certified_objective": 46.559315133373894,
+        "correction_applied": false
+      },
+      "exit_code": 0,
+      "wall_s": 30,
+      "tool_source_sha256": "82cb67530a3ff23d1830a1e59707fb8b21d89f7a87ee49b360979a1091038ced"
+    },
+    {
+      "id": "verify2-dd",
+      "tool": "verify2-sparse",
+      "args": [
+        "--spec",
+        "{spec}",
+        "--y",
+        "{y}",
+        "--residual",
+        "dd"
+      ],
+      "expect": {
+        "status": "certified",
+        "certified_physical_bound": 43.62300273604818,
+        "certified_objective": 46.55931513337389,
+        "correction_applied": false
+      },
+      "exit_code": 0,
+      "wall_s": 289
+    }
+  ],
+  "tools": {
+    "certifier": {
+      "git_commit": "d5b924072a2b7ac62acdd538de788fe59823299a",
+      "tree_clean": true,
+      "command": "certifier/bin/certify",
+      "note": "checks ran on the AWS c8a.16xlarge pod of slot bund through a CERTIFY/VERIFY2_SPARSE stand-in that ran them there; certifier built there with cargo from this commit, verify2 in a pip venv"
+    },
+    "verify2": {
+      "git_commit": "d7e4e7d605857fef883ac3c1cdedd69f06ea02ad",
+      "tree_clean": true,
+      "command": "verify2/env.sh python3 verify2/verify2.py",
+      "sparse_command": "verify2/env.sh python3 verify2/sparse_ldos.py"
+    }
+  },
+  "created": "2026-11-08T17:45:05Z",
+  "host": "aws-c8a.16xlarge-bund (checks), desktop (manifest)",
+  "source_matches": true
+}

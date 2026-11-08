@@ -60,6 +60,7 @@ and `research/3d/README.md`. BOR is the body-of-revolution FDFD solver in `resea
 | H6 | 3D ball bound **12.954534** | CERTIFIED-FINITE | Same model family at 128 cells, l_max 24: 10 bands with tied 10° caps, E34 and interface cuts; every rung of its ladder (12.650528, 12.870512, 12.936829 at 16, 32, 64 cells; 13.055077 at l_max 48, 32 cells) passes both known continuum necessary conditions (runs/20261108-H100-cut-caps-*). Richardson radial limit about 12.960 at l_max 24; the angular step 24 → 48 is +0.185 at 32 cells. It is not a bound on the ball. |
 | H7 | 3D design floor **7.00** | VALIDATED | Radiated-power enhancement at f = 1 of an axisymmetric χ = 10 design in the R = 0.3λ ball (the 6.996 mask scaled by 0.99965). BOR reads 7.000 at λ/1200 and still rising. It is a single-frequency design on a Q ≈ 80 resonance. Meep reads taller peaks, and the floor takes BOR's lower value. |
 | H8 | 3D robust design floor **4.007** | VALIDATED | Worst case over f ± 1% for an axisymmetric design in the same ball. BOR gives 4.007 over a grid series. Meep with padded Blocks reads at least 4.01 over 0.99 to 1.01. |
+| H9 | 7λ tight bound **43.62300273604818** (axis instance field-sym-L281, 78,961 pixels) | CLAIM | The first two-checker tight per-pixel bound past Princeton's largest, 57,600 unknowns. Completion interior point at ε 2e-8 on one H100, Im χ 1e-2, field form, no correction. Bundle ldos-L7-axis-imchi2-completion-eps2e-8: merged-master certifier (σ 6.40e-9, error bound 6.7e-13) and V2 `--residual dd` (σ 2.63e-8, error bound 6.1e-12, margin 4.3e3). Sharper single-checker numbers on the same instance: tight ε 1e-10 **43.083377** (CERTIFIED-1, bundled, V2 refuses its dual) and fast GCD 43.425382 (CERTIFIED-1). The axis family does not rank against offset values such as 43.686921 at 7λ. |
 
 Gap, computed from the rows above: H5 over H7 is 2.18, H6 over H7 is 1.85, H5 over H8 is 3.81.
 Design over bound is 7.00 / 15.266431 = 0.46.
@@ -69,7 +70,7 @@ Do not quote these as results. Each is stale, refuted or uncertified.
 - 59.632340 or 67.316660 as the 10λ number (SUPERSEDED by 56.403403).
 - 56.296379 ranked against 56.403403. They are different instances.
 - 55.518751 at 10λ (an uncertified dual that the certifier refuses).
-- 27.703616 as the best 4λ fast GCD value, and 43.623003 as the best 7λ axis value.
+- 27.703616 as the best 4λ fast GCD value, and 43.623003 as the best 7λ axis value (it is the best two-checker 7λ axis value, H9; 43.083377 is sharper with one checker).
 - 1172.688187 at 4λ low loss (CANDIDATE until rerun on merged master).
 - Any 3D value near 16.4, 15.834 or 16.12 as "the bound". They rest on SQP multipliers that the
   Newton optimizer beat (C20).
@@ -77,7 +78,7 @@ Do not quote these as results. Each is stale, refuted or uncertified.
 - 13.45 (withdrawn), 3.38 (refuted), and "6.98 unconfirmed" (confirmed, now 7.00).
 - Voxel ball values such as 1,061.5. They are grid error.
 - Princeton's 4.37 as a valid bound, and 0.981 as a converged mode converter bound.
-- The spend cap as $200 or $300. The ledger total is $380.21 (2026-11-08 17:41Z).
+- The spend cap as $200 or $300. The ledger total is $380.95 (2026-11-08 17:56Z).
 
 ## 2. Tables by area
 
@@ -106,7 +107,7 @@ V2 `--residual dd` (`verify2/results/dd-bundles.jsonl`), or V2 SDPA mode.
 | 6.5λ, offset | 48.39282063667613 | CLAIM | B:ldos-L6p5-imchi2-gcd, with a verify2-dd check (σ 1.01e-7, error bound 1.8e-13, margin 5.7e5), recorded on the bund pod 2026-11-08 | `bundles/ldos-L6p5-imchi2-gcd/verify.sh` (4 min on 16 threads) | 0.97 | As above |
 | 7λ, offset, ε 1e-5 | 43.68692110280283 | CLAIM | B:ldos-L7-imchi2-gcd-eps1e-5, with a verify2-dd check (margin 8.8e3; legacy V2 margin was 137) | `bundles/ldos-L7-imchi2-gcd-eps1e-5/verify.sh` | 0.97 | As above |
 | 7λ, offset, ε 1e-4 and first run | 46.332068545096441; 50.85566361276596 | SUPERSEDED | By 43.68692110280283. B:ldos-L7-imchi2-gcd-eps1e-4, B:ldos-L7-imchi2-gcd-first, each with a verify2-dd check (margins 244 and 2.0e5) | `bundles/<name>/verify.sh` | 0.97 | n/a |
-| 7λ, axis, tight ε 2e-8 | 43.62300273604818 | SUPERSEDED | By 43.425381803699864 and 43.083377448529426 on the same instance. `runs/20261104T2132Z-H100-completion-L281m-full`; reproduces on the underflow branch (`docs/certifier-underflow.md:66-69`) | read `cert.json` in the run | 0.95 | n/a |
+| 7λ, axis, tight ε 2e-8 | 43.62300273604818 | CLAIM | H9. B:ldos-L7-axis-imchi2-completion-eps2e-8 (2026-11-08): certify (merged master, σ 6.40e-9, error 6.7e-13, no correction) and verify2-dd (σ 2.63e-8, error bound 6.1e-12, margin 4.3e3). The two-checker value; 43.425381803699864 and 43.083377448529426 are sharper single-checker values on the same instance. `runs/20261104T2132Z-H100-completion-L281m-full` | `bundles/ldos-L7-axis-imchi2-completion-eps2e-8/verify.sh` (6 min on 16 threads) | 0.97 | A negative eigenvalue of F(y) on null(L) from any exact count |
 | 7λ, axis, fast GCD ε 1e-7 | 43.425381803699864 | CERTIFIED-1 | `runs/20261105T0008Z-H100-gcdfast-L281-e7-c1500-ckpt58`. Correction applied, margin 168, κ 1e11. No bundle | none recorded | 0.9 | As above |
 | 7λ, axis, tight ε 1e-10 | 43.083377448529426 | CERTIFIED-1 | B:ldos-L7-axis-imchi2-completion-eps1e-10: merged master (source 82cb6753) reproduces the branch value and correction exactly (t 1.23e-7, σ 7.48e-13, error bound 6.10e-13), and the corrected y′ certifies directly. V2 `--residual dd` refuses y′: σ 3.41e-12 against a residual bound of 5.55e-11 (`runs/20261108T1706Z-c8a-bund-L281m-eps1e-10-recert`). Raising y_ν 10× or 100× more makes the certifier refuse | `bundles/ldos-L7-axis-imchi2-completion-eps1e-10/verify.sh` (3.5 min on 16 threads) | 0.9 | An exact count finding a negative eigenvalue of F(y′) on null(L); a sharper second checker deciding it |
 | 10λ, offset, ε 3e-4 | 67.316660354035563 | SUPERSEDED | By 59.63 and 56.403. B:ldos-L10-imchi2-gcd-eps3e-4. V2 margin only 8 (legacy residual) | `bundles/ldos-L10-imchi2-gcd-eps3e-4/verify.sh` | 0.97 | n/a |
