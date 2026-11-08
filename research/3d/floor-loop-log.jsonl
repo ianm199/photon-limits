@@ -1,0 +1,81 @@
+{"t":"2026-11-07T23:13:23Z","event":"push","label":"-","seconds":0.47,"code":"f93b6e7ced9d7cf1","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T23:14:10Z","event":"push","label":"-","seconds":0.44,"code":"0c9a65e765acdf46","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T23:14:45Z","event":"push","label":"-","seconds":0.52,"code":"db7af2122ed8bd9f","threads":16,"cores":"0-15","status":"","cmd":""}
+{"t":"2026-11-07T23:14:46Z","event":"bg-start","label":"spec-f3","seconds":0,"code":"db7af2122ed8bd9f","threads":16,"cores":"0-15","status":"started","cmd":"python research/3d/bor_design.py validate --mask runs/20261106T231749Z-bor-s2-lay-f3/mask.npz --s 2 3 4 5 6 7 --freqs 0.992 0.994 0.996 0.998 1.0 1.002 1.004 1.006 1.008 "}
+{"t":"2026-11-07T23:15:05Z","event":"push","label":"-","seconds":0.54,"code":"9e6a685035bc8b41","threads":16,"cores":"16-31","status":"","cmd":""}
+{"t":"2026-11-07T23:15:07Z","event":"bg-start","label":"gate-lay-a","seconds":0,"code":"9e6a685035bc8b41","threads":16,"cores":"16-31","status":"started","cmd":"python research/3d/floor_gate.py --res 400 600 800 --freqs 0.992 0.994 0.996 0.998 1.0 1.002 1.004 1.006 1.008 "}
+{"t":"2026-11-07T23:16:02Z","event":"push","label":"-","seconds":0.45,"code":"bde71fec1685ec82","threads":1,"cores":"16-31","status":"","cmd":""}
+{"t":"2026-11-07T23:16:04Z","event":"bg-start","label":"meep-st2-r400","seconds":0,"code":"bde71fec1685ec82","threads":1,"cores":"16-31","status":"started","cmd":"mpirun -np 16 python research/3d/meep_eta.py --case stair --stair 2 --mask runs/20261106T231749Z-bor-s2-lay-f3/mask.npz --res 400 --tol 1e-7 --rin 0.45 --zin 0.55 --dpml 0.5 --nfreq 41 --df 0.04 "}
+{"t":"2026-11-07T23:17:30Z","event":"push","label":"-","seconds":0.71,"code":"72fb80f5e1d0e9af","threads":16,"cores":"0-15","status":"","cmd":""}
+{"t":"2026-11-07T23:17:32Z","event":"bg-start","label":"spec-f3-a","seconds":0,"code":"72fb80f5e1d0e9af","threads":16,"cores":"0-15","status":"started","cmd":"python research/3d/bor_design.py validate --mask runs/20261106T231749Z-bor-s2-lay-f3/mask.npz --s 2 3 4 5 6 --freqs 0.992 0.994 0.996 0.998 1.0 1.002 1.004 1.006 1.008 "}
+{"t":"2026-11-07T23:17:33Z","event":"push","label":"-","seconds":0.44,"code":"72fb80f5e1d0e9af","threads":1,"cores":"16-31","status":"","cmd":""}
+{"t":"2026-11-07T23:17:34Z","event":"bg-start","label":"meep-st2-r400","seconds":0,"code":"72fb80f5e1d0e9af","threads":1,"cores":"16-31","status":"started","cmd":"mpirun -np 16 python -I research/3d/meep_eta.py --case stair --stair 2 --mask runs/20261106T231749Z-bor-s2-lay-f3/mask.npz --res 400 --tol 1e-7 --rin 0.45 --zin 0.55 --dpml 0.5 --nfreq 41 --df 0.04 "}
+{"t":"2026-11-07T23:18:01Z","event":"pull","label":"-","seconds":0.75,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T23:19:37Z","event":"pull","label":"-","seconds":0.38,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T23:20:28Z","event":"push","label":"-","seconds":0.48,"code":"869eecec7bcdd94b","threads":1,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T23:20:31Z","event":"run","label":"geo-probe","seconds":1.44,"code":"869eecec7bcdd94b","threads":1,"cores":"","status":"exit 0","cmd":"python -I research/3d/meep_geo_probe.py runs/20261106T231749Z-bor-s2-lay-f3/mask.npz "}
+{"t":"2026-11-07T23:20:31Z","event":"pull","label":"-","seconds":0.42,"code":"869eecec7bcdd94b","threads":1,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T23:20:51Z","event":"push","label":"-","seconds":0.44,"code":"9ce378343ee291a6","threads":1,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T23:20:54Z","event":"run","label":"geo-probe","seconds":1.66,"code":"9ce378343ee291a6","threads":1,"cores":"","status":"exit 0","cmd":"python -I research/3d/meep_geo_probe.py runs/20261106T231749Z-bor-s2-lay-f3/mask.npz "}
+{"t":"2026-11-07T23:20:54Z","event":"pull","label":"-","seconds":0.44,"code":"9ce378343ee291a6","threads":1,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T23:21:12Z","event":"push","label":"-","seconds":0.48,"code":"b705e59c074f7d41","threads":1,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T23:21:16Z","event":"run","label":"geo-probe2","seconds":2.70,"code":"b705e59c074f7d41","threads":1,"cores":"","status":"exit 0","cmd":"python -I research/3d/meep_geo_probe.py "}
+{"t":"2026-11-07T23:21:16Z","event":"pull","label":"-","seconds":0.43,"code":"b705e59c074f7d41","threads":1,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T23:21:31Z","event":"push","label":"-","seconds":0.45,"code":"6c7b042eec521fec","threads":1,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T23:21:35Z","event":"run","label":"geo-probe3","seconds":2.37,"code":"6c7b042eec521fec","threads":1,"cores":"","status":"exit 0","cmd":"python -I research/3d/meep_geo_probe.py runs/20261106T231749Z-bor-s2-lay-f3/mask.npz "}
+{"t":"2026-11-07T23:21:35Z","event":"pull","label":"-","seconds":0.45,"code":"6c7b042eec521fec","threads":1,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T23:21:53Z","event":"push","label":"-","seconds":0.43,"code":"a59ca1b6e94d70b8","threads":1,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T23:21:57Z","event":"run","label":"geo-probe4","seconds":3.16,"code":"a59ca1b6e94d70b8","threads":1,"cores":"","status":"exit 0","cmd":"python -I research/3d/meep_geo_probe.py runs/20261106T231749Z-bor-s2-lay-f3/mask.npz "}
+{"t":"2026-11-07T23:21:57Z","event":"pull","label":"-","seconds":0.44,"code":"a59ca1b6e94d70b8","threads":1,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T23:22:12Z","event":"push","label":"-","seconds":0.45,"code":"e60c7a2db8ef0d75","threads":1,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T23:22:15Z","event":"run","label":"geo-probe5","seconds":1.68,"code":"e60c7a2db8ef0d75","threads":1,"cores":"","status":"exit 0","cmd":"python -I research/3d/meep_geo_probe.py runs/20261106T231749Z-bor-s2-lay-f3/mask.npz "}
+{"t":"2026-11-07T23:22:15Z","event":"pull","label":"-","seconds":0.43,"code":"e60c7a2db8ef0d75","threads":1,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T23:22:37Z","event":"push","label":"-","seconds":0.42,"code":"1fbad079ed619958","threads":1,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T23:22:40Z","event":"run","label":"geo-probe6","seconds":1.68,"code":"1fbad079ed619958","threads":1,"cores":"","status":"exit 0","cmd":"python -I research/3d/meep_geo_probe.py runs/20261106T231749Z-bor-s2-lay-f3/mask.npz "}
+{"t":"2026-11-07T23:22:40Z","event":"pull","label":"-","seconds":0.44,"code":"1fbad079ed619958","threads":1,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T23:23:37Z","event":"push","label":"-","seconds":0.47,"code":"889e9c0b1747d384","threads":1,"cores":"16-23","status":"","cmd":""}
+{"t":"2026-11-07T23:23:38Z","event":"bg-start","label":"meep-cur-r400","seconds":0,"code":"889e9c0b1747d384","threads":1,"cores":"16-23","status":"started","cmd":"mpirun -np 8 python -I research/3d/meep_eta.py --case mask --mask runs/20261106T231749Z-bor-s2-lay-f3/mask.npz --res 400 --tol 1e-7 --rin 0.45 --zin 0.55 --dpml 0.5 --nfreq 41 --df 0.04 "}
+{"t":"2026-11-07T23:23:49Z","event":"push","label":"-","seconds":0.45,"code":"889e9c0b1747d384","threads":1,"cores":"24-31","status":"","cmd":""}
+{"t":"2026-11-07T23:23:51Z","event":"bg-start","label":"meep-st2-r400p","seconds":0,"code":"889e9c0b1747d384","threads":1,"cores":"24-31","status":"started","cmd":"mpirun -np 8 python -I research/3d/meep_eta.py --case stair --stair 2 --mask runs/20261106T231749Z-bor-s2-lay-f3/mask.npz --res 400 --tol 1e-7 --rin 0.45 --zin 0.55 --dpml 0.5 --nfreq 41 --df 0.04 "}
+{"t":"2026-11-07T23:32:24Z","event":"push","label":"-","seconds":0.53,"code":"2ace23dc0a544bbd","threads":16,"cores":"0-15","status":"","cmd":""}
+{"t":"2026-11-07T23:32:26Z","event":"bg-start","label":"spec-f3-s7","seconds":0,"code":"2ace23dc0a544bbd","threads":16,"cores":"0-15","status":"started","cmd":"python research/3d/bor_design.py validate --mask runs/20261106T231749Z-bor-s2-lay-f3/mask.npz --s 7 --freqs 0.992 0.994 0.996 0.998 1.0 1.002 1.004 1.006 1.008 "}
+{"t":"2026-11-07T23:32:32Z","event":"pull","label":"-","seconds":0.53,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T23:33:26Z","event":"pull","label":"-","seconds":0.38,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T23:33:45Z","event":"push","label":"-","seconds":0.44,"code":"509fffd871ae8d6e","threads":1,"cores":"16-23","status":"","cmd":""}
+{"t":"2026-11-07T23:33:46Z","event":"bg-start","label":"meep-cur-r800","seconds":0,"code":"509fffd871ae8d6e","threads":1,"cores":"16-23","status":"started","cmd":"mpirun -np 8 python -I research/3d/meep_eta.py --case mask --mask runs/20261106T231749Z-bor-s2-lay-f3/mask.npz --res 800 --tol 1e-7 --rin 0.45 --zin 0.55 --dpml 0.5 --nfreq 33 --df 0.016 "}
+{"t":"2026-11-07T23:35:48Z","event":"pull","label":"-","seconds":0.49,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T23:36:03Z","event":"pull","label":"-","seconds":1.33,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T23:36:37Z","event":"push","label":"-","seconds":0.58,"code":"317eebbfaec83ea9","threads":1,"cores":"16-23","status":"","cmd":""}
+{"t":"2026-11-07T23:36:43Z","event":"bg-start","label":"meep-st2-r800","seconds":0,"code":"317eebbfaec83ea9","threads":1,"cores":"16-23","status":"started","cmd":"mpirun -np 8 python -I research/3d/meep_eta.py --case stair --stair 2 --mask runs/20261106T231749Z-bor-s2-lay-f3/mask.npz --res 800 --tol 1e-7 --rin 0.45 --zin 0.55 --dpml 0.5 --nfreq 17 --df 0.016 "}
+{"t":"2026-11-07T23:39:05Z","event":"push","label":"-","seconds":0.68,"code":"9f08d0fa299bf35e","threads":8,"cores":"0-7","status":"","cmd":""}
+{"t":"2026-11-07T23:39:06Z","event":"bg-start","label":"shrink-f3","seconds":0,"code":"9f08d0fa299bf35e","threads":8,"cores":"0-7","status":"started","cmd":"python research/3d/bor_design.py validate --mask runs/20261106T231749Z-bor-s2-lay-f3/mask.npz --shrink 0.99965 --s 2 3 4 5 6 --freqs 0.994 0.996 0.998 1.0 1.002 1.004 1.006 "}
+{"t":"2026-11-07T23:39:33Z","event":"push","label":"-","seconds":0.80,"code":"9f08d0fa299bf35e","threads":4,"cores":"8-11","status":"","cmd":""}
+{"t":"2026-11-07T23:39:34Z","event":"push","label":"-","seconds":1.82,"code":"9f08d0fa299bf35e","threads":8,"cores":"24-31","status":"","cmd":""}
+{"t":"2026-11-07T23:39:35Z","event":"bg-start","label":"opt-p400-f3","seconds":0,"code":"9f08d0fa299bf35e","threads":4,"cores":"8-11","status":"started","cmd":"python research/3d/bor_design.py opt --p 400 --s 1 --start mask:runs/20261106T231749Z-bor-s2-lay-f3/mask.npz --rfilt 2 --betas 16 32 64 128 --iters 50 --polish 60 "}
+{"t":"2026-11-07T23:39:35Z","event":"bg-start","label":"stair2-f3","seconds":0,"code":"9f08d0fa299bf35e","threads":8,"cores":"24-31","status":"started","cmd":"python research/3d/bor_design.py validate --mask runs/20261106T231749Z-bor-s2-lay-f3/mask.npz --stair 2 --s 2 4 --freqs 0.992 0.994 0.996 0.998 1.0 1.002 1.004 1.006 1.008 "}
+{"t":"2026-11-07T23:39:44Z","event":"pull","label":"-","seconds":1.76,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T23:39:47Z","event":"push","label":"-","seconds":0.48,"code":"d1ab862c60f1e151","threads":4,"cores":"12-15","status":"","cmd":""}
+{"t":"2026-11-07T23:39:48Z","event":"bg-start","label":"opt-p200s3-f3","seconds":0,"code":"d1ab862c60f1e151","threads":4,"cores":"12-15","status":"started","cmd":"python research/3d/bor_design.py opt --p 200 --s 3 --start mask:runs/20261106T231749Z-bor-s2-lay-f3/mask.npz --rfilt 1.5 --betas 16 32 64 --iters 40 --polish 60 "}
+{"t":"2026-11-07T23:42:26Z","event":"push","label":"-","seconds":0.44,"code":"7a1d34743eeb7aea","threads":1,"cores":"24-31","status":"","cmd":""}
+{"t":"2026-11-07T23:42:28Z","event":"bg-start","label":"meep-b10-r400p","seconds":0,"code":"7a1d34743eeb7aea","threads":1,"cores":"24-31","status":"started","cmd":"mpirun -np 8 python -I research/3d/meep_eta.py --case mask --mask runs/20261107T044042Z-bor-band10-lay/mask.npz --res 400 --tol 1e-7 --rin 0.45 --zin 0.55 --dpml 0.5 --nfreq 49 --df 0.048 "}
+{"t":"2026-11-07T23:42:29Z","event":"pull","label":"-","seconds":0.49,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T23:51:03Z","event":"pull","label":"-","seconds":0.45,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T23:52:56Z","event":"push","label":"-","seconds":0.53,"code":"aa091e0f3e3ff9a4","threads":1,"cores":"16-23","status":"","cmd":""}
+{"t":"2026-11-07T23:52:58Z","event":"bg-start","label":"meep-st2-mf-r400","seconds":0,"code":"aa091e0f3e3ff9a4","threads":1,"cores":"16-23","status":"started","cmd":"mpirun -np 8 python -I research/3d/meep_eta.py --case stair --stair 2 --matfunc --subpixel-maxeval 1000 --subpixel-tol 1e-3 --mask runs/20261106T231749Z-bor-s2-lay-f3/mask.npz --res 400 --tol 1e-7 --rin 0.45 --zin 0.55 --dpml 0.5 --nfreq 33 --df 0.032 "}
+{"t":"2026-11-07T23:53:05Z","event":"pull","label":"-","seconds":0.46,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-07T23:53:15Z","event":"push","label":"-","seconds":0.43,"code":"3f36068ab3b00c1c","threads":1,"cores":"0-7,24-31","status":"","cmd":""}
+{"t":"2026-11-07T23:53:17Z","event":"bg-start","label":"meep-cur-r800p","seconds":0,"code":"3f36068ab3b00c1c","threads":1,"cores":"0-7,24-31","status":"started","cmd":"mpirun -np 16 python -I research/3d/meep_eta.py --case mask --mask runs/20261106T231749Z-bor-s2-lay-f3/mask.npz --res 800 --tol 1e-7 --rin 0.45 --zin 0.55 --dpml 0.5 --nfreq 17 --df 0.016 "}
+{"t":"2026-11-08T00:03:54Z","event":"pull","label":"-","seconds":0.46,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-08T00:04:01Z","event":"pull","label":"-","seconds":0.40,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-08T00:04:04Z","event":"push","label":"-","seconds":0.47,"code":"107ce9d72eef2f11","threads":4,"cores":"8-11","status":"","cmd":""}
+{"t":"2026-11-08T00:04:05Z","event":"bg-start","label":"opt-p400-full","seconds":0,"code":"107ce9d72eef2f11","threads":4,"cores":"8-11","status":"started","cmd":"python research/3d/bor_design.py opt --p 400 --s 1 --start full --rfilt 3 --betas 0 2 4 8 16 32 64 128 --iters 40 --polish 40 "}
+{"t":"2026-11-08T00:04:44Z","event":"push","label":"-","seconds":0.43,"code":"107ce9d72eef2f11","threads":1,"cores":"16-23","status":"","cmd":""}
+{"t":"2026-11-08T00:04:45Z","event":"bg-start","label":"meep-st2-mf-r800","seconds":0,"code":"107ce9d72eef2f11","threads":1,"cores":"16-23","status":"started","cmd":"mpirun -np 8 python -I research/3d/meep_eta.py --case stair --stair 2 --matfunc --subpixel-maxeval 1000 --subpixel-tol 1e-3 --mask runs/20261106T231749Z-bor-s2-lay-f3/mask.npz --res 800 --tol 1e-7 --rin 0.45 --zin 0.55 --dpml 0.5 --nfreq 17 --df 0.016 "}
+{"t":"2026-11-08T00:08:07Z","event":"push","label":"-","seconds":0.46,"code":"1a588b9dac149c2f","threads":4,"cores":"12-15","status":"","cmd":""}
+{"t":"2026-11-08T00:08:08Z","event":"bg-start","label":"spec-p400","seconds":0,"code":"1a588b9dac149c2f","threads":4,"cores":"12-15","status":"started","cmd":"python research/3d/bor_design.py validate --mask runs/20261107T233934Z-floor-opt-p400-f3/mask.npz --s 1 2 3 --freqs 0.994 0.996 0.998 1.0 1.002 1.004 1.006 "}
+{"t":"2026-11-08T00:08:10Z","event":"pull","label":"-","seconds":0.50,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-08T00:18:54Z","event":"push","label":"-","seconds":0.45,"code":"40d949f9c91114e2","threads":4,"cores":"8-11","status":"","cmd":""}
+{"t":"2026-11-08T00:18:55Z","event":"bg-start","label":"stair2-f3-s6","seconds":0,"code":"40d949f9c91114e2","threads":4,"cores":"8-11","status":"started","cmd":"python research/3d/bor_design.py validate --mask runs/20261106T231749Z-bor-s2-lay-f3/mask.npz --stair 2 --s 6 --freqs 0.996 0.998 1.0 1.002 1.004 1.006 1.008 1.010 "}
+{"t":"2026-11-08T00:19:36Z","event":"pull","label":"-","seconds":1.76,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-08T00:19:57Z","event":"pull","label":"-","seconds":0.37,"code":"","threads":32,"cores":"","status":"","cmd":""}
+{"t":"2026-11-08T00:21:23Z","event":"pull","label":"-","seconds":0.39,"code":"","threads":32,"cores":"","status":"","cmd":""}

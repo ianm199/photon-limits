@@ -1,0 +1,1 @@
+{"label":"spec-p400","cmd":"python research/3d/bor_design.py validate --mask runs/20261107T233934Z-floor-opt-p400-f3/mask.npz --s 1 2 3 --freqs 0.994 0.996 0.998 1.0 1.002 1.004 1.006 ","threads":4,"cores":"12-15","predicted_s":1800,"git_head":"788e190a","code_sha256_16":"1a588b9dac149c2f","started":"2026-11-08T00:08:07Z"}

@@ -1,0 +1,1 @@
+{"label":"opt-p200s3-f3","cmd":"python research/3d/bor_design.py opt --p 200 --s 3 --start mask:runs/20261106T231749Z-bor-s2-lay-f3/mask.npz --rfilt 1.5 --betas 16 32 64 --iters 40 --polish 60 ","threads":4,"cores":"12-15","predicted_s":2400,"git_head":"788e190a","code_sha256_16":"d1ab862c60f1e151","started":"2026-11-07T23:39:47Z"}

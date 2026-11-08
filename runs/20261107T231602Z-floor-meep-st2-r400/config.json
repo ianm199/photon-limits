@@ -1,0 +1,1 @@
+{"label":"meep-st2-r400","cmd":"mpirun -np 16 python research/3d/meep_eta.py --case stair --stair 2 --mask runs/20261106T231749Z-bor-s2-lay-f3/mask.npz --res 400 --tol 1e-7 --rin 0.45 --zin 0.55 --dpml 0.5 --nfreq 41 --df 0.04 ","threads":1,"cores":"16-31","predicted_s":900,"git_head":"42b6fbcb","code_sha256_16":"bde71fec1685ec82","started":"2026-11-07T23:16:02Z"}

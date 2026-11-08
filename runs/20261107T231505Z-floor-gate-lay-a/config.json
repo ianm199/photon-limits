@@ -1,0 +1,1 @@
+{"label":"gate-lay-a","cmd":"python research/3d/floor_gate.py --res 400 600 800 --freqs 0.992 0.994 0.996 0.998 1.0 1.002 1.004 1.006 1.008 ","threads":16,"cores":"16-31","predicted_s":400,"git_head":"42b6fbcb","code_sha256_16":"9e6a685035bc8b41","started":"2026-11-07T23:15:06Z"}

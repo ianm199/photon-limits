@@ -1,0 +1,1 @@
+{"label":"geo-probe","cmd":"python -I research/3d/meep_geo_probe.py runs/20261106T231749Z-bor-s2-lay-f3/mask.npz ","threads":1,"cores":"","predicted_s":null,"git_head":"42b6fbcb","code_sha256_16":"9ce378343ee291a6","started":"2026-11-07T23:20:51Z"}

@@ -1,0 +1,58 @@
+Using MPI version 4.1, 1 processes
+-----------
+Initializing structure...
+time for choose_chunkdivision = 0.000131461 s
+Working in Cylindrical dimensions.
+Computational cell is 0.95 x 0 x 2.1 with resolution 400
+     block, center = (0.0025,0,-0.1775)
+          size (0.005,1e+20,0.175)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.005,0,0.1675)
+          size (0.01,1e+20,0.125)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0075,0,-0.175)
+          size (0.005,1e+20,0.17)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.085,0,-0.175)
+          size (0.01,1e+20,0.17)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0125,0,-0.1725)
+          size (0.005,1e+20,0.165)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0625,0,-0.1725)
+          size (0.035,1e+20,0.165)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0125,0,0.165)
+          size (0.005,1e+20,0.12)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0225,0,-0.1675)
+          size (0.015,1e+20,0.165)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0175,0,0.1625)
+          size (0.005,1e+20,0.115)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0175,0,0.28375)
+          size (0.005,1e+20,0.0275)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     ...(+ 145 objects not shown)...
+time for set_epsilon = 0.451027 s
+time for set_conductivity = 0.0125172 s
+time for set_conductivity = 0.0127303 s
+time for set_conductivity = 0.0133781 s
+-----------
+Meep: using complex fields.
+ok 95 bad 60
+bad [(18, 0.03625, 0.27125, 0.0025, 0.0525, 2.54), (19, 0.03875, 0.27, 0.0025, 0.05, 1.43), (25, 0.05125, 0.2625, 0.0025, 0.065, 2.54), (26, 0.05375, 0.26125, 0.0025, 0.0625, 2.54), (29, 0.24875, 0.1325, 0.0025, 0.065, 1.43), (51, 0.10625, 0.185, 0.0025, 0.19, 2.54), (66, 0.14625, -0.24, 0.0025, 0.04, 2.54), (67, 0.14625, 0.0275, 0.0025, 0.465, 2.54), (69, 0.14875, 0.02625, 0.0025, 0.4625, 1.43), (70, 0.15125, 0.02875, 0.0025, 0.4575, 1.43), (72, 0.15375, 0.0275, 0.0025, 0.455, 1.43), (74, 0.15625, 0.1625, 0.0025, 0.185, 1.43), (75, 0.15875, -0.23625, 0.0025, 0.0325, 1.43), (76, 0.15875, 0.16125, 0.0025, 0.1825, 1.43), (79, 0.16625, -0.23375, 0.0025, 0.0275, 1.43)]
+ok [(0, 0.0025, -0.1775, 0.005, 0.175, 11.0), (1, 0.005, 0.1675, 0.01, 0.125, 11.0), (2, 0.0075, -0.175, 0.005, 0.17, 11.0), (3, 0.085, -0.175, 0.01, 0.17, 11.0), (4, 0.0125, -0.1725, 0.005, 0.165, 11.0), (5, 0.0625, -0.1725, 0.035, 0.165, 11.0), (6, 0.0125, 0.165, 0.005, 0.12, 11.0), (7, 0.0225, -0.1675, 0.015, 0.165, 11.0)]
+
+Elapsed run time = 0.4973 s

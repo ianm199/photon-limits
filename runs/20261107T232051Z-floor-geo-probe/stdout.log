@@ -1,0 +1,155 @@
+Using MPI version 4.1, 1 processes
+-----------
+Initializing structure...
+time for choose_chunkdivision = 0.000119611 s
+Working in Cylindrical dimensions.
+Computational cell is 0.95 x 0 x 2.1 with resolution 200
+     block, center = (0.0025,0,-0.1775)
+          size (0.005,1e+20,0.175)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.005,0,0.1675)
+          size (0.01,1e+20,0.125)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0075,0,-0.175)
+          size (0.005,1e+20,0.17)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.085,0,-0.175)
+          size (0.01,1e+20,0.17)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0125,0,-0.1725)
+          size (0.005,1e+20,0.165)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0625,0,-0.1725)
+          size (0.035,1e+20,0.165)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0125,0,0.165)
+          size (0.005,1e+20,0.12)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0225,0,-0.1675)
+          size (0.015,1e+20,0.165)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0175,0,0.1625)
+          size (0.005,1e+20,0.115)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0175,0,0.28375)
+          size (0.005,1e+20,0.0275)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     ...(+ 145 objects not shown)...
+time for set_epsilon = 0.115139 s
+time for set_conductivity = 0.00315104 s
+time for set_conductivity = 0.00319708 s
+time for set_conductivity = 0.00329492 s
+-----------
+Meep: using complex fields.
+all: mismatch 142
+point 0.24426772217828407 0.11335399354686497 in block 131 Vector3<0.24375, 0.0, 0.12875> Vector3<0.0025, 1e+20, 0.08750000000000001>
+-----------
+Initializing structure...
+time for choose_chunkdivision = 6.92e-06 s
+Working in Cylindrical dimensions.
+Computational cell is 0.95 x 0 x 2.1 with resolution 200
+     block, center = (0.24375,0,0.12875)
+          size (0.0025,1e+20,0.0875)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+time for set_epsilon = 0.0453967 s
+time for set_conductivity = 0.00164694 s
+time for set_conductivity = 0.00158019 s
+time for set_conductivity = 0.00157502 s
+-----------
+Meep: using complex fields.
+  alone: meep says False
+-----------
+Initializing structure...
+time for choose_chunkdivision = 3.26e-06 s
+Working in Cylindrical dimensions.
+Computational cell is 0.95 x 0 x 2.1 with resolution 200
+     block, center = (0.24375,0,0.12875)
+          size (0.0025,0,0.0875)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+time for set_epsilon = 0.0452333 s
+time for set_conductivity = 0.00163861 s
+time for set_conductivity = 0.00158799 s
+time for set_conductivity = 0.00158119 s
+-----------
+Meep: using complex fields.
+  y size 0: meep says False
+point 0.1800301577896962 0.022073286256845348 in block 89 Vector3<0.18125, 0.0, 0.03625> Vector3<0.0025, 1e+20, 0.4025>
+-----------
+Initializing structure...
+time for choose_chunkdivision = 2.08e-06 s
+Working in Cylindrical dimensions.
+Computational cell is 0.95 x 0 x 2.1 with resolution 200
+     block, center = (0.18125,0,0.03625)
+          size (0.0025,1e+20,0.4025)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+time for set_epsilon = 0.0452487 s
+time for set_conductivity = 0.0016411 s
+time for set_conductivity = 0.00158234 s
+time for set_conductivity = 0.00158321 s
+-----------
+Meep: using complex fields.
+  alone: meep says False
+-----------
+Initializing structure...
+time for choose_chunkdivision = 1.76e-06 s
+Working in Cylindrical dimensions.
+Computational cell is 0.95 x 0 x 2.1 with resolution 200
+     block, center = (0.18125,0,0.03625)
+          size (0.0025,0,0.4025)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+time for set_epsilon = 0.0452748 s
+time for set_conductivity = 0.00164494 s
+time for set_conductivity = 0.00158577 s
+time for set_conductivity = 0.00158289 s
+-----------
+Meep: using complex fields.
+  y size 0: meep says False
+point 0.19722990446267777 -0.10202849443636265 in block 102 Vector3<0.1975, 0.0, -0.06> Vector3<0.005, 1e+20, 0.17>
+-----------
+Initializing structure...
+time for choose_chunkdivision = 2.03e-06 s
+Working in Cylindrical dimensions.
+Computational cell is 0.95 x 0 x 2.1 with resolution 200
+     block, center = (0.1975,0,-0.06)
+          size (0.005,1e+20,0.17)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+time for set_epsilon = 0.0452133 s
+time for set_conductivity = 0.00158179 s
+time for set_conductivity = 0.00158413 s
+time for set_conductivity = 0.00158176 s
+-----------
+Meep: using complex fields.
+  alone: meep says True
+-----------
+Initializing structure...
+time for choose_chunkdivision = 2.2e-06 s
+Working in Cylindrical dimensions.
+Computational cell is 0.95 x 0 x 2.1 with resolution 200
+     block, center = (0.1975,0,-0.06)
+          size (0.005,0,0.17)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+time for set_epsilon = 0.0452194 s
+time for set_conductivity = 0.00158171 s
+time for set_conductivity = 0.00158476 s
+time for set_conductivity = 0.00158539 s
+-----------
+Meep: using complex fields.
+  y size 0: meep says False
+
+Elapsed run time = 0.4416 s

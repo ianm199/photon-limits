@@ -1,0 +1,214 @@
+Using MPI version 4.1, 1 processes
+-----------
+Initializing structure...
+time for choose_chunkdivision = 0.000132571 s
+Working in Cylindrical dimensions.
+Computational cell is 0.95 x 0 x 2.1 with resolution 400
+     block, center = (0.0025,0,-0.1775)
+          size (0.005,0,0.175)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.005,0,0.1675)
+          size (0.01,0,0.125)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0075,0,-0.175)
+          size (0.005,0,0.17)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.085,0,-0.175)
+          size (0.01,0,0.17)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0125,0,-0.1725)
+          size (0.005,0,0.165)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0625,0,-0.1725)
+          size (0.035,0,0.165)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0125,0,0.165)
+          size (0.005,0,0.12)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0225,0,-0.1675)
+          size (0.015,0,0.165)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0175,0,0.1625)
+          size (0.005,0,0.115)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0175,0,0.28375)
+          size (0.005,0,0.0275)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     ...(+ 145 objects not shown)...
+time for set_epsilon = 0.444249 s
+time for set_conductivity = 0.0124507 s
+time for set_conductivity = 0.0126547 s
+time for set_conductivity = 0.0132423 s
+-----------
+Meep: using complex fields.
+ysize0 mismatch 92 of 178
+-----------
+Initializing structure...
+time for choose_chunkdivision = 0.0001224 s
+Working in Cylindrical dimensions.
+Computational cell is 0.95 x 0 x 2.1 with resolution 400
+     block, center = (0.0025,0,-0.1775)
+          size (0.005,1,0.175)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.005,0,0.1675)
+          size (0.01,1,0.125)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0075,0,-0.175)
+          size (0.005,1,0.17)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.085,0,-0.175)
+          size (0.01,1,0.17)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0125,0,-0.1725)
+          size (0.005,1,0.165)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0625,0,-0.1725)
+          size (0.035,1,0.165)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0125,0,0.165)
+          size (0.005,1,0.12)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0225,0,-0.1675)
+          size (0.015,1,0.165)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0175,0,0.1625)
+          size (0.005,1,0.115)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0175,0,0.28375)
+          size (0.005,1,0.0275)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     ...(+ 145 objects not shown)...
+time for set_epsilon = 0.443481 s
+time for set_conductivity = 0.0124458 s
+time for set_conductivity = 0.0126619 s
+time for set_conductivity = 0.0130873 s
+-----------
+Meep: using complex fields.
+ysize1 mismatch 90 of 178
+-----------
+Initializing structure...
+time for choose_chunkdivision = 5.28e-05 s
+Working in Cylindrical dimensions.
+Computational cell is 0.95 x 0 x 2.1 with resolution 400
+     block, center = (0.0025,-0.1775,0)
+          size (0.005,0.175,1e+20)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.005,0.1675,0)
+          size (0.01,0.125,1e+20)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0075,-0.175,0)
+          size (0.005,0.17,1e+20)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.085,-0.175,0)
+          size (0.01,0.17,1e+20)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0125,-0.1725,0)
+          size (0.005,0.165,1e+20)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0625,-0.1725,0)
+          size (0.035,0.165,1e+20)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0125,0.165,0)
+          size (0.005,0.12,1e+20)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0225,-0.1675,0)
+          size (0.015,0.165,1e+20)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0175,0.1625,0)
+          size (0.005,0.115,1e+20)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0175,0.28375,0)
+          size (0.005,0.0275,1e+20)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     ...(+ 145 objects not shown)...
+time for set_epsilon = 0.461361 s
+time for set_conductivity = 0.0121034 s
+time for set_conductivity = 0.0129099 s
+time for set_conductivity = 0.0132159 s
+-----------
+Meep: using complex fields.
+xy-swap mismatch 159 of 178
+-----------
+Initializing structure...
+time for choose_chunkdivision = 0.000124421 s
+Working in Cylindrical dimensions.
+Computational cell is 0.95 x 0 x 2.1 with resolution 400
+     sphere, center = (0,0,0)
+          radius 0.3
+          dielectric constant epsilon diagonal = (1,1,1)
+     block, center = (0.0025,0,-0.1775)
+          size (0.005,1e+20,0.175)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.005,0,0.1675)
+          size (0.01,1e+20,0.125)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0075,0,-0.175)
+          size (0.005,1e+20,0.17)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.085,0,-0.175)
+          size (0.01,1e+20,0.17)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0125,0,-0.1725)
+          size (0.005,1e+20,0.165)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0625,0,-0.1725)
+          size (0.035,1e+20,0.165)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0125,0,0.165)
+          size (0.005,1e+20,0.12)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0225,0,-0.1675)
+          size (0.015,1e+20,0.165)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     block, center = (0.0175,0,0.1625)
+          size (0.005,1e+20,0.115)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+     ...(+ 146 objects not shown)...
+time for set_epsilon = 0.458706 s
+time for set_conductivity = 0.0129609 s
+time for set_conductivity = 0.0133222 s
+time for set_conductivity = 0.0136147 s
+-----------
+Meep: using complex fields.
+sphere-first mismatch 90 of 178
+
+Elapsed run time = 1.9789 s

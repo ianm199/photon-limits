@@ -1,0 +1,195 @@
+Using MPI version 4.1, 1 processes
+-----------
+Initializing structure...
+time for choose_chunkdivision = 1.652e-05 s
+Working in Cylindrical dimensions.
+Computational cell is 0.95 x 0 x 2.1 with resolution 200
+     block, center = (0.225,0,0.05)
+          size (0.05,1e+20,0.1)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+time for set_epsilon = 0.0452745 s
+time for set_conductivity = 0.00165998 s
+time for set_conductivity = 0.00165305 s
+time for set_conductivity = 0.0018301 s
+-----------
+Meep: using complex fields.
+200 0.05 inf [11.0, 11.0, 11.0, 1.0] default-freq 11.0
+-----------
+Initializing structure...
+time for choose_chunkdivision = 6.041e-06 s
+Working in Cylindrical dimensions.
+Computational cell is 0.95 x 0 x 2.1 with resolution 200
+     block, center = (0.225,0,0.05)
+          size (0.05,0,0.1)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+time for set_epsilon = 0.0451375 s
+time for set_conductivity = 0.00165523 s
+time for set_conductivity = 0.00165505 s
+time for set_conductivity = 0.00175034 s
+-----------
+Meep: using complex fields.
+200 0.05 zero [11.0, 11.0, 11.0, 1.0] default-freq 11.0
+-----------
+Initializing structure...
+time for choose_chunkdivision = 4.72e-06 s
+Working in Cylindrical dimensions.
+Computational cell is 0.95 x 0 x 2.1 with resolution 200
+     block, center = (0.225,0,0.05)
+          size (0.05,1,0.1)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+time for set_epsilon = 0.0450381 s
+time for set_conductivity = 0.00165919 s
+time for set_conductivity = 0.00165028 s
+time for set_conductivity = 0.00173448 s
+-----------
+Meep: using complex fields.
+200 0.05 small [11.0, 11.0, 11.0, 1.0] default-freq 11.0
+-----------
+Initializing structure...
+time for choose_chunkdivision = 3.91e-06 s
+Working in Cylindrical dimensions.
+Computational cell is 0.95 x 0 x 2.1 with resolution 200
+     block, center = (0.225,0,0.2)
+          size (0.05,1e+20,0.1)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+time for set_epsilon = 0.0450489 s
+time for set_conductivity = 0.00165796 s
+time for set_conductivity = 0.00165827 s
+time for set_conductivity = 0.00173507 s
+-----------
+Meep: using complex fields.
+200 0.2 inf [11.0, 11.0, 11.0, 1.0] default-freq 11.0
+-----------
+Initializing structure...
+time for choose_chunkdivision = 3.38e-06 s
+Working in Cylindrical dimensions.
+Computational cell is 0.95 x 0 x 2.1 with resolution 200
+     block, center = (0.225,0,0.2)
+          size (0.05,0,0.1)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+time for set_epsilon = 0.0450008 s
+time for set_conductivity = 0.00165444 s
+time for set_conductivity = 0.00165527 s
+time for set_conductivity = 0.00173393 s
+-----------
+Meep: using complex fields.
+200 0.2 zero [11.0, 11.0, 11.0, 1.0] default-freq 11.0
+-----------
+Initializing structure...
+time for choose_chunkdivision = 2.43e-06 s
+Working in Cylindrical dimensions.
+Computational cell is 0.95 x 0 x 2.1 with resolution 200
+     block, center = (0.225,0,0.2)
+          size (0.05,1,0.1)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+time for set_epsilon = 0.0450502 s
+time for set_conductivity = 0.00165615 s
+time for set_conductivity = 0.00165366 s
+time for set_conductivity = 0.00172974 s
+-----------
+Meep: using complex fields.
+200 0.2 small [11.0, 11.0, 11.0, 1.0] default-freq 11.0
+-----------
+Initializing structure...
+time for choose_chunkdivision = 2.34e-06 s
+Working in Cylindrical dimensions.
+Computational cell is 0.95 x 0 x 2.1 with resolution 400
+     block, center = (0.225,0,0.05)
+          size (0.05,1e+20,0.1)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+time for set_epsilon = 0.18037 s
+time for set_conductivity = 0.00659028 s
+time for set_conductivity = 0.0065913 s
+time for set_conductivity = 0.00713619 s
+-----------
+Meep: using complex fields.
+400 0.05 inf [11.0, 11.0, 11.0, 1.0] default-freq 11.0
+-----------
+Initializing structure...
+time for choose_chunkdivision = 3.15e-06 s
+Working in Cylindrical dimensions.
+Computational cell is 0.95 x 0 x 2.1 with resolution 400
+     block, center = (0.225,0,0.05)
+          size (0.05,0,0.1)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+time for set_epsilon = 0.179876 s
+time for set_conductivity = 0.00659171 s
+time for set_conductivity = 0.00659028 s
+time for set_conductivity = 0.00694886 s
+-----------
+Meep: using complex fields.
+400 0.05 zero [11.0, 11.0, 11.0, 1.0] default-freq 11.0
+-----------
+Initializing structure...
+time for choose_chunkdivision = 2.35e-06 s
+Working in Cylindrical dimensions.
+Computational cell is 0.95 x 0 x 2.1 with resolution 400
+     block, center = (0.225,0,0.05)
+          size (0.05,1,0.1)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+time for set_epsilon = 0.179555 s
+time for set_conductivity = 0.00658703 s
+time for set_conductivity = 0.00658722 s
+time for set_conductivity = 0.00692768 s
+-----------
+Meep: using complex fields.
+400 0.05 small [11.0, 11.0, 11.0, 1.0] default-freq 11.0
+-----------
+Initializing structure...
+time for choose_chunkdivision = 2.15e-06 s
+Working in Cylindrical dimensions.
+Computational cell is 0.95 x 0 x 2.1 with resolution 400
+     block, center = (0.225,0,0.2)
+          size (0.05,1e+20,0.1)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+time for set_epsilon = 0.179434 s
+time for set_conductivity = 0.00657963 s
+time for set_conductivity = 0.00658564 s
+time for set_conductivity = 0.00689025 s
+-----------
+Meep: using complex fields.
+400 0.2 inf [11.0, 11.0, 11.0, 1.0] default-freq 11.0
+-----------
+Initializing structure...
+time for choose_chunkdivision = 2.46e-06 s
+Working in Cylindrical dimensions.
+Computational cell is 0.95 x 0 x 2.1 with resolution 400
+     block, center = (0.225,0,0.2)
+          size (0.05,0,0.1)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+time for set_epsilon = 0.179722 s
+time for set_conductivity = 0.00658331 s
+time for set_conductivity = 0.00658916 s
+time for set_conductivity = 0.00688117 s
+-----------
+Meep: using complex fields.
+400 0.2 zero [11.0, 11.0, 11.0, 1.0] default-freq 11.0
+-----------
+Initializing structure...
+time for choose_chunkdivision = 2.38e-06 s
+Working in Cylindrical dimensions.
+Computational cell is 0.95 x 0 x 2.1 with resolution 400
+     block, center = (0.225,0,0.2)
+          size (0.05,1,0.1)
+          axes (1,0,0), (0,1,0), (0,0,1)
+          dielectric constant epsilon diagonal = (11,11,11)
+time for set_epsilon = 0.179738 s
+time for set_conductivity = 0.00658658 s
+time for set_conductivity = 0.00658372 s
+time for set_conductivity = 0.00669367 s
+-----------
+Meep: using complex fields.
+400 0.2 small [11.0, 11.0, 11.0, 1.0] default-freq 11.0
+
+Elapsed run time = 1.5051 s

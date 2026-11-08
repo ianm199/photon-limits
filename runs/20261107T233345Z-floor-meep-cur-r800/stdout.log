@@ -1,0 +1,63 @@
+Using MPI version 4.1, 8 processes
+{"wall_s": 0.001, "case": "setup", "meep": "1.35.1", "args": {"case": "mask", "res": [800.0], "src": "off", "m": 1, "R": 0.3, "d": 0.1, "mask": "runs/20261106T231749Z-bor-s2-lay-f3/mask.npz", "rin": 0.45, "zin": 0.55, "dpml": 0.5, "fwidth": 0.2, "tol": 1e-07, "tmin": 20, "tmax": 3000, "courant": 0.5, "no_avg": false, "npts": 4000, "nfreq": 33, "df": 0.016, "pad": 1e-07, "stair": 2, "stair_rule": "inner", "flipz": false}, "nproc": 8, "eps_at_f": "(11+0.010000000000000002j)"}
+{"wall_s": 2.054, "case": "geometry", "objects": 134, "info": {"mask": "runs/20261106T231749Z-bor-s2-lay-f3/mask.npz", "p": 0.005, "shape": [60, 120], "vacuum_blocks": 133, "fill_on": 4033}, "material_volume_exact": 0.08359874276860058}
+-----------
+Initializing structure...
+Splitting into 8 chunks by voxels
+time for choose_chunkdivision = 0.000465093 s
+Working in Cylindrical dimensions.
+Computational cell is 0.95 x 0 x 2.1 with resolution 800
+time for set_epsilon = 0.131773 s
+-----------
+Meep: using complex fields.
+on time step 223 (time=0.139375), 0.0179496 s/step
+on time step 458 (time=0.28625), 0.0170309 s/step
+on time step 692 (time=0.4325), 0.0171517 s/step
+on time step 925 (time=0.578125), 0.0172356 s/step
+on time step 1164 (time=0.7275), 0.0167804 s/step
+on time step 1399 (time=0.874375), 0.0170757 s/step
+on time step 1644 (time=1.0275), 0.0163814 s/step
+on time step 1881 (time=1.17562), 0.016929 s/step
+on time step 2113 (time=1.32062), 0.0172478 s/step
+on time step 2344 (time=1.465), 0.0173232 s/step
+on time step 2572 (time=1.6075), 0.0175774 s/step
+on time step 2801 (time=1.75063), 0.0175278 s/step
+on time step 3034 (time=1.89625), 0.0172088 s/step
+on time step 3266 (time=2.04125), 0.0172448 s/step
+on time step 3506 (time=2.19125), 0.0167151 s/step
+on time step 3752 (time=2.345), 0.0162823 s/step
+on time step 3998 (time=2.49875), 0.0162878 s/step
+on time step 4244 (time=2.6525), 0.0162672 s/step
+on time step 4494 (time=2.80875), 0.0160167 s/step
+on time step 4735 (time=2.95938), 0.0166339 s/step
+on time step 4969 (time=3.10562), 0.0170948 s/step
+on time step 5201 (time=3.25062), 0.0172758 s/step
+on time step 5432 (time=3.395), 0.0173447 s/step
+on time step 5674 (time=3.54625), 0.0165473 s/step
+on time step 5935 (time=3.70938), 0.0153732 s/step
+on time step 6196 (time=3.8725), 0.0153847 s/step
+on time step 6456 (time=4.035), 0.0154105 s/step
+on time step 6717 (time=4.19813), 0.0153806 s/step
+on time step 6978 (time=4.36125), 0.0153343 s/step
+on time step 7239 (time=4.52438), 0.0153315 s/step
+on time step 7495 (time=4.68438), 0.0156324 s/step
+on time step 7746 (time=4.84125), 0.0159586 s/step
+on time step 7996 (time=4.9975), 0.0160567 s/step
+on time step 8244 (time=5.1525), 0.0161693 s/step
+on time step 8497 (time=5.31062), 0.0158459 s/step
+on time step 8758 (time=5.47375), 0.0153438 s/step
+on time step 9017 (time=5.63563), 0.0154531 s/step
+on time step 9277 (time=5.79812), 0.0154317 s/step
+on time step 9537 (time=5.96063), 0.0154097 s/step
+on time step 9798 (time=6.12375), 0.0153287 s/step
+
+===================================================================================
+=   BAD TERMINATION OF ONE OF YOUR APPLICATION PROCESSES
+=   PID 16862 RUNNING AT ip-172-31-2-251
+=   EXIT CODE: 15
+=   CLEANING UP REMAINING PROCESSES
+=   YOU CAN IGNORE THE BELOW CLEANUP MESSAGES
+===================================================================================
+YOUR APPLICATION TERMINATED WITH THE EXIT STRING: Terminated (signal 15)
+This typically refers to a problem with your application.
+Please see the FAQ page for debugging suggestions

@@ -1,0 +1,304 @@
+Traceback (most recent call last):
+Traceback (most recent call last):
+  File "/workspace/jobs/20261107T231602Z-meep-st2-r400/research/3d/meep_eta.py", line 39, in <module>
+    import meep as mp
+  File "/workspace/mf/envs/mp/lib/python3.14/site-packages/meep/__init__.py", line 4117, in <module>
+    from .simulation import (
+    ...<120 lines>...
+    )
+  File "/workspace/mf/envs/mp/lib/python3.14/site-packages/meep/simulation.py", line 12, in <module>
+    import subprocess
+  File "/workspace/mf/envs/mp/lib/python3.14/subprocess.py", line 125, in <module>
+    import selectors
+  File "/workspace/mf/envs/mp/lib/python3.14/selectors.py", line 281, in <module>
+    class SelectSelector(_BaseSelectorImpl):
+    ...<45 lines>...
+            return ready
+  File "/workspace/mf/envs/mp/lib/python3.14/selectors.py", line 308, in SelectSelector
+    _select = select.select
+              ^^^^^^^^^^^^^
+AttributeError: module 'select' has no attribute 'select' (consider renaming '/workspace/jobs/20261107T231602Z-meep-st2-r400/research/3d/select.py' since it has the same name as the standard library module named 'select' and prevents importing that standard library module)
+Traceback (most recent call last):
+Traceback (most recent call last):
+  File "/workspace/jobs/20261107T231602Z-meep-st2-r400/research/3d/meep_eta.py", line 39, in <module>
+    import meep as mp
+  File "/workspace/mf/envs/mp/lib/python3.14/site-packages/meep/__init__.py", line 4117, in <module>
+    from .simulation import (
+    ...<120 lines>...
+    )
+  File "/workspace/mf/envs/mp/lib/python3.14/site-packages/meep/simulation.py", line 12, in <module>
+    import subprocess
+  File "/workspace/mf/envs/mp/lib/python3.14/subprocess.py", line 125, in <module>
+    import selectors
+  File "/workspace/mf/envs/mp/lib/python3.14/selectors.py", line 281, in <module>
+    class SelectSelector(_BaseSelectorImpl):
+    ...<45 lines>...
+            return ready
+  File "/workspace/mf/envs/mp/lib/python3.14/selectors.py", line 308, in SelectSelector
+    _select = select.select
+              ^^^^^^^^^^^^^
+AttributeError: module 'select' has no attribute 'select' (consider renaming '/workspace/jobs/20261107T231602Z-meep-st2-r400/research/3d/select.py' since it has the same name as the standard library module named 'select' and prevents importing that standard library module)
+Traceback (most recent call last):
+  File "/workspace/jobs/20261107T231602Z-meep-st2-r400/research/3d/meep_eta.py", line 39, in <module>
+    import meep as mp
+  File "/workspace/mf/envs/mp/lib/python3.14/site-packages/meep/__init__.py", line 4117, in <module>
+    from .simulation import (
+    ...<120 lines>...
+    )
+  File "/workspace/mf/envs/mp/lib/python3.14/site-packages/meep/simulation.py", line 12, in <module>
+    import subprocess
+  File "/workspace/mf/envs/mp/lib/python3.14/subprocess.py", line 125, in <module>
+    import selectors
+  File "/workspace/mf/envs/mp/lib/python3.14/selectors.py", line 281, in <module>
+    class SelectSelector(_BaseSelectorImpl):
+    ...<45 lines>...
+            return ready
+  File "/workspace/mf/envs/mp/lib/python3.14/selectors.py", line 308, in SelectSelector
+    _select = select.select
+              ^^^^^^^^^^^^^
+AttributeError: module 'select' has no attribute 'select' (consider renaming '/workspace/jobs/20261107T231602Z-meep-st2-r400/research/3d/select.py' since it has the same name as the standard library module named 'select' and prevents importing that standard library module)
+Traceback (most recent call last):
+  File "/workspace/jobs/20261107T231602Z-meep-st2-r400/research/3d/meep_eta.py", line 39, in <module>
+    import meep as mp
+  File "/workspace/mf/envs/mp/lib/python3.14/site-packages/meep/__init__.py", line 4117, in <module>
+    from .simulation import (
+    ...<120 lines>...
+    )
+  File "/workspace/mf/envs/mp/lib/python3.14/site-packages/meep/simulation.py", line 12, in <module>
+    import subprocess
+  File "/workspace/mf/envs/mp/lib/python3.14/subprocess.py", line 125, in <module>
+    import selectors
+  File "/workspace/mf/envs/mp/lib/python3.14/selectors.py", line 281, in <module>
+    class SelectSelector(_BaseSelectorImpl):
+    ...<45 lines>...
+            return ready
+  File "/workspace/mf/envs/mp/lib/python3.14/selectors.py", line 308, in SelectSelector
+    _select = select.select
+              ^^^^^^^^^^^^^
+AttributeError: module 'select' has no attribute 'select' (consider renaming '/workspace/jobs/20261107T231602Z-meep-st2-r400/research/3d/select.py' since it has the same name as the standard library module named 'select' and prevents importing that standard library module)
+  File "/workspace/jobs/20261107T231602Z-meep-st2-r400/research/3d/meep_eta.py", line 39, in <module>
+    import meep as mp
+  File "/workspace/mf/envs/mp/lib/python3.14/site-packages/meep/__init__.py", line 4117, in <module>
+    from .simulation import (
+    ...<120 lines>...
+    )
+  File "/workspace/mf/envs/mp/lib/python3.14/site-packages/meep/simulation.py", line 12, in <module>
+    import subprocess
+  File "/workspace/mf/envs/mp/lib/python3.14/subprocess.py", line 125, in <module>
+    import selectors
+  File "/workspace/mf/envs/mp/lib/python3.14/selectors.py", line 281, in <module>
+    class SelectSelector(_BaseSelectorImpl):
+    ...<45 lines>...
+            return ready
+  File "/workspace/mf/envs/mp/lib/python3.14/selectors.py", line 308, in SelectSelector
+    _select = select.select
+              ^^^^^^^^^^^^^
+AttributeError: module 'select' has no attribute 'select' (consider renaming '/workspace/jobs/20261107T231602Z-meep-st2-r400/research/3d/select.py' since it has the same name as the standard library module named 'select' and prevents importing that standard library module)
+  File "/workspace/jobs/20261107T231602Z-meep-st2-r400/research/3d/meep_eta.py", line 39, in <module>
+    import meep as mp
+  File "/workspace/mf/envs/mp/lib/python3.14/site-packages/meep/__init__.py", line 4117, in <module>
+    from .simulation import (
+    ...<120 lines>...
+    )
+  File "/workspace/mf/envs/mp/lib/python3.14/site-packages/meep/simulation.py", line 12, in <module>
+    import subprocess
+  File "/workspace/mf/envs/mp/lib/python3.14/subprocess.py", line 125, in <module>
+    import selectors
+  File "/workspace/mf/envs/mp/lib/python3.14/selectors.py", line 281, in <module>
+    class SelectSelector(_BaseSelectorImpl):
+    ...<45 lines>...
+            return ready
+  File "/workspace/mf/envs/mp/lib/python3.14/selectors.py", line 308, in SelectSelector
+    _select = select.select
+              ^^^^^^^^^^^^^
+AttributeError: module 'select' has no attribute 'select' (consider renaming '/workspace/jobs/20261107T231602Z-meep-st2-r400/research/3d/select.py' since it has the same name as the standard library module named 'select' and prevents importing that standard library module)
+Traceback (most recent call last):
+  File "/workspace/jobs/20261107T231602Z-meep-st2-r400/research/3d/meep_eta.py", line 39, in <module>
+    import meep as mp
+  File "/workspace/mf/envs/mp/lib/python3.14/site-packages/meep/__init__.py", line 4117, in <module>
+    from .simulation import (
+    ...<120 lines>...
+    )
+  File "/workspace/mf/envs/mp/lib/python3.14/site-packages/meep/simulation.py", line 12, in <module>
+    import subprocess
+  File "/workspace/mf/envs/mp/lib/python3.14/subprocess.py", line 125, in <module>
+    import selectors
+  File "/workspace/mf/envs/mp/lib/python3.14/selectors.py", line 281, in <module>
+    class SelectSelector(_BaseSelectorImpl):
+    ...<45 lines>...
+            return ready
+  File "/workspace/mf/envs/mp/lib/python3.14/selectors.py", line 308, in SelectSelector
+    _select = select.select
+              ^^^^^^^^^^^^^
+AttributeError: module 'select' has no attribute 'select' (consider renaming '/workspace/jobs/20261107T231602Z-meep-st2-r400/research/3d/select.py' since it has the same name as the standard library module named 'select' and prevents importing that standard library module)
+Traceback (most recent call last):
+  File "/workspace/jobs/20261107T231602Z-meep-st2-r400/research/3d/meep_eta.py", line 39, in <module>
+    import meep as mp
+  File "/workspace/mf/envs/mp/lib/python3.14/site-packages/meep/__init__.py", line 4117, in <module>
+    from .simulation import (
+    ...<120 lines>...
+    )
+  File "/workspace/mf/envs/mp/lib/python3.14/site-packages/meep/simulation.py", line 12, in <module>
+    import subprocess
+  File "/workspace/mf/envs/mp/lib/python3.14/subprocess.py", line 125, in <module>
+    import selectors
+  File "/workspace/mf/envs/mp/lib/python3.14/selectors.py", line 281, in <module>
+    class SelectSelector(_BaseSelectorImpl):
+    ...<45 lines>...
+            return ready
+  File "/workspace/mf/envs/mp/lib/python3.14/selectors.py", line 308, in SelectSelector
+    _select = select.select
+              ^^^^^^^^^^^^^
+AttributeError: module 'select' has no attribute 'select' (consider renaming '/workspace/jobs/20261107T231602Z-meep-st2-r400/research/3d/select.py' since it has the same name as the standard library module named 'select' and prevents importing that standard library module)
+Traceback (most recent call last):
+  File "/workspace/jobs/20261107T231602Z-meep-st2-r400/research/3d/meep_eta.py", line 39, in <module>
+    import meep as mp
+  File "/workspace/mf/envs/mp/lib/python3.14/site-packages/meep/__init__.py", line 4117, in <module>
+    from .simulation import (
+    ...<120 lines>...
+    )
+  File "/workspace/mf/envs/mp/lib/python3.14/site-packages/meep/simulation.py", line 12, in <module>
+    import subprocess
+  File "/workspace/mf/envs/mp/lib/python3.14/subprocess.py", line 125, in <module>
+    import selectors
+  File "/workspace/mf/envs/mp/lib/python3.14/selectors.py", line 281, in <module>
+    class SelectSelector(_BaseSelectorImpl):
+    ...<45 lines>...
+            return ready
+  File "/workspace/mf/envs/mp/lib/python3.14/selectors.py", line 308, in SelectSelector
+    _select = select.select
+              ^^^^^^^^^^^^^
+AttributeError: module 'select' has no attribute 'select' (consider renaming '/workspace/jobs/20261107T231602Z-meep-st2-r400/research/3d/select.py' since it has the same name as the standard library module named 'select' and prevents importing that standard library module)
+Traceback (most recent call last):
+  File "/workspace/jobs/20261107T231602Z-meep-st2-r400/research/3d/meep_eta.py", line 39, in <module>
+    import meep as mp
+  File "/workspace/mf/envs/mp/lib/python3.14/site-packages/meep/__init__.py", line 4117, in <module>
+    from .simulation import (
+    ...<120 lines>...
+    )
+  File "/workspace/mf/envs/mp/lib/python3.14/site-packages/meep/simulation.py", line 12, in <module>
+    import subprocess
+  File "/workspace/mf/envs/mp/lib/python3.14/subprocess.py", line 125, in <module>
+    import selectors
+  File "/workspace/mf/envs/mp/lib/python3.14/selectors.py", line 281, in <module>
+    class SelectSelector(_BaseSelectorImpl):
+    ...<45 lines>...
+            return ready
+  File "/workspace/mf/envs/mp/lib/python3.14/selectors.py", line 308, in SelectSelector
+    _select = select.select
+              ^^^^^^^^^^^^^
+AttributeError: module 'select' has no attribute 'select' (consider renaming '/workspace/jobs/20261107T231602Z-meep-st2-r400/research/3d/select.py' since it has the same name as the standard library module named 'select' and prevents importing that standard library module)
+Traceback (most recent call last):
+  File "/workspace/jobs/20261107T231602Z-meep-st2-r400/research/3d/meep_eta.py", line 39, in <module>
+    import meep as mp
+  File "/workspace/mf/envs/mp/lib/python3.14/site-packages/meep/__init__.py", line 4117, in <module>
+    from .simulation import (
+    ...<120 lines>...
+    )
+  File "/workspace/mf/envs/mp/lib/python3.14/site-packages/meep/simulation.py", line 12, in <module>
+    import subprocess
+  File "/workspace/mf/envs/mp/lib/python3.14/subprocess.py", line 125, in <module>
+    import selectors
+  File "/workspace/mf/envs/mp/lib/python3.14/selectors.py", line 281, in <module>
+    class SelectSelector(_BaseSelectorImpl):
+    ...<45 lines>...
+            return ready
+  File "/workspace/mf/envs/mp/lib/python3.14/selectors.py", line 308, in SelectSelector
+    _select = select.select
+              ^^^^^^^^^^^^^
+AttributeError: module 'select' has no attribute 'select' (consider renaming '/workspace/jobs/20261107T231602Z-meep-st2-r400/research/3d/select.py' since it has the same name as the standard library module named 'select' and prevents importing that standard library module)
+Traceback (most recent call last):
+  File "/workspace/jobs/20261107T231602Z-meep-st2-r400/research/3d/meep_eta.py", line 39, in <module>
+    import meep as mp
+  File "/workspace/mf/envs/mp/lib/python3.14/site-packages/meep/__init__.py", line 4117, in <module>
+    from .simulation import (
+    ...<120 lines>...
+    )
+  File "/workspace/mf/envs/mp/lib/python3.14/site-packages/meep/simulation.py", line 12, in <module>
+    import subprocess
+  File "/workspace/mf/envs/mp/lib/python3.14/subprocess.py", line 125, in <module>
+    import selectors
+  File "/workspace/mf/envs/mp/lib/python3.14/selectors.py", line 281, in <module>
+    class SelectSelector(_BaseSelectorImpl):
+    ...<45 lines>...
+            return ready
+  File "/workspace/mf/envs/mp/lib/python3.14/selectors.py", line 308, in SelectSelector
+    _select = select.select
+              ^^^^^^^^^^^^^
+AttributeError: module 'select' has no attribute 'select' (consider renaming '/workspace/jobs/20261107T231602Z-meep-st2-r400/research/3d/select.py' since it has the same name as the standard library module named 'select' and prevents importing that standard library module)
+Traceback (most recent call last):
+Traceback (most recent call last):
+  File "/workspace/jobs/20261107T231602Z-meep-st2-r400/research/3d/meep_eta.py", line 39, in <module>
+    import meep as mp
+  File "/workspace/mf/envs/mp/lib/python3.14/site-packages/meep/__init__.py", line 4117, in <module>
+    from .simulation import (
+    ...<120 lines>...
+    )
+  File "/workspace/mf/envs/mp/lib/python3.14/site-packages/meep/simulation.py", line 12, in <module>
+    import subprocess
+  File "/workspace/mf/envs/mp/lib/python3.14/subprocess.py", line 125, in <module>
+    import selectors
+  File "/workspace/mf/envs/mp/lib/python3.14/selectors.py", line 281, in <module>
+    class SelectSelector(_BaseSelectorImpl):
+    ...<45 lines>...
+            return ready
+  File "/workspace/mf/envs/mp/lib/python3.14/selectors.py", line 308, in SelectSelector
+    _select = select.select
+              ^^^^^^^^^^^^^
+AttributeError: module 'select' has no attribute 'select' (consider renaming '/workspace/jobs/20261107T231602Z-meep-st2-r400/research/3d/select.py' since it has the same name as the standard library module named 'select' and prevents importing that standard library module)
+  File "/workspace/jobs/20261107T231602Z-meep-st2-r400/research/3d/meep_eta.py", line 39, in <module>
+    import meep as mp
+  File "/workspace/mf/envs/mp/lib/python3.14/site-packages/meep/__init__.py", line 4117, in <module>
+    from .simulation import (
+    ...<120 lines>...
+    )
+  File "/workspace/mf/envs/mp/lib/python3.14/site-packages/meep/simulation.py", line 12, in <module>
+    import subprocess
+  File "/workspace/mf/envs/mp/lib/python3.14/subprocess.py", line 125, in <module>
+    import selectors
+  File "/workspace/mf/envs/mp/lib/python3.14/selectors.py", line 281, in <module>
+    class SelectSelector(_BaseSelectorImpl):
+    ...<45 lines>...
+            return ready
+  File "/workspace/mf/envs/mp/lib/python3.14/selectors.py", line 308, in SelectSelector
+    _select = select.select
+              ^^^^^^^^^^^^^
+AttributeError: module 'select' has no attribute 'select' (consider renaming '/workspace/jobs/20261107T231602Z-meep-st2-r400/research/3d/select.py' since it has the same name as the standard library module named 'select' and prevents importing that standard library module)
+Traceback (most recent call last):
+  File "/workspace/jobs/20261107T231602Z-meep-st2-r400/research/3d/meep_eta.py", line 39, in <module>
+    import meep as mp
+  File "/workspace/mf/envs/mp/lib/python3.14/site-packages/meep/__init__.py", line 4117, in <module>
+    from .simulation import (
+    ...<120 lines>...
+    )
+  File "/workspace/mf/envs/mp/lib/python3.14/site-packages/meep/simulation.py", line 12, in <module>
+    import subprocess
+  File "/workspace/mf/envs/mp/lib/python3.14/subprocess.py", line 125, in <module>
+    import selectors
+  File "/workspace/mf/envs/mp/lib/python3.14/selectors.py", line 281, in <module>
+    class SelectSelector(_BaseSelectorImpl):
+    ...<45 lines>...
+            return ready
+  File "/workspace/mf/envs/mp/lib/python3.14/selectors.py", line 308, in SelectSelector
+    _select = select.select
+              ^^^^^^^^^^^^^
+AttributeError: module 'select' has no attribute 'select' (consider renaming '/workspace/jobs/20261107T231602Z-meep-st2-r400/research/3d/select.py' since it has the same name as the standard library module named 'select' and prevents importing that standard library module)
+Traceback (most recent call last):
+  File "/workspace/jobs/20261107T231602Z-meep-st2-r400/research/3d/meep_eta.py", line 39, in <module>
+    import meep as mp
+  File "/workspace/mf/envs/mp/lib/python3.14/site-packages/meep/__init__.py", line 4117, in <module>
+    from .simulation import (
+    ...<120 lines>...
+    )
+  File "/workspace/mf/envs/mp/lib/python3.14/site-packages/meep/simulation.py", line 12, in <module>
+    import subprocess
+  File "/workspace/mf/envs/mp/lib/python3.14/subprocess.py", line 125, in <module>
+    import selectors
+  File "/workspace/mf/envs/mp/lib/python3.14/selectors.py", line 281, in <module>
+    class SelectSelector(_BaseSelectorImpl):
+    ...<45 lines>...
+            return ready
+  File "/workspace/mf/envs/mp/lib/python3.14/selectors.py", line 308, in SelectSelector
+    _select = select.select
+              ^^^^^^^^^^^^^
+AttributeError: module 'select' has no attribute 'select' (consider renaming '/workspace/jobs/20261107T231602Z-meep-st2-r400/research/3d/select.py' since it has the same name as the standard library module named 'select' and prevents importing that standard library module)

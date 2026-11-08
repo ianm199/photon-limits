@@ -365,6 +365,28 @@ def mask_ind(mask, p, R):
     return f
 
 
+def mask_ind_stair(mask, p, R, n, rule="inner"):
+    """mask_ind with the ball clip replaced by a staircase of square sub-cells of side p / n.
+
+    rule "inner" keeps a sub-cell only if it lies entirely inside the ball (a valid structure);
+    "center" keeps it if its center is inside. Every interface is then a line of a grid with
+    h = p / s for s a multiple of n, so the grid represents the structure exactly.
+    """
+    base = mask_ind(mask, p, 1e9)
+    q = p / n
+
+    def f(r, z):
+        a = np.floor(r / q)
+        b = np.floor(z / q)
+        if rule == "inner":
+            zf = np.maximum(np.abs(b * q), np.abs((b + 1) * q))
+            keep = ((a + 1) * q) ** 2 + zf**2 <= R * R + 1e-15
+        else:
+            keep = ((a + 0.5) * q) ** 2 + ((b + 0.5) * q) ** 2 < R * R
+        return base(r, z) & keep & (r >= 0)
+    return f
+
+
 # ---------------------------------------------------------------- density model
 
 class Design:
@@ -677,7 +699,10 @@ def make_start(des, a, rng):
         x = np.random.default_rng(int(st.split(":")[1])).random(des.npix)
     elif st.startswith("mask:"):
         z = np.load(st[5:])
-        x = z["mask"].ravel()[des.pix].astype(float)
+        if abs(float(z["p"]) - des.p) < 1e-12:
+            x = z["mask"].ravel()[des.pix].astype(float)
+        else:
+            x = des.from_ind(mask_ind(z["mask"], float(z["p"]), des.g.R))
     else:
         raise ValueError(st)
     if a.noise:
@@ -685,9 +710,14 @@ def make_start(des, a, rng):
     return np.clip(x, 0, 1)
 
 
+DOMAIN = {}   # Grid keyword overrides for the computational domain (validate --rho-int)
+
+
 def scaled(f, h, R, d):
-    """The grid at relative frequency f: with chi fixed, raising the frequency by f scales every length by f."""
-    return Grid(h * f, 1, R * f, d * f)
+    """The grid at relative frequency f: with chi fixed, raising the frequency by f scales every length by f.
+
+    The computational domain (DOMAIN, or the Grid defaults) stays fixed in wavelengths."""
+    return Grid(h * f, 1, R * f, d * f, **DOMAIN)
 
 
 class Band:
@@ -798,14 +828,27 @@ def cmd_validate(a):
         far_r = (I + 1) * p
         far_z = np.maximum(np.abs(J * p), np.abs((J + 1) * p))
         mask = mask & (far_r**2 + far_z**2 <= R**2 + 1e-12)
+    if a.rho_int != 0.6:
+        DOMAIN.update(rho_int=a.rho_int, z_lo=-a.rho_int, z_hi=a.rho_int + 0.15)
+    sh = a.shrink
+    if a.stair:
+        bad = [s for s in a.s if s % a.stair]
+        assert not bad, f"--s values {bad} are not multiples of --stair {a.stair}"
+
+    def ind_at(f):
+        if a.stair:
+            return mask_ind_stair(mask, p * sh * f, R * sh * f, a.stair, a.stair_rule)
+        return mask_ind(mask, p * sh * f, R * sh * f)
+    emit({"case": "validate-setup", "mask": a.mask, "shrink": sh, "stair": a.stair, "stair_rule": a.stair_rule,
+          "R": R, "d": a.d, "dipole_z": R + a.d, "freqs": a.freqs, "s": a.s, "domain": DOMAIN})
     cons = []
     for f in a.freqs:
         hs, vals, recs = [], [], []
         for s in a.s:
-            g = scaled(f, p / s, R, a.d)
-            eps = eps_aniso(g, mask_ind(mask, p * f, R * f), 1 + a.chi, nsub=a.nsub)
-            rec, Es = solve_case(g, eps, "validate", {"s": s, "p": p, "f": f})
-            hs.append(g.h / f); vals.append(rec["eta_rad"]); recs.append(rec)
+            g = scaled(f, p * sh / s, R, a.d)
+            eps = eps_aniso(g, ind_at(f), 1 + a.chi, nsub=a.nsub)
+            rec, Es = solve_case(g, eps, "validate", {"s": s, "p": p, "f": f, "shrink": sh, "stair": a.stair})
+            hs.append(g.h / f / sh); vals.append(rec["eta_rad"]); recs.append(rec)
             if a.msplit and s == a.s[0] and f == a.freqs[0]:
                 gm = Grid(p * f / s, -1, R * f, a.d * f)
                 recm, _ = solve_case(gm, eps_aniso(gm, mask_ind(mask, p * f, R * f), 1 + a.chi, nsub=a.nsub),
@@ -883,6 +926,10 @@ def main():
     ap.add_argument("--mask")
     ap.add_argument("--png", action="store_true")
     ap.add_argument("--inner", action="store_true", help="validate the mask restricted to pixels entirely inside the ball")
+    ap.add_argument("--shrink", type=float, default=1.0,
+                    help="validate the mask scaled by this factor about the ball center, clipped to the scaled ball; dipole stays at R + d")
+    ap.add_argument("--stair", type=int, default=0, help="replace the ball clip by a staircase of side p / N (s must be multiples of N)")
+    ap.add_argument("--stair-rule", choices=["inner", "center"], default="inner")
     ap.add_argument("--msplit", action="store_true", help="also solve m = -1 independently at the first s")
     a = ap.parse_args()
     os.makedirs(RUN_DIR, exist_ok=True)

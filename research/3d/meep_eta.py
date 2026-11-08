@@ -73,6 +73,8 @@ def geometry(a):
             on = any(abs(r - R * hi / 512) < 1e-12 for lo, hi in LAYER_CUTS)
             geo.append(mp.Sphere(radius=r, material=mat if on else mp.air))
         return geo, None
+    if a.case == "stair":
+        return stair_geometry(a, mat)
     z = np.load(a.mask)
     mask, p = z["mask"].astype(bool), float(z["p"])
     if a.flipz:
@@ -98,16 +100,85 @@ def geometry(a):
                 j1 += 1
             z0, z1 = (j - NJ) * p, (j1 - NJ) * p
             geo.append(mp.Block(center=mp.Vector3((i + 0.5) * p, 0, 0.5 * (z0 + z1)),
-                                size=mp.Vector3(p, mp.inf, z1 - z0), material=vac))
+                                size=mp.Vector3(p + 2 * a.pad, mp.inf, z1 - z0 + 2 * a.pad), material=vac))
             nblk += 1
             j = j1
     return geo, {"mask": a.mask, "p": p, "shape": list(mask.shape), "vacuum_blocks": nblk,
                  "fill_on": int(mask.sum())}
 
 
+def stair_cells(a):
+    """Material sub-cells of side q = p / N of the staircased mask (bor_design.mask_ind_stair): a boolean
+    array over rho in [i q, (i+1) q], z in [(j - NQ) q, (j - NQ + 1) q]."""
+    z = np.load(a.mask)
+    mask, p = z["mask"].astype(bool), float(z["p"])
+    n, R = a.stair, a.R
+    q = p / n
+    NI, NJ2 = mask.shape
+    NJ = NJ2 // 2
+    sub = np.repeat(np.repeat(mask, n, 0), n, 1)
+    i = np.arange(NI * n)[:, None]
+    j = np.arange(NJ2 * n)[None, :] - NJ * n
+    if a.stair_rule == "inner":
+        zf = np.maximum(np.abs(j * q), np.abs((j + 1) * q))
+        keep = ((i + 1) * q) ** 2 + zf**2 <= R * R + 1e-15
+    else:
+        keep = ((i + 0.5) * q) ** 2 + ((j + 0.5) * q) ** 2 < R * R
+    return sub & keep, q, NJ * n
+
+
+def stair_geometry(a, mat):
+    """Non-overlapping material Blocks: z runs per sub-column, merged across columns with equal runs.
+
+    Each block is padded by --pad on every side: Meep treats a grid point on the shared face of two
+    touching blocks as outside both, so unpadded one-cell-wide blocks read as vacuum."""
+    cells, q, NQ = stair_cells(a)
+    runs = []
+    for i in range(cells.shape[0]):
+        col = cells[i]
+        j = 0
+        while j < len(col):
+            if not col[j]:
+                j += 1
+                continue
+            j1 = j
+            while j1 < len(col) and col[j1]:
+                j1 += 1
+            runs.append((i, j, j1))
+            j = j1
+    # merge runs (i, j, j1), (i+1, j, j1), ... into one block
+    by = {}
+    for i, j, j1 in runs:
+        by.setdefault((j, j1), []).append(i)
+    geo = []
+    for (j, j1), cols in by.items():
+        cols.sort()
+        s = cols[0]
+        for k in range(1, len(cols) + 1):
+            if k == len(cols) or cols[k] != cols[k - 1] + 1:
+                e = cols[k - 1] + 1
+                geo.append(mp.Block(center=mp.Vector3(0.5 * (s + e) * q, 0, (0.5 * (j + j1) - NQ) * q),
+                                    size=mp.Vector3((e - s) * q + 2 * a.pad, mp.inf, (j1 - j) * q + 2 * a.pad), material=mat))
+                if k < len(cols):
+                    s = cols[k]
+    return geo, {"mask": a.mask, "q": q, "stair": a.stair, "rule": a.stair_rule, "blocks": len(geo),
+                 "cells_on": int(cells.sum())}
+
+
 def indicator(a):
     """Material indicator f(rho, z) of the case, as bor_design.py defines it."""
     R = a.R
+    if a.case == "stair":
+        cells, q, NQ = stair_cells(a)
+
+        def fs(r, zz):
+            i = np.floor(r / q).astype(int)
+            j = np.floor(zz / q).astype(int) + NQ
+            ok = (i >= 0) & (i < cells.shape[0]) & (j >= 0) & (j < cells.shape[1])
+            out = np.zeros(r.shape, bool)
+            out[ok] = cells[i[ok], j[ok]]
+            return out
+        return fs
     if a.case == "mask":
         z = np.load(a.mask)
         mask, p = z["mask"].astype(bool), float(z["p"])
@@ -154,6 +225,17 @@ def sources(a, res):
     return out, r
 
 
+def material_function(a):
+    """The case's indicator as one Meep material function, so subpixel averaging integrates the
+    real indicator over each voxel instead of combining overlapping or touching objects."""
+    f = indicator(a)
+    mat = material()
+
+    def fn(p):
+        return mat if f(np.array([abs(p.x)]), np.array([p.z]))[0] else mp.air
+    return fn
+
+
 def run_one(a, res, geo):
     sr = a.rin + a.dpml
     sz = 2 * (a.zin + a.dpml)
@@ -161,8 +243,9 @@ def run_one(a, res, geo):
     sim = mp.Simulation(
         cell_size=mp.Vector3(sr, 0, sz), resolution=res, dimensions=mp.CYLINDRICAL, m=a.m,
         boundary_layers=[mp.PML(a.dpml, direction=mp.R, side=mp.High), mp.PML(a.dpml, direction=mp.Z)],
-        geometry=geo, sources=srcs, force_complex_fields=True, eps_averaging=not a.no_avg,
-        Courant=a.courant)
+        sources=srcs, force_complex_fields=True, eps_averaging=not a.no_avg,
+        Courant=a.courant, subpixel_tol=a.subpixel_tol, subpixel_maxeval=a.subpixel_maxeval,
+        **({"material_function": geo} if callable(geo) else {"geometry": geo}))
     mons = []
     for rs, zb, zt in BOXES:
         regs = [mp.FluxRegion(center=mp.Vector3(rs / 2, 0, zt), size=mp.Vector3(rs, 0, 0), weight=+1),
@@ -213,7 +296,7 @@ def run_one(a, res, geo):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--case", choices=["vacuum", "mie", "layered", "mask"], required=True)
+    ap.add_argument("--case", choices=["vacuum", "mie", "layered", "mask", "stair"], required=True)
     ap.add_argument("--res", type=float, nargs="+", default=[200])
     ap.add_argument("--src", choices=["off", "r0", "circ", "circ0"], default="off")
     ap.add_argument("--m", type=int, default=1)
@@ -232,6 +315,13 @@ def main():
     ap.add_argument("--npts", type=int, default=4000)
     ap.add_argument("--nfreq", type=int, default=1, help="odd; DFT frequencies centered on f = 1")
     ap.add_argument("--df", type=float, default=0.0, help="DFT frequency span")
+    ap.add_argument("--matfunc", action="store_true", help="mask and stair cases: one material function instead of Blocks")
+    ap.add_argument("--subpixel-tol", type=float, default=1e-4)
+    ap.add_argument("--subpixel-maxeval", type=int, default=100000)
+    ap.add_argument("--pad", type=float, default=1e-7,
+                    help="grow every Block by this on each side (lambda): Meep reads a grid point on the shared face of two touching Blocks as outside both; 0 turns padding off")
+    ap.add_argument("--stair", type=int, default=2, help="stair case: sub-cell side p / N")
+    ap.add_argument("--stair-rule", choices=["inner", "center"], default="inner")
     ap.add_argument("--flipz", action="store_true", help="mirror the mask z -> -z (orientation test)")
     a = ap.parse_args()
     if mp.am_master():
@@ -249,7 +339,7 @@ def main():
         emit(rec)
         if a.case == "vacuum":
             continue
-        st = run_one(a, res, geo)
+        st = run_one(a, res, material_function(a) if a.matfunc else geo)
         eta = [s / v for s, v in zip(st["flux"], vac["flux"])]
         emit({"case": a.case, "res": res, "src": a.src, "eta_rad_boxes": eta, "eta_rad": eta[1],
               "eta_tot_ldos": st["ldos"] / vac["ldos"], "eta_abs_ldos_minus_flux": st["ldos"] / vac["ldos"] - eta[1],
