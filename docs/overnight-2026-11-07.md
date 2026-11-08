@@ -49,3 +49,10 @@ Runpod together. Stop and report before passing it.
 - No local heavy compute. Pods go down when their work ends.
 - The GPU gate in `docs/3d-plan.md` holds for every GPU run.
 - Commits are path-limited, authored as Ian, with no trailers. Nothing is pushed.
+
+## Closing claim (Ian, 2026-11-08)
+
+The writeup should show, where true, that scale is now a money problem: further sizes cost hundreds
+to thousands of dollars of compute with existing code. `docs/cost-to-frontier.md` tests this per
+method and classifies every wall as money or engineering. The 2D tight 10λ run and a 3D voxel
+point (the 1λ cube) are the measurements that decide it.
