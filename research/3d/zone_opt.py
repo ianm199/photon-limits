@@ -9,6 +9,9 @@ the active set permanently. --barrier-blocks all uses the full barrier throughou
 The objective alone uses mult. No derivative coefficient matrices are stored.
 A temporary affine term centers initialization; it is removed before testing
 convergence of the original barrier problem. See initialization_homotopy in the trace.
+E34>symbol_margin is mandatory, via three exact 2x2 symbol LMIs per band/zone.
+This supports diagonal local tensors (iso/pol/diag); sym is refused. A final
+rational check verifies the small symbol LMIs only, not full continuum positivity.
 
 Examples (production jobs belong on the pod):
   RUN_DIR=runs/opt-check python research/3d/zone_opt.py --check
@@ -22,6 +25,7 @@ from __future__ import annotations
 import argparse
 from contextlib import contextmanager
 from datetime import datetime, timezone
+from fractions import Fraction
 import json
 import math
 import os
@@ -326,10 +330,11 @@ class Parameters:
     SUMS, not averages. Unique gather/add indices avoid GPU scatter atomics.
     The ordinary full multiplier layout is retained everywhere on disk.
     """
-    def __init__(self, bands, weights, nr, pole_iso=False):
+    def __init__(self, bands, weights, nr, pole_iso=False, auxiliary=0):
         nw = len(zc.sz.weight_tensors(weights))
-        self.full_size = 2 * bands * nw * nr
-        ids = np.arange(self.full_size).reshape(2, bands, nw, nr)
+        self.lam_size = 2 * bands * nw * nr
+        self.full_size = self.lam_size + auxiliary
+        ids = np.arange(self.lam_size).reshape(2, bands, nw, nr)
         leaders, slaves = [], []
         if pole_iso and weights in ("diag", "sym"):
             for band in sorted({0, bands - 1}):
@@ -363,8 +368,213 @@ class Parameters:
         return self.gradient(lam) / self.counts
 
 
+class SymbolConstraint:
+    """Exact all-direction E34 lift for diagonal local tensors; see zone_opt.md.
+
+    At each band/zone, three 2x2 complex LMIs share tau>0 and b:
+      [[d_j-c, (tau+a_j + i*(b-v_j))/2], [conjugate, tau]] > 0.
+    Here a=lambda1, v=lambda2, d=3*gamma-alpha*a+gamma*v.
+    The lift is equivalent to Q_infinity(x,xi)>cI for EVERY real direction.
+    These site-local auxiliaries are not the continuum proof's radial tau.
+    """
+    def __init__(self, bands, nr, weights, chi, margin=1e-6):
+        if weights not in ("iso", "pol", "diag"):
+            raise ValueError("exact E34 barrier supports iso/pol/diag; sym has off-diagonal tensors and is not supported")
+        if not math.isfinite(margin) or margin <= 0:
+            raise ValueError("symbol-margin must be finite and strictly positive")
+        self.bands, self.nr, self.margin = bands, nr, margin
+        self.W = np.array([np.diag(w).real for w in zc.sz.weight_tensors(weights)])
+        self.nw, self.sites = len(self.W), bands * nr
+        self.alpha, self.gamma = chi.real / abs(chi)**2, chi.imag / abs(chi)**2
+        self.chi_decimals = (str(chi.real), str(chi.imag))
+        self.beta = 3 * self.gamma  # E34 normalization, exactly beta=3 gamma.
+        self.lam_size, self.aux_size = 2 * self.nw * self.sites, 2 * self.sites
+        self.size, self.nu = self.lam_size + self.aux_size, 6 * self.sites
+        ids = np.arange(self.lam_size).reshape(2, bands, self.nw, nr)
+        self.indices = np.concatenate([ids[k].transpose(0, 2, 1).reshape(self.sites, self.nw)
+                                       for k in (0, 1)] +
+                                      [np.arange(self.lam_size, self.size).reshape(self.sites, 2)], axis=1)
+        k = 2 * self.nw + 2
+        self.dg, self.qg, self.rg, self.et = np.zeros((3,k)), np.zeros((3,k)), np.zeros((3,k)), np.zeros(k)
+        self.dg[:, :self.nw], self.dg[:, self.nw:2*self.nw] = -self.alpha*self.W.T, self.gamma*self.W.T
+        self.qg[:, :self.nw], self.qg[:, -2] = self.W.T, 1
+        self.rg[:, self.nw:2*self.nw], self.rg[:, -1] = -self.W.T, 1
+        self.et[-2] = 1
+        self.detH = (self.et[None,:,None]*self.dg[:,None,:] + self.dg[:,:,None]*self.et[None,None,:]
+                     - 0.5*(self.qg[:,:,None]*self.qg[:,None,:] + self.rg[:,:,None]*self.rg[:,None,:]))
+
+    def components(self, lam):
+        coeff = np.asarray(lam).reshape(2, self.bands, self.nw, self.nr)
+        return [coeff[k].transpose(0,2,1).reshape(self.sites, self.nw) @ self.W for k in (0,1)]
+
+    def minimum(self, lam):
+        """All-direction minimum via a convex problem on a 3-vertex simplex.
+
+        Enumerate its edges and interior stationary point, not a direction grid.
+        The primal value and the common-(tau,b) dual value bracket the minimum
+        in exact arithmetic; the returned gap exposes floating-point accuracy.
+        Edge derivatives are bisected with a fixed 55-step vectorized loop.
+        """
+        a, v = self.components(lam)
+        d = self.beta - self.alpha*a + self.gamma*v
+        linear = d - a/2
+        S = self.sites
+        candidates = [np.broadcast_to(row, (S,3)).copy() for row in np.eye(3)]
+        for i, j in ((0,1), (0,2), (1,2)):
+            lo, hi = np.zeros(S), np.ones(S)
+            dv, da2, q = linear[:,i]-linear[:,j], a[:,i]**2-a[:,j]**2, (v[:,i]-v[:,j])**2
+            for _ in range(55):
+                u = (lo+hi)/2
+                s = u*a[:,i]**2 + (1-u)*a[:,j]**2 + u*(1-u)*q
+                negative = 4*dv*np.sqrt(np.maximum(s,0)) < da2+(1-2*u)*q
+                lo, hi = np.where(negative,u,lo), np.where(negative,hi,u)
+            w = np.zeros((S,3))
+            w[:,i], w[:,j] = (lo+hi)/2, 1-(lo+hi)/2
+            candidates.append(w)
+        # Interior: 4*sqrt(s)*delta(linear) + 2*b*delta(v) = delta(a^2+v^2).
+        dl = linear[:,:2]-linear[:,2,None]
+        dv = v[:,:2]-v[:,2,None]
+        dc = (a[:,:2]-a[:,2,None])*(a[:,:2]+a[:,2,None]) + dv*(v[:,:2]+v[:,2,None])
+        det = 8*(dl[:,0]*dv[:,1]-dl[:,1]*dv[:,0])
+        with np.errstate(divide="ignore", invalid="ignore"):
+            root = 2*(dc[:,0]*dv[:,1]-dc[:,1]*dv[:,0])/det
+            mean = 4*(dl[:,0]*dc[:,1]-dl[:,1]*dc[:,0])/det
+            rhs0, rhs1 = root**2+(mean-v[:,2])*(mean+v[:,2])-a[:,2]**2, mean-v[:,2]
+            det2 = dc[:,0]*dv[:,1]-dc[:,1]*dv[:,0]
+            y0 = (rhs0*dv[:,1]-rhs1*dc[:,1])/det2
+            y1 = (dc[:,0]*rhs1-dv[:,0]*rhs0)/det2
+        w = np.stack((y0,y1,1-y0-y1),axis=1)
+        valid = (root > 0) & np.all(np.isfinite(w) & (w >= 0) & (w <= 1),axis=1)
+        candidates.append(np.where(valid[:,None],w,np.array([1.,0.,0.])))
+        weights = np.stack(candidates,axis=1)
+        mean = (weights*v[:,None,:]).sum(axis=2)
+        variance = (weights*(v[:,None,:]-mean[:,:,None])**2).sum(axis=2)
+        root = np.sqrt(np.maximum((weights*a[:,None,:]**2).sum(axis=2)+variance,0))
+        values = (weights*linear[:,None,:]).sum(axis=2)-root/2
+        pick = np.argmin(values,axis=1)
+        row = np.arange(S)
+        # Purely imaginary scalar L has its dual supremum at tau=0; any
+        # sufficiently small positive tau yields a strict interior lift.
+        tau = np.maximum(root[row,pick], 1e-12)
+        b = mean[row,pick]
+        lower = np.min(d-((tau[:,None]+a)**2+(b[:,None]-v)**2)/(4*tau[:,None]),axis=1)
+        upper = values[row,pick]
+        return upper, lower, np.stack((tau,b),axis=1)
+
+    def report(self, lam):
+        upper, lower, _ = self.minimum(lam)
+        site = int(np.argmin(upper))
+        return {"symbol_min": float(upper.min()), "symbol_min_lower": float(lower.min()),
+                "symbol_min_bracket_width": float(np.max(upper-lower)), "symbol_margin": self.margin,
+                "symbol_slack_min": float(lower.min()-self.margin),
+                "symbol_worst_band": site//self.nr, "symbol_worst_zone": site%self.nr,
+                "symbol_feasible": bool(np.all(lower > self.margin)),
+                "symbol_scope": "all directions, all band vertices; floating arithmetic, not a continuum certificate"}
+
+    def initialize(self, lam):
+        _, _, aux = self.minimum(lam)
+        return np.concatenate((lam, aux.ravel()))
+
+    def verify_lift(self, lam, aux):
+        """Exact rational E34-only verification of the small saved LMIs.
+
+        Treat binary64 lambda/aux as exact and physical chi/margin as their
+        printed decimals, matching the continuum checker's default constants.
+        This proves no statement about the compact part or finite Q blocks.
+        """
+        F = Fraction
+        cr,ci = map(F,self.chi_decimals)
+        alpha,gamma,c = cr/(cr*cr+ci*ci),ci/(cr*cr+ci*ci),F(str(self.margin))
+        coeff = np.asarray(lam).reshape(2,self.bands,self.nw,self.nr)
+        for site,(tau,b) in enumerate(np.asarray(aux).reshape(self.sites,2)):
+            tau,b = F(float(tau)),F(float(b))
+            if tau <= 0:
+                return False
+            band,zone = divmod(site,self.nr)
+            for j in range(3):
+                a,v = [sum((F(float(coeff[k,band,w,zone]))*F(float(self.W[w,j]))
+                            for w in range(self.nw)), F(0)) for k in (0,1)]
+                d = 3*gamma-alpha*a+gamma*v-c
+                if tau*d-((tau+a)**2+(b-v)**2)/4 <= 0:
+                    return False
+        return True
+
+    def center_auxiliary(self, x):
+        """Center the two lift variables at fixed lam before affine homotopy.
+
+        An affine forcing on a variable absent from D would remain O(1) in
+        normalized centrality as t->0. Keep that forcing identically zero.
+        Site-local 2x2 Newton solves cost O(sites), on the host only at startup.
+        """
+        x = x.copy()
+        a,v = self.components(x[:self.lam_size])
+        d = self.beta-self.alpha*a+self.gamma*v-self.margin
+        aux = x[self.lam_size:].reshape(self.sites,2)
+        for _ in range(60):
+            tau,b = aux[:,0,None],aux[:,1,None]
+            q,r = tau+a,b-v
+            det = tau*d-(q*q+r*r)/4
+            if np.any(det <= 0) or np.any(tau <= 0):
+                raise ArithmeticError("symbol lift must be feasible before centering")
+            dg = np.stack((d-q/2,-r/2),axis=2)
+            scaled = dg/det[:,:,None]
+            g = -scaled.sum(axis=1)
+            H = np.einsum("sji,sjk->sik",scaled,scaled) + np.eye(2)[None]*np.sum(.5/det,axis=1)[:,None,None]
+            step = np.linalg.solve(H,-g[:,:,None])[:,:,0]
+            dec = -np.sum(g*step,axis=1)
+            moving = dec > 1e-16
+            if not np.any(moving):
+                return x
+            step[~moving] = 0
+            old = -np.log(det).sum(axis=1)
+            alpha = np.ones(self.sites)
+            for _ in range(50):
+                trial = aux+alpha[:,None]*step
+                tt,bb = trial[:,0,None],trial[:,1,None]
+                detn = tt*d-((tt+a)**2+(bb-v)**2)/4
+                valid = np.all(detn > 0,axis=1) & (trial[:,0] > 0)
+                vals = -np.log(np.maximum(detn,np.finfo(float).tiny)).sum(axis=1)
+                valid &= (vals <= old-.01*alpha*dec + 1e-14*np.maximum(1,abs(old))) | ~moving
+                if np.all(valid):
+                    aux[:] = trial
+                    break
+                alpha[~valid] *= .5
+            else:
+                raise ArithmeticError("could not center symbol lift")
+        raise ArithmeticError("symbol lift centering iteration limit")
+
+    def anchor(self, inst):
+        return np.r_[zc.anchor_dir(inst), np.tile([0.,1/self.gamma], self.sites)]
+
+    def evaluate(self, x, ops, derivatives=False):
+        xp = ops.xp
+        ix, W = xp.asarray(self.indices), xp.asarray(self.W)
+        local = x[ix]
+        a, v = local[:,:self.nw] @ W, local[:,self.nw:2*self.nw] @ W
+        tau, b = local[:,-2,None], local[:,-1,None]
+        d = self.beta-self.alpha*a+self.gamma*v-self.margin
+        q, r = tau+a, b-v
+        det = tau*d-(q*q+r*r)/4
+        feasible = bool(xp.all(tau > 0) & xp.all(det > 0) & xp.all(xp.isfinite(det)))
+        if not feasible:
+            return {"feasible": False, "failed_symbol": True}
+        out = {"feasible": True, "barrier": -float(xp.log(det).sum()),
+               "symbol_lift_slack_min": float(xp.min(det/tau))}
+        if derivatives:
+            dg, qg, rg, et = [xp.asarray(z) for z in (self.dg,self.qg,self.rg,self.et)]
+            grad = tau[:,:,None]*dg + d[:,:,None]*et - (q[:,:,None]*qg+r[:,:,None]*rg)/2
+            scaled = grad/det[:,:,None]
+            localg = -scaled.sum(axis=1)
+            localH = xp.einsum("sji,sjk->sik",scaled,scaled) - xp.einsum("jik,sj->sik",xp.asarray(self.detH),1/det)
+            g, H = xp.zeros(self.size), xp.zeros((self.size,self.size))
+            g[ix] = localg
+            H[ix[:,:,None],ix[:,None,:]] = localH
+            out.update(g=g,H=H)
+        return out
+
+
 class Evaluator:
-    def __init__(self, source, ops, tile_mib=128, eig_method="inverse", eig_steps=8, parameters=None):
+    def __init__(self, source, ops, tile_mib=128, eig_method="inverse", eig_steps=8, parameters=None, symbol=None):
         self.source, self.inst, self.ops = source, source.inst, ops
         self.tile_mib, self.eig_method, self.eig_steps = tile_mib, eig_method, eig_steps
         self.masks = ops.xp.asarray(np.arange(self.inst["nr"])[:, None] == self.inst["rz"][None, :], dtype=ops.xp.float64)
@@ -373,6 +583,7 @@ class Evaluator:
         self.calls = self.derivative_calls = 0
         self.linear = self.linear_reference = None
         self.parameters = parameters
+        self.symbol = symbol
 
     def apply_linear(self, out, lam, t):
         """Temporary affine homotopy; never changes D, Q, or the Hessian.
@@ -406,6 +617,24 @@ class Evaluator:
         barrier_g = xp.zeros(p, dtype=xp.float64) if derivatives else None
         H = xp.zeros((p, p), dtype=xp.float64) if derivatives else None
         D, bar, times, records = 1.0, 0.0, {}, []
+        symbol_info = {}
+        if self.symbol is not None:
+            with phase(ops, times, "symbol_barrier"):
+                sy = self.symbol.evaluate(lam, ops, derivatives and bool(t))
+                if not sy["feasible"]:
+                    return {"feasible": False, "failed_symbol": True, "F": math.inf, "D": math.inf, "seconds": times}
+                bar += sy["barrier"]
+                symbol_info["symbol_lift_slack_min"] = sy["symbol_lift_slack_min"]
+                if derivatives and t:
+                    barrier_g += sy["g"]
+                    g += t*sy["g"]
+                    H += t*sy["H"]
+                del sy
+            lam = lam[:self.symbol.lam_size]
+            if eigenvalues:
+                with phase(ops, times, "symbol_margin"):
+                    symbol_info.update(self.symbol.report(ops.host(lam)))
+        z = len(lam)
         # Check the active domain first: a wildly infeasible Newton trial should
         # be backtracked before it can cause unnecessary constraint activation.
         order = sorted(self.active) + [m for m in inst["ms"] if m not in self.active]
@@ -427,14 +656,14 @@ class Evaluator:
                 value, gd, hd = objective(b, lam, L, inst, self.masks, ops, derivatives)
                 D += value
                 if derivatives and gd is not None:
-                    g += gd
-                    H += hd
+                    g[:z] += gd
+                    H[:z,:z] += hd
                 del gd, hd
             if derivatives and t and m in self.active:
                 gb, hb = barrier_derivatives(b, L, inst, self.masks, ops, self.tile_mib, times)
-                barrier_g += gb
-                g += t * gb
-                H += t * hb
+                barrier_g[:z] += gb
+                g[:z] += t * gb
+                H[:z,:z] += t * hb
                 del gb, hb
             if eigenvalues:
                 with phase(ops, times, "lambda_min"):
@@ -455,7 +684,8 @@ class Evaluator:
             finite = finite and bool(xp.all(xp.isfinite(g))) and bool(xp.all(xp.isfinite(H)))
         return self.apply_linear({"feasible": finite, "D": D, "barrier": bar, "H": H,
                                   "unshifted_F": F, "unshifted_g": g, "unshifted_barrier_g": barrier_g,
-                                  "blocks": sorted(records, key=lambda r: r["m"]), "seconds": times}, coordinates, t)
+                                  "blocks": sorted(records, key=lambda r: r["m"]), "seconds": times,
+                                  "symbol": symbol_info}, coordinates, t)
 
 
 def newton_step(g, H, ops):
@@ -493,23 +723,25 @@ def newton_step(g, H, ops):
 
 def repair_start(lam, ev, log, minimum_shift=0.0):
     """Add the exact certifier anchor; never silently interpolate a warm start."""
-    anchor = zc.anchor_dir(ev.inst)
+    anchor = zc.anchor_dir(ev.inst) if ev.symbol is None else ev.symbol.anchor(ev.inst)
     if ev.parameters is not None:
         reduced_anchor = ev.parameters.project(anchor)
         if not np.array_equal(ev.parameters.expand(reduced_anchor), anchor):
             raise ArithmeticError("certifier anchor does not preserve the parameter constraints")
         anchor = reduced_anchor
-    first_failure = None
+    first_failure, first_symbol_failure = None, False
     shifts = [minimum_shift, *[s for s in np.logspace(-14, 4, 19) if s > minimum_shift]]
     for attempt, shift in enumerate(shifts, 1):
         trial = lam + shift * anchor
         out = ev(trial, 0.0)
         if out["feasible"]:
             log({"case": "start", "anchor_shift": shift, "D": out["D"],
-                 "feasibility_trials": attempt, "initial_failed_m": first_failure})
+                 "feasibility_trials": attempt, "initial_failed_m": first_failure,
+                 "initial_failed_symbol": first_symbol_failure, **out.get("symbol", {})})
             return trial, out
         if attempt == 1:
             first_failure = out.get("failed_m")
+            first_symbol_failure = out.get("failed_symbol", False)
     raise ArithmeticError("no strictly feasible start found along the anchor")
 
 
@@ -567,30 +799,43 @@ def optimize(lam, ev, a, log, directory=None):
     # Public inputs/outputs are always full lam. Only this solve's evaluator
     # takes reduced coordinates; the caller can still evaluate/certify full lam.
     nw = len(zc.sz.weight_tensors(a.weights))
-    parameters = Parameters(ev.inst["na"] // nw, a.weights, ev.inst["nr"], a.pole_iso)
-    p = parameters.project(lam)
+    bands = ev.inst["na"] // nw
+    symbol = SymbolConstraint(bands, ev.inst["nr"], a.weights, a.chi, a.symbol_margin)
+    base = Parameters(bands, a.weights, ev.inst["nr"], a.pole_iso)
+    projected = base.expand(base.project(lam))
+    parameters = Parameters(bands, a.weights, ev.inst["nr"], a.pole_iso, symbol.aux_size)
+    p = parameters.project(symbol.initialize(projected))
     log({"case": "parameterization", "pole_iso": a.pole_iso,
-         "full_multipliers": parameters.full_size, "free_parameters": parameters.size,
+         "full_multipliers": symbol.lam_size, "free_parameters": parameters.size,
+         "free_multipliers": base.size, "symbol_auxiliary_parameters": symbol.aux_size,
          "tied_pairs": len(parameters.slaves),
-         "projection_inf": float(np.max(np.abs(parameters.expand(p) - lam)))})
+         "projection_inf": float(np.max(np.abs(projected - lam)))})
+    symbol_start = symbol.report(projected)
+    log({"case": "symbol_start", **symbol_start})
     lam = p
-    if parameters.size != parameters.full_size:
-        ev = Evaluator(ev.source, ev.ops, ev.tile_mib, ev.eig_method, ev.eig_steps, parameters)
+    ev = Evaluator(ev.source, ev.ops, ev.tile_mib, ev.eig_method, ev.eig_steps, parameters, symbol)
+    def full_lam(point):
+        return parameters.expand(point)[:symbol.lam_size]
     ops, xp = ev.ops, ev.ops.xp
     ev.active = (set(ev.inst["ms"]) if a.barrier_blocks == "all" else
                  {b["m"] for b in ev.source.blocks if b["mult"]})
     ev.linear = ev.linear_reference = None
     calls, derivative_calls = ev.calls, ev.derivative_calls
     start_backoff = a.start_backoff if a.start_backoff is not None else (0.0 if a.warm_from else 1e-3)
+    if not symbol_start["symbol_feasible"]:
+        # The anchor adds s I to E34: tau is unchanged and b increases s/gamma.
+        start_backoff = max(start_backoff, a.symbol_margin-symbol_start["symbol_min_lower"]
+                            + max(1e-8, 0.1*a.symbol_margin))
     lam, initial = repair_start(lam, ev, log, start_backoff)
-    nu = sum(b["n"] for b in ev.source.blocks if b["m"] in ev.active)
+    lam = parameters.project(symbol.center_auxiliary(parameters.expand(lam)))
+    nu = symbol.nu + sum(b["n"] for b in ev.source.blocks if b["m"] in ev.active)
     # A feasible shell point is not a barrier center, even at a large t.
     # The affine initialization below starts an exactly centered homotopy.
     t = a.barrier_start or max(1.0, abs(initial["D"] - 1) / nu)
     best, bestD = lam.copy(), initial["D"]
     if directory is not None:
-        np.save(directory / "lam-last.npy", parameters.expand(lam))
-        np.save(directory / "lam-best.npy", parameters.expand(best))
+        np.save(directory / "lam-last.npy", full_lam(lam))
+        np.save(directory / "lam-best.npy", full_lam(best))
     status, stage = "iteration_limit", 0
     final = initial
     cached = None
@@ -598,7 +843,7 @@ def optimize(lam, ev, a, log, directory=None):
     initialize_linear = True
     for it in range(a.max_iters):
         tick = time.perf_counter()
-        nu = sum(b["n"] for b in ev.source.blocks if b["m"] in ev.active)
+        nu = symbol.nu + sum(b["n"] for b in ev.source.blocks if b["m"] in ev.active)
         active_before = sorted(ev.active)
         reused = cached is not None
         out = cached if reused else ev(lam, t, derivatives=True, eigenvalues=True)
@@ -607,6 +852,9 @@ def optimize(lam, ev, a, log, directory=None):
             raise ArithmeticError("accepted iterate lost feasibility on reevaluation")
         if initialize_linear:
             ev.linear = out["unshifted_g"] / t
+            # Lift variables have no objective term. Forcing their barrier
+            # stationarity would never disappear relative to t's curvature.
+            ev.linear[base.size:] = 0
             ev.linear_reference = xp.asarray(lam).copy()
             ev.apply_linear(out, lam, t)
         linear_reset, initialize_linear = initialize_linear, False
@@ -674,12 +922,12 @@ def optimize(lam, ev, a, log, directory=None):
              "normalized_decrement": math.sqrt(max(0.0, dec2 / t)),
              "quadratic_predicted_decrease": predicted, "actual_decrease": actual,
              "actual_over_predicted": actual / predicted if actual is not None and predicted > 0 else None,
-             "lam_inf": float(np.max(np.abs(lam))), "step_inf": float(np.max(np.abs(step))),
+             "lam_inf": float(np.max(np.abs(full_lam(lam)))), "step_inf": float(np.max(np.abs(full_lam(step)))),
              "newton_relative_residual": solve_residual, "alpha": alpha, "line_search_trials": trials,
              "gradient_inf": float(xp.max(xp.abs(out["g"]))),
              "gradient_coordinates": "reduced" if parameters.size != parameters.full_size else "full",
              "original_gradient_inf": float(xp.max(xp.abs(out["unshifted_g"]))),
-             "action": action, "blocks": out["blocks"], "seconds": out["seconds"],
+             "action": action, "blocks": out["blocks"], "seconds": out["seconds"], **out["symbol"],
              "barrier_blocks": active_before, "activate_m": activate,
              "derivatives_reused": reused, **predictor_info,
              "iteration_s": time.perf_counter() - tick,
@@ -714,29 +962,36 @@ def optimize(lam, ev, a, log, directory=None):
             if accepted["D"] < bestD:
                 best, bestD = lam.copy(), accepted["D"]
         if directory is not None:
-            np.save(directory / "lam-last.npy", parameters.expand(lam))
-            np.save(directory / "lam-best.npy", parameters.expand(best))
+            np.save(directory / "lam-last.npy", full_lam(lam))
+            np.save(directory / "lam-best.npy", full_lam(best))
     # lam.npy is the final central iterate; lam-best.npy can have smaller D.
     final = ev(lam, t, eigenvalues=True)
+    exact_symbol = symbol.verify_lift(full_lam(lam), parameters.expand(lam)[symbol.lam_size:])
+    if status == "converged" and not exact_symbol:
+        status = "symbol_verification_failed"
     if final["D"] < bestD:
         best, bestD = lam.copy(), final["D"]
-    nu = sum(b["n"] for b in ev.source.blocks if b["m"] in ev.active)
+    nu = symbol.nu + sum(b["n"] for b in ev.source.blocks if b["m"] in ev.active)
     result = {"case": "result", "status": status, "iterations": it + 1, "stages": stage + 1,
               "D": final["D"], "best_D": bestD, "barrier_t": t, "barrier_gap_scale": nu * t,
               "seconds": time.perf_counter() - start, "blocks": final["blocks"],
               "barrier_blocks": sorted(ev.active),
               "initialization_complete": ev.linear is None,
-              "full_multipliers": parameters.full_size, "free_parameters": parameters.size,
+              "full_multipliers": symbol.lam_size, "free_parameters": parameters.size,
+              "free_multipliers": base.size, "symbol_auxiliary_parameters": symbol.aux_size,
+              "symbol_barrier_degree": symbol.nu, **final["symbol"],
+              "symbol_exact_lift_verified": exact_symbol, "symbol_chi_decimals": symbol.chi_decimals,
               "pole_iso": a.pole_iso,
               "gap_scale_applicable": ev.linear is None,
               "evaluations": ev.calls - calls, "derivative_evaluations": ev.derivative_calls - derivative_calls,
               "note": "floating-point centrality/gap scale; not an optimality or feasibility certificate"}
     log(result)
     if directory is not None:
-        np.save(directory / "lam.npy", parameters.expand(lam))
-        np.save(directory / "lam-best.npy", parameters.expand(best))
+        np.save(directory / "lam.npy", full_lam(lam))
+        np.save(directory / "lam-best.npy", full_lam(best))
+        np.save(directory / "symbol-aux.npy", parameters.expand(lam)[symbol.lam_size:].reshape(symbol.sites, 2))
         (directory / "result.json").write_text(json.dumps(clean_json(result), indent=2) + "\n")
-    return parameters.expand(lam), result
+    return full_lam(lam), result
 
 
 def shell_start(a, inst):
@@ -750,7 +1005,7 @@ def shell_start(a, inst):
     return np.concatenate([np.outer(inst["diag_on"], half).ravel() for half in (s[:R], s[R:])])
 
 
-def backoff_scan(lam, ev, values, units, log, directory):
+def backoff_scan(lam, ev, values, units, log, directory, symbol=None):
     """Assemble Q and dQ once per block, then factor Q+s*dQ for each s.
 
     absolute: s=t exactly. relative: s=t*||Q_excited||_inf, as in the
@@ -769,6 +1024,9 @@ def backoff_scan(lam, ev, values, units, log, directory):
     shifts = [float(v * scale) for v in values]
     points = [lam + s * anchor for s in shifts]
     totals, feasible = [1.0] * len(points), [True] * len(points)
+    symbols = [{} for _ in points] if symbol is None else [symbol.report(point) for point in points]
+    if symbol is not None:
+        feasible = [r["symbol_feasible"] for r in symbols]
     blocks = [[] for _ in points]
     start = time.perf_counter()
     for m in inst["ms"]:
@@ -798,7 +1056,7 @@ def backoff_scan(lam, ev, values, units, log, directory):
         np.save(directory / filename, point)
         rec = {"case": "backoff", "index": i, "requested_t": value, "units": units,
                "anchor_t": shift, "scale": scale, "D": totals[i] if feasible[i] else None,
-               "feasible_float": feasible[i], "lam": filename, "blocks": blocks[i]}
+               "feasible_float": feasible[i], "lam": filename, "blocks": blocks[i], **symbols[i]}
         results.append(rec)
         log(rec)
     (directory / "backoffs.json").write_text(json.dumps(clean_json(results), indent=2) + "\n")
@@ -806,11 +1064,11 @@ def backoff_scan(lam, ev, values, units, log, directory):
     return results
 
 
-def cost_plan(lmax, N, B, R, free_parameters=None, tile_mib=128, eig_steps=8):
+def cost_plan(lmax, N, B, R, free_parameters=None, tile_mib=128, eig_steps=8, symbol_sites=0):
     """Streamed FP64 arithmetic/memory model; H100 time assumptions, not timings."""
     As = [3 * lmax + 1] + [3 * (lmax - m + 1) for m in range(1, lmax + 1)]
     ns, p = [A * N for A in As], 2 * B * R
-    q = free_parameters if free_parameters is not None else p
+    q = (free_parameters if free_parameters is not None else p) + 2*symbol_sites
     # Cholesky 4/3 n^3; inverse via two complex triangular solves ~8 n^3.
     factor_inverse = (4 / 3 + 8) * sum(n**3 for n in ns)
     contractions = 8 * N**2 * sum(4 * B * A**3 + 2 * B**2 * A**2 for A in As)
@@ -819,7 +1077,7 @@ def cost_plan(lmax, N, B, R, free_parameters=None, tile_mib=128, eig_steps=8):
     newton = q**3 / 3
     n = max(ns)
     # Conservative live arrays plus runtime allowance; not a solver-workspace guarantee.
-    memory = (16 * (8*n*n + 4*n*p + 2*N*N*B*B) + 8 * (8*p*p + 4*q*q)
+    memory = (16 * (8*n*n + 4*n*p + 2*N*N*B*B) + 8 * (8*(p+2*symbol_sites)**2 + 4*q*q)
               + 2 * tile_mib * 1024**2)
     total = factor_inverse + contractions + u_products + objective + newton
     scan = 4 / 3 * sum(n**3 for n in ns)
@@ -856,6 +1114,8 @@ def cost_plan(lmax, N, B, R, free_parameters=None, tile_mib=128, eig_steps=8):
     active = derivative([1])
     return {"lmax": lmax, "nrad": N, "B": B, "rzones": R, "multipliers": p,
             "free_parameters": q, "tile_mib": tile_mib, "block_count": len(ns),
+            "symbol_sites": symbol_sites, "symbol_LMIs_2_by_2": 3*symbol_sites,
+            "symbol_barrier_degree": 6*symbol_sites,
             "largest_block": n, "factor_inverse_Tflop": factor_inverse / 1e12,
             "barrier_contractions_Tflop": contractions / 1e12, "total_Tflop": total / 1e12,
             "initial_adaptive_Tflop": active / 1e12, "all_block_cholesky_scan_Tflop": scan / 1e12,
@@ -898,36 +1158,43 @@ def sqp_coordinates(source, a):
 
 
 def check_comparison(a, source, ev, start, log, directory):
-    """Same stored instance, same start, independent SQP run, with nonzero failure exit."""
+    """Constrained check; optional unconstrained SQP timing is only a reference."""
     lam, result = optimize(start.copy(), ev, a, log, directory)
     blocks = [(source.dense(m), np.zeros(b["n"], dtype=np.complex128), b["g"], b["mult"])
               for m, b in enumerate(source.blocks)]
-    parameters, Os, PEs, diag_on = sqp_coordinates(source, a)
     inst = source.inst
-    tic = time.perf_counter()
-    D, sqp_lam, hist = zc.sz.zones_dual(
-        blocks, Os, inst["rz"], parameters.size // (2 * inst["nr"]), inst["nr"], a.chi,
-        "radiative", parameters.project(start),
-        iters=a.sqp_iters, tol=1e-13, diag_mask=diag_on, method="sqp", PEs=PEs,
-        log=lambda rec: log({**rec, "case": "check_sqp", "sqp_case": rec.get("case")}))
-    sqp_s = time.perf_counter() - tic
-    np.save(directory / "lam-sqp.npy", parameters.expand(sqp_lam))
-    Os, PEs = [b["O"] for b in source.blocks], [b["PE"] for b in source.blocks]
-    cross_D, _, _ = zc.sz.zones_dual(blocks, Os, inst["rz"], inst["na"], inst["nr"], a.chi,
-                                     "radiative", lam, iters=0, PEs=PEs)
-    relative = abs(result["D"] - D) / max(1.0, abs(D))
+    cross_D, z = 1., len(lam)//2
+    for m, data in enumerate(source.blocks):
+        block = {**data, "U": blocks[m][0]}
+        Q, _ = zc.assemble(block, lam[:z], lam[z:], inst["beta"], inst["rz"], inst["nr"])
+        L = sla.cholesky(Q, lower=True, check_finite=False)
+        if data["mult"]:
+            rhs, _ = zc.rhs(block, lam[:z], lam[z:], inst["rho0"])
+            cross_D += data["mult"]*np.vdot(rhs, sla.cho_solve((L,True),rhs)).real/4
     cross_relative = abs(result["D"] - cross_D) / max(1.0, abs(cross_D))
-    passed = (result["status"] == "converged" and math.isfinite(D)
-              and result["D"] <= D + 1e-6 * max(1.0, abs(D))
+    passed = (result["status"] == "converged" and result["symbol_feasible"]
               and cross_relative <= 1e-9)
-    comparison = {"case": "check_comparison", "passed": passed, "D_newton": result["D"], "D_sqp": D,
-                  "relative_difference": relative, "cross_evaluation_relative_difference": cross_relative,
-                  "sqp_minus_newton": D - result["D"],
-                  "pole_iso": a.pole_iso, "free_parameters": parameters.size,
-                  "criterion": "converged and no worse than SQP; SQP is not an optimum oracle",
-                  "newton_seconds": result["seconds"], "sqp_seconds": sqp_s,
-                  "speedup": sqp_s / result["seconds"], "sqp_accepted_iterations": len(hist),
-                  "timing_scope": "same stored instance and shell start; excludes common build/initialization"}
+    comparison = {"case": "check_comparison", "passed": passed, "D_newton": result["D"],
+                  "cross_evaluation_relative_difference": cross_relative,
+                  "pole_iso": a.pole_iso, "symbol_min": result["symbol_min"],
+                  "criterion": "converged with E34 margin and independent finite objective agreement",
+                  "newton_seconds": result["seconds"]}
+    if a.sqp_reference:
+        parameters, Os, PEs, diag_on = sqp_coordinates(source, a)
+        tic = time.perf_counter()
+        D, sqp_lam, hist = zc.sz.zones_dual(
+            blocks, Os, inst["rz"], parameters.size // (2*inst["nr"]), inst["nr"], a.chi,
+            "radiative", parameters.project(start), iters=a.sqp_iters, tol=1e-13,
+            diag_mask=diag_on, method="sqp", PEs=PEs,
+            log=lambda rec: log({**rec,"case":"check_sqp","sqp_case":rec.get("case")}))
+        sqp_s = time.perf_counter()-tic
+        sqp_lam = parameters.expand(sqp_lam)
+        # This reference may fail E34; do not publish it as an optimizer lam.
+        np.save(directory / "sqp-reference.npy", sqp_lam)
+        sy = SymbolConstraint(a.bands,inst["nr"],a.weights,a.chi,a.symbol_margin).report(sqp_lam)
+        comparison.update(D_sqp=D,sqp_seconds=sqp_s,sqp_minus_newton=D-result["D"],
+                          sqp_accepted_iterations=len(hist),sqp_symbol=sy,
+                          reference_scope="SQP has no E34 constraint; objective equality is not required")
     log(comparison)
     (directory / "check.json").write_text(json.dumps(clean_json(comparison), indent=2) + "\n")
     return lam, passed
@@ -947,6 +1214,10 @@ def parser():
                    help="transition half-width in radians, passed unchanged to zone_certify.build_instance")
     p.add_argument("--pole-iso", action="store_true",
                    help="tie theta/theta and phi/phi in both end bands and both lambda halves via reduced coordinates")
+    p.add_argument("--symbol-margin", type=float, default=1e-6,
+                   help="strict absolute E34 floor, enforced for every direction and band/zone (default 1e-6)")
+    p.add_argument("--symbol-check", action="store_true",
+                   help="check a --lam against all-direction E34 only; no instance build, exit 2 on refusal")
     p.add_argument("--rzones", default="cell")
     p.add_argument("--weights", choices=["iso", "pol", "diag", "sym"], default="diag")
     p.add_argument("--source-lmax", type=int)
@@ -973,7 +1244,8 @@ def parser():
     p.add_argument("--backoff", nargs="*", type=float, default=[0, 1e-11, 1e-10, 3e-10, 1e-9])
     p.add_argument("--backoff-units", choices=["absolute", "relative"], default="absolute")
     p.add_argument("--backoff-only", action="store_true")
-    p.add_argument("--check", action="store_true", help="pod validation: fixes lmax=8,nrad=16,bands=4,diag,cell")
+    p.add_argument("--check", action="store_true", help="E34 validation: fixes lmax=8,nrad=16,bands=4,diag,cell; no Clarabel needed")
+    p.add_argument("--sqp-reference", action="store_true", help="with --check, time SQP without E34 (requires Clarabel); reference only")
     p.add_argument("--sqp-iters", type=int, default=800)
     p.add_argument("--dry-plan", action="store_true", help="cost/memory model without building or importing CuPy")
     p.add_argument("--run-dir", default=os.environ.get("RUN_DIR"))
@@ -982,6 +1254,8 @@ def parser():
 
 def main():
     a = parser().parse_args()
+    if a.sqp_reference and not a.check:
+        raise SystemExit("--sqp-reference is only meaningful with --check")
     if a.check:
         if a.lam or a.warm_from:
             raise SystemExit("--check uses a shared shell start; omit --lam/--warm-from")
@@ -1009,11 +1283,22 @@ def main():
     if len(be) < 2 or abs(be[0]) > 1e-14 or abs(be[-1] - math.pi) > 1e-14 or np.any(np.diff(be) <= 0):
         raise SystemExit("band edges must increase from 0 to 180 degrees")
     B = (len(be) - 1) * len(zc.sz.weight_tensors(a.weights))
+    symbol = SymbolConstraint(len(be)-1, nr, a.weights, a.chi, a.symbol_margin)
     parameters = Parameters(len(be) - 1, a.weights, nr, a.pole_iso)
-    plan = cost_plan(a.lmax, a.nrad, B, nr, parameters.size, a.tile_mib, a.eig_steps)
+    plan = cost_plan(a.lmax, a.nrad, B, nr, parameters.size, a.tile_mib, a.eig_steps, symbol.sites)
     zc.sz.validate_band_smooth(list(zip(be[:-1], be[1:])), a.band_smooth)
     if a.dry_plan:
         print(json.dumps({**plan, "pole_iso": a.pole_iso, "band_smooth": a.band_smooth}, indent=2))
+        return
+    if a.symbol_check:
+        if not a.lam:
+            raise SystemExit("--symbol-check requires --lam; it checks the file unchanged")
+        point = load_multiplier(a.lam, symbol.lam_size)
+        report = symbol.report(point)
+        report["symbol_exact_lift_verified"] = symbol.verify_lift(point,symbol.initialize(point)[symbol.lam_size:])
+        print(json.dumps({"case":"symbol_check", "lam":a.lam, **report}, indent=2))
+        if not report["symbol_feasible"] or not report["symbol_exact_lift_verified"]:
+            raise SystemExit(2)
         return
     if a.backoff_only and not a.lam:
         raise SystemExit("--backoff-only requires --lam")
@@ -1021,11 +1306,12 @@ def main():
     log = Trace(directory)
     log({"case": "configuration", **{k: str(v) if isinstance(v, complex) else v for k, v in vars(a).items()},
          "plan": plan, "numpy": np.__version__})
-    if a.check:
+    if a.check and a.sqp_reference:
         try:
             import clarabel  # The existing SQP implementation requires it.
         except ImportError as exc:
-            raise SystemExit("--check requires clarabel for the independent SQP reference") from exc
+            raise SystemExit("--sqp-reference requires clarabel") from exc
+    if a.check:
         # Run the independent tiny dense-reference gates before the pod job.
         import test_zone_opt
         tic = time.perf_counter()
@@ -1059,11 +1345,13 @@ def main():
         lam, result = optimize(lam, ev, a, log, directory)
         success = result["status"] == "converged"
     else:
+        if not symbol.report(lam)["symbol_feasible"]:
+            raise SystemExit("--backoff-only input fails E34; use --warm-from for restoration/reoptimization")
         if a.pole_iso and not np.array_equal(parameters.expand(parameters.project(lam)), lam):
             raise SystemExit("--backoff-only --pole-iso requires an already tied multiplier; use --warm-from to project and optimize")
         np.save(directory / "lam.npy", lam)
     if a.backoff:
-        backoff_scan(lam, ev, a.backoff, a.backoff_units, log, directory)
+        backoff_scan(lam, ev, a.backoff, a.backoff_units, log, directory, symbol)
     if not success:
         raise SystemExit(2)
 

@@ -1,568 +1,422 @@
-# Zone optimizer
+# Zone optimizer with the E34 principal-symbol constraint
 
-`zone_opt.py` implements feasible Newton path following with exact first and second
-derivatives. It calls `zone_certify.build_instance(..., stream=True)` once, packs
-the resulting **stored arrays** into compact host blocks, and streams one block to
-the selected NumPy/SciPy or CuPy backend. It does not change either the certifier
-or `schur_probe.py`. The default initialization is the existing shell solution.
-`--warm-from LAM.npy` loads an ordinary full multiplier. Its default initial
-anchor shift is zero; after any tying projection, an all-block Cholesky test
-decides whether restoration is needed. If so, try increasing absolute shifts
-`1e-14,1e-13,...,1e4` along `zone_certify.anchor_dir(inst)` until every block
-passes. `case=start` records the shift and restored D. `--start-backoff` can
-override this minimum. Shell/zero starts and the older `--lam` option retain
-their default `1e-3` absolute shift. The default source order is explicitly resolved
-and logged as `max(lmax+32,64)`, exactly as in the certifier. The old logged
-`source_lmax: null` already meant that default; the 24-order pod run used 64.
+`zone_opt.py` minimizes the stored finite zone dual, subject to every finite
+`Q_m > 0` **and** the continuum principal-symbol condition
+`Q_infinity(x,xi) > c I` for every direction and band/radial zone. The latter is
+now mandatory. It uses the unchanged `zone_certify.build_instance(...,
+stream=True)` and saves ordinary full-layout multipliers for `zone_certify`.
 
-`--band-smooth EPS` is passed unchanged to `zone_certify.build_instance`; EPS is
-the angular transition half-width **in radians**, default zero. Use the same
-value when certifying.
+**E34 is necessary, not sufficient, for a continuum certificate.** Neither a
+finite certificate nor these principal-symbol LMIs control the remaining
+compact term, interfaces, Schur complement or residual. The earlier Newton
+results 14.936625/15.177499/15.245759 and the earlier smooth/polar results only
+certify their finite models. The negative-symbol finding in
+[the derivation](../../docs/derivation-2026-11-08-enclosures.md) supersedes their
+use as full-ball witnesses.
 
-`--pole-iso` optimizes **in a reduced linear space** `lam = T p`, with a binary
-expansion matrix T. In each radial zone, it identifies theta/theta with phi/phi
-in both lambda halves, in the first and last bands (counted once for one band).
-For four `diag` bands and 16 zones this gives **320 parameters instead of 384**.
-Initial projection averages each pair: `p=(T^T T)^-1 T^T lam`. All subsequent
-gradients and Hessians are `T^T g` and `T^T H T`: paired entries are **summed**,
-not averaged. Unique gather/add operations implement the products in O(Z^2)
-without a dense T or GPU scatter atomics. Newton solves, predictor tangents,
-centrality tests and affine initialization all use these reduced derivatives.
-There is no post-solve projection. The structured derivative kernels still form
-the full Z-dimensional derivatives before reducing them; tying mainly reduces
-the multiplier solve, not the dominant matrix factorizations/contractions.
+The new lmax-8 sharp and cap solutions pass E34 (including exact rational LMI
+verification) and finite certification. The existing continuum driver still
+exits 2 on both because its **separate E36 shared-radial-tau disk test** finds
+disjoint disks. This is not a negative E34 witness: local site auxiliaries need
+not fit that stronger comparison-weight construction. That obstruction remains
+for the continuum proof and is not included in this exact E34 optimization.
 
-The isotropic shell start already lies in range(T). The certifier's anchor also
-lies there, so feasibility restoration preserves every tie. Every saved
-`lam*.npy` expands back to the ordinary full layout, including checkpoints and
-backoffs. `zone_certify` needs **no polar flag**. `iso` and `pol` weights already
-obey these diagonal ties; their parameterization is unchanged. For `sym`, only
-the requested diagonal pair is tied; the r/theta cross weights remain free.
-The reported polar tail experiment used `diag`, and does not establish angular
-regularity for those free cross weights.
+The exact formulation below supports `iso`, `pol`, and `diag`, which are local
+diagonal tensors. `sym` is refused explicitly: its noncommuting off-diagonal
+tensors are outside this equivalence. A sampled-direction cut collection or a
+merely sufficient general-matrix condition is not silently substituted.
 
-Warm transfers keep **bands, band edges, weights, radial zones, R/d/chi** fixed;
-they may change nrad, lmax and EPS. The `.npy` file has no model metadata: its
-shape and finite real values are checked, but matching physical/layout settings
-remain the caller's responsibility. Use `--rzones 16` throughout a 16→32→64→128
-ladder. `--rzones cell` would change the vector size. No radial interpolation
-or guessed embedding is performed. `--lam` and `--warm-from` are mutually
-exclusive. `--backoff-only --pole-iso` requires an already tied input; it never
-projects a supplied certificate silently.
+## Exact all-direction condition and its small LMIs
 
-Every accepted step passes full-matrix Cholesky on **every** `m`. There is no
-eigenvalue cut, approximate barrier Hessian, quasi-Newton update, mixed precision,
-or clipping of negative eigenvalues. Cholesky acceptance is floating-point
-feasibility; the separate certifier remains responsible for a proved margin.
-
-The default `--barrier-blocks adaptive` starts with the excited block, checks the
-active blocks first during line search, and permanently adds an omitted block if
-it prevents a trial step. That iteration stays at its old feasible multiplier
-and recomputes the exact barrier derivatives with the enlarged set. **Unexcited
-blocks have positive barrier weights when included**, although their objective
-multiplicity is zero. `--barrier-blocks all` includes all blocks from the start.
-Both modes check every block before accepting a point or reporting convergence.
-
-The adaptive strategy can substantially reduce derivative work if only `m=0,1`
-become active. It can also activate extra blocks conservatively. Its worst case
-is the full barrier; the trace records the actual set. An optimum of the relaxed
-problem that satisfies every omitted constraint is also an optimum of the full
-problem. Thus the relaxed barrier gap is meaningful at an exactly centered,
-fully feasible point; the finite numerical stopping test is not a rigorous gap
-certificate.
-
-## Derivatives and cost
-
-Write `N=nrad`, `R=rzones`, `B=bands*number_of_weights`, `A=angular_dimension(m)`,
-`n=A*N`, and `p=2*B*R` for the full derivative kernels. There are 384 real multipliers for 4 bands, 16 radial
-zones and `diag`; 8 bands, 32 radial zones and `sym` have **2560**, since `sym`
-has five weights. The layout is the existing `[l1.ravel(), l2.ravel()]`, each
-half shaped `(bands * weights, radial_zones)`.
-
-For an active block the objective is
+At one band/zone, write the three diagonal entries as `a_j=lambda1_j`,
+`v_j=lambda2_j`, `L=diag(a-i v)`, and
 
 ```text
-F_t = D - t sum_active logdet Q_m.
+alpha = Re(chi)/|chi|^2, gamma = Im(chi)/|chi|^2, beta = 3 gamma,
+d_j = beta - alpha a_j + gamma v_j,
+Q_infinity(n) = diag(d) - Herm(L n n^T),  n real, |n|=1.       (E34)
 ```
 
-Let `y=Q^-1 r`, `A_i=partial_i Q`, `b_i=partial_i r`, and `V_i=b_i-A_i y`.
-The exact objective contributions are
+The normalization is beta=3 gamma, as in the continuum driver. For a desired
+floor c, introduce **two real scalars tau,b at each band/zone**, shared by its
+three components. Enforce the three complex Hermitian LMIs
 
 ```text
-g_i    = mult/4 * Re(2 b_i^H y - y^H A_i y)
-H_ij   = mult/2 * Re(V_i^H Q^-1 V_j).
+M_j = [ d_j-c                         (tau+a_j+i(b-v_j))/2 ] > 0,
+      [ (tau+a_j-i(b-v_j))/2          tau                 ]
 ```
 
-Apply every zone to `y` and `U y` using angular products and radial masks.
-Apply `U^H` in its small diagonal blocks. Whiten the resulting `n x p` matrix
-`V` with one triangular solve, then form its Gram matrix. Cost per excited
-block: `O(n^2 p + n p^2 + n N p + B A^2 N)` after Cholesky; working storage
-`O(n p)`. In particular, no `p x n x n` derivative tensor is built.
+with tau>0. This is equivalent to E34>cI for every direction, not a finite
+collection of cuts and not the stronger requirement of a single radial tau.
+The auxiliary variables here are local to each band/zone; they do not establish
+the continuum comparison's global/radial-tau conditions (E36).
 
-For the log determinant, form
+A derivation of necessity as well as sufficiency is useful. Complex directions
+have the same possible symbol eigenvalues as real directions: diagonal unitary
+phases commute with L and diag(d), and turn n into |n|. For a unit polarization
+z, put `y_j=|z_j|^2`. Maximizing the adverse rank-one projection over n gives
 
 ```text
-X = Q^-1,  Y = U X,  W = U X U^H,
-d_bi   = tr(O_b Y_ii),
-T_bcij = tr(O_b Y_ij O_c   Y_ji),
-V_bcij = tr(O_b W_ij O_c^H X_ji).
+mu = min_{y>=0, sum y=1} [ d.y - (a.y + sqrt((a*a+v*v).y - (v.y)^2))/2 ].
 ```
 
-Here `i,j` label **cells**, and each matrix subblock is `A x A`. The conjugate
-transpose on `O_c` in `V` matters: the stored overlaps are not assumed exactly
-Hermitian. Sum cells into their radial zones, preserving the existing multiplier
-ordering. The exact gradient is `[Re(d), Im(d)]` and the Hessian is
+The square root is evaluated stably as
+`sqrt(sum(y*a*a) + sum(y*(v-v.y)^2))`. The objective in y is convex. For each y,
+the displayed value also equals
 
 ```text
-1/2 [ Re(T+V)   Im(T-V) ]
-    [ Im(T+V)   Re(V-T) ].
+sup_{tau>0,b} sum_j y_j [ d_j - ((tau+a_j)^2+(b-v_j)^2)/(4 tau) ].
 ```
 
-The implementation tiles the cell pairs, performs batched small matrix products,
-and projects onto all angular weights with a matrix product. Zone aggregation
-uses ordinary binary64 products, with no scatter-add atomics. `--tile-mib 128`
-controls the main batched intermediates. The costs per active block are:
-
-* Cholesky plus inverse: `O(n^3)`.
-* `U X` and `U X U^H`: `O(n^2 N)`, exploiting the `3N` diagonal blocks in `U`.
-* Barrier Hessian: `N^2 (4 B A^3 + 2 B^2 A^2)` complex multiply-adds, before any
-  symmetry savings. This implementation processes all ordered cell pairs.
-* Peak array storage: `O(n^2 + n p + N^2 B^2 + p^2 + tile_workspace)`.
-
-Assembly itself is cheaper: form `(L1-iL2)` as `N` angular matrices and multiply
-only the nonzero angular columns of `U`. This costs `O(B N A^2 + 3 n^2)` and
-does not allocate dense `L`. Inactive blocks only need assembly, Cholesky and
-the small eigenvalue diagnostic. Each trial in the line search repeats the
-feasibility/value pass, without inverses or Hessians. The real `p x p` Newton
-system (or the smaller reduced system) is equilibrated, factored, and refined;
-each direction solve costs `O(p_free^3)`. Predictor transitions also solve for the tangent and for each trial's
-decrement.
-
-The initial barrier is `max(1,(D_start-1)/sum_active n_m)`, overridable with
-`--barrier-start`. A feasible shell point is not a center, even at this larger
-t. Initialization therefore follows an auxiliary objective:
+The expression is affine in y and concave in (tau,b). Convex-concave minimax
+with the compact simplex therefore gives
 
 ```text
-B(lam) = -sum_active logdet Q_m(lam)
-c      = gradient(D + t0*B)(lam0) / t0
-F_t,c  = D + t * (B - c.(lam-lam0)).
+mu = sup_{tau>0,b} min_j [ d_j - ((tau+a_j)^2+(b-v_j)^2)/(4 tau) ].
 ```
 
-At `(lam0,t0)`, the auxiliary gradient is exactly zero. The affine term changes
-neither D nor the Hessian nor feasibility. Differentiate the centered gradient
-to get `dlam/dt = -H_t^-1 (g_bar-c)`. Propose a change in t along that tangent.
-Evaluate the **new** exact gradient and Hessian, and require
-`decrement_squared / new_t <= --predictor-tol` (default 0.25). Otherwise halve
-the parameter change. The accepted derivatives are reused on the next
-iteration. The last successful change and its measured decrement set the next
-proposal, avoiding repeated rejected Hessian evaluations. `--barrier-factor`
-(default 0.3) limits the largest proposed reduction; it is no longer an
-unconditional jump. All predictor trials still check every block; an omitted
-obstruction activates its barrier. During initialization, reset c at the old
-feasible point to center the enlarged auxiliary objective; after initialization,
-recenter the ordinary barrier objective.
+Its strict superlevel set mu>c is exactly the three LMIs by Schur complement.
+The purely imaginary scalar-L limit can have its supremum at tau=0; whenever
+mu>c, a sufficiently small **positive** tau still supplies the strict lift.
+No direction discretization enters this result.
 
-At every centered auxiliary point, also compute the **original** decrement
-using `g_D+t*g_bar` and the same Hessian. Once its squared decrement divided by
-t is at most 0.25, remove the affine term completely and correct the original
-barrier objective. `action=finish_initialization` records this transition.
-Convergence is forbidden while the affine term is present. In particular,
-the usual `t*sum_active n_m` gap scale is **not** an optimality estimate for the
-auxiliary objective; `gap_scale_applicable=false` makes this explicit in the
-trace. The final centrality and gap tests use the unmodified problem, restricted
-to range(T) when polar tying is enabled. The same construction uses p, `T^T g`
-and `T^T H T` throughout in that case.
+`SymbolConstraint.minimum` enumerates the simplex vertices, minimizes on all
+three edges by 55 vectorized derivative bisections, and evaluates the interior
+stationary point when present. The primal value and the common-(tau,b) dual
+value bracket the minimum in exact arithmetic. The trace records both and the
+largest sitewise bracket width to expose numerical accuracy. This diagnostic
+runs on the host, independently of the NumPy/CuPy LMI barrier calculations.
 
-Inner centering still requires `decrement_squared / t <= 0.01` and a
-satisfactory Newton solve residual. Neither the centering test nor the final
-gap tolerance has been weakened to escape the stall.
-Convergence additionally requires `t * sum_active n_m <= gap_tol * max(1,D)`;
-the default `gap_tol` is `1e-8`. At an exact center, this is the usual barrier
-suboptimality scale. This follows the log-det path-following construction in
-[Boyd and Vandenberghe, chapter 11](https://web.stanford.edu/~boyd/cvxbook/bv_cvxbook.pdf).
-The result calls it `barrier_gap_scale`, not a certified gap. Limits, failed
-centering and line-search stalls return a nonzero exit status and preserve
-feasible checkpoints. A regularized step is identified by `newton_ridge`;
-the trace also reports its residual against the original Newton system.
+## Smooth bands and polar tying
 
-### Diagnosis of the November 7 stall
+The builder's partition has phi_b(theta)>=0 and sum phi_b(theta)=1, including
+when several ramps overlap. At a fixed direction, the local symbol is affine
+in lambda, including its constant beta I, so
 
-An accepted full Newton step need not be in the quadratic convergence region.
-The relevant local scale for `D/t - sum logdet Q` is the decrement divided by
-`sqrt(t)`, not the small absolute decrement printed by the original solver.
-The old initialization used a nearly singular shell point and a tiny t. It
-spent the entire 250-iteration check run outside the local neighborhood.
+```text
+Q_infinity(theta,n) = sum_b phi_b(theta) Q_infinity(b,n).
+```
 
-At its saved check iterate, using the actual active set `{1,2}` and
-`t=0.002190365330033402`:
+Thus enforcing **every band value** suffices at **every ramp point** with the
+same margin c. No ramp sampling or extra ramp constraints are required. One
+can also interpolate tau and b, since each lifted M_j is affine. If all bands
+have plateaus, this is also necessary for the actual angular field. For very
+broad overlapping ramps that erase a plateau, enforcing its unused pure-band
+vertex can be conservative. Both requested production layouts have plateaus.
 
-* The normalized decrement squared is 2.937, i.e. decrement/sqrt(t) = 1.714.
-  The trace's late accepted full steps decrease F by about **1.34 times** the quadratic prediction,
-  rather than a ratio approaching one. Along a 0.001-sized Newton step the
-  ratio is 1.0000005.
-* Central finite differences at that step size give a relative directional
-  gradient error about `6e-7` and Hessian-vector error `3.4e-6`. The independent
-  dense derivative tests also pass. No derivative factor was changed.
-  The m=1 relative matrix step `L^-1 dQ L^-H` has eigenvalues from -0.589
-  to 1.533: the full step changes the local matrix geometry substantially,
-  although the multiplier step norm is only 0.00663.
-* The Newton step is applied as solved, without projection or hidden scaling.
-  All Q blocks are checked. The production plateau has no omitted-block
-  obstruction; the check run eventually activates m=2 at iteration 121. At
-  the final saved check point, a further full step does meet another block's
-  wall, so the diagnostic reports infeasibility there and differences at
-  smaller feasible step sizes.
-* The diagonally equilibrated Hessian condition numbers are about `2.7e9`
-  (check) and `7.3e13` (production saved iterate, active m=1). Check multipliers
-  range from -1.017 to 3.209, production from -0.188 to 2.402. The principal
-  conditioning problem is near-singular Q, rather than enormous multipliers.
-  At production's tiny eigenvalue, very small finite-difference steps lose
-  accuracy; reducing h indefinitely is not a useful test.
+`--band-smooth EPS` is the transition half-width in radians and is passed
+unchanged to the builder. Certification must use the same EPS and band edges.
 
-Adding a start margin alone, damping every step, and adding every block's
-barrier alone did not cure the long initial centering phase. A larger initial
-t plus a safeguarded tangent continuation solved the check in 164 iterations,
-but a bounded production probe still plateaued at normalized decrement squared
-near 3 through iteration 75. Thus the final fix also constructs an **exactly
-centered auxiliary starting objective**, follows it, and removes its affine
-term before reporting convergence. It does not rely on a fortunate initial t.
-Fixed 0.3 reductions can also leave the local neighborhood, which is why the
-predictor checks actual centrality and shortens the parameter change.
+`--pole-iso` uses a binary expansion `lam=T p`: theta/theta and phi/phi share one
+parameter in both lambda halves, in the two end bands, at every radial zone.
+Initial projection averages each pair; derivatives use **sums** `T^T g` and
+`T^T H T`. Newton solves, predictor tangents and centrality tests all use the
+reduced coordinates. There is no projection after solving a Newton system.
+The symbol auxiliaries are appended as independent coordinates.
 
-Reproduce the saved-iterate directional checks without SQP or Clarabel:
+Four diag bands and 16 zones have 384 full multipliers, 320 with polar tying,
+and 128 symbol auxiliaries. Newton systems therefore have size **512 sharp
+untied / 448 tied**. The requested ten-band tied model has 960 full
+multipliers, 896 reduced multipliers and 320 auxiliaries: **1216** unknowns.
+Full-layout `lam*.npy` files never contain auxiliary coordinates.
+
+## Strict feasibility, initialization and warm starts
+
+The shell start is isotropic. Its symbol minimum at a site is exactly
+`d-max(a,0)`. The lmax-8 check's **unshifted** shell point has minimum
+0.002585788835944687, safely above the default c. Initialization still checks
+both the symbol and all finite blocks rather than assuming shell feasibility.
+
+`--symbol-margin c` defaults to **1e-6**, an absolute symbol eigenvalue floor.
+For chi=10+0.01i this is about 0.33% of beta=3 gamma, far above binary64
+roundoff and far below the old SQP point's minimum 0.002197. It is a modest
+numerical reserve, not an estimate of the needed compact-term reserve. The
+continuum analysis may require a larger c. Nonpositive/nonfinite c is refused;
+there is no production switch to disable E34.
+
+`--warm-from LAM.npy` validates the ordinary full vector, averages polar pairs
+when requested, and constructs local symbol auxiliaries. A failing principal
+symbol is repaired along `zone_certify.anchor_dir(inst)`, which adds
+**exactly s I to E34** for an absolute shift s. In the lift, tau is unchanged
+and b increases by s/gamma. The initial repair uses the computed deficit plus
+an interior reserve max(1e-8,0.1c); all finite Q blocks must then pass Cholesky.
+Further anchor shifts are tried if needed. The anchor preserves polar ties.
+
+Warm starts default to zero initial shift if feasible. Shell/zero starts and
+the older `--lam` option retain the default absolute `--start-backoff 1e-3`.
+An explicit `--start-backoff` overrides this minimum. Trace records distinguish
+projection, raw symbol margin, anchor restoration, and finite-block failures.
+`--symbol-check --lam FILE` instead checks that file **unchanged**, without
+projection, restoration, instance construction or CuPy, and exits 2 on refusal.
+
+Before continuation, the two symbol auxiliaries at each site are centered
+with independent 2x2 Newton solves at fixed lambda. They are excluded from the
+temporary affine forcing: they have no objective term, so a forcing on them
+would persist in normalized centrality as t decreases. This keeps the original
+initialization mechanism valid for the lifted problem.
+
+Warm ladders retain band edges, weights and **rzones=16** while changing nrad.
+The file has no model metadata: finite real shape is checked, but the caller
+must supply matching geometry, susceptibility and layout. `rzones=cell` at 32
+cells cannot load a 16-zone vector without an explicit embedding. Keep the
+selected EPS, cap layout, polar flag, source order and c fixed through a ladder.
+The default source order is explicitly resolved as `max(lmax+32,64)`, exactly
+as in the certifier.
+
+## Barrier, derivatives and cost
+
+With active finite blocks A, the objective followed by the optimizer is
+
+```text
+F_t = D - t sum_{m in A} logdet Q_m - t sum_{sites,j} logdet M_j.
+nu  = sum_{m in A} dim(Q_m) + 6 * number_of_sites.
+```
+
+Every trial checks **all** finite blocks and **all** symbol LMIs before
+acceptance. Adaptive finite barriers start with the excited block and
+permanently add obstructing blocks. Symbol barriers are always present.
+Unexcited finite blocks carry positive barrier weight when included. Failed
+symbol trials backtrack; they never masquerade as an omitted finite block.
+`--barrier-blocks all` includes all finite barriers from the start.
+
+For the symbol barrier, let
+`delta_j=tau*(d_j-c)-((tau+a_j)^2+(b-v_j)^2)/4`. Evaluate its exact quadratic
+gradient and constant Hessian and accumulate
+
+```text
+g_bar = -sum_j grad(delta_j)/delta_j,
+H_bar = sum_j [grad(delta_j) grad(delta_j)^T/delta_j^2 - Hess(delta_j)/delta_j].
+```
+
+Both tau>0 and every delta_j>0 are required. These are exact log-determinant
+derivatives of affine 2x2 Hermitian LMIs, including the lambda/auxiliary cross
+terms. Local blocks have size `2*nweights+2`, at most eight here. Cost is
+O(sites * (2*nweights+2)^2); unique block indices scatter them without GPU
+atomics. The dense multiplier solve grows to the sizes above, but the large
+finite-block factorizations and structured contractions still dominate.
+
+For the finite objective, with y=Q^-1 r, A_i=partial_i Q, b_i=partial_i r and
+V_i=b_i-A_i y, the exact contributions are
+
+```text
+g_i  = mult/4 * Re(2 b_i^H y - y^H A_i y),
+H_ij = mult/2 * Re(V_i^H Q^-1 V_j).
+```
+
+Apply angular weights and radial masks to y and U y, use U's l-diagonal blocks,
+then whiten V with one triangular solve and form its Gram matrix. No
+`multipliers * n * n` derivative tensor is stored. For `N=nrad`, `A=angular
+size`, `B=bands*nweights`, `Z=2*B*rzones`, and `n=A*N`, objective curvature costs
+O(n^2 Z+n Z^2+n N Z). Barrier derivatives use X=Q^-1, Y=U X, W=U X U^H and
+cell-pair contractions of O_b Y_ij O_c Y_ji and O_b W_ij O_c^H X_ji. The exact
+complex contractions retain non-Hermitian stored-overlap roundoff. Per active
+block their leading cost is
+
+```text
+O(n^3) + O(n^2 N) + N^2 (4 B A^3 + 2 B^2 A^2) complex multiply-adds.
+```
+
+`--tile-mib 128` bounds main cell-pair intermediates. Peak arrays scale as
+O(n^2+n Z+N^2 B^2+(Z+2*sites)^2+tile_workspace). Only one dense m block resides
+on the device; compact l-block U data, O and source coefficients are retained
+on the host. Native float64/complex128 is used throughout, including CuPy.
+
+The initial t is max(1,(D_start-1)/nu), overridable by `--barrier-start`.
+The affine initialization centers the multiplier directions exactly, follows
+an auxiliary objective, and removes that affine term before convergence can
+be reported. Predictor steps differentiate stationarity using the full lifted
+Hessian and are accepted only if the new decrement squared/t <=0.25. Otherwise
+shorten the change in t. Accepted derivative evaluations are reused. Ordinary
+centering requires decrement squared/t <=0.01 and Newton residual <=1e-5;
+convergence additionally requires nu*t <= gap_tol*max(1,D), default gap_tol=1e-8.
+The gap scale is not applicable during the affine initialization and is not an
+interval optimality certificate even after it ends. No stopping tolerance was
+relaxed to accommodate E34.
+
+`--dry-plan` works without CuPy or instance construction. It includes the new
+symbol variables in Newton cost/memory and exposes active-set scenarios,
+derivative evaluations, amortized iteration times and costly predictor trials.
+At lmax 24, four diag bands, 16 zones and 64/128 cells, device budgets remain
+about **11.2/19.8 GB**, including the 8 GB runtime allowance. For four active
+barriers, tentative H100 amortized times remain about **1–9 / 5–49 seconds**;
+the added small LMIs are negligible beside the large matrices. These are
+**untested predictions**, assuming effective native FP64 2–10 TFLOP/s plus the
+stated wall-time allowances. A fresh predictor with two trial Hessians can
+cost three derivative evaluations. The ten-band case needs its own dry plan.
+For ten tied bands, the corresponding device budgets are **11.6/20.6 GB**
+and four-active-block predictions **1.6–13.4 / 6.9–65.9 seconds**. GPU kernels,
+cuSOLVER workspace and actual throughput remain untested locally.
+
+## Checks, exact principal-symbol verification and local results
 
 ```sh
-OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python -B -I research/3d/test_zone_opt.py --diagnose-lam runs/20261107T232102Z-x3d-zo-check/lam-last.npy
+OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python -B -I research/3d/test_zone_opt.py --check-case
+RUN_DIR=runs/e34-check python -B -I research/3d/zone_opt.py --check
+python -B -I research/3d/test_zone_opt.py --symbol-witnesses
 ```
 
-This uses the check model and prints a finite-difference sweep, model/actual
-ratios, the equilibrated Hessian condition number, multiplier scales and block
-eigenvalues. `--diagnose-t` and `--diagnose-blocks` must match the saved iterate;
-their defaults match this particular pod checkpoint.
+`--check` fixes lmax=8,nrad=16,bands=4,diag,cell,source_lmax=64. It tests dense
+reference finite/symbol derivatives, polar reduction, initialization and warm
+transfer; solves the constrained problem; and cross-evaluates its finite
+objective with the certifier's assembly/RHS. It no longer requires equality
+with unconstrained SQP. `--check --sqp-reference` optionally adds SQP timings
+(requires Clarabel), labels that result as lacking E34, and reports its symbol.
+An inadmissible SQP reference is saved as `sqp-reference.npy`, not an optimizer
+lambda. `--check` alone needs only NumPy/SciPy.
 
-The CPU regression now converges in **76 recorded iterations, 83 derivative
-evaluations and 39 barrier stages**, versus 250 iterations entirely at stage 0
-in the saved pod run. D is `14.32689926863444`; independent certifier assembly
-and RHS evaluation give the same floating-point value. The first center is at
-iteration 0 of the auxiliary objective; the affine term is removed at iteration
-67. Each stage took at most one correction step, including the return to the
-original objective. Repeated local optimization times were 14–18 seconds on one thread;
-this is not a controlled timing comparison against the pod. The full
-`--check` still provides fresh Newton/SQP timings on the same machine.
-The converged check multiplier also passed `zone_certify` on every block:
-**14.326949457549844**, using its CPU relative backoff `1e-8`
-(raw D `14.32689926863444`).
+The sharp check converged in **84 iterations, 43 stages**, D=
+**14.34545956563976**, versus the old finite-only D=14.32689926863444 (76
+iterations). The E34 cost is **0.0185602970**, about 0.13%. Minimum symbol is
+**1.0000281334e-6**, with primal/dual diagnostic gap below 2.8e-17. The original
+objective is restored at iteration 75; ordinary stages require at most one
+correction. Repeated solve times were 12.7–15.7 seconds on one numerical
+thread. The full `--check` CLI passed with zero cross-evaluation difference.
 
-A production probe (`lmax=24,nrad=16,rzones=16,bands=4,diag,source_lmax=64`)
-was deliberately stopped by its **170-second, single-thread job limit**.
-It reached iteration 55 / barrier stage 27, with D about `14.93755`; it had
-not finished initialization or optimization. Nevertheless its saved feasible
-checkpoint passed the full CPU certifier on **all 25 blocks**, with relative
-backoff `1e-8`: **14.937567872909495**. This is already a substantially better
-certificate than C16's previous SQP value, not a claim of convergence or a new
-certified optimum. The complete production solve remains a pod validation.
+The requested ten-band/EPS=.04/polar-tied layout also converged locally at
+lmax=8,nrad=16: **131 iterations**, D=**11.109884553488033**, about 64.4 seconds
+excluding construction. Its much richer source/multiplier space at this low
+angular cutoff makes that value an unreliable lmax-24 prediction. All local
+numerical jobs used one thread and a 170-second timeout. No lmax-24 production
+solve or H100 execution was performed in this round.
 
-## Cost predictions, not H100 measurements
+Both saved check points passed `zone_certify` on all nine blocks with relative
+backoff 1e-8: **14.345508281912657** (sharp) and **11.110244539803258** (caps).
+The unbacked-off cap point has minimum symbol **1.0000047184e-6** and diagnostic
+gap at most 1.03e-16. Both raw points pass the exact rational small-LMI check.
+The independent continuum symbol search reports `no_negative_witness_found`
+for each. Its E36 disk separations are nevertheless positive, about **0.05808**
+(sharp) and **0.28510** (caps), causing CLI exit 2 with reason
+`no positive radial-tau F_tau weight exists`. This distinction is essential:
+an E34 pass does not establish that stronger proof weight or a full-ball bound.
 
-`--dry-plan` prints the arithmetic model without building an instance or loading
-CuPy. One complex multiply-add is counted as eight real FLOPs. The plan reports
-derivative evaluations **and predicted per-iteration wall times**, separately
-for active sets `{1}`, `{0,1}`, `{0,1,2,3}`, and all blocks. The small six-variant
-regression activates `{0,1,2,3}`, so budgeting only the excited block is optimistic.
+For the four-band lmax-24 sharp case, my provisional prediction is
+**D about 14.95–15.00**, an E34 penalty of roughly 0.01–0.06 against 14.936625,
+and still roughly 0.83–0.88 below the old SQP certificate 15.834058. This
+extrapolates the small-model increment; it is not a measured production result.
+The old SQP point remains a feasible comparator for the same model and c.
+The ten-band/smooth space is different and is not nested with the four sharp
+45-degree bands, so there is no monotonicity argument comparing those optima.
+Choose between their actual certified finite values, while retaining the
+continuum proof's independent smoothness requirements.
 
-At lmax 24, four `diag` bands, 16 radial zones, `--pole-iso`, tile 128 MiB:
+The final optimizer output includes `symbol-aux.npy` in band-major/zone-major
+order, shape (bands*rzones,2), columns (tau,b). `verify_lift` checks these tiny
+LMIs with **exact rational arithmetic**: lambda and auxiliaries are exact
+binary64 numbers, while chi and c use their printed decimals. It checks tau>0
+and each exact determinant>0. A converged run fails closed if this final check
+fails. `--symbol-check` constructs and verifies a lift without a finite model.
+`symbol_exact_lift_verified=true` proves **only E34>cI** for these coefficients
+and the defined nonnegative partition, not positivity of the full operator.
 
-| cells | largest block | device GB, including 8 GB runtime allowance | host build GB, including 2 GB allowance | derivative TFLOP, active `{0,1,2,3}` | predicted seconds / iteration, active `{0,1,2,3}` |
-|---:|---:|---:|---:|---:|---:|
-| 32 | 2336 | 9.04 | 2.41 | 1.13 | 0.6–3.2 |
-| 64 | 4672 | 11.21 | 3.61 | 6.57 | 1.2–9.1 |
-| 128 | 9344 | 19.76 | 8.39 | 42.77 | 5.2–48.7 |
+Agreement with `continuum_certify.principal_symbol_preflight` is tested on the
+actual saved arrays, including its exact E40 fractions and polarization:
 
-These are **untested H100 predictions**, not timings or upper bounds. The
-explicit assumptions are effective native FP64 throughput of 2–10 TFLOP/s,
-an additional wall-time factor of 1–2 and 0.5–2 seconds of fixed overhead.
-The amortized iteration model assumes a fresh center evaluation, one accepted
-predictor evaluation and one cached correction/value scan over two recorded
-iterations: one derivative plus half an all-block scan per iteration. The
-derivative model includes all-block Cholesky, active inverses/contractions,
-objective curvature, reduced solve and default four-vector inverse eigen
-diagnostics. It excludes build, CUDA startup, backoff scans and extra retries.
+| point | all-direction minimum here | same-witness Rayleigh here | other checker |
+|---|---:|---:|---|
+| zo64 | -0.003668772527491204 | -0.003668739035605539 | verified negative; upper -0.003668739035605543 |
+| old SQP | +0.002197043292878750 | +0.002197053311404532 | no negative witness; upper +0.002197053311404532 |
 
-With only `{0,1}` active, the 64/128 predictions are 1.0–6.6 / 3.6–33.2 s per
-amortized iteration. With every barrier active, they are 1.8–15.0 / 8.9–86.1 s.
-A **single** fresh predictor iteration with two trial Hessians costs about
-three derivative evaluations: with four active blocks, budget 2.5–21.7 s at
-64 cells and 13.3–130.3 s at 128. Repeated failures can cost more. The dry plan
-exposes these scenarios rather than equating every iteration with one Hessian.
+Thus **zo64 is refused and SQP accepted**, with an exact positive lift for SQP.
+The small difference in minima comes from continuous direction minimization
+versus the other checker's rational direction grid, not a sign, normalization,
+frame, smoothing or backoff discrepancy. Reusing its exact direction and
+polarization agrees within a few binary64 ulps; the E40 fraction evaluates
+inside its rational interval exactly. The other checker's unsuccessful search
+alone is not a positivity proof; the small-LMI lift supplies the stronger
+all-direction condition here.
 
-Peak device storage models full derivative arrays (384 multipliers), reduced
-Newton arrays (320), at most one streamed m block, inverse/U products, cell
-pair contractions, and workspace proportional to the actual `--tile-mib`.
-Only compact l-diagonal U blocks, angular overlaps and source coefficients are
-retained on the host between evaluations. Dense U/G builder temporaries are
-included separately in the host model. There is no GPU cache of all dense m
-blocks and no derivative tensor of size `Z*n*n`. Version-dependent cuSOLVER
-workspace and allocator behavior remain unmeasured; configuration logs modeled
-memory against actual free memory, and iterations log pool high-water bytes.
+Every iteration logs `symbol_min`, `symbol_min_lower`,
+`symbol_min_bracket_width`, the worst band/zone, requested margin and
+`symbol_lift_slack_min`, alongside D, t, normalized decrement, finite-block
+minimum eigenvalue estimates, solve residual/ridge and seconds per phase.
+Finite eigenvalue diagnostics are inverse-iteration Ritz estimates, not
+certified lower bounds. Symbol phase timings are separate. Watch failed
+initialization, growing active sets, repeated predictor retries, large Newton
+residuals/ridges, numerical bracket gaps and GPU pool high-water usage.
+`status=converged` still requires all stopping checks and final exact E34
+verification. The separate finite certifier remains necessary.
 
-Run `--dry-plan` again for more bands/zones, `sym`, or lmax 48. Those can be much
-more expensive; the above table applies only to the specified 24-order model.
-`--eig-method exact` has extra cubic eigensolver time/workspace outside this
-default diagnostic model. Use the GPU derivative tests first, then replace
-the estimates with measured `seconds`, `predictor_trials`, active sets and
-`derivative_evaluations`. Predictor work is charged once to `seconds.predictor_*`;
-`derivatives_reused` marks the following cached iteration.
+Backoff outputs are `lam+s*anchor` in absolute units by default; each backoff
+reports its symbol margin as well as finite-block diagnostics. Relative units
+use the excited Q infinity norm, matching GPU certifier convention; the CPU
+certifier uses a spectral norm. Match actual shifts or saved effective arrays
+when comparing independent certificates. An anchor backoff improves E34 by
+s and preserves polar ties.
 
-## Polar sweep and warm ladder
+## Pod commands: requested models and the winning GPU ladder
 
-Local single-thread lmax 8, nrad 16, four `diag` bands, source order 64 results:
-
-| EPS | unrestricted D | polar-tied D |
-|---:|---:|---:|
-| 0 | 14.32689926863444 | 14.960601531123002 |
-| 0.05 | 14.325888297020647 | 14.960312206100621 |
-| 0.1 | 14.322776833221894 | 14.959250259572773 |
-
-All six converged, with 76 iterations unrestricted and 71 tied, in 11–13 seconds
-per solve (excluding build). EPS 0.05 plus tying costs **+0.633413 (4.42%)**
-against the sharp unrestricted check model. Smoothing alone slightly lowers
-D here; most of the cost is the polar constraint. A provisional lmax 24
-prediction is an increase of roughly **0.6–0.7**, extrapolating this small-model
-experiment; the completed pod sweep must replace that prediction. Tying alone
-can never improve the exact optimum on a fixed model, whereas smoothing changes
-the model and has no such monotonicity guarantee. EPS 0.1 with tying is the
-best local variant that also has the desired tail behavior. The tail probe is
-evidence about decay, not a certificate for the reoptimized multiplier.
-The EPS 0.05 tied check output passed the unchanged CPU certifier on all nine
-blocks with relative backoff `1e-8`: **D_certified = 14.960363925364653**.
-
-The tests cover independent dense reduced derivatives, finite differences,
-the affine initialization in reduced coordinates, exact ties in every saved
-checkpoint/backoff, a feasible full point whose projection leaves the PSD set,
-anchor restoration, and a finer-grid warm solve with
-matching zones and changed EPS. `--check --pole-iso` also reduces the independent
-SQP model's angular/source coefficients, so both solvers optimize the same
-restricted problem; its saved SQP multiplier is expanded to the normal layout.
-
-A CLI warm transfer at lmax 8, EPS 0.1, polar tying, 16→32 cells and fixed 16
-zones converged in **48 iterations / 49.2 seconds** on one thread, to
-**D = 15.165092813641975**. The new grid initially failed m=1 Cholesky;
-restoration used an absolute anchor shift `1e-4`, starting at D=16.5996436.
-This is a floating-point optimization result, not a certificate or a comparison
-against a cold 32-cell solve. The complete six-variant local sweep took less
-than the allowed three minutes for its single-thread job; other jobs were also
-capped at 170 seconds. No H100 or CuPy run was available locally.
-
-Use Bash on the CPU pod. These are six independent optimizations, each followed
-by a certifier call with matching EPS. Shell starts give a fair variant sweep.
-The empty optimizer `--backoff` skips a redundant scan before certification.
-Choose the pod's thread count; the example uses eight, not the local setting.
+Use Bash, fresh run directories, and an appropriate pod thread count. The
+optimizer's empty `--backoff` skips its redundant scan before certification.
+The certifier and continuum files are read-only and require no new polar flag.
 
 ```bash
 set -euo pipefail
 export OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8
-sweep="runs/$(date -u +%Y%m%dT%H%M%SZ)-polar-sweep"
-common=(--lmax 24 --rzones 16 --bands 4 --weights diag --source-lmax 64)
-for eps in 0 0.05 0.1; do
-  for pole in off on; do
-    flags=(); if [[ "$pole" == on ]]; then flags=(--pole-iso); fi
-    out="$sweep/e${eps}-p${pole}"
-    RUN_DIR="$out" python -B -I research/3d/zone_opt.py --device cpu \
-      "${common[@]}" --nrad 16 --band-smooth "$eps" "${flags[@]}" --backoff
-    mkdir -p "$out-cert"
-    RUN_DIR="$out-cert" python -B -I research/3d/zone_certify.py --device cpu \
-      --stream --screen "${common[@]}" --nrad 16 --band-smooth "$eps" --lam "$out/lam.npy"
-  done
+round="runs/$(date -u +%Y%m%dT%H%M%SZ)-e34"
+common=(--lmax 24 --rzones 16 --weights diag --source-lmax 64)
+caps=(0 10 30 50 70 90 110 130 150 170 180)
+for kind in sharp caps; do
+  model=(--bands 4 --band-smooth 0); tie=()
+  if [[ "$kind" == caps ]]; then
+    model=(--bands 10 --band-edges-deg "${caps[@]}" --band-smooth .04)
+    tie=(--pole-iso)
+  fi
+  out="$round/$kind"
+  RUN_DIR="$out" python -B -I research/3d/zone_opt.py --device cpu \
+    "${common[@]}" --nrad 16 "${model[@]}" "${tie[@]}" --symbol-margin 1e-6 --backoff
+  python -B -I research/3d/zone_opt.py --symbol-check --rzones 16 \
+    "${model[@]}" --symbol-margin 1e-6 --lam "$out/lam.npy"
+  mkdir -p "$out-cert"
+  RUN_DIR="$out-cert" python -B -I research/3d/zone_certify.py --device cpu \
+    --stream --screen "${common[@]}" --nrad 16 "${model[@]}" --lam "$out/lam.npy"
 done
 ```
 
-On the H100, select the better **certified smooth, tied** variant from the
-production sweep. Set `sweep` to the copied CPU run directory; the command
-below chooses the smaller certified bound between EPS 0.05 and 0.1 with tying.
-Keep that EPS through the ladder. No builder or certifier polar option is required.
+On the H100, copy both runs and set `round` accordingly. The following chooses
+the lower successful finite certificate. A sharp winner still needs the
+continuum analysis's interface/tail treatment; use `best=caps` instead if that
+proof requires smooth pole-isotropic weights. The E34 constraint alone does
+not settle which variant admits a complete continuum proof.
 
 ```bash
 set -euo pipefail
 export OMP_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 MKL_NUM_THREADS=8
-sweep=runs/REPLACE-WITH-CPU-SWEEP
-eps=$(python - "$sweep" <<'PY'
+round=runs/REPLACE-WITH-CPU-E34-ROUND
+best=$(python - "$round" <<'PY'
 import json, sys
 from pathlib import Path
-candidates = []
-for eps in ("0.05", "0.1"):
-    path = Path(sys.argv[1]) / f"e{eps}-pon-cert/trace.jsonl"
-    for line in path.read_text().splitlines():
+choices = []
+for name in ("sharp", "caps"):
+    for line in (Path(sys.argv[1])/f"{name}-cert/trace.jsonl").read_text().splitlines():
         r = json.loads(line)
         if r.get("case") == "zone-certificate" and r.get("status") == "certified":
-            candidates.append((r["D_certified"], eps))
-if not candidates:
-    sys.exit("No smooth polar-tied variant certified")
-print(min(candidates)[1])
+            choices.append((r["D_certified"], name))
+if not choices:
+    sys.exit("Neither model certified")
+print(min(choices)[1])
 PY
 )
-common=(--lmax 24 --rzones 16 --bands 4 --weights diag --source-lmax 64)
+common=(--lmax 24 --rzones 16 --weights diag --source-lmax 64)
+model=(--bands 4 --band-smooth 0); tie=()
+if [[ "$best" == caps ]]; then
+  model=(--bands 10 --band-edges-deg 0 10 30 50 70 90 110 130 150 170 180 --band-smooth .04)
+  tie=(--pole-iso)
+fi
 python -B -I research/3d/test_zone_opt.py --device gpu
 for n in 64 128; do
-  python -B -I research/3d/zone_opt.py --dry-plan --device gpu \
-    "${common[@]}" --nrad "$n" --band-smooth "$eps" --pole-iso
+  python -B -I research/3d/zone_opt.py --device gpu --dry-plan "${common[@]}" \
+    --nrad "$n" "${model[@]}" "${tie[@]}" --symbol-margin 1e-6
 done
-ladder="runs/$(date -u +%Y%m%dT%H%M%SZ)-polar-h100"
-seed="$sweep/e${eps}-pon/lam.npy"
+ladder="runs/$(date -u +%Y%m%dT%H%M%SZ)-e34-h100-$best"
+seed="$round/$best/lam.npy"
 for n in 32 64 128; do
   out="$ladder/n$n"
   RUN_DIR="$out" python -B -I research/3d/zone_opt.py --device gpu \
-    "${common[@]}" --nrad "$n" --band-smooth "$eps" --pole-iso --warm-from "$seed" --backoff
+    "${common[@]}" --nrad "$n" "${model[@]}" "${tie[@]}" \
+    --symbol-margin 1e-6 --warm-from "$seed" --backoff
   mkdir -p "$out-cert"
   RUN_DIR="$out-cert" python -B -I research/3d/zone_certify.py --device gpu \
-    --stream --screen "${common[@]}" --nrad "$n" --band-smooth "$eps" --lam "$out/lam.npy"
+    --stream --screen "${common[@]}" --nrad "$n" "${model[@]}" --lam "$out/lam.npy"
   seed="$out/lam.npy"
 done
 ```
-
-Keep `status=converged`, completed affine initialization, normalized decrement,
-Newton residual, active blocks and predictor trial counts in view. A warm start
-is a starting point, not a guarantee of fewer iterations: a new grid or polar
-projection can require a nontrivial anchor shift. Certificate results, rather
-than raw optimized D, decide which variant and backoff to retain.
-
-## Pod validations, in order
-
-Use a fresh `RUN_DIR` each time. The optimizer refuses existing optimizer
-outputs. Commands below are pod jobs; choose CPU thread counts there. Local
-validation during this fix used one thread and a 170-second timeout per job.
-NumPy, SciPy and the existing SQP dependency Clarabel must be installed. The
-GPU additionally needs a CUDA-compatible CuPy installation.
-
-1. Run the requested independent comparison:
-
-   ```sh
-   RUN_DIR=runs/zone-opt-check python -B -I research/3d/zone_opt.py --check
-   ```
-
-   This first runs tiny dense-reference derivative and optimizer checks, then
-   fixes `lmax=8,nrad=16,bands=4,diag,rzones=cell,source_lmax=64`. It builds one
-   shared instance and shell start, runs the new solver and an independent
-   `sphere_zones.zones_dual(method="sqp")` solve, cross-evaluates the new
-   multiplier in the old objective, and writes `check.json`. Passing requires
-   convergence, an objective no worse than SQP (relative tolerance `1e-6`), and
-   cross-evaluation agreement `<=1e-9`. A better Newton point passes: the pod
-   results already demonstrate that SQP can stall at a higher value. Both
-   actual results and their difference remain in `check.json`. Timings exclude the
-   common instance construction and shell start; both include their own
-   feasibility repair. With `--pole-iso`, both optimize the same reduced space.
-   `--device gpu` repeats this gate
-   with a GPU Newton solve and a CPU SQP reference, labeled in the configuration.
-
-   The independent CPU continuation regression does not require Clarabel:
-
-   ```sh
-   OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python -B -I research/3d/test_zone_opt.py --check-case
-   ```
-
-   It runs the small derivative tests (including smooth bands), checks
-   predictor centrality and reuse, solves the 8/16 case, requires fewer than
-   120 iterations, verifies that the affine initialization is removed, and
-   cross-evaluates with the certifier's own assembly/RHS.
-
-2. Solve and certify the 16-cell case:
-
-   ```sh
-   RUN_DIR=runs/zone-opt16 python -B -I research/3d/zone_opt.py --device gpu --lmax 24 --nrad 16 --rzones 16 --bands 4 --weights diag
-   RUN_DIR=runs/zone-opt16-cert python -B -I research/3d/zone_certify.py --device gpu --stream --screen --lmax 24 --nrad 16 --rzones 16 --bands 4 --weights diag --lam runs/zone-opt16/lam.npy --backoff 0 1e-11 1e-10 3e-10 1e-9
-   ```
-
-   C16's `15.834058023491333` is a previous **certified, backed-off SQP value**,
-   not an optimum oracle. The bounded probe above already certifies a lower
-   value on the same model. Compare certificates as well as raw D; do not
-   reject a better certified result for failing equality with C16.
-
-3. Re-optimize the 32-cell model with the same 16 radial zones:
-
-   ```sh
-   RUN_DIR=runs/zone-opt32 python -B -I research/3d/zone_opt.py --device gpu --lmax 24 --nrad 32 --rzones 16 --bands 4 --weights diag --warm-from runs/zone-opt16/lam.npy
-   RUN_DIR=runs/zone-opt32-cert python -B -I research/3d/zone_certify.py --device gpu --stream --screen --lmax 24 --nrad 32 --rzones 16 --bands 4 --weights diag --lam runs/zone-opt32/lam.npy
-   ```
-
-   Compare to approximately `16.12`. `--rzones cell` at 32 cells is a different,
-   richer multiplier space, and cannot load the 384-entry 16-zone vector
-   directly. Keep `rzones=16` for this validation.
-
-For 64 and 128 cells, change `--nrad` while keeping the same zones, and supply
-the previous `lam.npy`. These runs really re-optimize the fine model. A new
-`--weights sym --bands 8 --rzones 32` run can start from shells, or accept a
-separately embedded multiplier with matching layout. The builder supports those
-weights. **The current `zone_certify` CLI only permits `--weights diag`; its
-owner must expose richer weights before using that CLI on a `sym` result.**
-No existing certifier file was changed to work around that restriction.
-
-## Backoffs, outputs and diagnostics
-
-```sh
-RUN_DIR=runs/zone-opt16-backoff python -B -I research/3d/zone_opt.py --device gpu --backoff-only --lmax 24 --nrad 16 --rzones 16 --lam runs/zone-opt16/lam.npy --backoff 0 1e-12 1e-11 1e-10
-```
-
-The default units are **absolute**: saved points are exactly the floating-point
-operation `lam + t * anchor_dir(inst)`. `--backoff-units relative` instead uses
-`t * ||Q_excited||_inf`, matching the GPU certifier's row-sum scaling. The CPU
-certifier currently uses `max(abs(eigenvalues(Q_excited)))`, so identical
-relative numbers need not produce identical points across those CLIs. Every
-record gives `anchor_t`, the actual multiplier of the anchor. Assembly of `Q0`
-and its anchor derivative is shared over the entire list, one block at a time;
-each point still needs its own Cholesky. No derivatives or optimization run.
-`backoffs.json` maps indices to `lam-backoff-00.npy`, etc. Feed a saved backoff
-point to the certifier with **`--backoff 0`** to avoid adding a second backoff.
-
-Outputs are `lam.npy` (last central iterate), `lam-best.npy` (lowest floating
-objective among accepted points), `lam-last.npy` (restart checkpoint),
-`result.json`, `trace.jsonl`, and the backoff files. A failed/stopped run must not
-be mistaken for convergence just because it wrote feasible multipliers.
-Restart with `--warm-from .../lam-last.npy` and a new run directory. To resume an
-already centered point at its old t, also use `--start-backoff 0
---barrier-start OLD_T`. A stalled, noncentral checkpoint usually benefits from
-the new default initialization instead. The adaptive set is reconstructed and
-can activate blocks again on restart.
-
-One `case=iteration` JSON record describes the current iterate before its step,
-including `D`, barrier `t`, decrement and its square, all block minimum-eigenvalue
-estimates, active set, regularization, linear-solve residual, accepted trial `D`,
-step length, normalized decrement, quadratic predicted/actual decrease,
-multiplier/step scales, predictor trials and accepted parameter ratio, and
-synchronized seconds for transfer, assembly, Cholesky,
-objective, inverse/U products, barrier contractions, eigen diagnostics, Newton
-system and line search. During initialization, `F` and `gradient_inf` refer to
-the auxiliary objective; `unshifted_F`, `original_gradient_inf`, and
-`original_normalized_decrement_squared` report the original barrier problem.
-`initialization_homotopy` and `initialization_reset` identify the temporary
-affine term and its resets. GPU pool high-water bytes are sampled at phase boundaries.
-`case=parameterization` records full/free dimensions, tied-pair count and
-projection infinity norm. `case=start` records the anchor shift, feasibility
-trial count and first failing block. With tying, `gradient_coordinates=reduced`
-identifies the coordinates used for both gradient norms and the Newton decrement.
-
-Default eigen diagnostics use four-vector inverse subspace iteration and report
-a Ritz estimate and residual. They are **not certified lower bounds**, and a
-small residual alone does not prove the lowest eigenpair was captured. Watch
-`eigen_resolved`; increase `--eig-steps` or use `--eig-method exact` to compare.
-Exact mode adds a dense eigensolve per block and can consume substantial GPU
-workspace; it is mainly a small-case diagnostic. Infeasible backoffs report
-`cholesky_failed` and a null minimum estimate, not a made-up eigenvalue.
-
-Watch for a growing active set, repeated backtracking, high Newton residuals,
-large ridge values, non-converged status, large eigen residuals, or memory use
-beyond the model. Native FP64/complex128 and cuBLAS pedantic mode are selected;
-CuPy Cholesky errors are enabled. The GPU path has not been run locally. Run
-`python -B -I research/3d/test_zone_opt.py --device gpu` or the full GPU `--check`
-before production. A passed optimizer check does not replace the certifier's
-own GPU arithmetic gates. Watch normalized centrality and F within a fixed-t
-stage (with the same affine term), rather than requiring
-D to decrease on every step or comparing F across different t values.
-
-Local evidence: independent dense gradients/Hessians, directional differences,
-non-Hermitian overlaps, uneven radial groups, exact stored-instance assembly,
-minimum eigenvalues, backoff files, infeasibility rejection, and adaptive versus
-full-barrier convergence passed on CPU. The tiny `lmax=3,nrad=3,bands=2` case
-converged to `6.4553745709`; its saved multiplier also passed the existing
-certifier after backoff. The full SQP timing comparison requires Clarabel,
-which is absent locally; C16, 32-cell and H100 convergence/certification remain
-pod validations. A separate tiny `sym` run with two uneven
-radial zones also converged, activating `m=0,1,2`.

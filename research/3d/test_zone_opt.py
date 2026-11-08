@@ -2,7 +2,7 @@
 
 --device gpu repeats the same checks on CuPy; intended as the first H100 gate.
 --check-case adds the lmax=8,nrad=16 continuation regression, without Clarabel.
---diagnose-lam inspects that case at a saved multiplier instead of optimizing.
+--diagnose-lam retains the legacy finite-only diagnostic, without the E34 lift.
 """
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 import sys
 import tempfile
+from types import SimpleNamespace
 
 HERE = str(Path(__file__).resolve().parent)
 sys.path[:] = [p for p in sys.path if os.path.abspath(p) != HERE]
@@ -155,9 +156,120 @@ def parameter_checks(ops):
                 raise AssertionError("invalid warm multiplier accepted")
 
 
+def symbol_checks(ops):
+    rng = np.random.default_rng(813)
+    sy = zo.SymbolConstraint(1,2,"diag",10+.01j)
+    lam = np.r_[-.2+.002*rng.normal(size=6), 2.5+.002*rng.normal(size=6)]
+    x = sy.initialize(lam)
+    got = sy.evaluate(ops.xp.asarray(x), ops, True)
+    assert got["feasible"]
+    # Independent affine 2x2 matrices, inverse/trace derivatives; no determinant
+    # differentiation or site-index assembly from the implementation is reused.
+    def matrices(x):
+        aa, vv = x[:6].reshape(3,2), x[6:12].reshape(3,2)
+        aux = x[12:].reshape(2,2)
+        result = []
+        for r in range(2):
+            tau, b = aux[r]
+            for j in range(3):
+                d = sy.beta-sy.alpha*aa[j,r]+sy.gamma*vv[j,r]-sy.margin
+                off = (tau+aa[j,r]+1j*(b-vv[j,r]))/2
+                result.append(np.array([[d,off],[off.conjugate(),tau]]))
+        return result
+    Ms, zero = matrices(x), matrices(np.zeros_like(x))
+    deriv = np.asarray([[v-v0 for v,v0 in zip(matrices(e),zero)] for e in np.eye(len(x))])
+    grad, H, value = np.zeros_like(x), np.zeros((len(x),len(x))), 0.
+    for j,M in enumerate(Ms):
+        X = np.linalg.inv(M)
+        value -= np.linalg.slogdet(M)[1]
+        for i in range(len(x)):
+            grad[i] -= np.trace(X@deriv[i,j]).real
+            for k in range(len(x)):
+                H[i,k] += np.trace(X@deriv[i,j]@X@deriv[k,j]).real
+    np.testing.assert_allclose(got["barrier"], value, rtol=2e-13)
+    np.testing.assert_allclose(ops.host(got["g"]), grad, rtol=2e-11, atol=2e-11)
+    np.testing.assert_allclose(ops.host(got["H"]), H, rtol=2e-11, atol=2e-10)
+    v,h = rng.normal(size=len(x)), 1e-6
+    plus,minus = [sy.evaluate(ops.xp.asarray(x+sign*h*v),ops,True) for sign in (1,-1)]
+    np.testing.assert_allclose((plus["barrier"]-minus["barrier"])/(2*h),grad@v,rtol=2e-7)
+    np.testing.assert_allclose(ops.host((plus["g"]-minus["g"])/(2*h)),H@v,rtol=2e-7)
+    # A primal/dual gap checks the global simplex minimization, including
+    # interior three-component minima. Finite directional samples alone cannot.
+    many = zo.SymbolConstraint(1,500,"diag",10+.01j)
+    sample = rng.normal(size=many.lam_size)
+    upper,lower,_ = many.minimum(sample)
+    assert np.max(upper-lower) < 1e-10 and np.min(upper-lower) > -1e-12
+    iso = zo.SymbolConstraint(1,1,"diag",10+.01j)
+    for a in (-.2,0.,.2):
+        sample = np.r_[np.full(3,a), np.full(3,2.5)]
+        u,l,_ = iso.minimum(sample)
+        exact = iso.beta-iso.alpha*a+iso.gamma*2.5-max(a,0)
+        np.testing.assert_allclose(u,exact,atol=1e-14)
+        assert float(u[0]-l[0]) < 1e-10
+    # Ramps are convex combinations, also when several transition strips overlap.
+    sy = zo.SymbolConstraint(4,2,"diag",10+.01j)
+    sample = np.r_[-.2+.001*rng.normal(size=24),2.5+.001*rng.normal(size=24)]
+    minimum = sy.minimum(sample)[0].min()
+    coeff = sample.reshape(2,4,3,2)
+    bands = list(zip(np.linspace(0,np.pi,5)[:-1],np.linspace(0,np.pi,5)[1:]))
+    for eps in (.1,.6):
+        phi = zo.zc.sz.band_partition(np.linspace(0,np.pi,101),bands,eps)
+        np.testing.assert_allclose(phi.sum(axis=0),1,atol=1e-15)
+        assert np.min(phi) >= 0
+        for k in range(101):
+            point = np.einsum("b,hbjr->hjr",phi[:,k],coeff).ravel()
+            assert zo.SymbolConstraint(1,2,"diag",10+.01j).minimum(point)[0].min() >= minimum-1e-12
+
+
+def symbol_witnesses(required=False):
+    """Read-only agreement with the other agent's exact-rational witness code."""
+    root = Path(HERE).parents[1]
+    paths = [root/"runs/20261108-H100-zo64-gpu/lam.npy",
+             root/"runs/20261106T212434Z-x3d-cert4-b4/lam-certified.npy"]
+    if not all(p.exists() for p in paths):
+        if required:
+            raise FileNotFoundError("copy the zo64 and old SQP witness files before this check")
+        return
+    import continuum_certify as cc
+    fixture = SimpleNamespace(chi_real="10",chi_imag=".01",bands=4,rzones=16,band_smooth=0.)
+    sy = zo.SymbolConstraint(4,16,"diag",10+.01j)
+    reports = []
+    for name,path,expected in zip(("zo64","old_sqp"),paths,(False,True)):
+        lam = np.load(path)
+        report, other = sy.report(lam), cc.principal_symbol_preflight(fixture,lam)
+        assert report["symbol_feasible"] == expected
+        exact_lift = sy.verify_lift(lam,sy.initialize(lam)[sy.lam_size:])
+        assert exact_lift == expected
+        assert (other["status"] != "verified_negative_symbol") == expected
+        # Evaluate precisely the saved direction and polarization, not our
+        # minimizing direction, to explain any difference between minima.
+        b,r = other["angular_site"],other["zone"]
+        a,v = sy.components(lam)
+        i = b*16+r
+        u = np.asarray(other["direction_integer"],float)
+        P = np.outer(u,u)/(u@u)
+        z = np.array(other["polarization_real"])+1j*np.array(other["polarization_imag"])
+        M = np.diag(sy.beta-sy.alpha*a[i]+sy.gamma*v[i])
+        LP = (a[i]-1j*v[i])[:,None]*P
+        Q = M-(LP+LP.conj().T)/2
+        rayleigh = float(np.vdot(z,Q@z).real/np.vdot(z,z).real)
+        exact = cc.F(other["linear_cut"]["constant_exact"])
+        exact += sum(cc.F(e["exact_fraction"])*cc.F(float(lam[e["index"]])) for e in other["linear_cut"]["entries"])
+        assert cc.F(other["rayleigh"]["lower_exact"]) <= exact <= cc.F(other["rayleigh"]["upper_exact"])
+        np.testing.assert_allclose(rayleigh,float(exact),rtol=1e-12,atol=1e-15)
+        assert report["symbol_min"] <= rayleigh+1e-14
+        reports.append({"name":name,"symbol_min":report["symbol_min"],"accepted":expected,
+                        "exact_lift_verified":exact_lift,
+                        "same_witness_rayleigh":rayleigh,"other_rayleigh_upper":float(cc.F(other["rayleigh"]["upper_exact"])),
+                        "other_status":other["status"]})
+    print(json.dumps({"symbol_witness_agreement":reports}),flush=True)
+
+
 def run(device="cpu", verbose=True):
     ops = zo.Backend(device)
     parameter_checks(ops)
+    symbol_checks(ops)
+    symbol_witnesses()
     inst, lam = synthetic()
     ev = zo.Evaluator(zo.Source(inst), ops, tile_mib=0.01, eig_steps=12)
     for t in (0.0, 0.17):
@@ -219,8 +331,8 @@ def run(device="cpu", verbose=True):
     step, dec2, ridge, residual = zo.newton_step(got["g"], got["H"], ops)
     assert dec2 > 0 and residual < 1e-5
     assert np.all(np.isfinite(step))
-    # End-to-end miniature problem: both barrier modes must reach the same D,
-    # and the adaptive mode must activate the obstructing unexcited m=0 block.
+    # Both finite-barrier modes reach the same constrained objective while
+    # retaining all finite-block and always-active symbol constraints.
     a = zo.parser().parse_args(["--lmax", "3", "--nrad", "3", "--bands", "2",
                                "--source-lmax", "12", "--eig-steps", "3"])
     inst = zo.zc.build_instance(a.R, a.d, a.chi, 3, 3, np.linspace(0,np.pi,3),
@@ -236,8 +348,9 @@ def run(device="cpu", verbose=True):
         assert result["status"] == "converged", result
         assert result["initialization_complete"]
         assert all(r["lambda_min"] > 0 for r in result["blocks"])
-        if mode == "adaptive":
-            assert any(r.get("activate_m") == 0 for r in records)
+        assert result["symbol_feasible"] and result["symbol_min_lower"] > a.symbol_margin
+        assert result["symbol_exact_lift_verified"]
+        assert all(r["symbol_lift_slack_min"] > 0 for r in records if r.get("case") == "iteration")
         predictors = [r for r in records if r.get("action") == "predict_barrier"]
         assert predictors
         assert all(r["predictor_normalized_decrement_squared"] <= a.predictor_tol for r in predictors)
@@ -267,7 +380,8 @@ def run(device="cpu", verbose=True):
         tied_lam, result = zo.optimize(full_lam, ev, a, records.append, Path(td))
         assert result["status"] == "converged" and result["initialization_complete"], result
         assert result["D"] >= results[0] - 1e-7
-        assert result["free_parameters"] == mapping.size
+        assert result["free_multipliers"] == mapping.size
+        assert result["free_parameters"] == mapping.size+12
         for path in Path(td).glob("lam*.npy"):
             saved = np.load(path)
             assert saved.shape == full_lam.shape
@@ -303,7 +417,8 @@ def run(device="cpu", verbose=True):
     if verbose:
         print(f"PASS ({device}): dense exact derivatives, directional differences, non-Hermitian overlaps, "
               "uneven radial zones, stored-instance Q, eigenvalues, backoffs, infeasibility, Newton solve "
-              "and adaptive/full-barrier convergence; reduced derivatives, polar ties, warm grid transfer and restoration")
+              "and adaptive/full-barrier convergence; reduced derivatives, polar ties, warm grid transfer, "
+              "E34 dense derivatives, all-direction minimization and exact rational lift verification")
 
 
 def check_instance(device):
@@ -315,7 +430,7 @@ def check_instance(device):
 
 
 def diagnose_saved(path, device, t, active):
-    """Directional checks at the pod iterate, including both sides of the step.
+    """Legacy finite-only checks at the old pod iterate, without symbol lifting.
 
     Finite differences at very small h lose accuracy near the semidefinite wall;
     print a sweep rather than treating the smallest h as ground truth.
@@ -342,7 +457,7 @@ def diagnose_saved(path, device, t, active):
             sample.update(gradient_direction_relative_error=abs(fdg-g@step)/abs(g@step),
                           hessian_direction_relative_error=float(np.linalg.norm(fdHv-Hv)/np.linalg.norm(Hv)))
         samples.append(sample)
-    print(json.dumps(dict(D=out["D"], barrier_t=t, active=active, decrement_squared=dec2,
+    print(json.dumps(dict(scope="legacy_finite_only_no_symbol_lift", D=out["D"], barrier_t=t, active=active, decrement_squared=dec2,
                           normalized_decrement_squared=dec2/t, ridge=ridge, solve_residual=residual,
                           equilibrated_hessian_condition=float(np.linalg.cond(H/scale[:, None]/scale[None, :])),
                           lam_min=float(lam.min()), lam_max=float(lam.max()), lam_norm=float(np.linalg.norm(lam)),
@@ -355,8 +470,10 @@ def check_case(device):
     records = []
     lam, result = zo.optimize(zo.shell_start(a, ev.inst), ev, a, records.append)
     assert result["status"] == "converged", result
-    assert result["initialization_complete"] and result["iterations"] < 120, result
-    assert result["D"] < 14.326901, result
+    assert result["initialization_complete"] and result["iterations"] < 150, result
+    assert 14.32689 < result["D"] < 16, result
+    assert result["symbol_feasible"] and result["symbol_min_lower"] > a.symbol_margin
+    assert result["symbol_exact_lift_verified"]
     assert all(b["lambda_min"] > 0 for b in result["blocks"])
     # Independent stored-matrix assembly/value, without the structured assembly
     # or objective kernels used by the optimizer. No SQP/Clarabel dependency.
@@ -389,11 +506,14 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--device", choices=["cpu", "gpu"], default="cpu")
     p.add_argument("--check-case", action="store_true")
+    p.add_argument("--symbol-witnesses", action="store_true")
     p.add_argument("--diagnose-lam")
     p.add_argument("--diagnose-t", type=float, default=0.002190365330033402)
     p.add_argument("--diagnose-blocks", type=int, nargs="+", default=[1, 2])
     args = p.parse_args()
-    if args.diagnose_lam:
+    if args.symbol_witnesses:
+        symbol_witnesses(required=True)
+    elif args.diagnose_lam:
         diagnose_saved(args.diagnose_lam, args.device, args.diagnose_t, args.diagnose_blocks)
     else:
         run(args.device)
