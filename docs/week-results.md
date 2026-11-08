@@ -283,8 +283,10 @@ docs/2d-10lambda-2026-11-07.md has the details.
   field-sym-L401 at ε 1e-10 with `--schur-ooc` took 65 iterations and
   16,500 s, as predicted, at 255 s per iteration. F(y) has one eigenvalue
   between −1e-8 and −3e-9 on null(L), and raising y_ν does not move it. The
-  likely fix is a rerun at ε 1e-8 (about $24). The uncertified dual value is
-  55.519.
+  uncertified dual value is 55.519. A rerun at ε 1e-8 on 2026-11-08 ($23.74)
+  was stopped at iteration 47: its late duals show the same eigenvalue,
+  larger (−3e-8 to −1e-8). So ε is not the lever; the mirror averaging of U
+  is the leading suspect.
 - **Fast GCD certifies 56.296378626336996 on the same 401-cell instance.**
   That took one hour at ε 1e-7 with k ≤ 600, through the correction. It is the
   only certified bound on field-sym-L401. The tight dual's uncertified 55.519
@@ -301,7 +303,7 @@ docs/2d-10lambda-2026-11-07.md has the details.
 3. **Fast GCD at ε 1e-7 for every size.** It cost nothing extra at 4λ and
    closed most of the gap to the tight bound. The completion IPM at ε 1e-10
    now beats it at 7λ (43.083 against 43.425) for about twice GCD's GPU
-   time. At 10λ (2026-11-07) only GCD certifies, at 56.296; the tight dual needs a rerun at ε about 1e-8.
+   time. At 10λ (2026-11-07) only GCD certifies, at 56.296; the tight dual fails at ε 1e-10 and 1e-8 alike (docs/2d-10lambda-2026-11-07.md).
 4. **Completion IPM speed.** backoff (10.7 s) and the CPU Lanczos dual step
    (6.7 s) are 27% of a 7λ iteration, and the GPU idles 28% of the time.
    `--batch-factors` and `--device-lanczos` exist but were never timed on an

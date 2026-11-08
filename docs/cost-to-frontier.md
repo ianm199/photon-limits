@@ -30,6 +30,10 @@ of area past 10λ costs $100–200 per certified tight bound with existing code,
 - Falsifier for the restricted claim: a 14λ completion-IPM probe on one B200 that runs out of
   device memory at every usable `--block`, or that takes over 1,500 s per iteration. A 10λ
   completion dual that the certifier refuses would also refute it.
+  **That second falsifier fired on 2026-11-08.** The tight 10λ completion duals at ε 1e-10 and
+  1e-8 both fail `certify sparse-ldos`, with one negative eigenvalue on null(L) that no y_ν raise
+  moves (docs/2d-10lambda-2026-11-07.md). Until that is fixed, the tight route stops at 7λ, and the
+  10λ claim rests on fast GCD.
 - Cheapest experiment that most reduces uncertainty: that 14λ probe. Build field-sym-L561 and its
   symbolic analysis on a CPU pod (under $1), then two iterations on a B200 with `--schur-ooc`
   (about 1.5 h, about $12). It decides the one cell of the 2D table that carries the claim.
@@ -208,6 +212,13 @@ exponents). Iterations: 53 at 4λ, 58 at 7λ, 62–68 projected at 10λ; 62–75
 - What decides the cell is still the device state outside the Schur matrix. The next attempt
   needs a 2× B200 pod (about $16 for two iterations) or any B200 host with at least 520 GB.
   Probe spend: $0.97 of $25.
+
+**10λ certificate, 2026-11-08: the tight dual does not certify.** The ε 1e-10 run took 65
+iterations at 255 s on one H200 and cost $34 with its probes. The ε 1e-8 rerun followed the same
+path, then was stopped at iteration 47 ($23.74). Every late dual from both runs has one eigenvalue
+of F(y) between −3e-8 and −3e-9 on null(L). The time and memory columns of the 10λ row hold. The
+certificate column does not: the tight route's cost per certified bound at 10λ is unknown until
+the cause is found. The leading candidate is the mirror reduction's averaging of U.
 
 **(b) Dense IPM.** The repo's own projection (docs/l1-ldos-route.md) needs 2 × H200 at 5λ (51 GB
 Schur, 25.6 GB per matrix, about $53) and 8 × H200 at 6.5–7λ ($165–410). All of those need
