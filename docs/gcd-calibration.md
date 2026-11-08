@@ -201,3 +201,22 @@ sat at +3.66% after 274 iterations.
   runs/20261103T0*-gcdcal-*. Tables: gcd/calib_collect.py, then
   gcd/calib_table.py --matrix.
 - **Spend.** $12.23: gcdcal 2.36 h ($4.10), gcdcal2 2.35 h ($8.13).
+
+## Low loss re-certified with the merged certifier (2026-11-08)
+
+The Im χ 1e-4 duals at 2λ and 3λ that the old certifier (6478382b) refused now certify with no
+correction, using merged master (1a7fb5d9: double-double residuals, adaptive shift gap), in 3–7 s
+each on an AWS c8a.16xlarge (`runs/20261108T18360*-x3d-recert-*`):
+
+| Dual | Certified | σ | Error bound | Old error bound |
+|---|---:|---:|---:|---:|
+| 2λ, k = 1000 | 224.98459268120496 | 9.9e-10 | 2.9e-14 | about 1e-7 |
+| 2λ, k = 100 | 239.48224788195944 | 1.1e-10 | 2.9e-14 | 5.8e-8 to 3.0e-7 |
+| 3λ, k = 300 | 769.3123473660912 | 7.7e-11 | 3.3e-14 | |
+| 3λ, k = 100 | 771.3965155257677 | 7.1e-11 | 3.0e-14 | |
+
+The old refusals were the certifier's binary64 residual (about 1e-7), 60× above σ; the duals had
+the right inertia at their original shifts. With double-double residuals the error bound is about
+3e-14, a margin of 2,400× to 34,000×. So the low-loss wall for GCD was the certifier. What remains is
+GCD's convergence at low loss: these runs stopped at 54–84 iterations and sit 9.7% (2λ) and 12.0%
+(3λ) above the tight bounds 205.116295 and 687.163156.

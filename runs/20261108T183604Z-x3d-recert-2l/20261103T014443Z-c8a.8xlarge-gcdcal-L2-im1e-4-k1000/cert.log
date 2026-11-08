@@ -1,0 +1,70 @@
+{
+  "c_nu": 100000000000.0,
+  "certified_objective": 244.66993383055817,
+  "certified_physical_bound": 224.98459268120496,
+  "certifier": {
+    "name": "certify",
+    "source_sha256": "82cb67530a3ff23d1830a1e59707fb8b21d89f7a87ee49b360979a1091038ced",
+    "version": "0.1.0"
+  },
+  "correction": {
+    "applied": false,
+    "attempts": 0,
+    "objective_increase": 0.0,
+    "t": 0.0,
+    "y_nu_corrected": 2.4466993383055815e-9,
+    "y_nu_raw": 2.4466993383055815e-9
+  },
+  "grid": [
+    168,
+    160
+  ],
+  "identity_direction_index": 12801,
+  "inputs": {
+    "spec_sha256": "afa96660ce080a198865b73f67a62128e2b516108c8d82f2d2cab7df446bda9a",
+    "y_sha256": "61f889d56f7d3ac53df38a422924a10eba40b116dd21570cbb92fd576828832d"
+  },
+  "m": 12801,
+  "method": "sparse-ldos: field form z = (u, P, s) with L z = 0; F(y) proven positive definite on null(L) from the inertia of [[F + beta (E^H L + L^H E), L^H], [L, 0]]: double-double LDL^H witness of K - sigma I, at most rows(L) negative pivots, verified residual plus assembly error below sigma",
+  "mode": "sparse-ldos",
+  "n_px": 6400,
+  "physical_bound_direction": "upper",
+  "proof": {
+    "assembly_error": 2.833842863890483e-14,
+    "factor_nnz": 3887863,
+    "l_row_scale": 0.00006103515625,
+    "saddle_size": 60161,
+    "scale": 1.6456502921053606,
+    "shifts": [
+      {
+        "assembly_error": 2.833842863890483e-14,
+        "beta": 0.0625,
+        "error_bound": 2.889618034996969e-14,
+        "margin": 34391.68820267737,
+        "negative_pivots": 26880,
+        "proven": true,
+        "residual": 3.4553437224473493e-16,
+        "shift_rounding": 2.1221733882011527e-16,
+        "sigma": 9.937884248444903e-10
+      }
+    ]
+  },
+  "proof_error_bound": 2.889618034996969e-14,
+  "r_dependence": {
+    "c_nu_y_nu": 244.66993383055817,
+    "note": "row nu is a constraint of the instance (metadata), so no trace bound R enters",
+    "r_free": true,
+    "row_nu_role": "constraint",
+    "trace_bound": {
+      "status": "not checked"
+    }
+  },
+  "raw_objective": 244.66993383055817,
+  "rigor": "rigorous: IEEE 754 binary64 round-to-nearest; every bound is checked by an exact residual computation and exact rational arithmetic (see README.md, Guarantee)",
+  "sense": {
+    "offset": "1",
+    "scale": "0.9154561378854237"
+  },
+  "shift": 9.937884248444903e-10,
+  "status": "certified"
+}

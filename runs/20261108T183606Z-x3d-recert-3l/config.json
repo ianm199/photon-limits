@@ -1,0 +1,1 @@
+{"label":"recert-3l","cmd":"bash research/3d/gcd_lowloss_recert.sh /workspace/b/runs/20261103T014813Z-c8a.16xlarge-gcdcal-L3-im1e-4-k100 /workspace/b/runs/20261103T014813Z-c8a.16xlarge-gcdcal-L3-im1e-4-k300 ","threads":8,"cores":"16-31","predicted_s":1800,"git_head":"4ab0de36","code_sha256_16":"d48718a6d06cca7f","started":"2026-11-08T18:36:07Z"}
