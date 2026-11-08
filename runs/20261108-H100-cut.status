@@ -1,0 +1,4 @@
+cut caps l24 n32 exit 0 124s finite_falsifier_passed 12.870512357368778
+cut caps l24 n64 exit 0 227s finite_falsifier_passed 12.936829134674596
+cut caps l24 n128 exit 0 644s finite_falsifier_passed 12.954533791132212
+cut caps l48 n32 exit 0 592s finite_falsifier_passed 13.055077276823473

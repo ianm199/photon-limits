@@ -1,0 +1,250 @@
+{
+  "case": "result",
+  "status": "converged",
+  "iterations": 77,
+  "stages": 41,
+  "D": 12.936822829473071,
+  "best_D": 12.936822829473071,
+  "barrier_t": 3.7378971737138586e-12,
+  "barrier_gap_scale": 5.487233051011944e-08,
+  "seconds": 135.50790990202222,
+  "blocks": [
+    {
+      "m": 0,
+      "n": 4672,
+      "lambda_min": 2.0999799739376084e-14,
+      "eigen_residual": 1.0073489478526104e-16,
+      "eigen_resolved": true,
+      "eigen_method": "inverse_ritz_upper_estimate"
+    },
+    {
+      "m": 1,
+      "n": 4608,
+      "lambda_min": 1.280514781407247e-14,
+      "eigen_residual": 6.110582506689088e-17,
+      "eigen_resolved": true,
+      "eigen_method": "inverse_ritz_upper_estimate"
+    },
+    {
+      "m": 2,
+      "n": 4416,
+      "lambda_min": 5.999024939378651e-14,
+      "eigen_residual": 6.088737119551839e-17,
+      "eigen_resolved": true,
+      "eigen_method": "inverse_ritz_upper_estimate"
+    },
+    {
+      "m": 3,
+      "n": 4224,
+      "lambda_min": 0.00013498994830988913,
+      "eigen_residual": 5.101291791264558e-17,
+      "eigen_resolved": true,
+      "eigen_method": "inverse_ritz_upper_estimate"
+    },
+    {
+      "m": 4,
+      "n": 4032,
+      "lambda_min": 0.0006038469650158844,
+      "eigen_residual": 4.825514329899631e-17,
+      "eigen_resolved": true,
+      "eigen_method": "inverse_ritz_upper_estimate"
+    },
+    {
+      "m": 5,
+      "n": 3840,
+      "lambda_min": 0.0013254806464092744,
+      "eigen_residual": 7.490220915289821e-11,
+      "eigen_resolved": true,
+      "eigen_method": "inverse_ritz_upper_estimate"
+    },
+    {
+      "m": 6,
+      "n": 3648,
+      "lambda_min": 0.0013209801532518635,
+      "eigen_residual": 1.298433966691732e-10,
+      "eigen_resolved": true,
+      "eigen_method": "inverse_ritz_upper_estimate"
+    },
+    {
+      "m": 7,
+      "n": 3456,
+      "lambda_min": 0.0013086718241155546,
+      "eigen_residual": 1.7528906441807693e-10,
+      "eigen_resolved": true,
+      "eigen_method": "inverse_ritz_upper_estimate"
+    },
+    {
+      "m": 8,
+      "n": 3264,
+      "lambda_min": 0.0013004861835833304,
+      "eigen_residual": 1.5190106820014977e-10,
+      "eigen_resolved": true,
+      "eigen_method": "inverse_ritz_upper_estimate"
+    },
+    {
+      "m": 9,
+      "n": 3072,
+      "lambda_min": 0.0012950457014214833,
+      "eigen_residual": 1.1540276012749699e-10,
+      "eigen_resolved": true,
+      "eigen_method": "inverse_ritz_upper_estimate"
+    },
+    {
+      "m": 10,
+      "n": 2880,
+      "lambda_min": 0.001295306700813366,
+      "eigen_residual": 9.561976432944507e-11,
+      "eigen_resolved": true,
+      "eigen_method": "inverse_ritz_upper_estimate"
+    },
+    {
+      "m": 11,
+      "n": 2688,
+      "lambda_min": 0.0012957666616897885,
+      "eigen_residual": 6.616784802505848e-11,
+      "eigen_resolved": true,
+      "eigen_method": "inverse_ritz_upper_estimate"
+    },
+    {
+      "m": 12,
+      "n": 2496,
+      "lambda_min": 0.0013075556038208626,
+      "eigen_residual": 3.987241691291483e-11,
+      "eigen_resolved": true,
+      "eigen_method": "inverse_ritz_upper_estimate"
+    },
+    {
+      "m": 13,
+      "n": 2304,
+      "lambda_min": 0.0013252099821746564,
+      "eigen_residual": 3.414807023200519e-11,
+      "eigen_resolved": true,
+      "eigen_method": "inverse_ritz_upper_estimate"
+    },
+    {
+      "m": 14,
+      "n": 2112,
+      "lambda_min": 0.0013483447896704339,
+      "eigen_residual": 1.4863389514374864e-11,
+      "eigen_resolved": true,
+      "eigen_method": "inverse_ritz_upper_estimate"
+    },
+    {
+      "m": 15,
+      "n": 1920,
+      "lambda_min": 0.0014032165834789668,
+      "eigen_residual": 3.610794166081501e-11,
+      "eigen_resolved": true,
+      "eigen_method": "inverse_ritz_upper_estimate"
+    },
+    {
+      "m": 16,
+      "n": 1728,
+      "lambda_min": 0.001445567629861565,
+      "eigen_residual": 8.35587849602426e-12,
+      "eigen_resolved": true,
+      "eigen_method": "inverse_ritz_upper_estimate"
+    },
+    {
+      "m": 17,
+      "n": 1536,
+      "lambda_min": 0.0015421406893098557,
+      "eigen_residual": 1.1362763470991766e-10,
+      "eigen_resolved": true,
+      "eigen_method": "inverse_ritz_upper_estimate"
+    },
+    {
+      "m": 18,
+      "n": 1344,
+      "lambda_min": 0.001616521918275728,
+      "eigen_residual": 9.495868610136642e-12,
+      "eigen_resolved": true,
+      "eigen_method": "inverse_ritz_upper_estimate"
+    },
+    {
+      "m": 19,
+      "n": 1152,
+      "lambda_min": 0.0017417917227531409,
+      "eigen_residual": 4.838733123479208e-11,
+      "eigen_resolved": true,
+      "eigen_method": "inverse_ritz_upper_estimate"
+    },
+    {
+      "m": 20,
+      "n": 960,
+      "lambda_min": 0.0018571004516759913,
+      "eigen_residual": 4.2830322436444767e-10,
+      "eigen_resolved": true,
+      "eigen_method": "inverse_ritz_upper_estimate"
+    },
+    {
+      "m": 21,
+      "n": 768,
+      "lambda_min": 0.001866309479201929,
+      "eigen_residual": 3.465685688887513e-11,
+      "eigen_resolved": true,
+      "eigen_method": "inverse_ritz_upper_estimate"
+    },
+    {
+      "m": 22,
+      "n": 576,
+      "lambda_min": 0.0018660657370303427,
+      "eigen_residual": 1.3282021510646784e-11,
+      "eigen_resolved": true,
+      "eigen_method": "inverse_ritz_upper_estimate"
+    },
+    {
+      "m": 23,
+      "n": 384,
+      "lambda_min": 0.0018754698573598893,
+      "eigen_residual": 1.1258097569153035e-11,
+      "eigen_resolved": true,
+      "eigen_method": "inverse_ritz_upper_estimate"
+    },
+    {
+      "m": 24,
+      "n": 192,
+      "lambda_min": 0.0019327731074511203,
+      "eigen_residual": 2.691153023317954e-12,
+      "eigen_resolved": true,
+      "eigen_method": "inverse_ritz_upper_estimate"
+    }
+  ],
+  "barrier_blocks": [
+    0,
+    1,
+    2
+  ],
+  "initialization_complete": true,
+  "full_multipliers": 960,
+  "free_parameters": 1216,
+  "free_multipliers": 896,
+  "symbol_auxiliary_parameters": 320,
+  "symbol_barrier_degree": 984,
+  "symbol_lift_slack_min": 9.023149685502452e-13,
+  "symbol_min": 1.0000014002142787e-06,
+  "symbol_min_lower": 1.0000012077020942e-06,
+  "symbol_min_bracket_width": 4.5102810375396984e-17,
+  "symbol_margin": 1e-06,
+  "symbol_slack_min": 1.400200401003592e-12,
+  "symbol_worst_band": 1,
+  "symbol_worst_zone": 15,
+  "symbol_feasible": true,
+  "symbol_scope": "all-direction E34 plus finite interface cuts; float search, separate exact checks",
+  "interface_cut_count": 24,
+  "interface_rayleigh_min_float": 1.0000012077020942e-06,
+  "interface_margin": 1e-06,
+  "interface_exact_cuts_verified": true,
+  "principal_only_min_lower": 1.000001400200401e-06,
+  "principal_only_feasible": true,
+  "symbol_exact_lift_verified": true,
+  "symbol_chi_decimals": [
+    "10.0",
+    "0.01"
+  ],
+  "pole_iso": true,
+  "gap_scale_applicable": true,
+  "evaluations": 132,
+  "derivative_evaluations": 86,
+  "note": "floating-point centrality/gap scale; not an optimality or feasibility certificate"
+}

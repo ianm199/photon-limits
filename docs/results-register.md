@@ -13,6 +13,9 @@ Nothing here was recomputed on a pod. Checks done while compiling this page, all
 - Every bundle manifest was compared with the tables in `README.md` and `bundles/README.md`.
 - `verify2/results/*.jsonl` and `runs/20261108T032451Z-x3d-bundle-gate/bundle-gate.txt` were read
   for the second-checker and merged-master claims.
+- Later on 2026-11-08, six sparse bundles through 4λ were re-recorded on the desktop with a
+  `verify2-dd` check (verify2 `--residual dd`) next to the merged-master certifier, and each
+  `verify.sh` passed. This promoted H2 and H3 to CLAIM.
 
 ## Conventions
 
@@ -48,15 +51,15 @@ and `research/3d/README.md`. BOR is the body-of-revolution FDFD solver in `resea
 | # | Number | Status | Scope the writeup must carry |
 |---|---|---|---|
 | H1 | 10λ emitter bound **56.40340288924479** | CLAIM | A verified upper bound on the 160,000-pixel offset-family LDOS instance at Im χ 1e-2 (λ/40 grid, dipole 8 cells from the design edge). Fast GCD at ε 1e-7 made the dual, and y_ν was raised 1.01%. The corrected dual also certifies with no correction. Two checkers accept it. |
-| H2 | 4λ tight bound **27.601784** (27.60178390307106) | CERTIFIED-1 (verify2 check being added) | The tight completion interior point bound on the 25,600-pixel offset instance at Im χ 1e-2. Fast GCD certifies 27.607937 (+0.022%) on the same instance. |
-| H3 | 1λ low-loss bound **4.573305135201875** | CERTIFIED-1 (both checks are the Rust certifier; verify2 check being added) | The setup Princeton's paper states (Im χ 1e-4, dipole 0.2λ, λ/40). A proved bracket [4.5729808, 4.5733051] on the relaxation optimum sits under it. The Fig. 2a reading of about 4.37 falls below that bracket for our reconstruction of the setup, and the cause is open. |
+| H2 | 4λ tight bound **27.601784** (27.60178390307106) | CLAIM | The tight completion interior point bound on the 25,600-pixel offset instance at Im χ 1e-2. Two checkers accept it in bundle ldos-L4-imchi2-completion: the merged-master certifier and V2 `--residual dd` (margin 2.0e6). Fast GCD certifies 27.607937 (+0.022%) on the same instance. |
+| H3 | 1λ low-loss bound **4.573305135201875** | CLAIM | The setup Princeton's paper states (Im χ 1e-4, dipole 0.2λ, λ/40). Two checkers accept the field-form dual in bundle ldos-L1-imchi4-princeton: the merged-master certifier and V2 `--residual dd` (margin 2.9e11). The dense check is the certifier again; V2 has no dense LDOS mode. A proved bracket [4.5729808, 4.5733051] on the relaxation optimum sits under it. The Fig. 2a reading of about 4.37 falls below that bracket for our reconstruction of the setup, and the cause is open. |
 | H4 | Mode converter bound **0.9771** (60×96 with the per-pixel phase equality, bundle modeconv-60x96-phase, two checkers), 0.9786440515511001 (60×96, corrected formulation) and 0.9747946136319208 (120×192) | CLAIM | Corrected formulation. The 60×96 bound is for the capped problem (`r_free` false, trace bound not checked) and the 120×192 bound is R-free after a null polish. The published 0.981 is an unconverged solver output. The bound moves −0.0038 under 2× refinement, so it has not converged. |
 | H5 | 3D ball bound **15.266431** | CERTIFIED-FINITE | Certified on the l ≤ 24, 128-cell, source l_max 64 spherical-wave model of the R = 0.3λ ball (χ = 10 + 0.01i, tangential dipole at 0.1λ), 4 bands, E34 imposed. It is the strongest point that passes both known continuum necessary conditions. It is not a bound on the ball. The published 8-shell value is 20.8. |
-| H6 | 3D ball bound **12.650528** | CERTIFIED-FINITE | Same model family at 16 cells: 10 bands with 10° caps after interface cuts. It passes both known conditions. Its 32 to 128-cell and l_max 48 rungs have not been rerun with the cuts. It is not a bound on the ball. |
+| H6 | 3D ball bound **12.954534** | CERTIFIED-FINITE | Same model family at 128 cells, l_max 24: 10 bands with tied 10° caps, E34 and interface cuts; every rung of its ladder (12.650528, 12.870512, 12.936829 at 16, 32, 64 cells; 13.055077 at l_max 48, 32 cells) passes both known continuum necessary conditions (runs/20261108-H100-cut-caps-*). Richardson radial limit about 12.960 at l_max 24; the angular step 24 → 48 is +0.185 at 32 cells. It is not a bound on the ball. |
 | H7 | 3D design floor **7.00** | VALIDATED | Radiated-power enhancement at f = 1 of an axisymmetric χ = 10 design in the R = 0.3λ ball (the 6.996 mask scaled by 0.99965). BOR reads 7.000 at λ/1200 and still rising. It is a single-frequency design on a Q ≈ 80 resonance. Meep reads taller peaks, and the floor takes BOR's lower value. |
 | H8 | 3D robust design floor **4.007** | VALIDATED | Worst case over f ± 1% for an axisymmetric design in the same ball. BOR gives 4.007 over a grid series. Meep with padded Blocks reads at least 4.01 over 0.99 to 1.01. |
 
-Gap, computed from the rows above: H5 over H7 is 2.18, H6 over H7 is 1.81, H5 over H8 is 3.81.
+Gap, computed from the rows above: H5 over H7 is 2.18, H6 over H7 is 1.85, H5 over H8 is 3.81.
 Design over bound is 7.00 / 15.266431 = 0.46.
 
 Do not quote these as results. Each is stale, refuted or uncertified.
@@ -86,13 +89,13 @@ V2 `--residual dd` (`verify2/results/dd-bundles.jsonl`), or V2 SDPA mode.
 
 | Quantity | Value | Status | Evidence | Reproduce | Conf | Falsifier |
 |---|---|---|---|---|---:|---|
-| 0.5λ, offset | 1.6465721695572666 | CLAIM | B:ldos-L0p5-imchi2-tight; V2 sparse and dd | `bundles/ldos-L0p5-imchi2-tight/verify.sh` | 0.98 | An exact inertia count finding a negative eigenvalue of F(y) on null(L) |
-| 1λ, offset | 3.810093995839194 | CLAIM | B:ldos-L1-imchi2-tight (sparse and dense); V2 sparse and dd | `bundles/ldos-L1-imchi2-tight/verify.sh` | 0.98 | Same |
-| 2λ, offset | 12.693390763829062 | CLAIM | B:ldos-L2-imchi2-tight; V2 sparse and dd | `bundles/ldos-L2-imchi2-tight/verify.sh` | 0.98 | Same |
-| 2.5λ, offset | 16.918908743836906 | CLAIM | B:ldos-L2p5-imchi2-sparse-ipm; V2 dd (d7e4e7d6) | `bundles/ldos-L2p5-imchi2-sparse-ipm/verify.sh` | 0.97 | Same |
+| 0.5λ, offset | 1.6465721695572666 | CLAIM | B:ldos-L0p5-imchi2-tight, with a verify2-dd check (margin 3.9e15); V2 sparse legacy also agrees | `bundles/ldos-L0p5-imchi2-tight/verify.sh` | 0.98 | An exact inertia count finding a negative eigenvalue of F(y) on null(L) |
+| 1λ, offset | 3.810093995839194 | CLAIM | B:ldos-L1-imchi2-tight (sparse and dense), with a verify2-dd check (margin 2.2e12); V2 sparse legacy also agrees | `bundles/ldos-L1-imchi2-tight/verify.sh` | 0.98 | Same |
+| 2λ, offset | 12.693390763829062 | CLAIM | B:ldos-L2-imchi2-tight, with a verify2-dd check (V2 prints 12.693390763829061, margin 2.6e7); V2 sparse legacy also agrees | `bundles/ldos-L2-imchi2-tight/verify.sh` | 0.98 | Same |
+| 2.5λ, offset | 16.918908743836906 | CLAIM | B:ldos-L2p5-imchi2-sparse-ipm, with a verify2-dd check (d7e4e7d6; V2 prints 16.918908743836905, margin 9.5e7) | `bundles/ldos-L2p5-imchi2-sparse-ipm/verify.sh` | 0.97 | Same |
 | 3λ tight, offset | 20.694912963058635 | CERTIFIED-1 | B:ldos-L3-imchi2-tight (dense, 3.3 GB G, tarball not built). Alternate certificate 20.694912953915214 has no surviving spec | `bundles/ldos-L3-imchi2-tight/verify.sh` (4 min, 7 GB) | 0.95 | A dense F(y) with a negative eigenvalue; V2 has no dense mode |
 | 3λ fast GCD, offset | 20.68942204331695 | CERTIFIED-1 | `runs/20261103T0615Z-h100-gcdfast-L3-g-m15k1000/certs/best-m1e-4/cert.json`. Spec b67c8e2e… is gone, so no bundle (`bundles/README.md:124`) | none | 0.9 | A rebuilt spec certifying a different value |
-| 4λ tight, offset | 27.60178390307106 | CLAIM | B:ldos-L4-imchi2-completion (completion IPM, one H100); V2 sparse | `bundles/ldos-L4-imchi2-completion/verify.sh` | 0.98 | As above |
+| 4λ tight, offset | 27.60178390307106 | CLAIM | B:ldos-L4-imchi2-completion (completion IPM, one H100), re-recorded 2026-11-08 with checks certify (merged master, source 82cb6753) and verify2-dd (d7e4e7d6: σ 4.72e-8, error bound 2.33e-14, margin 2.0e6). V2 sparse legacy also agrees | `bundles/ldos-L4-imchi2-completion/verify.sh` | 0.98 | As above |
 | 4λ tight dense, offset | 27.601783938664042 | CERTIFIED-1 | `runs/20261102T205800Z-H200-l1route-L4-imchi2-eps2e-8-ipm-gpu`. G (10.5 GB) was not kept | none | 0.9 | As above |
 | 4λ fast GCD, offset | 27.607937 | CERTIFIED-1 | `HANDOFF.md:307`; `docs/constraint-selection-survey.md:206`. Cap 1,500, one hour, A10G. No bundle | none recorded | 0.9 | As above |
 | 4λ fast GCD ε 1e-7 | 27.614351 | CERTIFIED-1 | `docs/week-results.md:43`; `runs/20261104T0345Z-H100-gcdfast-L4-e7-k600`. No bundle | none recorded | 0.9 | As above |
@@ -103,7 +106,7 @@ V2 `--residual dd` (`verify2/results/dd-bundles.jsonl`), or V2 SDPA mode.
 | 7λ, offset, ε 1e-4 and first run | 46.332068545096441; 50.85566361276596 | SUPERSEDED | By 43.68692110280283. B:ldos-L7-imchi2-gcd-eps1e-4, B:ldos-L7-imchi2-gcd-first | `bundles/<name>/verify.sh` | 0.97 | n/a |
 | 7λ, axis, tight ε 2e-8 | 43.62300273604818 | SUPERSEDED | By 43.425381803699864 and 43.083377448529426 on the same instance. `runs/20261104T2132Z-H100-completion-L281m-full`; reproduces on the underflow branch (`docs/certifier-underflow.md:66-69`) | read `cert.json` in the run | 0.95 | n/a |
 | 7λ, axis, fast GCD ε 1e-7 | 43.425381803699864 | CERTIFIED-1 | `runs/20261105T0008Z-H100-gcdfast-L281-e7-c1500-ckpt58`. Correction applied, margin 168, κ 1e11. No bundle | none recorded | 0.9 | As above |
-| 7λ, axis, tight ε 1e-10 | 43.083377448529426 | CANDIDATE | `runs/20261105T0148Z-H100-completion-L281m-eps1e-10`. Branch build 4278f5f1, correction 1.4e-4, no bundle, not rerun on merged master | rerun `certify sparse-ldos` on the run's `y.npy` with merged master | 0.85 | A merged-master rerun that refuses or changes the value |
+| 7λ, axis, tight ε 1e-10 | 43.083377448529426 | CANDIDATE | `runs/20261105T0148Z-H100-completion-L281m-eps1e-10`. Branch build 4278f5f1, correction 1.4e-4, no bundle, not rerun on merged master. The bundle attempt on 2026-11-08 did not run: Sandbox SSO had expired, so no pod could start | rerun `certify sparse-ldos` on the run's `y.npy` with merged master | 0.85 | A merged-master rerun that refuses or changes the value |
 | 10λ, offset, ε 3e-4 | 67.316660354035563 | SUPERSEDED | By 59.63 and 56.403. B:ldos-L10-imchi2-gcd-eps3e-4. V2 margin only 8 (legacy residual) | `bundles/ldos-L10-imchi2-gcd-eps3e-4/verify.sh` | 0.97 | n/a |
 | 10λ, offset, ε 1e-4 | 59.632339585071165 | SUPERSEDED | By 56.40340288924479. Still a valid direct proof with no correction. B:ldos-L10-imchi2-gcd-eps1e-4; V2 margin 109 | `bundles/ldos-L10-imchi2-gcd-eps1e-4/verify.sh` | 0.98 | n/a |
 | 10λ, offset, ε 1e-5 warm | 56.55681726246573 | SUPERSEDED | By 56.40340288924479. `docs/2d-10lambda-2026-11-07.md:92`. No bundle | none recorded | 0.95 | n/a |
@@ -113,7 +116,7 @@ V2 `--residual dd` (`verify2/results/dd-bundles.jsonl`), or V2 SDPA mode.
 | 10λ tight, certified | none yet | CANDIDATE | The ε 1e-8 rerun is in progress. No value exists | n/a | n/a | n/a |
 | Low loss 0.5λ, offset | 1.6530915137294482 | CLAIM | B:ldos-L0p5-imchi4-lowloss; V2 SDPA mode. Proved bracket [1.6530866, 1.6530915] (`docs/matched-1l-bracket.md:11`) | `bundles/ldos-L0p5-imchi4-lowloss/verify.sh` | 0.98 | As above |
 | Low loss 0.5λ, G4 values | 1.653806; 1.654020 | SUPERSEDED | By 1.6530915137294482 on the G4 instance (`HANDOFF.md:169`) | n/a | 0.8 | n/a |
-| Low loss 1λ, offset | 4.573305135201875 | CLAIM | B:ldos-L1-imchi4-princeton (sparse and dense); V2 dd | `bundles/ldos-L1-imchi4-princeton/verify.sh` | 0.98 | As above |
+| Low loss 1λ, offset | 4.573305135201875 | CLAIM | B:ldos-L1-imchi4-princeton, re-recorded 2026-11-08 with checks certify (sparse), certify-dense and verify2-dd (σ 1.68e-9, error bound 5.8e-21, margin 2.9e11). V2 checks the field form only | `bundles/ldos-L1-imchi4-princeton/verify.sh` | 0.98 | As above |
 | Low loss 1λ, proved lower end | 4.5729808 | CERTIFIED-1 | `docs/matched-1l-bracket.md:6-10`. An exactly repaired primal iterate proven PSD in binary64. It bounds the per-pixel Shor relaxation from below | `research/bracket/primal_bracket.py` | 0.9 | A PSD proof failing under an exact eigenvalue count |
 | Low loss 1λ, ε 1e-13 | 4.5732840470 | CANDIDATE | `HANDOFF.md:311`. Underflow branch build, no bundle | none recorded | 0.85 | A merged-master rerun that differs |
 | Low loss 2λ, offset | 205.11629476243178 | CERTIFIED-1 | B:ldos-L2-imchi4-lowloss (dense). Alternate certificate 205.11629456644624 has no surviving G | `bundles/ldos-L2-imchi4-lowloss/verify.sh` (47 s) | 0.95 | As above |
@@ -309,6 +312,10 @@ Cautions for plotting:
 
 - The tight 10λ rerun at ε about 1e-8 is in progress. A certificate would add a tight 10λ row.
 - The 4λ low-loss, 7λ ε 1e-10 and 1λ ε 1e-13 numbers need a merged-master rerun and a bundle.
+  The 7λ ε 1e-10 bundle needs a pod: its certifier correction is thin (σ 7.5e-13, error bound
+  6.1e-13), and verify2 must check the corrected dual y_corr, which may need a larger y_ν raise.
+- The 5λ to 10λ sparse bundles have no `verify2-dd` bundle check yet (about 5 minutes per 7λ
+  bundle and 13 minutes at 64 GiB per 10λ bundle, on a pod).
 - The capped and 24-band layouts need their 32 to 128-cell and l_max 48 rungs rerun with interface
   cuts.
 - Branch `certifier-exact-check` (c2534f2e) needs a review and a merge decision.

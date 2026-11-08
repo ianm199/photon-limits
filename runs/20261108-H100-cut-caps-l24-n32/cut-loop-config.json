@@ -1,0 +1,88 @@
+{
+  "arguments": {
+    "lam": "runs/20261108T055143Z-x3d-loop-caps/lam.npy",
+    "interface_cuts": [
+      "runs/20261108T055143Z-x3d-loop-caps/interface-cuts.json"
+    ],
+    "run_dir": "runs/20261108-H100-cut-caps-l24-n32",
+    "lmax": 24,
+    "nrad": 32,
+    "rzones": 16,
+    "bands": 10,
+    "band_edges_deg": [
+      "0",
+      "10",
+      "30",
+      "50",
+      "70",
+      "90",
+      "110",
+      "130",
+      "150",
+      "170",
+      "180"
+    ],
+    "band_smooth": 0.04,
+    "pole_iso": true,
+    "R": "0.3",
+    "d": "0.1",
+    "chi_real": "10",
+    "chi_imag": "0.01",
+    "symbol_margin": "0.000001",
+    "interface_margin": "0.000001",
+    "source_lmax": 64,
+    "device": "gpu",
+    "cert_device": null,
+    "max_rounds": 4,
+    "optimizer_max_iters": 300,
+    "gap_tol": 1e-08,
+    "barrier_start": null,
+    "cert_backoff": [
+      0.0,
+      1e-12,
+      1e-11,
+      1e-10,
+      3e-10,
+      1e-09,
+      3e-09,
+      1e-08,
+      1e-07,
+      1e-06
+    ],
+    "stage_timeout": null,
+    "dry_plan": false
+  },
+  "geometry": {
+    "bands": 10,
+    "rzones": 16,
+    "weights": "diag",
+    "band_edges_over_pi": [
+      "0",
+      "1/18",
+      "1/6",
+      "5/18",
+      "7/18",
+      "1/2",
+      "11/18",
+      "13/18",
+      "5/6",
+      "17/18",
+      "1"
+    ],
+    "band_smooth_exact": "5764607523034235/144115188075855872",
+    "chi_decimals": [
+      "10.0",
+      "0.01"
+    ]
+  },
+  "threads": 1,
+  "input_sha256": "661b2d9a9cc4f034e122103e4bd6f301697a3f3b6ee7255a0db1c38aaa714dfd",
+  "source_sha256": {
+    "interface_cut_loop.py": "1efe84fd2c6766a13792e0d2d092077f74c9858322e4c01ba0323f33ad7d02c0",
+    "interface_cuts.py": "4d9a8ccb3ea93ab2b56a86431430d9040543cad239b5632b8c4b27b756572b94",
+    "zone_opt_with_interface_cuts.py": "ddb09f6bb4099f880c90614760090d43de28f3b3e6ebd01a196a9e84e0c9fcff",
+    "zone_opt.py": "c0ae524908a699b9da5f86c5ea36a2b5409b394eb2b2adafdaace80b12878622",
+    "zone_certify.py": "808006453ec31f84ff83e1a395e70c3ac17c8a96319a1fe2970e1ab11079de70",
+    "band_edge_args.py": "f459d72d800b6056aa4261190145df5cb57c043c840b123b71af0535416116b1"
+  }
+}

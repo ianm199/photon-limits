@@ -682,8 +682,10 @@ radiated power:
         **The cutting-plane repair works for the capped layout:** `interface_cut_loop.py` (Codex) at 16 cells,
         l_max 24 stops after 2 rounds and 24 cuts with no interface witness and exact E34; the point certifies
         **12.650528** on the finite model, 0.0003 above the uncut optimum (`runs/20261108T055143Z-x3d-loop-caps`). So at 16 cells the
-        capped multi-band class passes both known necessary conditions, 15% below the 4-band E34 point. Its
-        32–128-cell and l_max 48 rungs need re-running with the cuts.
+        capped multi-band class passes both known necessary conditions, 15% below the 4-band E34 point.
+        With cuts carried up the ladder (H100, `runs/20261108-H100-cut-caps-*`), every rung passes both conditions
+        and certifies 12.870512 / 12.936829 / **12.954534** at 32 / 64 / 128 cells (l_max 24; steps 0.220, 0.066,
+        0.018, Richardson about 12.960) and 13.055077 at l_max 48, 32 cells. The cuts cost under 0.0003 per rung.
         The 24-band loop stopped at its 3-round limit with 18 cuts and witnesses remaining (finite certificate
         11.951246, `runs/20261108T055146Z-x3d-loop-eq24`): not yet feasible.
       - **Best E34 point so far:** 24 equal bands (7.5°, EPS 0.03, tied end bands), l_max 48, certified

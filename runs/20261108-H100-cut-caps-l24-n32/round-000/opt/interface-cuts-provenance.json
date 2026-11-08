@@ -1,0 +1,17 @@
+{
+  "schema": "radial-interface-rayleigh-cuts-v1",
+  "cut_count": 24,
+  "interface_margin": "0.000001",
+  "files": [
+    {
+      "path": "/workspace/b/runs/20261108-H100-cut-caps-l24-n32/round-000/cuts-in.json",
+      "sha256": "9960ecf8ae0d122fd67f6aee45aca6f158caec8f954ad1521de4f6fe90cfd6ff"
+    }
+  ],
+  "optimizer_sha256": "c0ae524908a699b9da5f86c5ea36a2b5409b394eb2b2adafdaace80b12878622",
+  "adapter_sha256": "ddb09f6bb4099f880c90614760090d43de28f3b3e6ebd01a196a9e84e0c9fcff",
+  "helper_sha256": "4d9a8ccb3ea93ab2b56a86431430d9040543cad239b5632b8c4b27b756572b94",
+  "scope": "finite necessary cuts; not a full interface or continuum certificate",
+  "final_minimum_exact": "1083911984998518405637212663452546972600957473618754752594893/1083906062544145938697300493764780252397470021337333394177838284800",
+  "final_cuts_exactly_above_margin": true
+}
