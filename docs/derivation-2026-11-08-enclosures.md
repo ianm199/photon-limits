@@ -1,9 +1,20 @@
 # Computable continuum enclosures for the weighted complement
 
-8 November 2026. **This is an enclosure specification and a floating checker,
-not a continuum certificate.** The finite evidence makes a value below 17
-plausible. It does not yet make a sufficiently sharp, computable Schur lower
-bound plausible at the same level of confidence.
+8 November 2026, updated for the paper target. **No bound on the ball has yet
+been certified.** The acceptance bar is a fully enclosed value below **20.8**,
+the supplied comparison with the published eight-shell result in
+[arXiv:2008.08168](https://arxiv.org/abs/2008.08168). Below 18 is a secondary
+goal; 17 was only a planning number. The new
+[continuum driver](../research/3d/continuum_certify.py) implements rigorous
+scalar bounds, an Arb base-assembly path, and a coupling-tail Gram path.
+The obligation-2 round adds `--comparison`: a verified finite Schur pencil,
+an explicit positive square, and analytic projection/compact reserves covering
+the full complement. Stored-model tests pass, but do **not** prove continuum
+positivity. In particular, the implemented unweighted compact reserve has an
+analytic obstruction at the small auxiliary angular cutoffs. Arb paths have
+not been executed locally. The useful residual energy and joining all verified
+blocks to the end-to-end gate remain unfinished. The current results and pod
+commands at the end supersede the earlier build notes.
 
 The notation and equations (7)–(12) below refer to the
 [weighted-complement derivation](derivation-2026-11-07-weighted-complement.md).
@@ -80,12 +91,147 @@ gives a safe upper bound, potentially much worse.
 The final scalar test on the excited \(m=1\) block is
 
 \[
- \boxed{D_\infty\le d_S+\frac{\rho_w^2}{2\kappa_1}<17.}     \tag{E3}
+ \boxed{D_{\rm ball}\le d_S+\frac{\rho_w^2}{2\kappa_1}.} \tag{E3}
 \]
 
+Acceptance requires the right side to be strictly below 20.8.
 Here \(\rho_w\) encloses the norm of the full Schur residual. Other blocks
 need positive \(\kappa_m\), even when their sources vanish. The factor \(1/2\)
 counts the two equal signs of \(m=1\); add the vacuum one only in \(d_S\).
+
+## Single theorem for the certificate gate
+
+The following is the **entire sufficient theorem** behind `assemble_claim`.
+The sharp route currently has no successful numerical realization of all
+hypotheses. The implemented full-norm alternative also fails at this witness. The separate formulas
+below explain how to construct the constants; finite diagnostics are not
+substitutes for any hypothesis here.
+
+1. **Physical operator and geometry.** Work on the full vector space
+   \(L^2(B_R)^3\), with the outgoing vacuum dyadic Green operator including
+   its contact term, \(G=-N+K\), \(0\preceq N\preceq I\), and
+   \(\operatorname{Asym}G\succeq0\). Use the radiative tangential-source
+   normalization above and the passive susceptibility \(\chi=10+0.01i\).
+   The usual continuum dual identity applies to the admissible material
+   designs in this ball. All physical lengths, susceptibility, source, band
+   boundaries, and multiplier entries specify exact real numbers. Diagonal
+   local-frame, axisymmetric multipliers make the negative-m blocks
+   unitarily equivalent to positive-m blocks and excite only \(m=\pm1\).
+2. **Base and solve.** An orthonormal embedding \(\Phi_m\) defines the
+   finite base, \(A_m=\Phi_m^*Q\Phi_m\), \(B_m=\Phi_m^*Q R_E\).
+   Interval analytic integration encloses every entry of \(A_m,r_{S,m}\),
+   including the source orders which fold into the base through band
+   multiplication. Residual-checked Cholesky witnesses prove \(A_m\succ0\)
+   for every base block. The quadratic certificate gives
+   \(d_S\ge1+\tfrac12 r_{S,1}^*A_1^{-1}r_{S,1}\).
+   For an approximate solution \(x\), let
+   \(e=r-Q\Phi_1 x\), \(e_S=\Phi_1^*e\), \(e_E=R_Ee\), and enclose
+   \(E_S\ge e_S^*A_1^{-1}e_S\).
+3. **Weight, compact reserve, and continuum comparison.** The continuous
+   piecewise-linear \(\tau>0\), constant on the origin zone, and \(b\ge0\)
+   give the exact comparison identity in obligation 2. The fixed cellwise
+   tensor weight obeys \(0<w_*I\preceq M_w\preceq M_{F_\tau}\), verified
+   separately on both sides of every multiplier interface. Enclose
+   \(\epsilon_H,\epsilon_K\) on all angular orders and all radial
+   functions by (E8)–(E12), and hence a weighted reserve \(z_w\) by (E4)
+   or a sharper proved weighted bound. The implemented projected-column
+   alternative is specified in (E25)–(E32) below; it requires a nested auxiliary
+   space, an enclosed inverse-weight Gram, a contraction witness for the square
+   columns, and the augmented Cholesky inequality (E27). For the unprojected
+   alternative, for each required m, explicitly
+   represent the **continuum columns**, project them off \(S\), and enclose
+   (E2). A finite residual-checked generalized spectral witness must prove
+   \[
+   R_E(P_0+Z_F)R_E-(1+t_c)\widetilde U_m\widetilde U_m^*
+      \succeq-\eta_{T,m}W_0,\qquad t_c>0.
+   \]
+   This is a finite calculation with continuum column integrals. It is not
+   a generalized eigenvalue calculation of a finite radial compression of
+   \(\Sigma\). All omitted positive terms may be discarded.
+4. **Directional coupling.** In the projected alternative use the exact
+   \(U=R_EQ\Phi A^{-1/2}\) and \(\widetilde U=E B_F^*A^{-1/2}\).
+   The square root is not numerically trusted: the augmented inequality
+   handles its finite part, and a verified dominating factor bounds the
+   omitted part by (E31). In the unprojected alternative a verified factor witness
+   \(A_m\succeq(1-\epsilon_{A,m})L_mL_m^*\), \(\epsilon_{A,m}<1\),
+   defines \(\Psi_m=\Phi_mL_m^{-*}/\sqrt{1-\epsilon_{A,m}}\) and
+   \(U_m=R_EQ\Psi_m\). Thus
+   \(B_m^*A_m^{-1}B_m\preceq U_mU_m^*\).
+   Use the exact analytic columns (E13) and a verified scaled Parseval
+   Gram (E15), with any additional column-approximation errors included in
+   (E16), to prove
+   \(\|W_0^{-1/2}(U_m-\widetilde U_m)\|\le\delta_m\).
+   All quantities, including factor-inverse residuals, are enclosed.
+5. **Positivity on the full ball.** For every represented m,
+   \[
+   \kappa_m=1-\eta_{T,m}-z_w-(1+t_c^{-1})\delta_m^2>0.
+   \]
+   In the projected alternative replace this expression by (E32), including
+   its projection and positive-square reserves. For every \(|m|>\max(J,J_X,L)\), finite-rank columns vanish by
+   axisymmetry; prove the uniform bound \(1-z_w>0\), or the sharper uniform
+   `uniform_m_tail_kappa` in (E29). Check the finitely
+   many intervening blocks too, even when their source is zero. It follows
+   that \(\Sigma_m=C_m-B_m^*A_m^{-1}B_m\succeq\kappa_mW_0\).
+6. **Residual, including all tails.** Enclose the continuum energy of an
+   explicitly defined approximation \(\widetilde e_E\) using (E2),
+   \(E_w\ge\|W_0^{-1/2}\widetilde e_E\|^2\), and a full-space error
+   \(\varepsilon_e\ge\|e_E-\widetilde e_E\|\). The latter includes the
+   source tail (E21), the contracted Parseval band tail or proved (E24),
+   radial output errors, and integration errors. Enclose
+   \(\gamma_B\ge\|W_0^{-1/2}B_1^*A_1^{-1/2}\|\), for example by
+   \(\|W_0^{-1/2}\widetilde U_1\|+\delta_1\), and set
+   \[
+   \rho_w=\sqrt{E_w}+\varepsilon_e/\sqrt{w_*}
+                      +\gamma_B\sqrt{E_S}.
+   \]
+   Then \(\rho_w\ge\|W_0^{-1/2}(e_E-B_1^*A_1^{-1}e_S)\|\).
+   The general sharp-band tail proved here is **\(O(J^{-1/2})\) in norm,
+   \(O(J^{-1})\) in squared norm**, not geometric or \(J^{-2}\).
+7. **Arithmetic.** Every bound above has an outward-rounded enclosure.
+   Floating Cholesky factors, inverses and eigenvalue candidates are only
+   witnesses; their residuals and input errors must be checked. The
+   floating verifier's arithmetic/range prerequisites must pass on the
+   actual CPU/GPU. Arb ball arithmetic and analytic series remainders
+   cover physical assembly. High-precision unverified `mpmath` quadrature,
+   convergence differences, and externally asserted “verified” flags do
+   not meet this hypothesis.
+
+Under these hypotheses the block inverse identity and weak duality prove
+(E3), with the upper endpoints in the numerator and the positive lower
+endpoint of \(\kappa_1\) in the denominator. Report the resulting value even
+if it exceeds the target; acceptance additionally requires it to be less
+than 20.8. A finite model's dual value alone proves none of these omitted
+continuum hypotheses. The implementation never accepts a CLI-supplied
+`kappa`, `delta`, residual energy, or `verified` flag.
+
+**Implemented full-norm alternative to hypotheses 3–6.** The same conclusion
+holds with the same physical/weight/base/arithmetic assumptions if
+\[
+ q_*\ge\|Q\|,\quad z_*\ge\|Z\|,\quad
+ \kappa_m=1-z_*/w_*-q_*^2/(\mu_m w_*)>0,
+ \quad \mu_m\le\lambda_{\min}(A_m),
+\]
+and \(1-z_*/w_*>0\) for \(|m|>L\). Here
+\(q_*=\beta+\|\mathcal L\|(|\chi^{-1}|+1+\mathcal K)\) and
+\(z_*=3A_a(2A_a)+(2A_a)^2+v_*\mathcal K\) are valid choices.
+These control every radial and angular omission without a projection; they
+include the entire compact operator as the radial reserve. For the source,
+\(r_*=(3+\|\mathcal L\|)\,e_{\rm src}(0)/\sqrt2\) bounds the excited
+block's entire right-hand side: in this normalization \(\|f\|=3\|E\|\).
+Set \(x=0\), \(\widetilde e_E=0\), \(E_S\ge r_S^*A^{-1}r_S\) from the
+verified quadratic solve, and
+\[
+ \rho_w=r_*/\sqrt{w_*}
+              +q_*\sqrt{E_S/(\mu_1 w_*)}.
+\]
+Multiplication is bounded in full space by its exact essential supremum, so
+all source and band tails are included; no uncomputed tail is set to zero.
+This deliberately loses all residual cancellation. The driver's general
+gate additionally requires a verified scaled-tail Gram even on this branch.
+At the specified witness this alternative already fails before coupling:
+\(1-z_*/w_*<-791.11\). It supplies a rigorous but useless bound, not a
+claim that the operator has a negative direction. A useful certificate
+requires the sharper Gram construction above.
 
 ## Obligation 2: all omitted radial functions, angular orders, and interfaces
 
@@ -407,7 +553,7 @@ the allocated delta, does falsify that particular approximation.
 For a decisive weight-route falsifier, refine the same analytic base and
 weight, and compute \(\kappa_f=\lambda_{\min}(\Sigma_f,W_f)\) and
 \(\Delta_{w,f}=s_f^*W_f^{-1}s_f/(2\kappa_f)\). If a verified finite
-\(\Delta_{w,f}\ge17-d_S\), the corresponding best-scalar multiplication-
+\(\Delta_{w,f}\ge20.8-d_S\), the corresponding best-scalar multiplication-
 weight route cannot close. Both the inverse-weight energy and the loss
 from \(1/\kappa\) can only get worse in the full complement. This conclusion
 requires the same base, exact compressions, and the same fixed weight.
@@ -553,8 +699,8 @@ for its band tails twice.
 piecewise Gram, contracted Parseval tail, source tail, and base solve
 residual are the cheapest continuum ingredients. They are realistic
 tonight, including interval integration if the radial kernels are ready.
-A verified finite residual-weighted correction already above \(17-d_S\)
-rejects the fixed-weight route. A finite exact dual value above 17, or a
+A verified finite residual-weighted correction already above \(20.8-d_S\)
+rejects the fixed-weight route. A finite exact dual value above 20.8, or a
 negative finite direction of \(Q\), rejects the multiplier itself. A
 failure of the fitted \(h^2\) extrapolation alone rejects the prediction,
 not either operator theorem.
@@ -612,31 +758,35 @@ allowance; otherwise the budget hides roughly 0.018. Transfer of this
 increment to 64 cells is a prediction, not a bound.
 
 Let \(f_w\) denote weighted/exact correction looseness on the target model.
-The measured scalar-tau value is 9.5479 on the 64-to-128-cell, order-24
-split. The tensor value on the target is presently unknown. The table
-uses \(f_w=9.55\) as a stress test and \(f_w=5\) as an explicit tensor
-acceptance scenario, not as a measured tensor prediction.
+The latest supplied 32-to-64-cell, order-24 measurements are **9.47 for
+the fitted tensor weight**, **about 10.8 for scalar tau**, with
+\(\theta_{\rm rel}\simeq0.62\). Transfer of those numbers to the target
+64-cell, order-128 base is still a prediction. In particular, theta_rel
+is a finite relative-coupling measurement, not a proved continuum kappa.
 
 A concurrent [32-to-64-cell tensor trace](../runs/20261107T230915Z-x3d-tensor-n64-l24-b/trace.jsonl)
 became available during this task. At order 24 and backoff 2e-6 it reports
 \(F_{\rm seed}\) looseness 9.5764 and \(F_{\rm fit}\) looseness 9.4739,
 with corrections 0.48451 and 0.47932. These are a different base and a
 weight on the fine cells; they do not establish the 64-cell target value.
-They also do not support treating the fivefold tensor scenario as measured.
+The driver's default knots are the rounded **seed**, not the fitted witness.
+Use `--tau-file` and its matching pre-backoff `--b` to test a saved fit; the
+number 9.47 and `c0=0.002` do not specify those knots or prove positivity.
 
-| Contribution in D units | Evidence / assumption | Scalar stress test | Tensor scenario |
+| Contribution in D units | Evidence / assumption | Tensor, f_w=9.47 | Scalar, f_w=10.8 |
 |---|---|---:|---:|
 | Requested provisional base | Rounded 64-cell order-24 float | 16.4560 | 16.4560 |
 | Transfer base from order 24 to 128 | 32-cell measured increment, transferred heuristically | 0.0176 | 0.0176 |
-| Remaining radial correction | (16.504 − 16.456) times f_w | 0.4584 | 0.2400 |
-| Angular complement beyond 128 | Exact-value estimate 0.002 times f_w | 0.0191 | 0.0100 |
-| Subtotal before enclosure loss | Radial/angular cross effects are still unmeasured | **16.9511** | **16.7236** |
-| Loss of 10% of finite kappa | Multiply the joint correction by 1/0.9 | 0.0531 | 0.0278 |
-| 2% increase in residual norm | Then multiply correction by 1.02² | 0.0214 | 0.0112 |
+| Remaining radial correction | (16.504 − 16.456) times f_w | 0.4546 | 0.5184 |
+| Angular complement beyond 128 | Exact-value estimate 0.002 times f_w | 0.0189 | 0.0216 |
+| Subtotal before enclosure loss | Radial/angular cross effects are still unmeasured | **16.9471** | **17.0136** |
+| Loss of 10% of finite kappa | Multiply the joint correction by 1/0.9 | 0.0526 | 0.0600 |
+| 2% increase in residual norm | Then multiply correction by 1.02² | 0.0213 | 0.0242 |
 | Base interval/rounding allowance | Planning reserve, not measured | 0.0010 | 0.0010 |
 | Source tail with M=96 | Formula (E21); w_* >= 0.002, kappa >= 0.1, residual norm <= 2, multiplier norm <= 3 | <0.000001 | <0.000001 |
-| Planned total | **Conditional, not a certified upper bound** | **17.0266** | **16.7636** |
-| Margin below 17 | | **−0.0266** | **0.2364** |
+| Planned total | **Conditional, not a certified upper bound** | **17.0220** | **17.0988** |
+| Margin below 20.8 | | **3.7780** | **3.7012** |
+| Margin below 18 | | **0.9780** | **0.9012** |
 
 The 10% kappa reserve must cover *together* the weighted compact tail
 \(z_w\), the coupling-tail penalty, finite Gram enclosure error, and
@@ -655,11 +805,20 @@ With those illustrative reserves the rough formula is
        \frac{1.02^2}{0.9}\,0.0500 f_w,
 \]
 
-requiring \(f_w<9.09\). If 16.456 actually becomes the verified order-128
-base value, remove the 0.0176 allowance; this raises the allowable
-looseness to about 9.39. Neither reading gives the measured scalar weight
-comfortable room. The tensor test needs to establish its own kappa and
-residual energy, especially on newly omitted angular directions.
+allowing **\(f_w<74.83\) for 20.8**, and **\(f_w<26.39\) for 18**.
+For example \(f_w=70\) gives 20.5206 in this planning formula.
+More usefully, fix \(f_w=9.47\) and replace 0.9 by the retained fraction
+\(r_\kappa=\kappa_{\rm continuum}/\kappa_{\rm finite}\). Then
+\[
+ D_{\rm plan}=16.4746+0.4926294/r_\kappa.
+\]
+It would suffice to retain about **11.4%** of the finite margin for 20.8,
+or **32.3%** for 18. Retaining 12% gives 20.5798; retaining 35% gives
+17.8821. Thus the new target can pay for considerable proved slack.
+It cannot pay for a nonpositive continuum kappa. The current completely
+unstructured compact-norm fallback gives \(C/W_0\ge-791.114\), before
+subtracting coupling. That bound is inconclusive; it demonstrates why a
+useful finite comparison Gram and radial remainder still matter.
 
 ## Checker, small-run evidence, and pod sequence
 
@@ -739,20 +898,593 @@ interval work on the compact-tail constants and the promising Gram blocks.
 All four obligations now have finite data plus explicit analytic remainder
 formulas. That is not a claim that all four will close tonight.
 
+## Build status: what is verified and what is still float
+
+[continuum_certify.py](../research/3d/continuum_certify.py) is a **partial,
+fail-closed build**. It imports the existing modules read-only, forces one
+numerical thread, disables bytecode, and prints JSONL. Ordinary runs write
+no files. The optional `--export-effective-lam` creates a new file exclusively
+and refuses to overwrite one. Missing enclosures or a nonpositive kappa give
+exit code 2, with no `D_ball_upper` or certified-value statement. Dry plans
+and self-tests give code 0 without asserting physical certification.
+
+**Assembly choice: python-flint/Arb, using analytic series integration.**
+This implements the full interval-assembly option, rather than an a-priori
+error estimate for the old quadrature. The regular Bessel series has a
+geometric bound on its first omitted term; the outgoing spherical Hankel
+function is a finite Laurent polynomial times an exponential with an explicit
+Taylor remainder. Integrate products exactly term by term, splitting the
+Green kernel at the diagonal. On a diagonal cell the ordered integral is
+\[
+ \int_a^b r^{h+2}\!\int_a^r s^{j+2}\,ds\,dr
+ =\frac{M_{h+j+5}(a,b)-a^{j+3}M_{h+2}(a,b)}{j+3},
+ \quad M_p(a,b)=\int_a^b r^p\,dr.
+\]
+At the origin omit the zero lower-end term before evaluating singular
+monomials. Include both orderings and the radial contact term. Products of
+series errors are retained. Angular component products are polynomials in
+cos(theta); Arb coefficient/moment matrices integrate each band, with exact
+pi-based endpoints. Radius, distance and susceptibility are exact decimal
+inputs. Binary64 multiplier and tau entries define exact witness numbers.
+See the official [Arb ball API](https://python-flint.readthedocs.io/en/latest/arb.html)
+and [complex matrix API](https://python-flint.readthedocs.io/en/latest/acb_mat.html).
+
+The result is a binary64 midpoint and an entrywise modulus radius. The
+additional analytic error in `Herm(Lambda U)` is bounded by
+\(|\widetilde\Lambda|E_U+E_\Lambda(|\widetilde U|+E_U)\), symmetrized,
+and added to `zone_certify`'s `eQ`, together with the beta error. The source
+right-hand side gets its own interval assembly and omitted-source folding
+error. Thus the old float quadrature is never silently treated as exact
+physical data. This path is implemented but **not run with Arb locally**:
+python-flint is absent, and the attempted install failed because network
+name resolution was unavailable. Its pod smoke test is mandatory before a
+large run; no target base interval value has been produced.
+
+| Obligation | Implemented verified arithmetic | Outstanding work for a useful bound |
+|---|---|---|
+| 1 | Arb Green/Bessel and polynomial angular assembly, physical source tail, existing Cholesky/quadratic witnesses and analytic `eQ` addition | Execute and validate Arb path, then enclose the target base; no timing or result yet |
+| 2 | `--comparison`: augmented Schur Cholesky witness, retained positive square, inverse-weight Gram, analytic HS projection residuals, Parseval column remainders, and analytic preflight falsifier | Execute the Arb path; obtain a positive reserve budget. Stored assembly verifies only its stored model. The older main diagnostic remains **A versus its base weight**, not Sigma |
+| 3 | Arb Parseval difference, residual-checked inverse factor, relative factor error and scaled-tail Gram spectral witness; projected comparison also includes radial column tails | Execute Arb path, sharpen its global-norm losses, and scale beyond the dense CPU reference |
+| 4 | Directed rational source tail; full-field residual fallback after an enclosed base solve, including all bands by multiplier norm | Cancellation-preserving continuum residual energy, its contracted band tails and output-integration errors |
+
+The delta path defines its columns as **exact analytic radial fields** in
+(E13), so there is no radial *projection* error in that definition. It does
+not claim to have computed their continuum Gram. A residual-checked floating
+inverse of L contributes a factor \((1-\eta_{\rm inv})^{-2}\) to both the
+relative factor error and the scaled-tail norm, and the latter also carries
+\((1-\epsilon_A)^{-1}\). This avoids treating a triangular solve as exact.
+
+Local directed-arithmetic results for the rounded seed, with physical
+decimals 0.3, 0.1, 10 and 0.01, are
+\[
+\begin{split}
+ w_*&=0.002078819335817411\quad\text{(exact binary64 lower witness)},\\
+ \mathcal K&\in[2.2547434860991853,\,2.2547434860991857],\\
+ e_{\rm src}(96)&\le3.7692448939030303\,10^{-10},\\
+ t_H(128)&\le0.010900183943062434,\qquad
+ t_K(128)\le0.1401029432350181,\\
+ z_*&\le1.646661779962448,\qquad
+ 1-z_*/w_*\ge-791.1139425591138.
+\end{split}
+\]
+Here source/tail intervals enclose the **analytic bounds**, not measured
+errors. K uses a Taylor polynomial, exact polynomial moments of the
+ball-overlap volume, and an explicit remainder; it is not a Gauss-rule
+convergence comparison. The effective multiplier's array hash is
+`7bf7e2d099c8cb68064c31a3442f28f18b093a7d4dd01e08e206a6614aaa6ac1`.
+The weight minimum is taken **after** rounding the individual weight cells
+down to binary64, so every later use refers to the same weight.
+
+The local self-test passed in **1.41 seconds after imports**. It checks
+rational transcendental enclosures, every missing-hypothesis refusal,
+nonpositive-kappa refusal, a synthetic complete theorem, finite Cholesky
+witnesses, exact rational checks of complex matrix-product error bounds,
+angular polynomial conventions against the existing implementation, and
+independent float cross-checks of the analytic source/K formulas. An analytic
+constants run took 1.71 seconds and correctly refused certification. Every
+local numerical invocation had a 27-second timeout and one thread. These
+tests do not validate the unavailable Arb implementation or the GPU path.
+
+The base near 16.47, exact correction near 0.05, fitted looseness 9.47,
+scalar looseness 10.8 and theta_rel 0.62 remain **finite floating evidence**.
+So do the transferred target budget, 10% kappa reserve and 2% residual
+reserve. No such number enters the certificate gate. The elementary
+full-norm alternative includes every omitted mode but fails positivity;
+no finite generalized eigenvalue is promoted into a continuum bound.
+
+## Pod commands in order, with timing estimates
+
+Run from the bounds directory, in an environment with NumPy/SciPy and the
+existing CUDA/CuPy stack for the GPU steps. The new dependency is
+**python-flint**, not mpmath. The following uses a new run directory and
+freezes the effective multiplier before invoking the original certifier,
+whose automatic backoff scale otherwise need not equal 1.9209.
+
+```sh
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+export PYTHONDONTWRITEBYTECODE=1
+enclosure_run=$(mktemp -d runs/continuum-20261108-XXXXXX)
+enclosure_lam=runs/20261106T221835Z-x3d-xfer-n64-to-n128-edge/lam-certified.npy
+
+python -m pip install python-flint
+timeout -k 1s 27s python -B research/3d/continuum_certify.py --selftest
+timeout -k 1s 27s python -B research/3d/continuum_certify.py --selftest-arb
+python -B research/3d/continuum_certify.py --lam "$enclosure_lam" \
+  --backoff 2e-6 --export-effective-lam "$enclosure_run/lam-effective.npy"
+
+RUN_DIR="$enclosure_run" python -B research/3d/zone_certify.py \
+  --device gpu --dry-plan --lmax 128 --nrad 64 --rzones 16
+python -B research/3d/continuum_certify.py --device gpu --dry-plan \
+  --lmax 128 --nrad 64 --source-lmax 160 --tail-lmax 256
+```
+
+Install: usually 1–3 minutes. Rational self-test: measured about 1.5 seconds
+locally after imports. Arb smoke: **unbenchmarked**, budget 5–25 seconds for
+the tiny fixture; a timeout or failed cross-check means stop and investigate,
+not increase dimensions. Dry plans and export: seconds. The local target
+dry plan reports **38.674 GB** for `zone_certify`, **48.388 GB** including
+the new driver's extra dense error-array allowance. Use an 80 GB GPU and
+ample host RAM; the plan describes device arrays, not total host storage.
+
+Next verify the actual GPU arithmetic, then obtain a stored-float target
+reference using exactly the exported multiplier:
+
+```sh
+RUN_DIR="$enclosure_run" python -B research/3d/zone_certify.py \
+  --device gpu --probe-gpu --lmax 128 --nrad 64 --rzones 16
+RUN_DIR="$enclosure_run" python -B research/3d/zone_certify.py \
+  --device gpu --stream --lmax 128 --nrad 64 --rzones 16 \
+  --source-lmax 160 --lam "$enclosure_run/lam-effective.npy" --backoff 0
+```
+
+Probe: budget 2–10 minutes, unmeasured on this build. Stored-float target:
+budget **30–90 minutes** including one-thread CPU assembly, an engineering
+estimate. The previous 32-cell order-128 run measured 193 seconds of GPU
+work per point and 1,244 seconds overall. Cubic scaling of the GPU portion
+alone predicts about 26 minutes at 64 cells; the structured implementation
+can change that estimate. This run still does **not** enclose physical
+Green/quadrature entries; it is a reference for the next stage.
+
+Profile one small interval block and its verified scaled-tail Gram, then
+increase only after inspecting the enclosure radii:
+
+```sh
+python -B research/3d/continuum_certify.py --lmax 2 --nrad 16 --m 1 \
+  --source-lmax 16 --tail-lmax 8 --lam "$enclosure_lam" --backoff 2e-6 \
+  > "$enclosure_run/arb-small.jsonl"
+python -B research/3d/continuum_certify.py --lmax 24 --nrad 64 --m 1 \
+  --source-lmax 96 --tail-lmax 128 --lam "$enclosure_lam" --backoff 2e-6 \
+  > "$enclosure_run/arb-delta-l24.jsonl"
+```
+
+Both commands currently end with code 2 because their continuum positivity
+test fails and they only request m=1. Small block: budget 1–3 minutes until
+measured. The order-24 CPU reference uses large dense matrices and verified
+factor/Gram products: budget **1–6 hours**, with at least 32 GB host RAM.
+This is a planning range, not a benchmark; stop after the small profile if
+the projected cost is unsuitable. It produces an enclosed delta, not an
+enclosed target kappa. Supply a fit's actual saved tau/b witnesses if using
+the fitted tensor weight; the defaults are the seed.
+
+Target **analytic base only**, after successful small Arb and GPU checks:
+
+```sh
+python -B research/3d/continuum_certify.py --device gpu --base-only \
+  --lmax 128 --nrad 64 --source-lmax 160 --tail-lmax 256 \
+  --lam "$enclosure_lam" --backoff 2e-6 \
+  > "$enclosure_run/arb-base-l128-n64.jsonl"
+```
+
+Budget **2–12 hours** for this unbenchmarked Arb reference plus GPU
+verification; profile a single `--m 1` block first to replace this very
+uncertain range with actual timings. Arb angular moment matrices and radial
+series are evaluated on one CPU thread. The existing GPU time does not
+predict that cost. This command reports an interval-enclosed base if it
+passes, then exits 2: `--base-only` is intentionally insufficient for a ball
+certificate. It is not a credible promise of an overnight full proof.
+
+**There is no demonstrated end-to-end certificate at this multiplier.**
+The update below implements a sufficient projected comparison and compact
+radial subtraction. Its coarse tail policy is falsified before large assembly;
+a sharper weighted reserve is still needed. Useful continuum residual
+integration and all-m verification also remain. The dense reference is not
+a GPU implementation of the continuum comparison.
+
+## Obligation-2 update: implemented projected comparison
+
+This specifies the projected alternative in hypotheses 3–5 of the single
+theorem above. It applies to sharp bands and the supplied smooth partition.
+Pole isotropy is reported, never silently imposed. Concavity in multiplier
+entries gives \(F_\tau(\sum_b\phi_bV_b)\ge\sum_b\phi_bF_\tau(V_b)\);
+concavity in tau validates cell endpoint minima. For smooth bands use
+\(w=\sum_b\phi_b w_b\), separately in each physical component. No empirical
+root-exponential estimate enters the proof.
+
+Let F contain the base S, have angular cutoff J, and use n_f radial cells
+aligned to all zone faces. P and E embed S and \(F\ominus S\) orthonormally.
+Volume ratios and the Householder complement use enclosed rational square
+roots. Hats below are specified operators supported in F. In particular
+\(\widehat H,\widehat K\) are exact binary64 midpoint operators, with all
+differences from physical operators charged to epsilon_H/K. Set
+\(a_F=FaF,\ N_F=FNF,\ V_F=FVF,\ C_F=F(V+\tau)/(2a)F\), and
+\[
+ \widehat Z=\tfrac12(\widehat H a_F-a_F\widehat H)
+ +a_FN_F\widehat H-\widehat H N_Fa_F+\widehat H^2
+ +\operatorname{Herm}(V_F\widehat K).                         \tag{E25}
+\]
+
+**Explicit P0.** Choose q exact binary64 input columns Y in F and prove
+\(YY^*\preceq I\) by a shifted Cholesky witness on \(Y^*Y\). Then
+\(P_0=X^*YY^*X\preceq X^*X\), with projected column approximation
+\(D_X=N_Fa_FY-C_FY\). Selection is untrusted: coercivity mode grows Y along
+\(X_FEv\) for worst generalized comparison directions v, with two
+orthogonalization passes; oracle mode maps residual-ranked Schur directions.
+Both recheck contraction after scaling. The --p0-dir option saves actual
+complex128 inputs in new files; JSON records shape, contraction and SHA-256.
+There are q columns per selected m. The exact physical columns are X* applied
+to these inputs, not rounded outputs assumed to be exact continuum functions.
+
+Also retain three positive columns per represented l≥1:
+\(\sqrt{\eta_l}a\zeta_l,\sqrt{bk^3}u_l^M,\sqrt{bk^3}u_l^N\), where
+\[
+ \eta_l=\frac{l(l+1)}{(2l+1)^2},\qquad
+ \zeta_l(r)=\frac{(l+1,\sqrt{l(l+1)})^Tr^{l-1}}
+                  {\sqrt{l+1}R^{l+1/2}},\qquad
+ N_l-N_l^2=\eta_l\zeta_l\zeta_l^*.
+\]
+D concatenates their projections and D_X. Exact norms are power moments or
+regular-Bessel products; Parseval gives omitted energy. Drop all remaining
+positive columns without penalty.
+
+**Finite metric and witness.** The conservative Gram is
+\[
+ \Gamma=E^*W_0^{-1}E\preceq
+ \overline\Gamma=E^*F M_{\sum_b\phi_b/w_b}FE,\qquad
+ G_e=\overline\Gamma^{-1}.                                  \tag{E26}
+\]
+Dropping the nonnegative constraint term in (E2), then scalar Jensen, proves
+this inequality. Thus \(E G_e E^*\preceq W_0\). Using \(E^*WE\) instead
+would not justify this extension. The inverse is enclosed by a multiplication
+residual and \(\overline\Gamma\succeq w_{\max}^{-1}I\).
+
+Put \(A=P^*QP,\ B_F=P^*QE,\ D_E=E^*D\), choose 0<s<1 and t>0, and prove
+\[
+ \begin{pmatrix}
+ A&\sqrt{1+t}B_F\\
+ \sqrt{1+t}B_F^*&G_e+E^*\widehat ZE+(1-s)D_ED_E^*-\kappa_0G_e
+ \end{pmatrix}\succ0.                                      \tag{E27}
+\]
+Physical entry radii, products, embeddings and inverse errors contribute a
+spectral error radius. The existing shifted Cholesky verifier proves midpoint
+positivity beyond that radius. Eigensolvers only propose directions and
+kappa_0. A separate augmented witness encloses the actual finite kappa_F.
+A Rayleigh witness also gives an upper bound: the reported finite obstruction
+can reject these chosen columns even when a lower witness is loose. It does
+not reject every P0 or the physical multiplier.
+
+**Compact angular and radial tails.** Approximate a and 1/a on each tau zone
+by degree-p binomial polynomials. For exponent alpha=±1/2, midpoint c and
+relative radius q<1, a uniform remainder is
+\(c^\alpha|{\alpha\choose p+1}|q^{p+1}/(1-q)\).
+Evaluate it outward and integrate polynomials with Arb. With
+\(H_p=[N,a_p]\), \(\|a-a_p\|\le\epsilon_a\), the exact HS norm is
+\[
+ h_{p,l}^2=2l(l+1)\int_{0<s<r<R}
+ r^{-2l-2}s^{2l}|a_p(s)-a_p(r)|^2\,ds\,dr .
+\]
+Split at every zone and r=s, using polynomial/logarithmic moments; the
+origin-zone diagonal is zero. Polynomial jumps are permitted:
+\(\|H-H_p\|\le2\epsilon_a\) handles them. With midpoint error e_l and
+captured Frobenius lower bound c_l, use
+\[
+ \epsilon_H=\max\left(t_H(J),\max_{l\le J}
+ [\sqrt{\overline h_{p,l}^{\,2}-\underline c_l^2}
+                              +2\epsilon_a+e_l]\right).
+\]
+For K use
+\[
+ R_K^2=\overline{\mathcal K^2}
+       -\sum_{l=1}^J(2l+1)\underline{\|F_lK_lF_l\|_F}^{\,2},
+ \quad\epsilon_K=\sqrt{R_K^2/3}+e_K,\quad
+ t_K=\sqrt{R_K^2/(2J+3)}.                                   \tag{E28}
+\]
+Every l≥1 has multiplicity at least three and K_0=0. The error e_K bounds
+each retained midpoint block. These HS residuals cover **every** omitted
+radial function, including arbitrarily high radial frequencies, and all
+angular orders. No h² convergence assumption enters. Negative verified norm
+remainders cause refusal rather than silent clipping.
+
+Use z_comp from (E4) with H-hat. For |m|>J the base and retained columns
+vanish, leaving
+\[
+ \kappa_{\rm tail}=1-[3A_a t_H+t_H^2+v_*t_K]/w_* .           \tag{E29}
+\]
+Sharp interfaces remain bounded multiplications: no multiplier is
+differentiated and no surface term is discarded.
+
+**Complete column tails.** For inputs Y in F use scaled Parseval Grams
+\(e_T(Y)^2\ge\lambda_{\max}Y^*[FT^*TF-T_F^*T_F]Y\).
+They cover omitted angular and radial directions simultaneously. First Gram
+terms are F tau F for a; \(N_F-D_{\zeta,F}D_{\zeta,F}^*\) for N;
+\(F\sum_b\phi_b|V_b|^2F\) for V or V*; and
+\[
+ \tfrac14 F[\textstyle\sum_b\phi_b|V_b|^2/\tau+V+V^*+\tau]F
+\]
+for \(C=(V+\tau)/(2a)\). For D_0 use \(F\sum_b\phi_bD_{0,b}^2F\).
+Band-square terms are Jensen upper bounds for smooth bands. Aligned radial
+cells make averages and angular matrices separable; 1/tau uses an exact
+logarithmic primitive. Smooth angular moments use Arb integration on
+[eta,1−eta], split at 1/2. The omitted strips cost at most
+\(4\epsilon\eta\exp[-1/\eta+1/(1-\eta)]\) per raw cos(theta) moment.
+This controls flat endpoints; see the
+[acb.integral API](https://python-flint.readthedocs.io/en/latest/acb.html).
+
+The projection and positive-square reserves are
+\[
+\begin{split}
+ z_{\rm proj}&=[e_a(\widehat H)+2e_a(N_F\widehat H)
+                    +2A_a e_N(\widehat H)+e_V(\widehat K)]/w_*,\\
+ e_X&=e_a(Y)+e_N(a_FY)+e_C(Y),\\
+ z_{\rm sq}&=(s^{-1}-1)(e_X^2+e_{\rm extra}^2)/w_* .         \tag{E30}
+\end{split}
+\]
+Here e_extra² sums the other positive-column tails. Expand products before
+projection, then apply Young's inequality to concatenated columns.
+In particular the unprojected parts of NaY and aN H-hat cannot be dropped.
+
+**Coupling.** Verify an inverse-factor candidate Z_A using
+\(d_A\ge\|I-Z_AAZ_A^*\|<1\). An exact binary64
+\(c\ge(1-d_A)^{-1/2}\) defines \(Y_A=PZ_A^*c\), with
+\(A^{-1}\preceq c^2Z_A^*Z_A\). Bound \(\|(I-F)QY_A\|\) by
+\[
+\begin{split}
+q_A={}&e_{D_0}(Y_A)+e_{\rm rad}(Y_A)\\
+ &+\tfrac12[e_V(N_FY_A)+v_*e_N(Y_A)
+       +e_N(V_F^*Y_A)+e_{V^*}(Y_A)\\
+ &\qquad+e_V(\widehat K Y_A)+v_*\epsilon_K\|Y_A\|
+       +\epsilon_K\|V_F^*Y_A\|+\mathcal K e_{V^*}(Y_A)],\\
+ \delta&=q_A/\sqrt{w_*},\qquad
+ z_{\rm coup}=(1+t^{-1})\delta^2.                            \tag{E31}
+\end{split}
+\]
+Radiation-column tails are orthogonal across l and sector. Contract their
+diagonal tail-energy matrix with \(D_{{\rm rad},F}^*Y_A\) to bound e_rad².
+Empty bases, L<|m|≤J, have delta=0. There are as many coupling columns as
+base degrees of freedom, independently of q.
+
+The result is
+\[
+ \boxed{\Sigma_m\succeq\kappa_mW_{0,m},\quad
+ \kappa_m=\min(1,\kappa_0)-z_{\rm comp}-z_{\rm proj}
+                                  -z_{\rm sq}-z_{\rm coup}.} \tag{E32}
+\]
+(E27) gives a supported comparison in G_e; (E26) extends it to W_0.
+The four reserves cover all discarded products and tails. Taking the minimum
+over m=0,…,J and (E29) proves the full-complement statement. The --all-m
+option aggregates it; positivity certifies obligation 2, **not** D_ball.
+Stored assembly always refuses the continuum conclusion. The Arb path awaits
+execution and independent numerical validation on the pod.
+
+## Current tests and revised budget
+
+All local commands used one numerical thread and a 175-second timeout.
+The expanded arithmetic self-test passed in 0.93 seconds. The L=8, 16→32
+smoke passed in 4.99 seconds (seed tau, backoff 2e-6): kappa_F is about
+[0.7490447,0.7497955], and q=128 gives kappa_0≥0.5378881 **before tails**,
+or 0.717 kappa_F. With q=24 or 64 the comparison is negative.
+
+The fixed-fine-grid L=8 test with fitted tau, c0=.002 and backoff zero
+completed in 75.22 seconds. These are arithmetic enclosures on stored finite
+operators; the source-specific oracle remains float. Lower bounds below
+are rounded downward.
+
+| Base → fine | kappa_F interval, rounded outward | Oracle rank for 2× | kappa_0, q=64 | q=128 | q=192 | q=256 |
+|---|---|---|---|---|---|---|
+| 16 → 64 | [0.46135,0.46184] | 112 | −1.03693 | 0.27894 | 0.39739 | 0.39773 |
+| 32 → 64 | [0.87637,0.87726] | 45 | −0.20693 | 0.39222 | 0.65356 | 0.79611 |
+
+The first tested rank reaching half kappa_F was 128 and 192 respectively.
+Oracle improvement therefore does **not** establish shrinking rank for
+uniform coercivity. At the 32-cell base the verified q=128 upper bound is
+0.392622, below half the verified kappa_F lower bound. At q=192 the reserve
+budget is about 0.215; q=256 leaves about 0.357. A clustered case in a separate
+test caused LAPACK subset solvers to reject; candidate generation now falls
+back to a full decomposition. Acceptance still requires the same witnesses.
+
+There is a stronger analytic obstruction. The chosen epsilon_H is at least
+t_H(J), so this compact reserve necessarily spends at least
+\[
+ z_{\rm compulsory}=[3A_at_H(J)+t_H(J)^2]/w_* .              \tag{E33}
+\]
+This lower-bounds the **chosen reserve formula**, not the physical commutator.
+If it exceeds one, (E32) cannot be positive even with perfect arithmetic,
+arbitrary q and zero other errors. The analytic preflight checks this before
+assembly. Arb runs stop in that case; --evaluate-failing-reserve overrides
+the stop for auditing a nonpositive bound.
+
+Directed-arithmetic preflights at 64 base/128 auxiliary radial cells give:
+
+| Tau / backoff | J | Compulsory compact reserve (rounded down) |
+|---|---|---|
+| Seed / 2e-6 | 24 | 29.73098 |
+| Fit .002 / 0 | 24 | 25.50490 |
+| Fit .002 / 2e-6 | 24 | 25.48176 |
+| Fit .002 / 2e-6 | 128 | 4.74255 |
+| Fit .002 / 2e-6 | 4096 | 0.14803 |
+
+The last row evaluates scalar formulas, not a J=4096 matrix. Even there the
+other reserves are unpaid. Dense enlargement to that cutoff is impractical.
+Increasing P0 rank or radial resolution alone cannot repair this policy.
+The needed improvement is an enclosed **weighted negative-part bound on the
+compact remainder**, retaining radial and polarization directions instead
+of dividing a global norm by w_min. Smooth pole-isotropic bands can reduce
+multiplication tails but do not themselves remove this commutator loss.
+
+The revised *conditional* budget from the user's L24, 64→128 data is:
+
+| Term | Planning value | Status |
+|---|---|---|
+| Base plus previous bookkeeping | 16.4746 | Interval base still needed |
+| Exact Schur correction | 0.05 | Float estimate transferred between models |
+| Tensor looseness f_w | 5.25 | User's backoff-zero finite measurement |
+| Residual-specific oracle target | 2 | Not a proved q-column coercivity result |
+| kappa / kappa_F | 0.5 | Desired, not achieved |
+| Residual norm inflation | 1.02 | Allowance, not enclosed |
+| Correction, f_w=5.25 | 0.54621 | 0.05 × 5.25 × 1.02² / 0.5 |
+| Total, f_w=5.25 | **17.02081** | Conditional; margin to 20.8 is 3.77919 |
+| Total, f_w=2 | **16.68268** | Conditional |
+
+At kappa_F≈0.7–0.8 the requested kappa is 0.35–0.40. All four reserves must
+fit below kappa_0 minus that target. These measurements, backoff 2e-6 and a
+future smooth reoptimized multiplier are not one instance. The current
+proved budget fails positivity; no certified total is available.
+
+
+## Pod commands and cost
+
+Run from the repository root, in a pod Python environment with NumPy, SciPy
+and python-flint. Keep one numerical thread. Only the two owned files were
+changed; zone_certify.py, schur_probe.py and enclosure_check.py were imported
+read-only. The comparison is a dense **CPU reference**, even though the
+separate finite-base certifier supports the GPU.
+
+```sh
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+export PYTHONDONTWRITEBYTECODE=1
+ob2_lam=runs/20261106T221835Z-x3d-xfer-n64-to-n128-edge/lam-certified.npy
+ob2_run="runs/$(date -u +%Y%m%dT%H%M%SZ)-obligation2"
+mkdir "$ob2_run"
+python -m pip install python-flint
+python -B research/3d/continuum_certify.py --selftest
+python -B research/3d/continuum_certify.py --selftest-arb
+python -B research/3d/continuum_certify.py --selftest-arb --comparison --band-smooth .05
+```
+
+The arithmetic self-test takes about a second locally. Budget 1–5 minutes
+for each unbenchmarked Arb cross-check. They exercise independent radial
+Green/static formulas, angular conventions, static positive-column identity
+and polynomial commutator norms. Passing cross-checks does not replace the
+interval proof. First run the inexpensive finite smoke:
+
+```sh
+python -B research/3d/continuum_certify.py --comparison \
+  --lmax 8 --nrad 16 --aux-nrad 32 --m 1 \
+  --p0-rank 0 24 64 128 --lam "$ob2_lam" --backoff 2e-6 \
+  > "$ob2_run/smoke.jsonl"
+```
+
+Measured local time: 4.99 seconds. Next run the **analytic preflight**:
+
+```sh
+python -B research/3d/continuum_certify.py --comparison --analytic-only \
+  --lmax 24 --nrad 64 --aux-nrad 128 --aux-lmax 24 --source-lmax 32 \
+  --lam "$ob2_lam" --backoff 2e-6 --tau-fit .002 \
+  > "$ob2_run/preflight.jsonl"
+```
+
+This takes about 1–3 seconds, requires no dense matrices, and intentionally
+exits 2. It currently proves the compact reserve cannot close. **Do not
+launch a large Arb comparison to try to overcome that obstruction.**
+
+The finite falsifiers remain useful. First, a smaller pod case:
+
+```sh
+python -B research/3d/continuum_certify.py --comparison \
+  --lmax 24 --nrad 32 --aux-nrad 64 --source-lmax 32 --m 1 \
+  --p0-rank 0 24 64 128 192 256 --p0-batch 16 \
+  --lam "$ob2_lam" --backoff 0 --tau-fit .002 \
+  --p0-dir "$ob2_run/p0-n32" > "$ob2_run/finite-n32-n64.jsonl"
+```
+
+Then hold the fine model fixed and test the requested base refinement:
+
+```sh
+python -B research/3d/continuum_certify.py --comparison --dry-plan \
+  --lmax 24 --nrad 64 --aux-nrad 128 --source-lmax 32
+python -B research/3d/continuum_certify.py --comparison \
+  --lmax 24 --nrad 64 --aux-nrad 128 --base-ladder 32 64 \
+  --source-lmax 32 --m 1 --p0-rank 0 24 64 128 192 256 --p0-batch 16 \
+  --lam "$ob2_lam" --backoff 0 --tau-fit .002 \
+  --p0-dir "$ob2_run/p0-fixed128" > "$ob2_run/finite-fixed128.jsonl"
+```
+
+Use a fresh output directory and repeat with backoff 2e-6 for the intended
+paper instance. The first zero-backoff run is for comparison with tonight's
+measurements. The fitter and selection algorithm need not reproduce
+schur_probe's exact witness, so compare the reported tau, b and array hashes.
+
+| Pod job, one CPU thread | Dense auxiliary dimension for m=1 | Suggested RAM | Predicted time |
+|---|---|---|---|
+| L24, 32→64, stored, one base | 4,608 | 32 GB | 10–40 minutes |
+| L24, 64→128, stored, one base | 9,216 | 64 GB | 1–4 hours |
+| L24, fixed fine128, bases32/64 | 9,216 | 64 GB | 2–8 hours |
+| L24, 64→128, Arb, one m, forced audit | 9,216 | 128 GB | 8–36 hours, very uncertain |
+
+These extrapolate the local dense tests; none is a target measurement.
+The dry plan estimates about 46.6 GB for stored assembly and 73.8 GB for Arb.
+Changing the batch size changes selected columns; all accepted witnesses are
+rechecked. The new reference is not an efficient overnight all-m certifier.
+
+For a **small audit** of the physical comparison path, after Arb self-tests:
+
+```sh
+python -B research/3d/continuum_certify.py --comparison --comparison-assembly arb \
+  --evaluate-failing-reserve --lmax 2 --nrad 16 --aux-nrad 32 \
+  --m 0 1 2 --p0-rank 0 4 --lam "$ob2_lam" --backoff 2e-6 \
+  > "$ob2_run/arb-small-nonpositive.jsonl"
+```
+
+Budget 1–10 minutes, unbenchmarked. This is expected to report a nonpositive
+bound. Do not interpret its exit 0 as a successful certificate: inspect
+obligation2_certified and the separate reserve fields. Arb will be refused
+if any arithmetic prerequisite, enclosure, or spectral witness fails.
+
+For the future smooth pole-isotropic multiplier, pass its new --lam path,
+the exact --band-smooth EPS used in optimization, and the corresponding
+backoff. Repeat the preflight first. The same construction supports that
+class, without extrapolating the observed pole-tail decay. Once a sharper
+reserve passes, the target Arb command is:
+
+```sh
+python -B research/3d/continuum_certify.py --comparison --comparison-assembly arb \
+  --lmax 24 --nrad 64 --aux-nrad 128 --source-lmax 32 \
+  --m 1 --p0-rank 0 24 64 128 192 256 --p0-batch 16 \
+  --lam "$ob2_lam" --backoff 2e-6 --tau-fit .002 \
+  > "$ob2_run/arb-target.jsonl"
+```
+
+At the current witness it exits before assembly. Replace --m 1 by --all-m
+only after selected blocks and the uniform m-tail pass. A base with L=128
+requires F to include it; the L24 commands are falsifiers, not a proof for
+the L128 base. The existing structured GPU finite-base run is independent;
+its arithmetic success supplies neither these continuum reserves nor the
+physical entry errors. Its --device gpu --dry-plan remains in zone_certify.
+
 ## Closing assessment
 
-**Weakest link: obligation 2's useful continuum weighted Schur margin,
-with obligation 3's scaled column tails a close second.** Interfaces are
-covered by the operator identity; the outstanding issue is sharpness and
-cost, not an omitted interface assumption. The crude available tail bounds
-can consume the entire margin, and the tensor weight has not yet been
-tested on the target complement. Obligation 4 is comparatively tractable
-because only one residual field is excited.
+**Verified locally:** directed analytic constants and the preflight
+obstruction; stored-matrix Schur lower/upper witnesses; the P0 contraction
+and finite comparison inequalities; nested subspaces; sharp/smooth finite
+branches, m=0 and source-free blocks, an empty base at m>L, and witness-file
+output. The smooth branch smoke took 1.87 seconds. The L=4, 64→128 check
+completed in 32.15 seconds: kappa_F is in [0.99870,0.99971], q=64 gives
+kappa_0≥0.7758654 before tails, and q=24 is insufficient. On the same L4
+fine128 grid the oracle rank actually grows from 20 at base32 to 54 at
+base64; such low angular cutoffs do not establish the L24 rank trend.
 
-My subjective confidence that this multiplier and a practical tensor/finite-
-rank weighted enclosure will close **below 17 is 0.45**. That is confidence
-in this proof route, not a probability estimate derived from the floats.
-The physical continuum value being below 17 looks more likely than obtaining
-a sufficiently sharp certificate with these constants. A target finite
-tensor looseness below about five, plus a demonstrably affordable delta
-ladder, would raise the proof-route confidence substantially.
+**Still float or unexecuted:** all stored physical quadrature, oracle ranks
+and the planning budget are float; the Arb physical-assembly and full-tail
+code has not run locally because python-flint is unavailable. No positive
+continuum kappa or D_ball certificate has been produced. Obligation 2 has
+a complete sufficient enclosure construction and a tested finite verifier,
+but its **positive comparison is not finished**.
+
+My confidence that the **implemented reserve at J≤128** closes with
+kappa≥0.5 kappa_F on the present 64-cell-base witness is **0.00**: (E33)
+rules it out. My prospective confidence after a sharper weighted compact
+estimate and the smooth pole-isotropic reoptimization is **0.30**. That
+number concerns future mathematical work, not an uncomputed certificate.
+The weakest link is now explicitly the compact weighted reserve, followed
+by the scaled coupling tails. The available scalar budget would be ample
+if that comparison were proved; increasing the finite rank alone is not
+a substitute.

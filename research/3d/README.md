@@ -211,7 +211,7 @@ radiated power:
 | … 8 bands, r̂r̂/θ̂θ̂/φ̂φ̂, l_max 24, corrected zone sources: **certified on the same model** | | **15.81527** | |
 | Greedy axisymmetric zone union, 11 bands (not a physical design: residual about 1) | | 3.38 at l_max 16; 2.97 at l_max 48 | |
 | Best layered sphere (exact multilayer Mie) | 1.363 (the filled ball) | 3.700 | |
-| Best axisymmetric point design (BOR FDFD, grid-validated; frequency unconfirmed by Meep) | 2.198 | 6.982 | |
+| Best axisymmetric point design at f = 1 (BOR FDFD, resonance pinned to 0.03% below f = 1 by a six-grid spectrum series; C18b) | 2.198 | 6.99 as built; **7.00** scaled by 0.99965 | |
 | **Best axisymmetric design robust to a ±1% frequency error (BOR band minimum)** | | **4.007** | |
 | Axisymmetric design robust to ±2%, confirmed at f = 1 by Meep | | 3.044 | |
 
@@ -337,6 +337,32 @@ radiated power:
         - The 6.98 point design is unconfirmed. Its peak height agrees in both solvers, but
           its frequency is uncertain by more than its 0.9% linewidth.
       - An independent solver that represents the curved surface exactly has not checked it.
+      - **The point design's frequency is pinned (slot floor, 7–8 Nov; C18b, C18c).** Full write-up
+        and floor table: `docs/design-floors.md`, "The 3D ball (A2)".
+        - BOR spectra of the 6.996 mask on six grids, λ/400 to λ/1400, at eight or nine
+          frequencies over 0.992–1.008 (`runs/20261107T231730Z-floor-spec-f3-a`,
+          `runs/20261107T233224Z-floor-spec-f3-s7`). A Lorentzian plus a linear background,
+          fitted over 0.992–1.006 (`floor_peaks.py`), puts the peak at 1.00028, 1.00005, 0.99995,
+          0.99989, 0.99985 and 0.99982. The h and h² extrapolations give 0.99965–0.99975.
+        - Gate: the same procedure on the layered sphere (λ/400–λ/800) gives 1.00006–1.00009,
+          against 1.00012 for the exact spectrum in the same window
+          (`runs/20261107T231505Z-floor-gate-lay-a`, `floor_gate.py`).
+        - η_rad(1) is 6.976, 6.993, 6.996, 6.996, 6.995, 6.995 from λ/400 to λ/1400 and
+          extrapolates to 6.97–6.99. The mask scaled by 0.99965 about the ball center (`validate
+          --shrink`, dipole still at 0.4λ) peaks at 1.00004–1.00016 and reads 7.000 on λ/1200
+          (`runs/20261107T233905Z-floor-shrink-f3`).
+        - The Meep shift was a bug in `meep_eta.py`. Meep reads a grid point on the shared face of
+          two touching Blocks as outside both, so faces between neighbouring vacuum pixels became
+          material. `--pad` grows each Block by 1e-7λ. At res 400 the 6.996 mask then peaks at
+          1.0014–1.0017 (`runs/20261107T232337Z-floor-meep-cur-r400`), and the ±1% band design at
+          1.003 with a minimum of 4.01 over 0.99–1.01 (`runs/20261107T234226Z-floor-meep-b10-r400p`).
+        - Cross-check with no curved surface: the inner staircase of the same mask (λ/400 squares
+          wholly inside the ball, `--stair 2`). BOR puts its peak at 1.0042–1.0045
+          (`runs/20261107T233934Z-floor-stair2-f3`). Meep with one material function (`--matfunc`)
+          puts it at 1.0043–1.0047 (`runs/20261107T235256Z-floor-meep-st2-mf-r400`). With touching
+          Blocks Meep had put it at 0.9997, below its own curved value, which less material cannot do.
+        - Heights differ: on the staircase Meep reads 8.1 at the peak and 5.69 at f = 1, against
+          6.8 and 5.05 in BOR. The floors use BOR's values, which pass the exact Mie and layered gates.
 
   - **The zone rows are l_max 16 estimates, not yet bounds on the ball.** The l ≤ l_max model
     restricts P, so its dual value can rise as l_max grows; at l_max 16 the polar resolution is
@@ -625,6 +651,20 @@ radiated power:
         The first version without the centered start stalled at 15.894 after 250 iterations.
         Every value above 15 on this ball since 6 Nov rests on SQP multipliers, so the
         refinement ladders must be redone.
+      - **The re-optimized radial ladder** (l_max 24, 4 bands, diag, 16 radial zones; each rung
+        optimized on its own model, no backoff growth; H100 for 32–128 cells,
+        `runs/20261108-H100-zo{32,64,128}-gpu`): certified 14.936625, 15.177499, 15.245759,
+        15.263497 on 16, 32, 64, 128 cells. The steps are 0.241, 0.068, 0.018 (ratios 0.28, 0.26,
+        h²), and Richardson puts the radial limit near 15.269 (float). The 128-cell value is
+        7.4% below the SQP multiplier's 16.49 on the same grid. The 32-cell point re-certified on
+        CPU gives 15.177499 on the SQP run's instance hash; the GPU certificates stream, which
+        hashes differently. A 128-cell optimization took 176 iterations and 930 s on one H100.
+      - **Polar caps are a strong lever** (16 cells, l_max 24, certified;
+        `runs/20261108T00315*-x3d-cap*`, `runs/20261108T0023*-x3d-polar-*`). Band smoothing alone
+        changes little (EPS 0.1: 14.920441). Tying θθ = φφ over the whole 45° end bands costs
+        +0.95 (15.868932). Six bands with 10° polar caps (edges 0 10 45 90 135 170 180, EPS 0.04)
+        certify **13.800343** untied and **13.838855** with tied caps: 7.5% below four bands, and
+        the ties cost 0.28%. 5° caps are worse (14.440691, tied 14.551235).
       - **The structured certifier** (Codex; U block-diagonal in l, L cell-diagonal, tiled
         residual): the CPU path is bit-identical to the old code at 8 threads on the l24/n32
         (0x1.0592cc42130e9p+4) and l24/n128 (0x1.07d63bd19ee3dp+4) certificates
@@ -824,6 +864,6 @@ Predictions are written before the run that tests them.
 | C16 | The 4- and 8-band zone duals are rigorous upper bounds on the l ≤ 24, 16-cell model | 0.85 | A gap in the checker's error analysis, a self-test case where the certified value falls below 60-digit arithmetic, or a float mismatch with the solver's own evaluation | **Holds**: 15.834058023491333 and 15.815265831277824 at an anchor backoff of 1e-10 of the block norm. The self-test bounds sit 6e-12 above 60-digit values and refuse an infeasible point. The solver's evaluation matches to 1e-15. A Codex review found no underbound in the production runs; its hardening items are fixed. Scope: the finite model only |
 | C17 | Fixed zone multipliers can be lifted to finer radial bases at a cost that shrinks with each doubling | 0.6 | A doubling whose certifying backoff or cost stops shrinking, or a refinement where no backoff certifies | **Holds over three doublings** (finite tests only): misses 3.7e-5, 1.4e-5, 1.9e-6; costs +1.77 (16→32 cells), +0.27 (32→64), +0.07 (64→128). The 32-cell multipliers, moved along the anchor by a growing backoff, certify 16.121, 16.402, 16.472 on 32, 64, 128 cells (three multiplier points, not one). Angular refinement l_max 24 → 32 costs +0.02 |
 | C19 | At backoff 3e-6 the 16.49 zone multiplier has a finite radial limit near 16.52–16.55 on the l ≤ 24 model; at zero backoff it does not | 0.6 | A 512-cell m = 1 step above 0.009 at backoff 3e-6, or λ_min(512) below half of λ_min(256) | **Holds to 512 cells** (float, m = 1): at 3e-6 the steps are 0.0089, 0.0019, 0.0007 and λ_min settles near 1.0e-5; at 2e-6 they are 0.0131, 0.0030, 0.0011 (h²), λ_min 7.0e-6, limit ≈ 16.504. θ_rel 0.41. At zero backoff the steps grow 0.058, 0.083, 0.115 |
-| C20 | The SQP multipliers behind every A2 value since 6 Nov are short of the zone dual's optimum on their own models | 0.9 | A centered Newton point that zone_certify refuses, or one that certifies above the SQP value on the same instance hash | **Holds** (certified): on the C16 instance (sha 0aef1284…) the Newton point certifies 14.936625 against 15.834058; at l_max 8, 14.674711 against 15.718659. Refinement ladders built on SQP multipliers are superseded, not invalid: they remain upper bounds on their models |
+| C20 | The SQP multipliers behind every A2 value since 6 Nov are short of the zone dual's optimum on their own models | 0.9 | A centered Newton point that zone_certify refuses, or one that certifies above the SQP value on the same instance hash | **Holds** (certified): on the C16 instance (sha 0aef1284…) the Newton point certifies 14.936625 against 15.834058; at l_max 8, 14.674711 against 15.718659; on the 32-cell instance (f68df6ea…) 15.177499 against 16.121196 (`runs/20261108T002119Z-x3d-zo32-gpu-cpucert`, optimized on an H100 in 69 s). Refinement ladders built on SQP multipliers are superseded, not invalid: they remain upper bounds on their models |
 | C18a | Revised from C18 (≥ 6.98 at 0.75 → 0.55): an axisymmetric χ = 10 structure in the ball reaches η_rad ≥ 4.0 at f = 1 | 0.65 | Meep at res ≥ 1000 settling more than 1% below BOR in resonance frequency, or a third solver doing so | **Holds on the band argument**: the ±1% band design's BOR minimum is 4.007 over five frequencies and a grid series. Meep's resonance converges upward to within 0.5–0.9% of BOR. A 3.04 floor (±2% design) holds directly in both solvers. The 6.98 point design is unconfirmed: its frequency is uncertain by more than its linewidth |
 | C18 | An axisymmetric χ = 10 structure in the R = 0.3λ ball reaches η_rad ≥ 6.98 | 0.75 → 0.55 → 0.3, superseded by C18a | An independent solver that represents the curved surface exactly reading more than 0.5% lower on the same mask | **Holds on the BOR FDFD gates**: grid series 6.957 → 6.982 (λ/400 to λ/1000), energy balance to 7e-8, and the Mie and layered gates extrapolate within 0.13% and 0.10%. Meep (independent FDTD) finds the same resonance, peak 6.9 ± 0.2, but cannot pin its frequency to the 0.1% that Q ≈ 80 requires, so η at exactly f = 1 is unconfirmed |

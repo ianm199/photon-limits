@@ -7,11 +7,13 @@ The barrier is -sum_active logdet(Q_m), with positive weights even for unexcited
 blocks. All blocks are checked for every accepted step; obstructing blocks enter
 the active set permanently. --barrier-blocks all uses the full barrier throughout.
 The objective alone uses mult. No derivative coefficient matrices are stored.
+A temporary affine term centers initialization; it is removed before testing
+convergence of the original barrier problem. See initialization_homotopy in the trace.
 
 Examples (production jobs belong on the pod):
   RUN_DIR=runs/opt-check python research/3d/zone_opt.py --check
   RUN_DIR=runs/opt16 python research/3d/zone_opt.py --device gpu --lmax 24 --nrad 16
-  RUN_DIR=runs/opt64 python research/3d/zone_opt.py --device gpu --nrad 64 --rzones 16 --lam LAM.npy
+  RUN_DIR=runs/opt64 python research/3d/zone_opt.py --device gpu --nrad 64 --rzones 16 --warm-from LAM.npy --pole-iso
   RUN_DIR=runs/backoff python research/3d/zone_opt.py --backoff-only --lam LAM.npy --backoff 0 1e-10 1e-9
 """
 
@@ -317,19 +319,91 @@ def minimum_eigenvalue(Q, L, ops, method="inverse", steps=8, previous=None):
             "eigen_method": "inverse_ritz_upper_estimate"}, ops.host(V)
 
 
+class Parameters:
+    """Binary expansion lam=T p; each column has one or two nonzero entries.
+
+    Projection is (T^T T)^-1 T^T lam (average each tied pair). Derivatives use
+    SUMS, not averages. Unique gather/add indices avoid GPU scatter atomics.
+    The ordinary full multiplier layout is retained everywhere on disk.
+    """
+    def __init__(self, bands, weights, nr, pole_iso=False):
+        nw = len(zc.sz.weight_tensors(weights))
+        self.full_size = 2 * bands * nw * nr
+        ids = np.arange(self.full_size).reshape(2, bands, nw, nr)
+        leaders, slaves = [], []
+        if pole_iso and weights in ("diag", "sym"):
+            for band in sorted({0, bands - 1}):
+                leaders.extend(ids[:, band, 1, :].ravel())
+                slaves.extend(ids[:, band, 2, :].ravel())
+        leaders, self.slaves = np.asarray(leaders, dtype=int), np.asarray(slaves, dtype=int)
+        self.keep = np.setdiff1d(np.arange(self.full_size), self.slaves)
+        self.size = len(self.keep)
+        self.group = np.empty(self.full_size, dtype=int)
+        self.group[self.keep] = np.arange(self.size)
+        self.group[self.slaves] = self.group[leaders]
+        self.pairs = self.group[leaders]
+        self.counts = np.bincount(self.group)
+
+    def expand(self, p, xp=np):
+        return p[xp.asarray(self.group)]
+
+    def gradient(self, g, xp=np):
+        out = g[xp.asarray(self.keep)].copy()
+        out[xp.asarray(self.pairs)] += g[xp.asarray(self.slaves)]
+        return out
+
+    def hessian(self, H, xp=np):
+        rows = H[xp.asarray(self.keep), :].copy()
+        rows[xp.asarray(self.pairs), :] += H[xp.asarray(self.slaves), :]
+        out = rows[:, xp.asarray(self.keep)].copy()
+        out[:, xp.asarray(self.pairs)] += rows[:, xp.asarray(self.slaves)]
+        return out
+
+    def project(self, lam):
+        return self.gradient(lam) / self.counts
+
+
 class Evaluator:
-    def __init__(self, source, ops, tile_mib=128, eig_method="inverse", eig_steps=8):
+    def __init__(self, source, ops, tile_mib=128, eig_method="inverse", eig_steps=8, parameters=None):
         self.source, self.inst, self.ops = source, source.inst, ops
         self.tile_mib, self.eig_method, self.eig_steps = tile_mib, eig_method, eig_steps
         self.masks = ops.xp.asarray(np.arange(self.inst["nr"])[:, None] == self.inst["rz"][None, :], dtype=ops.xp.float64)
         self.vectors = {}
         self.active = set(self.inst["ms"])
+        self.calls = self.derivative_calls = 0
+        self.linear = self.linear_reference = None
+        self.parameters = parameters
+
+    def apply_linear(self, out, lam, t):
+        """Temporary affine homotopy; never changes D, Q, or the Hessian.
+
+        F = D + t*(B - c.(lam-reference)). Keep the physical derivatives so
+        initialization can be removed and checked without another Hessian.
+        """
+        out["F"] = out["unshifted_F"]
+        out["g"], out["barrier_g"] = out["unshifted_g"], out["unshifted_barrier_g"]
+        if self.linear is not None:
+            out["F"] -= t * float(self.ops.xp.dot(self.linear,
+                                                self.ops.xp.asarray(lam) - self.linear_reference))
+            if out["g"] is not None:
+                out["g"] = out["g"] - t * self.linear
+                out["barrier_g"] = out["barrier_g"] - self.linear
+        out["feasible"] = out["feasible"] and math.isfinite(out["F"])
+        if out["g"] is not None:
+            out["feasible"] = out["feasible"] and bool(self.ops.xp.all(self.ops.xp.isfinite(out["g"])))
+        return out
 
     def __call__(self, lam, t, derivatives=False, eigenvalues=False):
+        self.calls += 1
+        self.derivative_calls += int(derivatives)
         xp, ops, inst = self.ops.xp, self.ops, self.inst
         lam = xp.asarray(lam, dtype=xp.float64)
+        coordinates = lam
+        if self.parameters is not None:
+            lam = self.parameters.expand(coordinates, xp)
         p = lam.size
         g = xp.zeros(p, dtype=xp.float64) if derivatives else None
+        barrier_g = xp.zeros(p, dtype=xp.float64) if derivatives else None
         H = xp.zeros((p, p), dtype=xp.float64) if derivatives else None
         D, bar, times, records = 1.0, 0.0, {}, []
         # Check the active domain first: a wildly infeasible Newton trial should
@@ -358,6 +432,7 @@ class Evaluator:
                 del gd, hd
             if derivatives and t and m in self.active:
                 gb, hb = barrier_derivatives(b, L, inst, self.masks, ops, self.tile_mib, times)
+                barrier_g += gb
                 g += t * gb
                 H += t * hb
                 del gb, hb
@@ -372,9 +447,15 @@ class Evaluator:
         finite = math.isfinite(F) and math.isfinite(D)
         if derivatives:
             H = 0.5 * (H + H.T)
+            if self.parameters is not None:
+                with phase(ops, times, "parameter_reduction"):
+                    g = self.parameters.gradient(g, xp)
+                    barrier_g = self.parameters.gradient(barrier_g, xp)
+                    H = self.parameters.hessian(H, xp)
             finite = finite and bool(xp.all(xp.isfinite(g))) and bool(xp.all(xp.isfinite(H)))
-        return {"feasible": finite, "D": D, "barrier": bar, "F": F, "g": g, "H": H,
-                "blocks": sorted(records, key=lambda r: r["m"]), "seconds": times}
+        return self.apply_linear({"feasible": finite, "D": D, "barrier": bar, "H": H,
+                                  "unshifted_F": F, "unshifted_g": g, "unshifted_barrier_g": barrier_g,
+                                  "blocks": sorted(records, key=lambda r: r["m"]), "seconds": times}, coordinates, t)
 
 
 def newton_step(g, H, ops):
@@ -410,48 +491,154 @@ def newton_step(g, H, ops):
     raise ArithmeticError("Newton system could not produce a finite descent direction")
 
 
-def repair_start(lam, ev, log):
+def repair_start(lam, ev, log, minimum_shift=0.0):
     """Add the exact certifier anchor; never silently interpolate a warm start."""
     anchor = zc.anchor_dir(ev.inst)
-    for shift in [0.0, *np.logspace(-14, 2, 17)]:
+    if ev.parameters is not None:
+        reduced_anchor = ev.parameters.project(anchor)
+        if not np.array_equal(ev.parameters.expand(reduced_anchor), anchor):
+            raise ArithmeticError("certifier anchor does not preserve the parameter constraints")
+        anchor = reduced_anchor
+    first_failure = None
+    shifts = [minimum_shift, *[s for s in np.logspace(-14, 4, 19) if s > minimum_shift]]
+    for attempt, shift in enumerate(shifts, 1):
         trial = lam + shift * anchor
         out = ev(trial, 0.0)
         if out["feasible"]:
-            log({"case": "start", "anchor_shift": shift, "D": out["D"]})
+            log({"case": "start", "anchor_shift": shift, "D": out["D"],
+                 "feasibility_trials": attempt, "initial_failed_m": first_failure})
             return trial, out
+        if attempt == 1:
+            first_failure = out.get("failed_m")
     raise ArithmeticError("no strictly feasible start found along the anchor")
+
+
+def barrier_predictor(lam, t, out, ev, a, fraction=None):
+    """Differentiate g_D + t*g_bar = 0, then safeguard the new center.
+
+    dlam/dt = -H_t^-1 g_bar. A fixed reduction in t can leave the local
+    Newton neighborhood even with this tangent. Check the *new* decrement
+    squared / t using its exact Hessian; halve dt until it is small. Reuse
+    the accepted derivatives on the next iteration. No objective comparison
+    between different t's is meaningful or used for accepting the predictor.
+    """
+    ops = ev.ops
+    with phase(ops, out["seconds"], "predictor_system"):
+        tangent, _, tangent_ridge, tangent_residual = newton_step(out["barrier_g"], out["H"], ops)
+    dt = -min(1 - a.barrier_factor, fraction if fraction is not None else 1.0) * t
+    info = {"predictor_tangent_ridge": tangent_ridge,
+            "predictor_tangent_residual": tangent_residual}
+    for trial in range(1, a.max_backtracks + 1):
+        next_t = t + dt
+        candidate = lam + dt * tangent
+        nxt = ev(candidate, next_t, derivatives=True, eigenvalues=True)
+        for name, seconds in nxt["seconds"].items():
+            key = "predictor_" + name
+            out["seconds"][key] = out["seconds"].get(key, 0.0) + seconds
+        info["predictor_trials"] = trial
+        if not nxt["feasible"]:
+            m = nxt.get("failed_m")
+            if m is not None and m not in ev.active:
+                return None, None, None, info, m
+        else:
+            with phase(ops, out["seconds"], "predictor_system"):
+                _, dec2, ridge, residual = newton_step(nxt["g"], nxt["H"], ops)
+            info.update(predictor_normalized_decrement_squared=dec2 / next_t,
+                        predictor_ridge=ridge, predictor_residual=residual)
+            if dec2 <= a.predictor_tol * next_t and residual <= 1e-5:
+                info.update(next_barrier_t=next_t, barrier_ratio=next_t / t, predictor_D=nxt["D"])
+                # The tangent's residual is second order in dt, so its squared
+                # decrement is fourth order locally. Carry a conservative step
+                # estimate forward instead of repeating expensive rejected
+                # Hessian evaluations at every new center. Acceptance always
+                # uses the actual decrement, never this prediction.
+                growth = min(1.5, max(0.5, (0.4 * a.predictor_tol / max(dec2 / next_t, 1e-30))**0.25))
+                info["next_predictor_fraction"] = min(1 - a.barrier_factor, (-dt / t) * growth)
+                # Charge all look-ahead work to this iteration, exactly once.
+                nxt["seconds"] = {}
+                return candidate, next_t, nxt, info, None
+        del nxt
+        dt *= 0.5
+    return None, None, None, info, None
 
 
 def optimize(lam, ev, a, log, directory=None):
     start = time.perf_counter()
+    # Public inputs/outputs are always full lam. Only this solve's evaluator
+    # takes reduced coordinates; the caller can still evaluate/certify full lam.
+    nw = len(zc.sz.weight_tensors(a.weights))
+    parameters = Parameters(ev.inst["na"] // nw, a.weights, ev.inst["nr"], a.pole_iso)
+    p = parameters.project(lam)
+    log({"case": "parameterization", "pole_iso": a.pole_iso,
+         "full_multipliers": parameters.full_size, "free_parameters": parameters.size,
+         "tied_pairs": len(parameters.slaves),
+         "projection_inf": float(np.max(np.abs(parameters.expand(p) - lam)))})
+    lam = p
+    if parameters.size != parameters.full_size:
+        ev = Evaluator(ev.source, ev.ops, ev.tile_mib, ev.eig_method, ev.eig_steps, parameters)
     ops, xp = ev.ops, ev.ops.xp
     ev.active = (set(ev.inst["ms"]) if a.barrier_blocks == "all" else
                  {b["m"] for b in ev.source.blocks if b["mult"]})
-    lam, initial = repair_start(lam, ev, log)
+    ev.linear = ev.linear_reference = None
+    calls, derivative_calls = ev.calls, ev.derivative_calls
+    start_backoff = a.start_backoff if a.start_backoff is not None else (0.0 if a.warm_from else 1e-3)
+    lam, initial = repair_start(lam, ev, log, start_backoff)
     nu = sum(b["n"] for b in ev.source.blocks if b["m"] in ev.active)
-    t = a.barrier_start or 0.05 * max(1.0, abs(initial["D"] - 1)) / nu
+    # A feasible shell point is not a barrier center, even at a large t.
+    # The affine initialization below starts an exactly centered homotopy.
+    t = a.barrier_start or max(1.0, abs(initial["D"] - 1) / nu)
     best, bestD = lam.copy(), initial["D"]
     if directory is not None:
-        np.save(directory / "lam-last.npy", lam)
-        np.save(directory / "lam-best.npy", best)
+        np.save(directory / "lam-last.npy", parameters.expand(lam))
+        np.save(directory / "lam-best.npy", parameters.expand(best))
     status, stage = "iteration_limit", 0
     final = initial
+    cached = None
+    predictor_fraction = None
+    initialize_linear = True
     for it in range(a.max_iters):
         tick = time.perf_counter()
         nu = sum(b["n"] for b in ev.source.blocks if b["m"] in ev.active)
         active_before = sorted(ev.active)
-        out = ev(lam, t, derivatives=True, eigenvalues=True)
+        reused = cached is not None
+        out = cached if reused else ev(lam, t, derivatives=True, eigenvalues=True)
+        cached = None
         if not out["feasible"]:
             raise ArithmeticError("accepted iterate lost feasibility on reevaluation")
+        if initialize_linear:
+            ev.linear = out["unshifted_g"] / t
+            ev.linear_reference = xp.asarray(lam).copy()
+            ev.apply_linear(out, lam, t)
+        linear_reset, initialize_linear = initialize_linear, False
+        homotopy = ev.linear is not None
         if out["D"] < bestD:
             best, bestD = lam.copy(), out["D"]
         with phase(ops, out["seconds"], "newton_system"):
             step, dec2, ridge, solve_residual = newton_step(out["g"], out["H"], ops)
+            if homotopy:
+                _, original_dec2, _, original_residual = newton_step(out["unshifted_g"], out["H"], ops)
+            else:
+                original_dec2, original_residual = dec2, solve_residual
         centered = dec2 <= a.center_tol * t and solve_residual <= 1e-5
+        finish_initialization = (homotopy and centered and original_dec2 <= a.predictor_tol * t
+                                 and original_residual <= 1e-5)
+        curvature = float(xp.asarray(step) @ out["H"] @ xp.asarray(step))
         gap_scale = nu * t
-        converged = centered and gap_scale <= a.gap_tol * max(1.0, abs(out["D"]))
+        converged = not homotopy and centered and gap_scale <= a.gap_tol * max(1.0, abs(out["D"]))
         alpha, trials, action = 0.0, 0, "converged" if converged else "reduce_barrier" if centered else "step"
         accepted, activate = None, None
+        predictor_info = {}
+        if finish_initialization:
+            action = "finish_initialization"
+        elif centered and not converged:
+            candidate, next_t, cached, predictor_info, activate = barrier_predictor(lam, t, out, ev, a,
+                                                                                  predictor_fraction)
+            if activate is not None:
+                action = "activate_block"
+            elif cached is None:
+                action = status = "predictor_stalled"
+            else:
+                action = "predict_barrier"
         if not centered:
             with phase(ops, out["seconds"], "line_search"):
                 alpha = 1.0
@@ -475,36 +662,60 @@ def optimize(lam, ev, a, log, directory=None):
                     alpha *= 0.5
                 if accepted is None and activate is None:
                     action, status = "line_search_stalled", "line_search_stalled"
+        predicted = alpha * dec2 - 0.5 * alpha**2 * curvature
+        actual = None if accepted is None else out["F"] - accepted["F"]
         log({"case": "iteration", "iteration": it, "stage": stage, "D": out["D"], "F": out["F"],
+             "unshifted_F": out["unshifted_F"], "initialization_homotopy": homotopy,
+             "initialization_reset": linear_reset, "gap_scale_applicable": not homotopy,
+             "original_normalized_decrement_squared": original_dec2 / t,
              "barrier_t": t, "barrier_gap_scale": gap_scale, "centered": centered,
              "newton_decrement": math.sqrt(max(0.0, dec2)), "newton_decrement_squared": dec2,
              "normalized_decrement_squared": dec2 / t, "newton_ridge": ridge,
+             "normalized_decrement": math.sqrt(max(0.0, dec2 / t)),
+             "quadratic_predicted_decrease": predicted, "actual_decrease": actual,
+             "actual_over_predicted": actual / predicted if actual is not None and predicted > 0 else None,
+             "lam_inf": float(np.max(np.abs(lam))), "step_inf": float(np.max(np.abs(step))),
              "newton_relative_residual": solve_residual, "alpha": alpha, "line_search_trials": trials,
              "gradient_inf": float(xp.max(xp.abs(out["g"]))),
+             "gradient_coordinates": "reduced" if parameters.size != parameters.full_size else "full",
+             "original_gradient_inf": float(xp.max(xp.abs(out["unshifted_g"]))),
              "action": action, "blocks": out["blocks"], "seconds": out["seconds"],
              "barrier_blocks": active_before, "activate_m": activate,
+             "derivatives_reused": reused, **predictor_info,
              "iteration_s": time.perf_counter() - tick,
              "gpu_pool_highwater_bytes": ops.pool_peak if ops.device == "gpu" else None,
              "accepted_D": None if accepted is None else accepted["D"]})
         final = out
-        del out["g"], out["H"]
+        if finish_initialization:
+            ev.linear = ev.linear_reference = None
+            cached = ev.apply_linear(out, lam, t)
+            cached["seconds"] = {}
+        else:
+            del out["g"], out["H"], out["barrier_g"]
         if converged:
             status = "converged"
             break
-        if action == "line_search_stalled":
+        if action in ("line_search_stalled", "predictor_stalled"):
             break
         if activate is not None:
             ev.active.add(activate)
+            predictor_fraction = None
+            # Adding a barrier changes stationarity. During initialization,
+            # recenter the artificial objective exactly at this feasible point.
+            initialize_linear = homotopy
+        elif finish_initialization:
+            pass  # Recenter the original barrier at the same lam and t.
         elif centered:
-            t *= a.barrier_factor
+            lam, t = candidate, next_t
+            predictor_fraction = predictor_info["next_predictor_fraction"]
             stage += 1
         else:
             lam = candidate
             if accepted["D"] < bestD:
                 best, bestD = lam.copy(), accepted["D"]
         if directory is not None:
-            np.save(directory / "lam-last.npy", lam)
-            np.save(directory / "lam-best.npy", best)
+            np.save(directory / "lam-last.npy", parameters.expand(lam))
+            np.save(directory / "lam-best.npy", parameters.expand(best))
     # lam.npy is the final central iterate; lam-best.npy can have smaller D.
     final = ev(lam, t, eigenvalues=True)
     if final["D"] < bestD:
@@ -514,13 +725,18 @@ def optimize(lam, ev, a, log, directory=None):
               "D": final["D"], "best_D": bestD, "barrier_t": t, "barrier_gap_scale": nu * t,
               "seconds": time.perf_counter() - start, "blocks": final["blocks"],
               "barrier_blocks": sorted(ev.active),
+              "initialization_complete": ev.linear is None,
+              "full_multipliers": parameters.full_size, "free_parameters": parameters.size,
+              "pole_iso": a.pole_iso,
+              "gap_scale_applicable": ev.linear is None,
+              "evaluations": ev.calls - calls, "derivative_evaluations": ev.derivative_calls - derivative_calls,
               "note": "floating-point centrality/gap scale; not an optimality or feasibility certificate"}
     log(result)
     if directory is not None:
-        np.save(directory / "lam.npy", lam)
-        np.save(directory / "lam-best.npy", best)
+        np.save(directory / "lam.npy", parameters.expand(lam))
+        np.save(directory / "lam-best.npy", parameters.expand(best))
         (directory / "result.json").write_text(json.dumps(clean_json(result), indent=2) + "\n")
-    return lam, result
+    return parameters.expand(lam), result
 
 
 def shell_start(a, inst):
@@ -538,7 +754,8 @@ def backoff_scan(lam, ev, values, units, log, directory):
     """Assemble Q and dQ once per block, then factor Q+s*dQ for each s.
 
     absolute: s=t exactly. relative: s=t*||Q_excited||_inf, as in the
-    current certifier (a row-sum norm). Record the actual s in either case.
+    GPU certifier (a row-sum norm); the CPU certifier uses a spectral norm.
+    Record the actual s in either case.
     """
     ops, xp, inst = ev.ops, ev.ops.xp, ev.inst
     anchor = zc.anchor_dir(inst)
@@ -589,32 +806,95 @@ def backoff_scan(lam, ev, values, units, log, directory):
     return results
 
 
-def cost_plan(lmax, N, B, R):
-    """Real FLOP model, not a benchmark. Complex multiply-add counted as 8."""
+def cost_plan(lmax, N, B, R, free_parameters=None, tile_mib=128, eig_steps=8):
+    """Streamed FP64 arithmetic/memory model; H100 time assumptions, not timings."""
     As = [3 * lmax + 1] + [3 * (lmax - m + 1) for m in range(1, lmax + 1)]
     ns, p = [A * N for A in As], 2 * B * R
+    q = free_parameters if free_parameters is not None else p
     # Cholesky 4/3 n^3; inverse via two complex triangular solves ~8 n^3.
     factor_inverse = (4 / 3 + 8) * sum(n**3 for n in ns)
     contractions = 8 * N**2 * sum(4 * B * A**3 + 2 * B**2 * A**2 for A in As)
     u_products = 48 * N * sum(n*n for n in ns)
     objective = 4 * ns[1]**2 * p + 8 * ns[1] * p*p
-    newton = p**3 / 3
+    newton = q**3 / 3
     n = max(ns)
     # Conservative live arrays plus runtime allowance; not a solver-workspace guarantee.
-    memory = 16 * (8*n*n + 4*n*p + 2*N*N*B*B) + 8 * (6*p*p) + 2 * 128 * 1024**2
+    memory = (16 * (8*n*n + 4*n*p + 2*N*N*B*B) + 8 * (8*p*p + 4*q*q)
+              + 2 * tile_mib * 1024**2)
     total = factor_inverse + contractions + u_products + objective + newton
-    active_n, active_A = ns[1], As[1]
     scan = 4 / 3 * sum(n**3 for n in ns)
-    active = (scan + 8 * active_n**3 + 48 * N * active_n**2 + objective + newton
-              + 8 * N**2 * (4 * B * active_A**3 + 2 * B**2 * active_A**2))
+    eigen = 8 * 4 * (eig_steps + 1) * sum(n*n for n in ns)
+    total += eigen
+
+    def derivative(active):
+        return (scan + objective + newton + eigen
+                + sum(8*ns[m]**3 + 48*N*ns[m]**2
+                      + 8*N*N*(4*B*As[m]**3 + 2*B*B*As[m]**2) for m in active))
+
+    def seconds(flops):
+        return [flops / 10e12, flops / 2e12]
+
+    def wall_seconds(flops):
+        # Explicit scheduling allowance in addition to assumed kernel rates.
+        return [flops / 10e12 + 0.5, 2 * flops / 2e12 + 2]
+
+    scenarios = []
+    for blocks in ([1], [0, 1], list(range(min(4, lmax + 1))), list(range(lmax + 1))):
+        if any(s["barrier_blocks"] == blocks for s in scenarios):
+            continue
+        work = derivative(blocks)
+        # Typical centered predictor + cached corrector pair: two derivative
+        # evaluations and one value/feasibility scan across two recorded iters.
+        average = work + scan / 2
+        scenarios.append({"barrier_blocks": blocks, "derivative_Tflop": work / 1e12,
+                          "derivative_arithmetic_seconds": seconds(work),
+                          "predicted_amortized_iteration_seconds": wall_seconds(average),
+                          "predicted_fresh_predictor_two_trials_seconds": wall_seconds(3 * work),
+                          "cached_corrector_scan_arithmetic_seconds": seconds(scan)})
+    compact_host = 16 * (N*N*(1 + 9*lmax + 9*lmax*(lmax+1)//2)
+                         + B*sum(A*A for A in As) + B*R*ns[1])
+    active = derivative([1])
     return {"lmax": lmax, "nrad": N, "B": B, "rzones": R, "multipliers": p,
+            "free_parameters": q, "tile_mib": tile_mib, "block_count": len(ns),
             "largest_block": n, "factor_inverse_Tflop": factor_inverse / 1e12,
             "barrier_contractions_Tflop": contractions / 1e12, "total_Tflop": total / 1e12,
             "initial_adaptive_Tflop": active / 1e12, "all_block_cholesky_scan_Tflop": scan / 1e12,
             "modeled_array_GB": memory / 1e9, "runtime_allowance_GB": 8,
+            "predicted_device_GB": memory / 1e9 + 8,
+            "compact_host_cache_GB": compact_host / 1e9,
+            "predicted_host_build_GB": (compact_host + 64*n*n) / 1e9 + 2,
+            "eigen_diagnostic_model": f"four-vector inverse iteration, {eig_steps} steps; exact eigensolver costs excluded",
+            "iteration_scenarios": scenarios,
+            "time_assumptions": {"effective_native_FP64_Tflops": [2, 10],
+                                 "wall_time_factor": [1, 2], "fixed_seconds_per_iteration": [0.5, 2],
+                                 "amortized_work": "one derivative plus half an all-block scan per recorded iteration",
+                                 "excludes": "build, CUDA startup, backoff scan, retries beyond the stated scenario"},
             "arithmetic_seconds_at_2_to_10_Tflops": [total / 10e12, total / 2e12],
             "initial_adaptive_seconds_at_2_to_10_Tflops": [active / 10e12, active / 2e12],
-            "extra_cost": "CPU build, transfers, eigen diagnostics and line-search factorizations; batched GEMM throughput is hardware dependent"}
+            "extra_cost": "CPU build, transfers, extra predictor/line-search retries and exact eigensolves; batched GEMM throughput is hardware dependent"}
+
+
+def load_multiplier(path, size):
+    lam = np.load(path, allow_pickle=False)
+    if (lam.shape != (size,) or not np.issubdtype(lam.dtype, np.number)
+            or np.iscomplexobj(lam) or not np.all(np.isfinite(lam))):
+        raise ValueError(f"expected finite real lam of shape {(size,)}; keep bands, weights and rzones fixed when changing nrad")
+    return np.asarray(lam, dtype=np.float64)
+
+
+def sqp_coordinates(source, a):
+    """Equivalent reduced O/PE coefficients for the independent SQP check."""
+    inst = source.inst
+    nw = len(zc.sz.weight_tensors(a.weights))
+    parameters = Parameters(inst["na"] // nw, a.weights, inst["nr"], a.pole_iso)
+    angular = Parameters(inst["na"] // nw, a.weights, 1, a.pole_iso)
+    na = angular.size // 2
+    T = np.eye(na)[angular.group[:inst["na"]]]
+    Os = [np.einsum("ba,bij->aij", T, b["O"]) for b in source.blocks]
+    PEs = [None if b["PE"] is None else
+           np.einsum("ba,brn->arn", T, b["PE"].reshape(inst["na"], inst["nr"], b["n"])).reshape(-1, b["n"])
+           for b in source.blocks]
+    return parameters, Os, PEs, inst["diag_on"][angular.keep[:na]]
 
 
 def check_comparison(a, source, ev, start, log, directory):
@@ -622,23 +902,29 @@ def check_comparison(a, source, ev, start, log, directory):
     lam, result = optimize(start.copy(), ev, a, log, directory)
     blocks = [(source.dense(m), np.zeros(b["n"], dtype=np.complex128), b["g"], b["mult"])
               for m, b in enumerate(source.blocks)]
-    Os, PEs = [b["O"] for b in source.blocks], [b["PE"] for b in source.blocks]
+    parameters, Os, PEs, diag_on = sqp_coordinates(source, a)
     inst = source.inst
     tic = time.perf_counter()
     D, sqp_lam, hist = zc.sz.zones_dual(
-        blocks, Os, inst["rz"], inst["na"], inst["nr"], a.chi, "radiative", start.copy(),
-        iters=a.sqp_iters, tol=1e-13, diag_mask=inst["diag_on"], method="sqp", PEs=PEs,
+        blocks, Os, inst["rz"], parameters.size // (2 * inst["nr"]), inst["nr"], a.chi,
+        "radiative", parameters.project(start),
+        iters=a.sqp_iters, tol=1e-13, diag_mask=diag_on, method="sqp", PEs=PEs,
         log=lambda rec: log({**rec, "case": "check_sqp", "sqp_case": rec.get("case")}))
     sqp_s = time.perf_counter() - tic
-    np.save(directory / "lam-sqp.npy", sqp_lam)
+    np.save(directory / "lam-sqp.npy", parameters.expand(sqp_lam))
+    Os, PEs = [b["O"] for b in source.blocks], [b["PE"] for b in source.blocks]
     cross_D, _, _ = zc.sz.zones_dual(blocks, Os, inst["rz"], inst["na"], inst["nr"], a.chi,
                                      "radiative", lam, iters=0, PEs=PEs)
     relative = abs(result["D"] - D) / max(1.0, abs(D))
     cross_relative = abs(result["D"] - cross_D) / max(1.0, abs(cross_D))
-    passed = (result["status"] == "converged" and math.isfinite(D) and relative <= 1e-6
+    passed = (result["status"] == "converged" and math.isfinite(D)
+              and result["D"] <= D + 1e-6 * max(1.0, abs(D))
               and cross_relative <= 1e-9)
     comparison = {"case": "check_comparison", "passed": passed, "D_newton": result["D"], "D_sqp": D,
                   "relative_difference": relative, "cross_evaluation_relative_difference": cross_relative,
+                  "sqp_minus_newton": D - result["D"],
+                  "pole_iso": a.pole_iso, "free_parameters": parameters.size,
+                  "criterion": "converged and no worse than SQP; SQP is not an optimum oracle",
                   "newton_seconds": result["seconds"], "sqp_seconds": sqp_s,
                   "speedup": sqp_s / result["seconds"], "sqp_accepted_iterations": len(hist),
                   "timing_scope": "same stored instance and shell start; excludes common build/initialization"}
@@ -657,15 +943,26 @@ def parser():
     p.add_argument("--nrad", type=int, default=16)
     p.add_argument("--bands", type=int, default=4)
     p.add_argument("--band-edges-deg", type=float, nargs="+")
+    p.add_argument("--band-smooth", type=float, default=0.0,
+                   help="transition half-width in radians, passed unchanged to zone_certify.build_instance")
+    p.add_argument("--pole-iso", action="store_true",
+                   help="tie theta/theta and phi/phi in both end bands and both lambda halves via reduced coordinates")
     p.add_argument("--rzones", default="cell")
     p.add_argument("--weights", choices=["iso", "pol", "diag", "sym"], default="diag")
     p.add_argument("--source-lmax", type=int)
-    p.add_argument("--lam", help="same layout as zone_certify; nrad/lmax may change if zones stay fixed")
+    starts = p.add_mutually_exclusive_group()
+    starts.add_argument("--lam", help="full multiplier; default start-backoff remains 1e-3 for compatibility")
+    starts.add_argument("--warm-from", metavar="LAM", help="full multiplier; project ties, then restore feasibility if needed; keep zone layout fixed")
     p.add_argument("--start", choices=["shell", "zero"], default="shell")
+    p.add_argument("--start-backoff", type=float,
+                   help="initial absolute anchor shift (default 0 with --warm-from, otherwise 1e-3)")
     p.add_argument("--max-iters", type=int, default=250)
     p.add_argument("--gap-tol", type=float, default=1e-8)
-    p.add_argument("--barrier-start", type=float)
-    p.add_argument("--barrier-factor", type=float, default=0.3)
+    p.add_argument("--barrier-start", type=float, help="initial t (default max(1, (D_start-1)/active_dimension))")
+    p.add_argument("--barrier-factor", type=float, default=0.3,
+                   help="smallest proposed t ratio; the predictor shortens this change if needed")
+    p.add_argument("--predictor-tol", type=float, default=0.25,
+                   help="maximum normalized decrement squared at an accepted path predictor")
     p.add_argument("--barrier-blocks", choices=["adaptive", "all"], default="adaptive",
                    help="adaptive adds obstructing blocks; both modes check ALL blocks for every accepted step")
     p.add_argument("--center-tol", type=float, default=0.01)
@@ -686,14 +983,23 @@ def parser():
 def main():
     a = parser().parse_args()
     if a.check:
+        if a.lam or a.warm_from:
+            raise SystemExit("--check uses a shared shell start; omit --lam/--warm-from")
         a.lmax, a.nrad, a.bands, a.weights, a.rzones = 8, 16, 4, "diag", "cell"
         a.band_edges_deg, a.lam, a.source_lmax, a.start = None, None, 64, "shell"
+    # Resolve before logging, exactly as in zone_certify.main. Previously null
+    # in the configuration denoted this same default, not a truncated source.
+    a.source_lmax = a.source_lmax or max(a.lmax + 32, 64)
+    if a.start_backoff is None:
+        a.start_backoff = 0.0 if a.warm_from else 1e-3
     if min(a.lmax, a.nrad, a.bands, a.max_iters, a.eig_steps, a.max_backtracks) < 1:
         raise SystemExit("sizes and iteration limits must be positive")
     if not 0 < a.barrier_factor < 1 or min(a.gap_tol, a.center_tol, a.tile_mib) <= 0:
         raise SystemExit("invalid barrier or tile parameters")
     if a.barrier_start is not None and a.barrier_start <= 0:
         raise SystemExit("barrier-start must be positive")
+    if not 0 <= a.start_backoff < math.inf or not a.center_tol < a.predictor_tol <= 1:
+        raise SystemExit("need finite nonnegative start-backoff and center-tol < predictor-tol <= 1")
     if a.chi.imag <= 0 or any(t < 0 or not math.isfinite(t) for t in a.backoff):
         raise SystemExit("passive chi and finite nonnegative backoffs required")
     nr = a.nrad if a.rzones == "cell" else int(a.rzones)
@@ -703,15 +1009,18 @@ def main():
     if len(be) < 2 or abs(be[0]) > 1e-14 or abs(be[-1] - math.pi) > 1e-14 or np.any(np.diff(be) <= 0):
         raise SystemExit("band edges must increase from 0 to 180 degrees")
     B = (len(be) - 1) * len(zc.sz.weight_tensors(a.weights))
+    parameters = Parameters(len(be) - 1, a.weights, nr, a.pole_iso)
+    plan = cost_plan(a.lmax, a.nrad, B, nr, parameters.size, a.tile_mib, a.eig_steps)
+    zc.sz.validate_band_smooth(list(zip(be[:-1], be[1:])), a.band_smooth)
     if a.dry_plan:
-        print(json.dumps(cost_plan(a.lmax, a.nrad, B, nr), indent=2))
+        print(json.dumps({**plan, "pole_iso": a.pole_iso, "band_smooth": a.band_smooth}, indent=2))
         return
     if a.backoff_only and not a.lam:
         raise SystemExit("--backoff-only requires --lam")
     directory = Path(a.run_dir or f"runs/{datetime.now(timezone.utc):%Y%m%dT%H%M%S.%fZ}-zone-opt")
     log = Trace(directory)
     log({"case": "configuration", **{k: str(v) if isinstance(v, complex) else v for k, v in vars(a).items()},
-         "plan": cost_plan(a.lmax, a.nrad, B, nr), "numpy": np.__version__})
+         "plan": plan, "numpy": np.__version__})
     if a.check:
         try:
             import clarabel  # The existing SQP implementation requires it.
@@ -728,20 +1037,21 @@ def main():
         log({"case": "gpu", "cupy": ops.xp.__version__,
              "cuda_runtime": ops.xp.cuda.runtime.runtimeGetVersion(),
              "free_bytes": free, "total_bytes": total,
+             "predicted_device_GB": plan["predicted_device_GB"],
+             "modeled_memory_fits_free": plan["predicted_device_GB"] * 1e9 < free,
              "arithmetic": "native float64/complex128; no mixed precision"})
     start = time.perf_counter()
     inst = zc.build_instance(a.R, a.d, a.chi, a.lmax, a.nrad, be, a.weights, a.rzones,
-                             a.source_lmax or max(a.lmax + 32, 64), stream=True)
+                             a.source_lmax, stream=True, band_smooth=a.band_smooth)
     source = Source(inst)
     log({"case": "built", "seconds": time.perf_counter() - start,
          "block_sizes": [b["n"] for b in source.blocks]})
     ev = Evaluator(source, ops, a.tile_mib, a.eig_method, a.eig_steps)
     tic = time.perf_counter()
-    lam = np.load(a.lam, allow_pickle=False) if a.lam else (shell_start(a, inst) if a.start == "shell" else np.zeros(2 * B * nr))
-    if lam.shape != (2 * B * nr,) or np.iscomplexobj(lam) or not np.all(np.isfinite(lam)):
-        raise SystemExit(f"expected finite real lam of shape {(2 * B * nr,)}")
-    lam = np.asarray(lam, dtype=np.float64)
-    log({"case": "initialized", "seconds": time.perf_counter() - tic, "multipliers": lam.size})
+    filename = a.warm_from or a.lam
+    lam = load_multiplier(filename, 2 * B * nr) if filename else (shell_start(a, inst) if a.start == "shell" else np.zeros(2 * B * nr))
+    log({"case": "initialized", "seconds": time.perf_counter() - tic, "multipliers": lam.size,
+         "warm_from": a.warm_from})
     success = True
     if a.check:
         lam, success = check_comparison(a, source, ev, lam, log, directory)
@@ -749,6 +1059,8 @@ def main():
         lam, result = optimize(lam, ev, a, log, directory)
         success = result["status"] == "converged"
     else:
+        if a.pole_iso and not np.array_equal(parameters.expand(parameters.project(lam)), lam):
+            raise SystemExit("--backoff-only --pole-iso requires an already tied multiplier; use --warm-from to project and optimize")
         np.save(directory / "lam.npy", lam)
     if a.backoff:
         backoff_scan(lam, ev, a.backoff, a.backoff_units, log, directory)
