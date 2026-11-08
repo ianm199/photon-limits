@@ -1,0 +1,10 @@
+bundle ldos-L1-imchi4-princeton: LDOS emitter, 1λ, Im χ 1e-4 (Princeton's setup): tight interior-point dual, field form and dense
+  ok  spec  8c62bccfece97acde3c6c1aa514cdab84abdd8ed11792630c29c884c1aef88f0  spec.json
+  ok  y  c25ba4a1d6930e0405959ddd872ced4421693b9f60c69097545fbd93d0c7f8ed  y.npy
+  ok  dense_spec  f3257538ecd9436a4654985c6d7420559d92271c4f267f0172b0d08bb516c513  dense_spec.json
+  ok  g  61c850aad8034d2a55e5d2c38840bbd3540dcf4d5004765d070e2bffc69d9a2c  g.c128
+  run certify: certify sparse-ldos --spec spec.json --y y.npy --threads 8
+  PASS certify in 2 s: 4.573305135201875 (certified)
+  run certify-dense: certify dense-ldos --spec dense_spec.json --g 61c850aad8034d2a55e5d2c38840bbd3540dcf4d5004765d070e2bffc69d9a2c.c128 --y y.npy --threads 8
+  PASS certify-dense in 1 s: 4.573305135201875 (certified)
+PASS ldos-L1-imchi4-princeton

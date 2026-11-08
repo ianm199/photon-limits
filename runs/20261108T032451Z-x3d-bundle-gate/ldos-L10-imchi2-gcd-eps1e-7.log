@@ -1,0 +1,9 @@
+bundle ldos-L10-imchi2-gcd-eps1e-7: LDOS emitter, 10λ (160,000 pixels), Im χ 1e-2: fast GCD at ε 1e-7, iteration 25, field-form dual with y_nu raised 1.01 percent by the correction; y_corr is that corrected dual and certifies with no correction
+  ok  spec  afd77959be451ec9df388256449a66d6c6cd33d271d25bc44b9711f17a7cc1a9  spec.json
+  ok  y  f7ce3cb2e995102544cb47e5fc1782e75362aa4ad0ffbb76e58d498136881f59  y.npy
+  ok  y_corr  954c04b9c920eacdeef55a0c9338a42d65df8e7f97084e2d2a1afa0e751df8ed  y_corr.npy
+  run certify: certify sparse-ldos --spec afd77959be451ec9df388256449a66d6c6cd33d271d25bc44b9711f17a7cc1a9.json --y f7ce3cb2e995102544cb47e5fc1782e75362aa4ad0ffbb76e58d498136881f59.npy --threads 8
+  PASS certify in 412 s: 56.40340288924479 (certified)
+  run certify_direct: certify sparse-ldos --spec afd77959be451ec9df388256449a66d6c6cd33d271d25bc44b9711f17a7cc1a9.json --y 954c04b9c920eacdeef55a0c9338a42d65df8e7f97084e2d2a1afa0e751df8ed.npy --threads 8
+  PASS certify_direct in 82 s: 56.40340288924479 (certified)
+PASS ldos-L10-imchi2-gcd-eps1e-7

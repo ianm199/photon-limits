@@ -1,0 +1,6 @@
+bundle ldos-L2p5-imchi2-sparse-ipm: LDOS emitter, 2.5λ (10,000 pixels), Im χ 1e-2: sparse interior-point dual, field form
+  ok  spec  a0048ea29b0b12b7344afaeaa5df4ffca8d61f4e37f1ab797f2c7dffab01cc08  spec.json
+  ok  y  2dd88f2d195b7118e9ea252eb4c6dc2239cb6a8a3a4c9a55f7b7bc23b87f27a8  y.npy
+  run certify: certify sparse-ldos --spec spec.json --y y.npy --threads 8
+  PASS certify in 4 s: 16.918908743836906 (certified)
+PASS ldos-L2p5-imchi2-sparse-ipm

@@ -1,0 +1,6 @@
+bundle ldos-L10-imchi2-gcd-eps1e-4: LDOS emitter, 10λ (160,000 pixels), Im χ 1e-2: fast GCD at ε 1e-4, iteration 26, field-form dual (double-double witness)
+  ok  spec  a95561e6b573439c9e3bc69edd639a46bbc112db3ac8d018deb9df77bdddef94  spec.json
+  ok  y  b69c6f826b22103078e681479ea520aa66578a5f3f32e7a1a1862548840db252  y.npy
+  run certify: certify sparse-ldos --spec a95561e6b573439c9e3bc69edd639a46bbc112db3ac8d018deb9df77bdddef94.json --y b69c6f826b22103078e681479ea520aa66578a5f3f32e7a1a1862548840db252.npy --threads 8
+  PASS certify in 78 s: 59.632339585071165 (certified)
+PASS ldos-L10-imchi2-gcd-eps1e-4

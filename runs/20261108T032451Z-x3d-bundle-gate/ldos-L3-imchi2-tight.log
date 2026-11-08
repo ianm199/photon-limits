@@ -1,0 +1,7 @@
+bundle ldos-L3-imchi2-tight: LDOS emitter, 3λ (14,400 pixels), Im χ 1e-2: tight GPU interior-point dual, dense Green's matrix
+  ok  dense_spec  c28082e971198b807c101a5453405174ea088d51463592b2a9ca23b9eb634b3e  dense_spec.json
+  ok  g  ae819eac7bb176d510157b642af6166ece348480a0b9ab70268d08eff1cf64f4  g.c128
+  ok  y  4d179a064843176a1702c7e12710995a68b5e4fc96ade87b20d57ce6d846283b  y.npy
+  run certify: certify dense-ldos --spec c28082e971198b807c101a5453405174ea088d51463592b2a9ca23b9eb634b3e.json --g ae819eac7bb176d510157b642af6166ece348480a0b9ab70268d08eff1cf64f4.c128 --y y.npy --threads 8
+  PASS certify in 326 s: 20.694912963058635 (certified)
+PASS ldos-L3-imchi2-tight

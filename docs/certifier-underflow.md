@@ -67,3 +67,9 @@ All 21 bundles (`bundles/*/verify.sh` with `CERTIFY` set to this branch) pass wi
 status, bound, objective and correction. The 7λ completion certificate
 (`runs/20261104T2132Z-H100-completion-L281m-full`) reproduces 43.62300273604818 with the same
 σ 6.4e-9 and proof error 6.7e-13; its margin is 9,548.
+
+## Merged (2026-11-08)
+
+Merged into master as 1a7fb5d9 with Ian's go-ahead. The certifier built from merged master (binary
+sha256 b8a0eae4…) re-verifies all 22 bundles with unchanged status, bound, objective and correction
+(`runs/20261108T032451Z-x3d-bundle-gate/bundle-gate.txt`), including ldos-L10-imchi2-gcd-eps1e-7 (56.403403).

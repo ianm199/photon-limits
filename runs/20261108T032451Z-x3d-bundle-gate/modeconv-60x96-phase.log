@@ -1,0 +1,9 @@
+bundle modeconv-60x96-phase: Stanford mode converter, 60x96, corrected formulation plus the per-pixel phase equality: CSDP dual
+  ok  sdpa  262cc20670d165a3ae36b641e19bb279dfb2b632af5b9a70592c19d375e49892  sdpa.dat-s
+  ok  meta  ff0ab93d848946dd50b950ee2bb94bf2c8896d9d5d9f38e5b6a615b20bfca68c  meta.json
+  ok  y  4ea14e95afc5f2e10d0fae8c0df92b12211e42856dbc41c2e62b84901ed53339  y.npy
+  run certify: certify --sdpa 262cc20670d165a3ae36b641e19bb279dfb2b632af5b9a70592c19d375e49892.dat-s --meta meta.json --y y.npy
+  PASS certify in 1 s: 0.97706772598900505 (certified)
+  run verify2: verify2 --sdpa 262cc20670d165a3ae36b641e19bb279dfb2b632af5b9a70592c19d375e49892.dat-s --meta meta.json --y y.npy
+  PASS verify2 in 2 s: 0.977067725989005 (certified)
+PASS modeconv-60x96-phase

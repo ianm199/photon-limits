@@ -1,0 +1,9 @@
+bundle ldos-L0p5-imchi4-lowloss: LDOS emitter, 0.5λ, Im χ 1e-4: recovered low-rank dual on the G4 SDPA file
+  ok  sdpa  1590ba5d5aa3c2047d84f323a1cda9ccb9128e781c52994ed71fd6e94534d558  sdpa.dat-s
+  ok  meta  3d1dbbff340ebe8240579ff5dda82f9500f75851b8452eda99615c1a84eac3c5  meta.json
+  ok  y  a4a150e66875c6bd516fb89d4cbfad8efa8f975d7995d55c9e697e951be84ffd  y.txt
+  run certify: certify --sdpa 1590ba5d5aa3c2047d84f323a1cda9ccb9128e781c52994ed71fd6e94534d558.dat-s --meta meta.json --y y.txt
+  PASS certify in 1 s: 1.6530915137294482 (certified)
+  run verify2: verify2 --sdpa 1590ba5d5aa3c2047d84f323a1cda9ccb9128e781c52994ed71fd6e94534d558.dat-s --meta meta.json --y y.txt
+  PASS verify2 in 1 s: 1.6530915137294482 (certified)
+PASS ldos-L0p5-imchi4-lowloss

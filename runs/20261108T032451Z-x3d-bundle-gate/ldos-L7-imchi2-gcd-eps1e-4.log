@@ -1,0 +1,6 @@
+bundle ldos-L7-imchi2-gcd-eps1e-4: LDOS emitter, 7λ, Im χ 1e-2: fast GCD on one H100 at ε 1e-4, field-form dual
+  ok  spec  c20bd64b0f92d9fb7560eba901b14af879ce0db6c6090cc0d5e0f12aa53c7153  spec.json
+  ok  y  92fdda31794cded4269ed884fe4ef15fb238efcbfc28cd3003930838ffeb3b91  y.npy
+  run certify: certify sparse-ldos --spec c20bd64b0f92d9fb7560eba901b14af879ce0db6c6090cc0d5e0f12aa53c7153.json --y 92fdda31794cded4269ed884fe4ef15fb238efcbfc28cd3003930838ffeb3b91.npy --threads 8
+  PASS certify in 32 s: 46.332068545096441 (certified)
+PASS ldos-L7-imchi2-gcd-eps1e-4

@@ -1,0 +1,9 @@
+bundle modeconv-60x96: Stanford mode converter, 60x96 grid, corrected formulation: CSDP dual
+  ok  sdpa  478da78751575740ece05f9699f7853e2fbf924158d0bbccd2a45271fffa33fd  sdpa.dat-s
+  ok  meta  ea38498a310775353689bd53896bb0665026db260ecc63e4e0f667bd727155d9  meta.json
+  ok  y  29c2b273536b7a3c00fecfd8af497f53daa5b51d2cd67853a6c9361b6d47aba4  y.npy
+  run certify: certify --sdpa 478da78751575740ece05f9699f7853e2fbf924158d0bbccd2a45271fffa33fd.dat-s --meta meta.json --y y.npy
+  PASS certify in 0 s: 0.97864405155110013 (certified)
+  run verify2: verify2 --sdpa 478da78751575740ece05f9699f7853e2fbf924158d0bbccd2a45271fffa33fd.dat-s --meta meta.json --y y.npy
+  PASS verify2 in 1 s: 0.9786440515511001 (certified)
+PASS modeconv-60x96

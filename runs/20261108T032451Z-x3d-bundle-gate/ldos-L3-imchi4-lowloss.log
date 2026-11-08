@@ -1,0 +1,7 @@
+bundle ldos-L3-imchi4-lowloss: LDOS emitter, 3λ, Im χ 1e-4: tight GPU interior-point dual, dense Green's matrix
+  ok  dense_spec  5fbc9ddad4de62b34265d2170e57bdeed8c54cd3f612a8988316977a12d1911e  dense_spec.json
+  ok  g  ae819eac7bb176d510157b642af6166ece348480a0b9ab70268d08eff1cf64f4  g.c128
+  ok  y  8cb68465decdb6bc4b02b76859bd4dc179bbaba1cce5ab243b9f83a8d7594741  y.npy
+  run certify: certify dense-ldos --spec 5fbc9ddad4de62b34265d2170e57bdeed8c54cd3f612a8988316977a12d1911e.json --g ae819eac7bb176d510157b642af6166ece348480a0b9ab70268d08eff1cf64f4.c128 --y y.npy --threads 8
+  PASS certify in 359 s: 687.1631559922779 (certified)
+PASS ldos-L3-imchi4-lowloss

@@ -1,0 +1,9 @@
+bundle modeconv-120x192: Stanford mode converter at twice the resolution (120x192, 1,600 design pixels), corrected formulation: solver-rs dual after strict-feasibility repair
+  ok  sdpa  84904720f0cd779ad4c65a6e25eb6f0b6a85d70353cacba1b33138ae57313499  sdpa.dat-s
+  ok  meta  1d5cee56ee5fe5f94cedf4c9038ce654fbcc88c262b9fcf94c1b8b552be630fc  meta.json
+  ok  y  c2307a9b8d57dcffe3f6ac73011ab42ac6c07b1ee4b35ef315edba85ec3156e4  y.npy
+  run certify: certify --sdpa 84904720f0cd779ad4c65a6e25eb6f0b6a85d70353cacba1b33138ae57313499.dat-s --meta meta.json --y y.npy
+  PASS certify in 34 s: 0.9747946136319208 (certified)
+  run verify2: verify2 --sdpa 84904720f0cd779ad4c65a6e25eb6f0b6a85d70353cacba1b33138ae57313499.dat-s --meta meta.json --y y.npy
+  PASS verify2 in 20 s: 0.9747946136319208 (certified)
+PASS modeconv-120x192

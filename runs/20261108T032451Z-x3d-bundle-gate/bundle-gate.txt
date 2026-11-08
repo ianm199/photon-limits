@@ -1,0 +1,30 @@
+usage:
+  certify --sdpa X.dat-s --meta X.json --y Y [--out R.json] [--trace-dual Z]
+  certify sandwich --result R.json --fom VALUE [--tolerance T]
+  certify dense-ldos --spec S.json --g G.bin --y Y [--out R.json] [--threads N] [--margin file|tight]
+  certify sparse-ldos --spec S.json --y Y [--out R.json] [--threads N] [--verbose 1]
+
+exit codes: 0 certified / consistent, 2 refused, 3 sandwich violation, 64 usage
+b8a0eae47ee5b97772f9253e23c4cee8c1a44cc8fa0a978e557de1a82d8bb22f  /workspace/b/certifier/target/release/certify
+ldos-L0p5-imchi2-tight exit 0 1s
+ldos-L0p5-imchi4-lowloss exit 0 2s
+ldos-L1-imchi2-tight exit 0 3s
+ldos-L1-imchi4-princeton exit 0 3s
+ldos-L10-imchi2-gcd-eps1e-4 exit 0 78s
+ldos-L10-imchi2-gcd-eps1e-7 exit 0 494s
+ldos-L10-imchi2-gcd-eps3e-4 exit 0 78s
+ldos-L2-imchi2-tight exit 0 3s
+ldos-L2-imchi4-lowloss exit 0 35s
+ldos-L2p5-imchi2-sparse-ipm exit 0 4s
+ldos-L3-imchi2-tight exit 0 328s
+ldos-L3-imchi4-lowloss exit 0 361s
+ldos-L4-imchi2-completion exit 0 10s
+ldos-L5-imchi2-gcd exit 0 17s
+ldos-L6p5-imchi2-gcd exit 0 26s
+ldos-L7-imchi2-gcd-eps1e-4 exit 0 32s
+ldos-L7-imchi2-gcd-eps1e-5 exit 0 34s
+ldos-L7-imchi2-gcd-first exit 0 32s
+modeconv-120x192 exit 0 54s
+modeconv-60x96-phase exit 0 3s
+modeconv-60x96-published-code exit 0 2s
+modeconv-60x96 exit 0 1s

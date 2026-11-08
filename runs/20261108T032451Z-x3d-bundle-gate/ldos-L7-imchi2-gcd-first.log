@@ -1,0 +1,6 @@
+bundle ldos-L7-imchi2-gcd-first: LDOS emitter, 7λ (78,400 pixels), Im χ 1e-2: first CPU GCD run, field-form dual
+  ok  spec  39f6a97cad8c73b3e2aa1e0152f3f4868b21a6f9901f41785c7d04d7b2870e03  spec.json
+  ok  y  767ced672243d7b4a7dea5c0ee0c3c48cab9dae09a5f64faf5f5e57a40a5900d  y.npy
+  run certify: certify sparse-ldos --spec 39f6a97cad8c73b3e2aa1e0152f3f4868b21a6f9901f41785c7d04d7b2870e03.json --y 767ced672243d7b4a7dea5c0ee0c3c48cab9dae09a5f64faf5f5e57a40a5900d.npy --threads 8
+  PASS certify in 32 s: 50.85566361276596 (certified)
+PASS ldos-L7-imchi2-gcd-first

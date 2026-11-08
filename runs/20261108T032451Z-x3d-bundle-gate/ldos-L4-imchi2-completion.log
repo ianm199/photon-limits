@@ -1,0 +1,6 @@
+bundle ldos-L4-imchi2-completion: LDOS emitter, 4λ (25,600 pixels), Im χ 1e-2: completion interior-point dual (one H100), field form
+  ok  spec  918b6eadfbfc2fa57c4d769d529f7bd0fc141fb8e7ec156bddbf3dbc12a1917f  spec.json
+  ok  y  34cc4657f1f867d70da795e2b27dadbcb3a2e5b9a0db06affcd4e7c818a7e998  y.npy
+  run certify: certify sparse-ldos --spec 918b6eadfbfc2fa57c4d769d529f7bd0fc141fb8e7ec156bddbf3dbc12a1917f.json --y y.npy --threads 8
+  PASS certify in 10 s: 27.60178390307106 (certified)
+PASS ldos-L4-imchi2-completion

@@ -1,0 +1,10 @@
+bundle ldos-L1-imchi2-tight: LDOS emitter, 1λ (1,600 pixels), Im χ 1e-2: tight interior-point dual, checked in field form and against the dense Green's matrix
+  ok  spec  a70f7b269f84aac9c101941f4e3b4c1e28cdcfe176d9aaf2353ad033a97bbcb1  spec.json
+  ok  y  cae413ee16902125a0902fd8c800f6d34a5fbfd9ce5c2aa86b37b55651895c75  y.npy
+  ok  dense_spec  3cd29cb3ad7dd7015a68c0710b947844e9bf5d8609379d1f245cffca80cb7275  dense_spec.json
+  ok  g  61c850aad8034d2a55e5d2c38840bbd3540dcf4d5004765d070e2bffc69d9a2c  g.c128
+  run certify: certify sparse-ldos --spec spec.json --y y.npy --threads 8
+  PASS certify in 2 s: 3.810093995839194 (certified)
+  run certify-dense: certify dense-ldos --spec dense_spec.json --g 61c850aad8034d2a55e5d2c38840bbd3540dcf4d5004765d070e2bffc69d9a2c.c128 --y y.npy --threads 8
+  PASS certify-dense in 1 s: 3.810093995839194 (certified)
+PASS ldos-L1-imchi2-tight

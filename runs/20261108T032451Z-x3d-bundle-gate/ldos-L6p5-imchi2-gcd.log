@@ -1,0 +1,6 @@
+bundle ldos-L6p5-imchi2-gcd: LDOS emitter, 6.5λ (67,600 pixels), Im χ 1e-2: GCD multipliers converted to a field-form dual
+  ok  spec  d6f30910ef2142cce93af5308105fd6f1f12a08b8798d34e9004ebf85431a84a  spec.json
+  ok  y  b21bb47dfb1ec9fa1ad806ad5d926e46d1f103616a74030cbab6bf73c024ff4a  y.npy
+  run certify: certify sparse-ldos --spec d6f30910ef2142cce93af5308105fd6f1f12a08b8798d34e9004ebf85431a84a.json --y b21bb47dfb1ec9fa1ad806ad5d926e46d1f103616a74030cbab6bf73c024ff4a.npy --threads 8
+  PASS certify in 26 s: 48.39282063667613 (certified)
+PASS ldos-L6p5-imchi2-gcd
