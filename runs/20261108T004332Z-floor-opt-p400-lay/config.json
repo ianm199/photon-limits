@@ -1,0 +1,1 @@
+{"label":"opt-p400-lay","cmd":"python research/3d/bor_design.py opt --p 400 --s 1 --start layered --rfilt 3 --betas 0 2 4 8 16 32 64 128 --iters 50 --polish 40 ","threads":8,"cores":"24-31","predicted_s":2400,"git_head":"6d87f31a","code_sha256_16":"edc75c54675e1e29","started":"2026-11-08T00:43:32Z"}

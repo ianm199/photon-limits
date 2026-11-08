@@ -1,0 +1,1 @@
+{"label":"spec-c18","cmd":"python research/3d/bor_design.py validate --mask runs/20261106T222653Z-bor-opt-p200-R03-refine/mask.npz --s 2 3 4 --freqs 0.992 0.994 0.996 0.998 1.0 1.002 1.004 1.006 ","threads":4,"cores":"12-15","predicted_s":900,"git_head":"60cae3f3","code_sha256_16":"ec812fbf9a9561f0","started":"2026-11-08T00:22:17Z"}

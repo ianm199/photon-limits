@@ -1,0 +1,1 @@
+{"label":"shrink-p400","cmd":"python research/3d/bor_design.py validate --mask runs/20261107T233934Z-floor-opt-p400-f3/mask.npz --shrink 0.9998 --s 1 2 3 --freqs 0.996 0.998 1.0 1.002 1.004 --png ","threads":8,"cores":"8-15","predicted_s":900,"git_head":"6d87f31a","code_sha256_16":"f34859ba8e698a6c","started":"2026-11-08T00:27:49Z"}

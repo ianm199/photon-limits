@@ -1,0 +1,1 @@
+{"label":"meep-cur-r800p","cmd":"mpirun -np 16 python -I research/3d/meep_eta.py --case mask --mask runs/20261106T231749Z-bor-s2-lay-f3/mask.npz --res 800 --tol 1e-7 --rin 0.45 --zin 0.55 --dpml 0.5 --nfreq 17 --df 0.016 ","threads":1,"cores":"0-7,24-31","predicted_s":3600,"git_head":"788e190a","code_sha256_16":"3f36068ab3b00c1c","started":"2026-11-07T23:53:16Z"}

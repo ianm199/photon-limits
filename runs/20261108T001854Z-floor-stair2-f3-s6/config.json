@@ -1,0 +1,1 @@
+{"label":"stair2-f3-s6","cmd":"python research/3d/bor_design.py validate --mask runs/20261106T231749Z-bor-s2-lay-f3/mask.npz --stair 2 --s 6 --freqs 0.996 0.998 1.0 1.002 1.004 1.006 1.008 1.010 ","threads":4,"cores":"8-11","predicted_s":900,"git_head":"1885196d","code_sha256_16":"40d949f9c91114e2","started":"2026-11-08T00:18:54Z"}

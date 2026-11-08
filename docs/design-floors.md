@@ -114,3 +114,95 @@ builder/env.sh python3 builder/design_floors.py runs/*floors* --ceilings builder
   109 at 3λ when stages went from 80 to 150 iterations.
   Falsifier: a design method from the Princeton notebooks, or a bound-informed
   start, that also stalls below 30 at 2λ.
+
+## The 3D ball (A2): axisymmetric floors at R = 0.3λ
+
+Instance: arXiv 2008.08168 Fig. 2(b). A ball of radius 0.3λ, χ = 10 + 0.01i, a
+tangential dipole 0.1λ outside it, radiated-power enhancement η_rad. Every
+design is axisymmetric, a binary mask on λ/200 or λ/400 square pixels in
+(ρ, z) clipped to the ball. `research/3d/bor_design.py` scores it with a
+body-of-revolution FDFD solve. A "band minimum" is the worst η_rad over
+f ± 1%, where f scales every length of the design and the dipole distance.
+The certified bound on the finite model is 16.4–16.5 (`research/3d/README.md`).
+
+| Design | η_rad at f = 1 | ±1% band minimum | Grid series at f = 1 (λ/400 → finest) | Run |
+|---|---:|---:|---|---|
+| Vacuum | 1 | 1 | exact | |
+| Filled ball (exact Mie) | 0.554 | 0.480 | exact | |
+| Best layered sphere (exact) | 3.700 | 1.634 | exact | `runs/20261106T181101Z-x3d-layered-R03-wide` |
+| ±2% band design | 3.552 | 3.460 (±2%: **3.044**) | 3.541, 3.548, 3.550, 3.552 (λ/1000) | `runs/20261107T061346Z-bor-val-band20-lay` |
+| **±1% band design** | 5.241 | **4.007** | 5.206, 5.228, 5.236, 5.241 (λ/1000) | `runs/20261107T061344Z-bor-val-band10-lay` |
+| ±0.5% band design | 6.247 | (±0.5%: 4.979) | 6.214, 6.237, 6.244, 6.247 (λ/1000) | `runs/20261107T061342Z-bor-val-band05-lay` |
+| 6.996 point design, as built | **6.99** | 1.71 (λ/400) | 6.976, 6.993, 6.996, 6.996, 6.995, 6.995 (λ/1400) | `runs/20261107T231730Z-floor-spec-f3-a`, `-233224Z-floor-spec-f3-s7` |
+| 6.996 point design, scaled by 0.99965 | **7.00** | | 6.935, 6.975, 6.990, 6.996, 7.000 (λ/1200) | `runs/20261107T233905Z-floor-shrink-f3` |
+| λ/400-pixel refinement of it, as built | 7.02 | | 6.999, 7.020, 7.018 (λ/1200) | `runs/20261108T000807Z-floor-spec-p400` |
+| **λ/400-pixel refinement, scaled by 0.9998** | **7.03** | | 6.977, 7.022, 7.028 (λ/1200) | `runs/20261108T002748Z-floor-shrink-p400` |
+
+Single-frequency designs (the kind published at R = 0.5λ) should be compared
+with the η_rad at f = 1 column. The band minimum is the floor that survives a
+1% error in the solver's resonance frequency.
+
+### The point design's frequency is pinned
+
+The 6.996 design rides one resonance with a half width of about 0.6%. Until
+now its frequency was uncertain by more than that width. Two things settle it.
+
+- **BOR spectra on six grids.** η_rad at eight or nine frequencies over
+  0.992–1.008 on grids λ/400 to λ/1400. A Lorentzian plus a linear background,
+  fitted over 0.992–1.006, puts the peak at 1.00028, 1.00005, 0.99995,
+  0.99989, 0.99985 and 0.99982. The peak moves down at first order. The h and
+  h² extrapolations land at 0.99965–0.99975. `research/3d/floor_peaks.py`
+  does the fits; the result is `runs/20261107T233224Z-floor-spec-f3-s7/peaks.json`.
+- **The fit-and-extrapolate procedure passes a gate.** On the exact layered
+  sphere it gives 1.00006–1.00009 from λ/400–λ/800 grids, against 1.00012 for
+  the exact spectrum in the same window. The peak height comes out 3.697–3.699
+  against 3.696 (`runs/20261107T231505Z-floor-gate-lay-a`).
+
+So the resonance sits 0.03% below f = 1, and the fits and extrapolations agree on its position to 0.01%. At f = 1 the design reads 6.995 on λ/1400 and extrapolates to
+6.97–6.99. Scaling the mask by 0.99965 about the ball center (the dipole stays
+at 0.4λ) moves the peak onto f = 1.00004–1.00016. That design reads 7.000 on
+λ/1200 and is still rising.
+
+### Why Meep disagreed
+
+Meep read a grid point on the shared face of two touching Blocks as outside
+both. `meep_eta.py` built each mask as a material sphere with vacuum Blocks
+for the off pixels, so every face between two neighbouring off pixels became
+material. The extra material pulled every pixelated resonance down by
+1.5–3%. The layered sphere has no Blocks and was unaffected. `--pad` (on by
+default) grows each Block by 1e-7λ and removes the fault.
+
+- After the fix, Meep puts the 6.996 design's peak at 1.0014–1.0017 at res 400
+  and 1.0006–1.0008 at res 800. The first-order extrapolation gives
+  0.9998, against BOR's 0.99965–0.99975. Before the fix, the same check read
+  0.971 at res 400 (`runs/20261107T232337Z-floor-meep-cur-r400`,
+  `runs/20261107T235315Z-floor-meep-cur-r800p`).
+- The ±1% band design peaks at 1.003 with 5.41, and its minimum over
+  0.99–1.01 is 4.01. Unpadded at res 600 it peaked at 0.985.
+- Touching Blocks also break Meep's subpixel averaging at the steps of a
+  staircase. A material function fixes that (`--matfunc`).
+
+The cleanest cross-check is a structure with no curved surface. The "inner
+staircase" keeps only the λ/400 squares of the mask that lie wholly inside the
+ball (`--stair 2`). It holds less material than the curved mask, so its
+resonance must sit higher. BOR puts it at 1.0042–1.0045 on λ/400 and λ/800
+grids. Meep with a material function puts it at 1.0043–1.0047 at res 400. The
+two solvers share no code and agree on the peak frequency to 0.05%.
+
+Peak heights still differ, with Meep higher. On the curved mask at res 800 Meep
+reads 7.57 at the peak and 7.51 at f = 1, against 7.01 and 6.99 in BOR. On the
+staircase at res 400 it reads 8.1 and 5.69, against 6.8 and 5.05. BOR's heights pass the exact Mie
+and layered gates and its energy balance closes to 1e-7. The floors above
+are BOR's values.
+
+### Wider search
+
+Three runs started from the 6.996 mask (`runs/20261107T2339*-floor-opt-*`).
+λ/400 pixels raised it by 0.3–0.4%. The refined mask reads 7.02 at f = 1 as built. Its
+resonance extrapolates to 0.99969–0.99990, and scaled by 0.9998 it reads 7.028 on λ/1200
+(extrapolations 7.03–7.06). Optimizing on a
+λ/600 grid did no better (6.987 on that grid), and a λ/400-pixel run from the
+layered sphere landed in the same family (6.988 on λ/400, `runs/20261108T004332Z-floor-opt-p400-lay`). A start from the filled ball
+stalled near its 0.55 and was stopped. The
+axisymmetric single-frequency optimum found so far is 7.03. It is 0.43 of the
+certified 16.4.
