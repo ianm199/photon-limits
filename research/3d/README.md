@@ -598,7 +598,7 @@ radiated power:
           to the pre-session code at the same thread count (15.834058023491323 at 8 threads; the
           Nov 6 run's …314 came from that pod's BLAS threading).
         - CPU against GPU: 16.363378848199915 and …964 at l_max 64; 15.488146541871942 and …930
-          on the self-test instance. Block time 21 s on the GPU against 403 s on 16 CPU threads.
+          on the self-test instance. One certification point (all 65 blocks of the l8/n32 self-test instance) takes 21 s on the GPU against 403 s on 16 CPU threads.
         - **32 cells at l_max 128, the 16.49 multiplier: certified 16.366016 at zero backoff and
           16.422843 at backoff 2e-6.** 193 s of GPU time per point; 1,244 s in all, mostly CPU
           block construction (predicted 1,000 s).
