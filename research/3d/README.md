@@ -676,6 +676,10 @@ radiated power:
         Radial steps 0.215, 0.065 (ratio 0.30); a geometric tail puts the l_max 48 radial limit near 12.34,
         and a 1/l² angular tail adds about 0.03 (float estimates). These bound the finite models; the
         published 8-shell value is 20.8 and the validated single-frequency design is 7.0.
+        At l_max 96, 32 cells it certifies **12.293893** (`runs/20261108-H100-e34-eq24-l96-n32`): the angular
+        step 48 → 96 is +0.042, about half of 24 → 48, so the angular tail looks closer to 1/l than 1/l²;
+        a geometric fit leaves about +0.04, and with the radial correction this class sits near 12.4 with
+        both truncations removed (float estimate, not a bound on the ball).
       - **Scope of everything below in this list:** these optima violate the continuum principal-symbol
         condition (E34), so they certify the finite models and nothing about the ball (C20).
         Re-optimization with E34 as a constraint is the next step.
