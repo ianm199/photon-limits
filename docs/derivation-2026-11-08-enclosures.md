@@ -1,6 +1,6 @@
 # Computable continuum enclosures for the weighted complement
 
-8 November 2026, updated for the paper target. **No bound on the ball has yet
+8 November 2026, updated with the compact-term falsifiers. **No bound on the ball has yet
 been certified.** The acceptance bar is a fully enclosed value below **20.8**,
 the supplied comparison with the published eight-shell result in
 [arXiv:2008.08168](https://arxiv.org/abs/2008.08168). Below 18 is a secondary
@@ -16,6 +16,15 @@ not been executed locally. The useful residual energy and joining all verified
 blocks to the end-to-end gate remain unfinished. The current results and pod
 commands at the end supersede the earlier build notes.
 
+**Current finding:** the new zo16/32/64/128 multipliers have a verified
+negative continuum principal symbol. This is stronger than the earlier
+failure of a sufficient compact-reserve estimate. Neither a larger cutoff
+nor a different tau nor a finite-rank correction can make these exact
+multipliers positive on the full ball. The final section gives the proof,
+new commutator estimate, finite J=64/128 tests, and reusable optimizer cuts.
+The default is now zo32 at zero backoff. The old 16.49 multiplier and its
+budgets below are historical, not the target of the new tests.
+
 The notation and equations (7)–(12) below refer to the
 [weighted-complement derivation](derivation-2026-11-07-weighted-complement.md).
 The electrostatic kernels, comparison identity, and source formulas come from
@@ -23,7 +32,7 @@ the [6 November derivation](derivation-2026-11-06-continuum-complement.md), call
 “the earlier derivation” here. Numerical evidence is in
 [A2 in the continuum and C19](../research/3d/README.md).
 
-Use the multiplier in
+The earlier sections use the superseded multiplier in
 `runs/20261106T221835Z-x3d-xfer-n64-to-n128-edge/lam-certified.npy`, plus the
 specified anchor backoff. Its **array-bytes** SHA-256 is
 `8a21356d7d19bd7c1507ff732f13533abbfcd2efe4ae88b1d8f41bf910009ac4`;
@@ -106,6 +115,13 @@ The sharp route currently has no successful numerical realization of all
 hypotheses. The implemented full-norm alternative also fails at this witness. The separate formulas
 below explain how to construct the constants; finite diagnostics are not
 substitutes for any hypothesis here.
+
+Before this sufficient theorem is evaluated, the driver now checks a
+necessary local condition: the principal symbol (E34) must be positive
+semidefinite at every interior point and direction. A verified negative
+Rayleigh quotient causes immediate refusal. Finding no negative witness in
+the finite search proves **none** of the hypotheses below. In particular,
+the physical continuum comparison remains necessary.
 
 1. **Physical operator and geometry.** Work on the full vector space
    \(L^2(B_R)^3\), with the outgoing vacuum dyadic Green operator including
@@ -1265,7 +1281,7 @@ option aggregates it; positivity certifies obligation 2, **not** D_ball.
 Stored assembly always refuses the continuum conclusion. The Arb path awaits
 execution and independent numerical validation on the pod.
 
-## Current tests and revised budget
+## Previous-round tests and budget (superseded multiplier)
 
 All local commands used one numerical thread and a 175-second timeout.
 The expanded arithmetic self-test passed in 0.93 seconds. The L=8, 16→32
@@ -1460,7 +1476,7 @@ the L128 base. The existing structured GPU finite-base run is independent;
 its arithmetic success supplies neither these continuum reserves nor the
 physical entry errors. Its --device gpu --dry-plan remains in zone_certify.
 
-## Closing assessment
+## Previous-round assessment (before the new multiplier tests)
 
 **Verified locally:** directed analytic constants and the preflight
 obstruction; stored-matrix Schur lower/upper witnesses; the P0 contraction
@@ -1488,3 +1504,297 @@ The weakest link is now explicitly the compact weighted reserve, followed
 by the scaled coupling tails. The available scalar budget would be ample
 if that comparison were proved; increasing the finite rank alone is not
 a substitute.
+
+## Compact-term round: a verified obstruction for the new multipliers
+
+This section supersedes the previous-round conclusions and commands. Tests
+use the new zo16/32/64/128 arrays at **zero backoff**, not the 16.49 array.
+The supplied finite ladder, 14.936625, 15.177499, 15.245759 and approximately
+15.268, remains evidence about those finite spaces. It does not control
+simultaneously large angular and radial frequencies. The local obstruction
+below survives arbitrary radial refinement of an L=24 model.
+
+### Necessary continuum condition and its verified falsifier
+
+At an interior point away from a radial or angular interface, freeze the
+local orthonormal frame and write
+\[
+ Q_\infty(x,\xi)=D_0(x)-\operatorname{Herm}(\mathcal L(x)P_\xi),
+ \qquad P_\xi={\xi\xi^T\over|\xi|^2},\qquad
+ D_0=3\gamma I-\alpha\Lambda_1+\gamma\Lambda_2.                \tag{E34}
+\]
+Here beta=3 gamma follows exactly from k=2 pi and the stated rho0.
+This is a **necessary**, not sufficient, positivity test. The full Newton
+operator is the compression of the whole-space Fourier projection P_xi.
+The remainder K is compact. These facts give a direct proof without a
+pseudodifferential estimate: choose a smooth normalized bump eta, a fixed
+complex polarization z, and packets
+\[
+ u_\epsilon(x)=\epsilon^{-3/2}\eta((x-x_0)/\epsilon)
+           e^{i\xi_0\cdot(x-x_0)/\epsilon^2}z .              \tag{E35}
+\]
+Their supports eventually avoid every interface. Their Fourier directions
+concentrate at xi0, so
+\(\|Nu_\epsilon-P_{\xi_0}u_\epsilon\|\to0\).
+The coefficients converge uniformly on the shrinking support to their
+values at x0. The packets converge weakly to zero and hence
+\(Ku_\epsilon\to0\). Consequently their Q Rayleigh quotients converge to
+\(z^*Q_\infty(x_0,\xi_0)z/\|z\|^2\).
+
+For any fixed finite base S, its projection of these packets tends to zero.
+If A is positive, B maps weakly null packets into a finite-dimensional
+space, so the Schur subtraction also tends to zero. Thus a negative value
+in (E34) disproves even Sigma >= 0 on the full complement. It disproves
+Sigma >= kappa W0 for every kappa>0 and every uniformly positive W0. Any
+fixed finite-rank P0 vanishes on the same sequence. Changing a proof weight
+or treating a larger finite part of Z exactly cannot alter this conclusion.
+This is a failure of these multipliers as full-ball dual witnesses; it does
+not invalidate their finite certificates or show that a ball bound below
+20.8 is impossible with a different multiplier.
+
+The code searches a small set of rational directions in each coordinate
+plane, at band midpoints and radial-zone midpoints. Floating eigenvectors
+only propose witnesses. Each proposed binary64 polarization is then an
+**exact rational vector**, and its Rayleigh quotient is enclosed using
+160-bit directed rational arithmetic. No Green quadrature, Bessel function,
+LAPACK eigenvalue, or fitted tau is used to prove negativity. Smooth-band
+partition values are enclosed by rational exponential bounds. A successful
+negative test is a continuum proof; an unsuccessful search proves no
+positivity statement.
+
+For sharp four-band zo16/32/64/128, all witnesses below are in zero-based
+radial zone 15, band 1, at r/R=31/32 and theta/pi=3/8. Direction coordinates
+are (r,theta,phi). The displayed upper endpoints are rounded upward; full
+exact endpoints, multiplier hashes, polarizations and sparse linear cuts
+are in [the audit records](../runs/20261108-ob2-symbol-audit/manifest.json).
+
+| Multiplier | Direction xi | Verified local Rayleigh upper bound |
+|---|---|---:|
+| zo16 | (9,0,10) | -0.0063490249598990 |
+| zo32 | (12,0,13) | -0.0041957908104714 |
+| zo64 | (13,0,14) | -0.0036687390356055 |
+| zo128 | (14,0,15) | -0.0035377943258408 |
+| Reoptimized smooth EPS=.1, untied, 16 cells | (9,0,10) | -0.0064295468214687 |
+| Reoptimized smooth EPS=.1, whole end bands tied, 16 cells | (5,0,6) | -0.0161707266707074 |
+
+The two smooth arrays are the actual `e0.1-poff/lam.npy` and
+`e0.1-pon/lam.npy` under `runs/20261108T002359Z-x3d-polar-e0.1`.
+Their counterexample lies on an interior plateau, not at a pole or a ramp.
+For the sharp zo32 coefficients, applying EPS=.1 without reoptimization
+leaves this local witness unchanged. Backoff 2e-6 with the fixed scale
+1.9209 changes its upper bound only to -0.0041919490104714.
+
+The subsequently available nonuniform cap multipliers also fail. The
+checker now accepts `--band-edges-deg` in **symbol-probe mode only**;
+nonuniform physical comparison assembly is not implemented and is refused.
+With edges 0,cap,45,90,135,180-cap,180 degrees, the 10-degree cap tests
+(EPS=.04) give local upper bounds -0.0599902 untied and -0.0647523 tied;
+the 5-degree tests (EPS=.02) give -0.2308020 and -0.1636700. These witnesses
+lie at the midpoint of the north cap, away from its pole and its ramp.
+Tying theta-theta to phi-phi removes the pole-tail problem but does not
+impose the radial/tangential principal-symbol inequality.
+
+There is also a separate falsifier of option (c). For component j, F_tau,j>=0
+requires
+\[
+ [\tau-(2d_j-\lambda_{1j})]^2+(b-\lambda_{2j})^2
+                  \le4d_j(d_j-\lambda_{1j}).                \tag{E36}
+\]
+At each radial knot, all adjacent-zone/band/component disks must intersect
+at the same (tau,b). Verified disjoint disks rule out **any** scalar radial
+tau, for **any** b, even before a positive c0 is requested. The zo32 test
+has separation in [0.05629119594554715,0.05629119594554716]; zo16, zo64,
+and zo128 also fail. This is stronger than failure of a particular fitter.
+For these arrays there is no admissible positive F_tau tensor weight for
+which to quote kappa_F or a relative compact reserve.
+
+### A sharper commutator estimate, implemented for future feasible arrays
+
+Option (b) does yield a useful algebraic improvement. Set T=N-N^2. Direct
+expansion, without differentiating the multiplier or introducing interface
+surface terms, gives
+\[
+ \boxed{J_a=\tfrac12[N,[N,\tau]]+\tfrac12[a,[a,T]].}          \tag{E37}
+\]
+The implementation retains this cancellation instead of estimating each
+term through the global norm of [N,a]. Let
+\[
+ D_\tau=\mathop{\rm ess\,sup}_{0<r<R}r|\tau'(r)|,
+ \quad M_R=R\|a'\|_\infty,
+ \quad p_l=l+\tfrac12,\quad \nu_l=l(l+1).
+\]
+For uniform tau zones with knots tau_j,
+\(D_\tau=\max_j(j+1)|\tau_{j+1}-\tau_j|\) and
+\(M_R\le\max_j n_z|\tau_{j+1}-\tau_j|/(2\sqrt{\min(\tau_j,\tau_{j+1})})\).
+Continuity of tau suffices; derivative jumps at its knots are allowed.
+
+Under the unitary change to logarithmic radius, f(r) -> r^(3/2) f(r),
+the noncontact static kernel for x>y is
+\(e^{-p_l(x-y)}uv^T/(2l+1)\), with
+\(u=(l,-\sqrt{\nu_l})\), \(v=(l+1,\sqrt{\nu_l})\).
+These vectors are orthogonal and their norm product divided by 2l+1 is
+sqrt(nu_l). The scalar contact term commutes with tau. Thus [N,tau] has an
+off-diagonal Volterra form in the u,v frame. Young's convolution bound and
+\(|\tau(e^x)-\tau(e^y)|\le D_\tau|x-y|\) give
+\[
+ \|[N_l,\tau]\|\le{D_\tau\sqrt{\nu_l}\over p_l^2}.
+\]
+Since 0<=N<=I, \(\|[N,A]\|\le\|A\|\), by centering N at I/2.
+The first term in (E37) therefore costs half this amount.
+
+For the second term, T_l=eta_l |zeta_l><zeta_l|, with eta_l<=1/4 and zeta_l
+as in the earlier derivation. Subtract a(R) inside the double commutator.
+For b_r=a(r)-a(R), |b_r|<=M_R(1-r/R), and the radial probability density of
+zeta_l is (2l+1)x^(2l) dx on [0,1]. Its second and fourth moments give
+\[
+ \|J_{a,l}\|\le j_l:={D_\tau\sqrt{l(l+1)}\over2(l+1/2)^2}
+ +{M_R^2\over4}\left[
+ \sqrt{{24\over(2l+2)(2l+3)(2l+4)(2l+5)}}
+       +{2\over(2l+2)(2l+3)}\right].                       \tag{E38}
+\]
+The l=0 and M-polarization blocks vanish. Both terms decrease for l>=1,
+so j_(J+1) encloses every omitted angular order, uniformly in m and all
+radial functions. This proves **O(J^-1)** for this unweighted J_a tail;
+the boundary term is O(J^-2). It makes no claim that all of Z decays at the
+same rate after band multiplication. `structured_commutator_tail` evaluates
+these constants upward without libm or special-function assumptions.
+
+This bound is connected to the existing comparison, not merely printed.
+Let epsilon_H,r bound retained-order radial projection errors, and h_hat
+bound the retained H norm. Since a and N preserve angular order, replace
+the commutator part of the old compact reserve by
+\[
+ e_J=\max\{3A_a\epsilon_{H,r}+(2\widehat h+\epsilon_{H,r})\epsilon_{H,r},
+          \min(j_{J+1},3A_at_H+t_H^2)\},
+ \qquad z_{\rm comp}={e_J+v_*\epsilon_K\over w_*}.           \tag{E39}
+\]
+The projection, square and coupling reserves remain required. The uniform
+|m|>J check uses min(j_(J+1),3 A_a t_H+t_H^2) in place of the old commutator
+term in (E29). The preflight now reports both the previous and new angular
+policies. The existing analytic K residual and retained radial enclosure
+are unchanged; no unproved high-l Green asymptotic has been substituted.
+The full Arb branch of (E39) has not been run locally.
+
+This addresses (b) with a proved smaller tail policy. For (a), treating Z
+exactly to any finite cutoff still leaves the negative symbol (E34), since
+K and J_a vanish on (E35). For (c), (E36) rules out the proposed radial-tau
+repair. For (d), the actual smooth and cap reoptimizations above also fail
+(E34). A new optimization must constrain the principal part before the
+weighted compact estimate becomes the limiting task again.
+
+### Finite smoke, requested reserves, and the next optimization constraint
+
+The finite falsifier uses the advertised L=8, nrad=16 **base parameters**,
+then probes only l=m,...,J with m=J-8. Its 16 radial cells are deliberately
+concentrated in the offending outer zone [15R/16,R], not spread over the
+whole ball. This defines a valid 432-dimensional trial subspace. At both
+cutoffs m>L, so it is already orthogonal to the base. The finite Green and
+angular integrations remain float; only subsequent stored-matrix arithmetic
+is enclosed. Entries in the next table are float Rayleigh values, not
+physical spectral enclosures. Negativity of the continuum comes separately
+from (E34), not from trusting these quadratures.
+
+| Array | J=64, m=56 | J=128, m=120 | Admissible full weighted Z reserve at J=64 / J=128 |
+|---|---:|---:|---|
+| zo16 | -0.000653204 | -0.002572578 | unavailable / unavailable |
+| zo32 | +0.000802213 | -0.000758717 | unavailable / unavailable |
+| zo64 | +0.001158468 | -0.000315156 | unavailable / unavailable |
+| zo128 | +0.001246920 | -0.000205031 | unavailable / unavailable |
+
+For zo32 the stored arithmetic intervals are
+[0.0008022127793,0.0008022128094] and
+[-0.0007587174160,-0.0007587173863], rounded outward. Doubling both radial
+quadrature and angular quadrature changes the candidate Rayleigh values by
+less than 3e-15. This is a useful stability check, **not** an interval
+quadrature proof. Increasing J at fixed radial resolution is not a
+convergence test: the oscillatory radial scale also shrinks.
+
+Each two-cutoff smoke takes about 0.4 seconds of driver time for sharp
+bands, 0.6 seconds for uniform smooth bands and 0.85 seconds for cap bands,
+plus interpreter/import time.
+The refined-quadrature case takes about 0.8 seconds. All were run serially,
+on one numerical thread, with per-process timeouts under 30 seconds.
+The self-test also passes, including exact rational linear-cut evaluation,
+nonuniform smooth partitions, the double-commutator identity, its constant-tau
+zero case and monotone analytic bounds. The old feasible-witness finite
+comparison still runs; absence of a negative symbol is never labeled a
+positive continuum certificate.
+
+The updated budget has no admissible continuum correction for these arrays.
+A base near 15.27 leaves about 5.53 before 20.8 and 2.73 before 18, but these
+are **planning margins only**. Adding a small compact/residual correction to
+that base does not give a bound while Q has a negative principal symbol.
+The requested reserve below 0.3 kappa_F is therefore not reported as zero,
+infinity, or a successful estimate: the driver writes JSON null and exits 2.
+
+For a fixed polarization z and direction, (E34) supplies a linear necessary
+constraint for the optimizer. Put t_j=conj(z_j)(P_xi z)_j, n=z*z. Then
+\[
+ 3\gamma+\sum_j
+ {(-\alpha|z_j|^2-\Re t_j)\lambda_{1j}
+       +(\gamma|z_j|^2-\Im t_j)\lambda_{2j}\over n}\ge0 .   \tag{E40}
+\]
+The emitted `linear_cut` contains exact rational coefficients for plateau
+witnesses, not rounded display values. For smooth overlapping ramps it emits
+coefficient intervals; robust incorporation must account for those radii.
+For zo32 the four nonzero flattened indices are 63, 255, 95 and 287.
+Their approximate coefficients are 0.0823178660, 0.0120528913,
+-0.2905298464 and -0.0119528914, with constant 3 gamma. Use the exact JSON
+fractions to enforce this cut. A loop that proposes a multiplier, screens
+its local symbol, and adds violated cuts is cheap; a finite set of cuts is
+still not a proof of nonnegativity for every direction. No optimizer files
+have been edited in this round.
+
+### Current commands and closing status
+
+These falsifiers need NumPy and SciPy, not python-flint. Run them before any
+large finite comparison or interval Green assembly. Exit 2 is expected for
+all the new arrays tested here.
+
+```sh
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+export PYTHONDONTWRITEBYTECODE=1
+python -B research/3d/continuum_certify.py --selftest
+python -B research/3d/continuum_certify.py --symbol-probe --symbol-finite \
+  --lmax 8 --nrad 16 --symbol-cutoffs 64 128 \
+  --lam runs/20261108-H100-zo32-gpu/lam.npy --backoff 0
+python -B research/3d/continuum_certify.py --symbol-probe --symbol-finite \
+  --lmax 8 --nrad 16 --symbol-cutoffs 64 128 --symbol-quad 64 \
+  --lam runs/20261108-H100-zo64-gpu/lam.npy --backoff 0
+python -B research/3d/continuum_certify.py --symbol-probe --symbol-finite \
+  --lmax 8 --nrad 16 --band-smooth .1 \
+  --lam runs/20261108T002359Z-x3d-polar-e0.1/e0.1-pon/lam.npy
+python -B research/3d/continuum_certify.py --symbol-probe --symbol-finite \
+  --lmax 8 --nrad 16 --band-smooth .04 \
+  --band-edges-deg 0 10 45 90 135 170 180 \
+  --lam runs/20261108T003157Z-x3d-cap10/c10-e0.04-pon/lam.npy
+```
+
+Budget 1-3 seconds and under 0.2 GB per command on a pod CPU, including
+imports; these are small reference jobs. Save stdout in new files to retain
+the exact witness and hashes. For a newly reoptimized multiplier, use the
+same symbol command first with its actual band edges and smoothing. A
+subsequent `--comparison` automatically runs the symbol gate. The 64/128
+radial-cell large comparisons from the previous round are not useful for
+repairing the verified obstruction; no new large pod run is recommended
+for these exact arrays. Nonuniform comparisons require further assembly
+work beyond the supported symbol probe.
+
+**Verified:** the negative continuum Rayleigh witnesses for all arrays
+listed above, the independent scalar-tau disk obstructions, the exact
+optimizer cuts on band plateaus, and the analytic commutator bound (E38).
+Stored finite Rayleigh arithmetic is enclosed. The code refuses a positive
+continuum comparison immediately when the local symbol fails.
+
+**Still float or unexecuted:** physical Green/angular entries in the finite
+smokes, candidate eigensolves and timing extrapolations; the Arb physical
+comparison branch with (E39); a useful full weighted compact reserve and the
+other outstanding continuum obligations. The negative local-symbol proof
+needs none of those unexecuted pieces. A new full-ball certificate has not
+been produced.
+
+**Confidence that obligation 2 closes for these exact new multipliers,
+including the 64-cell-base instance: 0.00.** The verified negative principal
+part rules it out, independently of the cutoff and finite rank. This is not
+a probability estimate about a future multiplier reoptimized with (E40),
+or about whether a different certificate can beat 20.8 or 18.

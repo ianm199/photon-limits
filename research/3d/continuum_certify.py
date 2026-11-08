@@ -8,6 +8,10 @@ selected-m comparison is never promoted to D_ball: the end-to-end driver still
 needs all m and a useful verified residual energy. No user-supplied 'verified'
 flags are accepted. See the derivation for the precise sufficient theorem.
 
+Before a continuum comparison, a local principal-symbol test can prove the
+multiplier infeasible independently of all compact-tail estimates. Use
+--symbol-probe --symbol-finite for the cheap analytic and finite falsifiers.
+
 Default dimensions are intentionally small. --dry-plan does no block assembly.
 Output is JSONL on stdout only; imported research modules are read-only.
 """
@@ -30,6 +34,7 @@ for _key in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
     os.environ[_key] = "1"
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
+DEFAULT_COMPARISON_LAM = HERE.parent.parent / "runs/20261108-H100-zo32-gpu/lam.npy"
 sys.path = [p for p in sys.path if Path(p).resolve() != HERE]
 import numpy as np
 import scipy.linalg as sla
@@ -1513,7 +1518,8 @@ def comparison_arb_data(a, lam, tau, m, scalar):
                 leak_V=(V2-V.H@V).herm(), leak_Vstar=(V2-V@V.H).herm(),
                 leak_C=(C2-Cmul.H@Cmul).herm(),
                 leak_D0=(D02-D0@D0).herm(),
-                epsH=epsH, epsK=epsK, hangular=hangular,
+                epsH=epsH, epsH_radial=RI(max(epsh)), epsK=epsK, hangular=hangular,
+                jangular=structured_commutator_tail(tau, b.lmax)["J_a_angular_tail"],
                 kangular=RI(max(F(0), residualK.hi)/(2*b.lmax+3)).sqrt(),
                 extra_tail=RI(sum(extra_tail)), radiation=Dr, radiation_tail=rad_tail,
                 tau_polynomial_error=RI(builder.ea), captured_K_HS2=kcapture)
@@ -1540,7 +1546,15 @@ def comparison_tail_reserve(a, data, scalar, P, E, A, Ysquare, kappa_finite):
     eh, ek = data["epsH"], data["epsK"]
     if "compact_reserves" not in data:
         hnorm = H.norm()
-        zcompact = (3*Aa*eh+(2*hnorm+eh)*eh+vn*ek)/w
+        # a and N preserve l: the retained-l radial error and the omitted-l
+        # double commutator act on orthogonal blocks. Take their maximum,
+        # not a global H error amplified by 3||a|| on every angular order.
+        er = data["epsH_radial"]
+        jradial = 3*Aa*er+(2*hnorm+er)*er
+        jangular_old = 3*Aa*data["hangular"]+data["hangular"]**2
+        jangular = min(data["jangular"].hi, jangular_old.hi)
+        jerror = RI(max(jradial.hi, jangular))
+        zcompact = (jerror+vn*ek)/w
         zproject = (leak("a", H)+2*leak("a", N@H)+2*Aa*leak("N", H)+leak("V", K))/w
         data["compact_reserves"] = zcompact, zproject
     zcompact, zproject = data["compact_reserves"]
@@ -1576,8 +1590,11 @@ def comparison_tail_reserve(a, data, scalar, P, E, A, Ysquare, kappa_finite):
     zcoupling = (1+1/t)*delta**2
     kappa = RI(min(F(1), kappa_finite.lo))-zcompact-zproject-zsquare-zcoupling
     ht, kt = data["hangular"], data["kangular"]
-    tail_kappa = 1-(3*Aa*ht+ht**2+vn*kt)/w
+    jt = RI(min(data["jangular"].hi, (3*Aa*ht+ht**2).hi))
+    tail_kappa = 1-(jt+vn*kt)/w
     constants = dict(epsilon_H=eh, epsilon_K=ek, compact_reserve=zcompact,
+                     epsilon_H_retained_angular_radial=data["epsH_radial"],
+                     J_a_angular_upper=jt,
                      projection_reserve=zproject, positive_square_reserve=zsquare,
                      square_column_error=ex, coupling_delta=delta, coupling_reserve=zcoupling,
                      factor_relative_defect=defect, kappa=kappa, uniform_m_tail_kappa=tail_kappa,
@@ -1604,12 +1621,17 @@ def comparison_run(a, lam, tau):
     wf = np.repeat(wc, a.aux_nrad//weight_args.nrad, axis=1)
     j = a.aux_lmax
     ht = scalar["M_a"]*RI(a.R)*(F(1, j+3)+F(j+2, j*(j+1)))
-    # The chosen epsilon_H is at least this explicit upper-bound constant.
-    # This is a lower bound on what OUR reserve formula spends, not a lower
-    # bound on the physical commutator norm. It can falsify this construction.
-    compulsory = (3*scalar["A_a"]*RI(ht.hi)+RI(ht.hi)**2)/scalar["w_min"]
+    old_jtail = 3*scalar["A_a"]*ht+ht**2
+    structured = structured_commutator_tail(tau, j)
+    jt = RI(min(structured["J_a_angular_tail"].hi, old_jtail.hi))
+    # A lower bound on what OUR scalar reserve policy spends, not a lower
+    # bound on the physical norm. Radial, K and column errors cost more.
+    compulsory = jt/scalar["w_min"]
     impossible = compulsory.lo >= 1
     emit("comparison_tail_preflight", aux_lmax=j, H_angular_upper=bounds(ht),
+         J_a_angular_upper=bounds(jt),
+         structured_commutator={k: bounds(v) for k, v in structured.items()},
+         previous_commutator_policy_reserve=bounds(old_jtail/scalar["w_min"]),
          compulsory_compact_reserve=bounds(compulsory),
          best_possible_kappa_upper=bounds(1-compulsory),
          this_reserve_policy_cannot_close=impossible,
@@ -1716,8 +1738,42 @@ def square_interval(x):
               max(x.lo*x.lo, x.hi*x.hi))
 
 
+def structured_commutator_tail(tau, J):
+    """Uniform ||J_a,l||, l>J, retaining the double-commutator identity.
+
+    J_a = [N,[N,tau]]/2 + [a,[a,N-N^2]]/2.
+    In logarithmic radius the two static polarization vectors are
+    orthogonal. The first commutator is an off-diagonal Volterra operator:
+    its norm is <= D*sqrt(l(l+1))/(l+1/2)^2, D=max r|tau'|.
+    The second term is a rank-three perturbation of the boundary rank-one
+    operator. Its moments give the O(l^-2) remainder below. This is an
+    UNWEIGHTED J_a tail, not a Z reserve or a positivity claim.
+    """
+    t = [F(x) for x in tau]
+    if J < 1 or len(t) < 2 or min(t) <= 0:
+        raise ValueError("positive tau and J>=1 required")
+    nz, l = len(t)-1, J+1
+    D = max((j+1)*abs(t[j+1]-t[j]) for j in range(nz))
+    MR = max((RI(nz*abs(t[j+1]-t[j]))/(2*RI(min(t[j], t[j+1])).sqrt())).hi
+             for j in range(nz))
+    p = RI(F(2*l+1, 2))
+    leading = RI(D)*RI(l*(l+1)).sqrt()/(2*p*p)
+    moments = RI(F(24, math.prod(2*l+j for j in range(2, 6)))).sqrt()+F(2, (2*l+2)*(2*l+3))
+    boundary = RI(MR)**2*moments/4  # eta_l <= 1/4 uniformly in l
+    return dict(D_log_tau=RI(D), M_a_times_R=RI(MR),
+                double_commutator=leading, boundary_rank_three=boundary,
+                J_a_angular_tail=leading+boundary)
+
+
+def symbol_edges(a):
+    """Exact polar edges as fractions of pi, including nonuniform probes."""
+    supplied = getattr(a, "band_edges_deg", None)
+    return ([F(x)/180 for x in supplied] if supplied else
+            [F(j, a.bands) for j in range(a.bands+1)])
+
+
 def symbol_site_weights(a, site):
-    """Enclose the smooth partition at theta=(site+1/2)*pi/bands.
+    """Enclose the smooth partition at the midpoint of a polar band.
 
     For the usual EPS=.1 these are exact 0/1 plateau weights. Broad
     overlapping ramps use directed exponential enclosures. A strip touching
@@ -1725,10 +1781,11 @@ def symbol_site_weights(a, site):
     """
     if not a.band_smooth:
         return [RI(int(b == site)) for b in range(a.bands)]
-    theta, eps = pi_interval()*F(2*site+1, 2*a.bands), RI(a.band_smooth)
+    edges = symbol_edges(a)
+    theta, eps = pi_interval()*(edges[site]+edges[site+1])/2, RI(a.band_smooth)
     steps = [RI(1)]
     for j in range(1, a.bands):
-        t = (theta-pi_interval()*F(j, a.bands)+eps)/(2*eps)
+        t = (theta-pi_interval()*edges[j]+eps)/(2*eps)
         if t.hi <= 0:
             value = RI(0)
         elif t.lo >= 1:
@@ -1739,7 +1796,7 @@ def symbol_site_weights(a, site):
             # Avoid a huge Taylor evaluation near a flat endpoint.
             exponent = 1/t-1/(1-t)
             if exponent.lo > 128:
-                value = RI(0, (RI(128).exp().__rtruediv__(1)).hi)
+                value = RI(0, (1/RI(128).exp()).hi)
             elif exponent.hi < -128:
                 error = (1/RI(128).exp()).hi
                 value = RI(1-error, 1)
@@ -1871,7 +1928,7 @@ def principal_symbol_preflight(a, lam):
                   positivity_proved=False, continuum_certified=False,
                   zone=s["zone"], angular_site=s["site"],
                   radius_over_R=str(F(2*s["zone"]+1, 2*a.rzones)),
-                  theta_over_pi=str(F(2*s["site"]+1, 2*a.bands)),
+                  theta_over_pi=str((symbol_edges(a)[s["site"]]+symbol_edges(a)[s["site"]+1])/2),
                   frame_order=["r", "theta", "phi"], direction_integer=direction,
                   two_component_eigenvalue=bounds(eigen), rayleigh=bounds(rayleigh),
                   polarization_real=z.real.tolist(), polarization_imag=z.imag.tolist(),
@@ -1892,7 +1949,7 @@ def finite_symbol_probes(a, lam, symbol_record):
     """
     nz, zone = 3*a.bands*a.rzones, symbol_record["zone"]
     edges = np.linspace(float(a.R)*zone/a.rzones, float(a.R)*(zone+1)/a.rzones, a.nrad+1)
-    be = np.linspace(0, math.pi, a.bands+1)
+    be = np.asarray([float(x)*math.pi for x in symbol_edges(a)])
     for J in a.symbol_cutoffs:
         m, nr = J-a.symbol_width, a.nrad
         idx = zc.sz.angular_index(m, J)
@@ -2001,12 +2058,45 @@ def selftest():
     leak = OM(vv[:5, :]).__matmul__(OM(vv[:, :5]))-OM(vv[:5, :5])@OM(vv[:5, :5])
     tail = vv[5:, :5]
     assert sla.norm(leak.x-tail.conj().T@tail, 2) <= float(leak.e)+1e-12
+    # The reorganized compact term is an algebraic identity for every N.
+    nn = OM(np.array([[.2, .1j], [-.1j, .7]]))
+    ar = OM(np.diag([.9, 1.3]))
+    tt, hh = ar@ar, nn@ar-ar@nn
+    original = (hh@ar-ar@hh).scale(.5)+ar@nn@hh-hh@nn@ar+hh@hh
+    comm, boundary = nn@tt-tt@nn, nn-nn@nn
+    rearranged = (nn@comm-comm@nn).scale(.5)+(boundary@tt).herm()-ar@boundary@ar
+    assert sla.norm(original.x-rearranged.x, 2) < float(original.e+rearranged.e)
+    tails = [structured_commutator_tail([.02, .02, .1], j)["J_a_angular_tail"] for j in (8, 64, 128)]
+    assert tails[0].lo > tails[1].hi > tails[2].hi > 0
+    assert structured_commutator_tail([.1, .1], 64)["J_a_angular_tail"].hi == 0
+    # Exact rational symbol cuts, including smooth partitions, are independent
+    # of all special-function quadrature and the untrusted candidate solver.
+    from types import SimpleNamespace
+    fixture = SimpleNamespace(chi_real="10", chi_imag=".01", bands=4, rzones=2, band_smooth=0.)
+    iso = np.r_[np.full(24, -.1), np.full(24, 2.5)]
+    good = principal_symbol_preflight(fixture, iso)
+    assert good["status"] == "no_negative_witness_found"
+    bad = np.r_[np.tile(np.repeat([-.3, -.2, -.05], 2), 4), np.full(24, 2.5)]
+    failure = principal_symbol_preflight(fixture, bad)
+    assert failure["status"] == "verified_negative_symbol"
+    assert failure["tau_disk_test"]["status"] == "verified_disjoint"
+    cut = failure["linear_cut"]
+    exact = F(cut["constant_exact"])+sum(F(row["exact_fraction"])*F(float(bad[row["index"]]))
+                                        for row in cut["entries"])
+    assert F(failure["rayleigh"]["lower_exact"]) <= exact <= F(failure["rayleigh"]["upper_exact"]) < 0
+    fixture.band_smooth = .6
+    assert principal_symbol_preflight(fixture, bad)["status"] == "verified_negative_symbol"
+    fixture.band_edges_deg, fixture.bands, fixture.band_smooth = ["0", "10", "45", "90", "135", "170", "180"], 6, .04
+    caps = np.r_[np.tile(np.repeat([-.3, -.2, -.05], 2), 6), np.full(36, 2.5)]
+    assert principal_symbol_preflight(fixture, caps)["status"] == "verified_negative_symbol"
     emit("selftest", status="passed", arithmetic=env,
          tests=["rational transcendental bounds", "all theorem refusal branches", "synthetic completed theorem",
                 "finite generalized Cholesky witness", "upper eigenvalue witness", "angular polynomial conventions",
                 "exact rational complex-product error", "K and source cross-checks",
                 "enclosed nested Householder split", "Schur lower/upper obstruction witnesses",
-                "full projection Parseval identity"],
+                "full projection Parseval identity", "double-commutator identity and analytic angular bound",
+                "exact rational principal-symbol cut", "tau-disk obstruction", "smooth overlapping symbol partition",
+                "nonuniform polar-cap symbol partition"],
          continuum_certified=False)
 
 
@@ -2053,14 +2143,14 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--lmax", type=int, default=2)
     ap.add_argument("--nrad", type=int, default=16)
-    ap.add_argument("--lam", type=Path, default=ec.DEFAULT_LAM)
+    ap.add_argument("--lam", type=Path, default=DEFAULT_COMPARISON_LAM)
     ap.add_argument("--rzones", type=int, default=16)
     ap.add_argument("--bands", type=int, default=4)
     ap.add_argument("--R", default="0.3", help="exact decimal radius")
     ap.add_argument("--d", default="0.1", help="exact decimal source gap")
     ap.add_argument("--chi-real", default="10")
     ap.add_argument("--chi-imag", default="0.01")
-    ap.add_argument("--backoff", type=float, default=2e-6)
+    ap.add_argument("--backoff", type=float, default=0.)
     ap.add_argument("--qscale", type=float, default=1.9209, help="fixed scale, never recomputed per mesh")
     ap.add_argument("--b", type=float, default=2.56249, help="pre-backoff comparison witness")
     ap.add_argument("--tau-file", type=Path)
@@ -2097,12 +2187,33 @@ def main():
     ap.add_argument("--tau-terms", type=int, default=16)
     ap.add_argument("--evaluate-failing-reserve", action="store_true",
                     help="Arb audit: evaluate full nonpositive comparison despite a proved preflight obstruction")
+    ap.add_argument("--symbol-probe", action="store_true",
+                    help="verified principal-symbol and tau-disk falsifiers; does not prove positivity")
+    ap.add_argument("--band-edges-deg", nargs="+",
+                    help="exact decimal nonuniform polar edges; currently supported only by --symbol-probe")
+    ap.add_argument("--symbol-finite", action="store_true",
+                    help="also test high-m finite matrices supported in the worst radial zone")
+    ap.add_argument("--symbol-cutoffs", type=int, nargs="+", default=[64, 128])
+    ap.add_argument("--symbol-width", type=int, default=8, help="retain l=m,...,J, with m=J-width")
+    ap.add_argument("--symbol-quad", type=int, default=32, help="floating diagnostic radial quadrature order")
     a = ap.parse_args()
+    if a.band_edges_deg:
+        try:
+            edges = [F(x) for x in a.band_edges_deg]
+        except (ValueError, ZeroDivisionError):
+            ap.error("band edges must be finite decimal numbers")
+        if (not a.symbol_probe or a.comparison or len(edges) < 2 or edges[0] != 0
+                or edges[-1] != 180 or any(x >= y for x, y in zip(edges, edges[1:]))):
+            ap.error("nonuniform edges require --symbol-probe without --comparison and strictly increasing edges 0,...,180")
+        a.bands = len(edges)-1
     a.tail_lmax = a.tail_lmax or a.lmax+4
     a.aux_lmax = a.aux_lmax or a.lmax
     a.aux_nrad = a.aux_nrad or 2*a.nrad
     if a.all_m and (not a.comparison or a.m):
         ap.error("--all-m is a comparison option and cannot be combined with --m")
+    if (a.symbol_width < 0 or min(a.symbol_cutoffs) <= a.symbol_width+1 or a.symbol_quad < 8
+            or (a.symbol_finite and not a.symbol_probe)):
+        ap.error("symbol probes need J-width>=2, quad>=8, and --symbol-finite requires --symbol-probe")
     if (a.lmax < 1 or a.nrad < 1 or a.rzones < 1 or a.bands < 1 or a.nrad % a.rzones
             or a.source_lmax < a.lmax or a.tail_lmax < a.lmax or a.bits < 80
             or min(a.series_terms, a.exp_terms) < 4
@@ -2122,14 +2233,21 @@ def main():
                              or (nb == a.aux_nrad and a.aux_lmax == a.lmax)
                              for nb in a.base_ladder or [a.nrad])):
         ap.error("comparison uses the CPU reference and needs a proper, zone-aligned nested base")
-    zc.sz.validate_band_smooth(list(zip(np.linspace(0, math.pi, a.bands+1)[:-1],
-                                      np.linspace(0, math.pi, a.bands+1)[1:])), a.band_smooth)
-    if a.band_smooth and not a.comparison:
-        ap.error("smooth-band physical assembly is enabled only through --comparison")
+    angular_edges = [float(x)*math.pi for x in symbol_edges(a)]
+    zc.sz.validate_band_smooth(list(zip(angular_edges[:-1], angular_edges[1:])), a.band_smooth)
+    if a.band_smooth and not (a.comparison or a.symbol_probe):
+        ap.error("smooth bands require --comparison or --symbol-probe")
     if a.selftest:
         selftest()
         return 0
     if a.dry_plan:
+        if a.symbol_probe:
+            n = 3*(a.symbol_width+1)*a.nrad
+            emit("symbol_plan", cutoffs=a.symbol_cutoffs, finite_probe=a.symbol_finite,
+                 matrix_dimension=n, numerical_threads=1,
+                 note="nrad cells in one radial zone, not a whole-ball nrad mesh",
+                 continuum_certified=False)
+            return 0
         if a.comparison:
             n = max(len(zc.sz.angular_index(m, a.aux_lmax))*a.aux_nrad for m in a.m or [1])
             arrays = 48 if a.comparison_assembly == "arb" else 28
@@ -2174,6 +2292,33 @@ def main():
     anchor = np.r_[np.zeros(Z), np.full(Z, 1/gm_float)]
     lam = lam0+a.backoff*a.qscale*anchor
     a.effective_b = a.b+a.backoff*a.qscale/gm_float
+    if a.symbol_probe or (not a.base_only and not a.export_effective_lam):
+        emit("symbol_instance", lam=str(a.lam), backoff=a.backoff, fixed_qscale=a.qscale,
+             input_array_sha256=hashlib.sha256(lam0.tobytes()).hexdigest(),
+             effective_array_sha256=hashlib.sha256(lam.tobytes()).hexdigest(),
+             base_lmax=a.lmax, base_nrad=a.nrad, band_smooth=a.band_smooth,
+             band_edges_over_pi=[str(x) for x in symbol_edges(a)],
+             physical_decimals=dict(R=a.R, chi_real=a.chi_real, chi_imag=a.chi_imag),
+             driver_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+             threads=1, continuum_certified=False)
+        symbol = principal_symbol_preflight(a, lam)
+        emit("principal_symbol", **symbol)
+        negative = symbol["status"] == "verified_negative_symbol"
+        disk_failure = symbol["tau_disk_test"]["status"] == "verified_disjoint"
+        if a.symbol_probe and a.symbol_finite:
+            emit("symbol_probe_arithmetic_environment", **zc.check_environment())
+            finite_symbol_probes(a, lam, symbol)
+        if negative or disk_failure:
+            emit("compact_reserve_unavailable", requested_cutoffs=a.symbol_cutoffs,
+                 reserve_by_J={str(j): None for j in a.symbol_cutoffs},
+                 reason="verified negative continuum principal symbol; no positive complement bound exists"
+                        if negative else "no positive radial-tau F_tau weight exists",
+                 continuum_certified=False, obligation2_certified=False)
+            return 2
+        if a.symbol_probe:
+            emit("symbol_search_finished", continuum_certified=False,
+                 status="no obstruction found in this finite search; positivity is NOT proved")
+            return 0
     tau = json.loads(a.tau_file.read_text()) if a.tau_file else ec.TAU
     if a.tau_fit is not None:
         import commutator_probe as cpb
