@@ -6,7 +6,7 @@ name=$1; eps=$2; shift 2
 common=(--lmax 24 --rzones 16 --weights diag --source-lmax 64 --band-edges-deg "$@")
 out="$RUN_DIR/$name"
 RUN_DIR="$out" python -B -I research/3d/zone_opt.py --device cpu "${common[@]}" --nrad 16 \
-  --band-smooth "$eps" --pole-iso --backoff
+  --band-smooth "$eps" --pole-iso --symbol-margin 1e-6 --backoff
 mkdir -p "$out-cert"
 RUN_DIR="$out-cert" python -B -I research/3d/zone_certify.py --device cpu --stream --screen \
   "${common[@]}" --nrad 16 --band-smooth "$eps" --lam "$out/lam.npy"
