@@ -115,7 +115,7 @@ pub fn certify_dense(spec: &Path, g: &Path, y: &Path, opts: &DenseOptions) -> Ou
         rep.insert(k.into(), Value::Null);
     }
     let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        run(spec, g, y, opts, &mut rep)
+        crate::exact::check_fp_env().and_then(|()| run(spec, g, y, opts, &mut rep))
     }));
     let (status, certified) = match result {
         Ok(Ok(c)) => ("certified".to_owned(), Some(c)),

@@ -307,8 +307,8 @@ which is 2e-31 at n = 628,481. A proof needs σ above the assembly error.
 `assemble` gives every F entry at least gamma_bound(6) times its
 magnitude. At 10λ that error is 3.5e-13, and σ is 1.4e-8 to 1.9e-8.
 
-**Fix options for finding 1** (not applied; the certifier logic is
-unchanged by this review):
+**Fix options for finding 1.** Findings 1, 3 and 4 are fixed on 2026-11-05;
+docs/certifier-underflow.md has the change, which takes the second option:
 
 - Refuse nonzero witness values below about 2^-470 in modulus. Every
   two-factor product is then normal and TwoProduct is exact, and only the
@@ -394,8 +394,9 @@ All pass. `cargo test --release` in certifier/ passes in full.
     integer factorization with one entry of H changed by 2^-45 to 2^-10.
     The bound must be between ε and 4ε.
   - `dd_negatives_match_the_exact_sign_of_each_pivot`.
-  - `dd_residual_underflow_gap_stays_far_below_any_shift`: pins finding 1
-    below 1e-40.
+  - `dd_residual_underflow_inside_a_factor_stays_within_its_bound`: the
+    finding 1 case, now required to stay within its bound in exact
+    arithmetic.
 - `sparse_tests.rs`, `badly_scaled_and_extreme_duals_are_refused_or_sound`:
   14 duals. They include y scaled by 2^±20 and 2^±60, single entries of
   ±1e200 and ±1e3, a subnormal entry, and y times 5e-324; ±Inf entries are

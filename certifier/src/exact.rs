@@ -15,6 +15,31 @@ pub const TINY: f64 = f64::from_bits(1);
 /// Smallest positive normal binary64 number: 2^-1022.
 pub const MIN_NORMAL: f64 = f64::MIN_POSITIVE;
 
+/// Checks the floating-point environment every error bound assumes:
+/// round-to-nearest-even and gradual underflow (no flush-to-zero or
+/// denormals-are-zero). The operands pass through `black_box` so the
+/// compiler cannot fold them.
+pub fn check_fp_env() -> Result<(), CertError> {
+    use std::hint::black_box;
+    let one = black_box(1.0f64);
+    let t = black_box(0.75 * f64::EPSILON);
+    // Ties and directed modes differ here: nearest gives 1 + eps and
+    // -(1 + eps); toward zero, down or up gets one of them wrong.
+    let up = one + t;
+    let dn = -one - t;
+    let half_ulp = black_box(f64::EPSILON / 2.0);
+    let tie = one + half_ulp;
+    let sub = black_box(MIN_NORMAL) / black_box(2.0);
+    let sub_in = black_box(TINY) * black_box(1.0);
+    if up != 1.0 + f64::EPSILON || dn != -(1.0 + f64::EPSILON) || tie != 1.0 {
+        return Err(CertError::Numerical("rounding mode is not round-to-nearest-even".into()));
+    }
+    if sub == 0.0 || sub_in == 0.0 || sub * black_box(2.0) != MIN_NORMAL {
+        return Err(CertError::Numerical("subnormals are flushed to zero".into()));
+    }
+    Ok(())
+}
+
 /// Upper bound on Higham's gamma_k = k u / (1 - k u).
 ///
 /// Returns 2 k u, which exceeds gamma_k by a factor of at least 1.9 while

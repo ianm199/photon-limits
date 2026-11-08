@@ -154,7 +154,7 @@ pub fn certify_with(sdpa: &Path, meta: &Path, y: &Path, opts: &FileOptions) -> O
         rep.insert(k.into(), Value::Null);
     }
     let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        run(sdpa, meta, y, opts, &mut rep)
+        crate::exact::check_fp_env().and_then(|()| run(sdpa, meta, y, opts, &mut rep))
     }));
     let (status, certified) = match result {
         Ok(Ok(c)) => ("certified".to_owned(), Some(c)),

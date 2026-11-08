@@ -408,6 +408,41 @@ fn strictly_feasible_dual_certifies_c_dot_y_with_no_correction() {
     }
 }
 
+/// On the dense eigenvalue path the gap below the estimate stays within a small
+/// multiple of the proof's own rounding terms, so a margin far below 2^-40 of the
+/// scale certifies without a correction.
+#[test]
+fn eig_path_gap_stays_near_the_rounding_terms() {
+    let mut n_checked = 0;
+    for (i, o) in cases() {
+        if i.s.n_px + 1 > o.eig_max {
+            continue;
+        }
+        let mut y = i.s.y.clone();
+        let nu = y.len() - 1;
+        y[nu] += 1e-6 * y[nu].abs();
+        let out = run(&i, &y, &o);
+        assert_eq!(out.status(), "certified", "{}", out.status());
+        for b in out.json["blocks"].as_array().expect("blocks") {
+            let p = &b["slack_parts"];
+            let f = |k: &str| p[k].as_f64().unwrap_or(f64::NAN);
+            let rounding = f("assembly")
+                + f("residual_computed")
+                + f("residual_rounding")
+                + f("shift_rounding");
+            assert_le!(
+                f("gap"),
+                16.0 * rounding,
+                "n_px {}: gap {:e} against rounding {rounding:e}",
+                i.s.n_px,
+                f("gap")
+            );
+            n_checked += 1;
+        }
+    }
+    assert_ge!(n_checked, 1);
+}
+
 #[test]
 fn tight_margin_is_sound_and_tighter() {
     let mut n_cases = 0;

@@ -409,6 +409,22 @@ fn sparse(a: &Assembled) -> Result<BlockBound, CertError> {
     finish(lb, est, scale, Method::SparseCholesky)
 }
 
+/// Refuses `p` unless it is a permutation of 0..n. A repeated index would
+/// fold two rows of H into one residual entry and prove a false inequality.
+pub fn validate_perm(p: &[usize], n: usize) -> Result<(), CertError> {
+    if p.len() != n {
+        return Err(CertError::Numerical("permutation has the wrong length".into()));
+    }
+    let mut seen = vec![false; n];
+    for &v in p {
+        if v >= n || seen[v] {
+            return Err(CertError::Numerical("permutation repeats or leaves 0..n".into()));
+        }
+        seen[v] = true;
+    }
+    Ok(())
+}
+
 /// Rigorous upper bound on ||L L^T - P H P^T||_2, where H is given by its
 /// lower triangle in the original ordering and `inv_perm[old] = new`.
 ///
@@ -426,6 +442,9 @@ pub fn residual_bound(
     let n = h.n;
     if l.n != n {
         return Err(CertError::Numerical("factor dimension mismatch".into()));
+    }
+    if let Some(p) = inv_perm {
+        validate_perm(p, n)?;
     }
     // Permuted H, lower triangle, as per-column lists.
     let mut hp: Vec<Vec<(usize, f64)>> = vec![Vec::new(); n];
