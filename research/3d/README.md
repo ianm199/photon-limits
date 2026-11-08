@@ -613,6 +613,43 @@ radiated power:
       that fails. These are finite tests: they suggest a complement argument has room, and they
       prove nothing about the continuum. A geometric tail would add about 0.03 beyond 128 cells,
       but nothing yet justifies assuming geometric decay.
+
+    - **Overnight 2026-11-07/08** (plan `docs/overnight-2026-11-07.md`).
+      - **The SQP optimum was not the optimum** (C20). `zone_opt.py` (Codex) is a log-barrier
+        Newton method with exact structured derivatives, started exactly on the central path
+        through an affine homotopy. On the C16 model (l_max 24, 16 cells, 4 bands, diag, source
+        l_max 64, instance sha 0aef1284…) it converges in 92 iterations, and its point certifies
+        **14.936625** (`runs/20261108T001245Z-x3d-zo16-fixed`), against the SQP's certified
+        15.834058 on the same instance: 5.7% lower. On l_max 8 the Newton point certifies
+        14.674711 against the SQP's 15.718659 (`runs/20261107T232544Z-x3d-zo-check-cert*`).
+        The first version without the centered start stalled at 15.894 after 250 iterations.
+        Every value above 15 on this ball since 6 Nov rests on SQP multipliers, so the
+        refinement ladders must be redone.
+      - **The structured certifier** (Codex; U block-diagonal in l, L cell-diagonal, tiled
+        residual): the CPU path is bit-identical to the old code at 8 threads on the l24/n32
+        (0x1.0592cc42130e9p+4) and l24/n128 (0x1.07d63bd19ee3dp+4) certificates
+        (`runs/20261107T2311*-x3d-gate-*`). An Opus review found no underbound for well-formed
+        instances; its shape-check finding is fixed. On an H100 the arithmetic probes pass at
+        n = 24,640 and 37,376 (planned peaks 38.7 and 77.0 GB), and CPU and GPU certify the
+        l8/n32 comparison at 15.488146541871942 and 15.488146533874936. At 64 cells × l_max 128
+        the GPU work is 13–21 s per block, but the CPU-side block build makes each block about
+        60 s of wall time; the run was stopped after 20 blocks (all certified) because the
+        multiplier was superseded.
+      - **The weighted complement** (`schur_probe.py --tensor --rank`). The tensor weight
+        w = F_τ per (band, component), with cell minima at the cell ends (F_τ is concave in τ),
+        is 9.5× loose on the 32 → 64 split and **5.2×** on 64 → 128 (backoff 0). The oracle rank
+        of a finite correction reaching 2× is about 80 and 300 with a 32-cell base, and 23 with
+        a 64-cell base: the base must be fine, and then the correction is small.
+      - **Angular tails need smooth, pole-isotropic bands.** The coupling-column tail beyond
+        order J falls only as J^-1/2 with sharp bands (δ = 2.57, 1.77, 1.23 at J = 64, 128, 256;
+        `runs/20261107T231644Z-x3d-encl-tails`), which no feasible J closes. Smooth band edges
+        (`--band-smooth`) alone leave a pole tail where θθ ≠ φφ in the end bands. Both together
+        take the dual-field energy beyond J = 256 from 2.6e-8 to 1.7e-15 at EPS 0.1, l_max 24
+        (`runs/20261107T235728Z-x3d-band-tails`). The bound cost of that multiplier class is
+        not yet measured.
+      - **The continuum chain** (`continuum_certify.py`, `docs/derivation-2026-11-08-enclosures.md`)
+        is a partial build. Obligation 2 (the continuum comparison) is unfinished; Codex's
+        confidence that the completed chain certifies below 20.8 is 0.65.
   - A "full" 3×3 run gave 13.45 and is withdrawn: weights mixing φ̂ with r̂ or θ̂ flip sign between
     the m = 1 and m = −1 blocks, and only m ≥ 0 was built. The mirror symmetry of the x dipole
     zeroes their optimal multipliers, so `--weights sym` (r̂r̂, θ̂θ̂, φ̂φ̂, r̂θ̂ ±) is the complete
@@ -631,7 +668,9 @@ radiated power:
     already allows such weights (2102.10175, Eq. 11); we found no computed 3D polar-band bound
     (confidence 0.65 after the independent review, down from 0.75).
   - The zone dual's optimum sits on the PSD wall of the excited m = 1 block (a dark mode), so
-    plain Newton stalls; SQP with first-order eigenvalue walls (Clarabel QP) converges. Every
+    plain Newton stalls; SQP with first-order eigenvalue walls (Clarabel QP) stops short of the
+    optimum (C20: 5.7% short on the C16 model), and a centered log-barrier Newton method
+    (`zone_opt.py`) converges. Every
     accepted iterate passed floating-point Cholesky on all m blocks: candidate dual values on the
     l ≤ l_max model, not yet verified.
 
@@ -785,5 +824,6 @@ Predictions are written before the run that tests them.
 | C16 | The 4- and 8-band zone duals are rigorous upper bounds on the l ≤ 24, 16-cell model | 0.85 | A gap in the checker's error analysis, a self-test case where the certified value falls below 60-digit arithmetic, or a float mismatch with the solver's own evaluation | **Holds**: 15.834058023491333 and 15.815265831277824 at an anchor backoff of 1e-10 of the block norm. The self-test bounds sit 6e-12 above 60-digit values and refuse an infeasible point. The solver's evaluation matches to 1e-15. A Codex review found no underbound in the production runs; its hardening items are fixed. Scope: the finite model only |
 | C17 | Fixed zone multipliers can be lifted to finer radial bases at a cost that shrinks with each doubling | 0.6 | A doubling whose certifying backoff or cost stops shrinking, or a refinement where no backoff certifies | **Holds over three doublings** (finite tests only): misses 3.7e-5, 1.4e-5, 1.9e-6; costs +1.77 (16→32 cells), +0.27 (32→64), +0.07 (64→128). The 32-cell multipliers, moved along the anchor by a growing backoff, certify 16.121, 16.402, 16.472 on 32, 64, 128 cells (three multiplier points, not one). Angular refinement l_max 24 → 32 costs +0.02 |
 | C19 | At backoff 3e-6 the 16.49 zone multiplier has a finite radial limit near 16.52–16.55 on the l ≤ 24 model; at zero backoff it does not | 0.6 | A 512-cell m = 1 step above 0.009 at backoff 3e-6, or λ_min(512) below half of λ_min(256) | **Holds to 512 cells** (float, m = 1): at 3e-6 the steps are 0.0089, 0.0019, 0.0007 and λ_min settles near 1.0e-5; at 2e-6 they are 0.0131, 0.0030, 0.0011 (h²), λ_min 7.0e-6, limit ≈ 16.504. θ_rel 0.41. At zero backoff the steps grow 0.058, 0.083, 0.115 |
+| C20 | The SQP multipliers behind every A2 value since 6 Nov are short of the zone dual's optimum on their own models | 0.9 | A centered Newton point that zone_certify refuses, or one that certifies above the SQP value on the same instance hash | **Holds** (certified): on the C16 instance (sha 0aef1284…) the Newton point certifies 14.936625 against 15.834058; at l_max 8, 14.674711 against 15.718659. Refinement ladders built on SQP multipliers are superseded, not invalid: they remain upper bounds on their models |
 | C18a | Revised from C18 (≥ 6.98 at 0.75 → 0.55): an axisymmetric χ = 10 structure in the ball reaches η_rad ≥ 4.0 at f = 1 | 0.65 | Meep at res ≥ 1000 settling more than 1% below BOR in resonance frequency, or a third solver doing so | **Holds on the band argument**: the ±1% band design's BOR minimum is 4.007 over five frequencies and a grid series. Meep's resonance converges upward to within 0.5–0.9% of BOR. A 3.04 floor (±2% design) holds directly in both solvers. The 6.98 point design is unconfirmed: its frequency is uncertain by more than its linewidth |
 | C18 | An axisymmetric χ = 10 structure in the R = 0.3λ ball reaches η_rad ≥ 6.98 | 0.75 → 0.55 → 0.3, superseded by C18a | An independent solver that represents the curved surface exactly reading more than 0.5% lower on the same mask | **Holds on the BOR FDFD gates**: grid series 6.957 → 6.982 (λ/400 to λ/1000), energy balance to 7e-8, and the Mie and layered gates extrapolate within 0.13% and 0.10%. Meep (independent FDTD) finds the same resonance, peak 6.9 ± 0.2, but cannot pin its frequency to the 0.1% that Q ≈ 80 requires, so η at exactly f = 1 is unconfirmed |

@@ -996,9 +996,20 @@ def minimum_estimate(Q, scale, ops=CPU):
     except np.linalg.LinAlgError:
         return -1e-14 * scale
     X = xp.asarray(np.random.default_rng(5).standard_normal((n, min(8, n))) + 0j)
+
+    def orthonormalize(X):
+        if ops.device == "cpu":
+            return xp.linalg.qr(X)[0]
+        # Two Cholesky-QR passes through the k x k Gram on the host: cuSOLVER's QR asks for a
+        # workspace far larger than X. The estimate is untrusted, so the method is free.
+        for _ in range(2):
+            G = (X.conj().T @ X).get()
+            R = np.linalg.cholesky((G + G.conj().T) / 2).conj().T
+            X = X @ xp.asarray(np.linalg.inv(R))
+        return X
+
     for _ in range(60):
-        X = ops.solve(L, X)
-        X, _ = xp.linalg.qr(X)
+        X = orthonormalize(ops.solve(L, X))
     del L
     ops.clear()
     Y = tiled_product(Q, X, ops)
@@ -1600,12 +1611,14 @@ def selftest_gpu_compare(ops):
     both = cpu[0] == gpu[0] == "certified"
     mu_cpu = np.array([r.get("mu", math.nan) for r in cpu[3]])
     mu_gpu = np.array([r.get("mu", math.nan) for r in gpu[3]])
-    mu_close = both and np.allclose(mu_cpu, mu_gpu, rtol=1e-5, atol=1e-12)
+    # mu is a proven lower bound at a shift set by each device's untrusted eigenvalue estimate
+    # (eigvalsh on CPU, subspace iteration on GPU), so it agrees only to the estimates' accuracy.
+    mu_close = both and np.allclose(mu_cpu, mu_gpu, rtol=1e-3, atol=1e-12)
     bound_close = both and math.isclose(cpu[1], gpu[1], rel_tol=1e-7, abs_tol=1e-10)
     rec = {"case": "cert-selftest-gpu-compare", "instance_sha256": sha,
            "lam_sha256": hashlib.sha256(lam.tobytes()).hexdigest(), "cpu_status": cpu[0], "gpu_status": gpu[0],
            "cpu_bound": cpu[1], "gpu_bound": gpu[1], "cpu_mu": mu_cpu.tolist(), "gpu_mu": mu_gpu.tolist(),
-           "mu_rtol": 1e-5, "mu_atol": 1e-12, "bound_rtol": 1e-7, "bound_atol": 1e-10,
+           "mu_rtol": 1e-3, "mu_atol": 1e-12, "bound_rtol": 1e-7, "bound_atol": 1e-10,
            "pass": bool(both and mu_close and bound_close and sha == instance_sha(inst))}
     emit(rec)
     if not rec["pass"]:
