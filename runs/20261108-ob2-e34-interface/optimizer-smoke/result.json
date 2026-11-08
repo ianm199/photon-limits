@@ -1,0 +1,88 @@
+{
+  "case": "result",
+  "status": "iteration_limit",
+  "iterations": 2,
+  "stages": 2,
+  "D": 8.909464453666851,
+  "best_D": 8.909464453666851,
+  "barrier_t": 0.65,
+  "barrier_gap_scale": 751.4,
+  "seconds": 1.2112221179995686,
+  "blocks": [
+    {
+      "m": 0,
+      "n": 208,
+      "lambda_min": 0.0004988414066564938,
+      "eigen_residual": 2.159794558091692e-11,
+      "eigen_resolved": true,
+      "eigen_method": "inverse_ritz_upper_estimate"
+    },
+    {
+      "m": 1,
+      "n": 192,
+      "lambda_min": 0.0005288433484677512,
+      "eigen_residual": 1.1463494624197522e-10,
+      "eigen_resolved": true,
+      "eigen_method": "inverse_ritz_upper_estimate"
+    },
+    {
+      "m": 2,
+      "n": 144,
+      "lambda_min": 0.0005520522872296737,
+      "eigen_residual": 5.851299999806422e-11,
+      "eigen_resolved": true,
+      "eigen_method": "inverse_ritz_upper_estimate"
+    },
+    {
+      "m": 3,
+      "n": 96,
+      "lambda_min": 0.0011216393995524545,
+      "eigen_residual": 4.1677151811525085e-09,
+      "eigen_resolved": true,
+      "eigen_method": "inverse_ritz_upper_estimate"
+    },
+    {
+      "m": 4,
+      "n": 48,
+      "lambda_min": 0.0019990758696444223,
+      "eigen_residual": 3.6972828602031335e-08,
+      "eigen_resolved": true,
+      "eigen_method": "inverse_ritz_upper_estimate"
+    }
+  ],
+  "barrier_blocks": [
+    1
+  ],
+  "initialization_complete": false,
+  "full_multipliers": 960,
+  "free_parameters": 1216,
+  "free_multipliers": 896,
+  "symbol_auxiliary_parameters": 320,
+  "symbol_barrier_degree": 964,
+  "symbol_lift_slack_min": 1.5372041958670355e-05,
+  "symbol_min": 3.6622095013857936e-05,
+  "symbol_min_lower": 1.10000012608927e-06,
+  "symbol_min_bracket_width": 5.551115123125783e-17,
+  "symbol_margin": 1e-06,
+  "symbol_slack_min": 3.5622095013826714e-05,
+  "symbol_worst_band": 1,
+  "symbol_worst_zone": 14,
+  "symbol_feasible": true,
+  "symbol_scope": "all-direction E34 plus finite interface cuts; float search, separate exact checks",
+  "interface_cut_count": 4,
+  "interface_rayleigh_min_float": 1.10000012608927e-06,
+  "interface_margin": 1e-06,
+  "interface_exact_cuts_verified": true,
+  "principal_only_min_lower": 3.662209501382671e-05,
+  "principal_only_feasible": true,
+  "symbol_exact_lift_verified": true,
+  "symbol_chi_decimals": [
+    "10.0",
+    "0.01"
+  ],
+  "pole_iso": true,
+  "gap_scale_applicable": false,
+  "evaluations": 6,
+  "derivative_evaluations": 3,
+  "note": "floating-point centrality/gap scale; not an optimality or feasibility certificate"
+}

@@ -1,0 +1,24 @@
+{
+  "schema": "radial-interface-rayleigh-cuts-v1",
+  "geometry": {
+    "bands": 4,
+    "rzones": 16,
+    "weights": "diag",
+    "band_edges_over_pi": [
+      "0",
+      "1/4",
+      "1/2",
+      "3/4",
+      "1"
+    ],
+    "band_smooth_exact": "0",
+    "chi_decimals": [
+      "10",
+      "0.01"
+    ]
+  },
+  "cuts": [],
+  "scope": "necessary continuum radial-interface Rayleigh inequalities; finite list is not sufficient",
+  "generator_sha256": "4d9a8ccb3ea93ab2b56a86431430d9040543cad239b5632b8c4b27b756572b94",
+  "generating_array_sha256": "92a55fa19b3dae2d2fb11db0e3c3b75fe6e528ee9d6ea95fd7a4d3c7d5b04070"
+}

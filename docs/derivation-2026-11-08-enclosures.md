@@ -16,7 +16,14 @@ not been executed locally. The useful residual energy and joining all verified
 blocks to the end-to-end gate remain unfinished. The current results and pod
 commands at the end supersede the earlier build notes.
 
-**Current finding:** the new zo16/32/64/128 multipliers have a verified
+**Overnight update:** the E34-constrained smooth ten-band cap multipliers
+pass their exact pointwise lifts but fail a different necessary condition:
+the radial-interface Newton operator has a verified negative trial value.
+The final section derives that obstruction, distinguishes it from the
+method-only E36 test, and supplies exact optimizer cut files and a read-only
+adapter for zone_opt. No positive continuum reserve is claimed.
+
+**Previous-round finding:** the then-new zo16/32/64/128 multipliers have a verified
 negative continuum principal symbol. This is stronger than the earlier
 failure of a sufficient compact-reserve estimate. Neither a larger cutoff
 nor a different tau nor a finite-rank correction can make these exact
@@ -116,12 +123,14 @@ hypotheses. The implemented full-norm alternative also fails at this witness. Th
 below explain how to construct the constants; finite diagnostics are not
 substitutes for any hypothesis here.
 
-Before this sufficient theorem is evaluated, the driver now checks a
+Before this sufficient theorem is evaluated, the driver checks a
 necessary local condition: the principal symbol (E34) must be positive
 semidefinite at every interior point and direction. A verified negative
 Rayleigh quotient causes immediate refusal. Finding no negative witness in
 the finite search proves **none** of the hypotheses below. In particular,
-the physical continuum comparison remains necessary.
+the physical continuum comparison remains necessary. For discontinuous
+radial multipliers, the interface condition (E42) below is another necessary
+test. Neither a finite interface trial family nor E34 replaces hypothesis 3.
 
 1. **Physical operator and geometry.** Work on the full vector space
    \(L^2(B_R)^3\), with the outgoing vacuum dyadic Green operator including
@@ -1798,3 +1807,368 @@ including the 64-cell-base instance: 0.00.** The verified negative principal
 part rules it out, independently of the cutoff and finite rank. This is not
 a probability estimate about a future multiplier reoptimized with (E40),
 or about whether a different certificate can beat 20.8 or 18.
+
+## Overnight E34 round: radial interfaces survive the high-frequency limit
+
+This section is the current assessment. It uses the smooth ten-band class
+with EPS=.04, edges 0,10,30,50,70,90,110,130,150,170,180 degrees, tied
+theta/phi cap entries, and the exact E34 lift floor 1e-6. The new tests
+verify that floor independently with rational arithmetic using the saved
+symbol-aux.npy files. They do not reuse the obsolete negative E34 witnesses.
+
+### E36 is a proof-method restriction; the replacement weight needs interface control
+
+E36 tests the existence of a **single radial scalar tau and a single constant
+b**. Its failure rules out that sufficient comparison construction. It is
+not a necessary-condition cut for continuum positivity, and must not be
+added to zone_opt as if it were one. In particular, separate E34 site lifts
+are allowed to use different tau and b. The checker now separates these
+outcomes: a symbol-only probe with no negative symbol exits successfully
+even when the shared-radial-tau method fails. That success means no
+obstruction found by the symbol probe, not a ball certificate.
+
+The first replacement to try is still **scalar**, but spatial:
+tau=tau(r,theta)>0 and b=b(r,theta). Set a=sqrt(tau), V=Lambda+i b and use
+the same pointwise F_tau and X. Without assuming b constant, the exact
+identity is
+\[
+ Q=F_\tau+X^*X+a(N-N^2)a+Z_{\rm var},\qquad
+ Z_{\rm var}=J_a-\frac{i}{2}[N,b]+\operatorname{Herm}(\Lambda K).
+                                                               \tag{E41}
+\]
+The identity (E37) for J_a remains valid. If a and b are globally Lipschitz
+on the closed ball, their scalar commutators with N are compact. Indeed,
+the off-diagonal kernel is a difference of the scalar times a kernel of
+order |x-y|^-3. Lipschitz continuity lowers this to |x-y|^-2; removing a
+diagonal strip of width eta leaves an HS kernel, and the removed strip has
+Schur norm O(eta). The contact term commutes with scalars. Equation (E41)
+therefore supplies a valid compact-remainder route. It retains all of
+Herm(Lambda K): one cannot discard a variable-b radiation product as though
+b commuted with the Green operator.
+
+A concrete sufficient construction is to select one (tau,b) at each
+**band and radial knot**, feasible in the three component LMIs on **both**
+neighboring radial zones. Interpolate the knot values linearly in radius
+and with the same smooth angular partition as lambda. The lifted 2x2
+matrices are affine in lambda,tau,b, so their positivity is preserved by
+these convex interpolations. Require a common angular-independent witness
+on the innermost radial zone to make a,b regular at the origin. This yields
+a continuous scalar witness with computable Lipschitz constants; it does
+not require an anisotropic tensor tau.
+
+There are two cautions.
+
+* Independent **zone-local** tau or b generally jumps at a radial interface.
+  Its commutator with N is then noncompact. Keep that interface operator in
+  the noncompact reference and prove its coercivity; do not put it in a
+  remainder assumed to vanish as J grows.
+* A genuine tensor a has principal commutator [P_xi,a], which is generally
+  nonzero even when a is constant. Substituting it in the scalar argument
+  does not produce a compact J_a. Smooth **band-dependent scalar** witnesses
+  avoid this particular problem, but radial jumps and the origin still
+  require treatment.
+
+The common-knot construction is sufficient, not necessary. A preliminary
+float fit for the n64 cap array has worst common-knot F about -0.0089353
+at band 1/interface 15. Adding a uniform Q shift of 5e-5 still leaves it
+negative. This fit is **not** a proof of infeasibility or an optimizer cut.
+It shows why merely replacing one radial tau by interpolated site witnesses
+is not yet a successful comparison. The verified obstruction below is
+different and considerably smaller.
+
+### A new necessary condition: the planar radial-interface operator
+
+Freeze an interior radial interface r=r_j at a point on an angular plateau.
+Use normal coordinate z, pointing toward larger r, and tangential Fourier
+frequency of length one in either the theta or phi direction. In the
+normal/tangential two-component space, the full-space Newton operator has
+fiber symbol
+\[
+ \widehat N(s)=\frac1{1+s^2}
+       \begin{pmatrix}s^2&s\\s&1\end{pmatrix}.
+\]
+Its normal-coordinate kernels are
+\[
+ N_{nn}=I-\tfrac12e^{-|z-z'|},\quad
+ N_{tt}=\tfrac12e^{-|z-z'|},\quad
+ N_{nt}=N_{tn}=\tfrac i2\operatorname{sgn}(z-z')e^{-|z-z'|}.
+\]
+These formulas include the contact term.
+
+For rational p>0 and h_+,h_-, take the normalized half-line functions
+\[
+ f_+(z)=\sqrt{2p}\,e^{(-p+i h_+)z}\,1_{z>0},\qquad
+ f_-(z)=\sqrt{2p}\,e^{( p+i h_-)z}\,1_{z<0}.
+\]
+Use each for both normal and tangential polarization. They form an
+orthonormal four-dimensional trial space, ordered (+n,+t,-n,-t).
+Its exact compression is
+\[
+ N_I=
+ \begin{pmatrix}
+ \mathcal B(p,h_+)&c\begin{pmatrix}-1&i\\i&1\end{pmatrix}\\
+ \overline c\begin{pmatrix}-1&-i\\-i&1\end{pmatrix}&\mathcal B(p,h_-)
+ \end{pmatrix},
+\quad
+ \mathcal B(p,h)=
+ \begin{pmatrix}1-A_h&B_h\\B_h&A_h\end{pmatrix},
+\quad
+ A_h=\frac{1+p}{(1+p)^2+h^2},\quad B_h=\frac h{(1+p)^2+h^2},
+\]
+\[
+ c=\frac p{(1+p+i h_+)(1+p+i h_-)}.
+\]
+Every real and imaginary entry is rational. For the worst simple witness,
+p=1/20 and h_+=h_-=1, the diagonal block is
+[[421,400],[400,420]]/841 and c=(820-16800i)/707281.
+
+Put the two adjacent zones' diagonal multiplier entries in the same order,
+Lambda_I=diag(lambda1-i lambda2), and D_I=diag(3 gamma-alpha lambda1+gamma
+lambda2). A **necessary condition for full-ball positivity** is
+\[
+ \boxed{Q_I=D_I-\operatorname{Herm}(\Lambda_I N_I)\succeq0}
+ \quad\hbox{for every such interface trial space}.             \tag{E42}
+\]
+There is no dynamic Green term in this necessary limit.
+
+Here is a direct localization proof, including the interface. First
+multiply the half-line profiles by a large tangential window modulated at
+the chosen unit frequency. Let the window grow: its tangential Fourier
+measure concentrates at that frequency, and boundedness of the Newton
+projection gives the displayed fiber quadratic form. Truncate the normal
+and tangential profiles at a sufficiently large finite distance, changing
+the quadratic form arbitrarily little. Now dilate this fixed compactly
+supported field about the physical interface point by a factor delta->0.
+The Newton projection is translation/dilation invariant; the curved
+interface converges to its tangent plane, and the bounded multiplier
+converges almost everywhere to its two frozen side values. The local frame
+also freezes. Dominated convergence for multiplication and boundedness of
+N give the planar quadratic form as the limit. The localized fields are
+weakly null, so K and every fixed finite-rank operator vanish on them.
+Their projections onto any finite base vanish as well, as does the Schur
+subtraction when A>0.
+
+Thus a **strictly negative** Rayleigh value of Q_I disproves Sigma>=0 on
+the continuum complement, independently of the finite base, angular cutoff,
+tau, or P0. It is not merely a failure to bound a compact tail. It also
+explains why ignoring a radial jump of the proof weight is invalid.
+
+A positive minimum in this finite trial search proves nothing about other
+normal profiles, tangential orientations or linear combinations of
+exponential rates. E42 is a family of necessary tests, not an established
+finite characterization of full interface coercivity. In particular, the
+failure of the saved arrays does **not** rule out the entire smooth-cap
+multiplier class: lambda=0, for example, gives Q=3 gamma I and satisfies E34.
+
+### Exact results and optimizer cuts
+
+The scan evaluates 243,000 small candidate matrices for the ten-band,
+16-zone layout, using ten rational decay rates, nine signed normal
+frequencies on each side, and two coordinate tangents. Float eigensolves
+only select candidate vectors. Each candidate vector's binary64 coordinates
+are then interpreted as exact rationals. Its normalized Rayleigh quotient,
+including chi=10+.01i exactly, is replayed with Fraction arithmetic.
+No numerical Green integration, large-order asymptotic or interval library
+is needed for these negative witnesses.
+
+All the following saved auxiliaries pass the exact E34 lift at 1e-6.
+Upper endpoints in the last column are rounded upward.
+
+| Saved cap multiplier | Supplied finite certificate | Verified interface Rayleigh upper bound |
+|---|---:|---:|
+| n16, L24 | 12.650231 | -0.0000404631034067266 |
+| n32, L24 | 12.870314 | -0.0000362404253277961 |
+| n64, L24 | 12.936678 | -0.0000345844651774660 |
+| n128, L24 | 12.954397 | -0.0000341178567845620 |
+| n32, L48 | 13.054900 | -0.0000413490616422694 |
+
+For n16/32/64/128 the worst listed witness is at radial interface 15
+(r=15R/16), band 1 (10-30 degrees, midpoint theta=20 degrees), with the
+r/phi components. The L48 witness is at band 0 with r/theta components.
+All these points are strictly inside smooth-band plateaus, away from poles
+and angular ramps. The L64 n32 multiplier was not present locally during
+this audit and is not included in the table.
+
+Two additional diagnostics distinguish a class obstruction from these
+specific failures. The sharp four-band E34 n64 array has no negative witness
+in this interface family (smallest tested Rayleigh value about 7.30e-5).
+The 24-equal-band, EPS=.03, tied-cap n16 array does fail, with a verified
+interface Rayleigh upper bound -0.0001254690479897. Increasing the number of
+bands does not automatically remove the radial-interface problem.
+
+For n64 there are four negative site/component witnesses: the r/phi pair
+in band 1, both tied r/tangential pairs in band 0, and the r/phi pair in band
+3, all at interface 15. The full rational records are in
+[caps-n64-cuts.json](../runs/20261108-ob2-e34-interface/caps-n64-cuts.json).
+The combined
+[caps-family-cuts.json](../runs/20261108-ob2-e34-interface/caps-family-cuts.json)
+contains 19 valid necessary cuts from the five tested cap arrays.
+Each cut remains necessary for future multipliers with the same geometry;
+its generating multiplier hash is provenance, not a restriction to that
+array.
+
+For a fixed exact trial vector x, put n=x*x and t_j=conj(x_j)(N_I x)_j.
+The exported inequality is
+\[
+ 3\gamma+\sum_{j=1}^4
+ \frac{(-\alpha|x_j|^2-\Re t_j)\lambda_{1j}
+             +(\gamma|x_j|^2-\Im t_j)\lambda_{2j}}{n}\ge0 .
+                                                               \tag{E43}
+\]
+These are affine cuts with eight scalar entries each. The loader rebuilds
+their coefficients from the trial profiles and vector; it rejects a file
+whose claimed coefficients do not match. For the n64 worst witness, the
+flattened indices are 62,63,94,95,542,543,574,575 in the 960-entry layout.
+Their approximate coefficients are respectively
+0.04358164636, 0.03095286115, -0.15555723383, -0.10466624659,
+0.001066076368, 0.004396166972, -0.007678535086, 0.002316291646.
+Use the file's exact fractions, not these rounded displays.
+
+The coefficient sum on the lambda2 half is exactly gamma. Therefore the
+usual **absolute** anchor shift lambda2+=s/gamma adds exactly s to every
+normalized interface cut. The n64 witness requires at least
+s=0.0000345844651774660 to remove this particular negative direction.
+That is a necessary lower bound on such a repair, not a sufficient backoff
+for the continuum. Requiring cut value >1e-6 is an optional margin for
+optimization, stronger than the necessary zero-floor condition.
+
+The existing zone_opt has no generic cut-file argument. The new
+[zone_opt_with_interface_cuts.py](../research/3d/zone_opt_with_interface_cuts.py)
+adapter imports it read-only, adds the linear-cut log barrier, gradient,
+Hessian, barrier degree and restoration deficit, and checks all exported
+cuts exactly at the final point. It accepts multiple cut files and deduplicates
+identical affine rows. Geometry and susceptibility must match, and output
+directories must be new. It also saves the cut-file and source hashes and
+the final exact cut check in interface-cuts-provenance.json.
+zone_opt.py, zone_certify.py, schur_probe.py and enclosure_check.py are unchanged.
+
+Local validation included an independent numerical Fourier-integral check
+of all 16 entries of N_I (discrepancy below 9e-16), exact coefficient replay,
+tampered-file refusal, and finite-difference checks of the adapter's gradient
+and Hessian. The Fourier integral is a cross-check; the proof uses the
+rational analytic formula. A two-iteration L8/nrad16 optimizer smoke took
+1.33 seconds of optimizer time on one thread. Both the original E34 lift
+and all four supplied interface cuts pass the exact final checks; their
+smallest cut value is about 1.10000045e-6. This run intentionally stopped
+at the iteration limit during initialization. It is an integration test,
+not a converged optimization, a comparison bound, or evidence for its
+low-order objective as a ball bound.
+
+A fresh full interface scan of that L8 smoke iterate finds no negative
+witness in the tested family (smallest tested Rayleigh value about
+7.67e-7). This is a passed finite falsifier after the small repair, not a
+verified lower bound for the complete interface operator. It does not
+change the negative results for the original saved arrays.
+
+### Reserve and budget status
+
+There is no admissible positive continuum kappa for the five exact arrays
+in the table, hence no successful full weighted compact reserve to report
+at J=64, J=128 or any other fixed cutoff. The interface contribution survives
+the limit, so increasing J cannot make it a compact tail. The driver reports
+null reserves and exits 2 on a verified negative interface witness.
+
+The n64 finite base leaves planning headroom 20.8-12.936678=7.863322
+(and 18-12.936678=5.063322). None of this is a certified continuum correction
+budget until the multiplier is feasible. The interface loss is an absolute
+operator Rayleigh value, not an additive loss in D and not a value in units
+of kappa_F. No conversion between those quantities is asserted.
+
+After reoptimization, the next comparison must either construct the
+continuous scalar witnesses for (E41), or retain the jump/interface operators
+as a noncompact reference and prove a lower bound for that reference.
+The latter route needs all interface normal profiles, plus the inner-origin
+behavior if its scalar witnesses are not angularly constant. Only then can
+the remaining compact action be retained through J and its tail budgeted
+against 0.3 kappa_F. This round does not claim that missing coercivity proof.
+
+### Morning commands, costs, and closing assessment
+
+Use a fresh run directory. The first commands need only NumPy and SciPy;
+neither Arb nor mpmath is needed for the necessary-condition proof.
+
+~~~sh
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+export PYTHONDONTWRITEBYTECODE=1
+ob2_cuts=runs/20261108-ob2-e34-interface/caps-family-cuts.json
+ob2_next="runs/$(date -u +%Y%m%dT%H%M%SZ)-interface-caps-n64"
+python -B research/3d/continuum_certify.py --selftest
+python -B research/3d/zone_opt_with_interface_cuts.py \
+  --interface-cuts "$ob2_cuts" --interface-selftest
+python -B research/3d/continuum_certify.py --interface-probe \
+  --lmax 8 --nrad 16 --band-smooth .04 \
+  --band-edges-deg 0 10 30 50 70 90 110 130 150 170 180 \
+  --lam runs/20261108-H100-e34-caps-n64/lam.npy
+~~~
+
+The last command intentionally exits 2: it reproduces the verified
+obstruction. Do not put it in a shell chain that silently skips the intended
+next repair job. Then inspect the GPU plan and reoptimize with the cuts:
+
+~~~sh
+python -B research/3d/zone_opt_with_interface_cuts.py \
+  --interface-cuts "$ob2_cuts" --interface-margin 1e-6 \
+  --device gpu --dry-plan --lmax 24 --nrad 64 --rzones 16 \
+  --source-lmax 64 --band-smooth .04 --pole-iso \
+  --band-edges-deg 0 10 30 50 70 90 110 130 150 170 180
+python -B research/3d/zone_opt_with_interface_cuts.py \
+  --interface-cuts "$ob2_cuts" --interface-margin 1e-6 \
+  --device gpu --lmax 24 --nrad 64 --rzones 16 --source-lmax 64 \
+  --band-smooth .04 --pole-iso --symbol-margin 1e-6 \
+  --band-edges-deg 0 10 30 50 70 90 110 130 150 170 180 \
+  --warm-from runs/20261108-H100-e34-caps-n64/lam.npy \
+  --run-dir "$ob2_next" --backoff
+python -B research/3d/continuum_certify.py --interface-probe \
+  --lmax 8 --nrad 16 --band-smooth .04 \
+  --band-edges-deg 0 10 30 50 70 90 110 130 150 170 180 \
+  --lam "$ob2_next/lam.npy" --interface-cuts-out "$ob2_next/new-interface-cuts.json"
+~~~
+
+Inspect the reoptimization's convergence status and exact cut check.
+If the new scan finds further negative directions, append its cut file to
+the adapter's --interface-cuts list and reoptimize into another new directory.
+A scan with no negative direction is only a passed finite falsifier.
+After it passes, check the finite certificate with the same geometry:
+
+~~~sh
+mkdir "$ob2_next/finite-cert"
+RUN_DIR="$ob2_next/finite-cert" python -B research/3d/zone_certify.py \
+  --device gpu --stream --screen --lmax 24 --nrad 64 --rzones 16 \
+  --weights diag --source-lmax 64 --band-smooth .04 \
+  --band-edges-deg 0 10 30 50 70 90 110 130 150 170 180 \
+  --lam "$ob2_next/lam.npy"
+~~~
+
+| Job | Predicted time | Memory / evidence |
+|---|---|---|
+| Arithmetic and adapter self-tests | 1-3 seconds each | one CPU thread, small matrices |
+| Exact interface audit and cut export | 1-3 seconds including imports | about 0.7 seconds measured driver time, four-dimensional trials |
+| H100 reoptimization, L24/n64, 19 cuts | 2-6 minutes per cut round | about 12 GB device plan; original E34-only solve took 113.54 seconds |
+| H100 finite certificate, L24/n64 | 1-5 minutes | estimate; does not enclose continuum tails |
+| Optional H100 L24/n128 repeat | 5-15 minutes per cut round | about 21 GB device plan; original E34-only solve took 303.37 seconds |
+| Optional H100 L48/n32 repeat | 3-10 minutes per cut round | about 12 GB plan; original solve took 156.59 seconds |
+
+GPU times with the adapter are predictions, not local measurements. The
+adapter is a dense reference implementation; native GPU paths are inherited
+from zone_opt and have not been exercised locally in this round. Do not
+launch large Arb comparison assemblies for the currently rejected arrays:
+interval arithmetic cannot restore their positivity.
+
+**Verified:** all five saved cap E34 lifts; the negative interface Rayleigh
+values and exact affine cuts; the cut loader's analytic reconstruction;
+and the final E34/cut checks of the small optimizer smoke. The continuum
+obstruction follows from the localization proof and does not depend on
+floating Green quadrature.
+
+**Float or unfinished:** candidate eigensolves, optimizer derivatives and
+objectives, the common-knot fit, timing estimates, complete interface
+coercivity, and a useful compact reserve. Neither kappa>=0.5 kappa_F nor a
+ball upper bound has been certified for the new class.
+
+**Confidence:** 0.00 that obligation 2 closes for the five exact saved
+multipliers tested here, because a necessary condition is violated.
+Prospectively, after reoptimization and a proof controlling interfaces,
+my confidence in a full chain below 20.8 is **0.35**, and below 18 is **0.25**.
+Those are judgments about further work, not probabilities attached to the
+verified negative witnesses. The present mathematical bottleneck is the
+noncompact radial-interface comparison, before compact-tail sharpness.

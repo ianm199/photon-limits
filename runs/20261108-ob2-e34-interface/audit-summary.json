@@ -1,0 +1,79 @@
+{
+  "case": "final_interface_audit",
+  "arithmetic": "exact Fraction replay",
+  "instances": [
+    {
+      "name": "caps-n16",
+      "input_path": "runs/20261108T011845Z-x3d-e34-caps/caps/lam.npy",
+      "sha256": "2ed1a1c18f7d3b9b238d6e5413b1fd2c974cccc7281bffa6e0286b33006beea4",
+      "E34_lift_verified": true,
+      "negative_cuts": 3,
+      "worst_rayleigh": {
+        "lower": -4.046310340672663e-05,
+        "upper": -4.0463103406726624e-05,
+        "exact": "-5482275386487706621008761437318831636083398675633908685299583/135488257818018161421999078508288576528964416974806634090995908608"
+      }
+    },
+    {
+      "name": "caps-n32",
+      "input_path": "runs/20261108-H100-e34-caps-n32/lam.npy",
+      "sha256": "4cf42c746484f66ac5e5e888ed86954d9c71657a11492f26116da769c5f1456a",
+      "E34_lift_verified": true,
+      "negative_cuts": 4,
+      "worst_rayleigh": {
+        "lower": -3.624042532779615e-05,
+        "upper": -3.624042532779614e-05,
+        "exact": "-2455076045123540738875320203491542254997475997078589853599459/67744128909009110125157877783499572117165544003287122172195110912"
+      }
+    },
+    {
+      "name": "caps-n64",
+      "input_path": "runs/20261108-H100-e34-caps-n64/lam.npy",
+      "sha256": "997df08daa29f2ba3b8c362892aa3b38312fb6e7176eeaf9b2f4e54fb8d82cf5",
+      "E34_lift_verified": true,
+      "negative_cuts": 4,
+      "worst_rayleigh": {
+        "lower": -3.458446517746605e-05,
+        "upper": -3.4584465177466045e-05,
+        "exact": "-6247718579283724925136545981093492446572017572034320890957971/180651010424024320857328428016493386470447638550229058719045386240"
+      }
+    },
+    {
+      "name": "caps-n128",
+      "input_path": "runs/20261108-H100-e34-caps-n128/lam.npy",
+      "sha256": "d638a53f7777513bd74196ac7a088f70bccdb3afe3a331fa1467c8fdff704bca",
+      "E34_lift_verified": true,
+      "negative_cuts": 4,
+      "worst_rayleigh": {
+        "lower": -3.41178567845621e-05,
+        "upper": -3.411785678456209e-05,
+        "exact": "-9245137952449938746093255125633362615710097047381800305920941/270976515636036328222887651723480209162081139219718464289300807680"
+      }
+    },
+    {
+      "name": "caps-l48-n32",
+      "input_path": "runs/20261108-H100-e34-caps-l48-n32/lam.npy",
+      "sha256": "6af6452c7b6742042721ca8dd7bfbe1bf2dcbc99cf7e9b3999a43c61c0a8cf7d",
+      "E34_lift_verified": true,
+      "negative_cuts": 4,
+      "worst_rayleigh": {
+        "lower": -4.1349061642269434e-05,
+        "upper": -4.134906164226943e-05,
+        "exact": "-1400578081080230889414823479389235854094905876767530592865351/33872064454504524935652275114050599464824860025280930487830839296"
+      }
+    }
+  ],
+  "merged_cut_count": 19,
+  "syntax_checked": [
+    "research/3d/continuum_certify.py",
+    "research/3d/interface_cuts.py",
+    "research/3d/zone_opt_with_interface_cuts.py"
+  ],
+  "source_hashes": {
+    "research/3d/continuum_certify.py": "f9c9b1df445ed0ac2a017f06284bc26f0d4e5adc14cdca27799f80d4dca3beef",
+    "research/3d/interface_cuts.py": "4d9a8ccb3ea93ab2b56a86431430d9040543cad239b5632b8c4b27b756572b94",
+    "research/3d/zone_opt_with_interface_cuts.py": "ddb09f6bb4099f880c90614760090d43de28f3b3e6ebd01a196a9e84e0c9fcff"
+  },
+  "l64_n32_present": false,
+  "continuum_certified": false
+}

@@ -1,0 +1,171 @@
+{"case": "interface_cut_adapter", "schema": "radial-interface-rayleigh-cuts-v1", "cut_count": 4, "interface_margin": "0.000001", "files": [{"path": "runs/20261108-ob2-e34-interface/caps-n64-cuts.json", "sha256": "cd54733ce34b3b274d885d8eee85c004e8bb5c5a492ee367265a7ed41c097de0"}], "optimizer_sha256": "c0ae524908a699b9da5f86c5ea36a2b5409b394eb2b2adafdaace80b12878622", "adapter_sha256": "ddb09f6bb4099f880c90614760090d43de28f3b3e6ebd01a196a9e84e0c9fcff", "helper_sha256": "c62594216ad3441ff8c6daac6577b437722ca12d3943efd369ead1f9525b0b5b", "scope": "finite necessary cuts; not a full interface or continuum certificate"}
+{
+  "lmax": 24,
+  "nrad": 64,
+  "B": 30,
+  "rzones": 16,
+  "multipliers": 960,
+  "free_parameters": 1216,
+  "tile_mib": 128,
+  "block_count": 25,
+  "symbol_sites": 160,
+  "symbol_LMIs_2_by_2": 480,
+  "symbol_barrier_degree": 960,
+  "largest_block": 4672,
+  "factor_inverse_Tflop": 6.897224996181334,
+  "barrier_contractions_Tflop": 14.00026693632,
+  "total_Tflop": 21.69387199146667,
+  "initial_adaptive_Tflop": 3.7811603810986667,
+  "all_block_cholesky_scan_Tflop": 0.9853178565973333,
+  "modeled_array_GB": 3.61955328,
+  "runtime_allowance_GB": 8,
+  "predicted_device_GB": 11.61955328,
+  "compact_host_cache_GB": 0.250283872,
+  "predicted_host_build_GB": 3.647249248,
+  "eigen_diagnostic_model": "four-vector inverse iteration, 8 steps; exact eigensolver costs excluded",
+  "iteration_scenarios": [
+    {
+      "barrier_blocks": [
+        1
+      ],
+      "derivative_Tflop": 3.7811603810986667,
+      "derivative_arithmetic_seconds": [
+        0.37811603810986666,
+        1.8905801905493334
+      ],
+      "predicted_amortized_iteration_seconds": [
+        0.9273819309397333,
+        6.273819309397333
+      ],
+      "predicted_fresh_predictor_two_trials_seconds": [
+        1.6343481143296,
+        13.343481143296
+      ],
+      "cached_corrector_scan_arithmetic_seconds": [
+        0.09853178565973332,
+        0.49265892829866664
+      ]
+    },
+    {
+      "barrier_blocks": [
+        0,
+        1
+      ],
+      "derivative_Tflop": 6.508036795050666,
+      "derivative_arithmetic_seconds": [
+        0.6508036795050666,
+        3.254018397525333
+      ],
+      "predicted_amortized_iteration_seconds": [
+        1.2000695723349333,
+        9.000695723349333
+      ],
+      "predicted_fresh_predictor_two_trials_seconds": [
+        2.4524110385152,
+        21.524110385152
+      ],
+      "cached_corrector_scan_arithmetic_seconds": [
+        0.09853178565973332,
+        0.49265892829866664
+      ]
+    },
+    {
+      "barrier_blocks": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "derivative_Tflop": 10.874584083114666,
+      "derivative_arithmetic_seconds": [
+        1.0874584083114667,
+        5.437292041557333
+      ],
+      "predicted_amortized_iteration_seconds": [
+        1.6367243011413333,
+        13.367243011413333
+      ],
+      "predicted_fresh_predictor_two_trials_seconds": [
+        3.7623752249344,
+        34.623752249344
+      ],
+      "cached_corrector_scan_arithmetic_seconds": [
+        0.09853178565973332,
+        0.49265892829866664
+      ]
+    },
+    {
+      "barrier_blocks": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ],
+      "derivative_Tflop": 21.69387199146667,
+      "derivative_arithmetic_seconds": [
+        2.1693871991466667,
+        10.846935995733334
+      ],
+      "predicted_amortized_iteration_seconds": [
+        2.7186530919765337,
+        24.186530919765335
+      ],
+      "predicted_fresh_predictor_two_trials_seconds": [
+        7.00816159744,
+        67.0816159744
+      ],
+      "cached_corrector_scan_arithmetic_seconds": [
+        0.09853178565973332,
+        0.49265892829866664
+      ]
+    }
+  ],
+  "time_assumptions": {
+    "effective_native_FP64_Tflops": [
+      2,
+      10
+    ],
+    "wall_time_factor": [
+      1,
+      2
+    ],
+    "fixed_seconds_per_iteration": [
+      0.5,
+      2
+    ],
+    "amortized_work": "one derivative plus half an all-block scan per recorded iteration",
+    "excludes": "build, CUDA startup, backoff scan, retries beyond the stated scenario"
+  },
+  "arithmetic_seconds_at_2_to_10_Tflops": [
+    2.1693871991466667,
+    10.846935995733334
+  ],
+  "initial_adaptive_seconds_at_2_to_10_Tflops": [
+    0.37811603810986666,
+    1.8905801905493334
+  ],
+  "extra_cost": "CPU build, transfers, extra predictor/line-search retries and exact eigensolves; batched GEMM throughput is hardware dependent",
+  "pole_iso": true,
+  "band_smooth": 0.04
+}

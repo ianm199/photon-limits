@@ -11,6 +11,9 @@ flags are accepted. See the derivation for the precise sufficient theorem.
 Before a continuum comparison, a local principal-symbol test can prove the
 multiplier infeasible independently of all compact-tail estimates. Use
 --symbol-probe --symbol-finite for the cheap analytic and finite falsifiers.
+--interface-probe adds exact radial-interface waves and can export necessary
+linear optimizer cuts. A shared-tau disk failure is a method obstruction,
+not a continuum infeasibility witness.
 
 Default dimensions are intentionally small. --dry-plan does no block assembly.
 Output is JSONL on stdout only; imported research modules are read-only.
@@ -2089,14 +2092,17 @@ def selftest():
     fixture.band_edges_deg, fixture.bands, fixture.band_smooth = ["0", "10", "45", "90", "135", "170", "180"], 6, .04
     caps = np.r_[np.tile(np.repeat([-.3, -.2, -.05], 2), 6), np.full(36, 2.5)]
     assert principal_symbol_preflight(fixture, caps)["status"] == "verified_negative_symbol"
+    import interface_cuts
+    interface_checks = interface_cuts.selftest()
     emit("selftest", status="passed", arithmetic=env,
+         interface_checks=interface_checks,
          tests=["rational transcendental bounds", "all theorem refusal branches", "synthetic completed theorem",
                 "finite generalized Cholesky witness", "upper eigenvalue witness", "angular polynomial conventions",
                 "exact rational complex-product error", "K and source cross-checks",
                 "enclosed nested Householder split", "Schur lower/upper obstruction witnesses",
                 "full projection Parseval identity", "double-commutator identity and analytic angular bound",
                 "exact rational principal-symbol cut", "tau-disk obstruction", "smooth overlapping symbol partition",
-                "nonuniform polar-cap symbol partition"],
+                "nonuniform polar-cap symbol partition", "interface Fourier kernel and exact optimizer cuts"],
          continuum_certified=False)
 
 
@@ -2189,8 +2195,15 @@ def main():
                     help="Arb audit: evaluate full nonpositive comparison despite a proved preflight obstruction")
     ap.add_argument("--symbol-probe", action="store_true",
                     help="verified principal-symbol and tau-disk falsifiers; does not prove positivity")
+    ap.add_argument("--interface-probe", action="store_true",
+                    help="verified radial-interface trial waves, independent of shared radial tau")
+    ap.add_argument("--interface-cuts-out", type=Path,
+                    help="write a NEW exact-rational interface cut file for zone_opt_with_interface_cuts.py")
+    ap.add_argument("--interface-max-cuts", type=int, default=64)
+    ap.add_argument("--symbol-aux", type=Path, help="saved site-local E34 auxiliaries; default beside lam.npy")
+    ap.add_argument("--symbol-margin", default="0.000001", help="exact decimal floor for saved E34 lift audit")
     ap.add_argument("--band-edges-deg", nargs="+",
-                    help="exact decimal nonuniform polar edges; currently supported only by --symbol-probe")
+                    help="exact decimal nonuniform polar edges; supported by symbol/interface probes")
     ap.add_argument("--symbol-finite", action="store_true",
                     help="also test high-m finite matrices supported in the worst radial zone")
     ap.add_argument("--symbol-cutoffs", type=int, nargs="+", default=[64, 128])
@@ -2202,13 +2215,17 @@ def main():
             edges = [F(x) for x in a.band_edges_deg]
         except (ValueError, ZeroDivisionError):
             ap.error("band edges must be finite decimal numbers")
-        if (not a.symbol_probe or a.comparison or len(edges) < 2 or edges[0] != 0
+        if (not (a.symbol_probe or a.interface_probe) or a.comparison or len(edges) < 2 or edges[0] != 0
                 or edges[-1] != 180 or any(x >= y for x, y in zip(edges, edges[1:]))):
-            ap.error("nonuniform edges require --symbol-probe without --comparison and strictly increasing edges 0,...,180")
+            ap.error("nonuniform edges require a symbol/interface probe without --comparison and edges 0,...,180")
         a.bands = len(edges)-1
     a.tail_lmax = a.tail_lmax or a.lmax+4
     a.aux_lmax = a.aux_lmax or a.lmax
     a.aux_nrad = a.aux_nrad or 2*a.nrad
+    if (a.interface_cuts_out and not a.interface_probe) or a.interface_max_cuts < 1 or F(a.symbol_margin) <= 0:
+        ap.error("cut output requires --interface-probe; max-cuts and symbol-margin must be positive")
+    if a.interface_probe and (a.rzones < 2 or a.comparison or a.base_only):
+        ap.error("interface probes require at least two zones and run separately from base/comparison assembly")
     if a.all_m and (not a.comparison or a.m):
         ap.error("--all-m is a comparison option and cannot be combined with --m")
     if (a.symbol_width < 0 or min(a.symbol_cutoffs) <= a.symbol_width+1 or a.symbol_quad < 8
@@ -2235,12 +2252,17 @@ def main():
         ap.error("comparison uses the CPU reference and needs a proper, zone-aligned nested base")
     angular_edges = [float(x)*math.pi for x in symbol_edges(a)]
     zc.sz.validate_band_smooth(list(zip(angular_edges[:-1], angular_edges[1:])), a.band_smooth)
-    if a.band_smooth and not (a.comparison or a.symbol_probe):
-        ap.error("smooth bands require --comparison or --symbol-probe")
+    if a.band_smooth and not (a.comparison or a.symbol_probe or a.interface_probe):
+        ap.error("smooth bands require --comparison or a symbol/interface probe")
     if a.selftest:
         selftest()
         return 0
     if a.dry_plan:
+        if a.interface_probe:
+            emit("interface_plan", matrix_dimension=4, bands=a.bands, rzones=a.rzones,
+                 trial_matrices=1620*a.bands*(a.rzones-1), threads=1,
+                 note="rational half-line Newton integrals; no physical quadrature", continuum_certified=False)
+            return 0
         if a.symbol_probe:
             n = 3*(a.symbol_width+1)*a.nrad
             emit("symbol_plan", cutoffs=a.symbol_cutoffs, finite_probe=a.symbol_finite,
@@ -2292,7 +2314,7 @@ def main():
     anchor = np.r_[np.zeros(Z), np.full(Z, 1/gm_float)]
     lam = lam0+a.backoff*a.qscale*anchor
     a.effective_b = a.b+a.backoff*a.qscale/gm_float
-    if a.symbol_probe or (not a.base_only and not a.export_effective_lam):
+    if a.symbol_probe or a.interface_probe or (not a.base_only and not a.export_effective_lam):
         emit("symbol_instance", lam=str(a.lam), backoff=a.backoff, fixed_qscale=a.qscale,
              input_array_sha256=hashlib.sha256(lam0.tobytes()).hexdigest(),
              effective_array_sha256=hashlib.sha256(lam.tobytes()).hexdigest(),
@@ -2305,10 +2327,40 @@ def main():
         emit("principal_symbol", **symbol)
         negative = symbol["status"] == "verified_negative_symbol"
         disk_failure = symbol["tau_disk_test"]["status"] == "verified_disjoint"
+        if a.interface_probe:
+            from interface_cuts import scan, write_bundle, verify_site_lift
+            geom = dict(bands=a.bands, rzones=a.rzones, weights="diag",
+                        band_edges_over_pi=[str(x) for x in symbol_edges(a)],
+                        band_smooth_exact=str(F(a.band_smooth)), chi_decimals=[a.chi_real, a.chi_imag])
+            auxpath = a.symbol_aux or a.lam.with_name("symbol-aux.npy")
+            if auxpath.exists():
+                aux = np.load(auxpath, allow_pickle=False).reshape(-1, 2).copy()
+                aux[:, 1] += a.backoff*a.qscale/gm_float
+                verified = verify_site_lift(lam, aux, geom, a.symbol_margin)
+                emit("site_local_E34_lift", exact_lift_verified=verified, margin=a.symbol_margin,
+                     aux=str(auxpath), auxiliary_sha256=hashlib.sha256(aux.tobytes()).hexdigest(),
+                     scope="every band vertex and every direction; convexity covers smooth ramps",
+                     continuum_certified=False)
+            else:
+                emit("site_local_E34_lift", exact_lift_verified=False, reason="auxiliary file absent",
+                     continuum_certified=False)
+            report, bundle = scan(lam, geom, a.interface_max_cuts)
+            emit("radial_interface", **report, continuum_certified=False)
+            if a.interface_cuts_out:
+                write_bundle(a.interface_cuts_out, bundle)
+                emit("interface_cuts_written", path=str(a.interface_cuts_out), count=len(bundle["cuts"]),
+                     scope="necessary conditions only; coefficients reconstructed from exact trial waves")
+            failed = negative or report["status"] == "verified_negative_interface"
+            emit("interface_probe_summary", continuum_certified=False, obligation2_certified=False,
+                 necessary_condition_failed=failed, shared_radial_tau_method_failed=disk_failure,
+                 reserve_by_J={str(j): None for j in a.symbol_cutoffs},
+                 reason="verified continuum infeasibility" if failed else
+                        "finite interface search is inconclusive; no positive continuum comparison proved")
+            return 2 if failed else 0
         if a.symbol_probe and a.symbol_finite:
             emit("symbol_probe_arithmetic_environment", **zc.check_environment())
             finite_symbol_probes(a, lam, symbol)
-        if negative or disk_failure:
+        if negative or (disk_failure and not a.symbol_probe):
             emit("compact_reserve_unavailable", requested_cutoffs=a.symbol_cutoffs,
                  reserve_by_J={str(j): None for j in a.symbol_cutoffs},
                  reason="verified negative continuum principal symbol; no positive complement bound exists"
@@ -2317,6 +2369,7 @@ def main():
             return 2
         if a.symbol_probe:
             emit("symbol_search_finished", continuum_certified=False,
+                 shared_radial_tau_method_failed=disk_failure,
                  status="no obstruction found in this finite search; positivity is NOT proved")
             return 0
     tau = json.loads(a.tau_file.read_text()) if a.tau_file else ec.TAU
