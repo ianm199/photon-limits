@@ -193,9 +193,16 @@ def nested_dissection(nx, ny):
 
 # ---------------------------------------------------------------- the proof
 
-def prove(spec_path, y_path, threads, t0, u_offset=-2, lam_offset=6, return_matrix=False, sigma_fraction=0.5, beta=0.0, delay_tol=1e-5, delay_rounds=4):
+def prove(spec_path, y_path, threads, t0, u_offset=-2, lam_offset=6, return_matrix=False, sigma_fraction=0.5, beta=0.0, delay_tol=1e-5, delay_rounds=4, residual="legacy"):
     import numba
     from sparse_kernels import etree_counts, factor_dd, residual_rowsums
+    from dd_bounds import check_fp_environment
+    try:
+        check_fp_environment()
+    except ValueError as e:
+        raise Refused(str(e)) from e
+    if residual not in ("legacy", "dd"):
+        raise Refused(f"unknown residual method {residual!r}")
     numba.set_num_threads(threads)
 
     spec = load_spec(spec_path)
@@ -507,18 +514,33 @@ def prove(spec_path, y_path, threads, t0, u_offset=-2, lam_offset=6, return_matr
         Xrc = cols[o2]
         Xrq = pos[o2]
         nch = max(1, threads)
-        rowsums, rowsums_r, tmax, wmax = residual_rowsums(nn, Lp, Li, Lx, lnz2, Xrp, Xrc, Xrq, D, Hcp, Hri, Hv_cols, Hd, sigma, nch)
-        if int(tmax.max()) >= 2 ** 20:
-            raise Refused("too many terms per residual entry for the rounding factors used")
-        rsum = rowsums.sum(axis=0)
-        resid = float(rsum.max()) * (1 + 2.0 ** -26)
-        rr = rowsums_r.sum(axis=0)
+        args = (nn, Lp, Li, Lx, lnz2, Xrp, Xrc, Xrq, D, Hcp, Hri, Hv_cols, Hd, sigma, nch)
+        residual_t0 = time.time()
+        if residual == "dd":
+            from dd_residual import residual_rowsums as bounded_residual
+            try:
+                rsum, rr, tmax = bounded_residual(*args)
+            except (ValueError, OverflowError) as e:
+                raise Refused(str(e)) from e
+            resid = float(rsum.max())
+        else:
+            rowsums, rowsums_r, tmax, wmax = residual_rowsums(*args)
+            if int(tmax.max()) >= 2 ** 20:
+                raise Refused("too many terms per residual entry for the rounding factors used")
+            rsum = rowsums.sum(axis=0)
+            resid = float(rsum.max()) * (1 + 2.0 ** -26)
+            rr = rowsums_r.sum(axis=0)
+            rec.update(max_term_magnitude_W=float(wmax[:, 0].max()), max_partial_sums_P=float(wmax[:, 1].max()))
         worst = int(np.argmax(rsum))
-        rec.update(worst_row={"node_kind": where_node[worst // 2][0], "slot": worst % 2,
+        rec.update(residual_method=residual, residual_wall_s=round(time.time() - residual_t0, 3),
+                   worst_row={"node_kind": where_node[worst // 2][0], "slot": worst % 2,
                               "computed_residual_part": float(rr[worst]),
                               "rounding_part": float(rsum[worst] - rr[worst])},
-                   max_computed_residual_rowsum=float(rr.max()),
-                   max_term_magnitude_W=float(wmax[:, 0].max()), max_partial_sums_P=float(wmax[:, 1].max()))
+                   max_computed_residual_rowsum=float(rr.max()))
+        try:
+            check_fp_environment()
+        except ValueError as e:
+            raise Refused(str(e)) from e
         total = Fraction(assembly) + Fraction(resid)
         rec.update(residual_bound=resid, assembly_bound=assembly, error_bound=frac_up(total),
                    proven=Fraction(sigma) > total, max_terms_per_entry=int(tmax.max()))
@@ -675,6 +697,8 @@ def main():
     ap.add_argument("--y", required=True)
     ap.add_argument("--out")
     ap.add_argument("--threads", type=int, default=min(16, os.cpu_count() or 1))
+    ap.add_argument("--residual", choices=("legacy", "dd"), default="legacy",
+                    help="dd: double-double residual with outward, a posteriori error radii")
     ap.add_argument("--beta", type=float, default=0.0, help="congruence weight, a power of two (0: none)")
     ap.add_argument("--u-offset", type=int, default=-2)
     ap.add_argument("--delay-tol", type=float, default=1e-5,
@@ -689,7 +713,7 @@ def main():
            "inputs": {"spec_sha256": sha256(a.spec), "y_sha256": sha256(a.y)},
            "correction": {"applied": False}}
     try:
-        p = prove(a.spec, a.y, a.threads, t0, sigma_fraction=a.sigma_fraction, beta=a.beta, u_offset=a.u_offset, lam_offset=a.lam_offset, delay_tol=a.delay_tol, delay_rounds=a.delay_rounds)
+        p = prove(a.spec, a.y, a.threads, t0, sigma_fraction=a.sigma_fraction, beta=a.beta, u_offset=a.u_offset, lam_offset=a.lam_offset, delay_tol=a.delay_tol, delay_rounds=a.delay_rounds, residual=a.residual)
         sense = p["spec"]["sense"]
         scale, offset = Fraction(sense["scale"]), Fraction(sense["offset"])
         phys = scale * p["obj"] + offset

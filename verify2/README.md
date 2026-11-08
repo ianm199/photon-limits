@@ -13,6 +13,7 @@ verify2/env.sh python3 verify2/verify2.py --sdpa X.dat-s --meta X.json --y Y [--
 verify2/env.sh python3 verify2/recheck.py CERT.json ...   # re-verify certifier/ results by their input hashes
 verify2/env.sh python3 verify2/test_planted.py            # planted bad duals on the G0 known answers
 verify2/env.sh python3 verify2/sparse_ldos.py --spec S.json --y Y [--out R.json] [--threads N]
+verify2/env.sh python3 verify2/sparse_ldos.py --spec S.json --y Y --residual dd --threads 1
 verify2/env.sh python3 verify2/test_sparse_planted.py     # planted bad duals on the 0.5λ field-form instance
 ```
 
@@ -218,7 +219,14 @@ nodes cut the largest factor entry from 1.4e7 to 4.7e5 and the error bound
 from 6.5e-9 to 4.1e-12. The ordering is untrusted, so none of this enters the
 proof.
 
-### Double-double error model
+### Legacy double-double error model
+
+The following a priori model is the existing `--residual legacy` path.
+Both paths already evaluate residuals in double-double; `--residual dd`
+replaces the conservative magnitude estimate with outward bounds on the
+actual discarded words. The factorization, ordering, assembly, shift
+selection and inertia count are shared, unchanged. The new path is opt-in
+until the large bundle gate has been run on a pod.
 
 IEEE binary64, round to nearest, u = 2⁻⁵³. TwoSum(a, b) gives s + e = a + b
 exactly with |e| ≤ u|s|. TwoProduct by Veltkamp splitting gives p + e = ab
@@ -323,3 +331,203 @@ The largest proof this mode confirms independently is 10λ (160,000 pixels):
 - The double-double factorization runs on one thread and is repeated once per
   delay round. Time is about 2 minutes per round at 10λ.
 - This mode never corrects y. A dual that certifier/ corrects is refused here.
+
+### A posteriori residual (`--residual dd`)
+
+`dd_bounds.py` and `dd_residual.py` check the exact residual of the *same*
+binary64-pair witness X,D, without reading or importing certifier/ code.
+The new bound is
+
+```
+B = max_i UP_sum_j (UP_abs1(Rhat_ij) + E_ij),
+||X D X^H - (H - sigma I)||_2 <= B.
+```
+
+Here each real double-double denotes its **exact unevaluated** sum h+l;
+`UP_abs1` bounds |h_re|+|l_re|+|h_im|+|l_im|. E is an outward-rounded
+absolute error radius, in the complex 1-norm. The lower block triangle is
+visited, including fill absent from H; off-diagonal blocks also contribute
+to the transposed row. Hermitian symmetry and |z| <= |Re z|+|Im z| give the
+spectral-norm inequality. All row sums, including the final reduction over
+worker chunks, round outward. No term-count-dependent gamma constant is
+needed in this path. The final proof remains the exact `Fraction` comparison
+`sigma > assembly_bound + B` and the existing exact inertia count.
+
+#### Arithmetic and derivation
+
+Let u=2^-53 and eta=2^-1074. Define `a ⊕↑ b` and `a ⊗↑ b` for nonnegative
+binary64 values by doing the operation in round-to-nearest and taking its
+successor toward +infinity. A zero sum stays zero; a product with a zero
+operand stays zero. A nonzero exact product that rounds to zero instead
+gets eta. These are upper bounds even at underflow. Overflow/nonfinite
+results cause refusal, never acceptance. Inside scalar loops the successor
+uses the ordering of positive IEEE binary64 encodings: increment the
+unsigned 64-bit encoding by one. Zero maps to eta and nonfinite sentinels
+are preserved. This is tested against `math.nextafter` and avoids a libm
+call for every radius operation. The trusted kernels are compiled afresh
+per process so a cached specialization cannot hide changes to their helpers.
+
+We use the error-free TwoSum identity `(s,e)=TS(a,b) => s+e=a+b` under
+round-to-nearest with gradual underflow, provided its intermediates do not
+overflow. See Joldes, Muller and Popescu, *Tight and Rigorous Error Bounds
+for Basic Building Blocks of Double-Word Arithmetic*, ACM TOMS 44(2), 2017,
+[DOI 10.1145/3121432](https://doi.org/10.1145/3121432), and the authors'
+[2017 slides, Theorems 1 and 3](https://jncf2017.lip6.fr/files/slides/popescu.pdf).
+Their TwoProduct exactness theorem has an exponent-range condition. We
+handle that condition explicitly below. We do **not** apply a normal-range
+double-word relative-error theorem to subnormal arithmetic, nor assume
+an unproved constant for complex dot products. The local bounds here follow
+from exact identities and the actual discarded words:
+
+For addition of a=(ah,al), b=(bh,bl), compute
+
+```
+(s,e)   = TS(ah,bh)
+(t,te)  = TS(al,bl)
+(f,fe)  = TS(e,t)
+(h,l)   = TS(s,f)
+e_add   = |te| ⊕↑ |fe|.
+```
+
+Exactly, `(ah+al)+(bh+bl)-(h+l) = te+fe`, so e_add bounds the local error.
+This is the same value algorithm as the legacy `dd_add`, with its two
+low-word additions instrumented by TwoSum. It works without a relative
+error assumption on a heavily cancelled result.
+
+Write `TP(a,b)=(p,e,r)` for a product with `|ab-p-e| <= r`.
+The multiplication algorithm is:
+
+```
+(p,e,rp)  = TP(ah,bh)
+(c,ce,rc) = TP(ah,bl)
+(d,de,rd) = TP(al,bh)
+(t,te)   = TS(c,d)
+(f,fe)   = TS(e,t)
+(h,l)    = TS(p,f)
+e_mul    = UP_sum(|ce|, |de|, |te|, |fe|,
+                 |al| ⊗↑ |bl|, rp, rc, rd).
+```
+
+Expanding `(ah+al)(bh+bl)` proves the bound: subtracting h+l leaves
+ce+de+te+fe+al*bl and the three TP errors. The low*low term is charged,
+including when its computed product would vanish. This also keeps the
+legacy multiplication's value algorithm. The normal-range size is O(u²)
+times the operands' magnitudes, but the implemented radius is the much
+smaller measured absolute sum above, rather than a worst-case coefficient
+times all high-word products.
+
+A complex multiply consists of four bounded real multiplies and two
+bounded real adds. Its local radius is the outward sum of those six
+radii; a complex add sums two real-add radii. For `acc += A B`, A is an
+exact witness entry while B may already have radius eB. The update is
+
+```
+e_acc_new = e_acc ⊕↑ e_mul_complex ⊕↑ (UP_abs1(A) ⊗↑ eB) ⊕↑ e_add_complex.
+```
+
+Each block product has two such scalar terms. First evaluate
+V=D_k X_jk^H with a radius for every entry, then accumulate X_ik V using
+those radii. Induction over products and additions proves E_ij bounds the
+entire residual's error. In particular a loss in the **inner** product is
+multiplied by the outer |X_ik|; a fixed unamplified underflow allowance at
+the final entry would be unsound.
+
+#### TwoProduct, underflow and overflow
+
+When Python supplies `math.fma`, the scalar path uses it. The compiled path
+explicitly lowers the same three-argument operation to LLVM's `llvm.fma.f64`
+intrinsic, since some supported Numba versions do not type `math.fma`.
+There are no fast-math flags or implicit contractions. With `p=RN(ab)` and
+`e=FMA(a,b,-p)`, the difference ab-p is exactly representable unless it
+underflows; its rounding error is at most eta/2. We conservatively return
+r=eta on every call. A nonfinite p invalidates the bound.
+
+Without `math.fma`, Dekker splitting uses splitter 2^27+1. The fast path
+requires |a|,|b| <= 2^500 and |RN(ab)| >= 2^-900. Splitter multiplication
+then cannot overflow; the least possible bit in a nonzero partial product
+is above 2^-1006, so all the partial products are normal and TwoProduct is
+exact (r=0). Subtractions used to obtain the split parts are exact even
+for subnormal inputs. Outside that guarded range, `frexp` scales each
+operand exactly to a mantissa in [1/2,1). Dekker's product of those
+mantissas is exact as two words. Each word is then rescaled using `ldexp`.
+Only underflow can round these power-of-two rescalings, losing at most
+eta/2 per word, so r=eta suffices. The rescaling exponent and result are
+checked for overflow. Invalid results use a nonfinite sentinel inside the
+parallel kernel; its wrapper refuses them before taking a maximum or
+making a proof comparison.
+
+#### Floating-point environment
+
+Before sparse assembly, at residual entry and exit, and in **every**
+parallel residual chunk, executable probes require round-to-nearest-even,
+subnormal outputs (no FTZ), and subnormal inputs (no DAZ). Probe values are
+runtime array inputs so the compiler cannot fold the arithmetic. The entry
+check runs both the Python/NumPy and JIT paths and checks the binary64
+format. Callers must not change the FP mode during the check. This is a
+refusal gate; the checker does not silently change the caller's environment.
+
+#### Regression commands and the 10λ pod run
+
+```
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=1 \
+  verify2/env.sh python3 -m unittest discover -s verify2 -p test_dd_residual.py -v
+verify2/env.sh python3 verify2/test_bundles.py --sparse-small \
+  --out verify2/results/dd-bundles.jsonl
+```
+
+The unit tests compare against exact `Fraction` arithmetic: TwoSum,
+FMA and guarded Dekker products, DD addition/multiplication, complex
+block residuals with different H and X patterns, cancellation, large
+factor entries, subnormal products, and inner underflow amplified by 2^500.
+They check nonfinite refusal, all worker-chunk probes, and (with an x86-64
+C compiler) actual MXCSR rounding, FTZ and DAZ mutations. A separate child
+process exercises the full Dekker residual with a fresh JIT cache.
+
+Local validation on 2026-11-08: **15/15 unit tests** pass, including actual
+MXCSR mutations (none skipped); see [results/dd-tests.txt](results/dd-tests.txt).
+**10/10 bundle checks** pass: all five existing manifest verify2 checks,
+plus the five small sparse direct duals. Status, objective, physical bound
+and correction agree exactly with the manifests. All ran with one thread;
+the slowest took 55.75 seconds. Full proof diagnostics and timings are in
+[results/dd-bundles.jsonl](results/dd-bundles.jsonl).
+The sandbox's pinned Nix launcher could not fetch/write its cache, so this
+gate used installed Python 3.13.5 / NumPy 2.5.1 / SciPy 1.18.1 / Numba 0.68.0
+for sparse checks and Python 3.14.8 / NumPy 2.5.3 / pandas 3.0.6 for the
+unchanged SDPA checks. The FMA and no-FMA implementations were both tested.
+
+`test_bundles.py` discovers **every** existing manifest `tool=verify2`
+check, verifies the hashes of the inputs it reads, and compares exactly
+the same status, bound, objective and correction fields as `verify.sh`.
+It writes no bundle files and runs no Rust program. `--sparse-small` adds
+five sparse bundles through 2.5λ, with one thread and a 180-second limit
+per check. `--all-sparse` adds every available sparse direct dual; three
+dense-LDOS-only bundles have no verify2 implementation. The new 10λ
+manifest has no verify2 check yet; the runner selects its `certify_direct`
+inputs, **y_corr**, and compares the independent result with 56.40340288924479.
+
+On a pod with this checkout and the bundle blobs available (optionally set
+`BUNDLE_BLOBS`), run:
+
+```
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 NUMBA_NUM_THREADS=16 \
+  verify2/env.sh python3 verify2/test_bundles.py \
+  --bundle ldos-L10-imchi2-gcd-eps1e-7 --threads 16 --timeout 3600 \
+  --out verify2/results/dd-L10.jsonl
+```
+
+Provision **64 GiB host RAM and 16 CPU threads**; no GPU is used. This is a
+conservative memory allocation, not a measured peak. The 394,241-node
+instance keeps its existing factor and symbolic storage, plus about
+1.3 GiB of residual scratch at 16 chunks (about 216 bytes/node/chunk).
+Allow **25–40 minutes**, estimated from the previous 996-second run and
+the more expensive outward arithmetic; the serial factorization remains
+the main fixed cost. The local test gate deliberately does not run 10λ.
+
+**Prediction, not a certificate:** the documented old shift is 1.89e-9
+and its error bound 5.8e-9. The exact-rational planted growth case improves
+the bound by about 78×, and the final local 2λ check by about 36× relative
+to its recorded legacy bound (the 0.5λ and 1λ ratios are 66× and 72×).
+These translate to `sigma / total_error ≈ 12–25`.
+The point prediction is **20**, with an expected range of **10–50**,
+subject to the actual witness and computed residual. The pod's final exact
+inequality is the acceptance decision.

@@ -1,0 +1,21 @@
+test_outward_bounds_do_not_underflow_to_zero (test_dd_residual.ArithmeticTests.test_outward_bounds_do_not_underflow_to_zero) ... ok
+test_product_overflow_invalidates_bound (test_dd_residual.ArithmeticTests.test_product_overflow_invalidates_bound) ... ok
+test_products_fma_and_guarded_dekker (test_dd_residual.ArithmeticTests.test_products_fma_and_guarded_dekker) ... ok
+test_real_dd_against_fractions (test_dd_residual.ArithmeticTests.test_real_dd_against_fractions) ... ok
+test_successor_matches_nextafter (test_dd_residual.ArithmeticTests.test_successor_matches_nextafter) ... ok
+test_two_sum_exact_even_at_underflow (test_dd_residual.ArithmeticTests.test_two_sum_exact_even_at_underflow) ... ok
+test_current_environment (test_dd_residual.EnvironmentTests.test_current_environment) ... ok
+test_rounding_modes_and_ftz_daz (test_dd_residual.EnvironmentTests.test_rounding_modes_and_ftz_daz) ... ok
+test_dekker_residual_path (test_dd_residual.ResidualTests.test_dekker_residual_path) ... ok
+test_exact_rows_random_complex_and_different_patterns (test_dd_residual.ResidualTests.test_exact_rows_random_complex_and_different_patterns) ... ok
+test_inner_underflow_radius_is_multiplied_by_outer_factor (test_dd_residual.ResidualTests.test_inner_underflow_radius_is_multiplied_by_outer_factor) ... ok
+test_nonfinite_bound_refuses (test_dd_residual.ResidualTests.test_nonfinite_bound_refuses) ... ok
+test_sharper_than_legacy_on_growth_fixture (test_dd_residual.ResidualTests.test_sharper_than_legacy_on_growth_fixture) ... ok
+test_underflow_and_amplification (test_dd_residual.ResidualTests.test_underflow_and_amplification) ... ok
+test_worker_environment_probe (test_dd_residual.ResidualTests.test_worker_environment_probe) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 44.895s
+
+OK
+planted growth: legacy/new bound = 77.9
