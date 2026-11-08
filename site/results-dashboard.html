@@ -83,6 +83,7 @@
       <dt>VALIDATED</dt><dd>A design value confirmed by grid series and an independent solver.</dd>
       <dt>ESTIMATE</dt><dd>A float computation, such as our reproduction of the published shells.</dd>
       <dt>PENDING</dt><dd>A run in progress; the value is filled in when it certifies.</dd>
+      <dt>NOT CERTIFIED</dt><dd>A run finished, and the certifier refused its dual, so no value is claimed.</dd>
     </dl>
     <p>The full register, with superseded and refuted values, is docs/results-register.md in the project.</p>
   </details>
@@ -111,7 +112,8 @@
     if (h.status !== 'ok') return;
     for (const r of h.data) {
       const tr = document.createElement('tr');
-      const cells = [r.id, r.area, r.result, fmtV(r.value), null, r.scope];
+      const shown = r.value === '' ? (r.status === 'PENDING' ? 'pending' : 'none') : fmtV(r.value);
+      const cells = [r.id, r.area, r.result, shown, null, r.scope];
       cells.forEach((c, i) => {
         const td = document.createElement('td');
         if (i === 3) td.className = 'num';
