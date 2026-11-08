@@ -56,3 +56,44 @@ The writeup should show, where true, that scale is now a money problem: further 
 to thousands of dollars of compute with existing code. `docs/cost-to-frontier.md` tests this per
 method and classifies every wall as money or engineering. The 2D tight 10λ run and a 3D voxel
 point (the 1λ cube) are the measurements that decide it.
+
+## Morning summary (2026-11-08 06:40Z)
+
+Ledger $372.86, every pod down. Claude weekly usage 83%.
+
+**3D, the 2008.08168 ball (published 8-shell 20.8; validated single-frequency design 7.0).**
+- A centered barrier Newton optimizer (`zone_opt.py`) beats the SQP on every model, but its
+  unconstrained optima violate the continuum principal symbol (E34). With E34 imposed it still
+  wins: 4 bands, l_max 24, certified 14.945395 / 15.181342 / 15.248861 / 15.266431 on 16–128 cells,
+  against SQP 15.834058 and 16.121196 on the same 16- and 32-cell instances. These points also pass
+  the radial-interface test. This is the strongest ladder that passes every known necessary
+  condition (C21).
+- More polar bands help a lot. The 10-band capped layout, after two rounds of interface cuts,
+  certifies 12.650528 at 16 cells and passes both necessary tests. Its 32–128-cell and l_max 48
+  rungs need re-running with the cuts (about $5 of H100). 24 bands is not yet feasible after 3
+  rounds.
+- Every value is a certificate of a truncated model. A bound on the ball needs obligation 2 of the
+  continuum argument; Codex puts a complete chain at 0.35 below 20.8.
+- Design floor: the 6.98 point design is confirmed and a rescaled one reads 7.0 (C18b); the ±1%
+  band floor stays 4.007.
+
+**2D.**
+- certifier-underflow merged (1a7fb5d9); merged master re-verifies all 22 bundles.
+- 10λ: 56.403403 claimed (bundle; one checker, verify2 refuses the corrected dual). The fast
+  method also certifies 56.296379 on the 401-cell axis instance.
+- The first tight 10λ run (out-of-core, H200, 65 iterations, 16,500 s, on prediction) does not
+  certify at ε 1e-10; a rerun at ε about 1e-8 is about $24.
+- 14λ needs about 515 GB of host RAM; Runpod B200 pods cap at 283 GB. It needs a big-RAM node.
+
+**Scale.** `docs/cost-to-frontier.md`: the "scale is money" claim holds for 2D at moderate loss to
+about 10–14λ (confidence 0.55); past that, multi-GPU, low-loss precision, a second checker, 3D
+voxels and the 3D continuum argument are engineering or research. `docs/gpu-engineering-notes.md`
+holds the fact base for a GPU-engineering writeup.
+
+**Decisions for Ian.**
+1. The ε 1e-8 tight 10λ rerun (about $24, H200).
+2. Re-running the capped layout's ladder with interface cuts (about $5, H100).
+3. A big-RAM node for the 14λ probe (AWS p5/p6), if the scale claim should be tested at 14λ.
+
+Lost: two capped E34 rungs' run directories (l_max 48 × 64 cells, l_max 64 × 32 cells) went with
+the first H100 at its TTL; their values are in the README without artifacts.

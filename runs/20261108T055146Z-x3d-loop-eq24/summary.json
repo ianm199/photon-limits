@@ -1,0 +1,21 @@
+{
+  "status": "incomplete",
+  "stop_reason": "round_limit",
+  "completed_rounds": 3,
+  "cut_count": 18,
+  "finite_stored_model_certified": true,
+  "final_point_is_certified": true,
+  "D_finite_certified": 11.951245688137504,
+  "final_multiplier_sha256": "d03708955a972afd9520a845cc089f274b1c7b986ff970c9da3bef987be7cb45",
+  "final_all_saved_cuts_above_margin": false,
+  "final_cut_minimum": {
+    "lower": -6.340950883823117e-07,
+    "upper": -6.340950883823116e-07,
+    "exact": "-92697629730229099076917297708709901414416340762800176069/146188846796963998869999176094152269042531765127767072901693440"
+  },
+  "E34_exact_verified": true,
+  "no_negative_interface_witness_found": false,
+  "continuum_certified": false,
+  "obligation2_certified": false,
+  "scope": "finite necessary-condition search plus certificate of stored finite model only"
+}

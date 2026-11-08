@@ -1,0 +1,45 @@
+{
+  "E34_exact_verified": true,
+  "enforced_cuts_exact_verified": true,
+  "enforced_cut_minimum": {
+    "lower": 1.000002496934631e-06,
+    "upper": 1.0000024969346313e-06,
+    "exact": "1827365147761978630640170167800969908093130241890544241/1827360584962050277769567066861508544243871703618994642616320"
+  },
+  "enforced_cut_count": 11,
+  "multiplier_sha256": "bc79daa096e6676e5f0eb48fd3c3968fe85acdb4e288161a01f0c0b0778818d6",
+  "interface": {
+    "status": "verified_negative_interface",
+    "continuum_positivity_proved": false,
+    "minimum_trial_rayleigh": {
+      "lower": -1.5800831780848518e-05,
+      "upper": -1.5800831780848514e-05,
+      "exact": "-2309905376475063589096364703579895389314498711291052545447/146188846796964007989303445423383930384062105191760756503216128"
+    },
+    "worst_witness": {
+      "band": 1,
+      "radial_interface": 15,
+      "tangent_component": 2,
+      "p": "1/10",
+      "h_plus": "1",
+      "h_minus": "1",
+      "polarization_real": [
+        0.29605888954898807,
+        -0.5440518338123532,
+        0.3634554608082736,
+        -0.6915551118812405
+      ],
+      "polarization_imag": [
+        0.0,
+        -0.07263467776039335,
+        0.005538802435757231,
+        0.026493707521358514
+      ]
+    },
+    "negative_site_plane_witnesses": 5,
+    "exported_cut_count": 5,
+    "trial_matrices": 583200,
+    "arithmetic": "exact rational witness replay"
+  },
+  "continuum_certified": false
+}

@@ -1,0 +1,17 @@
+{
+  "schema": "radial-interface-rayleigh-cuts-v1",
+  "cut_count": 16,
+  "interface_margin": "0.000001",
+  "files": [
+    {
+      "path": "/workspace/b/runs/20261108T055146Z-x3d-loop-eq24/round-002/cuts-in.json",
+      "sha256": "9cf3cc46cdd3f6815892b650a931354cd5c2f46d0588783e67ec499d6826b1b0"
+    }
+  ],
+  "optimizer_sha256": "c0ae524908a699b9da5f86c5ea36a2b5409b394eb2b2adafdaace80b12878622",
+  "adapter_sha256": "ddb09f6bb4099f880c90614760090d43de28f3b3e6ebd01a196a9e84e0c9fcff",
+  "helper_sha256": "4d9a8ccb3ea93ab2b56a86431430d9040543cad239b5632b8c4b27b756572b94",
+  "scope": "finite necessary cuts; not a full interface or continuum certificate",
+  "final_minimum_exact": "146189627610646846944259337729041048184809636190520901685/146188846796964007989303445423383930384062105191760756503216128",
+  "final_cuts_exactly_above_margin": true
+}

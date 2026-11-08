@@ -684,6 +684,8 @@ radiated power:
         **12.650528** on the finite model, 0.0003 above the uncut optimum (`runs/20261108T055143Z-x3d-loop-caps`). So at 16 cells the
         capped multi-band class passes both known necessary conditions, 15% below the 4-band E34 point. Its
         32–128-cell and l_max 48 rungs need re-running with the cuts.
+        The 24-band loop stopped at its 3-round limit with 18 cuts and witnesses remaining (finite certificate
+        11.951246, `runs/20261108T055146Z-x3d-loop-eq24`): not yet feasible.
       - **Best E34 point so far:** 24 equal bands (7.5°, EPS 0.03, tied end bands), l_max 48, certified
         12.036915 / 12.252236 / **12.317555** on 16 / 32 / 64 cells (`runs/20261108-H100-e34-eq24-l48-n{32,64}`).
         Radial steps 0.215, 0.065 (ratio 0.30); a geometric tail puts the l_max 48 radial limit near 12.34,
