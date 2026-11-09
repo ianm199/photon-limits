@@ -130,8 +130,8 @@ def inner(As, Bs):
     return sum(float(np.real(np.vdot(A, B))) for A, B in zip(As, Bs))
 
 
-def solve(pr, max_iter=150, tol=1e-10, ptol=1e-8, dstall=1e-11, x0=1000.0, s0=1000.0, log=None):
-    """ldos_ipm.solve with X and S block diagonal."""
+def solve(pr, max_iter=150, tol=1e-10, ptol=1e-8, dstall=1e-11, x0=1000.0, s0=1000.0, log=None, on_iter=None):
+    """ldos_ipm.solve with X and S block diagonal. on_iter(it, y, ys) runs after every step."""
     bls = pr.blocks
     X = [x0 * np.eye(bl.n, dtype=np.complex128) for bl in bls]
     S = [s0 * np.eye(bl.n, dtype=np.complex128) for bl in bls]
@@ -224,6 +224,8 @@ def solve(pr, max_iter=150, tol=1e-10, ptol=1e-8, dstall=1e-11, x0=1000.0, s0=10
         X, S = Xn, Sn
         y = y + ad * dy
         rec.update(sigma=sigma, ap=ap, ad=ad)
+        if on_iter:
+            on_iter(it, y, ys)
         stall = stall + 1 if min(ap, ad) < 1e-3 else 0
         if stall >= 4:
             rec["stop"] = "stalled"
@@ -252,10 +254,14 @@ def block_direction(blocks, ys, no, log=print):
 
     def lam_P(c):
         return min(lmin(herm(c[bl.orb][:, None] * KP)) for bl, KP in zip(blocks, KPs))
+    if not ys:
+        raise SystemExit("no dual-feasible iterate to take the identity direction from")
     cands = []
     pick = sorted({ys[int(f * (len(ys) - 1))][0]: ys[int(f * (len(ys) - 1))] for f in (0.0, 0.25, 0.5)}.values(),
                   key=lambda r: r[0])
     for it, y in pick:
+        if cands and max(r[2] for r in cands) > 0:
+            break
         gam = y[:no] - 1j * y[no:2 * no]
         c = gam / np.max(np.abs(gam))
         cands.append((f"dual iterate {it}", c, lam_P(c)))
@@ -287,22 +293,29 @@ def block_direction(blocks, ys, no, log=print):
         B[bl.nP, bl.nP] += k
         return min(lmin(B), others, k)
     best = None
-    for k in 10.0 ** np.linspace(-4, 10, 29):
+    for k in 10.0 ** np.linspace(-2, 8, 11):
         lk = lam_all(k)
         if lk > 0 and (best is None or k / lk < best[0]):
+            best = (k / lk, k)
+    for f in (10 ** -0.5, 10 ** -0.25, 10 ** 0.25, 10 ** 0.5):
+        k = best[1] * f
+        lk = lam_all(k)
+        if lk > 0 and k / lk < best[0]:
             best = (k / lk, k)
     kappa = float(f"{best[1]:.2g}")
     return name, -c.real, c.imag, kappa, lam_all(kappa)
 
 
-def load(path):
+def load(path, c_scale=1.0):
+    """Blocks with the objective C divided by c_scale. The dual y of the scaled problem times
+    c_scale is a dual of the original one."""
     z = np.load(path)
     chi = complex(z["chi"])
     k0 = int(z["k0"])
     blocks = []
     for k in range(len(z["irreps"])):
         if k == k0:
-            blocks.append(Block(z[f"G{k}"], chi, z[f"orb{k}"], z["E0"], z["g0"], float(z["rho_vac"])))
+            blocks.append(Block(z[f"G{k}"], chi, z[f"orb{k}"], z["E0"], z["g0"], c_scale * float(z["rho_vac"])))
         else:
             blocks.append(Block(z[f"G{k}"], chi, z[f"orb{k}"]))
     return z, chi, blocks
@@ -343,7 +356,8 @@ def certify_blocks(out, z, chi, blocks, y, w_re, w_im, kappa):
         np.save(os.path.join(d, "y_dense.npy"), yd)
         t = time.perf_counter()
         r = subprocess.run([cert, "dense-ldos", "--spec", os.path.join(d, "spec.json"), "--g", os.path.join(d, "G.c128"),
-                            "--y", os.path.join(d, "y_dense.npy"), "--out", os.path.join(d, "certificate.json")],
+                            "--y", os.path.join(d, "y_dense.npy"), "--out", os.path.join(d, "certificate.json"),
+                            "--threads", str(os.cpu_count())],
                            capture_output=True, text=True)
         cp = os.path.join(d, "certificate.json")
         cj = json.load(open(cp)) if os.path.exists(cp) else {}
@@ -371,20 +385,48 @@ def main():
     ap.add_argument("--max-iter", type=int, default=150)
     ap.add_argument("--dstall", type=float, default=1e-11,
                     help="stop once the dual objective moved less than this (relative) over 3 iterations")
+    ap.add_argument("--y-from", help="certify this saved internal dual (y_last.npy) instead of solving")
+    ap.add_argument("--ys-from", help="with --y-from: the saved dual-feasible iterate (y_first_feasible.npy)")
     ap.add_argument("--x0", type=float, default=1000.0)
     ap.add_argument("--s0", type=float, default=1000.0)
+    ap.add_argument("--c-scale", type=float,
+                    help="divide the objective by this while solving (default: bring max |C| down to --c-max)")
+    ap.add_argument("--c-max", type=float, default=1e3)
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
-    z, chi, blocks = load(a.problem)
+    z = np.load(a.problem)
+    # The objective entries |g| / (4 rho_vac) grow as the grid is refined, since rho_vac carries
+    # scale^2. Started from X = S = x0 I, a large C keeps every early step tiny.
+    c_max = float(np.abs(z["g0"]).max() / (4 * float(z["rho_vac"])))
+    c_scale = a.c_scale or max(1.0, c_max / a.c_max)
+    z, chi, blocks = load(a.problem, c_scale)
     no = int(z["n_orb"])
     pr = SymProblem(blocks, no)
     scale = float(z["scale"])
     t = time.perf_counter()
-    with open(os.path.join(a.out, "trace.jsonl"), "w") as log:
-        X, y, S, hist, ys = solve(pr, max_iter=a.max_iter, tol=a.tol, dstall=a.dstall, x0=a.x0, s0=a.s0, log=log)
-    res = dict(problem=a.problem, n_orb=no, block_sizes=[bl.nP for bl in blocks], iters=len(hist),
-               wall_s=round(time.perf_counter() - t, 1), final=hist[-1], eta_dual_raw=1 + scale * float(y[-1]),
-               threads=os.environ.get("OMP_NUM_THREADS"))
+    if a.y_from:
+        # Certify a saved dual without solving: y alone fixes the dual point, and the identity
+        # direction comes from the saved dual-feasible iterate.
+        y = np.load(a.y_from)
+        ys = [(0, np.load(a.ys_from))]
+        hist = [{"stop": "loaded", "y_from": a.y_from}]
+        res = dict(problem=a.problem, n_orb=no, block_sizes=[bl.nP for bl in blocks], iters=0, wall_s=0.0,
+                   final=hist[-1], eta_dual_raw=1 + scale * float(y[-1]))
+    with (open(os.path.join(a.out, "trace.jsonl"), "w") if not a.y_from else open(os.devnull, "w")) as log:
+        def save(it, y, ys):
+            np.save(os.path.join(a.out, "y_last.npy"), c_scale * y)
+            if len(ys) == 1:
+                np.save(os.path.join(a.out, "y_first_feasible.npy"), c_scale * ys[0][1])
+        if not a.y_from:
+            print(json.dumps({"case": "objective-scale", "c_max": c_max, "c_scale": c_scale}), file=log, flush=True)
+            X, y, S, hist, ys = solve(pr, max_iter=a.max_iter, tol=a.tol, dstall=a.dstall, x0=a.x0, s0=a.s0, log=log,
+                                      on_iter=save)
+            y = c_scale * y
+            ys = [(it, c_scale * v) for it, v in ys]
+    if not a.y_from:
+        res = dict(problem=a.problem, n_orb=no, block_sizes=[bl.nP for bl in blocks], iters=len(hist),
+                   wall_s=round(time.perf_counter() - t, 1), final=hist[-1], eta_dual_raw=1 + scale * float(y[-1]),
+                   c_scale=c_scale, threads=os.environ.get("OMP_NUM_THREADS"))
     np.save(os.path.join(a.out, "y_internal.npy"), y)
     print(json.dumps({k: res[k] for k in ("block_sizes", "iters", "wall_s", "eta_dual_raw")}), flush=True)
     if a.dense_check:

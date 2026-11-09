@@ -1,0 +1,12 @@
+Mon Nov  9 17:57:37 UTC 2026
+{"block_sizes": [7492, 6255, 7268, 6059, 7607, 6342, 7380, 6143], "iters": 4, "wall_s": 954.4, "eta_dual_raw": 9.20326824212474}
+Traceback (most recent call last):
+  File "/workspace/jobs/20261109T165134Z-sym-h8-ipm/research/3d/sym_ipm.py", line 441, in <module>
+    main()
+  File "/workspace/jobs/20261109T165134Z-sym-h8-ipm/research/3d/sym_ipm.py", line 430, in main
+    name, w_re, w_im, kappa, lam = block_direction(blocks, ys, no, log=lambda m: print(m, flush=True))
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/jobs/20261109T165134Z-sym-h8-ipm/research/3d/sym_ipm.py", line 258, in block_direction
+    pick = sorted({ys[int(f * (len(ys) - 1))][0]: ys[int(f * (len(ys) - 1))] for f in (0.0, 0.25, 0.5)}.values(),
+                   ~~^^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: list index out of range

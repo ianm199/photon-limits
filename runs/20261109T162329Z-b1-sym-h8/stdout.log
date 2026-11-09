@@ -1,0 +1,67 @@
+{"wall_s": 16.863, "case": "b1s-region", "lam_nm": 640.0, "h_nm": 8.0, "dims": [122, 123, 75], "fdfd_unknowns": 3342969, "region_components": 54546, "by_type": [17226, 17416, 19904], "orbits": 7607, "orbit_sizes": {"2": 59, "4": 1489, "8": 6059}, "block_sizes": {"(1, 1, 1)": 7492, "(1, 1, -1)": 6255, "(1, -1, 1)": 7268, "(1, -1, -1)": 6059, "(-1, 1, 1)": 7607, "(-1, 1, -1)": 6342, "(-1, -1, 1)": 7380, "(-1, -1, -1)": 6143}, "dmin_nm": 5.656854249492381, "z_extent_nm": 32.0, "operator_sym_err": 3.2441436626638015e-18, "setup_s": 16.9}
+{"case": "green-progress", "columns_done": 128, "columns": 7608, "seconds": 1024.4}
+{"case": "green-progress", "columns_done": 256, "columns": 7608, "seconds": 1101.3}
+{"case": "green-progress", "columns_done": 384, "columns": 7608, "seconds": 1180.0}
+{"case": "green-progress", "columns_done": 512, "columns": 7608, "seconds": 1257.8}
+{"case": "green-progress", "columns_done": 640, "columns": 7608, "seconds": 1334.3}
+{"case": "green-progress", "columns_done": 768, "columns": 7608, "seconds": 1414.4}
+{"case": "green-progress", "columns_done": 896, "columns": 7608, "seconds": 1492.2}
+{"case": "green-progress", "columns_done": 1024, "columns": 7608, "seconds": 1569.7}
+{"case": "green-progress", "columns_done": 1152, "columns": 7608, "seconds": 1645.9}
+{"case": "green-progress", "columns_done": 1280, "columns": 7608, "seconds": 1723.5}
+{"case": "green-progress", "columns_done": 1408, "columns": 7608, "seconds": 1800.9}
+{"case": "green-progress", "columns_done": 1536, "columns": 7608, "seconds": 1877.0}
+{"case": "green-progress", "columns_done": 1664, "columns": 7608, "seconds": 1953.3}
+{"case": "green-progress", "columns_done": 1792, "columns": 7608, "seconds": 2029.8}
+{"case": "green-progress", "columns_done": 1920, "columns": 7608, "seconds": 2103.4}
+{"case": "green-progress", "columns_done": 2048, "columns": 7608, "seconds": 2180.0}
+{"case": "green-progress", "columns_done": 2176, "columns": 7608, "seconds": 2259.2}
+{"case": "green-progress", "columns_done": 2304, "columns": 7608, "seconds": 2337.0}
+{"case": "green-progress", "columns_done": 2432, "columns": 7608, "seconds": 2414.4}
+{"case": "green-progress", "columns_done": 2560, "columns": 7608, "seconds": 2492.2}
+{"case": "green-progress", "columns_done": 2688, "columns": 7608, "seconds": 2567.9}
+{"case": "green-progress", "columns_done": 2816, "columns": 7608, "seconds": 2642.7}
+{"case": "green-progress", "columns_done": 2944, "columns": 7608, "seconds": 2718.0}
+{"case": "green-progress", "columns_done": 3072, "columns": 7608, "seconds": 2794.3}
+{"case": "green-progress", "columns_done": 3200, "columns": 7608, "seconds": 2869.6}
+{"case": "green-progress", "columns_done": 3328, "columns": 7608, "seconds": 2945.9}
+{"case": "green-progress", "columns_done": 3456, "columns": 7608, "seconds": 3022.9}
+{"case": "green-progress", "columns_done": 3584, "columns": 7608, "seconds": 3101.4}
+{"case": "green-progress", "columns_done": 3712, "columns": 7608, "seconds": 3177.3}
+{"case": "green-progress", "columns_done": 3840, "columns": 7608, "seconds": 3254.6}
+{"case": "green-progress", "columns_done": 3968, "columns": 7608, "seconds": 3333.1}
+{"case": "green-progress", "columns_done": 4096, "columns": 7608, "seconds": 3412.1}
+{"case": "green-progress", "columns_done": 4224, "columns": 7608, "seconds": 3489.5}
+{"case": "green-progress", "columns_done": 4352, "columns": 7608, "seconds": 3565.2}
+{"case": "green-progress", "columns_done": 4480, "columns": 7608, "seconds": 3640.4}
+{"case": "green-progress", "columns_done": 4608, "columns": 7608, "seconds": 3716.4}
+{"case": "green-progress", "columns_done": 4736, "columns": 7608, "seconds": 3794.5}
+{"case": "green-progress", "columns_done": 4864, "columns": 7608, "seconds": 3870.9}
+{"case": "green-progress", "columns_done": 4992, "columns": 7608, "seconds": 3945.9}
+{"case": "green-progress", "columns_done": 5120, "columns": 7608, "seconds": 4025.2}
+{"case": "green-progress", "columns_done": 5248, "columns": 7608, "seconds": 4101.3}
+{"case": "green-progress", "columns_done": 5376, "columns": 7608, "seconds": 4178.2}
+{"case": "green-progress", "columns_done": 5504, "columns": 7608, "seconds": 4255.3}
+{"case": "green-progress", "columns_done": 5632, "columns": 7608, "seconds": 4335.3}
+{"case": "green-progress", "columns_done": 5760, "columns": 7608, "seconds": 4414.0}
+{"case": "green-progress", "columns_done": 5888, "columns": 7608, "seconds": 4492.8}
+{"case": "green-progress", "columns_done": 6016, "columns": 7608, "seconds": 4568.9}
+{"case": "green-progress", "columns_done": 6144, "columns": 7608, "seconds": 4647.8}
+{"case": "green-progress", "columns_done": 6272, "columns": 7608, "seconds": 4723.2}
+{"case": "green-progress", "columns_done": 6400, "columns": 7608, "seconds": 4800.3}
+{"case": "green-progress", "columns_done": 6528, "columns": 7608, "seconds": 4878.4}
+{"case": "green-progress", "columns_done": 6656, "columns": 7608, "seconds": 4958.9}
+{"case": "green-progress", "columns_done": 6784, "columns": 7608, "seconds": 5038.5}
+{"case": "green-progress", "columns_done": 6912, "columns": 7608, "seconds": 5118.0}
+{"case": "green-progress", "columns_done": 7040, "columns": 7608, "seconds": 5197.9}
+{"case": "green-progress", "columns_done": 7168, "columns": 7608, "seconds": 5277.0}
+{"case": "green-progress", "columns_done": 7296, "columns": 7608, "seconds": 5356.4}
+{"case": "green-progress", "columns_done": 7424, "columns": 7608, "seconds": 5435.5}
+{"case": "green-progress", "columns_done": 7552, "columns": 7608, "seconds": 5512.4}
+{"case": "green-progress", "columns_done": 7608, "columns": 7608, "seconds": 5574.7}
+{"wall_s": 5591.616, "case": "b1s-build", "factor_s": 940.1844717980001, "solve_s": 4626.698217884003, "peak_gb": 192.02528285980225, "resid": 6.401168131228953e-14, "build_s": 5574.7}
+{"wall_s": 5611.593, "case": "b1s-blocks", "src_irrep_err": 6.08451771003617e-14, "block_sym_err": 5.722581197338913e-14, "E_off_eps0": 7.978972320939067e-14, "g_off_eps0": 3.0961980004502142e-18, "rho_vac_over_continuum": 1.0007761800513966}
+{"wall_s": 5617.66, "case": "b1s-instance", "path": "b1s-lam640-h8-d440-ko0-sym.npz", "components": 54546, "orbits": 7607}
+{"wall_s": 5618.704, "case": "b1s-design", "design": "full_region", "components": 54546, "eta_block": 4.519538703688905}
+{"wall_s": 5619.718, "case": "b1s-design", "design": "split_disk", "components": 52452, "eta_block": 162.1944114055083}
+{"wall_s": 5620.737, "case": "b1s-design", "design": "random0", "components": 27326, "eta_block": 2.9597895732624577}

@@ -226,6 +226,9 @@ def main():
     ap.add_argument("--npml", type=int, default=12)
     ap.add_argument("--full-check", action="store_true", help="also solve every column (small instances)")
     ap.add_argument("--random-designs", type=int, default=1)
+    ap.add_argument("--no-design-fdfd", action="store_true",
+                    help="score the symmetric designs on the eps0 block only, without FDFD re-solves")
+    ap.add_argument("--batch", type=int, default=256, help="right-hand sides per FDFD solve")
     ap.add_argument("--name", default="b1s")
     a = ap.parse_args()
     lam, hn = a.lam_nm, a.h_nm
@@ -269,7 +272,7 @@ def main():
 
     cols = np.r_[s, reg[rep_idx]]
     rows = np.r_[s, reg]
-    Minv, fac, info = green_columns(M, cols, rows)
+    Minv, fac, info = green_columns(M, cols, rows, batch=a.batch)
     emit({"case": "b1s-build", **info})
     w = L.OMEGA
     Grep = w**2 * Minv[1:, 1:]                       # G0[region, reps]
@@ -327,6 +330,9 @@ def main():
         D = np.where(om[orbs0], chi, 0)
         P = D * np.linalg.solve(np.eye(len(D)) - Ge0 * D[None, :], Ee0)
         eta = 1 - 0.5 * scale / rho_vac * float(np.real(ge0 @ P))
+        if a.no_design_fdfd:
+            emit({"case": "b1s-design", "design": dn, "components": int(om[oid].sum()), "eta_block": eta})
+            continue
         chi_vec = np.zeros(M.shape[0], dtype=np.complex128)
         chi_vec[reg[om[oid]]] = chi
         f = L.Factor(L.material_operator(M, chi_vec), "mkl")

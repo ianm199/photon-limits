@@ -1,0 +1,1 @@
+{"label":"sym-h8","cmd":"python research/3d/b1_sym.py --lam-nm 640 --h-nm 8 --no-design-fdfd --batch 128 --random-designs 1 ","threads":32,"cores":"","predicted_s":5400,"git_head":"fe90b8c2","code_sha256_16":"b6c0d6bb595984c1","started":"2026-11-09T16:23:30Z"}

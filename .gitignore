@@ -32,3 +32,4 @@ runs/*-b1-*/*/G.c128
 # Symmetry-split B1 instances and their per-block G files: rebuild with the run's code.tar.gz.
 runs/*-b1-sym*/*.npz
 runs/*-b1-sym*/sym/block*/G.c128
+runs/*-b1-*/*/block*/G.c128

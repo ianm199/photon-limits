@@ -1,0 +1,1 @@
+{"label":"sym-h8-ipm2","cmd":"bash -c python\\ research/3d/sym_ipm.py\\ runs/20261109T162329Z-b1-sym-h8/b1s-lam640-h8-d440-ko0-sym.npz\\ --out\\ \\$RUN_DIR/sym\\ --certify\\ --tol\\ 1e-9\\ --dstall\\ 1e-9\\ --max-iter\\ 70 ","threads":32,"cores":"","predicted_s":11000,"git_head":"fe90b8c2","code_sha256_16":"d0d3dc223823cec0","started":"2026-11-09T18:20:06Z"}

@@ -1,0 +1,7 @@
+{"wall_s": 16.863, "case": "b1s-region", "lam_nm": 640.0, "h_nm": 8.0, "dims": [122, 123, 75], "fdfd_unknowns": 3342969, "region_components": 54546, "by_type": [17226, 17416, 19904], "orbits": 7607, "orbit_sizes": {"2": 59, "4": 1489, "8": 6059}, "block_sizes": {"(1, 1, 1)": 7492, "(1, 1, -1)": 6255, "(1, -1, 1)": 7268, "(1, -1, -1)": 6059, "(-1, 1, 1)": 7607, "(-1, 1, -1)": 6342, "(-1, -1, 1)": 7380, "(-1, -1, -1)": 6143}, "dmin_nm": 5.656854249492381, "z_extent_nm": 32.0, "operator_sym_err": 3.2441436626638015e-18, "setup_s": 16.9}
+{"wall_s": 5591.616, "case": "b1s-build", "factor_s": 940.1844717980001, "solve_s": 4626.698217884003, "peak_gb": 192.02528285980225, "resid": 6.401168131228953e-14, "build_s": 5574.7}
+{"wall_s": 5611.593, "case": "b1s-blocks", "src_irrep_err": 6.08451771003617e-14, "block_sym_err": 5.722581197338913e-14, "E_off_eps0": 7.978972320939067e-14, "g_off_eps0": 3.0961980004502142e-18, "rho_vac_over_continuum": 1.0007761800513966}
+{"wall_s": 5617.66, "case": "b1s-instance", "path": "b1s-lam640-h8-d440-ko0-sym.npz", "components": 54546, "orbits": 7607}
+{"wall_s": 5618.704, "case": "b1s-design", "design": "full_region", "components": 54546, "eta_block": 4.519538703688905}
+{"wall_s": 5619.718, "case": "b1s-design", "design": "split_disk", "components": 52452, "eta_block": 162.1944114055083}
+{"wall_s": 5620.737, "case": "b1s-design", "design": "random0", "components": 27326, "eta_block": 2.9597895732624577}

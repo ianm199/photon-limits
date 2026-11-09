@@ -2,7 +2,7 @@
 
 Date: 2026-11-09. Scoping pass for step B1 in `docs/3d-plan.md`. Instance specs come from
 `docs/lit-review/2026-11-05-antenna-instances.md`. New code: `research/3d/b1_disk.py`.
-Pod spend: $2.49 (one c8a.8xlarge for 1.43 h, slot `b1`).
+Pod spend: $19.10 across three AWS pods in slot `b1` (Spend, at the end).
 
 ## Answers
 
@@ -18,7 +18,15 @@ Pod spend: $2.49 (one c8a.8xlarge for 1.43 h, slot `b1`).
    were about 200 lines on top of `x2.green_problem`. The 8 nm slit is the problem. Containing
    it needs voxels of 8 nm or less: 17,199 voxels and 51,597 complex unknowns. That is ten times
    past what the dense route has run.
-4. **Certified ceilings, not yet on the device.** On a model with 16.7 nm voxels, the
+4. **Certified ceiling on a region that contains the 708 device: 3,736.14.** At h = 8 nm the
+   mirror-symmetric region holds Mignuzzi's perforated disk, slit included (section 6). Its
+   per-component ceiling certifies at **3,736.14** on all eight blocks. Mignuzzi's 708 sits at 19%
+   of it. So this ceiling leaves room for designs about 5× better than 708. It holds in our discrete
+   model at 8 nm voxels; whether it transfers to Mignuzzi's FDTD grid is open.
+   - The best design scored on this grid so far is the plain split disk with an 8 nm slit:
+     162.19.
+   - Earlier ceilings on coarser grids, which do not contain the device, are below. On a model
+     with 16.7 nm voxels, the
    per-component ceiling certifies at **51.76, 209.74 and 723.50** when material is kept at
    least 35.4, 20.4 and 11.8 nm from the dipole. The 708 design keeps material only 4 nm away,
    so none of these bound it. They do say that in this model, reaching 708 needs material
@@ -29,8 +37,7 @@ Pod spend: $2.49 (one c8a.8xlarge for 1.43 h, slot `b1`).
 5. **The mirror split is built and certified** (section 5). It splits the instance into eight
    blocks, solves and certifies each, and matches the unsplit solver to 7e-12 on the same
    region. On the symmetric region it certifies **850.24** at h = 25 nm and **789.89** at
-   h = 16.7 nm. The h = 8 nm run that contains the 708 device is costed at about $15 and not
-   yet run.
+   h = 16.7 nm. The h = 8 nm run gave answer 4's 3,736.14 for $15.49.
 
 ## 1. Which instance
 
@@ -212,7 +219,7 @@ different physics. Only the fine model's numbers belong in a comparison.
 
 | Published | Value | Placement |
 |---|---:|---|
-| Mignuzzi perforated disk (computed) | 708 | Not boundable yet: material 4 nm from the dipole. Needs material closer than 20.4 nm in our fine model (certified 209.74 at 20.4 nm). The h = 8 nm symmetric run contains it (section 5) |
+| Mignuzzi perforated disk (computed) | 708 | **19% of the certified 3,736.14** on the h = 8 nm symmetric region, which contains it (section 6). Coarser grids cannot contain it: its material is 4 nm from the dipole |
 | Mignuzzi iterated design (computed) | ~800 | Region not stated; same gap problem |
 | Vidal fluorescence (measured) | 63–93× | Brightness, not LDOS. An LDOS ceiling bounds it only through a factor of at most 1.77 |
 
@@ -231,7 +238,8 @@ different physics. Only the fine model's numbers belong in a comparison.
 | B1-12 | Orbit-constant multipliers lose nothing, and the eight-block IPM reproduces the unsplit IPM | 0.85 | Block and unsplit duals differing by more than 1e-8 relative on the same region | 3 | **Confirmed**: 850.0169890246 against 850.0169890188 (7e-12) on 2,238 components; iterates agree to 7 digits at every step |
 | B1-13 | `certify dense-ldos` certifies each block unchanged with the uniform identity direction | 0.6 | No phase θ with λ_min(F_ν) > 0 on every block | 3 | **Refuted** at h = 25 nm: the z-even blocks need θ > 0 and the z-odd ones θ < 0, because Asym(G0) has a zero eigenvalue at χ = 9. Fixed with per-row weights (`normalization.w_rows`) taken from an interior dual iterate |
 | B1-14 | The certified ceiling at each grid's smallest keep-out keeps rising as h shrinks | 0.6 | A refinement step where it falls | 3 | **Refuted**: 850.24 (h = 25 nm, 17.7 nm) then 789.89 (h = 16.7 nm, 11.8 nm), both on the symmetric region |
-| B1-15 | The h = 8 nm ceiling, which contains the 708 device, lands in 600–3,000 | 0.5 | A certified value outside that range | — | Prediction for the next run |
+| B1-15 | The h = 8 nm ceiling, which contains the 708 device, lands in 600–3,000 | 0.5 | A certified value outside that range | 3 | **Refuted**: 3,736.14 certified, 25% above the top of the range. The flat trend of B1-14 did not continue: going from 11.8 to 5.7 nm nearest material raised the ceiling 4.7× |
+| B1-16 | The first h = 8 nm IPM stalled because the objective is 900× larger than at h = 25 nm (max \|g\|/(4ρ_vac) = 8.0e6 against 8.7e3; ρ_vac carries scale²) | 0.75 | V1 with its objective multiplied by 1,000 still taking normal steps | 3 | **Confirmed**: V1 × 1,000 stalled after 4 iterations like h = 8 nm; V1 ÷ 10 and ÷ 1,000 reached 850.0170. `sym_ipm.py` now solves with max \|C\| scaled to 1e3 and scales y back |
 | B1-9 | Vidal's measured brightness cannot be bounded by an LDOS ceiling alone | 0.9 | Their Eq. 5 failing to saturate in P | 0 (algebra on their SI) | **Confirmed**: E ≤ γF/η0, at most 1.77× above E at P = 15 |
 | B1-10 | `global_dual.py` fails at zero loss because Asym(U) is singular | 0.8 | Asym(U) clearly negative definite on the coarse model | 0 (the run's own output) | **Confirmed**: largest eigenvalue +1.6e-9 |
 | B1-11 | A headroom atlas of measured devices against certified per-device ceilings is new | 0.6 (inherited) | A published paper placing measured LDOS against per-device certified bounds | 0 | Not tested. B1's measured device (Vidal) gives brightness, so the B1 row will hold computed designs. This weakens the "measured" half for B1 |
@@ -273,15 +281,15 @@ and per-row identity weights in `certify dense-ldos` (`normalization.w_rows`).
 
 **Checks.**
 
-| Check | h = 25 nm (V1) | h = 16.7 nm (V2) |
-|---|---|---|
-| Components, orbits, block sizes | 2,238; 373; 196–373 | 6,002; 941; 573–941 |
-| Operator commutes with the mirrors | 3e-17 | 3e-17 |
-| Source field in ε0; blocks complex-symmetric | 7e-15; 6e-15 | 1.4e-14; 1.4e-14 |
-| Symmetric designs, ε0 block against FDFD | 1e-15 to 1.4e-14 (four designs) | 3e-15 to 1.2e-14 (three designs) |
-| Full G0 (every column solved) against the block reconstruction | 6.5e-15 | not run |
-| Block IPM against unsplit dense IPM, same region | 850.0169890246 vs 850.0169890188 | not run |
-| **Certified, all eight blocks** | **850.2383** (raw 850.0170) | **789.8882** (raw 789.8850) |
+| Check | h = 25 nm (V1) | h = 16.7 nm (V2) | h = 8 nm |
+|---|---|---|---|
+| Components, orbits, block sizes | 2,238; 373; 196–373 | 6,002; 941; 573–941 | 54,546; 7,607; 6,059–7,607 |
+| Operator commutes with the mirrors | 3e-17 | 3e-17 | 3e-18 |
+| Source field in ε0; blocks complex-symmetric | 7e-15; 6e-15 | 1.4e-14; 1.4e-14 | 6e-14; 6e-14 |
+| Symmetric designs, ε0 block against FDFD | 1e-15 to 1.4e-14 (four designs) | 3e-15 to 1.2e-14 (three designs) | not run (block scores only) |
+| Full G0 (every column solved) against the block reconstruction | 6.5e-15 | not run | not run |
+| Block IPM against unsplit dense IPM, same region | 850.0169890246 vs 850.0169890188 | not run | not run |
+| **Certified, all eight blocks** | **850.2383** (raw 850.0170) | **789.8882** (raw 789.8850) | **3,736.1421** (raw 3,736.1421, δ = 0) |
 
 Runs: `runs/20261109T153653Z-b1-sym-v1`, `runs/20261109T155508Z-b1-sym-v1-cert` (V1 certificate),
 `runs/20261109T154011Z-b1-sym-v1-ipm` (dense check), `runs/20261109T155738Z-b1-sym-v2`,
@@ -298,29 +306,56 @@ voxel rule dropped on one side only.
 (nearest material 17.7 nm) and 789.89 at h = 16.7 nm (11.8 nm). Refining the grid lowers the
 ceiling at a fixed keep-out; at 35 nm it fell 3.8× from h = 50 to 16.7 nm. A smaller keep-out
 raises it. Between these two grids the effects nearly cancel. So the earlier extrapolation to
-4 nm at fixed h (B1-8) is withdrawn. The h = 8 nm run is the measurement.
+4 nm at fixed h (B1-8) is withdrawn. The h = 8 nm run (section 6) broke the trend: 3,736.14 at
+5.7 nm nearest material.
 
-## Next step to a certified B1 number
+## 6. The h = 8 nm run: a ceiling on the 708 device
 
 At h = 8 nm the symmetric region contains Mignuzzi's device. The excluded source cell is the
-8 nm cube around the dipole, and the slit keeps material out of it anyway. Sizes, measured
-from the region builder: 54,546 components, 7,607 orbits, blocks of 6,059–7,607, and 3.38M FDFD
-unknowns.
+8 nm cube around the dipole, and the slit keeps material out of it anyway. The nearest kept
+component is 5.66 nm from the dipole. The region has 54,546 components, 7,607 orbits and blocks
+of 6,059–7,607 rows. The FDFD box is 122 × 123 × 75 (3.34M unknowns). Vacuum LDOS on this grid
+is 1.0008 × the continuum value.
 
-| Step | Basis | Machine | Wall | Cost |
-|---|---|---|---|---|
-| G0, 7,608 right-hand sides | V1 → V2 fit: factor time ~N^2.2, memory ~N^1.33, per-solve ~N^1.1. Gives a 185 GB peak, a 21 min factor and 51 min of solves | r8a.16xlarge (512 GB, $5.11/h) | ~1.3 h | ~$7 |
-| Block IPM | Measured: one n = 7,600 block takes 40 s per iteration on 32 cores; eight blocks of 6,059–7,607 give ~230 s per iteration; 60–65 iterations as in V2 | c8a.8xlarge ($1.72/h) | ~4.3 h | ~$7.5 |
-| Certificate | Eight `certify dense-ldos` runs at n ≤ 7,607 | same | < 0.5 h | ~$1 |
+**Result: 3,736.1421, certified on all eight blocks.** Every block certifies with δ = 0 and
+d between 1.0e-3 and 2.9e-2. The identity direction comes from the first dual-feasible iterate
+(λ_min of its P block 1.0e-3, κ = 3.2).
 
-Total about **$15** (confidence 0.5 on the G0 build; the memory exponent comes from two
-points). A cheaper ladder first, h = 12.5 nm (2,161-row blocks, 1.45M unknowns) and h = 10 nm
-(3,725-row blocks, 2.13M unknowns) on a c8a.16xlarge, costs about $4. It would test B1-15
-before the big run. h = 10 nm does not contain the device, because its source cell reaches
-5 nm and the slit edge sits at 4 nm.
+- **Tightness of the solve.** The solver stopped at the 22:15 UTC deadline after 55 iterations,
+  with a relative gap of 9.7e-4. Its primal sits at 3,729.02 with residual 1.5e-13. So finishing
+  the solve would lower the ceiling by at most 0.2%.
+- **Floors on this grid.** These are ε0-block scores of symmetric designs; at V1 and V2 the same
+  scoring matched FDFD to 1e-14. The split disk with an 8 nm slit scores 162.19. The full region
+  scores 4.52 and a random half fill 2.96. No optimizer ran here, so the true optimum lies
+  somewhere in 162–3,736. The earlier straight-slit ESTIMATE of about 310 at 8 nm (section 4)
+  overshot this by 1.9×.
+- **Against the trend.** The ceiling at each grid's smallest keep-out was flat from h = 25 to
+  16.7 nm (850, 790). Going to h = 8 nm raised it 4.7× (B1-15 refuted). The nearest material
+  moved from 11.8 to 5.7 nm. Between those two grids the keep-out effect won.
 
-Section 4's certified curve already says that, on the voxel model, 708 needs material closer
-than 20.4 nm to the dipole.
+**Run as built.** One r8a.8xlarge (32 vCPU, 247 GB, $2.56/h), 16:21–22:22 UTC, $15.49.
+
+| Step | Wall | Notes |
+|---|---|---|
+| G0 build, 7,608 right-hand sides | 93 min | Factor 16 min, solves 77 min (0.61 s per column). The build reports a 192 GB peak; the pod's used memory reached 241 GB of 247. The extrapolation from V1 and V2 said 185 GB |
+| First block IPM | 17 min | Stalled after 4 iterations with steps near 2.5e-6 (B1-16) |
+| Block IPM, objective rescaled | 3 h 56 min | 55 iterations at 245–345 s each; dual feasible from iteration 4 |
+| Direction search and eight certificates | 4 min | 149 s for the direction, 8–13 s per block certificate |
+
+Runs: `runs/20261109T162329Z-b1-sym-h8` (build), `runs/20261109T165134Z-b1-sym-h8-ipm` (the
+stall), `runs/20261109T182006Z-b1-sym-h8-ipm2` (the solve), `runs/20261109T221652Z-b1-sym-h8-cert`
+(the certificate, from the solve's saved y). The objective-scale tests are
+`runs/20261109T1815{59,602,604}Z-b1-v1-cscale-*`. The 7 GB of block G matrices and the instance
+npz were not pulled. Each block's spec.json records the SHA-256 of its G, and the build command
+in `config.json` regenerates them.
+
+**A faster solver for later: the block IPM on a GPU.** Each IPM iteration at h = 8 nm is about
+1e14 floating-point operations of dense complex linear algebra on eight blocks of 6,000–7,600.
+The 32-core pod took 245–345 s per iteration on that. An H100 should take 5–10 s, turning the
+4 h solve into 10–20 minutes (rough estimate, not measured). `ipm/ldos_ipm_gpu.py` already runs
+the dense IPM on CuPy. The block version would reuse its backend with one block on the GPU at a
+time. The G0 build stays on CPU: its factorization needs about 200 GB, more than one GPU holds.
+The certifier is CPU code, and it took 4 minutes here.
 
 ## Spend
 
@@ -328,6 +363,11 @@ than 20.4 nm to the dipole.
 |---|---:|---:|
 | AWS c8a.8xlarge, slot `b1`, 13:48–15:14 UTC (scoping) | 1.43 | 2.49 |
 | AWS c8a.8xlarge, slot `b1`, 15:34–16:13 UTC (mirror split) | 0.65 | 1.12 |
-| **Total** | | **3.61** |
+| AWS r8a.8xlarge, slot `b1`, 16:21–22:22 UTC (h = 8 nm) | 6.02 | 15.49 |
+| **Total** | | **19.10** |
 
-Ledger line in `ledger.jsonl`. No Runpod use.
+Ledger lines in `ledger.jsonl`. No Runpod use. The h = 8 nm pod was shut down over SSH,
+because the AWS SSO session had expired. It terminates on shutdown, and SSH was refused right
+after. The ledger line bills to that shutdown time. Its key pair and security group are still
+to be deleted: rerun `BOUNDS_POD_SLOT=b1 pod/bounds_pod.sh down` after an AWS login. The rerun
+does not write a second ledger line.

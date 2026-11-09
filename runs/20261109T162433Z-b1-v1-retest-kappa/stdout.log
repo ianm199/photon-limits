@@ -1,0 +1,4 @@
+{"block_sizes": [354, 214, 327, 196, 373, 224, 345, 205], "iters": 0, "wall_s": 0.0, "eta_dual_raw": 850.0169890247436}
+{"case": "direction-candidate", "name": "dual iterate 0", "lambda_P": 1.8187508830268576e-05}
+{"case": "direction", "direction": "dual iterate 0", "kappa": 18.0, "lambda_min_F_nu": 1.8187508830268576e-05, "seconds": 1.0}
+{"case": "certificate", "status": "certified", "certified_physical_bound": 850.1414727897101}
