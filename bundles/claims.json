@@ -157,6 +157,16 @@
      "claim": "LDOS emitter, 7λ (78,400 pixels, offset), Im χ 1e-4: fast-GCD multipliers converted to a field-form dual, no ε shift, no correction. verify2 --residual dd refuses it (residual bound 1.3e-5 against σ 9.1e-12), so the certifier is the only check",
      "source_cert": "runs/20261108T1857Z-h100-gcdlow-L7-k1000/certs/best-m1e-6/cert.json",
      "files": {"spec": "runs/20261108T1857Z-h100-gcdlow-L7-k1000/certs/best-m1e-6/regen/spec.json", "y": "runs/20261108T1857Z-h100-gcdlow-L7-k1000/certs/best-m1e-6/y.npy"},
+     "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]}]},
+    {"name": "ldos-L10-axis-imchi2-completion-blend", "shown": "55.55", "where": "docs/results-register.md and docs/10lambda-negative-eigs-2026-11-09.md, the certified tight-route 10λ axis bound",
+     "claim": "LDOS emitter, 10λ axis instance field-sym-L401 (160,801 pixels), Im χ 1e-2: the completion interior-point dual (ε 1e-10, iteration 64, --mirror) blended with weight 0.04 with the certified fast-GCD dual of the same instance, field form, certified with no correction. verify2 --residual dd refuses the blends at weights 0.05 and 0.1 (residual bound above its shift), so the certifier is the only check",
+     "source_cert": "runs/20261109T0300Z-c8a.16xlarge-negeig/q/009-cert-t0.04.json",
+     "files": {"spec": "instances/field/field-sym-L401-imchi2.sparse-spec.json", "y": "runs/20261109T0300Z-c8a.16xlarge-negeig/q/009-y-t0.04.npy"},
+     "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]}]},
+    {"name": "ldos-L10-imchi4-gcd-lnR30", "shown": "3376.67", "where": "docs/results-register.md and docs/10lambda-negative-eigs-2026-11-09.md, the first certified 10λ low-loss bound",
+     "claim": "LDOS emitter, 10λ (160,000 pixels, offset), Im χ 1e-4, PML graded to ln R = -30: fast-GCD multipliers from a run on the spec's own operator (gcd/fast.py --operator spec), converted at y_m margin 1e-4, no ε shift, no correction. Certifier only",
+     "source_cert": "runs/20261109T0435Z-h100-gcdlow-L10-lnR30-warm/certs/final-m1e-4/cert.json",
+     "files": {"spec": "runs/20261109T0435Z-h100-gcdlow-L10-lnR30-warm/certs/final-m1e-4/spec.json", "y": "runs/20261109T0435Z-h100-gcdlow-L10-lnR30-warm/certs/final-m1e-4/y.npy"},
      "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]}]}
   ]
 }

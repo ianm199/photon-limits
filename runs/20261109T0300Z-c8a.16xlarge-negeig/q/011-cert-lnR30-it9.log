@@ -1,0 +1,33 @@
+[    0.10 s,   0.07 GB] operator built
+[    0.33 s,   0.36 GB] beta 0.0625: assembled K, n 628481, nnz 2745258
+[    0.49 s,   0.40 GB] symbolic analysis done
+[   68.70 s,   5.18 GB] beta 0.0625: binary64 count fails at the smallest shift; double-double count chose sigma 4.871e-14
+[   68.91 s,   5.18 GB] beta 0.25: assembled K, n 628481, nnz 2745258
+[  136.49 s,   5.93 GB] beta 0.25: binary64 count fails at the smallest shift; double-double count chose sigma 4.871e-14
+[  136.70 s,   5.93 GB] beta 0.015625: assembled K, n 628481, nnz 2745258
+[  204.35 s,   6.08 GB] beta 0.015625: binary64 count fails at the smallest shift; double-double count chose sigma 4.871e-14
+[  204.58 s,   6.08 GB] beta 1: assembled K, n 628481, nnz 2745258
+[  272.17 s,   6.13 GB] beta 1: binary64 count fails at the smallest shift; double-double count chose sigma 1.403e-14
+[  272.39 s,   6.13 GB] beta 0.00390625: assembled K, n 628481, nnz 2745258
+[  340.37 s,   6.23 GB] beta 0.00390625: binary64 count fails at the smallest shift; double-double count chose sigma 4.871e-14
+[  340.37 s,   6.23 GB] correction attempt 1: y_nu' = 3.688149467980345e-8
+[  340.60 s,   6.23 GB] beta 0.0625: assembled K, n 628481, nnz 2745258
+[  408.46 s,   6.25 GB] beta 0.0625: binary64 count fails at the smallest shift; double-double count chose sigma 4.871e-14
+[  408.68 s,   6.25 GB] beta 0.25: assembled K, n 628481, nnz 2745258
+[  476.61 s,   6.31 GB] beta 0.25: binary64 count fails at the smallest shift; double-double count chose sigma 4.871e-14
+[  476.83 s,   6.31 GB] beta 0.015625: assembled K, n 628481, nnz 2745258
+[  544.73 s,   6.33 GB] beta 0.015625: binary64 count fails at the smallest shift; double-double count chose sigma 4.871e-14
+[  544.95 s,   6.33 GB] beta 1: assembled K, n 628481, nnz 2745258
+[  612.93 s,   6.33 GB] beta 1: binary64 count fails at the smallest shift; double-double count chose sigma 1.403e-14
+[  613.16 s,   6.33 GB] beta 0.00390625: assembled K, n 628481, nnz 2745258
+[  681.12 s,   6.33 GB] beta 0.00390625: binary64 count fails at the smallest shift; double-double count chose sigma 4.871e-14
+[  681.12 s,   6.33 GB] correction attempt 2: y_nu' = 3.6881495195031977e-8
+[  681.36 s,   6.33 GB] beta 0.0625: assembled K, n 628481, nnz 2745258
+[  749.02 s,   6.34 GB] beta 0.0625: binary64 count fails at the smallest shift; double-double count chose sigma 4.871e-14
+[  749.24 s,   6.34 GB] beta 0.25: assembled K, n 628481, nnz 2745258
+[  817.11 s,   6.34 GB] beta 0.25: binary64 count fails at the smallest shift; double-double count chose sigma 4.871e-14
+[  817.33 s,   6.34 GB] beta 0.015625: assembled K, n 628481, nnz 2745258
+[  885.14 s,   6.34 GB] beta 0.015625: binary64 count fails at the smallest shift; double-double count chose sigma 4.871e-14
+[  885.37 s,   6.34 GB] beta 1: assembled K, n 628481, nnz 2745258
+[  953.14 s,   6.35 GB] beta 1: binary64 count fails at the smallest shift; double-double count chose sigma 1.403e-14
+[  953.38 s,   6.35 GB] beta 0.00390625: assembled K, n 628481, nnz 2745258

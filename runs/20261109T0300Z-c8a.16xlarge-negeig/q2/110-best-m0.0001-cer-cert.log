@@ -1,0 +1,24 @@
+[    0.10 s,   0.07 GB] operator built
+[    0.33 s,   0.36 GB] beta 0.0625: assembled K, n 628481, nnz 2745258
+[    0.50 s,   0.40 GB] symbolic analysis done
+[   63.10 s,   5.21 GB] beta 0.0625: binary64 count fails at the smallest shift; double-double count chose sigma 1.949e-13
+[   88.95 s,  11.43 GB] beta 0.0625: sigma 1.949e-13, 234240 negative pivots (limit 234240), error 2.137e-12
+[   89.16 s,  11.43 GB] beta 0.25: assembled K, n 628481, nnz 2745258
+[  151.88 s,  11.43 GB] beta 0.25: binary64 count fails at the smallest shift; double-double count chose sigma 1.949e-13
+[  178.12 s,  11.69 GB] beta 0.25: sigma 1.949e-13, 234240 negative pivots (limit 234240), error 4.028e-12
+[  178.31 s,  11.69 GB] beta 0.015625: assembled K, n 628481, nnz 2745258
+[  240.96 s,  11.69 GB] beta 0.015625: binary64 count fails at the smallest shift; double-double count chose sigma 1.949e-13
+[  267.11 s,  11.84 GB] beta 0.015625: sigma 1.949e-13, 234240 negative pivots (limit 234240), error 1.983e-12
+[  267.31 s,  11.84 GB] beta 1: assembled K, n 628481, nnz 2745258
+[  330.35 s,  11.84 GB] beta 1: binary64 count fails at the smallest shift; double-double count chose sigma 5.611e-14
+[  330.55 s,  11.84 GB] beta 0.00390625: assembled K, n 628481, nnz 2745258
+[  393.75 s,  11.84 GB] beta 0.00390625: binary64 count fails at the smallest shift; double-double count chose sigma 1.949e-13
+[  419.73 s,  11.88 GB] beta 0.00390625: sigma 1.949e-13, 234240 negative pivots (limit 234240), error 1.966e-12
+[  419.74 s,  11.88 GB] correction attempt 1: y_nu' = 3.682632558448132e-8
+[  419.94 s,  11.88 GB] beta 0.0625: assembled K, n 628481, nnz 2745258
+[  483.02 s,  11.88 GB] beta 0.0625: binary64 count fails at the smallest shift; double-double count chose sigma 1.949e-13
+[  509.03 s,  11.91 GB] beta 0.0625: sigma 1.949e-13, 234240 negative pivots (limit 234240), error 2.137e-12
+[  509.23 s,  11.91 GB] beta 0.25: assembled K, n 628481, nnz 2745258
+[  572.61 s,  11.91 GB] beta 0.25: binary64 count fails at the smallest shift; double-double count chose sigma 1.949e-13
+[  598.92 s,  11.93 GB] beta 0.25: sigma 1.949e-13, 234240 negative pivots (limit 234240), error 4.028e-12
+[  599.12 s,  11.93 GB] beta 0.015625: assembled K, n 628481, nnz 2745258

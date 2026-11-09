@@ -1,0 +1,18 @@
+/workspace/src/dolphindes/dolphindes/photonics/_base_photonics.py:322: UserWarning: If both ji and ei are specified then ji is ignored.
+  warnings.warn("If both ji and ei are specified then ji is ignored.")
+[   475.7s] dolphindes setup 30.7s n 160000 VAC 0.7878306709325081
+[   475.9s] {
+ "c": [
+  0.9999999999954496,
+  -5.2027161199650855e-11
+ ],
+ "A_dolph_vs_exact_rel": 3.902829042602132e-06,
+ "Qblock_dolph_vs_exact_abs": 0.0006287999839976216,
+ "Qblock_max": 145.9995409979,
+ "stencil_dolph_vs_exact_rel": 5.222576316750576e-11,
+ "ei_scale": [
+  0.9154541601231194,
+  1.5243431660757083e-06
+ ],
+ "ei_dolph_vs_spec_rel": 1.3824114853968032e-05
+}

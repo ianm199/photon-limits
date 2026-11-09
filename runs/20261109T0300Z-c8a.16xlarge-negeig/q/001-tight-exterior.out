@@ -1,0 +1,31 @@
+[   144.1s] spec sha 3db2a1b271d09cbac5c817ddaeb0ccd1b4042b705451586aa30fe6b0055f0a79 N 160801 grid 489 481 kappa 1100.0 w 0.0 1.0
+[   144.2s] rho_vac spec 0.6602478959117759 meta 0.6602478959117759 chi (5+0.01j) {'re': 5.0, 'im': 0.01}
+[   144.2s] exterior: grid 489x481, N 160801, background 74408, Q 1600
+[   144.4s] Mbb LU of 74408: 0.2s
+[   152.7s] Mbb plain solve of 1600 rhs: 8.2s
+[   171.0s] Mbb refine 0: max correction / max|X| = 3.111e-15 (18.0s)
+[   189.5s] Mbb refine 1: max correction / max|X| = 5.201e-29 (18.4s)
+[   190.3s] {
+ "max_U": 161.11389382774044,
+ "max_Qblock": 145.99954099228148,
+ "Qblock_file_vs_exact_abs": 2.864289338439558e-14,
+ "Qblock_plain_vs_exact_abs": 2.8606628409335536e-14,
+ "Qblock_file_vs_plain_abs": 2.86003800036315e-14,
+ "Qblock_file_vs_exact_fro_rel": 1.0803152045925038e-16,
+ "U_file_vs_exact_rel": 2.5260185714856454e-15,
+ "U_plain_vs_exact_rel": 5.909694511577175e-16,
+ "a_file_vs_exact_abs": 4.069766879332389e-13,
+ "max_a": 14.230410017194123,
+ "r_file_vs_exact_abs": 1.4895204919483639e-15,
+ "max_r": 0.7189738199808084,
+ "r_plain_vs_exact_abs": 2.5894628196555746e-15,
+ "asym_file": 6.5269623813398594e-06,
+ "asym_exact": 6.526962381339039e-06,
+ "asym_plain": 6.526962381339398e-06,
+ "Us_vs_exact_rel": 3.2634811906697442e-06,
+ "Ei_asym": 1.7725766808211344e-06,
+ "refine_hist": [
+  3.1112953082688747e-15,
+  5.20136300172076e-29
+ ]
+}

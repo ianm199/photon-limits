@@ -1,0 +1,15 @@
+[   227.6s] form X: nnz 10040816 7.1s
+[   234.5s] form s: nnz 9725598 6.9s
+[   241.5s] form f: nnz 9725598 7.0s
+[   249.2s] form p: nnz 10040816 7.8s
+[   288.4s] X count sigma +0.000e+00: 1 below (39.1s, min|d| 2.62e-05)
+[   327.8s] X count sigma -1.000e-09: 1 below (39.4s, min|d| 2.65e-05)
+[   370.2s] X count sigma -1.000e-08: 1 below (42.4s, min|d| 2.84e-05)
+[   413.2s] X count sigma -1.000e-07: 0 below (42.9s, min|d| 3.33e-05)
+[   453.0s] X count sigma -1.000e-06: 0 below (39.7s, min|d| 5.10e-05)
+[   495.4s] s count sigma +0.000e+00: 0 below (42.4s, min|d| 2.62e-05)
+[   537.5s] s count sigma +5.000e-09: 0 below (42.0s, min|d| 2.38e-05)
+[   584.3s] s count sigma +9.900e-09: 0 below (46.7s, min|d| 1.74e-05)
+[   630.6s] f count sigma +0.000e+00: 1 below (46.3s, min|d| 2.62e-05)
+[   678.4s] p count sigma +0.000e+00: 1 below (47.8s, min|d| 2.62e-05)
+[   678.5s] {"X@0": 1, "X@-1e-09": 1, "X@-1e-08": 1, "X@-1e-07": 0, "X@-1e-06": 0, "s@0": 0, "s@5e-09": 0, "s@9.9e-09": 0, "f@0": 1, "p@0": 1}

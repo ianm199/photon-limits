@@ -1,0 +1,7 @@
+[   751.2s] M asym original 11.550527209843551 modified 0.0
+[   751.3s] exterior: grid 489x481, N 160801, background 74408, Q 1600
+[   751.5s] Mbb LU of 74408: 0.2s
+[   759.8s] Mbb plain solve of 1600 rhs: 8.4s
+[   778.7s] Mbb refine 0: max correction / max|X| = 3.217e-15 (18.6s)
+[   797.9s] Mbb refine 1: max correction / max|X| = 4.414e-29 (19.2s)
+[   798.7s] {"asym_A_modified": 0.0, "A_modified_vs_original": 6.526963457161535e-06, "Us_vs_modified": 3.263482266493419e-06}

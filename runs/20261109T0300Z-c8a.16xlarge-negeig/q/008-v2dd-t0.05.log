@@ -1,0 +1,31 @@
+[    0.30 s] grid 489 x 481, 160801 pixels, n = 396011, constraints 235209
+[    4.33 s] exact F entries
+[    4.58 s] 1978113 scalar entries in the lower triangle, 396011 nodes
+[    4.65 s] scale exponents u +3 [+2, +3], lambda -12 [-12, -5], P +5 [+4, +5], s -3
+[    4.77 s] equilibrated; assembly error bound 1.224e-30
+[    5.60 s] 396011 nodes, 791051 lower blocks, factor 10312666 blocks
+[   42.42 s] smallest positive eigenvalue estimate 1.2371e-09; witness shift 6.1854e-10
+[  168.15 s] pivot scan 0: smallest 1.21e-07 at ('pixel', 1178), {'<1e-4': 604, '<1e-5': 108, '<1e-6': 10, '<1e-7': 0, '<1e-8': 0}, factor 10312666 blocks, 0 nodes delayed
+[  302.51 s] pivot scan 1: smallest 1.20e-07 at ('grid', 88224), {'<1e-4': 873, '<1e-5': 60, '<1e-6': 3, '<1e-7': 0, '<1e-8': 0}, factor 10437923 blocks, 108 nodes delayed
+[  440.32 s] pivot scan 2: smallest 9.95e-07 at ('grid', 147314), {'<1e-4': 888, '<1e-5': 34, '<1e-6': 1, '<1e-7': 0, '<1e-8': 0}, factor 10499328 blocks, 164 nodes delayed
+[  578.89 s] pivot scan 3: smallest 2.24e-07 at ('grid', 162292), {'<1e-4': 854, '<1e-5': 17, '<1e-6': 3, '<1e-7': 0, '<1e-8': 0}, factor 10527354 blocks, 193 nodes delayed
+[  716.75 s] pivot scan 4: smallest 1.11e-06 at ('grid', 147515), {'<1e-4': 873, '<1e-5': 8, '<1e-6': 0, '<1e-7': 0, '<1e-8': 0}, factor 10539532 blocks, 206 nodes delayed
+[  716.76 s] double-double witness at sigma = 6.1854e-10
+[  717.52 s] growth {'max_abs_X': 18803320.428703457, 'max_abs_D': 35245495.94452217, 'max_abs_D_at': 'grid (153, 135)', 'max_abs_X_at': 'row grid (138, 262), column grid (183, 325)', 'smallest_pivot_eigenvalue': 1.1063239071518183e-06, 'at': 'grid (306, 329)', 'pivots_below_1e-6': 0}
+[  798.56 s] residual bound 7.094e-10, assembly 1.224e-30, sigma 6.185e-10: not proven
+{
+  "mode": "sparse-ldos",
+  "checker": "verify2",
+  "inputs": {
+    "spec_sha256": "3db2a1b271d09cbac5c817ddaeb0ccd1b4042b705451586aa30fe6b0055f0a79",
+    "y_sha256": "cda9bd20695a06fb73ff83aafa7a4a184ef68dee8284e56497e962fb433beac5"
+  },
+  "correction": {
+    "applied": null
+  },
+  "status": "refused: no proof: {'sigma': 6.18541122678466e-10, 'negative_eigenvalues_of_D': 235209, 'allowed': 235209, 'growth': {'max_abs_X': 18803320.428703457, 'max_abs_D': 35245495.94452217, 'max_abs_D_at': 'grid (153, 135)', 'max_abs_X_at': 'row grid (138, 262), column grid (183, 325)', 'smallest_pivot_eigenvalue': 1.1063239071518183e-06, 'at': 'grid (306, 329)', 'pivots_below_1e-6': 0}, 'residual_method': 'dd', 'residual_wall_s': 80.773, 'worst_row': {'node_kind': 'grid', 'slot': 0, 'computed_residual_part': 1.7360701846809076e-10, 'rounding_part': 5.357833776772319e-10}, 'max_computed_residual_rowsum': 1.8165417977818032e-10, 'residual_bound': 7.093903961453227e-10, 'assembly_bound': 1.2236463398790303e-30, 'error_bound': 7.093903961453228e-10, 'proven': False, 'max_terms_per_entry': 656227}",
+  "certified_objective": null,
+  "certified_physical_bound": null,
+  "wall_s": 798.58
+}
+exit 2

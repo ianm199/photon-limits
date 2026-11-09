@@ -1,0 +1,9 @@
+[  2647.6s] t 0.05: raw objective np.float64(59.59613409415602), physical np.float64(55.55763239581062)
+[  2647.6s] t 0.03: raw objective np.float64(59.57914523399103), physical np.float64(55.542079843589015)
+[  2688.9s] blend 0.03 count sigma +0.000e+00: 1 below (41.2s, min|d| 7.36e-06)
+[  2730.6s] blend 0.03 count sigma +1.000e-10: 1 below (41.7s, min|d| 6.84e-06)
+[  2770.8s] blend 0.04 count sigma +0.000e+00: 0 below (40.1s, min|d| 8.19e-06)
+[  2811.4s] blend 0.04 count sigma +1.000e-10: 0 below (40.5s, min|d| 7.77e-06)
+[  2851.5s] blend 0.025 count sigma +0.000e+00: 1 below (40.0s, min|d| 6.85e-06)
+[  2891.7s] blend 0.025 count sigma +1.000e-10: 1 below (40.2s, min|d| 6.28e-06)
+[  2891.8s] {"0.03": [1, 1], "0.04": [0, 0], "0.025": [1, 1]}

@@ -1,0 +1,74 @@
+{
+  "format": "photonics-bounds-bundle-v1",
+  "name": "ldos-L10-axis-imchi2-completion-blend",
+  "claim": {
+    "text": "LDOS emitter, 10λ axis instance field-sym-L401 (160,801 pixels), Im χ 1e-2: the completion interior-point dual (ε 1e-10, iteration 64, --mirror) blended with weight 0.04 with the certified fast-GCD dual of the same instance, field form, certified with no correction. verify2 --residual dd refuses the blends at weights 0.05 and 0.1 (residual bound above its shift), so the certifier is the only check",
+    "shown": "55.55",
+    "where": "docs/results-register.md and docs/10lambda-negative-eigs-2026-11-09.md, the certified tight-route 10λ axis bound"
+  },
+  "source_certificates": [
+    {
+      "path": "runs/20261109T0300Z-c8a.16xlarge-negeig/q/009-cert-t0.04.json",
+      "copy": "source/runs_20261109T0300Z-c8a.16xlarge-negeig_q_009-cert-t0.04.json",
+      "status": "certified",
+      "certified_physical_bound": 55.549856119699826,
+      "certifier_source_sha256": "82cb67530a3ff23d1830a1e59707fb8b21d89f7a87ee49b360979a1091038ced"
+    }
+  ],
+  "files": [
+    {
+      "role": "spec",
+      "name": "spec.json",
+      "sha256": "3db2a1b271d09cbac5c817ddaeb0ccd1b4042b705451586aa30fe6b0055f0a79",
+      "bytes": 6904411,
+      "location": "blob",
+      "origin": "instances/field/field-sym-L401-imchi2.sparse-spec.json"
+    },
+    {
+      "role": "y",
+      "name": "y.npy",
+      "sha256": "2487753b5e8a5dcd72318bcf1cbaa9eec1527adb6b2772251dd7bebbea460898",
+      "bytes": 2572952,
+      "location": "blob",
+      "origin": "runs/20261109T0300Z-c8a.16xlarge-negeig/q/009-y-t0.04.npy"
+    }
+  ],
+  "checks": [
+    {
+      "id": "certify",
+      "tool": "certify",
+      "args": [
+        "sparse-ldos",
+        "--spec",
+        "{spec}",
+        "--y",
+        "{y}"
+      ],
+      "expect": {
+        "status": "certified",
+        "certified_physical_bound": 55.549856119699826,
+        "certified_objective": 59.58763966407353,
+        "correction_applied": false
+      },
+      "exit_code": 0,
+      "wall_s": 54,
+      "tool_source_sha256": "82cb67530a3ff23d1830a1e59707fb8b21d89f7a87ee49b360979a1091038ced"
+    }
+  ],
+  "tools": {
+    "certifier": {
+      "git_commit": "d5b924072a2b7ac62acdd538de788fe59823299a",
+      "tree_clean": true,
+      "command": "certifier/bin/certify"
+    },
+    "verify2": {
+      "git_commit": "d7e4e7d605857fef883ac3c1cdedd69f06ea02ad",
+      "tree_clean": true,
+      "command": "verify2/env.sh python3 verify2/verify2.py",
+      "sparse_command": "verify2/env.sh python3 verify2/sparse_ldos.py"
+    }
+  },
+  "created": "2026-11-09T04:18:30Z",
+  "host": "ip-172-31-15-243",
+  "source_matches": true
+}

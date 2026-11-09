@@ -1,0 +1,8 @@
+FAILED 0.1s
+Traceback (most recent call last):
+  File "/workspace/in/worker.py", line 46, in <module>
+    exec(compile(open(p).read(), p, "exec"), ns)
+  File "/workspace/runs/20261109T0300Z-c8a.16xlarge-negeig/q2/105-gcd-repair.py", line 5, in <module>
+    y0G = yG["final-m1e-6"]
+          ^^
+NameError: name 'yG' is not defined

@@ -1,0 +1,29 @@
+[     0.3s] exterior: grid 489x481, N 160801, background 74408, Q 1600
+[     0.5s] Mbb LU of 74408: 0.2s
+[     8.6s] Mbb plain solve of 1600 rhs: 8.2s
+[    26.4s] Mbb refine 0: max correction / max|X| = 3.111e-15 (17.5s)
+[    45.1s] Mbb refine 1: max correction / max|X| = 5.201e-29 (18.6s)
+[   101.0s] s0 count sigma +0.000e+00: 1 below (40.5s, min|d| 2.40e-06)
+[   141.6s] s0 count sigma +2.000e-10: 10 below (40.5s, min|d| 4.93e-07)
+[   150.6s] s0 shift-invert LU at -1.500e-08: 8.8s, nnz L+U 66600858
+[   156.3s] s0 it 0: nearest [5.07082833e-07 5.73151781e-07 6.79488712e-07 7.54636714e-07
+ 7.77735629e-07 8.06831294e-07] max res (half block) 1.47e-04
+[   184.3s] s0 it 5: nearest [-7.59347946e-09  6.94121482e-11  9.25309897e-11  9.97152717e-11
+  9.99781429e-11  9.99949902e-11] max res (half block) 1.64e-06
+[   212.4s] s0 it 10: nearest [-7.59347946e-09  6.94116454e-11  9.25302846e-11  9.97148626e-11
+  9.99776422e-11  9.99945056e-11] max res (half block) 2.60e-07
+[   240.0s] s0 it 15: nearest [-7.59347946e-09  6.94116454e-11  9.25302846e-11  9.97148629e-11
+  9.99776425e-11  9.99945054e-11] max res (half block) 5.53e-08
+[   267.7s] s0 it 20: nearest [-7.59347946e-09  6.94116451e-11  9.25302849e-11  9.97148627e-11
+  9.99776424e-11  9.99945057e-11] max res (half block) 1.11e-08
+[   295.4s] s0 it 25: nearest [-7.59347946e-09  6.94116450e-11  9.25302848e-11  9.97148628e-11
+  9.99776427e-11  9.99945050e-11] max res (half block) 2.31e-09
+[   323.1s] s0 it 30: nearest [-7.59347946e-09  6.94116452e-11  9.25302845e-11  9.97148619e-11
+  9.99776425e-11  9.99945051e-11] max res (half block) 4.92e-10
+[   351.0s] s0 it 35: nearest [-7.59347946e-09  6.94116451e-11  9.25302846e-11  9.97148629e-11
+  9.99776427e-11  9.99945052e-11] max res (half block) 1.05e-10
+[   373.3s] sub round 0: below 0 1, below tau 10, bottom [-7.59347946e-09  6.94116452e-11  9.25302848e-11  9.97148630e-11
+  9.99776423e-11  9.99945056e-11], block top 8.945e-08, max res 6.7e-16
+[   393.5s] sub round 0: max|d| 4.90e-05, rel 1.51e-02, linear residual 3.3e-12
+[   445.1s] s1 count sigma +0.000e+00: 504 below (43.4s, min|d| 3.96e-06)
+[   489.3s] s1 count sigma +2.000e-10: 504 below (44.2s, min|d| 2.54e-06)

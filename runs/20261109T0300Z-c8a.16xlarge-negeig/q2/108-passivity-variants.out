@@ -1,0 +1,18 @@
+[  1904.5s] exterior: grid 488x480, N 160000, background 74240, Q 1596
+[  1904.7s] Mbb LU of 74240: 0.2s
+[  1913.7s] Mbb plain solve of 1596 rhs: 9.0s
+[  1932.3s] Mbb refine 0: max correction / max|X| = 2.599e-15 (17.7s)
+[  1975.7s] pass edge count sigma +0.000e+00: 6 below (27.0s, min|d| 6.44e-05)
+[  1975.8s] edge 6
+[  1975.9s] exterior: grid 488x480, N 160000, background 74240, Q 1596
+[  1976.1s] Mbb LU of 74240: 0.2s
+[  1984.7s] Mbb plain solve of 1596 rhs: 8.7s
+[  2003.0s] Mbb refine 0: max correction / max|X| = 1.804e-15 (17.4s)
+[  2045.1s] pass lnR30 count sigma +0.000e+00: 0 below (26.3s, min|d| 6.44e-05)
+[  2045.2s] lnR30 0
+[  2045.3s] exterior: grid 488x480, N 160000, background 74240, Q 1596
+[  2045.5s] Mbb LU of 74240: 0.2s
+[  2054.0s] Mbb plain solve of 1596 rhs: 8.5s
+[  2072.1s] Mbb refine 0: max correction / max|X| = 2.081e-15 (17.3s)
+[  2113.8s] pass both count sigma +0.000e+00: 0 below (26.3s, min|d| 6.44e-05)
+[  2113.8s] both 0

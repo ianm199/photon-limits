@@ -1,0 +1,4 @@
+[  3001.8s] t 0.04: physical np.float64(55.54985611969982)
+[  3045.6s] blend 0.035 count sigma +0.000e+00: 0 below (43.8s, min|d| 7.80e-06)
+[  3090.4s] blend 0.035 count sigma +1.000e-10: 1 below (44.7s, min|d| 7.33e-06)
+[  3090.4s] t 0.035 counts (0, 1)

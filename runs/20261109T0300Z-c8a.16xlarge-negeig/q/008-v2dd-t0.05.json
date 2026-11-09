@@ -1,0 +1,15 @@
+{
+  "mode": "sparse-ldos",
+  "checker": "verify2",
+  "inputs": {
+    "spec_sha256": "3db2a1b271d09cbac5c817ddaeb0ccd1b4042b705451586aa30fe6b0055f0a79",
+    "y_sha256": "cda9bd20695a06fb73ff83aafa7a4a184ef68dee8284e56497e962fb433beac5"
+  },
+  "correction": {
+    "applied": null
+  },
+  "status": "refused: no proof: {'sigma': 6.18541122678466e-10, 'negative_eigenvalues_of_D': 235209, 'allowed': 235209, 'growth': {'max_abs_X': 18803320.428703457, 'max_abs_D': 35245495.94452217, 'max_abs_D_at': 'grid (153, 135)', 'max_abs_X_at': 'row grid (138, 262), column grid (183, 325)', 'smallest_pivot_eigenvalue': 1.1063239071518183e-06, 'at': 'grid (306, 329)', 'pivots_below_1e-6': 0}, 'residual_method': 'dd', 'residual_wall_s': 80.773, 'worst_row': {'node_kind': 'grid', 'slot': 0, 'computed_residual_part': 1.7360701846809076e-10, 'rounding_part': 5.357833776772319e-10}, 'max_computed_residual_rowsum': 1.8165417977818032e-10, 'residual_bound': 7.093903961453227e-10, 'assembly_bound': 1.2236463398790303e-30, 'error_bound': 7.093903961453228e-10, 'proven': False, 'max_terms_per_entry': 656227}",
+  "certified_objective": null,
+  "certified_physical_bound": null,
+  "wall_s": 798.58
+}

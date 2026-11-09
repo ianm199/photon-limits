@@ -345,3 +345,22 @@ and 3λ) ε 1e-6 would cost about 6% to 9%.
   18:49Z to 00:30Z, ledger line 2026-11-09T00:30Z. The solves above took $21.96 of it, including
   $2.12 for the 6λ run that ran out of memory. Setup, certificates, verify2 and the bundle took the
   rest. The pod is down.
+
+### 10λ, resolved (2026-11-09)
+
+docs/10lambda-negative-eigs-2026-11-09.md tests the hypothesis above. It holds: dolphindes' Ginv
+differs from the certifier's spec operator by 3.9e-6 of max|A|, because dolphindes grades its PML
+to ln R = −30 with periodic edges, while gcd/make_spec_and_y.py uses R = 1e-8. GCD's dual is
+feasible on dolphindes' operator and has six eigenvalues near −1e-8 on the spec's. The deeper
+cause is that the R = 1e-8 spec operator is not passive at this loss: its passivity form, which is
+the P-part of the identity direction, has six negative eigenvalues at Im χ 1e-4. So a y_ν raise
+pushes exactly those directions down, and GCD cannot even start on that operator. With
+ln R = −30 the passivity form is positive definite. The first falsifier above (a larger ε) was
+never the way out.
+
+**10λ low loss now certifies: 3376.6701341388608** on the offset instance with the PML graded to
+ln R −30 (bundles/ldos-L10-imchi4-gcd-lnR30). fast.py `--operator spec` with PML_LNR −30 runs GCD on
+the spec's own operator. A 2,400 s warm start from the ε 0 run's best field (one H100, $4.84 with
+setup) reached a best GCD value of 3371.95; its final field certifies at y_m margin 1e-4 with no
+correction (σ 3.12e-12, error 8.9e-13). This row is on a different PML grading from the 3λ to 7λ
+rows above.

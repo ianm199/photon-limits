@@ -100,9 +100,11 @@ the desktop with 16 threads.
 | ldos-L10-imchi2-gcd-eps3e-4 | 67.32 | 67.316660354035563 | sparse: same | spec 6.9 MB, y 2.6 MB | 73 s, 10 GB |
 | ldos-L10-imchi2-gcd-eps1e-4 | 59.63 | 59.632339585071165 | sparse: same | spec 6.9 MB, y 2.6 MB | 69 s, 10 GB |
 | ldos-L10-imchi2-gcd-eps1e-7 | 56.40 | 56.40340288924479 (corrected y, and the corrected y′ directly) | sparse: refused, error bound 3× the shift; dd (separate run, runs/20261108T130111Z-x3d-v2dd-L10): same, margin 19.3 | spec 6.9 MB, y and y′ 2.6 MB each | 13 min on 16 pod threads |
+| ldos-L10-axis-imchi2-completion-blend | 55.55 | 55.549856119699826 | dd: refused on the weight 0.05 and 0.1 blends, residual bound 7.1e-10 against σ 6.2e-10 and 3.1e-8 against 1.1e-9 (runs/20261109T0300Z-c8a.16xlarge-negeig, q/008 and q/010); not a bundle check | spec 6.9 MB, y 2.6 MB | 54 s on 24 pod threads |
 | ldos-L0p5-imchi4-lowloss | 1.653 | 1.6530915137294482 | SDPA: same | SDPA 58 MB | 4 s |
 | ldos-L2-imchi4-lowloss | 205.1 | 205.11629476243178 (dense) | | G 655 MB | 47 s |
 | ldos-L3-imchi4-lowloss | 687.2 | 687.1631559922779 (dense) | | G 3.3 GB | 4 min, 7 GB |
+| ldos-L10-imchi4-gcd-lnR30 | 3376.67 | 3376.6701341388608 | not run (verify2 refuses every low-loss GCD dual through 7λ) | spec 6.9 MB, y 2.6 MB | 91 s on 60 pod threads |
 | ldos-L7-imchi4-gcd | 2395.67 | 2395.670155382079 | dd: refused, residual bound 1.3e-5 against σ 9.1e-12 (`--delay-tol 1e-8`) | spec 3.4 MB, y 1.3 MB | 2 min on 6 pod threads |
 | modeconv-60x96 | 0.9786 | 0.97864405155110013 | SDPA: same | SDPA 45 MB | 3 s |
 | modeconv-60x96-phase | 0.9771 | 0.97706772598900505 | SDPA: same | SDPA 68 MB | 4 s |

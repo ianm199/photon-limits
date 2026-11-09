@@ -1,0 +1,7 @@
+/workspace/src/dolphindes/dolphindes/photonics/_base_photonics.py:322: UserWarning: If both ji and ei are specified then ji is ignored.
+  warnings.warn("If both ji and ei are specified then ji is ignored.")
+[    34.6s] exterior: grid 488x480, N 160000, background 74240, Q 1596
+[    34.8s] Mbb LU of 74240: 0.2s
+[    44.5s] Mbb plain solve of 1596 rhs: 9.7s
+[    65.6s] Mbb refine 0: max correction / max|X| = 2.458e-15 (20.2s)
+[    66.5s] {"A_rel": 1.7724674413673873e-16, "vac": 0.7878293826270455, "pvac_spec": 0.787829382627046, "ei_rel": 1.9306632806600682e-14}

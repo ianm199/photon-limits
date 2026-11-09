@@ -1,0 +1,18 @@
+[     5.6s] gcd spec sha dd6335cde1ce1ebfbaf6d81de1dcfa825e5d3efc695947fdffefac5d07a4e809 certified with 529898c4e7a749b6901820a77b9eab7aaecb28694a4bfbc37b84016c5c251a4d
+[     5.7s] exterior: grid 488x480, N 160000, background 74240, Q 1596
+[     5.9s] Mbb LU of 74240: 0.2s
+[    14.3s] Mbb plain solve of 1596 rhs: 8.4s
+[    33.7s] Mbb refine 0: max correction / max|X| = 2.458e-15 (18.6s)
+[    52.1s] Mbb refine 1: max correction / max|X| = 2.952e-29 (18.4s)
+[    53.1s] gcd plain vs exact U 4.488058124450046e-16 refine [2.4577925090516496e-15, 2.952001703529016e-29]
+[    61.2s] final-m1e-6 y sha 387e16c335f3f2b3
+[    68.3s] best-m1e-6 y sha 387e16c335f3f2b3
+[   102.7s] G final count sigma +0.000e+00: 6 below (27.1s, min|d| 1.45e-07)
+[   130.2s] G final count sigma -1.000e-14: 6 below (27.5s, min|d| 1.45e-07)
+[   160.2s] G final count sigma -1.000e-13: 6 below (30.0s, min|d| 1.45e-07)
+[   188.2s] G final count sigma -1.000e-12: 6 below (27.9s, min|d| 1.46e-07)
+[   219.9s] G final count sigma -1.000e-11: 6 below (31.7s, min|d| 1.48e-07)
+[   251.6s] G final count sigma -1.000e-10: 6 below (31.7s, min|d| 1.64e-07)
+[   283.3s] G final count sigma -1.000e-09: 6 below (31.7s, min|d| 2.07e-07)
+[   314.7s] G final count sigma -1.000e-08: 6 below (31.4s, min|d| 3.65e-07)
+[   314.8s] {"final@0": 6, "final@-1e-14": 6, "final@-1e-13": 6, "final@-1e-12": 6, "final@-1e-11": 6, "final@-1e-10": 6, "final@-1e-09": 6, "final@-1e-08": 6}

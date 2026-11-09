@@ -1,0 +1,110 @@
+[   847.2s] r0 count sigma +0.000e+00: 1 below (39.8s, min|d| 2.40e-06)
+[   886.8s] r0 count sigma +2.000e-10: 10 below (39.6s, min|d| 4.93e-07)
+[   895.5s] r0 shift-invert LU at -1.500e-07: 8.5s, nnz L+U 66600858
+[   898.4s] r0 it 0: nearest [1.14448989e-06 1.14905744e-06 1.15171184e-06 1.15550392e-06
+ 1.16273452e-06 1.16476169e-06] max res (half block) 9.46e-05
+[   912.1s] r0 it 5: nearest [8.28783053e-09 1.51284351e-08 1.73303323e-08 2.00492928e-08
+ 2.11256241e-08 2.53950428e-08] max res (half block) 7.80e-06
+[   926.0s] r0 it 10: nearest [-6.96948363e-09  4.69938524e-10  5.81781931e-10  8.01614666e-10
+  9.66895106e-10  1.50548104e-09] max res (half block) 4.07e-06
+[   939.8s] r0 it 15: nearest [-7.56697785e-09  9.51384552e-11  1.07579918e-10  1.19893767e-10
+  1.27581685e-10  1.64664594e-10] max res (half block) 9.06e-07
+[   953.5s] r0 it 20: nearest [-7.59287765e-09  7.26677737e-11  9.41605791e-11  1.00435744e-10
+  1.00698971e-10  1.01696835e-10] max res (half block) 2.53e-07
+[   967.3s] r0 it 25: nearest [-7.59346729e-09  6.95389805e-11  9.25859445e-11  9.98011593e-11
+  1.00016734e-10  1.00130552e-10] max res (half block) 3.90e-08
+[   981.2s] r0 it 30: nearest [-7.59347924e-09  6.94154431e-11  9.25318203e-11  9.97197105e-11
+  9.99797842e-11  1.00001587e-10] max res (half block) 6.15e-09
+[   995.0s] r0 it 35: nearest [-7.59347946e-09  6.94117508e-11  9.25303265e-11  9.97149969e-11
+  9.99776989e-11  9.99947238e-11] max res (half block) 1.24e-09
+[  1006.1s] round 0: below 0 1, below tau 10, bottom [-7.59347946e-09  6.94116512e-11  9.25302873e-11  9.97148704e-11
+  9.99776454e-11  9.99945179e-11  1.00025834e-10  1.00221156e-10], max res 1.9e-10
+[  1006.5s] round 0: 14 constraints, max|d| 7.51e-08, rel to max|y| 2.31e-05, achieved-min -1.51e-18
+[  1054.5s] r1 count sigma +0.000e+00: 5 below (40.9s, min|d| 2.42e-07)
+[  1098.3s] r1 count sigma +2.000e-10: 5 below (43.8s, min|d| 7.11e-07)
+[  1108.0s] r1 shift-invert LU at -1.139e-08: 9.5s, nnz L+U 66600858
+[  1111.0s] r1 it 0: nearest [7.01729235e-07 7.80911452e-07 8.21332127e-07 8.39903254e-07
+ 8.70914894e-07 8.95086951e-07] max res (half block) 1.44e-04
+[  1125.8s] r1 it 5: nearest [-1.61124649e-09 -8.59044352e-10 -7.00643493e-10 -9.31317997e-11
+ -1.00359577e-11  3.15402675e-10] max res (half block) 3.81e-08
+[  1140.7s] r1 it 10: nearest [-1.61124688e-09 -8.59044979e-10 -7.00644551e-10 -9.31333377e-11
+ -1.00390461e-11  3.15401181e-10] max res (half block) 5.03e-11
+[  1146.7s] r1 it 12: nearest [-1.61124688e-09 -8.59044979e-10 -7.00644551e-10 -9.31333375e-11
+ -1.00390459e-11  3.15401181e-10] max res (half block) 3.42e-12
+[  1146.8s] round 1: below 0 5, below tau 5, bottom [-1.61124688e-09 -8.59044979e-10 -7.00644551e-10 -9.31333375e-11
+ -1.00390459e-11  3.15401181e-10  5.63826209e-10  7.31320243e-10], max res 2.2e-14
+[  1147.4s] round 1: 14 constraints, max|d| 5.50e-08, rel to max|y| 1.69e-05, achieved-min -3.68e-18
+[  1197.6s] r2 count sigma +0.000e+00: 2 below (42.0s, min|d| 4.83e-06)
+[  1240.0s] r2 count sigma +2.000e-10: 4 below (42.4s, min|d| 8.90e-07)
+[  1248.9s] r2 shift-invert LU at -2.417e-09: 8.8s, nnz L+U 66600858
+[  1251.9s] r2 it 0: nearest [6.91958070e-08 2.77171859e-07 4.13419946e-07 5.17128647e-07
+ 5.24605936e-07 6.22669280e-07] max res (half block) 1.31e-04
+[  1265.9s] r2 it 5: nearest [-1.45439984e-09 -6.38496133e-10  1.32154222e-10  1.50439114e-10
+  3.47858063e-10  4.83881680e-10] max res (half block) 2.94e-09
+[  1277.4s] r2 it 9: nearest [-1.45439984e-09 -6.38496133e-10  1.32154222e-10  1.50439113e-10
+  3.47858063e-10  4.83881680e-10] max res (half block) 2.95e-12
+[  1277.5s] round 2: below 0 2, below tau 4, bottom [-1.45439984e-09 -6.38496133e-10  1.32154222e-10  1.50439113e-10
+  3.47858063e-10  4.83881680e-10  7.32865850e-10  9.79894363e-10], max res 1.9e-15
+[  1278.0s] round 2: 14 constraints, max|d| 4.53e-08, rel to max|y| 1.39e-05, achieved-min -2.12e-18
+[  1338.1s] r3 count sigma +0.000e+00: 1 below (51.5s, min|d| 4.33e-06)
+[  1389.3s] r3 count sigma +2.000e-10: 3 below (51.2s, min|d| 8.61e-07)
+[  1398.3s] r3 shift-invert LU at -2.182e-09: 8.8s, nnz L+U 66600858
+[  1401.3s] r3 it 0: nearest [3.37511116e-08 3.73525744e-07 4.26437840e-07 4.71625120e-07
+ 5.01582329e-07 6.08492548e-07] max res (half block) 1.31e-04
+[  1415.3s] r3 it 5: nearest [-1.53928652e-09  1.51916854e-10  1.56936334e-10  2.82765986e-10
+  3.49577182e-10  5.86469473e-10] max res (half block) 2.95e-09
+[  1426.3s] r3 it 9: nearest [-1.53928652e-09  1.51916854e-10  1.56936334e-10  2.82765987e-10
+  3.49577183e-10  5.86469473e-10] max res (half block) 2.37e-12
+[  1426.4s] round 3: below 0 1, below tau 3, bottom [-1.53928652e-09  1.51916854e-10  1.56936334e-10  2.82765987e-10
+  3.49577183e-10  5.86469473e-10  6.17441939e-10  8.97667000e-10], max res 3.7e-16
+[  1426.8s] round 3: 14 constraints, max|d| 3.64e-08, rel to max|y| 1.12e-05, achieved-min -5.82e-19
+[  1474.8s] r4 count sigma +0.000e+00: 3 below (40.1s, min|d| 3.51e-06)
+[  1515.1s] r4 count sigma +2.000e-10: 4 below (40.3s, min|d| 7.33e-06)
+[  1523.7s] r4 shift-invert LU at -2.309e-09: 8.4s, nnz L+U 66600858
+[  1526.5s] r4 it 0: nearest [7.36560473e-08 3.13624189e-07 4.07626500e-07 4.40050154e-07
+ 4.78368852e-07 5.30280908e-07] max res (half block) 1.29e-04
+[  1540.4s] r4 it 5: nearest [-1.44485056e-09 -7.41084175e-10 -3.31594121e-10  6.88327651e-11
+  2.45659996e-10  4.50447910e-10] max res (half block) 3.98e-09
+[  1551.6s] r4 it 9: nearest [-1.44485056e-09 -7.41084175e-10 -3.31594122e-10  6.88327645e-11
+  2.45659996e-10  4.50447910e-10] max res (half block) 3.29e-12
+[  1551.7s] round 4: below 0 3, below tau 4, bottom [-1.44485056e-09 -7.41084175e-10 -3.31594122e-10  6.88327645e-11
+  2.45659996e-10  4.50447910e-10  5.79883102e-10  7.49393718e-10], max res 1.3e-15
+[  1552.1s] round 4: 14 constraints, max|d| 2.44e-08, rel to max|y| 7.52e-06, achieved-min -6.20e-19
+[  1599.9s] r5 count sigma +0.000e+00: 1 below (39.8s, min|d| 3.71e-06)
+[  1640.0s] r5 count sigma +2.000e-10: 2 below (40.1s, min|d| 6.39e-06)
+[  1648.8s] r5 shift-invert LU at -2.167e-09: 8.6s, nnz L+U 66600858
+[  1651.7s] r5 it 0: nearest [9.94373110e-08 4.05483469e-07 4.39070376e-07 4.92082226e-07
+ 5.26271207e-07 5.82851873e-07] max res (half block) 1.26e-04
+[  1665.4s] r5 it 5: nearest [-1.02025294e-09  6.48003918e-11  2.38989627e-10  2.88989341e-10
+  4.22908927e-10  5.73642627e-10] max res (half block) 4.56e-09
+[  1676.5s] r5 it 9: nearest [-1.02025294e-09  6.48003909e-11  2.38989627e-10  2.88989341e-10
+  4.22908927e-10  5.73642627e-10] max res (half block) 3.62e-12
+[  1676.5s] round 5: below 0 1, below tau 2, bottom [-1.02025294e-09  6.48003909e-11  2.38989627e-10  2.88989341e-10
+  4.22908927e-10  5.73642627e-10  7.80295705e-10  9.65740264e-10], max res 5.9e-16
+[  1677.0s] round 5: 14 constraints, max|d| 3.32e-08, rel to max|y| 1.02e-05, achieved-min -5.52e-19
+[  1726.4s] r6 count sigma +0.000e+00: 4 below (42.0s, min|d| 6.34e-06)
+[  1768.4s] r6 count sigma +2.000e-10: 5 below (42.0s, min|d| 3.82e-06)
+[  1777.4s] r6 shift-invert LU at -1.530e-09: 8.8s, nnz L+U 66600858
+[  1780.4s] r6 it 0: nearest [4.53482535e-09 5.99028020e-08 1.06127822e-07 1.96512150e-07
+ 3.27052842e-07 4.37618182e-07] max res (half block) 1.38e-04
+[  1794.6s] r6 it 5: nearest [-2.26663952e-09 -1.33963930e-09 -7.33042288e-10 -3.69966724e-10
+  1.76282066e-10  2.62275316e-10] max res (half block) 2.28e-09
+[  1803.2s] r6 it 8: nearest [-2.26663952e-09 -1.33963930e-09 -7.33042288e-10 -3.69966723e-10
+  1.76282066e-10  2.62275317e-10] max res (half block) 8.27e-12
+[  1803.2s] round 6: below 0 4, below tau 5, bottom [-2.26663952e-09 -1.33963930e-09 -7.33042288e-10 -3.69966723e-10
+  1.76282066e-10  2.62275317e-10  8.24440008e-10  1.10691051e-09], max res 3.4e-15
+[  1803.7s] round 6: 14 constraints, max|d| 2.77e-08, rel to max|y| 8.53e-06, achieved-min -4.14e-25
+[  1857.2s] r7 count sigma +0.000e+00: 2 below (45.8s, min|d| 7.28e-06)
+[  1906.6s] r7 count sigma +2.000e-10: 2 below (49.4s, min|d| 1.36e-05)
+[  1915.9s] r7 shift-invert LU at -3.400e-09: 9.2s, nnz L+U 66600858
+[  1918.8s] r7 it 0: nearest [3.06903060e-07 4.93640276e-07 5.99042788e-07 6.36973006e-07
+ 6.80609678e-07 7.26925792e-07] max res (half block) 1.32e-04
+[  1932.7s] r7 it 5: nearest [-1.00776263e-09 -3.27690624e-11  2.31032348e-10  5.73367317e-10
+  6.87094387e-10  9.83702245e-10] max res (half block) 9.57e-09
+[  1946.6s] r7 it 10: nearest [-1.00776263e-09 -3.27690616e-11  2.31032348e-10  5.73367317e-10
+  6.87094387e-10  9.83702245e-10] max res (half block) 2.11e-12
+[  1946.6s] round 7: below 0 2, below tau 2, bottom [-1.00776263e-09 -3.27690616e-11  2.31032348e-10  5.73367317e-10
+  6.87094387e-10  9.83702245e-10  1.08209628e-09  1.31885014e-09], max res 1.3e-15
+[  1947.1s] round 7: 14 constraints, max|d| 3.03e-08, rel to max|y| 9.32e-06, achieved-min -1.07e-17
+[  1947.1s] raw objective before 59.55366194374355 after 59.55366194374355
+[  1947.1s] certify started: /workspace/src/certifier/target/release/certify sparse-ldos --spec /workspace/in/field-sym-L401-imchi2.sparse-spec.json --y q/005-y-repaired.npy --out q/005-cert.json --threads 24 --verbose 1
