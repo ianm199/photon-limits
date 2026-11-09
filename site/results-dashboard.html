@@ -198,11 +198,11 @@
 
   const family = (r) => {
     if (r.series === 'published-princeton') return 'Princeton published, low loss';
-    if (r.series === 'ours-low-loss') return 'Ours, low loss, tight';
+    if (r.series === 'ours-low-loss') return /GCD/.test(r.method) ? 'Ours, low loss, fast GCD' : 'Ours, low loss, tight';
     if (r.series !== 'ours-moderate-loss') return null;
     return /GCD/.test(r.method) ? 'Ours, fast GCD' : 'Ours, tight interior point';
   };
-  const FAM = ['Ours, tight interior point', 'Ours, fast GCD', 'Ours, low loss, tight', 'Princeton published, low loss'];
+  const FAM = ['Ours, tight interior point', 'Ours, fast GCD', 'Ours, low loss, tight', 'Ours, low loss, fast GCD', 'Princeton published, low loss'];
 
   dash.draw('sizechart', (el) => {
     const F = dash.data('frontier'), P = dash.data('princeton_max');
