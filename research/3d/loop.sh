@@ -9,7 +9,8 @@
 #   research/3d/loop.sh kill LABEL                   # stop a background run and mark it killed
 #   research/3d/loop.sh pull                         # all run dirs, without .dat-s, .G.c128, csdp.sol
 #
-# Environment: THREADS (default 32) sets OMP/MKL/OpenBLAS threads; CORES (e.g. 0-7) pins the job
+# Environment: BOUNDS_POD_SLOT (default x3d) picks the pod and names run dirs runs/<stamp>-<slot>-LABEL;
+# THREADS (default 32) sets OMP/MKL/OpenBLAS threads; CORES (e.g. 0-7) pins the job
 # with taskset so concurrent jobs do not share cores; PREDICT is the predicted wall seconds.
 # A run gets runs/<UTC stamp>-x3d-LABEL/ with config.json (command, threads, cores, prediction,
 # git HEAD, code_sha256), code.tar.gz (the exact pushed sources), stdout.log, exit_code, and
@@ -19,7 +20,7 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
-SLOT=x3d
+SLOT="${BOUNDS_POD_SLOT:-x3d}"
 source "$ROOT/pod/.secrets/pod-$SLOT.env"
 KEY="$ROOT/pod/.secrets/pod_key-$SLOT"
 KH="$ROOT/pod/.secrets/known_hosts-$SLOT"
@@ -61,7 +62,7 @@ case "${1:-}" in
     mode=$1; label=$2; shift 2
     push
     stamp=$(date -u +%Y%m%dT%H%M%SZ)
-    rd="runs/$stamp-x3d-$label"
+    rd="runs/$stamp-$SLOT-$label"
     cmdstr="$(printf '%q ' "$@")"
     pin=""; [[ -n "$CORES" ]] && pin="taskset -c $CORES "
     "${SSH[@]}" "mkdir -p /workspace/b/$rd"
@@ -89,14 +90,14 @@ case "${1:-}" in
       echo "started: $rd"
     fi ;;
   status)
-    "${SSH[@]}" 'cd /workspace/b/runs && now=$(date +%s); for d in *-x3d-*/; do d=${d%/}; [[ -f $d/config.json ]] || continue;
+    "${SSH[@]}" 'cd /workspace/b/runs && now=$(date +%s); for d in *-'"$SLOT"'-*/; do d=${d%/}; [[ -f $d/config.json ]] || continue;
       st=$(cat $d/exit_code 2>/dev/null || echo live); [[ $st == live || $(( now - $(stat -c %Y $d/stdout.log) )) -lt 600 ]] || continue;
       el=$(( now - $(stat -c %Y $d/config.json) )); pr=$(grep -o "\"predicted_s\":[^,]*" $d/config.json | cut -d: -f2);
       idle=$(( now - $(find $d -type f -printf "%T@\n" | sort -n | tail -1 | cut -d. -f1) ));
       echo "$d [$st] elapsed ${el}s predicted ${pr}s quiet ${idle}s | $(tail -c 300 $d/stdout.log | tail -1 | cut -c1-220)"; done' ;;
   kill)
     # kill LABEL: stop the process group of every unfinished run labelled LABEL and mark it killed.
-    "${SSH[@]}" "for d in /workspace/b/runs/*-x3d-$2; do [[ -f \$d/exit_code ]] && continue;
+    "${SSH[@]}" "for d in /workspace/b/runs/*-$SLOT-$2; do [[ -f \$d/exit_code ]] && continue;
       [[ -f \$d/pgid ]] && kill -- -\$(cat \$d/pgid) 2>/dev/null; echo killed > \$d/exit_code; echo \"killed \$(basename \$d)\"; done" ;;
   pull) pull ;;
   *) sed -n 2,16p "$0"; exit 64 ;;

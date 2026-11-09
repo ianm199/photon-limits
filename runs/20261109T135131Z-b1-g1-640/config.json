@@ -1,0 +1,1 @@
+{"label":"g1-640","cmd":"python research/3d/b1_disk.py --lam-nm 640 --h-nm 50 --layers 1 --keepouts-nm 0 --exact-trials 2 ","threads":32,"cores":"","predicted_s":120,"git_head":"b6e2fc80","code_sha256_16":"78e491d21711b94b","started":"2026-11-09T13:51:31Z"}

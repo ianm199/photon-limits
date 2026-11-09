@@ -1,0 +1,1 @@
+{"label":"g2-probe","cmd":"python research/3d/voxel_ipm.py runs/20261109T140235Z-b1-g2-640/instances/b1-lam640-h16.6667-L3-d440-ko35-x-problem.npz --chi 9+0j --sets comp --max-iter 2 --out runs/probe-comp ","threads":32,"cores":"","predicted_s":300,"git_head":"3c21a5e4","code_sha256_16":"90728b23a6c41fa8","started":"2026-11-09T14:18:33Z"}

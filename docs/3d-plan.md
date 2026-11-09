@@ -42,7 +42,7 @@ into devices people build. Each Phase B step reuses Phase A pieces, so the order
 
 | Step | Device | Figure of merit to match | Needs from Phase A | Extra work |
 |---|---|---|---|---|
-| B1 | GaP nanoantennas for single emitters (Mignuzzi 2019: 708 decay-rate enhancement; Vidal 2024: 63–93× measured fluorescence) | Radiated power, single frequency | A1's radiated-power objective; A2's sizes | A source inside or beside a thin region, with a keep-out; instance specs in `docs/lit-review/2026-11-05-antenna-instances.md` |
+| B1 | GaP nanoantennas for single emitters (Mignuzzi 2019: 708 decay-rate enhancement; Vidal 2024: 63–93× measured fluorescence) | Radiated power, single frequency | A1's radiated-power objective; A2's sizes | A source inside or beside a thin region, with a keep-out; instance specs in `docs/lit-review/2026-11-05-antenna-instances.md`. Scoped 2026-11-09 (`docs/b1-gap-antenna-scoping.md`): certified 723.50 / 209.74 / 51.76 on the 440 nm disk at 11.8 / 20.4 / 35.4 nm keep-outs; the 8 nm slit needs the mirror split |
 | B2 | Topology-optimized silicon membrane cavities (Albrechtsen 2022: Purcell ≈ 6,000 over a 2 nm band) | LDOS averaged over a bandwidth | A4's scale and symmetry; A5 matters, because silicon is the loose case | The source in an air gap inside the region; a complex-frequency builder; a slab region of about 4,800 voxels |
 | B3 | Integrated silicon photonics on SOI (mode converters, demultiplexers) | Transmission | A4 and beyond | A substrate Green function, a transmission objective, 10⁴–10⁵ voxels |
 

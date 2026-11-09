@@ -1,0 +1,1 @@
+{"label":"g2-640-comp-ko20","cmd":"python research/3d/voxel_ipm.py runs/20261109T140235Z-b1-g2-640/instances/b1-lam640-h16.6667-L3-d440-ko20-x-problem.npz --chi 9+0j --sets comp --certify --out runs/g2-comp-ko20 ","threads":10,"cores":"11-21","predicted_s":1500,"git_head":"3c21a5e4","code_sha256_16":"90728b23a6c41fa8","started":"2026-11-09T14:20:53Z"}

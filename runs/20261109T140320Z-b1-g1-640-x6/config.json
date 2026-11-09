@@ -1,0 +1,1 @@
+{"label":"g1-640-x6","cmd":"python research/3d/x6.py runs/20261109T135131Z-b1-g1-640/instances/b1-lam640-h50-L1-d440-ko0-x-problem.npz --chi 9+0j --starts 16 --workers 16 --verify-fdfd ","threads":1,"cores":"0-15","predicted_s":300,"git_head":"3c21a5e4","code_sha256_16":"78e491d21711b94b","started":"2026-11-09T14:03:20Z"}

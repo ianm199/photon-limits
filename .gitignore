@@ -25,3 +25,7 @@ runs/*/*.sqlite
 runs/*-x3d-*/instances/*.dat-s
 runs/*-x3d-a2-*/instances/*.npz
 runs/*-x3d-*/*/G.c128
+# B1 disk problems past 1,000 voxels are hundreds of MB; rebuild with the run's code.tar.gz and
+# check G against g_sha256 in the run's spec.json.
+runs/*-b1-g2-*/instances/*.npz
+runs/*-b1-*/*/G.c128

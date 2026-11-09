@@ -1,0 +1,35 @@
+{"wall_s": 0.013, "case": "b1-region", "lam_nm": 640.0, "h_nm": 16.666667, "h_wl": 0.0260416671875, "layers": 3, "thick_region_nm": 50.000001, "contains_thickness": true, "diam_nm": 440.0, "voxels_in_disk": 1779, "voxels_built": 1778, "fdfd_dims": [75, 75, 47], "fdfd_unknowns": 793125, "orient": "x", "chi": "(9+0j)"}
+{"case": "green-progress", "columns_done": 256, "columns": 5335, "seconds": 116.3}
+{"case": "green-progress", "columns_done": 512, "columns": 5335, "seconds": 144.7}
+{"case": "green-progress", "columns_done": 768, "columns": 5335, "seconds": 173.1}
+{"case": "green-progress", "columns_done": 1024, "columns": 5335, "seconds": 201.5}
+{"case": "green-progress", "columns_done": 1280, "columns": 5335, "seconds": 229.9}
+{"case": "green-progress", "columns_done": 1536, "columns": 5335, "seconds": 258.4}
+{"case": "green-progress", "columns_done": 1792, "columns": 5335, "seconds": 286.8}
+{"case": "green-progress", "columns_done": 2048, "columns": 5335, "seconds": 315.1}
+{"case": "green-progress", "columns_done": 2304, "columns": 5335, "seconds": 343.5}
+{"case": "green-progress", "columns_done": 2560, "columns": 5335, "seconds": 371.8}
+{"case": "green-progress", "columns_done": 2816, "columns": 5335, "seconds": 400.2}
+{"case": "green-progress", "columns_done": 3072, "columns": 5335, "seconds": 428.6}
+{"case": "green-progress", "columns_done": 3328, "columns": 5335, "seconds": 457.1}
+{"case": "green-progress", "columns_done": 3584, "columns": 5335, "seconds": 485.4}
+{"case": "green-progress", "columns_done": 3840, "columns": 5335, "seconds": 513.9}
+{"case": "green-progress", "columns_done": 4096, "columns": 5335, "seconds": 542.2}
+{"case": "green-progress", "columns_done": 4352, "columns": 5335, "seconds": 570.5}
+{"case": "green-progress", "columns_done": 4608, "columns": 5335, "seconds": 598.9}
+{"case": "green-progress", "columns_done": 4864, "columns": 5335, "seconds": 627.4}
+{"case": "green-progress", "columns_done": 5120, "columns": 5335, "seconds": 655.8}
+{"case": "green-progress", "columns_done": 5335, "columns": 5335, "seconds": 678.8}
+{"wall_s": 678.978, "case": "b1-build", "build_s": 678.9, "factor_s": 84.45502435100002, "solve_s": 591.2845549220001, "peak_gb": 25.494295120239258, "resid": 1.5266637654335402e-14, "recip_relerr": 1.3381005344976273e-14, "rho_vac_over_continuum": 1.003364818816373}
+{"wall_s": 762.836, "case": "b1-design", "name": "b1-lam640-h16.6667-L3-d440-ko0-x", "design": "full_disk", "chi": "(9+0j)", "voxels": 1778, "eta_dense": 7.0469533051746485, "eta_fdfd": 7.046953305174564, "eta_relerr": 1.199040866595169e-14}
+{"wall_s": 846.451, "case": "b1-design", "name": "b1-lam640-h16.6667-L3-d440-ko0-x", "design": "split_disk", "chi": "(9+0j)", "voxels": 1698, "eta_dense": 79.13801798564518, "eta_fdfd": 79.13801798564496, "eta_relerr": 2.6645352591003757e-15}
+{"wall_s": 929.935, "case": "b1-design", "name": "b1-lam640-h16.6667-L3-d440-ko0-x", "design": "random0", "chi": "(9+0j)", "voxels": 873, "eta_dense": 5.927348760310955, "eta_fdfd": 5.9273487603109265, "eta_relerr": 4.884981308350689e-15}
+{"wall_s": 930.077, "case": "b1-instance", "name": "b1-lam640-h16.6667-L3-d440-ko0-x", "keepout_nm": 0.0, "dmin_nm": 11.785113255478052, "voxels": 1778, "complex_unknowns": 5334, "path": "instances/b1-lam640-h16.6667-L3-d440-ko0-x-problem.npz"}
+{"wall_s": 930.645, "case": "b1-design", "name": "b1-lam640-h16.6667-L3-d440-ko20-x", "design": "full_disk", "chi": "(9+0j)", "voxels": 1770, "eta_dense": 6.880746050085248}
+{"wall_s": 931.137, "case": "b1-design", "name": "b1-lam640-h16.6667-L3-d440-ko20-x", "design": "split_disk", "chi": "(9+0j)", "voxels": 1694, "eta_dense": 39.134348466123456}
+{"wall_s": 931.631, "case": "b1-design", "name": "b1-lam640-h16.6667-L3-d440-ko20-x", "design": "random0", "chi": "(9+0j)", "voxels": 937, "eta_dense": 2.6769515927600858}
+{"wall_s": 931.76, "case": "b1-instance", "name": "b1-lam640-h16.6667-L3-d440-ko20-x", "keepout_nm": 20.0, "dmin_nm": 20.41241493144144, "voxels": 1770, "complex_unknowns": 5310, "path": "instances/b1-lam640-h16.6667-L3-d440-ko20-x-problem.npz"}
+{"wall_s": 932.296, "case": "b1-design", "name": "b1-lam640-h16.6667-L3-d440-ko35-x", "design": "full_disk", "chi": "(9+0j)", "voxels": 1736, "eta_dense": 8.718283923348064}
+{"wall_s": 932.763, "case": "b1-design", "name": "b1-lam640-h16.6667-L3-d440-ko35-x", "design": "split_disk", "chi": "(9+0j)", "voxels": 1668, "eta_dense": 13.7224328868154}
+{"wall_s": 933.233, "case": "b1-design", "name": "b1-lam640-h16.6667-L3-d440-ko35-x", "design": "random0", "chi": "(9+0j)", "voxels": 838, "eta_dense": 2.136752462021179}
+{"wall_s": 933.356, "case": "b1-instance", "name": "b1-lam640-h16.6667-L3-d440-ko35-x", "keepout_nm": 35.0, "dmin_nm": 35.355339766434156, "voxels": 1736, "complex_unknowns": 5208, "path": "instances/b1-lam640-h16.6667-L3-d440-ko35-x-problem.npz"}
