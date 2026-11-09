@@ -1,0 +1,14 @@
+{
+ "L": 5.0,
+ "imchi": 0.0001,
+ "pml_lnr": "-30",
+ "n_px": 40000,
+ "spec_name": "ldos-L200-imchi0.0001-gcd-lnR-30",
+ "A_rel": 1.8118797048225827e-16,
+ "vac_gcd": 0.7878289378618821,
+ "pvac_spec": 0.7878289378618817,
+ "ei_rel": 7.361875398226483e-15,
+ "passivity_below0_full": 1,
+ "passivity_below0_s0": 0,
+ "seconds": 38.4
+}

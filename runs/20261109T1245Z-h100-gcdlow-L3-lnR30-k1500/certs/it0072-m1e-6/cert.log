@@ -1,0 +1,81 @@
+{
+  "c_nu": 100000000000.0,
+  "certified_objective": 760.9615700224066,
+  "certified_physical_bound": 697.6274547305964,
+  "certifier": {
+    "name": "certify",
+    "source_sha256": "82cb67530a3ff23d1830a1e59707fb8b21d89f7a87ee49b360979a1091038ced",
+    "version": "0.1.0"
+  },
+  "correction": {
+    "applied": false,
+    "attempts": 0,
+    "objective_increase": 0.0,
+    "t": 0.0,
+    "y_nu_corrected": 7.609615700224065e-9,
+    "y_nu_raw": 7.609615700224065e-9
+  },
+  "grid": [
+    208,
+    200
+  ],
+  "identity_direction_index": 28801,
+  "inputs": {
+    "spec_sha256": "249228e03893981f6f729d7f13a33b69ebb76b6001d64f6bfdfc058e91f0f2e2",
+    "y_sha256": "e31d458cae5ed4d9e0a624e59de34067815a5591da81ec5a87b55be66acd1cda"
+  },
+  "m": 28801,
+  "method": "sparse-ldos: field form z = (u, P, s) with L z = 0; F(y) proven positive definite on null(L) from the inertia of [[F + beta (E^H L + L^H E), L^H], [L, 0]]: double-double LDL^H witness of K - sigma I, at most rows(L) negative pivots, verified residual plus assembly error below sigma",
+  "mode": "sparse-ldos",
+  "n_px": 14400,
+  "physical_bound_direction": "upper",
+  "proof": {
+    "assembly_error": 2.626629738962953e-14,
+    "factor_nnz": 6793706,
+    "l_row_scale": 0.00006103515625,
+    "saddle_size": 97601,
+    "scale": 1.7139460550276822,
+    "shifts": [
+      {
+        "assembly_error": 2.626629738962953e-14,
+        "beta": 0.0625,
+        "error_bound": 2.8345019051875993e-14,
+        "margin": 0.9370641961465391,
+        "negative_pivots": 41600,
+        "proven": false,
+        "residual": 1.9137144247672033e-15,
+        "shift_rounding": 1.650072374792488e-16,
+        "sigma": 2.6561102492604514e-14
+      },
+      {
+        "assembly_error": 2.626629738962953e-14,
+        "beta": 0.25,
+        "error_bound": 2.974798625817892e-14,
+        "margin": 6.5501276399159,
+        "negative_pivots": 41600,
+        "proven": true,
+        "residual": 3.2914026312236133e-15,
+        "shift_rounding": 1.902862373257621e-16,
+        "sigma": 1.9485310702153608e-13
+      }
+    ]
+  },
+  "proof_error_bound": 2.974798625817892e-14,
+  "r_dependence": {
+    "c_nu_y_nu": 760.9615700224066,
+    "note": "row nu is a constraint of the instance (metadata), so no trace bound R enters",
+    "r_free": true,
+    "row_nu_role": "constraint",
+    "trace_bound": {
+      "status": "not checked"
+    }
+  },
+  "raw_objective": 760.9615700224066,
+  "rigor": "rigorous: IEEE 754 binary64 round-to-nearest; every bound is checked by an exact residual computation and exact rational arithmetic (see README.md, Guarantee)",
+  "sense": {
+    "offset": "1",
+    "scale": "0.9154568143435734"
+  },
+  "shift": 1.9485310702153608e-13,
+  "status": "certified"
+}

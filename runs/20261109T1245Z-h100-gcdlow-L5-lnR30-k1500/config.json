@@ -1,0 +1,1 @@
+{"predicted_s": 2130, "L": 5, "imchi": 1e-4, "time_limit_s": 2100, "args": "--ls fast --inner newton --batch 15 --batch-mode modes --max-c 1500 --ckpt-s 420 --operator spec"}

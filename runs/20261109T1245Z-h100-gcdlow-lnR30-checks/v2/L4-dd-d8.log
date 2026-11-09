@@ -1,0 +1,26 @@
+[    0.60 s] grid 248 x 240, 25600 pixels, n = 85121, constraints 59520
+[    1.43 s] exact F entries
+[    1.56 s] 424627 scalar entries in the lower triangle, 85121 nodes
+[    1.58 s] scale exponents u +3 [+3, +4], lambda -12 [-13, -5], P +5 [+4, +5], s -5
+[    1.63 s] equilibrated; assembly error bound 8.261e-32
+[    2.14 s] 85121 nodes, 169753 lower blocks, factor 2127715 blocks
+[   39.19 s] smallest positive eigenvalue estimate 1.7501e-12; witness shift 8.7506e-13
+[   60.56 s] pivot scan 0: smallest 1.68e-08 at ('pixel', 560), {'<1e-4': 26570, '<1e-5': 1860, '<1e-6': 86, '<1e-7': 9, '<1e-8': 0}, factor 2127715 blocks, 0 nodes delayed
+[   60.57 s] double-double witness at sigma = 8.7506e-13
+[   61.81 s] growth {'max_abs_X': 83421607.24676773, 'max_abs_D': 592318921.433552, 'max_abs_D_at': 'grid (109, 84)', 'max_abs_X_at': 'row grid (109, 84), column grid (109, 83)', 'smallest_pivot_eigenvalue': 1.6817152559411852e-08, 'at': 'pixel 560', 'pivots_below_1e-6': 86}
+[  122.22 s] residual bound 1.935e-07, assembly 8.261e-32, sigma 8.751e-13: not proven
+{
+  "mode": "sparse-ldos",
+  "checker": "verify2",
+  "inputs": {
+    "spec_sha256": "bc476bba48e0597b34dde9312f1b179b6667c1280a0965b7b7508424df809b46",
+    "y_sha256": "8d5a064ae6fc78ffa24dc8ab487a48a669718fb53ab0861b1fdce9968514536b"
+  },
+  "correction": {
+    "applied": null
+  },
+  "status": "refused: no proof: {'sigma': 8.750589310275213e-13, 'negative_eigenvalues_of_D': 59520, 'allowed': 59520, 'growth': {'max_abs_X': 83421607.24676773, 'max_abs_D': 592318921.433552, 'max_abs_D_at': 'grid (109, 84)', 'max_abs_X_at': 'row grid (109, 84), column grid (109, 83)', 'smallest_pivot_eigenvalue': 1.6817152559411852e-08, 'at': 'pixel 560', 'pivots_below_1e-6': 86}, 'residual_method': 'dd', 'residual_wall_s': 60.199, 'worst_row': {'node_kind': 'grid', 'slot': 1, 'computed_residual_part': 4.489170914048155e-08, 'rounding_part': 1.4862442469633578e-07}, 'max_computed_residual_rowsum': 5.205825519010774e-08, 'residual_bound': 1.9351613383681734e-07, 'assembly_bound': 8.261310423264348e-32, 'error_bound': 1.9351613383681736e-07, 'proven': False, 'max_terms_per_entry': 108321}",
+  "certified_objective": null,
+  "certified_physical_bound": null,
+  "wall_s": 122.23
+}

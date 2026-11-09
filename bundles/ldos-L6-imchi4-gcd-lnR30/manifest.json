@@ -1,0 +1,74 @@
+{
+  "format": "photonics-bounds-bundle-v1",
+  "name": "ldos-L6-imchi4-gcd-lnR30",
+  "claim": {
+    "text": "LDOS emitter, 6λ (57,600 pixels, offset), Im χ 1e-4, PML graded to ln R = -30: fast-GCD multipliers from a run on the spec's own operator (gcd/fast.py --operator spec), converted at y_m margin 1e-6, no ε shift, no correction. Certifier only",
+    "shown": "2019.84",
+    "where": "docs/gcd-calibration.md, \"Low loss on the ln R -30 spec (2026-11-09)\""
+  },
+  "source_certificates": [
+    {
+      "path": "runs/20261109T1245Z-h100-gcdlow-L6-lnR30-k1500/certs/final-m1e-6/cert.json",
+      "copy": "source/runs_20261109T1245Z-h100-gcdlow-L6-lnR30-k1500_certs_final-m1e-6_cert.json",
+      "status": "certified",
+      "certified_physical_bound": 2019.8431036708296,
+      "certifier_source_sha256": "82cb67530a3ff23d1830a1e59707fb8b21d89f7a87ee49b360979a1091038ced"
+    }
+  ],
+  "files": [
+    {
+      "role": "spec",
+      "name": "spec.json",
+      "sha256": "349297eca06fe40c959c3033300ee4ae2cb64b7a85efa0901c4e9d012494e7e6",
+      "bytes": 2473370,
+      "location": "blob",
+      "origin": "runs/20261109T1245Z-h100-gcdlow-L6-lnR30-k1500/certs/final-m1e-6/regen/spec.json"
+    },
+    {
+      "role": "y",
+      "name": "y.npy",
+      "sha256": "fd522b805ce638ecee0f2d2cbdab444a6531212bf1af666461a1ebe854e977a0",
+      "bytes": 921736,
+      "location": "bundle",
+      "origin": "runs/20261109T1245Z-h100-gcdlow-L6-lnR30-k1500/certs/final-m1e-6/regen/y.npy"
+    }
+  ],
+  "checks": [
+    {
+      "id": "certify",
+      "tool": "certify",
+      "args": [
+        "sparse-ldos",
+        "--spec",
+        "{spec}",
+        "--y",
+        "{y}"
+      ],
+      "expect": {
+        "status": "certified",
+        "certified_physical_bound": 2019.8431036708296,
+        "certified_objective": 2205.2854346231075,
+        "correction_applied": false
+      },
+      "exit_code": 0,
+      "wall_s": 136,
+      "tool_source_sha256": "82cb67530a3ff23d1830a1e59707fb8b21d89f7a87ee49b360979a1091038ced"
+    }
+  ],
+  "tools": {
+    "certifier": {
+      "git_commit": "d5b924072a2b7ac62acdd538de788fe59823299a",
+      "tree_clean": true,
+      "command": "certifier/bin/certify"
+    },
+    "verify2": {
+      "git_commit": "d7e4e7d605857fef883ac3c1cdedd69f06ea02ad",
+      "tree_clean": true,
+      "command": "verify2/env.sh python3 verify2/verify2.py",
+      "sparse_command": "verify2/env.sh python3 verify2/sparse_ldos.py"
+    }
+  },
+  "created": "2026-11-09T14:29:39Z",
+  "host": "68ebdb2108a1",
+  "source_matches": true
+}

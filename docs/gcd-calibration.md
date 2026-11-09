@@ -362,5 +362,63 @@ never the way out.
 ln R −30 (bundles/ldos-L10-imchi4-gcd-lnR30). fast.py `--operator spec` with PML_LNR −30 runs GCD on
 the spec's own operator. A 2,400 s warm start from the ε 0 run's best field (one H100, $4.84 with
 setup) reached a best GCD value of 3371.95; its final field certifies at y_m margin 1e-4 with no
-correction (σ 3.12e-12, error 8.9e-13). This row is on a different PML grading from the 3λ to 7λ
-rows above.
+correction (σ 3.12e-12, error 8.9e-13). The 3λ to 7λ rows of the 2026-11-08 table are on the R = 1e-8
+grading. "Low loss on the ln R −30 spec" below repeats them on this one.
+
+### Low loss on the ln R −30 spec (2026-11-09)
+
+The 3λ to 7λ rows above ran GCD on dolphindes' operator (PML ln R −30) and certified against a spec
+at R = 1e-8. "10λ, resolved" shows those two operators differ. These runs repeat 3λ to 7λ with
+`--operator spec` and `PML_LNR=-30`, so GCD and the certifier use one operator. All five sizes
+certify. The R = 1e-8 values come from the table above.
+
+| L | Pixels | Cap k | Best iteration | Wall | $ | Certified | y_m margin | σ | Error bound | Correction | R = 1e-8 | Difference |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|
+| 3λ | 14,400 | 1,500 | 82 | 602 s | 0.67 | 695.6814086976296 | 1e-6 | 1.9e-13 | 2.7e-14 | no | 696.7444 | −0.15% |
+| 4λ | 25,600 | 1,500 | 106 | 1,512 s | 1.68 | 1167.924622123379 | 1e-6 | 1.9e-13 | 1.7e-13 | no | 1170.0162 | −0.18% |
+| 5λ | 40,000 | 1,500 | 85 | 2,116 s | 2.34 | 1610.4143785681406 | 1e-6 | 2.0e-13 | 1.5e-13 | yes, +0.00025 | 1609.4520 | +0.06% |
+| 6λ | 57,600 | 1,500 | 67 | 2,447 s | 2.71 | 2019.8431036708296 | 1e-6 | 9.7e-14 | 9.5e-14 | no | 2023.5137 | −0.18% |
+| 7λ | 78,400 | 1,000 | 59 | 3,654 s | 4.05 | 2395.1990239306957 | 1e-4 | 6.2e-12 | 3.0e-13 | no | 2395.6702 | −0.02% |
+
+- **Settings.** The same as the R = 1e-8 runs (`--gpu --ls fast --inner newton --batch 15
+  --batch-mode modes`, ε 0) plus `--operator spec`, and time limits of 600, 1,500, 2,100, 2,400 and
+  3,600 s. Every size ran from a cold start. The table shows the lowest certificate of each size, from
+  its best or final field. Wall is the solve's wall time and dollars are wall time at $3.99/hr.
+- **Prediction.** Before 5λ, 6λ and 7λ I wrote that each value would land within 1% of its
+  R = 1e-8 value: 1609, 2024 and 2396. The certificates are 1610.41, 2019.84 and 2395.20. I had
+  already seen the 3λ and 4λ GCD values when I wrote the prediction, so those two are not blind.
+- **The two PML gradings give the same bound to 0.2%.** The five differences are −0.15%, −0.18%,
+  +0.06%, −0.18% and −0.02%. Every run stopped at its time limit with the value still falling, so
+  part of each difference is where the run stopped: the R = 1e-8 runs lowered their value 0.3% to 0.4%
+  over their last 10 iterations at 6λ and 7λ. Confidence 0.85 that the grading moves the converged
+  bound by less than 0.5%. Falsifier: two runs on the two gradings, each converged to under 0.05%,
+  that differ by more.
+- **Checkers.** The certifier certifies all five. verify2 `--residual dd` refuses 3λ and 4λ. Its
+  residual bound is 3.2e-9 against σ 1.3e-12 at 3λ, and 1.9e-7 against σ 8.8e-13 at 4λ with
+  `--delay-tol 1e-8` (4.1e-7 at the default, after 28 minutes). The inertia count passes in both, so
+  the residual bound alone is what refuses (runs/20261109T1245Z-h100-gcdlow-lnR30-checks/v2).
+  I did not run verify2 on 5λ to 7λ. These rows stay CERTIFIED-1.
+- **GCD optimizes the certifier's operator.** gcd/spec_operator_check.py compares the operator that
+  `--operator spec` hands to GCD with the spec's own. The largest entry difference is 1.8e-16 to
+  2.7e-16 of the largest entry at 3λ to 7λ, the incident-field difference is 3e-15 to 2e-14, and the
+  passivity form has no negative eigenvalue at shift 0
+  (runs/20261109T1245Z-h100-gcdlow-lnR30-checks/chk).
+- **The y_m margin decides the certifier's time.** At margin 1e-6 the 3λ, 4λ and 6λ duals prove
+  with no correction in 26 s to 199 s. The 5λ dual needs the correction, and its proof took
+  1,671 s; the job script's 1,500 s limit cut off the first attempt. The same 5λ field certifies at
+  margin 1e-4 in 68 s with no correction, at 1610.5735, which costs 1e-4 of the bound. At 7λ I
+  report the margin 1e-4 certificate (2395.1990 from the best field, 2396.6213 from the final field).
+- **The certifier's spec follows `PML_LNR`.** gcd/make_spec_and_y.py builds the spec at R = 1e-8
+  unless `PML_LNR=-30` is set. A certificate made without it proves the dual on the wrong spec and
+  looks normal. gcd/regen.sh sets it, and the hashes of the spec and y it regenerates must match the
+  certificate's recorded inputs.
+- **Bundles.** bundles/ldos-L{3,4,5,6,7}-imchi4-gcd-lnR30, each with the certifier check and the
+  certificate's recorded value. Runs: runs/20261109T1245Z-h100-gcdlow-L{3,4,5,6}-lnR30-k1500 and
+  runs/20261109T1245Z-h100-gcdlow-L7-lnR30-k1000.
+- **Files and spend.** gcd/lowloss_cert_par.sh certifies each checkpoint, and then the final and
+  best fields, at both margins side by side. gcd/lowloss_cert.sh does them one at a time, and a
+  proof that needs the correction held up the rest at 5λ and 6λ. Spend: $14.10. One Runpod H100 SXM
+  (slot gcdlnr, $3.99/hr), 3.52 h from 12:19Z to 15:51Z, ledger line 2026-11-09T15:51Z. The five
+  solves took $11.45 of it. The 7λ margin 1e-6 proofs of the final and best fields ran about 25 minutes
+  and gave no result before I stopped them to take the pod down. The 7λ checkpoint at iteration 25
+  timed out at 3,000 s at that margin.

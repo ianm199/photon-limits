@@ -1,0 +1,9 @@
+/workspace/src/dolphindes/dolphindes/photonics/_base_photonics.py:322: UserWarning: If both ji and ei are specified then ji is ignored.
+  warnings.warn("If both ji and ei are specified then ji is ignored.")
+[    15.5s] exterior: grid 328x320, N 57600, background 47360, Q 956
+[    15.7s] Mbb LU of 47360: 0.2s
+[    21.3s] Mbb plain solve of 956 rhs: 5.6s
+[    38.4s] Mbb refine 0: max correction / max|X| = 1.804e-15 (15.7s)
+[    51.2s] passivity full count sigma +0.000e+00: 1 below (7.0s, min|d| 1.46e-04)
+[    58.2s] passivity s=0 count sigma +0.000e+00: 0 below (6.9s, min|d| 1.46e-04)
+{"L": 6.0, "imchi": 0.0001, "pml_lnr": "-30", "n_px": 57600, "spec_name": "ldos-L240-imchi0.0001-gcd-lnR-30", "A_rel": 2.68728227668441e-16, "vac_gcd": 0.7878289679711881, "pvac_spec": 0.7878289679711884, "ei_rel": 1.9293319674734528e-14, "passivity_below0_full": 1, "passivity_below0_s0": 0, "seconds": 58.2}

@@ -1,0 +1,134 @@
+{
+  "c_nu": 100000000000.0,
+  "certified_objective": 1758.0454297255799,
+  "certified_physical_bound": 1610.4143785681406,
+  "certifier": {
+    "name": "certify",
+    "source_sha256": "82cb67530a3ff23d1830a1e59707fb8b21d89f7a87ee49b360979a1091038ced",
+    "version": "0.1.0"
+  },
+  "corrected_proof": {
+    "assembly_error": 5.80029449273358e-14,
+    "factor_nnz": 16438894,
+    "l_row_scale": 0.00006103515625,
+    "saddle_size": 201281,
+    "scale": 1.7168412399663866,
+    "shifts": [
+      {
+        "assembly_error": 5.80029449273358e-14,
+        "beta": 0.0625,
+        "error_bound": 1.7649278296055912e-13,
+        "margin": 0.5529468349010453,
+        "negative_pivots": 80640,
+        "proven": false,
+        "residual": 1.1810862269837593e-13,
+        "shift_rounding": 3.812153348473155e-16,
+        "sigma": 9.759112572091832e-14
+      },
+      {
+        "assembly_error": 5.80029449273358e-14,
+        "beta": 0.25,
+        "error_bound": 1.896156336140802e-13,
+        "margin": 0.5146786889921905,
+        "negative_pivots": 80640,
+        "proven": false,
+        "residual": 1.31231473351897e-13,
+        "shift_rounding": 3.812153348473155e-16,
+        "sigma": 9.759112572091832e-14
+      },
+      {
+        "assembly_error": 5.80029449273358e-14,
+        "beta": 0.015625,
+        "error_bound": 1.4627363632665124e-13,
+        "margin": 1.3343638426132036,
+        "negative_pivots": 80640,
+        "proven": true,
+        "residual": 8.788947606446807e-14,
+        "shift_rounding": 3.8121533484729385e-16,
+        "sigma": 1.9518225144183664e-13
+      }
+    ]
+  },
+  "correction": {
+    "applied": true,
+    "attempts": 9,
+    "objective_increase": 0.00024922845811668196,
+    "t": 2.4922845811668195e-15,
+    "y_nu_corrected": 1.75804542972558e-8,
+    "y_nu_raw": 1.7580451804971218e-8
+  },
+  "grid": [
+    288,
+    280
+  ],
+  "identity_direction_index": 80001,
+  "inputs": {
+    "spec_sha256": "bef3554ff9684b0c89c496b879dc10d515a8e441d300ba9c4f66342357330f62",
+    "y_sha256": "5202f9a57beb35c08d2fc368855219fe212983e442c1beb0a5570462390d9cfa"
+  },
+  "m": 80001,
+  "method": "sparse-ldos: field form z = (u, P, s) with L z = 0; F(y) proven positive definite on null(L) from the inertia of [[F + beta (E^H L + L^H E), L^H], [L, 0]]: double-double LDL^H witness of K - sigma I, at most rows(L) negative pivots, verified residual plus assembly error below sigma",
+  "mode": "sparse-ldos",
+  "n_px": 40000,
+  "physical_bound_direction": "upper",
+  "proof": {
+    "assembly_error": 5.800294417069628e-14,
+    "factor_nnz": 16438894,
+    "l_row_scale": 0.00006103515625,
+    "saddle_size": 201281,
+    "scale": 1.7168409965792204,
+    "shifts": [
+      {
+        "assembly_error": 5.800294417069628e-14,
+        "beta": 0.0625,
+        "error_bound": 1.7649066252628365e-13,
+        "margin": 0.552953399851542,
+        "negative_pivots": 80640,
+        "proven": false,
+        "residual": 1.181065030747828e-13,
+        "shift_rounding": 3.8121528080450833e-16,
+        "sigma": 9.759111188595969e-14
+      },
+      {
+        "assembly_error": 5.800294417069628e-14,
+        "beta": 0.015625,
+        "error_bound": 1.7206770038621052e-13,
+        "margin": 0.5671669445625985,
+        "negative_pivots": 80640,
+        "proven": false,
+        "residual": 1.1368354093470967e-13,
+        "shift_rounding": 3.8121528080450833e-16,
+        "sigma": 9.759111188595969e-14
+      },
+      {
+        "assembly_error": 5.800294417069628e-14,
+        "beta": 0.00390625,
+        "error_bound": 1.7184881235079635e-13,
+        "margin": 0.5678893589718046,
+        "negative_pivots": 80640,
+        "proven": false,
+        "residual": 1.1346465289929549e-13,
+        "shift_rounding": 3.8121528080450833e-16,
+        "sigma": 9.759111188595969e-14
+      }
+    ]
+  },
+  "proof_error_bound": 1.4627363632665124e-13,
+  "r_dependence": {
+    "c_nu_y_nu": 1758.0454297255799,
+    "note": "row nu is a constraint of the instance (metadata), so no trace bound R enters",
+    "r_free": true,
+    "row_nu_role": "constraint",
+    "trace_bound": {
+      "status": "not checked"
+    }
+  },
+  "raw_objective": 1758.045180497122,
+  "rigor": "rigorous: IEEE 754 binary64 round-to-nearest; every bound is checked by an exact residual computation and exact rational arithmetic (see README.md, Guarantee)",
+  "sense": {
+    "offset": "1",
+    "scale": "0.9154566493878148"
+  },
+  "shift": 1.9518225144183664e-13,
+  "status": "certified"
+}
