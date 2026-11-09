@@ -35,3 +35,15 @@ Q=q2 research/negeig/q.sh send research/negeig/queries/10*.py
 research/negeig/q.sh pull
 pod/bounds_pod.sh down
 pod/bounds_pod.sh status
+
+# 4. Low-loss GCD on the ln R -30 spec operator (Runpod H100, slot gcdspec), then its certificate on the AWS pod.
+BOUNDS_POD_SLOT=gcdspec CAP_USD=460 pod/runpod_pod.sh up "NVIDIA H100 80GB HBM3" 110
+BOUNDS_POD_SLOT=gcdspec gcd/gpu_setup.sh .cache/dolphindes-759ef85
+cp runs/20261108T1857Z-h100-gcdlow-L10-k600/d_best.npy $T/gcdlow-d_best.npy
+printf 'L10-lnR30-warm 10 1e-4 2600 2400 --ls fast --inner newton --batch 15 --batch-mode modes --max-c 600 --ckpt-s 600 --operator spec --init-d /workspace/in/gcdlow-d_best.npy\n' > $T/jobs-lnr30.txt
+BOUNDS_POD_SLOT=gcdspec pod/runpod_pod.sh push $T/jobs-lnr30.txt $T/gcdlow-d_best.npy
+BOUNDS_POD_SLOT=gcdspec pod/runpod_pod.sh ssh 'apt-get -qq install -y time; cd /workspace && PML_LNR=-30 nohup bash in/lowloss_seq.sh 20261109T0435Z in/jobs-lnr30.txt > seq2.log 2>&1 < /dev/null &'
+BOUNDS_POD_SLOT=gcdspec pod/runpod_pod.sh pull
+BOUNDS_POD_SLOT=gcdspec pod/runpod_pod.sh down
+Q=q2 research/negeig/q.sh send research/negeig/queries/109-lnr30-margin.py research/negeig/queries/110-lnr30-cert.py
+bundles/make_bundle.sh --tar ldos-L10-axis-imchi2-completion-blend ldos-L10-imchi4-gcd-lnR30   # ran on the AWS pod
