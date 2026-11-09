@@ -1,0 +1,11 @@
+{"wall_s": 3.509, "case": "b1s-region", "lam_nm": 640.0, "h_nm": 16.666667, "dims": [74, 75, 51], "fdfd_unknowns": 836001, "region_components": 6002, "by_type": [1778, 1824, 2400], "orbits": 941, "orbit_sizes": {"2": 27, "4": 341, "8": 573}, "block_sizes": {"(1, 1, 1)": 914, "(1, 1, -1)": 614, "(1, -1, 1)": 860, "(1, -1, -1)": 573, "(-1, 1, 1)": 941, "(-1, 1, -1)": 628, "(-1, -1, 1)": 886, "(-1, -1, -1)": 586}, "dmin_nm": 11.785113255478054, "z_extent_nm": 33.333334, "operator_sym_err": 3.1140457524792515e-17, "setup_s": 3.5}
+{"case": "green-progress", "columns_done": 256, "columns": 942, "seconds": 82.5}
+{"case": "green-progress", "columns_done": 512, "columns": 942, "seconds": 104.3}
+{"case": "green-progress", "columns_done": 768, "columns": 942, "seconds": 126.3}
+{"case": "green-progress", "columns_done": 942, "columns": 942, "seconds": 141.7}
+{"wall_s": 145.249, "case": "b1s-build", "factor_s": 56.67478563999998, "solve_s": 82.21562771699996, "peak_gb": 28.873011589050293, "resid": 1.5509323273894668e-14, "build_s": 141.7}
+{"wall_s": 145.5, "case": "b1s-blocks", "src_irrep_err": 1.3989025881020881e-14, "block_sym_err": 1.3515500952682491e-14, "E_off_eps0": 1.816861238210056e-14, "g_off_eps0": 3.184749365428933e-18, "rho_vac_over_continuum": 1.0033648253257523}
+{"wall_s": 146.313, "case": "b1s-instance", "path": "b1s-lam640-h16.6667-d440-ko0-sym.npz", "components": 6002, "orbits": 941}
+{"wall_s": 201.254, "case": "b1s-design", "design": "full_region", "components": 6002, "eta_block": 5.265218207874647, "eta_fdfd": 5.265218207874587, "eta_relerr": 1.1546319456101628e-14}
+{"wall_s": 256.126, "case": "b1s-design", "design": "split_disk", "components": 5538, "eta_block": 86.07954687690861, "eta_fdfd": 86.07954687690888, "eta_relerr": -3.1086244689504383e-15}
+{"wall_s": 310.991, "case": "b1s-design", "design": "random0", "components": 2870, "eta_block": 0.5444807766995281, "eta_fdfd": 0.5444807766995322, "eta_relerr": -7.549516567451064e-15}

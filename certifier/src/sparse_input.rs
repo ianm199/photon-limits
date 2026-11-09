@@ -184,6 +184,7 @@ pub fn parse_sparse_spec(bytes: &[u8]) -> Result<SparseSpec, CertError> {
         rho_vac,
         w_re,
         w_im,
+        w_rows: None,
         kappa,
         scale,
         offset,

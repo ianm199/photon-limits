@@ -1,0 +1,12 @@
+{"block_sizes": [354, 214, 327, 196, 373, 224, 345, 205], "iters": 37, "wall_s": 145.6, "eta_dual_raw": 850.0169890245763}
+{"case": "direction-candidate", "name": "dual", "lambda_P": 2.2592994785214912e-14}
+Traceback (most recent call last):
+  File "/workspace/jobs/20261109T155148Z-sym-v1-cert/research/3d/sym_ipm.py", line 404, in <module>
+    main()
+  File "/workspace/jobs/20261109T155148Z-sym-v1-cert/research/3d/sym_ipm.py", line 393, in main
+    name, w_re, w_im, kappa, lam = block_direction(blocks, y, no)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/jobs/20261109T155148Z-sym-v1-cert/research/3d/sym_ipm.py", line 284, in block_direction
+    kappa = float(f"{best[1]:.2g}")
+                     ~~~~^^^
+TypeError: 'NoneType' object is not subscriptable

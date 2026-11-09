@@ -1,0 +1,1 @@
+{"label":"sym-v2-cert","cmd":"bash -c python\\ research/3d/sym_ipm.py\\ runs/20261109T155738Z-b1-sym-v2/b1s-lam640-h16.6667-d440-ko0-sym.npz\\ --out\\ \\$RUN_DIR/sym\\ --certify ","threads":32,"cores":"","predicted_s":500,"git_head":"e09a3900","code_sha256_16":"ed2e0c9e4578f8e2","started":"2026-11-09T16:03:00Z"}

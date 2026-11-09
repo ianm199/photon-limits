@@ -317,6 +317,12 @@ builder uses k = i·L + j.
   G.bin holds binary64 values. The instance is defined by those values.
   `sense` is read exactly, as in the file mode.
 - `identity_direction_index` is optional. If present, it must equal 2N + 1.
+- `normalization.w_rows` is optional: `{"re": [...N], "im": [...N]}`. When present, row r
+  of F_ν uses (w_rows.re[r], w_rows.im[r]) in place of the uniform (w_re, w_im), so
+  a_r = y_{2r+1} − y_m w_re,r and b_r = y_{2r+2} − y_m w_im,r. The uniform pair is still
+  required and is then unused. The assembly and its error bounds are otherwise unchanged.
+  `research/3d/sym_ipm.py` uses it: for lossless χ no uniform phase makes F_ν positive
+  definite on every mirror block.
 - `rho_vac` must be positive, and 4 rho_vac must be finite in binary64. The
   assembly forms 4 rho_vac, which is exact only below overflow; an overflow
   would make phi = -0 and drop the (s, c) objective term. Any overflow in the
@@ -335,7 +341,8 @@ Herm(M) = (M + Mᴴ)/2. In the order of the G4 SDPA files:
   imaginary parts of conj(P_j)(P_j/χ − (G P)_j − E_j s). The source is
   ldos.sdp_data and 2504.10469 App. A.
 - F_m = −Σ_j (w_im F_{2j} + w_re F_{2j−1}) + κ e_s e_sᵀ is the identity
-  direction. The source is build_g4.best_direction.
+  direction, with per-row weights when `w_rows` is given. The source is
+  build_g4.best_direction.
 - F_0 = Herm(K_o)/ρ_vac with K_o[s, c] = −g_c/2, the objective. The source
   is ldos.sdp_data. The physical bound is scale · c·y + offset.
 - c = (0, …, 0, κ). The problem is to minimize c·y subject to

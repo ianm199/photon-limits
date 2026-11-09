@@ -41,6 +41,8 @@ pub struct DenseSpec {
     /// Normalization direction weights: F_nu = -sum_j (w_re Re_j + w_im Im_j) + kappa e_s e_s^T.
     pub w_re: f64,
     pub w_im: f64,
+    /// Optional per-pixel weights replacing (w_re, w_im) in row j of F_nu.
+    pub w_rows: Option<CVec>,
     pub kappa: f64,
     pub scale: BigRational,
     pub offset: BigRational,
@@ -52,6 +54,15 @@ impl DenseSpec {
     /// Number of dual multipliers: two per pixel and the normalization.
     pub fn m(&self) -> usize {
         2 * self.n_px + 1
+    }
+
+    /// The F_nu weights of pixel r: w_rows when given, else the uniform (w_re, w_im).
+    #[inline]
+    pub fn w(&self, r: usize) -> (f64, f64) {
+        match &self.w_rows {
+            Some(w) => (w.re[r], w.im[r]),
+            None => (self.w_re, self.w_im),
+        }
     }
 
     pub fn direction(&self) -> Direction {
@@ -185,6 +196,11 @@ pub fn parse_spec(bytes: &[u8]) -> Result<DenseSpec, CertError> {
     let w_re = float(norm.get("w_re"), "normalization.w_re")?;
     let w_im = float(norm.get("w_im"), "normalization.w_im")?;
     let kappa = float(norm.get("kappa"), "normalization.kappa")?;
+    let w_rows = if norm.contains_key("w_rows") {
+        Some(cvec(norm, "w_rows", n_px)?)
+    } else {
+        None
+    };
     let sense = object(o, "sense")?;
     let (scale, scale_text) = exact(sense.get("scale"), "sense.scale")?;
     let (offset, offset_text) = exact(sense.get("offset"), "sense.offset")?;
@@ -210,6 +226,7 @@ pub fn parse_spec(bytes: &[u8]) -> Result<DenseSpec, CertError> {
         rho_vac,
         w_re,
         w_im,
+        w_rows,
         kappa,
         scale,
         offset,

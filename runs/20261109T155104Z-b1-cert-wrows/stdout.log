@@ -1,0 +1,6 @@
+test dense_assemble::tests::coefficients_are_within_their_bounds_in_exact_arithmetic ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+    Finished `release` profile [optimized] target(s) in 0.03s
+-rwxrwxr-x 2 ubuntu ubuntu 6321488 Nov  9 15:36 target/release/certify

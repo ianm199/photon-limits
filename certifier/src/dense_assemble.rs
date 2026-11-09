@@ -8,7 +8,9 @@
 //! coef[1..=m] are the multipliers y in SDPA order) put, for pixel r,
 //!
 //!   a_r = coef[2r+1] - coef[m] w_re,   b_r = coef[2r+2] - coef[m] w_im,
-//!   gamma_r = a_r - i b_r,             phi = coef[0] / (4 rho_vac).
+//!   gamma_r = a_r - i b_r,             phi = coef[0] / (4 rho_vac),
+//!
+//! with (w_re, w_im) the weights of pixel r (`DenseSpec::w`).
 //!
 //! Then sum_i coef_i F_i = Herm(diag(gamma) K) + coef[m] kappa e_s e_s^T
 //! - phi (e_s g^T + conj(g) e_s^T), whose lower-triangle entries are
@@ -81,8 +83,9 @@ impl Coefs {
         let mut eb = Vec::with_capacity(n);
         for r in 0..n {
             let (yr, yi) = (coef[2 * r + 1], coef[2 * r + 2]);
-            let tr = cnu * spec.w_re;
-            let ti = cnu * spec.w_im;
+            let (wr, wi) = spec.w(r);
+            let tr = cnu * wr;
+            let ti = cnu * wi;
             let ar = yr - tr;
             let bi = yi - ti;
             // fl(y - fl(cnu w)): one rounding in the product, one in the
@@ -358,12 +361,27 @@ mod tests {
             rho_vac: rho,
             w_re: w.0,
             w_im: w.1,
+            w_rows: None,
             kappa,
             scale: BigRational::zero(),
             offset: BigRational::zero(),
             scale_text: String::new(),
             offset_text: String::new(),
         }
+    }
+
+    #[test]
+    fn per_row_weights() {
+        let coef = [0.5, 1.25, -0.75, 2.5, 0.125, -3.0, 4.0, 0.375];
+        let mut s = spec(3, (9.0, 0.0), (0.3, 0.9), 2.0, 1.0);
+        let uniform = Coefs::new(&s, &coef).unwrap();
+        s.w_rows = Some(CVec { re: vec![0.3; 3], im: vec![0.9; 3] });
+        let same = Coefs::new(&s, &coef).unwrap();
+        assert_eq!((&uniform.a, &uniform.b, &uniform.ea, &uniform.eb), (&same.a, &same.b, &same.ea, &same.eb));
+        s.w_rows = Some(CVec { re: vec![0.3, 0.0, 1.0], im: vec![0.9, 0.0, -2.0] });
+        let rows = Coefs::new(&s, &coef).unwrap();
+        assert_eq!((rows.a[1], rows.b[1]), (coef[3], coef[4]));
+        assert_eq!((rows.a[2], rows.b[2]), (coef[5] - coef[7], coef[6] + 2.0 * coef[7]));
     }
 
     fn within(computed: f64, exact: &BigRational, err: f64) -> bool {

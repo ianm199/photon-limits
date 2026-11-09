@@ -212,6 +212,7 @@ fn builder_instance(dir: &str, name: &str, theta: f64, kappa: f64) -> (DenseSpec
         rho_vac: js["rho_vac"].as_f64().expect("rho"),
         w_re: theta.sin(),
         w_im: theta.cos(),
+        w_rows: None,
         kappa,
         scale: q(scale),
         offset: q(1.0),
