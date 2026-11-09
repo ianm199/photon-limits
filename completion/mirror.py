@@ -1,10 +1,11 @@
 """Mirror-symmetry reduction of the design-field LDOS SDP for the completion IPM.
 
 With an odd L_cells and the source on the middle design row, the field-form
-instance is invariant under the row mirror j -> Lc - 1 - j (pixel k = i * Lc + j)
-up to the roundoff of the exterior elimination. `mirror_blocks` averages U and r
-over the mirror, so the invariance is exact, and writes the problem in the
-even/odd basis
+instance is nearly invariant under the row mirror j -> Lc - 1 - j (pixel
+k = i * Lc + j). The two outer PML edges of M differ (no q_{-1} term at the low
+edge), which leaves a real asymmetry in U that grows with size: 6.5e-6 of max|U|
+at 401 cells. `mirror_blocks` averages U and r over the mirror, so the reduced
+problem is the averaged instance, and writes it in the even/odd basis
 
     even: (e_j + e_p(j)) / sqrt 2 for pairs j < p(j), e_j for pixels on the axis, s
     odd:  (e_j - e_p(j)) / sqrt 2 for pairs.
@@ -15,8 +16,9 @@ orbit constraints (pairs first, then axis pixels), so the completion IPM runs
 its usual operators per block and sums them (cipm.solve with a list).
 
 The full dual is y_j = y_p(j) = yhat_j / 2 for a pair orbit and y_j = yhat_j on the
-axis, with the same t; `expand` returns it, and it certifies against the full
-instance.
+axis, with the same t; `expand` returns it. It is feasible for the averaged
+instance; the certifier checks it against the full one, where the asymmetry can
+leave negative eigenvalues once the dual is tight.
 
   completion/run.sh completion/mirror.py --inst instances/field/field-sym-L21-imchi2.json
 runs the dense checks of the reduction.

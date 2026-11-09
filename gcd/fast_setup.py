@@ -9,6 +9,8 @@ import numpy as np, scipy.sparse as sp, scipy.sparse.linalg as spla
 
 # G = Gs + (the dense block B on rows x cols), filled by the patched get_GaaInv.
 SPLIT = {}
+# With operator="spec": the vacuum operator of the certifier's spec and its 1/omega^2.
+SPEC = {}
 
 
 def _GaaInv_perimeter(self, A_mask, chigrid=None):
@@ -31,12 +33,15 @@ def _GaaInv_perimeter(self, A_mask, chigrid=None):
     blk = CXd[nzr, :]
     ii, jj = np.meshgrid(nzr, cols, indexing="ij")
     CA = sp.csc_array((blk.ravel(), (ii.ravel(), jj.ravel())), shape=(len(designInd), len(designInd)))
-    Gfac = self.MU_0 / self.k**2
+    Gfac = SPEC["gfac"] if SPEC else self.MU_0 / self.k**2
     SPLIT.update(Gs=sp.csc_array(D) * Gfac, rows=nzr, cols=cols, B=-blk * Gfac)
     return (D - CA) * Gfac, M
 
 
-def setup(L, imchi, eps=0.0):
+def setup(L, imchi, eps=0.0, operator="dolphindes"):
+    """operator="spec" replaces dolphindes' vacuum operator (its own PML, periodic edges) by the M
+    of the sparse-ldos spec that gcd/make_spec_and_y.py writes for this L and Im chi, so GCD keeps
+    the certifier's operator feasible."""
     from dolphindes import photonics, geometry
     from dolphindes.maxwell import maxwell_fdfd
     from dolphindes.cvxopt import qcqp
@@ -48,6 +53,17 @@ def setup(L, imchi, eps=0.0):
     Nx, Ny = Npmlx * 2 + Npmlsep * 2 + Dx + Mx, Npmly * 2 + Npmlsep * 2 + My
     cx, cy = Npmlx + Npmlsep, Ny // 2
     ji = np.zeros((Nx, Ny), complex); ji[cx, cy] = 1 / dl / dl
+    if operator == "spec":
+        import make_spec_and_y as msy
+        spec = msy.build_spec(Mx, imchi, 1e11)[0]
+        g = spec["grid"]
+        assert (g["nx"], g["ny"]) == (Nx, Ny), (g["nx"], g["ny"], Nx, Ny)
+        c = lambda k: np.asarray(g[k]["re"]) + 1j * np.asarray(g[k]["im"])
+        M = msy.operator(c("inv_s_x_int"), c("inv_s_x_half"), c("inv_s_y_int"), c("inv_s_y_half"), g["inv_h2"], g["omega_sq"])
+        SPEC.update(M=sp.csc_array(M), gfac=1.0 / g["omega_sq"])
+        maxwell_fdfd.TM_FDFD._assemble_M = lambda self, chigrid=None: SPEC["M"]
+    elif operator != "dolphindes":
+        raise ValueError(operator)
     mask = np.zeros((Nx, Ny), bool); mask[cx + Dx: cx + Dx + Mx, Npmly + Npmlsep: Npmly + Npmlsep + My] = True
     geo = geometry.CartesianFDFDGeometry(Nx=Nx, Ny=Ny, Npmlx=Npmlx, Npmly=Npmly, dx=dl, dy=dl)
     p = photonics.Photonics_TM_FDFD(omega=omega, geometry=geo, chi=chi, des_mask=mask, ji=ji,

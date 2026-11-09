@@ -532,6 +532,8 @@ def main():
     ap.add_argument("--gpu", action="store_true")
     ap.add_argument("--init-d", help="warm start from a saved multiplier field d.npy")
     ap.add_argument("--ckpt-s", type=float, default=600)
+    ap.add_argument("--operator", choices=("dolphindes", "spec"), default="dolphindes",
+                    help="spec: GCD on the vacuum operator of the certifier's spec (gcd/fast_setup.py)")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
     np.random.seed(int(os.environ.get("SEED", "0")))
@@ -544,7 +546,7 @@ def main():
 
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from fast_setup import setup
-    Q, VAC, n, mask, ei, info = setup(args.L, args.imchi, args.eps)
+    Q, VAC, n, mask, ei, info = setup(args.L, args.imchi, args.eps, args.operator)
     trace(phase="setup_start", n_px=n, grid=info["grid"], vac=VAC, eps=args.eps, args=vars(args))
     pb = Problem(Q, info)
     if args.gpu:

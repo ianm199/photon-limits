@@ -2,7 +2,8 @@
 """Builds the sparse-ldos-v1 spec of our LDOS instance at L and converts a dolphindes GCD
 multiplier field into a dual y for `certify sparse-ldos`.
 
-Instance: the builder's G4/G5b convention (h = 1/40, 20 PML cells with R = 1e-8, 20 margin
+Instance: the builder's G4/G5b convention (h = 1/40, 20 PML cells with R = 1e-8, or e^PML_LNR when
+that environment variable is set, 20 margin
 cells, source 8 cells from the design square on design row L/2), PML profile and operator
 as in certifier/scripts/make_sparse_spec.py; E_inc and rho_vac from a direct solve of that
 operator, scaled so max |E_inc| = 1 on the design (rho_vac = scale^2 P_vac).
@@ -19,9 +20,9 @@ Usage: make_spec_and_y.py L_CELLS IMCHI GCD_DIR OUT_DIR [kappa] [margin] [sign]
 import json, math, os, sys
 import numpy as np, scipy.sparse as sp, scipy.sparse.linalg as spla
 
-def profile(n, npml, h, omega, half):
+def profile(n, npml, h, omega, half, lnR=math.log(1e-8)):
     pos = np.arange(n) + (0.5 if half else 0.0)
-    smax = -(3 + 1) * math.log(1e-8) / (2 * npml * h)
+    smax = -(3 + 1) * lnR / (2 * npml * h)
     depth = np.maximum(npml - pos, 0) + np.maximum(pos - (n - 1 - npml), 0)
     depth = np.clip(depth / npml, 0, 1)
     return 1.0 / (1 + 1j * smax * depth**3 / omega)
@@ -34,14 +35,15 @@ def operator(px_i, px_h, py_i, py_h, inv_h2, w2):
     nx, ny = len(px_i), len(py_i)
     return (-(sp.kron(Lx, sp.identity(ny)) + sp.kron(sp.identity(nx), Ly)) - w2 * sp.identity(nx * ny)).tocsc()
 
-def build_spec(L, imchi, kappa):
+def build_spec(L, imchi, kappa, lnR=None):
+    lnR = float(os.environ.get("PML_LNR", math.log(1e-8))) if lnR is None else lnR
     h, npml, margin, d = 0.025, 20, 20, 8
     omega = 2 * math.pi
     x0 = npml + margin + d
     nx, ny = x0 + L + margin + npml, npml + margin + L + margin + npml
     y0 = npml + margin
     src = (x0 - d, y0 + L // 2)
-    prof = {k: profile(n, npml, h, omega, half) for k, n, half in
+    prof = {k: profile(n, npml, h, omega, half, lnR) for k, n, half in
             [("inv_s_x_int", nx, False), ("inv_s_x_half", nx, True), ("inv_s_y_int", ny, False), ("inv_s_y_half", ny, True)]}
     M = operator(prof["inv_s_x_int"], prof["inv_s_x_half"], prof["inv_s_y_int"], prof["inv_s_y_half"], 1 / h**2, omega**2)
     b = np.zeros(nx * ny, complex); s_flat = src[0] * ny + src[1]; b[s_flat] = 1j * omega / h**2
@@ -50,13 +52,13 @@ def build_spec(L, imchi, kappa):
     scale = 1.0 / np.max(np.abs(E[pix]))
     pvac = -0.5 * E[s_flat].real
     cx = lambda v: {"re": [float(x) for x in v.real], "im": [float(x) for x in v.imag]}
-    spec = {"format": "sparse-ldos-v1", "name": f"ldos-L{L}-imchi{imchi:g}-gcd",
+    spec = {"format": "sparse-ldos-v1", "name": f"ldos-L{L}-imchi{imchi:g}-gcd" + ("" if lnR == math.log(1e-8) else f"-lnR{lnR:g}"),
             "grid": {"nx": nx, "ny": ny, "inv_h2": 1 / h**2, "omega_sq": omega**2, **{k: cx(v) for k, v in prof.items()}},
             "design": {"x0": x0, "y0": y0, "lx": L, "ly": L}, "source": {"ix": src[0], "iy": src[1]},
             "chi": {"re": 5.0, "im": imchi}, "incident_field": cx(scale * E[pix]),
             "rho_vac": float(scale**2 * pvac), "normalization": {"w_re": 0.0, "w_im": 1.0, "kappa": kappa},
             "sense": {"scale": float(scale), "offset": 1}, "identity_direction_index": 2 * L * L + 1,
-            "provenance": "gcd/make_spec_and_y.py (builder G4/G5b convention, R = 1e-8 PML)"}
+            "provenance": "gcd/make_spec_and_y.py (builder G4/G5b convention, " + ("R = 1e-8 PML" if lnR == math.log(1e-8) else f"PML ln R = {lnR!r}") + ")"}
     return spec, scale, pvac, scale * E[pix]
 
 if __name__ == "__main__":
