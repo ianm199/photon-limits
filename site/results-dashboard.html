@@ -38,7 +38,8 @@
       <b data-draw="h7" data-source="headlines" data-field="value" data-where="id=H7">—</b> on a truncated model, against the published 8-shell bound of
       <b data-draw="h9" data-source="headlines" data-field="value" data-where="id=H9">—</b>. The best validated design reaches
       <b data-draw="h10" data-source="headlines" data-field="value" data-where="id=H10">—</b>. In 2D, the 10λ emitter bound of
-      <b data-draw="h1" data-source="headlines" data-field="value" data-where="id=H1">—</b> has two independent checkers.</p>
+      <b data-draw="h1" data-source="headlines" data-field="value" data-where="id=H1">—</b> has two independent checkers. At low loss, the certified 10λ bound of
+      <b data-draw="h11" data-source="headlines" data-field="value" data-where="id=H11">—</b> covers 2.78× Princeton's largest published case.</p>
   </header>
 
   <section class="card" id="headlines">
@@ -64,7 +65,7 @@
   <div class="grid">
     <section class="card" id="size">
       <h2>2D: size of certified emitter bounds</h2>
-      <p class="note">Each dot is one certified bound, by number of design pixels. The dashed line is the largest tight case Princeton published. The hollow dot is the tight 10λ run, pending its certificate.</p>
+      <p class="note">Each dot is one certified bound, by number of design pixels. The dashed line is the largest tight case Princeton published. The 10λ low-loss bound uses a PML graded to ln R −30, so it is a different discrete instance from the 3λ to 7λ low-loss rows.</p>
       <div class="chart" data-draw="sizechart" data-source="frontier princeton_max"></div>
     </section>
     <section class="card" id="cost">
@@ -100,7 +101,7 @@
   const fmtV = (v) => (v === '' || v == null) ? 'pending' : d3.format('.6~f')(Number(v));
   const rowById = (id) => { const h = dash.data('headlines'); return h.status === 'ok' ? h.data.find((r) => r.id === id) : null; };
 
-  for (const id of ['h1', 'h7', 'h9', 'h10']) {
+  for (const id of ['h1', 'h7', 'h9', 'h10', 'h11']) {
     dash.draw(id, (el) => { const r = rowById(id.toUpperCase()); el.textContent = r ? fmtV(r.value) : '—'; });
   }
 
@@ -208,7 +209,7 @@
     const F = dash.data('frontier'), P = dash.data('princeton_max');
     el.querySelectorAll('svg').forEach((s) => s.remove());
     if (F.status !== 'ok' || P.status !== 'ok') return;
-    const pts = F.data.filter((r) => family(r) && Number(r.unknowns) > 0).map((r) => ({r, f: family(r), n: Number(r.unknowns), pending: /uncertified/.test(r.kind)}));
+    const pts = F.data.filter((r) => family(r) && Number(r.unknowns) > 0 && !/uncertified/.test(r.kind)).map((r) => ({r, f: family(r), n: Number(r.unknowns), pending: /uncertified/.test(r.kind)}));
     const h = 300, {svg, w} = frame(el, h);
     const m = {t: 10, r: 16, b: 34, l: 10};
     const lab = Math.min(170, w * 0.42);
