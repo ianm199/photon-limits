@@ -36,10 +36,16 @@ done
 [[ ${#names[@]} -gt 0 ]] || die "usage: make_bundle.sh [--tar] (--all | NAME...)"
 
 cd "$root"
-certifier_commit=$(git log -1 --format=%H -- certifier/)
-certifier_clean=$([[ -z "$(git status --porcelain -- certifier/)" ]] && echo true || echo false)
-verify2_commit=$(git log -1 --format=%H -- verify2/)
-verify2_clean=$([[ -z "$(git status --porcelain -- verify2/)" ]] && echo true || echo false)
+# Away from a git checkout (on a pod), TOOLS_GIT gives "certifier_commit certifier_clean verify2_commit
+# verify2_clean" as recorded on the machine that holds the repository.
+if [[ -n "${TOOLS_GIT:-}" ]]; then
+  read -r certifier_commit certifier_clean verify2_commit verify2_clean <<< "$TOOLS_GIT"
+else
+  certifier_commit=$(git log -1 --format=%H -- certifier/)
+  certifier_clean=$([[ -z "$(git status --porcelain -- certifier/)" ]] && echo true || echo false)
+  verify2_commit=$(git log -1 --format=%H -- verify2/)
+  verify2_clean=$([[ -z "$(git status --porcelain -- verify2/)" ]] && echo true || echo false)
+fi
 
 # Writes bundles/dist/NAME.tar.zst: the bundle's tracked files plus its large
 # inputs under NAME/blobs/, so it unpacks into bundles/ ready for verify.sh.

@@ -105,6 +105,8 @@ Offset family, n = (40L)² pixels, `ipm/ldos_ipm_gpu.py`.
 | 3λ | 14,400 | H100 | 60 | 3.6 s per iteration | | 0.24 | | docs/gcd-fast.md |
 | 4λ, ε 1e-7 | 25,600 | p5.4xlarge | | 240 s | 58.9 GB | 0.60 | 27.614351 | runs/20261104T0345Z-H100-gcdfast-L4-e7-k600 |
 | 7λ, ε 1e-7, `--max-c 1500` | 78,961 | H100 | 61, then out of memory | 37 s per iteration | 70.7 GB held; a 15.8 GB request failed at 1,022 constraints | about 2.5 | 43.425381804 (checkpoint 58) | runs/20261105T0008Z-H100-gcdfast-L281-e7-c1500 |
+| 3λ / 4λ / 5λ / 6λ / 7λ, Im χ 1e-4, ε 0 (`--max-c` 1,500; 1,000 at 7λ) | 14,400 / 25,600 / 40,000 / 57,600 / 78,400 | H100 | 81 / 106 / 88 / 68 / 63, each stopped at its time limit | 610 / 1,525 / 2,128 / 2,496 / 3,704 s | 51 GB on the GPU at 7λ | 0.68 / 1.69 / 2.36 / 2.77 / 4.11 | 696.744 / 1170.016 / 1609.452 / 2023.514 / 2395.670 (one checker) | runs/20261108T1857Z-h100-gcdlow-L*, docs/gcd-calibration.md |
+| 10λ, Im χ 1e-4, ε 0 (`--max-c 600`) | 160,000 | H100 | 53 | 6,112 s | | 6.77 | refused: six negative eigenvalues on null(L) | runs/20261108T1857Z-h100-gcdlow-L10-k600 |
 | 10λ, ε 1e-7 | 160,000 | p5.4xlarge | 25 (410 constraints) | 2,076 s | 80.8 GB | 5.16 (2.30 at Runpod's price) | 56.403402889 (through the correction) | runs/20261104T0345Z-H100-gcdfast-L10-e7-k1000 |
 
 ### (d) The certifier (certifier/)
@@ -285,6 +287,7 @@ to the 2D 4λ dense instance (n = 25,600).
 | Out-of-core Schur (docs/ooc-schur.md) | 10λ completion | Passed: built and in use | completion/ooc_cholesky.py and `cipm.py --schur-ooc`: 23 of 23 checks, 7λ iterate-match to 8e-11 on an H200, 36 s factorization at 10λ against 35 s scaled from in core. Host memory grows as m² (105 GB, 398 GB, 1.65 TB), which is money |
 | fp64 precision at Im χ 1e-2 | None seen through 10λ | Money | ε 1e-10 costs about 0.006% at 7λ (the bound moves 2.7e7 per unit ε). Proof error 6–7e-13 at 7λ and 10λ. The 7λ ε 1e-10 dual needed a 1.4e-4 correction, which the certifier makes |
 | fp64 precision at Im χ 1e-4 | Between 7λ and 10λ, by model | Engineering, confidence 0.5 | The bound moves 7.6e10 per unit ε at 4λ. The proof floor grew 45× from 2λ (1.2e-13) to 4λ (5.4e-12), and the smallest certifiable ε at 4λ is about 1.5e-11. If tr X\* grows as L and the floor as N to N^2.8, the margin costs 0.3–2% at 7λ and 0.6–16% at 10λ (assuming the bound grows as L). The fix is a double-double y, a double-double Aᵀ(y) for the last steps, and a certifier that reads it. None is built (docs/precision-research.md). At 3λ and Im χ 1e-4 the dense IPM at ε 1.5e-8 certified 36,107 against a raw 423.6; ε 3e-12 certified 687.16. Low loss forces a tiny ε |
+| Low-loss fast GCD certification | 10λ: the certifier refuses at ε 0 and ε 1e-7. 3λ to 7λ certify at ε 0 | Engineering, confidence 0.5 | The proof error is not this wall. With double-double residuals it is 7e-14 to 5.5e-13 from 3λ to 7λ, growing about as N, and reaches the 3e-12 shift near 16λ on the fit. At 10λ F(y) has six negative eigenvalues on null(L) at every field and both ε, and the y_ν correction cannot reach them (docs/gcd-calibration.md, "10λ"). An ε that clears them, or a conversion against dolphindes' own operator, is untested. verify2 refuses every low-loss GCD dual, so these stay one-checker |
 | R growth in dense mode | Im χ 1e-4 | Engineering for dense mode only | Best proven R 1.3e9, 2e10, 1e11 at 0.5λ, 1λ, 2λ (docs/g6a-dense-certifier.md, E2). Sparse mode is R-free, because row ν is a constraint |
 | Low-rank solvers past 1λ | cuLoRADS, solver-rs | Engineering; not needed | cuLoRADS did not converge on the 1λ instance in 3 h. solver-rs's inner L-BFGS stalls past 0.5λ, and its 1,560 px run never certified. Both are archived (archive/README.md). The IPMs and fast GCD cover those sizes |
 | Low-loss IPM stops | Completion IPM at 4λ Im χ 1e-4 | Engineering for lower bounds | Runs stop on `schur_not_pd` with an infeasible primal. The duals still certify, so upper bounds are unaffected. No proved bracket exists at 4λ |
@@ -303,7 +306,8 @@ with existing flags at 237 s per iteration, matching the 265 s prediction, and s
 about $25. 14λ needs about 14–22 h and $110–175 on a B200. Its device state is the open question:
 it fits only if the 10λ live set is near the 48–54 GB estimate, and the 138 GB pool peak leaves
 that open. 20λ needs 220–300 GB of device state, and no code splits it across GPUs. At Im χ 1e-4
-the precision wall likely arrives first, between 7λ and 10λ.
+the precision wall likely arrives first, between 7λ and 10λ. For fast GCD the low-loss wall is
+also between 7λ and 10λ. It comes from an infeasible 10λ dual; the proof error stays far below the shift (section 3).
 
 **(b) Dense IPM: fails at 5λ.** It needs distributed dense algebra past one H200. The completion
 IPM replaces it at every size from 4λ up, so this wall costs the project nothing.
@@ -336,7 +340,9 @@ solver, a DDA builder, or the continuum proof. Confidence 0.15 that the unqualif
 Confidence 0.55 for the restricted 2D claim above. The falsifiers and the cheapest experiment are
 in "Verdict" at the top. A second cheap experiment is a 7λ Im χ 1e-4 completion run on an H100
 (about $6–8): if it certifies with under 1% margin cost, the low-loss wall moves out to 10λ or
-beyond.
+beyond. Fast GCD has since certified 7λ at Im χ 1e-4 with no ε for $4.11 (2395.670, one checker),
+and the certifier refuses its 10λ duals at ε 0 and ε 1e-7 (docs/gcd-calibration.md). So the
+low-loss wall for GCD sits between 7λ and 10λ, set by an infeasible 10λ dual.
 
 ## 5. What a budget buys
 

@@ -1,0 +1,1 @@
+{"predicted_s": 1950, "L": 10, "imchi": 1e-4, "time_limit_s": 1800, "args": "--ls fast --inner newton --batch 15 --batch-mode modes --max-c 600 --ckpt-s 600 --eps 1e-7 --init-d /workspace/runs/20261108T1857Z-h100-gcdlow-L10-k600/d_best.npy"}

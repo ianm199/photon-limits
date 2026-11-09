@@ -126,12 +126,18 @@ V2 `--residual dd` (`verify2/results/dd-bundles.jsonl`), or V2 SDPA mode.
 | Low loss 3λ, offset | 687.1631559922779 | CERTIFIED-1 | B:ldos-L3-imchi4-lowloss (dense) | `bundles/ldos-L3-imchi4-lowloss/verify.sh` (4 min, 7 GB) | 0.95 | As above |
 | Low loss 4λ, axis, ε 3e-11 | 1172.6881873190742 | CANDIDATE | `docs/week-results.md:247`. Branch build 4278f5f1, proof error 5.4e-12 (the sparse assembly floor). No bundle | none recorded | 0.85 | A merged-master rerun that differs |
 | Low loss 4λ, axis, ε 1e-10 | 1178.0370650768444 | SUPERSEDED | By 1172.6881873190742 | n/a | 0.9 | n/a |
+| Low loss 3λ, offset, fast GCD | 696.7444210499181 | CERTIFIED-1 | `runs/20261108T1857Z-h100-gcdlow-L3-k1500/certs/best-m1e-6/cert.json`, through the correction (+0.022). Weaker than the tight 687.1631559922779 on the same instance, so it is the GCD calibration point (+1.39%), not a best value. V2 `--residual dd` refuses it (residual bound 5.5e-8 against σ 9.3e-11). `docs/gcd-calibration.md`, "Low loss at Princeton's sizes and beyond" | `gcd/lowloss_seq.sh` on a GPU pod | 0.9 | An exact count finding a negative eigenvalue of F(y′) on null(L) |
+| Low loss 4λ, offset, fast GCD | 1170.0161578148466 | CERTIFIED-1 | `runs/20261108T1857Z-h100-gcdlow-L4-k1500/certs/best-m1e-6/cert.json`, through the correction (+0.063). The only certified 4λ low-loss bound on the offset family. Princeton's reading is 1,300 ± 40 | Same | 0.9 | Same |
+| Low loss 5λ, offset, fast GCD | 1609.451994898406 | CERTIFIED-1 | `runs/20261108T1857Z-h100-gcdlow-L5-k1500/certs/best-m1e-6/cert.json`, no correction (σ 1.3e-11, error bound 1.5e-13). V2 `--residual dd` refuses it (9.5e-7 against 7.3e-11) | Same | 0.9 | Same |
+| Low loss 6λ, offset, fast GCD | 2023.5137483872407 | CERTIFIED-1 | `runs/20261108T1857Z-h100-gcdlow-L6-k1500-chunk/certs/best-m1e-6/cert.json`, no correction (σ 6.0e-12, error bound 2.1e-13). Princeton's largest size; their reading is 2,140 ± 80 | Same | 0.9 | Same |
+| **Low loss 7λ, offset, fast GCD** | **2395.670155382079** | CERTIFIED-1 | B:ldos-L7-imchi4-gcd, recorded on the gcdlow pod on 2026-11-08 with the certifier only (no correction; σ 3.0e-12, error bound 5.5e-13, margin 5.4). V2 `--residual dd` refuses it (residual bound 1.3e-5 against σ 9.1e-12). 78,400 pixels, 1.36× Princeton's largest published case | `bundles/ldos-L7-imchi4-gcd/verify.sh` (about 2 min) | 0.9 | Same |
+| Low loss 10λ, offset, fast GCD at ε 0 and ε 1e-7 | none. GCD values 3376.615 (ε 0) and 3404.883 (ε 1e-7), uncertified | ESTIMATE | 14 refusals over six ε 0 fields and one ε 1e-7 field: 234,246 negative pivots at the smallest shift against a limit of 234,240, so F(y) has six negative eigenvalues on null(L) that the y_ν correction cannot reach. Assembly error 7.9e-14. `docs/gcd-calibration.md`, "10λ" | none | 0.9 | A certificate for any 10λ low-loss dual |
 | Design floors, Im χ 1e-2 | 1λ 3.5509, 2λ 10.503, 3λ 17.036. Verified lower bounds 3.5508835443, 10.502796339, 17.036266860. Headroom 7.30%, 20.86%, 21.48% | VALIDATED | `docs/design-floors.md:9-16`; `docs/design-lower-bounds.md:9-16`. Two scorers agree to 1e-13, and an interval proof encloses each value | `builder/design_floors.py` (see `docs/design-floors.md:97-104`) | 0.97 | A third solver disagreeing by more than 1e-6 on a saved mask |
 | Design floors, Im χ 1e-4 | 1λ 3.8333, 2λ 24.366, 3λ 74.956. Headroom 19.30%, 8.42×, 9.17× | VALIDATED | Same files | Same | 0.97 | Same. The 8 to 9× gap says nothing yet about ceiling looseness (confidence 0.5 that it is optimizer weakness) |
 | Fast GCD against tight | 4λ: +0.022% (27.607937). 7λ axis: GCD 0.79% above tight ε 1e-10. 10λ: only GCD certifies | ESTIMATE | `docs/week-results.md:239-241`; `docs/2d-10lambda-2026-11-07.md:244-249` | none | 0.7 | The ε 1e-8 tight 10λ rerun certifying |
 | Princeton Fig. 2a, Im χ 1e-4 | 0.5λ 1.66, 1λ 4.37, 2λ 235, 3λ 782, 4λ 1,300, 6λ 2,140 (largest, 57,600 unknowns) | ESTIMATE | `docs/g5b-princeton-reference.md:38-46`. Raster readings with ±1 to 6% error | none | 0.8 | A numeric table from the authors |
 | Princeton 1λ reading 4.37 | 4.37 | REFUTED | For our reconstruction: the relaxation optimum lies in [4.5729808, 4.5733051] (`docs/matched-1l-bracket.md:6`), and dolphindes gives 4.5955. Four explanations stay open (instance difference, figure reading, a tighter relaxation, a figure error) | `audit/dolphindes_pixel_dual.py` | 0.85 | A stated 1λ setting under which dolphindes gives 4.37 |
-| Size past the published frontier | 160,000 unknowns at Im χ 1e-2 against 57,600 at Im χ 1e-4 | ESTIMATE | `HANDOFF.md:309`: 2.78× the pixels at 100× the loss. At Im χ 1e-4 the largest certified here is 25,921 (CANDIDATE) | none | 0.9 | n/a |
+| Size past the published frontier | 160,000 unknowns at Im χ 1e-2 against 57,600 at Im χ 1e-4 | ESTIMATE | `HANDOFF.md:309`: 2.78× the pixels at 100× the loss. At Im χ 1e-4 the largest certified here is 78,400 (7λ offset fast GCD, CERTIFIED-1, 1.36× the published 57,600); 10λ does not certify | none | 0.9 | n/a |
 
 ### 2.2 2D mode converter
 
@@ -205,8 +211,8 @@ worst η_rad over f ± 1%, where f scales every length of the design and the dip
 | Quantity | Value | Status | Evidence | Reproduce | Conf | Falsifier |
 |---|---|---|---|---|---:|---|
 | certifier-underflow merged | 1a7fb5d9 (2026-11-08 03:22Z). Merged-master binary sha256 b8a0eae4… re-verifies all 22 bundles, exit 0 on each | CERTIFIED-1 | `runs/20261108T032451Z-x3d-bundle-gate/bundle-gate.txt`; 6fd85781; `docs/certifier-underflow.md:71-75` | `research/3d/bundle_gate.sh` | 0.97 | Any bundle failing on merged master |
-| Bundles with two checkers | 18 of 22: L0p5, L1, L1-princeton, L2, L2p5, L4, L5, L7 (3), L10 (3), L0p5-imchi4, and the 4 mode converters | CLAIM | `verify2/results/sparse_gate.jsonl`, `dd-bundles.jsonl`; `bundles/README.md:82-105` | `verify2/env.sh python3 verify2/recheck.py CERT.json` | 0.95 | Any V2 refusal on its bundle |
-| Bundles with one checker | 4 of 22: L3, L2-imchi4, L3-imchi4 (dense mode, V2 has none) and L6p5 (no V2 run) | CERTIFIED-1 | `bundles/README.md:82-105` | `bundles/<name>/verify.sh` | 0.95 | A V2 run promoting L6p5 |
+| Bundles with two checkers | 18 of 23: L0p5, L1, L1-princeton, L2, L2p5, L4, L5, L7 (3), L10 (3), L0p5-imchi4, and the 4 mode converters | CLAIM | `verify2/results/sparse_gate.jsonl`, `dd-bundles.jsonl`; `bundles/README.md:82-105` | `verify2/env.sh python3 verify2/recheck.py CERT.json` | 0.95 | Any V2 refusal on its bundle |
+| Bundles with one checker | 5 of 23: L3, L2-imchi4, L3-imchi4 (dense mode, V2 has none), L6p5 (no V2 run) and L7-imchi4-gcd (V2 `--residual dd` refuses it) | CERTIFIED-1 | `bundles/README.md:82-105` | `bundles/<name>/verify.sh` | 0.95 | A V2 run promoting L6p5 |
 | verify2 `--residual dd` | Certifies 56.40340288924479 (σ 1.89e-9, error 9.81e-11, margin 19.3). Written without reading `certifier/src` | CLAIM | d7e4e7d6; `runs/20261108T130111Z-x3d-v2dd-L10`; 15 unit tests pass (`verify2/results/dd-tests.txt`) | `bash research/3d/v2dd_gate.sh` | 0.95 | An exact count finding a negative eigenvalue |
 | verify2 legacy residual at 10λ ε 1e-7 | Refused: error bound 5.8e-9 against shift 1.9e-9, 996 s | SUPERSEDED | By `--residual dd`. The inertia count passed (234,240 negative eigenvalues, the allowed number) | n/a | 0.95 | n/a |
 | 10λ ε 3e-4 margin under V2 legacy | margin 8 (shift 6.0e-8, error bound 7.4e-9) | CANDIDATE | `bundles/README.md:146-149`. A `--residual dd` run on this bundle has not been made | `verify2/env.sh python3 verify2/sparse_ldos.py --spec S.json --y Y --residual dd` | 0.7 | The dd run certifying with a wider margin |
@@ -298,7 +304,7 @@ CSVs in `docs/register-data/`. Every row cites its source in the last column.
 
 | File | Rows | Columns |
 |---|---:|---|
-| `2d-size-frontier.csv` | 42 | series, instance, size_lambda, unknowns, im_chi, value, kind, method, status, note, source. Ours against Princeton's Fig. 2a readings and the Stanford mode converter. |
+| `2d-size-frontier.csv` | 48 | series, instance, size_lambda, unknowns, im_chi, value, kind, method, status, note, source. Ours against Princeton's Fig. 2a readings and the Stanford mode converter. |
 | `3d-ladders.csv` | 35 | ladder, layout, optimizer, l_max, source_l_max, cells, value, status, passes_E34, passes_interface, note, source. |
 | `cost-per-run.csv` | 30 | run_id, problem, size, unknowns_or_model, method, hardware, iterations, seconds, usd, usd_basis, outcome, source. `usd_basis` says whether the dollar figure is stated, taken from the ledger or computed from seconds and an hourly price. |
 | `3d-bound-vs-design.csv` | 14 | pair_id, instance, bound and design labels, values and statuses, the E34 and interface flags of the bound, and `bound_over_design_computed`. The ratio is arithmetic on the two cited values. |
@@ -319,6 +325,11 @@ Cautions for plotting:
   (σ 3.4e-12 against a residual bound of 5.6e-11). A dual with a larger smallest eigenvalue on
   null(L), or a sharper verify2 residual, would make it a CLAIM and a headline.
 - The 10λ sparse bundles have no `verify2-dd` bundle check (13 minutes at 64 GiB each, on a pod).
+- The low-loss fast-GCD rows (3λ to 7λ) have one checker. verify2's double-double residual bound sits
+  600× (3λ) to 1.4e6× (7λ) above σ, with factor growth 7e7 to 3e8. A sharper verify2 residual would
+  make the 7λ bundle a CLAIM.
+- 10λ at Im χ 1e-4 does not certify: six negative eigenvalues of F(y) on null(L) that y_ν cannot
+  reach, at ε 0 and ε 1e-7. A negative-shift count that sizes them decides the next ε.
 - The capped and 24-band layouts need their 32 to 128-cell and l_max 48 rungs rerun with interface
   cuts.
 - Branch `certifier-exact-check` (c2534f2e) needs a review and a merge decision.

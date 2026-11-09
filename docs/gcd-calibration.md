@@ -220,3 +220,128 @@ the right inertia at their original shifts. With double-double residuals the err
 3e-14, a margin of 2,400× to 34,000×. So the low-loss wall for GCD was the certifier. What remains is
 GCD's convergence at low loss: these runs stopped at 54–84 iterations and sit 9.7% (2λ) and 12.0%
 (3λ) above the tight bounds 205.116295 and 687.163156.
+
+## Low loss at Princeton's sizes and beyond (2026-11-08)
+
+Fast GCD (gcd/fast.py on one H100, no ε shift) certifies the Im χ 1e-4 LDOS bound at 3λ to 7λ.
+Each run took 10 to 62 minutes and cost $0.68 to $4.11. At 3λ the certificate is 696.744, 1.39%
+above the tight 687.163. Stock GCD on Nov 3 sat 12% above. At 4λ to 6λ the certificates sit 5% to 10%
+below Princeton's Fig. 2a readings. 7λ, at 78,400 pixels, is 1.36× Princeton's largest published
+case. 10λ does not certify at ε 0 or ε 1e-7, and the proof error is not what stops it (see "10λ").
+
+Every value below comes from `certify sparse-ldos` built on the pod from certifier d5b92407, which
+contains merged master 1a7fb5d9 (source sha256 82cb6753…, the same as the merged-master bundles).
+The instances are the `offset` family (40L × 40L pixels). The 4λ tight value 1172.688 is on the
+`axis` family (161 × 161 pixels), so it does not rank against these.
+
+| L | Pixels | Cap k | GCD iterations | Wall | $ | Certified | σ | Error bound | σ / error | Correction | Princeton Fig. 2a | Tight |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|
+| 3λ | 14,400 | 1,500 | 81 | 610 s | 0.68 | 696.7444210499181 | 9.4e-14 | 7.0e-14 | 1.35 | yes, +0.022 | 782 ± 15 | 687.163 (ours +1.39%) |
+| 4λ | 25,600 | 1,500 | 106 | 1,525 s | 1.69 | 1170.0161578148466 | 1.9e-13 | 1.6e-13 | 1.21 | yes, +0.063 | 1,300 ± 40 | none on this family |
+| 5λ | 40,000 | 1,500 | 88 | 2,128 s | 2.36 | 1609.451994898406 | 1.3e-11 | 1.5e-13 | 89 | no | 1,720 ± 60 | none |
+| 6λ | 57,600 | 1,500 | 68 | 2,496 s | 2.77 | 2023.5137483872407 | 6.0e-12 | 2.1e-13 | 29 | no | 2,140 ± 80 | none |
+| 7λ | 78,400 | 1,000 | 63 | 3,704 s | 4.11 | 2395.670155382079 | 3.0e-12 | 5.5e-13 | 5.4 | no | none | none |
+| 10λ, ε 0 | 160,000 | 600 | 53 | 6,112 s | 6.77 | refused (GCD value 3376.615) | | | | 16 steps, no proof | none | none |
+| 10λ, ε 1e-7, warm | 160,000 | 600 | 14 | 1,315 s, stopped | 1.46 | refused (GCD value 3404.883) | | | | 16 steps, no proof | none | none |
+
+- **Settings.** `--gpu --ls fast --inner newton --batch 15 --batch-mode modes`, ε 0, a wall-time
+  limit per run, checkpoints every 150 to 1,200 s. Wall is the solve's wall time, setup included.
+  Dollars are wall time at $3.99/hr. Each dual was converted with gcd/make_spec_and_y.py at κ 1e11
+  and y_m margin 1e-6, then again at 1e-4. The table shows the lower certificate. σ and the
+  error bound belong to the proven shift.
+- **The runs did not converge.** Every run stopped at its time limit with the value still falling.
+  The last 10 iterations lowered it 0.39% at 6λ and 0.30% at 7λ. The 3λ run reached +1.39% over the tight bound in
+  10 minutes. Longer runs would tighten every row, most at 6λ and 7λ.
+- **Princeton's readings sit above ours at every size.** The gaps are −10.9%, −10.0%, −6.4% and
+  −5.4% at 3λ to 6λ. Our tight bounds at 2λ and 3λ also sit 13% and 12% below the readings. So
+  most of the gap is between the two instances, as at 1λ (`docs/results-register.md`, H3). It
+  does not mean our GCD is tighter than theirs.
+- **3λ and 4λ certify through the correction; 5λ to 7λ do not need it.** At 3λ and 4λ the raw duals
+  have one negative pivot above the limit at the smallest shift (41,601 against 41,600 at 3λ).
+  The correction raises y_ν by t = 2.2e-13 relative, which costs 0.022 at 3λ and 0.063 at 4λ, or
+  3e-5 and 5e-5 of the bound. The 5λ to 7λ duals prove directly. The y_m margin 1e-4 changes σ
+  very little, because σ is set by the shift grid, and it costs 1e-4 of the bound.
+- **6λ first ran out of GPU memory.** The penalty-vector Hessian in gcd/fast_gpu.py formed one
+  n × (k · m) block, with m the number of penalty vectors. At 6λ, k = 937 and m about 17, that block
+  needed 15 GB on top of 72 GB, and the run died at iteration 56 after 1,915 s ($2.12). The same
+  failure stopped the 7λ k = 1,500 run of Nov 5 at 1,022 constraints. fast_gpu.py now sends the
+  penalty vectors through in groups under `GCD_PEN_CHUNK_GB` (2 GB). The arithmetic is unchanged:
+  the rerun matches the failed run to 10 digits at iteration 1 and drifts 0.05% by iteration 6, the
+  same drift two stock runs show against each other.
+
+### The proof error grows with size
+
+The error bound has two terms. The assembly error stays at 2.6e-14 to 5.8e-14 from 3λ to 7λ. The
+double-double residual of the shifted factorization grows from 4.3e-14 (3λ) to 1.1e-13 (4λ),
+8.7e-14 (5λ), 1.7e-13 (6λ) and 5.1e-13 (7λ). A least-squares fit of the error bound of each size's
+best certificate gives
+
+    error bound ≈ 5.5e-13 × (N / 78,400)^1.03.
+
+The prediction before 7λ, from 3λ to 6λ, was 2.5e-13; 7λ came in at 5.5e-13. The fit predicted
+8.1e-13 at 10λ, and the 10λ checkpoints measured 7.9e-14 of assembly error with no residual,
+because no shift passed the count.
+
+σ is the other side. It is the largest shift on the certifier's grid at which the inertia count
+still passes, so it measures how close the dual sits to the PSD wall. For the final duals it fell
+from 1.3e-11 (5λ) to 6.0e-12 (6λ) and 3.0e-12 (7λ), and σ / error fell from 89 to 29 to 5.4.
+
+**Where the error reaches σ.** If σ stays at 3e-12, the fit reaches it at about 400,000 pixels,
+about 16λ. If σ keeps halving per λ as from 5λ to 7λ, the two meet near 9λ, and from there the
+correction carries the proof: at 3λ and 4λ it cost 3e-5 to 5e-5 of the bound for t three to four
+times the error bound. Confidence 0.4 in the 16λ figure, because σ depends on where each run
+stops. Falsifier: a converged 7λ or 8λ dual with σ / error below 1 that the correction cannot fix.
+
+### 10λ
+
+Every 10λ dual is refused the same way, and the proof error is not the reason. The ε 0 run reached a
+GCD value of 3376.615 in 53 iterations. Its checkpoints at iterations 17, 28, 36 and 46, its final
+field and its best field were each tried at y_m margin 1e-6 and 1e-4. All 12 attempts ended with "no
+shift proved F(y′) positive definite on null(L) after 16 corrections", in about 350 s each.
+
+- **What fails.** At the smallest grid shift (3.65e-16) the double-double count has 234,246
+  negative pivots. The limit is 234,240, the rows of L. So F(y) has six negative eigenvalues on
+  null(L). The 3λ and 4λ duals had one extra pivot, and a y_ν raise of about 2e-13 fixed it. At
+  10λ the 16 correction steps raise y_ν by up to about 2e10 times its value without a proof.
+- **The count does not move with the dual.** It is 234,246 at all six fields, at both margins, and
+  at ε 1e-7. The ε 1e-7 run started from the ε 0 best field, so GCD kept A(d) − 1e-7 I positive
+  definite. It reached 3404.883 (+0.84%) in 14 iterations, and its iteration-9 checkpoint was
+  refused with the same count. I stopped it there.
+- **The proof error stayed small.** The assembly error was 7.9e-14. No residual was computed,
+  because no shift passed the count. The fit put the full error at 8.1e-13. Both sit far below the
+  3.0e-12 shift that proved 7λ.
+- **My prediction was wrong.** Before 10λ I gave 0.5 to a raw failure that the correction would then
+  fix for under 0.1%. The correction could not fix it.
+- **Mechanism, not tested.** Hypothesis (confidence 0.5): the six negative directions do not run
+  through s, so the y_ν raise cannot reach them. They would then come from the gap between
+  dolphindes' instance, which GCD keeps feasible, and the certifier's spec. The tight 10λ IPM dual
+  at Im χ 1e-2 failed the same way with one such eigenvalue (docs/2d-10lambda-2026-11-07.md, "The
+  tight 10λ dual does not certify"). Falsifier: a binary64 count at negative shifts that puts the
+  six eigenvalues below −1e-7 of the scale, which a larger ε would then clear. A second falsifier:
+  the same y proved positive definite against dolphindes' own operator.
+
+**The wall.** The first size that does not certify is 10λ (160,000 pixels). Its wall is the
+dual's feasibility on the certifier's instance. The proof error does not set it: through 7λ the
+error grows about as N, and on the fit it reaches the 3e-12 shift near 16λ. No ε that clears the
+10λ obstruction is known; 1e-7 does not, and at stock-GCD rates (+58% to +90% for ε 1e-5 at 2λ
+and 3λ) ε 1e-6 would cost about 6% to 9%.
+
+### Files
+
+- gcd/lowloss_seq.sh, gcd/lowloss_job.sh and gcd/lowloss_cert.sh run the queue on the pod and
+  certify each checkpoint and the final and best fields. gcd/gpu_setup.sh now also builds the
+  certifier on the pod.
+- Runs: runs/20261108T1857Z-h100-gcdlow-* (L6-k1500-oom is the run that ran out of memory).
+  Certificates are in each run's certs/ and certs.jsonl. Predictions written before each run:
+  runs/20261108T1857Z-h100-gcdlow-plan/predictions.jsonl.
+- Bundle: bundles/ldos-L7-imchi4-gcd, built and recorded on the pod (certify check only, 121 s;
+  see the next item). Its spec and y are blobs in bundles/dist/blobs.
+- **verify2 refuses every low-loss GCD dual it was given.** `verify2/sparse_ldos.py --residual dd
+  --delay-tol 1e-8` bounds the residual at 5.5e-8 against σ 9.3e-11 at 3λ, 9.5e-7 against
+  7.3e-11 at 5λ, and 1.3e-5 against 9.1e-12 at 7λ. Its factor growth is 7e7 to 3e8. With its
+  default `--delay-tol 1e-5` it moved 4,081 nodes of the 7λ factor to the end and did not finish in
+  40 minutes. These rows stay CERTIFIED-1.
+- Spend: $22.77 of the $45 budget. One Runpod H100 SXM (slot gcdlow, $3.99/hr), 5.69 h from
+  18:49Z to 00:30Z, ledger line 2026-11-09T00:30Z. The solves above took $21.96 of it, including
+  $2.12 for the 6λ run that ran out of memory. Setup, certificates, verify2 and the bundle took the
+  rest. The pod is down.

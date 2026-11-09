@@ -5,7 +5,7 @@ A(d) is Hermitian; its CSC arrays read as CSR describe conj(A), so cuDSS gets th
 CPU Problem and the conjugated values. Two solver objects hold the two cached factorizations that
 dolphindes keeps (the line search point and the point it came from).
 """
-import time
+import os, time
 from collections import OrderedDict
 import numpy as np, scipy.sparse as sp, scipy.sparse.linalg as spla
 import cupy as cp, cupyx.scipy.sparse as cps
@@ -14,6 +14,7 @@ import nvmath.bindings.cudss as cu
 import fast
 from fast import timed
 
+PEN_CHUNK_BYTES = float(os.environ.get("GCD_PEN_CHUNK_GB", "2")) * 2**30
 
 def dev_sparse(M):
     M = sp.csr_array(M)
@@ -195,14 +196,20 @@ class GpuDual(fast.Dual):
                     yp, up = pb.A2 @ W, pb.A1H @ W
                     grad = grad - cp.real(cp.einsum("jm,jk,jm->k", cp.conj(up), P, yp))
             if get_hess:
-                with timed("hess"):
-                    Fv = pb.allA(P, W).transpose(0, 2, 1).reshape(pb.n, -1)
-                Zv = self.solve(f, Fv)
-                with timed("hess"):
-                    k = P.shape[1]
-                    for jm in range(W.shape[1]):
-                        sl = slice(jm * k, (jm + 1) * k)
-                        hess = hess + 2 * cp.real(Fv[:, sl].conj().T @ Zv[:, sl])
+                # Penalty vectors go through in groups whose n x (k * group) block stays under
+                # PEN_CHUNK_BYTES, so device memory does not grow with the number of penalty vectors.
+                k = P.shape[1]
+                g = max(1, int(PEN_CHUNK_BYTES // (16 * pb.n * k)))
+                for j0 in range(0, W.shape[1], g):
+                    Wj = W[:, j0:j0 + g]
+                    with timed("hess"):
+                        Fv = pb.allA(P, Wj).transpose(0, 2, 1).reshape(pb.n, -1)
+                    Zv = self.solve(f, Fv)
+                    with timed("hess"):
+                        for jm in range(Wj.shape[1]):
+                            sl = slice(jm * k, (jm + 1) * k)
+                            hess = hess + 2 * cp.real(Fv[:, sl].conj().T @ Zv[:, sl])
+                    del Fv, Zv
         return (val, None if grad is None else cp.asnumpy(grad), None if hess is None else cp.asnumpy(hess), x)
 
     def min_eig(self, lags):

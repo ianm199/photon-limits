@@ -1,0 +1,2 @@
+L7-k1000 7 1e-4 4300 4200 --ls fast --inner newton --batch 15 --batch-mode modes --max-c 1000 --ckpt-s 900
+L10-k600 10 1e-4 7400 7200 --ls fast --inner newton --batch 15 --batch-mode modes --max-c 600 --ckpt-s 1200

@@ -1,0 +1,1 @@
+L10-k600-eps1e-7-warm 10 1e-4 1950 1800 --ls fast --inner newton --batch 15 --batch-mode modes --max-c 600 --ckpt-s 600 --eps 1e-7 --init-d /workspace/runs/20261108T1857Z-h100-gcdlow-L10-k600/d_best.npy

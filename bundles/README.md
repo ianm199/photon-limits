@@ -103,6 +103,7 @@ the desktop with 16 threads.
 | ldos-L0p5-imchi4-lowloss | 1.653 | 1.6530915137294482 | SDPA: same | SDPA 58 MB | 4 s |
 | ldos-L2-imchi4-lowloss | 205.1 | 205.11629476243178 (dense) | | G 655 MB | 47 s |
 | ldos-L3-imchi4-lowloss | 687.2 | 687.1631559922779 (dense) | | G 3.3 GB | 4 min, 7 GB |
+| ldos-L7-imchi4-gcd | 2395.67 | 2395.670155382079 | dd: refused, residual bound 1.3e-5 against σ 9.1e-12 (`--delay-tol 1e-8`) | spec 3.4 MB, y 1.3 MB | 2 min on 6 pod threads |
 | modeconv-60x96 | 0.9786 | 0.97864405155110013 | SDPA: same | SDPA 45 MB | 3 s |
 | modeconv-60x96-phase | 0.9771 | 0.97706772598900505 | SDPA: same | SDPA 68 MB | 4 s |
 | modeconv-60x96-published-code | 0.979 | 0.97903894795094782 (corrected) | SDPA: 0.9790383848265026 (corrected) | SDPA 45 MB | 4 s |

@@ -1,0 +1,3 @@
+L6-k1500-chunk 6 1e-4 2440 2400 --ls fast --inner newton --batch 15 --batch-mode modes --max-c 1500 --ckpt-s 600
+L7-k1000 7 1e-4 3650 3600 --ls fast --inner newton --batch 15 --batch-mode modes --max-c 1000 --ckpt-s 900
+L10-k600 10 1e-4 6100 6000 --ls fast --inner newton --batch 15 --batch-mode modes --max-c 600 --ckpt-s 1200

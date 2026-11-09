@@ -29,6 +29,7 @@ The defaults (`--ls stock --inner alt`, no `--batch`) follow stock dolphindes ar
 | cert_local.sh, calib_cert.sh | Certify on the desktop or on a pod |
 | py.sh | Desktop Python with CHOLMOD (env/.pylib) and dolphindes |
 | gpu_setup.sh, gpu_seq.sh, fast_job.sh, pod_setup.sh | Pod setup and job runners |
+| lowloss_seq.sh, lowloss_job.sh, lowloss_cert.sh | GPU job queue that certifies every checkpoint, the final and the best field beside the solve (docs/gcd-calibration.md, low loss) |
 | gcd_run.py, calib_*.py, calib_*.sh, variants.py, chain_job.sh, batch-f.sh, jobs-*.txt, launch.sh, restart_eps.sh, kill_run.sh, recert.sh, cert_loop.sh | Stock-GCD calibration runs (reference for docs/gcd-calibration.md) |
 | cudss_*.py, factor_bench.py, test_gaainv.py | Probes behind docs/gcd-fast.md "Pitfalls" |
 

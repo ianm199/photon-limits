@@ -152,6 +152,11 @@
      "source_cert": "runs/20261102T064721Z-g6e.xlarge-g1-modeconv-120x192-solver-rs-gpu-f64/certificate_y24_sf.json",
      "files": {"sdpa": "instances/g1-modeconv-120x192.dat-s", "meta": "instances/g1-modeconv-120x192.json", "y": "runs/20261102T064721Z-g6e.xlarge-g1-modeconv-120x192-solver-rs-gpu-f64/y24_sf.npy"},
      "checks": [{"id": "certify", "tool": "certify", "args": ["--sdpa", "{sdpa}", "--meta", "{meta}", "--y", "{y}"]},
-                {"id": "verify2", "tool": "verify2", "args": ["--sdpa", "{sdpa}", "--meta", "{meta}", "--y", "{y}"]}]}
+                {"id": "verify2", "tool": "verify2", "args": ["--sdpa", "{sdpa}", "--meta", "{meta}", "--y", "{y}"]}]},
+    {"name": "ldos-L7-imchi4-gcd", "shown": "2395.67", "where": "docs/gcd-calibration.md, \"Low loss at Princeton's sizes and beyond (2026-11-08)\"",
+     "claim": "LDOS emitter, 7λ (78,400 pixels, offset), Im χ 1e-4: fast-GCD multipliers converted to a field-form dual, no ε shift, no correction. verify2 --residual dd refuses it (residual bound 1.3e-5 against σ 9.1e-12), so the certifier is the only check",
+     "source_cert": "runs/20261108T1857Z-h100-gcdlow-L7-k1000/certs/best-m1e-6/cert.json",
+     "files": {"spec": "runs/20261108T1857Z-h100-gcdlow-L7-k1000/certs/best-m1e-6/regen/spec.json", "y": "runs/20261108T1857Z-h100-gcdlow-L7-k1000/certs/best-m1e-6/y.npy"},
+     "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]}]}
   ]
 }

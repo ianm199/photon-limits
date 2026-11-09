@@ -1,0 +1,4 @@
+L3-k1500 3 1e-4 660 600 --ls fast --inner newton --batch 15 --batch-mode modes --max-c 1500 --ckpt-s 150
+L4-k1500 4 1e-4 1530 1500 --ls fast --inner newton --batch 15 --batch-mode modes --max-c 1500 --ckpt-s 300
+L5-k1500 5 1e-4 2130 2100 --ls fast --inner newton --batch 15 --batch-mode modes --max-c 1500 --ckpt-s 420
+L6-k1500 6 1e-4 3060 3000 --ls fast --inner newton --batch 15 --batch-mode modes --max-c 1500 --ckpt-s 600
