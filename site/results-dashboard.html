@@ -65,7 +65,7 @@
   <div class="grid">
     <section class="card" id="size">
       <h2>2D: size of certified emitter bounds</h2>
-      <p class="note">Each dot is one certified bound, by number of design pixels. The dashed line is the largest tight case Princeton published. The 10λ low-loss bound uses a PML graded to ln R −30, so it is a different discrete instance from the 3λ to 7λ low-loss rows.</p>
+      <p class="note">Each dot is one certified bound, by number of design pixels. The dashed line is the largest tight case Princeton published. The low-loss fast-GCD dots use a PML graded to ln R −30; the earlier R = 1e-8 rows sit within 0.2% of them and are left off.</p>
       <div class="chart" data-draw="sizechart" data-source="frontier princeton_max"></div>
     </section>
     <section class="card" id="cost">
@@ -209,7 +209,7 @@
     const F = dash.data('frontier'), P = dash.data('princeton_max');
     el.querySelectorAll('svg').forEach((s) => s.remove());
     if (F.status !== 'ok' || P.status !== 'ok') return;
-    const pts = F.data.filter((r) => family(r) && Number(r.unknowns) > 0 && !/uncertified/.test(r.kind)).map((r) => ({r, f: family(r), n: Number(r.unknowns), pending: /uncertified/.test(r.kind)}));
+    const pts = F.data.filter((r) => family(r) && Number(r.unknowns) > 0 && !/uncertified/.test(r.kind) && !/R = 1e-8/.test(r.instance)).map((r) => ({r, f: family(r), n: Number(r.unknowns), pending: /uncertified/.test(r.kind)}));
     const h = 300, {svg, w} = frame(el, h);
     const m = {t: 10, r: 16, b: 34, l: 10};
     const lab = Math.min(170, w * 0.42);
