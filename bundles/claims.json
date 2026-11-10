@@ -192,6 +192,12 @@
      "claim": "LDOS emitter, 7λ (78,400 pixels, offset), Im χ 1e-4, PML graded to ln R = -30: fast-GCD multipliers from a run on the spec's own operator (gcd/fast.py --operator spec), converted at y_m margin 1e-4, no ε shift, no correction. Certifier only",
      "source_cert": "runs/20261109T1245Z-h100-gcdlow-L7-lnR30-k1000/certs/best-m1e-4/cert.json",
      "files": {"spec": "runs/20261109T1245Z-h100-gcdlow-L7-lnR30-k1000/certs/best-m1e-4/regen/spec.json", "y": "runs/20261109T1245Z-h100-gcdlow-L7-lnR30-k1000/certs/best-m1e-4/regen/y.npy"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]}]}
+     "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]}]},
+    {"name": "ldos-L2-imchi4-completion", "shown": "205.1", "where": "docs/pod-queue-2026-11-10.md: 2λ low loss in field form, two checkers",
+     "claim": "LDOS emitter, 2λ (6,400 pixels, offset), Im χ 1e-4: completion interior-point dual at ε 1e-12, field form",
+     "source_cert": "runs/20261103T2120Z-c8a.8xlarge-completion-ll2full/cert-y.json",
+     "files": {"spec": "instances/field/field-L2-imchi4.sparse-spec.json", "y": "runs/20261103T2120Z-c8a.8xlarge-completion-ll2full/y.npy"},
+     "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]},
+                {"id": "verify2-dd", "tool": "verify2-sparse", "args": ["--spec", "{spec}", "--y", "{y}", "--residual", "dd"]}]}
   ]
 }

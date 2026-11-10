@@ -1,0 +1,94 @@
+{
+  "format": "photonics-bounds-bundle-v1",
+  "name": "ldos-L2-imchi4-completion",
+  "claim": {
+    "text": "LDOS emitter, 2λ (6,400 pixels, offset), Im χ 1e-4: completion interior-point dual at ε 1e-12, field form",
+    "shown": "205.1",
+    "where": "docs/pod-queue-2026-11-10.md: 2λ low loss in field form, two checkers"
+  },
+  "source_certificates": [
+    {
+      "path": "runs/20261103T2120Z-c8a.8xlarge-completion-ll2full/cert-y.json",
+      "copy": "source/runs_20261103T2120Z-c8a.8xlarge-completion-ll2full_cert-y.json",
+      "status": "certified",
+      "certified_physical_bound": 205.11629420071129,
+      "certifier_source_sha256": "5ef669548e1d32260310962b0537f56e026ec05991ed2d9f4f1eed649b92950d"
+    }
+  ],
+  "files": [
+    {
+      "role": "spec",
+      "name": "spec.json",
+      "sha256": "5fba2fe3aac41f5617887255d73b31849fa6154b1d142c9e04c471bcdc9e1646",
+      "bytes": 282418,
+      "location": "bundle",
+      "origin": "instances/field/field-L2-imchi4.sparse-spec.json"
+    },
+    {
+      "role": "y",
+      "name": "y.npy",
+      "sha256": "c03c72e3a561a69b856f03cb10515c6a45764b87b2966ad113859f3352488255",
+      "bytes": 102536,
+      "location": "bundle",
+      "origin": "runs/20261103T2120Z-c8a.8xlarge-completion-ll2full/y.npy"
+    }
+  ],
+  "checks": [
+    {
+      "id": "certify",
+      "tool": "certify",
+      "args": [
+        "sparse-ldos",
+        "--spec",
+        "{spec}",
+        "--y",
+        "{y}"
+      ],
+      "expect": {
+        "status": "certified",
+        "certified_physical_bound": 205.11629420071129,
+        "certified_objective": 222.96676569583298,
+        "correction_applied": false
+      },
+      "exit_code": 0,
+      "wall_s": 8,
+      "tool_source_sha256": "c4ee1d2bb1bc9c11715ea3f642e872e949b7c378239cc4fc11b4e71ea1b83584"
+    },
+    {
+      "id": "verify2-dd",
+      "tool": "verify2-sparse",
+      "args": [
+        "--spec",
+        "{spec}",
+        "--y",
+        "{y}",
+        "--residual",
+        "dd"
+      ],
+      "expect": {
+        "status": "certified",
+        "certified_physical_bound": 205.11629420071128,
+        "certified_objective": 222.96676569583298,
+        "correction_applied": false
+      },
+      "exit_code": 0,
+      "wall_s": 91
+    }
+  ],
+  "tools": {
+    "certifier": {
+      "git_commit": "fe90b8c26230542cc49c2ea5b19c9de52b2b683b",
+      "tree_clean": true,
+      "command": "certifier/bin/certify"
+    },
+    "verify2": {
+      "git_commit": "d7e4e7d605857fef883ac3c1cdedd69f06ea02ad",
+      "tree_clean": true,
+      "command": "verify2/env.sh python3 verify2/verify2.py",
+      "sparse_command": "verify2/env.sh python3 verify2/sparse_ldos.py"
+    }
+  },
+  "created": "2026-11-10T14:27:59Z",
+  "host": "desktop",
+  "source_matches": true
+}
