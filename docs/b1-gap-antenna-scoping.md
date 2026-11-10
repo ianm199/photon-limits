@@ -368,6 +368,5 @@ The certifier is CPU code, and it took 4 minutes here.
 
 Ledger lines in `ledger.jsonl`. No Runpod use. The h = 8 nm pod was shut down over SSH,
 because the AWS SSO session had expired. It terminates on shutdown, and SSH was refused right
-after. The ledger line bills to that shutdown time. Its key pair and security group are still
-to be deleted: rerun `BOUNDS_POD_SLOT=b1 pod/bounds_pod.sh down` after an AWS login. The rerun
-does not write a second ledger line.
+after. The ledger line bills to that shutdown time. A later `down` run, after an AWS login,
+deleted the key pair and security group and wrote no second ledger line.
