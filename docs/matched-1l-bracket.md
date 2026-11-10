@@ -23,7 +23,8 @@ explanations remain, and this work does not decide between them:
 
 - **Instance difference.** The paper's figure script is not public. Our instance follows the
   paper's text and dolphindes' notebook settings: 40 cells per wavelength, χ = 5 + 1e-4 i, the
-  source 0.2λ (8 cells) from the design's left edge on row Ny // 2 (the offset family), and
+  source 8 cells (0.2λ) from the centre of the nearest design pixel, which is 7.5 cells
+  (0.1875λ) from the design's left edge, on row Ny // 2 (the offset family), and
   0.5λ of vacuum margin and PML. `builder/check_agree.py` ties our builder's instance to the
   dolphindes-convention spec to 6e-15 at 1λ. A different source distance, pixel count or PML
   would move the value.

@@ -3,8 +3,9 @@
 Each proven ceiling now has a floor under it: the best real binary design
 found, a high-index material (index about 2.45, χ = 5 + i Im χ) or vacuum in
 every pixel. The true optimum lies between the floor and the ceiling. Setup: arXiv 2504.10469 LDOS
-problem, λ/40 grid, 40L × 40L pixels, dipole 8 cells from the left side of
-the design, geometry and normalization of `builder/ldos.py`.
+problem, λ/40 grid, 40L × 40L pixels, dipole 8 cells from the centre of the nearest
+design pixel (7.5 cells, 0.1875λ, from the design's left edge), geometry and
+normalization of `builder/ldos.py`.
 
 | Size | Im χ | Best binary η (floor) | Proven ceiling | Floor / ceiling | Designs scored |
 |---|---|---:|---:|---:|---:|

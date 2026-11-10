@@ -241,6 +241,11 @@ in the figure, not in our instance.** Confidence 0.85. Falsifier: a stated
 1λ setting (L, d, χ, grid, normalization) under which dolphindes gives about
 4.37. None of the conventions we could check moves the value that far.
 
+Correction, 2026-11-10: "the mismatch is in the figure, not in our instance" is withdrawn.
+An upper bound cannot rule out a smaller upper bound on a different instance, and the
+source distance is ambiguous by half a cell, which is worth about 7% here. See the
+correction under "Follow-up 2".
+
 - **Their setup matches ours.** The paper (main text, Fig. 2 caption and
   methods) states a 2D TM point source, d = 0.2λ from an L × L region, χ =
   5 + 1e-4 i, λ/40, and η = LDOS over vacuum LDOS. The dolphindes notebooks
@@ -312,6 +317,17 @@ pixel short, fits both. The page's claim stands. The 1λ
 point is not a valid ceiling for the setup the paper states. Confidence 0.9.
 Falsifier: a released script or data file for Fig. 2a that produces 4.37
 under the stated setup.
+
+**Correction, 2026-11-10: the 0.9 is too strong.** What is established is narrower: on
+our reconstruction of the setup, 4.37 is below the relaxation optimum, which lies in
+[4.5729808, 4.5733051] (docs/matched-1l-bracket.md). The paper does not define d. Our
+instance puts the source 8 cells from the nearest pixel centre, which is 7.5 cells
+(0.1875λ) from the design's edge. The table below shows one cell of distance moving the
+optimum about 15%, so half a cell is worth about 7%, the size of the gap. The paper's
+Fig. 5 also gives 864 to 1,052 at 4λ where Fig. 2a gives about 1,300, so its figures do
+not share one setting. An instance difference is the leading explanation (0.5); a figure
+or convergence issue on their side is at 0.3. Only the authors' script decides it
+(docs/review-2026-11-10-publication-assessment.md, section 3.4).
 
 - **The figure predates dolphindes' GCD.** arXiv lists one version of the
   paper, submitted 14 Apr 2025. On that date, github.com/physical-design-bounds/dolphindes

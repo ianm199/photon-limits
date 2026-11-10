@@ -20,9 +20,15 @@ Pod spend: $19.10 across three AWS pods in slot `b1` (Spend, at the end).
    past what the dense route has run.
 4. **Certified ceiling on a region that contains the 708 device: 3,736.14.** At h = 8 nm the
    mirror-symmetric region holds Mignuzzi's perforated disk, slit included (section 6). Its
-   per-component ceiling certifies at **3,736.14** on all eight blocks. Mignuzzi's 708 sits at 19%
-   of it. So this ceiling leaves room for designs about 5× better than 708. It holds in our discrete
-   model at 8 nm voxels; whether it transfers to Mignuzzi's FDTD grid is open.
+   per-component ceiling certifies at **3,736.14** on all eight blocks. Mignuzzi's 708 is 19%
+   of that number, but the two values come from different models: 708 from their FDTD mesh, the
+   ceiling from our 8 nm voxel grid. So the ratio is not yet a statement about headroom
+   (review of 2026-11-10, `docs/review-2026-11-10-publication-assessment.md`, section 3.7).
+   Three things are missing:
+   - a voxel version of their device scored on our grid;
+   - the ceiling refined in h at a fixed emitter-to-material distance (each grid so far uses
+     its own smallest keep-out, so h and the keep-out change together);
+   - a measure of how loose the per-component relaxation is at χ = 9.
    - The best design scored on this grid so far is the plain split disk with an 8 nm slit:
      162.19.
    - Earlier ceilings on coarser grids, which do not contain the device, are below. On a model
@@ -219,7 +225,7 @@ different physics. Only the fine model's numbers belong in a comparison.
 
 | Published | Value | Placement |
 |---|---:|---|
-| Mignuzzi perforated disk (computed) | 708 | **19% of the certified 3,736.14** on the h = 8 nm symmetric region, which contains it (section 6). Coarser grids cannot contain it: its material is 4 nm from the dipole |
+| Mignuzzi perforated disk (computed) | 708 | 19% of the certified 3,736.14 on the h = 8 nm symmetric region, whose outline contains it (section 6). The two numbers come from different grids, so the ratio is not a headroom figure yet (answer 4). Coarser grids cannot contain the device: its material is 4 nm from the dipole |
 | Mignuzzi iterated design (computed) | ~800 | Region not stated; same gap problem |
 | Vidal fluorescence (measured) | 63–93× | Brightness, not LDOS. An LDOS ceiling bounds it only through a factor of at most 1.77 |
 
