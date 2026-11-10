@@ -1,0 +1,67 @@
+{
+ "n": 50,
+ "N": 49,
+ "supernodes": 3,
+ "nnz_lower_Eprime": 394,
+ "nnz_full_Eprime": 759,
+ "per_row": 13.6,
+ "max_clique": 26,
+ "symbolic_s": 0.01,
+ "argv": [
+  "--inst",
+  "runs/20261110T142342Z-desktop-grid-pilot/inst/pilot-L7x1-imchi4.json",
+  "--eps",
+  "1e-10",
+  "--x0",
+  "1000",
+  "--s0",
+  "1000",
+  "--out",
+  "runs/20261110T142342Z-desktop-grid-pilot/pilot-L7x1-imchi4"
+ ],
+ "source_row": "axis",
+ "mirror_mode": true,
+ "mirror": {
+  "blocks": [
+   {
+    "n": 29,
+    "N": 28,
+    "supernodes": 3,
+    "nnz_lower_Eprime": 394,
+    "nnz_full_Eprime": 759,
+    "per_row": 13.6,
+    "max_clique": 26
+   },
+   {
+    "n": 21,
+    "N": 28,
+    "supernodes": 3,
+    "nnz_lower_Eprime": 215,
+    "nnz_full_Eprime": 409,
+    "per_row": 10.2,
+    "max_clique": 19
+   }
+  ],
+  "asym_U": 2.464880792088589e-10,
+  "asym_r": 3.25655409568493e-10
+ },
+ "iters": 28,
+ "wall_s": 0.1,
+ "final": {
+  "it": 27,
+  "pobj": 0.0788065620006644,
+  "dobj": 0.07880656204970292,
+  "pinf": 1.3102120408463231e-12,
+  "dinf": 1.7985367270312452e-14,
+  "gap": 4.236175473765957e-11,
+  "mu": 9.801122518183535e-13,
+  "wall": 0.13,
+  "stop": "converged"
+ },
+ "eta_dual_raw": 1.0721439920250255,
+ "eta_best_raw": 1.0721439920250255,
+ "best_it": 27,
+ "eta_primal": 1.072143946581665,
+ "y_sha256": "de2590a586e0a4a7770fabaa3bd599b7952c9b17a104461923e761e0c823213e",
+ "done": true
+}

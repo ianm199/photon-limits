@@ -108,6 +108,13 @@ and `mirror_symmetric` in their JSON, and `completion/cipm.py` turns mirror mode
 on exactly for `axis` instances (`--mirror` / `--no-mirror` override; `--mirror`
 on an `offset` instance stops).
 
+**Grid refinement.** `ldos_field.py --refine K` (odd K) builds the same physical
+instance on a grid K times finer: K = 3 gives λ/120. The design side, the distance
+from the source to the design's edge (7.5 cells at λ/40, 0.1875λ), the source's
+height, the margin and the PML thickness keep their values in wavelengths. The
+design pixels refine with the grid. The instance JSON records the full geometry,
+and `ldos_field_spec.py` reads it. Instances are named `field-L<base cells>x<K>-…`.
+
 | Form | Command | Read by |
 |---|---|---|
 | Dense G | `pod/py.sh builder/ldos_g.py --L-cells 40 --imchi 1e-2 --out instances/dense --name ldos-L1 --kappa-for 1e-2` | |

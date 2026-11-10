@@ -1,0 +1,10 @@
+pilot-L7x1 done in 4 s: {"status":"certified","bound":1.0721942410799422,"corr":false} iters 27 fullfill 1.0564769700040781
+pilot-L7x3 done in 49 s: {"status":"certified","bound":1.0682111253488101,"corr":false} iters 33 fullfill 1.0517327181542482
+pilot-L13x1 done in 4 s: {"status":"certified","bound":1.2806083762172589,"corr":false} iters 33 fullfill 0.7915076649380943
+pilot-L13x3 done in 76 s: {"status":"certified","bound":1.2806461555896016,"corr":false} iters 42 fullfill 0.7811639852340149
+exit 0
+pilot-L7x1-imchi4 done in 7 s: {"status":"certified","bound":1.0721439920250258,"corr":false} iters 28 fullfill 1.056603745592838
+pilot-L7x3-imchi4 done in 20 s: {"status":"certified","bound":1.0681500488010843,"corr":false} iters 33 fullfill 1.0518394324495488
+pilot-L13x1-imchi4 done in 4 s: {"status":"certified","bound":1.2813637586196543,"corr":false} iters 32 fullfill 0.7908122676132004
+pilot-L13x3-imchi4 done in 63 s: {"status":"certified","bound":1.2814035386567287,"corr":false} iters 42 fullfill 0.7803993631330853
+exit 0

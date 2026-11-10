@@ -76,6 +76,29 @@ def add_size_args(ap):
                          "axis: odd cell count, source on the axis, mirror-symmetric instance")
 
 
+def refined(geom, k):
+    """The same physical instance on a grid k times finer, for odd k.
+
+    Every length keeps its value in wavelengths: the design side, the distance from the
+    source to the design's edge ((d_cells - 1/2) h), the source's height on the design's
+    side, the margin and the PML thickness. An odd k keeps the source on a grid node.
+    """
+    if k == 1:
+        return geom
+    if k < 1 or k % 2 == 0:
+        raise SystemExit(f"--refine {k}: the factor must be odd, so that the source stays on a node")
+    if geom.src_row_offset != 0:
+        raise SystemExit("--refine needs a base geometry with src_row_offset 0")
+    return LdosGeometry(
+        L_cells=geom.L_cells * k,
+        d_cells=geom.d_cells * k - (k - 1) // 2,
+        res=geom.res * k,
+        margin_cells=geom.margin_cells * k,
+        pml_cells=geom.pml_cells * k,
+        src_row_offset=0 if geom.source_row == "axis" else (k - 1) // 2,
+    )
+
+
 def cells_from_args(a, res=40):
     """The design side in cells from add_size_args' arguments."""
     if a.L_cells is not None:

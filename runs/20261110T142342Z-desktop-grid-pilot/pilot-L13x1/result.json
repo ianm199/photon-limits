@@ -1,0 +1,67 @@
+{
+ "n": 170,
+ "N": 169,
+ "supernodes": 6,
+ "nnz_lower_Eprime": 2804,
+ "nnz_full_Eprime": 5516,
+ "per_row": 30.5,
+ "max_clique": 66,
+ "symbolic_s": 0.01,
+ "argv": [
+  "--inst",
+  "runs/20261110T142342Z-desktop-grid-pilot/inst/pilot-L13x1.json",
+  "--eps",
+  "1e-10",
+  "--x0",
+  "1000",
+  "--s0",
+  "1000",
+  "--out",
+  "runs/20261110T142342Z-desktop-grid-pilot/pilot-L13x1"
+ ],
+ "source_row": "axis",
+ "mirror_mode": true,
+ "mirror": {
+  "blocks": [
+   {
+    "n": 92,
+    "N": 91,
+    "supernodes": 6,
+    "nnz_lower_Eprime": 2804,
+    "nnz_full_Eprime": 5516,
+    "per_row": 30.5,
+    "max_clique": 66
+   },
+   {
+    "n": 78,
+    "N": 91,
+    "supernodes": 5,
+    "nnz_lower_Eprime": 2088,
+    "nnz_full_Eprime": 4098,
+    "per_row": 26.8,
+    "max_clique": 52
+   }
+  ],
+  "asym_U": 2.4914854239443695e-10,
+  "asym_r": 2.6559559891289875e-10
+ },
+ "iters": 33,
+ "wall_s": 0.4,
+ "final": {
+  "it": 32,
+  "pobj": 0.30652307233801396,
+  "dobj": 0.3065230724979087,
+  "pinf": 2.8451757432485387e-12,
+  "dinf": 3.067900819855912e-14,
+  "gap": 9.912597020712587e-11,
+  "mu": 9.407541181474482e-13,
+  "wall": 0.44,
+  "stop": "converged"
+ },
+ "eta_dual_raw": 1.2806083762172589,
+ "eta_best_raw": 1.2806083762172589,
+ "best_it": 32,
+ "eta_primal": 1.2806083104360857,
+ "y_sha256": "63f9545a322249f477ded226c6cd86e627c3cc2d1e2c71959fb1b505b72ead97",
+ "done": true
+}

@@ -24,7 +24,7 @@ r_D E_i + r_s = 0 against the dense instance files, and copies the dense
 spec's normalization and sense so that y is interchangeable.
 
 Usage: pod/py.sh builder/ldos_field.py --L-cells 20 --imchi 1e-2 --out DIR
-       [--name NAME] [--dense-spec ipm/specs/ldos-L0p5-imchi2.json]
+       [--name NAME] [--dense-spec ipm/specs/ldos-L0p5-imchi2.json] [--refine 3]
 """
 
 from __future__ import annotations
@@ -39,6 +39,7 @@ for _var in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ[_var] = "1"
 
 import argparse
+import dataclasses
 import hashlib
 import json
 import math
@@ -203,7 +204,8 @@ def write(inst, out, name, chi, spec=None, check=None, geom=None):
         pixel_constraint="conj(u_j . w') (v_j . w') = 0, Re and Im parts, v_j = u_j / chi - e_j",
         objective="eta = 1 + scale * Re(conj(s) * (-1/2) r . w') / rho_vac",
         layout=inst["layout"],
-        **({} if geom is None else dict(source_row=geom.source_row, mirror_symmetric=geom.mirror_symmetric)),
+        **({} if geom is None else dict(source_row=geom.source_row, mirror_symmetric=geom.mirror_symmetric,
+                                        geometry=dataclasses.asdict(geom))),
         build=inst["info"],
         files=files,
     )
@@ -229,8 +231,11 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--name")
     ap.add_argument("--dense-spec", help="dense-ldos-v1 spec (ipm/specs) to check against and copy normalization from")
+    ap.add_argument("--refine", type=int, default=1,
+                    help="odd factor: build the same physical instance on a grid this many times finer")
     a = ap.parse_args()
-    geom = ldos.LdosGeometry(L_cells=ldos.cells_from_args(a))
+    base = ldos.LdosGeometry(L_cells=ldos.cells_from_args(a))
+    geom = ldos.refined(base, a.refine)
     chi = complex(5.0, a.imchi)
     inst = build(geom)
     spec = check = None
@@ -239,7 +244,8 @@ def main():
         assert spec["n_px"] == inst["U"].shape[0]
         assert abs(spec["chi"]["im"] - a.imchi) < 1e-15 * max(1, a.imchi)
         check = check_dense(inst, spec)
-    name = a.name or f"field-L{geom.L_cells}-imchi{-int(round(math.log10(a.imchi)))}"
+    size = f"L{base.L_cells}" + (f"x{a.refine}" if a.refine > 1 else "")
+    name = a.name or f"field-{size}-imchi{-int(round(math.log10(a.imchi)))}"
     meta = write(inst, a.out, name, chi, spec, check, geom)
     print(json.dumps(dict(name=name, build=meta["build"], dense_check=check)))
 

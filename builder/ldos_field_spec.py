@@ -38,7 +38,7 @@ def main():
     a = ap.parse_args()
     meta = json.load(open(a.inst))
     Lc = meta["L_cells"]
-    geom = ldos.LdosGeometry(L_cells=Lc)
+    geom = ldos.LdosGeometry(**meta["geometry"]) if "geometry" in meta else ldos.LdosGeometry(L_cells=Lc)
     nx, ny, src, design = grid_layout(geom)
     assert [nx, ny] == [meta["layout"]["nx"], meta["layout"]["ny"]] and list(src) == meta["layout"]["src"]
     h, p = geom.h, geom.pml_cells

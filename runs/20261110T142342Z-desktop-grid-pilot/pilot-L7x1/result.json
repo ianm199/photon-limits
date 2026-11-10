@@ -1,0 +1,67 @@
+{
+ "n": 50,
+ "N": 49,
+ "supernodes": 3,
+ "nnz_lower_Eprime": 394,
+ "nnz_full_Eprime": 759,
+ "per_row": 13.6,
+ "max_clique": 26,
+ "symbolic_s": 0.01,
+ "argv": [
+  "--inst",
+  "runs/20261110T142342Z-desktop-grid-pilot/inst/pilot-L7x1.json",
+  "--eps",
+  "1e-10",
+  "--x0",
+  "1000",
+  "--s0",
+  "1000",
+  "--out",
+  "runs/20261110T142342Z-desktop-grid-pilot/pilot-L7x1"
+ ],
+ "source_row": "axis",
+ "mirror_mode": true,
+ "mirror": {
+  "blocks": [
+   {
+    "n": 29,
+    "N": 28,
+    "supernodes": 3,
+    "nnz_lower_Eprime": 394,
+    "nnz_full_Eprime": 759,
+    "per_row": 13.6,
+    "max_clique": 26
+   },
+   {
+    "n": 21,
+    "N": 28,
+    "supernodes": 3,
+    "nnz_lower_Eprime": 215,
+    "nnz_full_Eprime": 409,
+    "per_row": 10.2,
+    "max_clique": 19
+   }
+  ],
+  "asym_U": 2.464880792088589e-10,
+  "asym_r": 3.25655409568493e-10
+ },
+ "iters": 27,
+ "wall_s": 0.1,
+ "final": {
+  "it": 26,
+  "pobj": 0.07886145159737695,
+  "dobj": 0.07886145165524129,
+  "pinf": 1.3419961910042232e-12,
+  "dinf": 2.2954754383318648e-14,
+  "gap": 4.998116402320473e-11,
+  "mu": 1.1575490440279304e-12,
+  "wall": 0.12,
+  "stop": "converged"
+ },
+ "eta_dual_raw": 1.072194241079942,
+ "eta_best_raw": 1.072194241079942,
+ "best_it": 26,
+ "eta_primal": 1.0721941957849803,
+ "y_sha256": "46938523a59604d0dbd4744afa39493510bbef0e99a0688c0ee37dc8f4725606",
+ "done": true
+}

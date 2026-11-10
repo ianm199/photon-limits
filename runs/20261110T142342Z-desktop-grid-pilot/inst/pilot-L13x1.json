@@ -1,0 +1,94 @@
+{
+ "format": "ldos-design-field-v1",
+ "name": "pilot-L13x1",
+ "N": 169,
+ "L_cells": 13,
+ "chi": {
+  "re": 5.0,
+  "im": 0.01
+ },
+ "rho_vac": 0.6602476709106366,
+ "scale": 0.9154559685524924,
+ "coordinates": "w' = (E_D (pixel order k = i * L_cells + j), s); P = U w'",
+ "pixel_constraint": "conj(u_j . w') (v_j . w') = 0, Re and Im parts, v_j = u_j / chi - e_j",
+ "objective": "eta = 1 + scale * Re(conj(s) * (-1/2) r . w') / rho_vac",
+ "layout": {
+  "nx": 101,
+  "ny": 93,
+  "src": [
+   40,
+   46
+  ],
+  "design_first_cell": [
+   48,
+   40
+  ]
+ },
+ "source_row": "axis",
+ "mirror_symmetric": true,
+ "geometry": {
+  "L_cells": 13,
+  "d_cells": 8,
+  "res": 40,
+  "margin_cells": 20,
+  "pml_cells": 20,
+  "src_row_offset": 0
+ },
+ "build": {
+  "N": 169,
+  "n_q": 48,
+  "grid_cells": 9393,
+  "background_cells": 9224,
+  "nnz_U": 3001,
+  "seconds": 0.06
+ },
+ "files": {
+  "U_rowptr": {
+   "file": "pilot-L13x1.U_rowptr.bin",
+   "dtype": "<i8",
+   "len": 170,
+   "sha256": "db6209d135eaf56ee5343c777577a92a8f77b52e2c1d82410fdb988f164fb429"
+  },
+  "U_col": {
+   "file": "pilot-L13x1.U_col.bin",
+   "dtype": "<i8",
+   "len": 3001,
+   "sha256": "da7f286d0fd5826da945d3afc2304bbe959874c86c8466853f8ad03caccc9cd7"
+  },
+  "U_val": {
+   "file": "pilot-L13x1.U_val.bin",
+   "dtype": "<c16",
+   "len": 3001,
+   "sha256": "59f2158438062aca17170ccb16681ac12e0dd5294cbe3a52d41abb6dc104ba7b"
+  },
+  "r_idx": {
+   "file": "pilot-L13x1.r_idx.bin",
+   "dtype": "<i8",
+   "len": 49,
+   "sha256": "148d28ae25439ecc9c351065cad041262ac84e76ba990506f1b5863d05c917ee"
+  },
+  "r_val": {
+   "file": "pilot-L13x1.r_val.bin",
+   "dtype": "<c16",
+   "len": 49,
+   "sha256": "01cba70d3dc0cd5416a30d919a8275b6a5fa05df541cd560623de143e1df2008"
+  },
+  "xy": {
+   "file": "pilot-L13x1.xy.bin",
+   "dtype": "<i8",
+   "len": 338,
+   "sha256": "7f7b80b5f7a9edccbe4108ec3cabaa97311ed36f10ec7347731852324d8f0a08"
+  }
+ },
+ "sense": {
+  "scale": 0.9154559685524924,
+  "offset": 1.0
+ },
+ "normalization": {
+  "theta": 0.0,
+  "w_re": 0.0,
+  "w_im": 1.0,
+  "kappa": 1100.0,
+  "note": "placeholder: no dense spec, so y is not tied to a certifiable instance"
+ }
+}

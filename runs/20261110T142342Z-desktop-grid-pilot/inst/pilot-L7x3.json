@@ -1,0 +1,94 @@
+{
+ "format": "ldos-design-field-v1",
+ "name": "pilot-L7x3",
+ "N": 441,
+ "L_cells": 21,
+ "chi": {
+  "re": 5.0,
+  "im": 0.01
+ },
+ "rho_vac": 0.6355079891063399,
+ "scale": 0.8993756701918476,
+ "coordinates": "w' = (E_D (pixel order k = i * L_cells + j), s); P = U w'",
+ "pixel_constraint": "conj(u_j . w') (v_j . w') = 0, Re and Im parts, v_j = u_j / chi - e_j",
+ "objective": "eta = 1 + scale * Re(conj(s) * (-1/2) r . w') / rho_vac",
+ "layout": {
+  "nx": 284,
+  "ny": 261,
+  "src": [
+   120,
+   130
+  ],
+  "design_first_cell": [
+   143,
+   120
+  ]
+ },
+ "source_row": "axis",
+ "mirror_symmetric": true,
+ "geometry": {
+  "L_cells": 21,
+  "d_cells": 23,
+  "res": 120,
+  "margin_cells": 60,
+  "pml_cells": 60,
+  "src_row_offset": 0
+ },
+ "build": {
+  "N": 441,
+  "n_q": 80,
+  "grid_cells": 74124,
+  "background_cells": 73683,
+  "nnz_U": 8361,
+  "seconds": 1.08
+ },
+ "files": {
+  "U_rowptr": {
+   "file": "pilot-L7x3.U_rowptr.bin",
+   "dtype": "<i8",
+   "len": 442,
+   "sha256": "f1315efed25e24e7e8bb1012db677a00c4d24435718c40a76ccd112b502fd3d6"
+  },
+  "U_col": {
+   "file": "pilot-L7x3.U_col.bin",
+   "dtype": "<i8",
+   "len": 8361,
+   "sha256": "92b6ea9a801d11129b14d582d8755a08531515f33b0e7f39d3eadf2e7966aaed"
+  },
+  "U_val": {
+   "file": "pilot-L7x3.U_val.bin",
+   "dtype": "<c16",
+   "len": 8361,
+   "sha256": "787728b534861e011e3ef31ecec233d05f61408887d430e4facd5480d48ef1c9"
+  },
+  "r_idx": {
+   "file": "pilot-L7x3.r_idx.bin",
+   "dtype": "<i8",
+   "len": 81,
+   "sha256": "f73278f27c733f914666e12e17405756ba8714ebc1c3bc3cc6036e3ca7fa8c77"
+  },
+  "r_val": {
+   "file": "pilot-L7x3.r_val.bin",
+   "dtype": "<c16",
+   "len": 81,
+   "sha256": "6d6317ea68b96c3b8e0b521203fdffcfceed9e8351dadb0197a73aa1986c475a"
+  },
+  "xy": {
+   "file": "pilot-L7x3.xy.bin",
+   "dtype": "<i8",
+   "len": 882,
+   "sha256": "785e41530b9e8cb9bfa673e6c557b2ff126c995ae24add287e940ec3e663f9f4"
+  }
+ },
+ "sense": {
+  "scale": 0.8993756701918476,
+  "offset": 1.0
+ },
+ "normalization": {
+  "theta": 0.0,
+  "w_re": 0.0,
+  "w_im": 1.0,
+  "kappa": 1100.0,
+  "note": "placeholder: no dense spec, so y is not tied to a certifiable instance"
+ }
+}
