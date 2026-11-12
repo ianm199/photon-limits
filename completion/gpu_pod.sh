@@ -19,7 +19,7 @@ PY=/workspace/venv/bin/python
 
 case "${1:-}" in
   setup)
-    files=("$HERE/cipm.py" "$HERE/chordal.py" "$HERE/devops.py" "$HERE/amap.py" "$HERE/worker.py" "$HERE/field.py" "$HERE/mirror.py")
+    files=("$HERE/cipm.py" "$HERE/chordal.py" "$HERE/devops.py" "$HERE/amap.py" "$HERE/worker.py" "$HERE/field.py" "$HERE/mirror.py" "$BOUNDS/ipm/ldos_ipm.py")
     for name in ${2:?}; do files+=("$BOUNDS/instances/field/$name".json "$BOUNDS/instances/field/$name".*.bin); done
     "$POD" ssh 'S=$([ "$(id -u)" = 0 ] || echo sudo); $S mkdir -p /workspace && $S chown "$(id -un)" /workspace && mkdir -p /workspace/in /workspace/runs /workspace/q'
     "$POD" push "${files[@]}"

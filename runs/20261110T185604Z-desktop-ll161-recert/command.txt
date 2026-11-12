@@ -1,0 +1,1 @@
+certifier/bin/certify sparse-ldos --spec instances/field/field-sym-L161-imchi4.sparse-spec.json --y runs/20261105T0148Z-H100-completion-ll161m-eps3e-11/y.npy --threads 8

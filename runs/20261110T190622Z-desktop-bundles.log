@@ -1,0 +1,71 @@
+== ldos-L0p5-axis-imchi2-grid120
+bundle ldos-L0p5-axis-imchi2-grid120: LDOS emitter, 0.5λ mirror-symmetric instance refined three times at fixed physical geometry, field-sym-L21x3 (3,969 pixels, λ/120), Im χ 1e-2: completion interior-point dual at ε 1e-10 (one H100), field form, no correction. The λ/40 value of the same physical instance is 1.6830279. Certifier only
+  ok  spec  87ced39ded307a617892392664ff06503d4aac9bd7bab9c63545d3b13bdcade9  spec.json
+  ok  y  d010ec51ba10836bbf2239915cb5d34b88c2419d4e1c76614a2d28e901cd5a66  y.npy
+  run certify: certify sparse-ldos --spec spec.json --y y.npy
+  recorded certify in 37 s: {"status":"certified","certified_physical_bound":1.6765963282644077,"certified_objective":0.7522955769658623,"correction_applied":false}
+RECORDED ldos-L0p5-axis-imchi2-grid120
+  source certificate 1.6765963282644077, now 1.6765963282644077 (same: true)
+  tarball ./bundles/dist/ldos-L0p5-axis-imchi2-grid120.tar.zst (112614 bytes, sha256 989f40e32a0af74edcf707de16eb14a3ee1f9d2c5487db34cc73d3230d48914e)
+BUNDLE ldos-L0p5-axis-imchi2-grid120 exit 0 37s
+== ldos-L2-axis-imchi2-completion
+bundle ldos-L2-axis-imchi2-completion: LDOS emitter, 2λ mirror-symmetric instance field-sym-L81 (6,561 pixels), Im χ 1e-2: completion interior-point dual at ε 1e-8 (one H100), field form, no correction. Certifier only
+  ok  spec  b326ad8e1497b3ca402a7a66da8c36e7b0c01910d727f455335a30faab6dc86b  spec.json
+  ok  y  a3cf5e6b69cf19cec7e0371db30a2603f4d89b5e75b3173d2fee9928cf4e99c0  y.npy
+  run certify: certify sparse-ldos --spec spec.json --y y.npy
+  recorded certify in 7 s: {"status":"certified","certified_physical_bound":12.898994809767102,"certified_objective":12.997884431436742,"correction_applied":false}
+RECORDED ldos-L2-axis-imchi2-completion
+  source certificate 12.898994809767102, now 12.898994809767102 (same: true)
+  tarball ./bundles/dist/ldos-L2-axis-imchi2-completion.tar.zst (173863 bytes, sha256 923bbb57448bc2281f05052a77f8f41c1aeb549004a80c395981320dc553ca16)
+BUNDLE ldos-L2-axis-imchi2-completion exit 0 7s
+== ldos-L3-axis-imchi2-completion
+bundle ldos-L3-axis-imchi2-completion: LDOS emitter, 3λ mirror-symmetric instance field-sym-L121 (14,641 pixels), Im χ 1e-2: completion interior-point dual at ε 1e-10 (one H100), field form, no correction. Certifier only
+  ok  spec  c2f60cd4641f119838e77da9ee5b0bce8d4685dd6770988edc96efbb47265a2d  spec.json
+  ok  y  5d90c1f9125e9306fe00fb49504e913dbe7e474edc193c328308b58e008f7f23  y.npy
+  run certify: certify sparse-ldos --spec spec.json --y y.npy
+  recorded certify in 14 s: {"status":"certified","certified_physical_bound":20.760357154631798,"certified_objective":21.585257767286909,"correction_applied":false}
+RECORDED ldos-L3-axis-imchi2-completion
+  source certificate 20.760357154631798, now 20.760357154631798 (same: true)
+  tarball ./bundles/dist/ldos-L3-axis-imchi2-completion.tar.zst (368975 bytes, sha256 983de7341b50fc7db7a17836d738d3535d9ff749ee3caaaf29b6658698f5316d)
+BUNDLE ldos-L3-axis-imchi2-completion exit 0 14s
+== ldos-L1-axis-imchi2-grid120
+bundle ldos-L1-axis-imchi2-grid120: LDOS emitter, 1λ mirror-symmetric instance refined three times at fixed physical geometry, field-sym-L41x3 (15,129 pixels, λ/120), Im χ 1e-2: completion interior-point dual at ε 1e-10 (one H100), field form, no correction. The λ/40 value of the same physical instance is 4.2121300. Certifier only
+  ok  spec  167626c51feb969bed206508be6b573d5e3023712a5884a5a35dcf12f9ae0663  spec.json
+  ok  y  714bd31d5ba8657fc4af2b2b00669ab93f2327077dca588babcf3f077c068979  y.npy
+  run certify: certify sparse-ldos --spec spec.json --y y.npy
+  recorded certify in 73 s: {"status":"certified","certified_physical_bound":4.1350716314575485,"certified_objective":3.4858310378798763,"correction_applied":false}
+RECORDED ldos-L1-axis-imchi2-grid120
+  source certificate 4.1350716314575485, now 4.1350716314575485 (same: true)
+  tarball ./bundles/dist/ldos-L1-axis-imchi2-grid120.tar.zst (392249 bytes, sha256 3b57587010c38c2f52a279578e6b22c9e6d185bb80aab1e40c1cee644b952ba2)
+BUNDLE ldos-L1-axis-imchi2-grid120 exit 0 74s
+== ldos-L5-axis-imchi2-completion
+bundle ldos-L5-axis-imchi2-completion: LDOS emitter, 5λ mirror-symmetric instance field-sym-L201 (40,401 pixels), Im χ 1e-2: completion interior-point dual at ε 1e-9 (one H100), field form, no correction. Certifier only
+  ok  spec  3ee1e609211b59a68f0927a851d9b0aa4e0fe1fb1de9a41ebc993e9f09497826  spec.json
+  ok  y  24525d18b5c4cfdbecb79d8ea50c5e98dab58f0047af0253897a8355d25ec9c6  y.npy
+  run certify: certify sparse-ldos --spec 3ee1e609211b59a68f0927a851d9b0aa4e0fe1fb1de9a41ebc993e9f09497826.json --y y.npy
+  recorded certify in 47 s: {"status":"certified","certified_physical_bound":33.264270372326941,"certified_objective":35.243932147938552,"correction_applied":false}
+RECORDED ldos-L5-axis-imchi2-completion
+  source certificate 33.264270372326941, now 33.264270372326941 (same: true)
+  tarball ./bundles/dist/ldos-L5-axis-imchi2-completion.tar.zst (1013412 bytes, sha256 266052eb80578472f2e7d3eeaabe903441f9bbcc4044660cc4f908e7431fb507)
+BUNDLE ldos-L5-axis-imchi2-completion exit 0 47s
+== ldos-L6-axis-imchi2-completion
+bundle ldos-L6-axis-imchi2-completion: LDOS emitter, 6λ mirror-symmetric instance field-sym-L241 (58,081 pixels), Im χ 1e-2: completion interior-point dual at ε 1e-9 (one H100), field form, no correction. Certifier only
+  ok  spec  12d008d1528d7284d728ccf84d983620649ea0f43d0bf606e3451537fd86cf59  spec.json
+  ok  y  91e313d808c61b7740d3a4e0d158fe400f1af1be4d58c0dffee72e47c717ab55  y.npy
+  run certify: certify sparse-ldos --spec 12d008d1528d7284d728ccf84d983620649ea0f43d0bf606e3451537fd86cf59.json --y y.npy
+  recorded certify in 88 s: {"status":"certified","certified_physical_bound":38.42894492992978,"certified_objective":40.88557517530564,"correction_applied":false}
+RECORDED ldos-L6-axis-imchi2-completion
+  source certificate 38.42894492992978, now 38.42894492992978 (same: true)
+  tarball ./bundles/dist/ldos-L6-axis-imchi2-completion.tar.zst (1451852 bytes, sha256 3eb641511493ff62b42cf306116a85324950e29e2a0b2497d945aa30ec6c677f)
+BUNDLE ldos-L6-axis-imchi2-completion exit 0 88s
+== ldos-L2-axis-imchi2-grid120
+bundle ldos-L2-axis-imchi2-grid120: LDOS emitter, 2λ mirror-symmetric instance refined three times at fixed physical geometry, field-sym-L81x3 (59,049 pixels, λ/120), Im χ 1e-2: completion interior-point dual at ε 1e-9 (one H100), field form, no correction. The λ/40 value of the same physical instance is 12.898995. Certifier only
+  ok  spec  7a1ac254ae37534168792e2cd704cf854923730b89820c0055c7d3a6bf20a9de  spec.json
+  ok  y  bfe44ed2e7ea18281cd551a0d4e3931b188554e3c9c1dd614cdbdec4cd7e723e  y.npy
+  run certify: certify sparse-ldos --spec 7a1ac254ae37534168792e2cd704cf854923730b89820c0055c7d3a6bf20a9de.json --y y.npy
+  recorded certify in 232 s: {"status":"certified","certified_physical_bound":12.826701763326382,"certified_objective":13.1499018375217301,"correction_applied":false}
+RECORDED ldos-L2-axis-imchi2-grid120
+  source certificate 12.826701763326382, now 12.826701763326382 (same: true)
+  tarball ./bundles/dist/ldos-L2-axis-imchi2-grid120.tar.zst (1477859 bytes, sha256 7e1e7b678d9bbfae7afc6daca019827b62b956b188d91c162537d6bad9f5c6b8)
+BUNDLE ldos-L2-axis-imchi2-grid120 exit 0 233s
+BUNDLES-DONE

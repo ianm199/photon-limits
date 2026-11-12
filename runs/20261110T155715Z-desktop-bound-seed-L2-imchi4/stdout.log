@@ -1,0 +1,7 @@
+spec.json
+y.npy
+{"bound": 205.11629420071128, "eta_at_dual_point": 205.09596893055178, "q_min": 0.009351647827202214, "null_residual": 4.337156281633227e-15, "constraint_residual_rel": 0.07424305201988608, "seed_mean": 0.40172624868681583, "seed_grey": 0.1985470314299577, "seed_fill_at_half": 0.4084375, "seed_seconds": 0.3, "eta_seed_grey": 0.9079546937116547, "eta_seed_thresholded": 1.0223363876494242}
+{"L_cells": 80, "imchi": 0.0001, "radius": 2.0, "start": "bound-seed-threshold", "stage_iter": 100, "eta_threshold": 1.0223363876494242, "eta_polished": 3.6686596889419203, "flip_evals": 300, "fill": 0.40125, "seconds": 22.6}
+{"L_cells": 80, "imchi": 0.0001, "radius": 2.0, "start": "bound-seed-full", "stage_iter": 100, "eta_threshold": 1.4141013753580127, "eta_polished": 13.663194571369242, "flip_evals": 300, "fill": 0.38609375, "seconds": 127.6}
+{"L_cells": 80, "imchi": 0.0001, "radius": 2.0, "start": "bound-seed-late", "stage_iter": 100, "eta_threshold": 4.958561324221118, "eta_polished": 6.367476206719773, "flip_evals": 300, "fill": 0.3903125, "seconds": 91.2}
+exit 0

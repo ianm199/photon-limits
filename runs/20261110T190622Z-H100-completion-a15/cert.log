@@ -1,0 +1,81 @@
+copying path '/nix/store/vwgbz9vm1gyxqn6z4fg1jd6va2nzfa3m-rustfmt-1.99.0' from 'https://cache.numtide.com'...
+copying path '/nix/store/h96s16mjssibkvk62pvmfm3lwfc3wnwp-gawk-5.4.1' from 'https://cache.numtide.com'...
+copying path '/nix/store/b01kc8kdswrnfzlqpq0y3q9akijvn620-gnu-config-2024-01-01' from 'https://cache.numtide.com'...
+copying path '/nix/store/j64r0mf0yy7pvcbavlqidfnpsdnrldj2-glibc-2.44-57-bin' from 'https://cache.numtide.com'...
+copying path '/nix/store/yj2m2q5r6ncrb0hnm5w2xagvd7fvrhsj-update-autotools-gnu-config-scripts-hook' from 'https://cache.numtide.com'...
+copying path '/nix/store/3zlgjcfm8j3nscrldjv8izxciybg0nh3-glibc-2.44-57-dev' from 'https://cache.numtide.com'...
+copying path '/nix/store/xpaz3fi6ibqxb9sla4gjlp0c82v566y8-gcc-16.2.0' from 'https://cache.numtide.com'...
+copying path '/nix/store/fi98g122a3kzbschgvbvsqvpyxrmqvvl-binutils-wrapper-2.46' from 'https://cache.numtide.com'...
+copying path '/nix/store/r5ri78axx1qggkjq3vawywlzglg70b5w-gcc-wrapper-16.2.0' from 'https://cache.numtide.com'...
+copying path '/nix/store/an9g93vg5b02j74y38zfajswa0f10p2z-stdenv-linux' from 'https://cache.numtide.com'...
+building '/nix/store/m8n71ys8snwv535pxg8w6s9cwi9hxgdm-nix-shell-env.drv'...
+{
+  "c_nu": 1100.0,
+  "certified_objective": 13.1499018375217301,
+  "certified_physical_bound": 12.826701763326382,
+  "certifier": {
+    "name": "certify",
+    "source_sha256": "c4ee1d2bb1bc9c11715ea3f642e872e949b7c378239cc4fc11b4e71ea1b83584",
+    "version": "0.1.0"
+  },
+  "correction": {
+    "applied": false,
+    "attempts": 0,
+    "objective_increase": 0.0,
+    "t": 0.0,
+    "y_nu_corrected": 0.011954456215928845,
+    "y_nu_raw": 0.011954456215928845
+  },
+  "grid": [
+    506,
+    483
+  ],
+  "identity_direction_index": 118099,
+  "inputs": {
+    "spec_sha256": "7a1ac254ae37534168792e2cd704cf854923730b89820c0055c7d3a6bf20a9de",
+    "y_sha256": "bfe44ed2e7ea18281cd551a0d4e3931b188554e3c9c1dd614cdbdec4cd7e723e"
+  },
+  "m": 118099,
+  "method": "sparse-ldos: field form z = (u, P, s) with L z = 0; F(y) proven positive definite on null(L) from the inertia of [[F + beta (E^H L + L^H E), L^H], [L, 0]]: double-double LDL^H witness of K - sigma I, at most rows(L) negative pivots, verified residual plus assembly error below sigma",
+  "mode": "sparse-ldos",
+  "n_px": 59049,
+  "physical_bound_direction": "upper",
+  "proof": {
+    "assembly_error": 5.433286203948849e-13,
+    "factor_nnz": 52387749,
+    "l_row_scale": 3.814697265625e-6,
+    "saddle_size": 547846,
+    "scale": 1.8368961815816038,
+    "shifts": [
+      {
+        "assembly_error": 5.433286203948849e-13,
+        "beta": 0.0625,
+        "error_bound": 5.628799977442571e-13,
+        "margin": 1657.1723528573682,
+        "negative_pivots": 244398,
+        "proven": true,
+        "residual": 1.936888580218441e-14,
+        "shift_rounding": 1.8249154718759518e-16,
+        "sigma": 9.327891702382006e-10
+      }
+    ]
+  },
+  "proof_error_bound": 5.628799977442571e-13,
+  "r_dependence": {
+    "c_nu_y_nu": 13.1499018375217301,
+    "note": "row nu is a constraint of the instance (metadata), so no trace bound R enters",
+    "r_free": true,
+    "row_nu_role": "constraint",
+    "trace_bound": {
+      "status": "not checked"
+    }
+  },
+  "raw_objective": 13.1499018375217301,
+  "rigor": "rigorous: IEEE 754 binary64 round-to-nearest; every bound is checked by an exact residual computation and exact rational arithmetic (see README.md, Guarantee)",
+  "sense": {
+    "offset": "1.0",
+    "scale": "0.8993756690700345"
+  },
+  "shift": 9.327891702382006e-10,
+  "status": "certified"
+}

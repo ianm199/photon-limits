@@ -40,7 +40,8 @@ while True:
     try:
         cipm.main(argv)
         os.rename(run, job[:-5] + ".done")
-    except Exception:  # noqa: BLE001
+    except (Exception, SystemExit):  # noqa: BLE001
+        # SystemExit covers argparse rejecting a job's arguments; the worker must outlive it.
         with open(run, "a") as f:
             f.write("\n" + traceback.format_exc())
         os.rename(run, job[:-5] + ".failed")

@@ -1,0 +1,71 @@
+{
+ "n": 1682,
+ "N": 1681,
+ "supernodes": 100,
+ "nnz_lower_Eprime": 59619,
+ "nnz_full_Eprime": 118376,
+ "per_row": 69.2,
+ "max_clique": 207,
+ "symbolic_s": 0.08,
+ "argv": [
+  "--inst",
+  "instances/field/field-sym-L41-imchi4.json",
+  "--eps",
+  "3e-11",
+  "--x0",
+  "1e5",
+  "--s0",
+  "1e3",
+  "--dstall",
+  "1e-9",
+  "--tol",
+  "1e-7",
+  "--out",
+  "runs/20261110T190622Z-desktop-coarse-lowloss-L41"
+ ],
+ "source_row": "axis",
+ "mirror_mode": true,
+ "mirror": {
+  "blocks": [
+   {
+    "n": 862,
+    "N": 861,
+    "supernodes": 100,
+    "nnz_lower_Eprime": 59619,
+    "nnz_full_Eprime": 118376,
+    "per_row": 69.2,
+    "max_clique": 207
+   },
+   {
+    "n": 820,
+    "N": 861,
+    "supernodes": 90,
+    "nnz_lower_Eprime": 56089,
+    "nnz_full_Eprime": 111358,
+    "per_row": 68.4,
+    "max_clique": 201
+   }
+  ],
+  "asym_U": 2.3989594078535555e-10,
+  "asym_r": 2.3067507917269433e-10
+ },
+ "iters": 120,
+ "wall_s": 183.6,
+ "final": {
+  "it": 119,
+  "pobj": 4.761022178258737,
+  "dobj": 4.761022400774767,
+  "pinf": 9.075217881662347e-10,
+  "dinf": 8.421474344154621e-14,
+  "gap": 2.1147603769470396e-08,
+  "mu": 1.3229237015523898e-10,
+  "wall": 183.52,
+  "stop": "converged"
+ },
+ "eta_dual_raw": 5.358508801978851,
+ "eta_best_raw": 5.358508801978851,
+ "best_it": 119,
+ "eta_primal": 5.358456975964042,
+ "y_sha256": "09ebfc353792e6799596b42e71908d7ded6bf82dfccbbb4a5696da67470ec5b4",
+ "done": true
+}

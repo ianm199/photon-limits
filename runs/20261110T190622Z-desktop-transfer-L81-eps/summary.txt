@@ -1,0 +1,3 @@
+eps 1e-7 | {"coarse":13.403988919748516,"fine_value":12.94830265624743} | {"status":"certified","bound":12.948314604550087,"corr":false,"excess":null}
+eps 1e-6 | {"coarse":19.038878762953384,"fine_value":13.724692772278146} | {"status":"certified","bound":13.724705496970918,"corr":false,"excess":null}
+eps 3e-8 | {"coarse":13.00973877184686,"fine_value":12.909239481918952} | {"status":"certified","bound":12.909283515152949,"corr":true}

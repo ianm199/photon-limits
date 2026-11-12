@@ -1,0 +1,7 @@
+L9-1to3 | {"coarse":1.2413190151442737,"fine_value":1.2430220496013153} | {"status":"certified","bound":1.243022292623365,"corr":false}
+L9-1to5 | {"coarse":1.2413190151442737,"fine_value":1.2431525990348522} | {"status":"certified","bound":1.2431528421874514,"corr":false}
+L9-1to7 | {"coarse":1.2413190151442737,"fine_value":1.2431884228654906} | {"status":"certified","bound":1.2431886660539136,"corr":false}
+L21-1to5 | {"coarse":1.6830279113633912,"fine_value":1.6861737192556785} | {"status":"certified","bound":1.6861744054293977,"corr":false}
+L21-1to7 transfer 41s certify 188s exit 0 | {"coarse":1.6830279113633912,"fine_value":1.686235473913161} | {"status":"certified","bound":1.6862361601486349,"corr":false}
+L21-3to9 transfer 87s certify 343s exit 0 | {"coarse":1.6765963282644076,"fine_value":1.6768466973857665} | {"status":"certified","bound":1.6768473742324639,"corr":false}
+L21-1to9 transfer 81s certify 427s exit 0 | {"coarse":1.6830279113633912,"fine_value":1.6862608616145551} | {"status":"certified","bound":1.6862615478754166,"corr":false}

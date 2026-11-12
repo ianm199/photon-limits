@@ -1,0 +1,74 @@
+{
+  "format": "photonics-bounds-bundle-v1",
+  "name": "ldos-L1-axis-imchi2-grid120",
+  "claim": {
+    "text": "LDOS emitter, 1λ mirror-symmetric instance refined three times at fixed physical geometry, field-sym-L41x3 (15,129 pixels, λ/120), Im χ 1e-2: completion interior-point dual at ε 1e-10 (one H100), field form, no correction. The λ/40 value of the same physical instance is 4.2121300. Certifier only",
+    "shown": "4.1351",
+    "where": "docs/grid-study-2026-11-10.md, section 1: 1λ tight at λ/120"
+  },
+  "source_certificates": [
+    {
+      "path": "runs/20261110T190622Z-H100-completion-a06/cert.json",
+      "copy": "source/runs_20261110T190622Z-H100-completion-a06_cert.json",
+      "status": "certified",
+      "certified_physical_bound": 4.1350716314575485,
+      "certifier_source_sha256": "c4ee1d2bb1bc9c11715ea3f642e872e949b7c378239cc4fc11b4e71ea1b83584"
+    }
+  ],
+  "files": [
+    {
+      "role": "spec",
+      "name": "spec.json",
+      "sha256": "167626c51feb969bed206508be6b573d5e3023712a5884a5a35dcf12f9ae0663",
+      "bytes": 664589,
+      "location": "bundle",
+      "origin": "instances/field/field-sym-L41x3-imchi2.sparse-spec.json"
+    },
+    {
+      "role": "y",
+      "name": "y.npy",
+      "sha256": "714bd31d5ba8657fc4af2b2b00669ab93f2327077dca588babcf3f077c068979",
+      "bytes": 242200,
+      "location": "bundle",
+      "origin": "runs/20261110T190622Z-H100-completion-a06/y.npy"
+    }
+  ],
+  "checks": [
+    {
+      "id": "certify",
+      "tool": "certify",
+      "args": [
+        "sparse-ldos",
+        "--spec",
+        "{spec}",
+        "--y",
+        "{y}"
+      ],
+      "expect": {
+        "status": "certified",
+        "certified_physical_bound": 4.1350716314575485,
+        "certified_objective": 3.4858310378798763,
+        "correction_applied": false
+      },
+      "exit_code": 0,
+      "wall_s": 73,
+      "tool_source_sha256": "c4ee1d2bb1bc9c11715ea3f642e872e949b7c378239cc4fc11b4e71ea1b83584"
+    }
+  ],
+  "tools": {
+    "certifier": {
+      "git_commit": "fe90b8c26230542cc49c2ea5b19c9de52b2b683b",
+      "tree_clean": true,
+      "command": "certifier/bin/certify"
+    },
+    "verify2": {
+      "git_commit": "d7e4e7d605857fef883ac3c1cdedd69f06ea02ad",
+      "tree_clean": true,
+      "command": "verify2/env.sh python3 verify2/verify2.py",
+      "sparse_command": "verify2/env.sh python3 verify2/sparse_ldos.py"
+    }
+  },
+  "created": "2026-11-10T23:37:09Z",
+  "host": "desktop",
+  "source_matches": true
+}

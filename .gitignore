@@ -33,3 +33,5 @@ runs/*-b1-*/*/G.c128
 runs/*-b1-sym*/*.npz
 runs/*-b1-sym*/sym/block*/G.c128
 runs/*-b1-*/*/block*/G.c128
+# Field-form instance binaries copied into a run are rebuilt by the run's builder command.
+runs/*/inst/*.bin

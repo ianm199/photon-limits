@@ -1,0 +1,44 @@
+{
+  "c_nu": 1100.0,
+  "certified_objective": null,
+  "certified_physical_bound": null,
+  "certifier": {
+    "name": "certify",
+    "source_sha256": "c4ee1d2bb1bc9c11715ea3f642e872e949b7c378239cc4fc11b4e71ea1b83584",
+    "version": "0.1.0"
+  },
+  "correction": null,
+  "grid": [
+    506,
+    483
+  ],
+  "identity_direction_index": 118099,
+  "inputs": {
+    "spec_sha256": "8f466d9097fd16cb96ce44d12fe75b4a934c466f84b517280cd370ac7a8c8706",
+    "y_sha256": "2b5c2565f6074e65e49729a39425e27705dc15d8e4dbeb36e1e8387fc9ee4e26"
+  },
+  "m": 118099,
+  "mode": "sparse-ldos",
+  "n_px": 59049,
+  "physical_bound_direction": null,
+  "proof": {
+    "assembly_error": 8.475954289364705e-12,
+    "factor_nnz": 52387749,
+    "inertia_excess": {
+      "beta": 0.0625,
+      "negative_pivots": 244458,
+      "sigma": 4.078728869275858e-16
+    },
+    "l_row_scale": 3.814697265625e-6,
+    "saddle_size": 547846,
+    "scale": 1.8368961815816038,
+    "shifts": []
+  },
+  "r_dependence": null,
+  "raw_objective": 237.84930210883679,
+  "sense": {
+    "offset": "1.0",
+    "scale": "0.8993756690700345"
+  },
+  "status": "refused: verification failed: no shift proved F(y') positive definite on null(L) after 16 corrections"
+}

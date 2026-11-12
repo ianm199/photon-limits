@@ -1,0 +1,94 @@
+{
+ "format": "ldos-design-field-v1",
+ "name": "field-sym-L9x1-imchi2",
+ "N": 81,
+ "L_cells": 9,
+ "chi": {
+  "re": 5.0,
+  "im": 0.01
+ },
+ "rho_vac": 0.6602481722288164,
+ "scale": 0.9154563269421125,
+ "coordinates": "w' = (E_D (pixel order k = i * L_cells + j), s); P = U w'",
+ "pixel_constraint": "conj(u_j . w') (v_j . w') = 0, Re and Im parts, v_j = u_j / chi - e_j",
+ "objective": "eta = 1 + scale * Re(conj(s) * (-1/2) r . w') / rho_vac",
+ "layout": {
+  "nx": 97,
+  "ny": 89,
+  "src": [
+   40,
+   44
+  ],
+  "design_first_cell": [
+   48,
+   40
+  ]
+ },
+ "source_row": "axis",
+ "mirror_symmetric": true,
+ "geometry": {
+  "L_cells": 9,
+  "d_cells": 8,
+  "res": 40,
+  "margin_cells": 20,
+  "pml_cells": 20,
+  "src_row_offset": 0
+ },
+ "build": {
+  "N": 81,
+  "n_q": 32,
+  "grid_cells": 8633,
+  "background_cells": 8552,
+  "nnz_U": 1329,
+  "seconds": 0.08
+ },
+ "files": {
+  "U_rowptr": {
+   "file": "field-sym-L9x1-imchi2.U_rowptr.bin",
+   "dtype": "<i8",
+   "len": 82,
+   "sha256": "4d133fba4637c3c1acb01071e570ab4f0f7dad8d3b0617d23da0677e4dbe3b15"
+  },
+  "U_col": {
+   "file": "field-sym-L9x1-imchi2.U_col.bin",
+   "dtype": "<i8",
+   "len": 1329,
+   "sha256": "350abe39d9503b893a2a48d757e2085454f41930bda33c73e9e90480007b9685"
+  },
+  "U_val": {
+   "file": "field-sym-L9x1-imchi2.U_val.bin",
+   "dtype": "<c16",
+   "len": 1329,
+   "sha256": "3fbdab1f5435d1e2e1b653fe9aab67a80e2f3b19a23d0fadf071fc015806c096"
+  },
+  "r_idx": {
+   "file": "field-sym-L9x1-imchi2.r_idx.bin",
+   "dtype": "<i8",
+   "len": 33,
+   "sha256": "4d4daf5a1943ed7616a56648382ac9b40b47a6794be5ba2bc6b9c1dcb496b466"
+  },
+  "r_val": {
+   "file": "field-sym-L9x1-imchi2.r_val.bin",
+   "dtype": "<c16",
+   "len": 33,
+   "sha256": "5f2920169808f771e350cd122340058851e3046323c4fdbf3ca1504d7add792f"
+  },
+  "xy": {
+   "file": "field-sym-L9x1-imchi2.xy.bin",
+   "dtype": "<i8",
+   "len": 162,
+   "sha256": "2f763bfa78053a30099990599c9e9594ee6c2344298d952958f94ff9964f86ea"
+  }
+ },
+ "sense": {
+  "scale": 0.9154563269421125,
+  "offset": 1.0
+ },
+ "normalization": {
+  "theta": 0.0,
+  "w_re": 0.0,
+  "w_im": 1.0,
+  "kappa": 1100.0,
+  "note": "placeholder: no dense spec, so y is not tied to a certifiable instance"
+ }
+}
