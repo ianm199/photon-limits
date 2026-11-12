@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/workspace/src/research/lowdesign/claude/fixopt.py", line 129, in <module>
+    main()
+  File "/workspace/src/research/lowdesign/claude/fixopt.py", line 76, in main
+    rho = np.clip(np.load(a.start).ravel().astype(float), 0, 1)
+                  ^^^^^^^^^^^^^^^^
+  File "/workspace/venv/lib/python3.12/site-packages/numpy/lib/_npyio_impl.py", line 454, in load
+    fid = stack.enter_context(open(os.fspath(file), "rb"))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'in/seed_rho_L4.npy'

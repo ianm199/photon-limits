@@ -1,0 +1,19 @@
+{"wall_s": 226.3, "phase": "refresh", "seconds": 225.7, "eta": 1396.2195507709966}
+{"wall_s": 257.0, "phase": "move", "moves": 20, "singles": 20, "pairs": 0, "eta": 1398.7552672258598}
+{"wall_s": 287.7, "phase": "move", "moves": 40, "singles": 40, "pairs": 0, "eta": 1400.1508075668246}
+{"wall_s": 318.0, "phase": "move", "moves": 60, "singles": 60, "pairs": 0, "eta": 1400.966688197361}
+{"wall_s": 348.1, "phase": "move", "moves": 80, "singles": 80, "pairs": 0, "eta": 1401.7159316569791}
+{"wall_s": 401.2, "phase": "move", "moves": 100, "singles": 99, "pairs": 1, "eta": 1402.4721108198187}
+{"wall_s": 477.7, "phase": "move", "moves": 120, "singles": 117, "pairs": 3, "eta": 1403.2236587943419}
+{"wall_s": 554.5, "phase": "move", "moves": 140, "singles": 135, "pairs": 5, "eta": 1403.8628596223323}
+{"wall_s": 652.2, "phase": "move", "moves": 160, "singles": 152, "pairs": 8, "eta": 1404.4167851799598}
+{"wall_s": 739.2, "phase": "move", "moves": 180, "singles": 169, "pairs": 11, "eta": 1404.848021180365}
+{"wall_s": 873.0, "phase": "move", "moves": 200, "singles": 184, "pairs": 16, "eta": 1405.2629435610227}
+{"wall_s": 1186.4, "phase": "move", "moves": 220, "singles": 191, "pairs": 29, "eta": 1405.59235397272}
+{"wall_s": 1437.1, "phase": "move", "moves": 240, "singles": 201, "pairs": 39, "eta": 1405.8408921901}
+{"wall_s": 1670.1, "phase": "move", "moves": 260, "singles": 211, "pairs": 49, "eta": 1406.0699025864792}
+{"wall_s": 1883.2, "phase": "move", "moves": 280, "singles": 222, "pairs": 58, "eta": 1406.4890821443166}
+{"wall_s": 2313.2, "phase": "move", "moves": 300, "singles": 223, "pairs": 77, "eta": 1406.6292623272698}
+{"wall_s": 2666.7, "phase": "move", "moves": 320, "singles": 227, "pairs": 93, "eta": 1406.7837804065437}
+{"wall_s": 3005.9, "phase": "move", "moves": 340, "singles": 231, "pairs": 109, "eta": 1407.005201840887}
+{"wall_s": 3368.7, "phase": "done", "L_cells": 240, "imchi": 0.0001, "method": "exact 1-opt/2-opt ascent", "params": {"f": 1.0, "source": "runs/20261111T154147Z-c8a.16xlarge-lowdesign-claude-fix-L6/seed-g3000-s75/flip/designs.jsonl#best"}, "eta_start": 1396.2195507709966, "eta_polished": 1407.055122517355, "eta_tracked": 1407.0551225187562, "moves": 354, "singles": 231, "pairs": 123, "stop": "time limit", "fill": 0.058159722222222224, "seconds": 3368.7, "peak": {"f_peak": 0.9999999999999998, "eta_peak": 1407.0551225199686, "Q": 71553.35056949197, "eta_at_f0": 1407.055122517355}}

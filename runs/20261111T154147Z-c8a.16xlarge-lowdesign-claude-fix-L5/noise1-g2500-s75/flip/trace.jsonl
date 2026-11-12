@@ -1,0 +1,10 @@
+{"wall_s": 116.6, "phase": "refresh", "seconds": 116.1, "eta": 59.4522984768197}
+{"wall_s": 236.1, "phase": "move", "moves": 20, "singles": 12, "pairs": 8, "eta": 418.15633633558855}
+{"wall_s": 489.0, "phase": "move", "moves": 40, "singles": 12, "pairs": 28, "eta": 449.88967233737435}
+{"wall_s": 773.4, "phase": "move", "moves": 60, "singles": 12, "pairs": 48, "eta": 459.3902799272813}
+{"wall_s": 1059.4, "phase": "move", "moves": 80, "singles": 12, "pairs": 68, "eta": 467.63131443340944}
+{"wall_s": 1329.9, "phase": "move", "moves": 100, "singles": 12, "pairs": 88, "eta": 471.0002984488664}
+{"wall_s": 1569.3, "phase": "move", "moves": 120, "singles": 12, "pairs": 108, "eta": 475.1828754929329}
+{"wall_s": 1844.5, "phase": "move", "moves": 140, "singles": 12, "pairs": 128, "eta": 478.9948482201492}
+{"wall_s": 2102.0, "phase": "move", "moves": 160, "singles": 12, "pairs": 148, "eta": 480.6073129512162}
+{"wall_s": 2393.3, "phase": "done", "L_cells": 200, "imchi": 0.0001, "method": "exact 1-opt/2-opt ascent", "params": {"f": 1.0, "source": "runs/20261111T154147Z-c8a.16xlarge-lowdesign-claude-fix-L5/noise1-g2500-s75/designs.jsonl#best"}, "eta_start": 59.4522984768197, "eta_polished": 482.0844474962474, "eta_tracked": 482.08444749603194, "moves": 176, "singles": 12, "pairs": 164, "stop": "local optimum", "fill": 0.461625, "seconds": 2393.3, "peak": {"f_peak": 0.9999999999999998, "eta_peak": 482.0844474962967, "Q": 42535.51549389381, "eta_at_f0": 482.0844474962474}}

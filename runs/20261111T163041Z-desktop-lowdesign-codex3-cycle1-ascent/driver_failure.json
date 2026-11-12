@@ -1,0 +1,1 @@
+{"exception": "NumPy boolean not JSON serializable in cycles_state after successful completion", "resolution": "Coerced scalar types; reconstructed state from completed result; resume only the second cycle"}

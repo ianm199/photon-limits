@@ -1,0 +1,26 @@
+{
+  "free": [
+    677,
+    1516,
+    2057,
+    3514,
+    3919,
+    4088,
+    4917,
+    5337,
+    5562,
+    5625
+  ],
+  "n": 1024,
+  "min": 5.265247356983776,
+  "median": 27.001913268747813,
+  "max": 58.737041117168665,
+  "above_floor": 549,
+  "best_code": 162,
+  "eta_binary_polished": 58.737041117168665,
+  "polish_evals": 300,
+  "qualification": "Exhaustive conditional search at floating-point accuracy; not a global or interval-certified optimum.",
+  "oracle_evals": 1024,
+  "seconds": 157.88224730698857,
+  "rss_mb": 145.2578125
+}

@@ -1,0 +1,20 @@
+{
+  "tag": "grey",
+  "eta_grey": 49.40643009581776,
+  "nit": 1139,
+  "nfev": 1382,
+  "evals": 1383,
+  "success": true,
+  "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+  "projected_log_gradient_inf": 0.1606269722838608,
+  "grey": 0.3734752907933215,
+  "fractional_pixels": 6121,
+  "seconds": 187.24548742402112,
+  "free_pixels": 6400,
+  "objective": "log",
+  "eta_threshold": 1.1671422715065858,
+  "eta_binary_polished": 5.495411722580889,
+  "polish_evals": 300,
+  "oracle_evals": 1391,
+  "rss_mb": 147.6640625
+}

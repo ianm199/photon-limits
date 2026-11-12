@@ -1,0 +1,1 @@
+{"L_cells": 80, "imchi": 0.0001, "start": "noise", "seed": 2, "radius": 4.0, "stage_iter": 150, "schedule": "8:1e-4,16:1e-4,32:1e-4,64:1e-4,128:1e-4,256:1e-4", "fixed_f": 0, "out": "runs/20261111T154147Z-c8a.16xlarge-lowdesign-claude-peak-L2/noise2-r4-const", "predicted_s": 3000}

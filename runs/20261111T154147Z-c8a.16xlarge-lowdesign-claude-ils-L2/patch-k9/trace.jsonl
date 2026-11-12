@@ -1,0 +1,27 @@
+{"wall_s": 133.3, "phase": "start", "eta": 73.96570887245468, "moves": 402}
+{"wall_s": 373.4, "phase": "round", "round": 0, "eta_kick": 0.8027123112075656, "eta": 71.05779853546473, "moves": 1246, "accepted": false, "best": 73.96570887245468}
+{"wall_s": 695.6, "phase": "round", "round": 1, "eta_kick": 0.9639397730114199, "eta": 70.90253790540707, "moves": 1407, "accepted": false, "best": 73.96570887245468}
+{"wall_s": 916.3, "phase": "round", "round": 2, "eta_kick": 1.0837377487025988, "eta": 73.31870425548269, "moves": 798, "accepted": false, "best": 73.96570887245468}
+{"wall_s": 1226.0, "phase": "round", "round": 3, "eta_kick": 1.0627221559908242, "eta": 69.98425747020343, "moves": 1405, "accepted": false, "best": 73.96570887245468}
+{"wall_s": 1456.6, "phase": "round", "round": 4, "eta_kick": 1.2513581847845863, "eta": 73.7996389492905, "moves": 968, "accepted": false, "best": 73.96570887245468}
+{"wall_s": 1717.9, "phase": "round", "round": 5, "eta_kick": 0.8489322229400955, "eta": 72.35817414795542, "moves": 1102, "accepted": false, "best": 73.96570887245468}
+{"wall_s": 2006.3, "phase": "round", "round": 6, "eta_kick": 1.0991846338532594, "eta": 71.1758186955899, "moves": 1074, "accepted": false, "best": 73.96570887245468}
+{"wall_s": 2247.0, "phase": "round", "round": 7, "eta_kick": 1.1848204225538765, "eta": 73.33606103177276, "moves": 847, "accepted": false, "best": 73.96570887245468}
+{"wall_s": 2589.3, "phase": "round", "round": 8, "eta_kick": 1.0265292065315608, "eta": 73.0956808241137, "moves": 1257, "accepted": false, "best": 73.96570887245468}
+{"wall_s": 2870.9, "phase": "round", "round": 9, "eta_kick": 0.9193540170052887, "eta": 73.33936611073348, "moves": 870, "accepted": false, "best": 73.96570887245468}
+{"wall_s": 3214.0, "phase": "round", "round": 10, "eta_kick": 0.8489322229400955, "eta": 72.35817414795542, "moves": 1102, "accepted": false, "best": 73.96570887245468}
+{"wall_s": 3458.6, "phase": "round", "round": 11, "eta_kick": 1.4513107407232428, "eta": 73.3621085326601, "moves": 566, "accepted": false, "best": 73.96570887245468}
+{"wall_s": 3794.3, "phase": "round", "round": 12, "eta_kick": 1.3058557881718527, "eta": 73.28803622997326, "moves": 1110, "accepted": false, "best": 73.96570887245468}
+{"wall_s": 4085.9, "phase": "round", "round": 13, "eta_kick": 1.0004650282278722, "eta": 72.54747811835213, "moves": 999, "accepted": false, "best": 73.96570887245468}
+{"wall_s": 4370.3, "phase": "round", "round": 14, "eta_kick": 1.332487383509728, "eta": 71.43827912239604, "moves": 1334, "accepted": false, "best": 73.96570887245468}
+{"wall_s": 4664.3, "phase": "round", "round": 15, "eta_kick": 1.0789961773319634, "eta": 72.80528412087178, "moves": 879, "accepted": false, "best": 73.96570887245468}
+{"wall_s": 4920.1, "phase": "round", "round": 16, "eta_kick": 1.458268336055659, "eta": 74.11486511626009, "moves": 703, "accepted": true, "best": 74.11486511626009}
+{"wall_s": 5147.1, "phase": "round", "round": 17, "eta_kick": 1.1595098890499747, "eta": 73.98687639896932, "moves": 952, "accepted": false, "best": 74.11486511626009}
+{"wall_s": 5427.6, "phase": "round", "round": 18, "eta_kick": 0.8722563084260381, "eta": 73.0297124845731, "moves": 1036, "accepted": false, "best": 74.11486511626009}
+{"wall_s": 5705.9, "phase": "round", "round": 19, "eta_kick": 1.050862915851113, "eta": 70.63234539150164, "moves": 1089, "accepted": false, "best": 74.11486511626009}
+{"wall_s": 6000.2, "phase": "round", "round": 20, "eta_kick": 1.0409372083946655, "eta": 68.92142518558336, "moves": 1135, "accepted": false, "best": 74.11486511626009}
+{"wall_s": 6259.8, "phase": "round", "round": 21, "eta_kick": 0.9603567077913916, "eta": 72.01391960283425, "moves": 937, "accepted": false, "best": 74.11486511626009}
+{"wall_s": 6504.1, "phase": "round", "round": 22, "eta_kick": 1.1613879302511887, "eta": 74.27157744205621, "moves": 796, "accepted": true, "best": 74.27157744205621}
+{"wall_s": 6785.4, "phase": "round", "round": 23, "eta_kick": 0.9686175189980049, "eta": 72.21197481829539, "moves": 1121, "accepted": false, "best": 74.27157744205621}
+{"wall_s": 6989.9, "phase": "round", "round": 24, "eta_kick": 0.9073474549489831, "eta": 71.98799903010608, "moves": 746, "accepted": false, "best": 74.27157744205621}
+{"wall_s": 7177.6, "phase": "round", "round": 25, "eta_kick": 0.8194013209750171, "eta": 73.32801014267858, "moves": 678, "accepted": false, "best": 74.27157744205621}

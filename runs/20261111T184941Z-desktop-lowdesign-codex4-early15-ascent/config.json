@@ -1,0 +1,20 @@
+{
+  "args": {
+    "input": "./runs/20261111T184940Z-desktop-lowdesign-codex4-early15-completion/mask-final.txt",
+    "out": "./runs/20261111T184941Z-desktop-lowdesign-codex4-early15-ascent",
+    "seconds": 240.0,
+    "seed": 20261147,
+    "mode": "ascent",
+    "moves": 1000,
+    "triples": 1,
+    "anchors": 4,
+    "eager_triples": 1,
+    "proposals": ""
+  },
+  "command": "research/lowdesign/codex4/early_complete.py --release runs/20261111T184210Z-desktop-lowdesign-codex4-phase-repeat-release --stage 11 --seconds 240",
+  "input_sha256": "facf95961f8885ce24ce663bb6890274d81898fbd97c7241e322c7f0ded571bd",
+  "script_sha256": "65f731556aa09f7dafa1f0112f01a1791fa8322b38c7beaff9136047429e03c1",
+  "predicted_seconds": 240.0,
+  "threads": "1",
+  "seed": 20261147
+}

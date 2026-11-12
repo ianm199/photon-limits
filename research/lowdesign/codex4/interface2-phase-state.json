@@ -1,0 +1,20 @@
+{
+  "paths": [
+    "./runs/20261111T183703Z-desktop-lowdesign-codex4-interface2-phase-release",
+    "./runs/20261111T184128Z-desktop-lowdesign-codex4-interface2-phase-ascent"
+  ],
+  "phase": "ascent",
+  "result": {
+    "seconds": 291.1818571710028,
+    "rss_mb": 1127.30078125,
+    "eta_start": 91.84623705263795,
+    "eta_final": 112.05412246410171,
+    "counts": {
+      "1": 441,
+      "2": 8,
+      "3": 13
+    },
+    "stop": "restricted triples exhausted or time limit",
+    "neighborhood": {}
+  }
+}

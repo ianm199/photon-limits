@@ -1,0 +1,84 @@
+{"seconds": 0.47692394399200566, "phase": "phase_direction_selection", "positive": 1652, "tangent_residual": -1.3633538742396922e-13, "predicted_descent": -0.0041487376402687196, "multiplier": 0.03137121191432386}
+{"seconds": 17.545419480011333, "phase": "continuous", "tag": "released", "nit": 50, "evals": 65, "eta": 113.56259957939763}
+{"seconds": 34.73938835199806, "phase": "continuous", "tag": "released", "nit": 100, "evals": 115, "eta": 113.71215235739842}
+{"seconds": 53.0255060250056, "phase": "continuous", "tag": "released", "nit": 150, "evals": 165, "eta": 113.73278391782502}
+{"seconds": 71.72074637399055, "phase": "continuous", "tag": "released", "nit": 200, "evals": 215, "eta": 113.74267745796561}
+{"seconds": 90.21912727999734, "phase": "continuous", "tag": "released", "nit": 250, "evals": 265, "eta": 113.74894045174428}
+{"seconds": 109.74308924301295, "phase": "continuous", "tag": "released", "nit": 300, "evals": 317, "eta": 113.75250738088437}
+{"seconds": 109.86792729399167, "phase": "optimized", "tag": "released", "nit": 300, "nfev": 306, "eta_grey": 113.75250738088437, "free": 768, "pg": 0.15909007105639794, "message": "Iteration limit reached", "imchi": 0.0001, "method": "phase-SLSQP", "phase_constraint": -5.863100562326302e-06, "phase_target": 0.01332581894066203}
+{"seconds": 119.08226524101337, "phase": "continuous", "tag": "refix-0", "nit": 50, "evals": 370, "eta": 113.753242319411}
+{"seconds": 121.02773238599184, "phase": "optimized", "tag": "refix-0", "nit": 60, "nfev": 61, "eta_grey": 113.75337466474237, "free": 499, "pg": 0.08785590429588619, "message": "Iteration limit reached", "imchi": 0.0001, "method": "phase-SLSQP", "phase_constraint": -3.0217761650741017e-07, "phase_target": 0.01332581894066203}
+{"seconds": 128.80163690500194, "phase": "continuous", "tag": "refix-1", "nit": 50, "evals": 439, "eta": 113.75398674859966}
+{"seconds": 130.2717009340122, "phase": "optimized", "tag": "refix-1", "nit": 60, "nfev": 67, "eta_grey": 113.75416624500126, "free": 324, "pg": 0.08658944594123774, "message": "Iteration limit reached", "imchi": 0.0001, "method": "phase-SLSQP", "phase_constraint": -8.890496416278086e-07, "phase_target": 0.01332581894066203}
+{"seconds": 136.76902478499687, "phase": "continuous", "tag": "refix-2", "nit": 50, "evals": 503, "eta": 113.75452540376705}
+{"seconds": 138.20719645998906, "phase": "optimized", "tag": "refix-2", "nit": 60, "nfev": 63, "eta_grey": 113.75467254152082, "free": 210, "pg": 0.08987653067837942, "message": "Iteration limit reached", "imchi": 0.0001, "method": "phase-SLSQP", "phase_constraint": -1.9083476274521412e-07, "phase_target": 0.01332581894066203}
+{"seconds": 144.2450193130062, "phase": "continuous", "tag": "refix-3", "nit": 50, "evals": 567, "eta": 113.75494889388261}
+{"seconds": 145.48998971100082, "phase": "optimized", "tag": "refix-3", "nit": 60, "nfev": 61, "eta_grey": 113.75501452286377, "free": 136, "pg": 0.08634593264713541, "message": "Iteration limit reached", "imchi": 0.0001, "method": "phase-SLSQP", "phase_constraint": -2.353239770683839e-07, "phase_target": 0.01332581894066203}
+{"seconds": 151.0441432959924, "phase": "continuous", "tag": "refix-4", "nit": 50, "evals": 630, "eta": 113.75509173441262}
+{"seconds": 153.00607026999933, "phase": "optimized", "tag": "refix-4", "nit": 60, "nfev": 68, "eta_grey": 113.75512237242204, "free": 88, "pg": 0.08940460281419527, "message": "Iteration limit reached", "imchi": 0.0001, "method": "phase-SLSQP", "phase_constraint": -1.4619661275649487e-06, "phase_target": 0.01332581894066203}
+{"seconds": 158.31986290498753, "phase": "continuous", "tag": "refix-5", "nit": 50, "evals": 700, "eta": 113.7551706366535}
+{"seconds": 159.51110392599367, "phase": "optimized", "tag": "refix-5", "nit": 60, "nfev": 61, "eta_grey": 113.75518718024342, "free": 57, "pg": 0.08900976525536086, "message": "Iteration limit reached", "imchi": 0.0001, "method": "phase-SLSQP", "phase_constraint": -7.244240145587028e-08, "phase_target": 0.01332581894066203}
+{"seconds": 166.19204222899862, "phase": "continuous", "tag": "refix-6", "nit": 50, "evals": 772, "eta": 113.7553357703874}
+{"seconds": 167.93849234000663, "phase": "optimized", "tag": "refix-6", "nit": 60, "nfev": 74, "eta_grey": 113.75537016716726, "free": 37, "pg": 0.0885245042320324, "message": "Iteration limit reached", "imchi": 0.0001, "method": "phase-SLSQP", "phase_constraint": -3.090983872008896e-07, "phase_target": 0.01332581894066203}
+{"seconds": 173.94297212798847, "phase": "continuous", "tag": "refix-7", "nit": 50, "evals": 839, "eta": 113.75541858380257}
+{"seconds": 175.0638694440131, "phase": "optimized", "tag": "refix-7", "nit": 60, "nfev": 61, "eta_grey": 113.75543301313114, "free": 24, "pg": 0.08841932226731974, "message": "Iteration limit reached", "imchi": 0.0001, "method": "phase-SLSQP", "phase_constraint": -6.96793005780574e-08, "phase_target": 0.01332581894066203}
+{"seconds": 180.46405504699214, "phase": "continuous", "tag": "refix-8", "nit": 50, "evals": 902, "eta": 113.71261091846378}
+{"seconds": 181.55522593398928, "phase": "optimized", "tag": "refix-8", "nit": 60, "nfev": 61, "eta_grey": 113.716709009383, "free": 15, "pg": 0.007287662168497411, "message": "Iteration limit reached", "imchi": 0.0001, "method": "phase-SLSQP", "phase_constraint": -3.1859376555347004e-05, "phase_target": 0.01332581894066203}
+{"seconds": 186.9251448980067, "phase": "continuous", "tag": "refix-9", "nit": 50, "evals": 965, "eta": 113.70483239114431}
+{"seconds": 191.75215309098712, "phase": "optimized", "tag": "refix-9", "nit": 60, "nfev": 94, "eta_grey": 113.70483243059786, "free": 9, "pg": 0.007913320244260946, "message": "Iteration limit reached", "imchi": 0.0001, "method": "phase-SLSQP", "phase_constraint": -3.236846822861753e-12, "phase_target": 0.01332581894066203}
+{"seconds": 198.76840613101376, "phase": "continuous", "tag": "refix-10", "nit": 50, "evals": 1074, "eta": 113.70227214872969}
+{"seconds": 208.2687134089938, "phase": "optimized", "tag": "refix-10", "nit": 60, "nfev": 157, "eta_grey": 113.70227214882499, "free": 8, "pg": 0.007036351136303964, "message": "Iteration limit reached", "imchi": 0.0001, "method": "phase-SLSQP", "phase_constraint": -1.679708518685742e-12, "phase_target": 0.01332581894066203}
+{"seconds": 12.783726320019923, "phase": "refresh", "eta": 111.31675549193181, "operation_seconds": 12.7}
+{"seconds": 22.47785807301989, "phase": "move", "move": 20, "eta": 113.6784364490074, "counts": {"1": 20, "2": 0, "3": 0}}
+{"seconds": 30.728401733009377, "phase": "move", "move": 40, "eta": 113.81085671223876, "counts": {"1": 40, "2": 0, "3": 0}}
+{"seconds": 39.3552664059971, "phase": "move", "move": 60, "eta": 113.8269424351115, "counts": {"1": 60, "2": 0, "3": 0}}
+{"seconds": 48.50881686300272, "phase": "move", "move": 80, "eta": 113.83244742938518, "counts": {"1": 80, "2": 0, "3": 0}}
+{"seconds": 60.167917806014884, "phase": "move", "move": 100, "eta": 113.85187690274452, "counts": {"1": 99, "2": 1, "3": 0}}
+{"seconds": 66.60689097901923, "phase": "move", "move": 120, "eta": 113.85561259473315, "counts": {"1": 118, "2": 2, "3": 0}}
+{"seconds": 71.43843745300546, "phase": "move", "move": 140, "eta": 113.85769225655994, "counts": {"1": 137, "2": 3, "3": 0}}
+{"seconds": 84.82621324399952, "phase": "refresh", "eta": 113.8584085878443, "operation_seconds": 10.1}
+{"seconds": 84.83150660901447, "phase": "drift", "error": -4.476419235288631e-12}
+{"seconds": 89.8143397050153, "phase": "eager_triple", "best_pair": 113.86008670519135, "best_triple": 113.86040935473214, "eta": 113.85991196352606}
+{"seconds": 90.02720734800096, "phase": "move", "move": 158, "eta": 113.86040935473214, "counts": {"1": 152, "2": 5, "3": 1}}
+{"seconds": 90.34718713900656, "phase": "move", "move": 160, "eta": 113.86068663219201, "counts": {"1": 154, "2": 5, "3": 1}}
+{"seconds": 98.29511653300142, "phase": "eager_triple", "best_pair": 113.86174908212212, "best_triple": 113.86227499279903, "eta": 113.86155669335807}
+{"seconds": 98.57100191700738, "phase": "move", "move": 172, "eta": 113.86227499279903, "counts": {"1": 163, "2": 7, "3": 2}}
+{"seconds": 101.56321625999408, "phase": "move", "move": 180, "eta": 113.8630213042385, "counts": {"1": 171, "2": 7, "3": 2}}
+{"seconds": 103.43436583399307, "phase": "eager_triple", "best_pair": 113.86330212661775, "best_triple": 113.86461552402329, "eta": 113.8630213042385}
+{"seconds": 103.69731447301456, "phase": "move", "move": 181, "eta": 113.86461552402328, "counts": {"1": 171, "2": 7, "3": 3}}
+{"seconds": 108.4923098400177, "phase": "eager_triple", "best_pair": 113.86558375100068, "best_triple": 113.86587142372184, "eta": 113.86531793513387}
+{"seconds": 108.77671024599113, "phase": "move", "move": 192, "eta": 113.86587142372184, "counts": {"1": 181, "2": 7, "3": 4}}
+{"seconds": 112.74637242301833, "phase": "eager_triple", "best_pair": 113.86628703858797, "best_triple": 113.86660823239754, "eta": 113.86610707874142}
+{"seconds": 113.1415182960045, "phase": "move", "move": 199, "eta": 113.86660823239754, "counts": {"1": 187, "2": 7, "3": 5}}
+{"seconds": 113.57024239801103, "phase": "move", "move": 200, "eta": 113.86671325609335, "counts": {"1": 188, "2": 7, "3": 5}}
+{"seconds": 116.94729879300576, "phase": "eager_triple", "best_pair": 113.86726739896825, "best_triple": 113.8679334284584, "eta": 113.8667472361691}
+{"seconds": 117.21811445200001, "phase": "move", "move": 205, "eta": 113.8679334284584, "counts": {"1": 192, "2": 7, "3": 6}}
+{"seconds": 124.5349476840056, "phase": "move", "move": 220, "eta": 113.86923309004112, "counts": {"1": 206, "2": 8, "3": 6}}
+{"seconds": 133.55082112099626, "phase": "eager_triple", "best_pair": 113.86970630196126, "best_triple": 113.86992427846774, "eta": 113.869520507281}
+{"seconds": 133.8846618240059, "phase": "move", "move": 235, "eta": 113.86992427846774, "counts": {"1": 219, "2": 9, "3": 7}}
+{"seconds": 137.1097813140077, "phase": "eager_triple", "best_pair": 113.87016012150289, "best_triple": 113.87023897285866, "eta": 113.87012033062236}
+{"seconds": 137.43613006701344, "phase": "move", "move": 239, "eta": 113.87023897285866, "counts": {"1": 222, "2": 9, "3": 8}}
+{"seconds": 137.84478558701812, "phase": "move", "move": 240, "eta": 113.87024925622245, "counts": {"1": 223, "2": 9, "3": 8}}
+{"seconds": 140.7066720740113, "phase": "eager_triple", "best_pair": 113.87027036333495, "best_triple": 113.87028005185228, "eta": 113.87026095483955}
+{"seconds": 141.25923849799437, "phase": "move", "move": 243, "eta": 113.87028005185228, "counts": {"1": 225, "2": 9, "3": 9}}
+{"seconds": 143.17869792101556, "phase": "pair_optimum", "move": 243, "eta": 113.87028005185228, "best_single": 113.87028008228887, "best_pair": 113.87027908216514}
+{"seconds": 143.5756084129971, "phase": "move", "move": 244, "eta": 113.87035447440662, "counts": {"1": 225, "2": 9, "3": 10}}
+{"seconds": 149.04793018300552, "phase": "eager_triple", "best_pair": 113.87047457279772, "best_triple": 113.87050736461705, "eta": 113.87045368482075}
+{"seconds": 150.556913531007, "phase": "move", "move": 251, "eta": 113.87050736461705, "counts": {"1": 231, "2": 9, "3": 11}}
+{"seconds": 156.80307234000065, "phase": "pair_optimum", "move": 254, "eta": 113.87055877152615, "best_single": 113.87055768659926, "best_pair": 113.87055623373128}
+{"seconds": 157.90893201701692, "phase": "anchor", "move": 254, "anchor": 3079, "eta": 113.87055459274022, "triplet": [3079, 1543, 5170]}
+{"seconds": 158.98054750499432, "phase": "anchor", "move": 254, "anchor": 1543, "eta": 113.87055459274022, "triplet": [1543, 3079, 5170]}
+{"seconds": 160.07025889499346, "phase": "anchor", "move": 254, "anchor": 5170, "eta": 113.87055459274022, "triplet": [5170, 1543, 3079]}
+{"seconds": 161.16073777899146, "phase": "anchor", "move": 254, "anchor": 4093, "eta": 113.87055362457679, "triplet": [4093, 1543, 3079]}
+{"seconds": 162.22734473500168, "phase": "anchor", "move": 254, "anchor": 200, "eta": 1.5496215971002245, "triplet": [200, 428, 509]}
+{"seconds": 163.29937892599264, "phase": "anchor", "move": 254, "anchor": 280, "eta": 1.7177672489423021, "triplet": [280, 428, 509]}
+{"seconds": 164.52193865500158, "phase": "anchor", "move": 254, "anchor": 199, "eta": 1.8659709183110227, "triplet": [199, 428, 509]}
+{"seconds": 165.60737410199363, "phase": "anchor", "move": 254, "anchor": 279, "eta": 2.119741894127331, "triplet": [279, 428, 509]}
+{"seconds": 166.68878685301752, "phase": "anchor", "move": 254, "anchor": 201, "eta": 2.149300200069749, "triplet": [201, 428, 509]}
+{"seconds": 167.75466721699922, "phase": "anchor", "move": 254, "anchor": 281, "eta": 2.4210934160978206, "triplet": [281, 428, 509]}
+{"seconds": 168.82586909201927, "phase": "anchor", "move": 254, "anchor": 120, "eta": 1.9990150004417866, "triplet": [120, 428, 509]}
+{"seconds": 169.9408924250165, "phase": "anchor", "move": 254, "anchor": 360, "eta": 2.6934828690585317, "triplet": [360, 428, 509]}
+{"seconds": 171.1274311900197, "phase": "anchor", "move": 254, "anchor": 800, "eta": 113.4128516943323, "triplet": [800, 1210, 2489]}
+{"seconds": 172.49301161800395, "phase": "anchor", "move": 254, "anchor": 5875, "eta": 113.8694442124482, "triplet": [5875, 5562, 6034]}
+{"seconds": 174.14811998099321, "phase": "anchor", "move": 254, "anchor": 74, "eta": 113.75706256469678, "triplet": [74, 75, 1950]}
+{"seconds": 175.69598791500903, "phase": "anchor", "move": 254, "anchor": 4942, "eta": 113.86000373881741, "triplet": [4942, 4533, 5249]}

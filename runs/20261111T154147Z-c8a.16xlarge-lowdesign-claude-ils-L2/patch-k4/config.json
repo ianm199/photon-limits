@@ -1,0 +1,1 @@
+{"mask_file": "in/mask-L2-7392.txt", "designs": null, "L_cells": 80, "imchi": 0.0001, "rounds": 400, "kick": 4, "mode": "patch", "seed": 1, "seconds": 7000.0, "single_moves": 400, "pair_moves": 40, "out": "runs/20261111T154147Z-c8a.16xlarge-lowdesign-claude-ils-L2/patch-k4", "predicted_s": 7000.0}

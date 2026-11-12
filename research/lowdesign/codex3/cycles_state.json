@@ -1,0 +1,26 @@
+[
+  {
+    "cycle": 1,
+    "neighborhood": "interface",
+    "paths": [
+      "runs/20261111T162656Z-desktop-lowdesign-codex3-cycle1-release",
+      "runs/20261111T163041Z-desktop-lowdesign-codex3-cycle1-ascent"
+    ],
+    "eta": 81.05783916972098,
+    "accepted": true,
+    "best": 81.05783916972098,
+    "parent": "runs/20261111T163041Z-desktop-lowdesign-codex3-cycle1-ascent/mask-final.txt"
+  },
+  {
+    "cycle": 2,
+    "neighborhood": "patch",
+    "paths": [
+      "./runs/20261111T163355Z-desktop-lowdesign-codex3-cycle2-release",
+      "./runs/20261111T164202Z-desktop-lowdesign-codex3-cycle2-ascent"
+    ],
+    "eta": 81.88384974925097,
+    "accepted": true,
+    "best": 81.88384974925097,
+    "parent": "./runs/20261111T164202Z-desktop-lowdesign-codex3-cycle2-ascent/mask-final.txt"
+  }
+]

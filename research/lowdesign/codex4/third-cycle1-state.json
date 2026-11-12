@@ -1,0 +1,20 @@
+{
+  "paths": [
+    "./runs/20261111T181857Z-desktop-lowdesign-codex4-third-cycle1-release",
+    "./runs/20261111T182300Z-desktop-lowdesign-codex4-third-cycle1-ascent"
+  ],
+  "phase": "ascent",
+  "result": {
+    "seconds": 422.04204680697876,
+    "rss_mb": 1128.2578125,
+    "eta_start": 3.178446181971947,
+    "eta_final": 96.03324908201401,
+    "counts": {
+      "1": 689,
+      "2": 26,
+      "3": 24
+    },
+    "stop": "time limit",
+    "neighborhood": {}
+  }
+}

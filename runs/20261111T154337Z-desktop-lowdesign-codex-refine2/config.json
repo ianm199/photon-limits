@@ -1,0 +1,26 @@
+{
+  "command": "research/lowdesign/codex/experiment.py refine --input runs/20261111T154337Z-desktop-lowdesign-codex-coarse2/points.jsonl --count 20 --workers 4 --out runs/20261111T154337Z-desktop-lowdesign-codex-refine2",
+  "parameters": {
+    "mode": "refine",
+    "out": "runs/20261111T154337Z-desktop-lowdesign-codex-refine2",
+    "input": "runs/20261111T154337Z-desktop-lowdesign-codex-coarse2/points.jsonl",
+    "L": 80,
+    "workers": 4,
+    "seed": 73,
+    "multiplier": 1,
+    "count": 20,
+    "top": 1,
+    "scan_n": 0
+  },
+  "predicted_seconds": 436.0,
+  "threads": 1,
+  "process_limit": 4,
+  "chi": [
+    5,
+    0.0001
+  ],
+  "ceilings": {
+    "80": 205.11629,
+    "120": 687.16316
+  }
+}

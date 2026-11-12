@@ -1,0 +1,20 @@
+{
+  "paths": [
+    "./runs/20261111T184940Z-desktop-lowdesign-codex4-early15-completion",
+    "./runs/20261111T184941Z-desktop-lowdesign-codex4-early15-ascent"
+  ],
+  "phase": "ascent",
+  "result": {
+    "seconds": 240.6165370939998,
+    "rss_mb": 1122.61328125,
+    "eta_start": 47.58591049983219,
+    "eta_final": 110.2283334222086,
+    "counts": {
+      "1": 245,
+      "2": 4,
+      "3": 7
+    },
+    "stop": "time limit",
+    "neighborhood": {}
+  }
+}

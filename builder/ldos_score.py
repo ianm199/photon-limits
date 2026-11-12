@@ -95,7 +95,7 @@ def main():
             e_d = None if a.no_dense else dense_eta(a.dense_dir, r["L_cells"], chi, mask)
             score = e_d if e_d is not None else e_f
             rec = dict(L_cells=r["L_cells"], imchi=r["imchi"], radius=r.get("radius"), seed=r.get("seed"),
-                       start=r["start"], optimizer_eta=r["eta_polished"], fdfd_eta=e_f, dense_eta=e_d,
+                       start=r.get("start"), optimizer_eta=r["eta_polished"], fdfd_eta=e_f, dense_eta=e_d,
                        score=score, score_source="dense" if e_d is not None else "fdfd",
                        ceiling=a.ceiling, over_ceiling=bool(a.ceiling and score > a.ceiling))
             bad |= rec["over_ceiling"]

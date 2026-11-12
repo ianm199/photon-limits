@@ -1,0 +1,1 @@
+{"L_cells": 40, "imchi": 0.0001, "start": "uniform", "seed": 0, "radius": 3.0, "stage_iter": 15, "schedule": "8:1e-2,32:1e-3,128:1e-4", "fixed_f": 0, "out": "../../../runs/20261111T154147Z-desktop-lowdesign-claude-peakopt-smoke", "predicted_s": 3000}

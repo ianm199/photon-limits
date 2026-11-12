@@ -1,0 +1,23 @@
+{
+  "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 nice -n 10 /nix/store/0m29xs9zd9cg2wm3rpdclab77g2inx5c-python3-3.14.8-env/bin/python3 research/lowdesign/codex2/experiment.py round --input runs/20261111T155632Z-desktop-lowdesign-codex2-repair-fine/repair-10.npy --samples 32 --polish 200 --out runs/20261111T160342Z-desktop-lowdesign-codex2-round-repaired",
+  "parameters": {
+    "mode": "round",
+    "out": "runs/20261111T160342Z-desktop-lowdesign-codex2-round-repaired",
+    "input": "runs/20261111T155632Z-desktop-lowdesign-codex2-repair-fine/repair-10.npy",
+    "start": "bound",
+    "iterations": 3000,
+    "objective": "log",
+    "samples": 32,
+    "polish": 200,
+    "seed": 20261111,
+    "schedule": "coarse",
+    "restarts": 0
+  },
+  "predicted_seconds": 350,
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "ceiling_binary": 205.11629420071128,
+  "input_sha256": "d8c89cfb2d3131da6ff0ccba47da80315fa624d0a556c15e8d8d735446e242e1",
+  "script_sha256": "1b8acd6d726b82bef7e36d86f594af74b85f800b27cf7cae656f640585d0749d",
+  "input_kind": "npy-file-bytes"
+}

@@ -1,0 +1,27 @@
+{
+  "args": {
+    "mode": "ascent",
+    "input": "runs/20261111T162152Z-desktop-lowdesign-codex3-winner-ascent/mask-final.txt",
+    "out": "runs/20261111T163922Z-desktop-lowdesign-codex3-final-ascent",
+    "seconds": 400.0,
+    "moves": 500,
+    "triples": 1,
+    "anchors": 8,
+    "eager_triples": 1,
+    "proposals": "runs/*-desktop-lowdesign-codex3-*/mask-final.txt",
+    "final_scan": true,
+    "seed": 20261111,
+    "free": 512,
+    "iterations": 250,
+    "repair_iterations": 70,
+    "neighborhood": "sensitivity",
+    "optimizer": "L-BFGS-B",
+    "guide_loss": 0.0001
+  },
+  "command": "research/lowdesign/codex3/experiment.py ascent --input runs/20261111T162152Z-desktop-lowdesign-codex3-winner-ascent/mask-final.txt --moves 500 --seconds 400 --eager-triples 1 --final-scan --proposals 'runs/*-desktop-lowdesign-codex3-*/mask-final.txt' --out runs/20261111T163922Z-desktop-lowdesign-codex3-final-ascent",
+  "input_sha256": "3caa557ecd58d77d0dae1680f7affa83aac3abd097fbead95ac4fcc59ba2ed8a",
+  "script_sha256": "3e950b090ba21da60e17b63dbf9d86183a04d5613d8b479e2532dec660f347dd",
+  "predicted_seconds": 400.0,
+  "threads": "1",
+  "seed": 20261111
+}

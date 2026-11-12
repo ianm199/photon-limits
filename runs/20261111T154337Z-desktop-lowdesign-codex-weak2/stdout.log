@@ -1,0 +1,4 @@
+{"evaluation": 95, "eta": 5.156360148453141, "pixel": 1018}
+{"evaluation": 238, "eta": 5.179794558664234, "pixel": 3369}
+{"evaluation": 347, "eta": 5.180767977655952, "pixel": 2235}
+{"L_cells": 80, "imchi": 0.0001, "mask_id": "1bc4609d32a48025c97e", "eta_polished": 5.180767977655952, "eta_f1": 5.180767977655952, "method": "weak-single-flips:triangular_rods", "family": "triangular_rods", "params": {"c": 0.8956432310923639, "period": 0.30370184071184414, "rod": 0.08960000000000001, "defect": 0.5}, "start": "weak:9f3fb0ba25f941dee772", "parent_mask_id": "9f3fb0ba25f941dee772", "seconds": 56.02614402770996, "peak_rss_kib": 131264, "eta_initial": 5.127184276488744, "eta_continuous": 5.114069389770084, "eta_threshold": 5.110018236242501, "flip_evals": 300, "accepted_single_pixels": [1018, 3369, 2235], "trial_evals": 400}

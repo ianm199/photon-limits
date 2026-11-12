@@ -1,0 +1,11 @@
+{
+  "command": "research/lowdesign/codex/weak_tune.py --input research/lowdesign/codex/refined2.jsonl --out runs/20261111T154337Z-desktop-lowdesign-codex-weak2",
+  "parameters": {
+    "input": "research/lowdesign/codex/refined2.jsonl",
+    "out": "runs/20261111T154337Z-desktop-lowdesign-codex-weak2",
+    "budget": 400
+  },
+  "predicted_seconds": 120,
+  "threads": 1,
+  "method": "exact fresh solves; logarithmic gradient-rank coverage of both flip signs"
+}

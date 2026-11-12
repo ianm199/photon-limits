@@ -1,0 +1,20 @@
+{"seconds": 9.853663424990373, "phase": "continuous", "tag": "released", "nit": 50, "evals": 62, "eta": 75.18824286576572}
+{"seconds": 17.2826356900041, "phase": "continuous", "tag": "released", "nit": 100, "evals": 112, "eta": 75.4776701657378}
+{"seconds": 26.882080668001436, "phase": "continuous", "tag": "released", "nit": 150, "evals": 162, "eta": 75.61218354884187}
+{"seconds": 47.078487179998774, "phase": "continuous", "tag": "released", "nit": 200, "evals": 212, "eta": 75.67949785771697}
+{"seconds": 47.64436930799275, "phase": "optimized", "tag": "released", "nit": 200, "nfev": 206, "eta_grey": 75.67949785771697, "free": 256, "pg": 0.012574587447321317, "message": "Iteration limit reached", "imchi": 0.0001, "method": "SLSQP"}
+{"seconds": 64.05052294800407, "phase": "continuous", "tag": "refix-0", "nit": 50, "evals": 269, "eta": 75.70781849735536}
+{"seconds": 68.21508552398882, "phase": "optimized", "tag": "refix-0", "nit": 70, "nfev": 75, "eta_grey": 75.71658935915401, "free": 166, "pg": 0.0227711508065781, "message": "Iteration limit reached", "imchi": 0.0001, "method": "SLSQP"}
+{"seconds": 81.57169270399027, "phase": "continuous", "tag": "refix-1", "nit": 50, "evals": 346, "eta": 75.72669940405879}
+{"seconds": 86.10958248798852, "phase": "optimized", "tag": "refix-1", "nit": 70, "nfev": 75, "eta_grey": 75.72871828473404, "free": 107, "pg": 0.00024243856375485767, "message": "Iteration limit reached", "imchi": 0.0001, "method": "SLSQP"}
+{"seconds": 99.23841597299906, "phase": "continuous", "tag": "refix-2", "nit": 50, "evals": 423, "eta": 75.73147138984694}
+{"seconds": 105.00392275399645, "phase": "optimized", "tag": "refix-2", "nit": 70, "nfev": 75, "eta_grey": 75.73270272433132, "free": 69, "pg": 0.0061485427840940465, "message": "Iteration limit reached", "imchi": 0.0001, "method": "SLSQP"}
+{"seconds": 111.70493611198617, "phase": "continuous", "tag": "refix-3", "nit": 50, "evals": 497, "eta": 75.60971183694902}
+{"seconds": 114.39989262699964, "phase": "optimized", "tag": "refix-3", "nit": 70, "nfev": 72, "eta_grey": 75.63825653901971, "free": 44, "pg": 0.0038154272491618957, "message": "Iteration limit reached", "imchi": 0.0001, "method": "SLSQP"}
+{"seconds": 121.63408673598315, "phase": "continuous", "tag": "refix-4", "nit": 50, "evals": 572, "eta": 75.65332649136015}
+{"seconds": 124.29530306300148, "phase": "optimized", "tag": "refix-4", "nit": 70, "nfev": 73, "eta_grey": 75.65743205900523, "free": 28, "pg": 0.00024156825292731554, "message": "Iteration limit reached", "imchi": 0.0001, "method": "SLSQP"}
+{"seconds": 130.5790064620087, "phase": "continuous", "tag": "refix-5", "nit": 50, "evals": 647, "eta": 75.6578333792608}
+{"seconds": 133.16235968100955, "phase": "optimized", "tag": "refix-5", "nit": 70, "nfev": 73, "eta_grey": 75.65918026392256, "free": 18, "pg": 0.0007823229868526571, "message": "Iteration limit reached", "imchi": 0.0001, "method": "SLSQP"}
+{"seconds": 139.74219501798507, "phase": "continuous", "tag": "refix-6", "nit": 50, "evals": 720, "eta": 75.17335581625852}
+{"seconds": 142.0820654979907, "phase": "optimized", "tag": "refix-6", "nit": 70, "nfev": 71, "eta_grey": 75.17428243925804, "free": 11, "pg": 3.0962794983491193e-07, "message": "Iteration limit reached", "imchi": 0.0001, "method": "SLSQP"}
+{"seconds": 142.7913299119973, "phase": "optimized", "tag": "refix-7", "nit": 1, "nfev": 4, "eta_grey": 75.17428243926555, "free": 8, "pg": 3.071384541142308e-07, "message": "Optimization terminated successfully", "imchi": 0.0001, "method": "SLSQP"}

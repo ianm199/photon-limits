@@ -1,0 +1,36 @@
+{
+  "command": "setup.py",
+  "predicted_seconds": 2,
+  "sources": [
+    {
+      "label": "best",
+      "eta": 101.7050468078578,
+      "source": "./runs/20261111T154147Z-c8a.16xlarge-lowdesign-claude-fix-L2/seed-g8000-s97/flip/designs.jsonl",
+      "mask_sha256": "e63b0b4d71dafd244afdc828e4f56fae3edd97f0cd1289b26ddd639837df476c"
+    },
+    {
+      "label": "second",
+      "eta": 98.08787235157902,
+      "source": "./runs/20261111T154147Z-c8a.16xlarge-lowdesign-claude-fix-L2/seed-g5000-s95/flip/designs.jsonl",
+      "mask_sha256": "65115da9eeff095107fe834054e1388e5a3accbb71040e101bdd66d69b4e1729"
+    },
+    {
+      "label": "third",
+      "eta": 94.84860503234404,
+      "source": "./runs/20261111T154147Z-c8a.16xlarge-lowdesign-claude-fix-L2/seed-g8000-s90/flip/designs.jsonl",
+      "mask_sha256": "defb1b2e33203c7b2bce5a3ae1df6462069eafec4ab42b0ee49ed55a0f444dd1"
+    },
+    {
+      "label": "fourth",
+      "eta": 91.38130196657673,
+      "source": "./runs/20261111T154147Z-c8a.16xlarge-lowdesign-claude-fix-L2/seed-g5000-s90/flip/designs.jsonl",
+      "mask_sha256": "22e06912afc740bea083c472c9e8958b8e4f1caf953a9fbe5cb87e4c91fe22f2"
+    },
+    {
+      "label": "fifth",
+      "eta": 80.39305370919648,
+      "source": "./runs/20261111T154147Z-c8a.16xlarge-lowdesign-claude-fix-L2/seed-g5000-s75/flip/designs.jsonl",
+      "mask_sha256": "b162b77c6d3a30e127e0ce53572330da223e9186a6c81502fe58d292069c85b0"
+    }
+  ]
+}

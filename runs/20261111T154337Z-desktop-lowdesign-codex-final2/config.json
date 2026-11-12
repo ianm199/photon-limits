@@ -1,0 +1,8 @@
+{
+  "command": "research/lowdesign/codex/finish.py",
+  "parameters": {
+    "L_cells": 80,
+    "selection": "family peaks, family fixed-frequency champions, tuned/optimized/diagnosed masks"
+  },
+  "predicted_seconds": 10
+}

@@ -1,0 +1,17 @@
+80 seed-g1500-s75 in/seed_rho.npy 0 1500 0.75
+80 seed-g5000-s75 in/seed_rho.npy 0 5000 0.75
+80 seed-g5000-s90 in/seed_rho.npy 0 5000 0.9
+80 uniform-g5000-s75 uniform 0 5000 0.75
+80 noise1-g5000-s75 noise 1 5000 0.75
+80 noise2-g5000-s75 noise 2 5000 0.75
+120 uniform-g5000-s75 uniform 0 5000 0.75
+120 noise1-g5000-s75 noise 1 5000 0.75
+120 noise2-g5000-s75 noise 2 5000 0.75
+160 uniform-g4000-s75 uniform 0 4000 0.75
+160 noise1-g4000-s75 noise 1 4000 0.75
+200 uniform-g2500-s75 uniform 0 2500 0.75
+200 noise1-g2500-s75 noise 1 2500 0.75
+240 uniform-g2500-s75 uniform 0 2500 0.75
+240 noise1-g2500-s75 noise 1 2500 0.75
+280 uniform-g2500-s75 uniform 0 2500 0.75
+280 noise1-g2500-s75 noise 1 2500 0.75

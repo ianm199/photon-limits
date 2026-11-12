@@ -1,0 +1,9 @@
+{
+  "command": "research/lowdesign/codex/loss_probe.py --input runs/20261111T154337Z-desktop-lowdesign-codex-characterize2/points.jsonl --out runs/20261111T154337Z-desktop-lowdesign-codex-loss-probe2",
+  "parameters": {
+    "input": "runs/20261111T154337Z-desktop-lowdesign-codex-characterize2/points.jsonl",
+    "out": "runs/20261111T154337Z-desktop-lowdesign-codex-loss-probe2"
+  },
+  "predicted_seconds": 10,
+  "interpretation": "same frequency and mask; no modal Q inferred from this test alone"
+}

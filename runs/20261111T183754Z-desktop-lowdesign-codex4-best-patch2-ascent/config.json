@@ -1,0 +1,28 @@
+{
+  "args": {
+    "mode": "ascent",
+    "input": "./runs/20261111T182946Z-desktop-lowdesign-codex4-best-patch2-release/mask-final.txt",
+    "out": "./runs/20261111T183754Z-desktop-lowdesign-codex4-best-patch2-ascent",
+    "seconds": 420,
+    "moves": 1000,
+    "triples": 1,
+    "anchors": 4,
+    "eager_triples": 1,
+    "proposals": "",
+    "seed": 20261142,
+    "free": 512,
+    "iterations": 300,
+    "repair_iterations": 90,
+    "neighborhood": "patch",
+    "optimizer": "phase-SLSQP",
+    "guide_loss": 0.0001,
+    "other": "",
+    "keep": 0.75
+  },
+  "command": "research/lowdesign/codex4/driver.py --input runs/20261111T182132Z-desktop-lowdesign-codex4-best-cycle1-ascent/mask-final.txt --name best-patch2 --neighborhood patch --free 512 --iterations 300 --repair-iterations 90 --keep .75 --seed 20261142",
+  "input_sha256": "3abd9f49428fca38708eccc426d5b3b4538a719aa47eb365f9d8b4d8ee1929f8",
+  "script_sha256": "65f731556aa09f7dafa1f0112f01a1791fa8322b38c7beaff9136047429e03c1",
+  "predicted_seconds": 420,
+  "threads": "1",
+  "seed": 20261142
+}

@@ -1,0 +1,2 @@
+{"L_cells": 80, "imchi": 0.0001, "radius": null, "seed": null, "start": "threshold", "optimizer_eta": 7.235404995422694, "fdfd_eta": 7.235404995422694, "dense_eta": null, "score": 7.235404995422694, "score_source": "fdfd", "ceiling": 205.11629420071128, "over_ceiling": false}
+{"L_cells": 80, "imchi": 0.0001, "radius": null, "seed": null, "start": "polished", "optimizer_eta": 10.423387115463528, "fdfd_eta": 10.423387115463528, "dense_eta": null, "score": 10.423387115463528, "score_source": "fdfd", "ceiling": 205.11629420071128, "over_ceiling": false}

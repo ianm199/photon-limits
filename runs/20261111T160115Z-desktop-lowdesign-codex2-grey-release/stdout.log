@@ -1,0 +1,64 @@
+{"evals": 50, "eta": 71.20194374739559, "seconds": 6.191151531995274, "rss_mb": 147.70703125}
+{"evals": 100, "eta": 71.23020910351916, "seconds": 11.477445980010089, "rss_mb": 147.70703125}
+{"tag": "grey", "nit": 100, "evals": 120, "eta": 71.24387702957193, "grey": 0.02843485206100357, "seconds": 13.514253653993364}
+{"evals": 150, "eta": 71.20027594480418, "seconds": 16.721663693984738, "rss_mb": 147.70703125}
+{"evals": 200, "eta": 71.12909709402179, "seconds": 22.50973754399456, "rss_mb": 147.70703125}
+{"tag": "grey", "eta_grey": 71.25615624640805, "nit": 160, "nfev": 203, "evals": 204, "success": true, "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH", "projected_log_gradient_inf": 0.04186139198070302, "grey": 0.028858100137395527, "fractional_pixels": 3977, "seconds": 22.883988983987365, "free_pixels": 6400, "objective": "log"}
+{"evals": 250, "eta": 71.26675661961627, "seconds": 28.35564710298786, "rss_mb": 147.70703125}
+{"tag": "grey-restart1", "eta_grey": 71.272513341363, "nit": 44, "nfev": 54, "evals": 55, "success": true, "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH", "projected_log_gradient_inf": 0.06096858545538449, "grey": 0.028885939286170642, "fractional_pixels": 4137, "seconds": 6.3521990239969455, "free_pixels": 6400, "objective": "log"}
+{"evals": 300, "eta": 71.27615004311015, "seconds": 34.01298928298638, "rss_mb": 147.70703125}
+{"evals": 350, "eta": 71.28204009527076, "seconds": 40.480733756005066, "rss_mb": 147.70703125}
+{"tag": "grey-restart2", "nit": 100, "evals": 125, "eta": 71.28956069297624, "grey": 0.028907724876486712, "seconds": 17.652139734011143}
+{"evals": 400, "eta": 71.28960558952942, "seconds": 48.9182789339975, "rss_mb": 147.70703125}
+{"evals": 450, "eta": 71.30086346610929, "seconds": 55.61943533498561, "rss_mb": 147.70703125}
+{"evals": 500, "eta": 71.3071399900904, "seconds": 61.957428788999096, "rss_mb": 147.70703125}
+{"evals": 550, "eta": 71.31516752848704, "seconds": 67.52922655199654, "rss_mb": 147.70703125}
+{"tag": "grey-restart2", "nit": 250, "evals": 293, "eta": 71.31771792293083, "grey": 0.029309115492275804, "seconds": 38.134758147003595}
+{"evals": 600, "eta": 71.33080109318068, "seconds": 72.05744185700314, "rss_mb": 147.70703125}
+{"evals": 650, "eta": 71.3524245222108, "seconds": 76.50971226699767, "rss_mb": 147.70703125}
+{"tag": "grey-restart2", "eta_grey": 71.38540878012434, "nit": 350, "nfev": 423, "evals": 424, "success": true, "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH", "projected_log_gradient_inf": 0.2287984273903021, "grey": 0.031375764753488807, "fractional_pixels": 4349, "seconds": 50.2160915970162, "free_pixels": 6400, "objective": "log"}
+{"evals": 700, "eta": 71.38802806293971, "seconds": 81.4312184510054, "rss_mb": 147.70703125}
+{"evals": 750, "eta": 71.40923887214008, "seconds": 86.70702379199793, "rss_mb": 147.70703125}
+{"evals": 800, "eta": 71.41877336864711, "seconds": 91.8354484429874, "rss_mb": 147.70703125}
+{"tag": "grey-restart3", "nit": 100, "evals": 116, "eta": 71.41973694233283, "grey": 0.031429537992776264, "seconds": 12.072433303983416}
+{"evals": 850, "eta": 71.42526736795823, "seconds": 97.34437433900894, "rss_mb": 147.70703125}
+{"evals": 900, "eta": 71.4314807825839, "seconds": 103.01402875300846, "rss_mb": 147.70703125}
+{"evals": 950, "eta": 71.44414729023188, "seconds": 110.65282639299403, "rss_mb": 147.70703125}
+{"tag": "grey-restart3", "nit": 250, "evals": 291, "eta": 71.45149467285667, "grey": 0.031794206393799096, "seconds": 34.577530707989354}
+{"tag": "grey-restart3", "eta_grey": 71.45149467285667, "nit": 250, "nfev": 291, "evals": 292, "success": true, "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH", "projected_log_gradient_inf": 0.07071988109775224, "grey": 0.031794206393799096, "fractional_pixels": 4055, "seconds": 34.692413999000564, "free_pixels": 6400, "objective": "log"}
+{"evals": 1000, "eta": 71.45214238889714, "seconds": 117.76342111098347, "rss_mb": 147.70703125}
+{"evals": 1050, "eta": 71.45670107732084, "seconds": 126.50380478298757, "rss_mb": 147.70703125}
+{"tag": "grey-restart4", "eta_grey": 71.4567010818314, "nit": 53, "nfev": 72, "evals": 73, "success": true, "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH", "projected_log_gradient_inf": 0.03358416456141838, "grey": 0.031780802107563726, "fractional_pixels": 3993, "seconds": 12.315773309994256, "free_pixels": 6400, "objective": "log"}
+{"evals": 1100, "eta": 71.47439623653217, "seconds": 134.18192543799523, "rss_mb": 147.70703125}
+{"tag": "grey-restart5", "eta_grey": 71.47834132214976, "nit": 57, "nfev": 68, "evals": 69, "success": true, "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH", "projected_log_gradient_inf": 0.06077775935482274, "grey": 0.03191782919908796, "fractional_pixels": 4075, "seconds": 10.356453753978712, "free_pixels": 6400, "objective": "log"}
+{"evals": 1150, "eta": 71.48586036194399, "seconds": 143.5612810459861, "rss_mb": 147.70703125}
+{"evals": 1200, "eta": 71.49224751310048, "seconds": 154.01530772598926, "rss_mb": 147.70703125}
+{"tag": "grey-restart6", "nit": 100, "evals": 106, "eta": 71.49507522707864, "grey": 0.03198829017290896, "seconds": 20.702206549991388}
+{"evals": 1250, "eta": 71.49632922097685, "seconds": 161.64517072300077, "rss_mb": 147.70703125}
+{"evals": 1300, "eta": 71.50198499913753, "seconds": 168.95052738298546, "rss_mb": 147.70703125}
+{"evals": 1350, "eta": 71.510029899199, "seconds": 176.52647805699962, "rss_mb": 147.70703125}
+{"tag": "grey-restart6", "nit": 250, "evals": 272, "eta": 71.52608194293201, "grey": 0.03321517938348681, "seconds": 45.25977181599592}
+{"evals": 1400, "eta": 71.52801408566536, "seconds": 183.5691277529986, "rss_mb": 147.70703125}
+{"evals": 1450, "eta": 71.55224303153325, "seconds": 190.67272577100084, "rss_mb": 147.70703125}
+{"evals": 1500, "eta": 71.56887820808267, "seconds": 197.10148339200532, "rss_mb": 147.70703125}
+{"evals": 1550, "eta": 71.59301054191882, "seconds": 204.49013468800695, "rss_mb": 147.70703125}
+{"evals": 1600, "eta": 71.61210543417062, "seconds": 212.1298749219859, "rss_mb": 147.70703125}
+{"evals": 1650, "eta": 71.62576732354371, "seconds": 220.76552866699058, "rss_mb": 147.70703125}
+{"tag": "grey-restart6", "nit": 500, "evals": 545, "eta": 71.63765711582705, "grey": 0.037018595723714874, "seconds": 85.5398533869884}
+{"evals": 1700, "eta": 71.66500515073812, "seconds": 228.09851559301023, "rss_mb": 147.70703125}
+{"evals": 1750, "eta": 71.6981424575132, "seconds": 234.47385554999346, "rss_mb": 147.70703125}
+{"evals": 1800, "eta": 71.71292596585249, "seconds": 240.5860850320023, "rss_mb": 147.70703125}
+{"evals": 1850, "eta": 71.73846079435903, "seconds": 247.01366237798356, "rss_mb": 147.70703125}
+{"evals": 1900, "eta": 71.72884009185576, "seconds": 253.13268924798467, "rss_mb": 147.70703125}
+{"evals": 1950, "eta": 71.7814534505251, "seconds": 259.15251707300195, "rss_mb": 147.70703125}
+{"tag": "grey-restart6", "nit": 750, "evals": 847, "eta": 71.81295800868298, "grey": 0.040417966618219794, "seconds": 124.20323071198072}
+{"evals": 2000, "eta": 71.8291299961235, "seconds": 266.7948744999885, "rss_mb": 147.70703125}
+{"tag": "grey-restart6", "eta_grey": 71.82913003352452, "nit": 778, "nfev": 880, "evals": 881, "success": true, "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH", "projected_log_gradient_inf": 0.0329022916234194, "grey": 0.04084281068508002, "fractional_pixels": 4569, "seconds": 129.90576564599178, "free_pixels": 6400, "objective": "log"}
+{"evals": 2050, "eta": 71.84753994312712, "seconds": 273.59398413199233, "rss_mb": 147.70703125}
+{"evals": 2100, "eta": 71.8594945846788, "seconds": 279.34086081699934, "rss_mb": 147.70703125}
+{"tag": "grey-restart7", "nit": 100, "evals": 118, "eta": 71.86396207615222, "grey": 0.040853184387934914, "seconds": 14.244523216999369}
+{"evals": 2150, "eta": 71.86583156737917, "seconds": 284.9510982520005, "rss_mb": 147.70703125}
+{"tag": "grey-restart7", "eta_grey": 71.86587008615277, "nit": 129, "nfev": 174, "evals": 175, "success": true, "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH", "projected_log_gradient_inf": 0.021035603460031305, "grey": 0.040863393591217365, "fractional_pixels": 4202, "seconds": 20.878310642001452, "free_pixels": 6400, "objective": "log"}
+{"evals": 2200, "eta": 71.86621664251146, "seconds": 291.48499414901016, "rss_mb": 147.70703125}
+{"tag": "grey-restart8", "eta_grey": 71.86621664251813, "nit": 9, "nfev": 31, "evals": 32, "success": true, "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH", "projected_log_gradient_inf": 0.02594454505801891, "grey": 0.04086299680796127, "fractional_pixels": 4164, "seconds": 4.279873262014007, "free_pixels": 6400, "objective": "log"}
+{"tag": "grey-restart8", "eta_grey": 71.86621664251813, "nit": 9, "nfev": 31, "evals": 32, "success": true, "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH", "projected_log_gradient_inf": 0.02594454505801891, "grey": 0.04086299680796127, "fractional_pixels": 4164, "seconds": 330.331788468, "free_pixels": 6400, "objective": "log", "total_nit": 1830, "restart_segments": [{"tag": "grey", "eta_grey": 71.25615624640805, "nit": 160, "nfev": 203, "evals": 204, "success": true, "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH", "projected_log_gradient_inf": 0.04186139198070302, "grey": 0.028858100137395527, "fractional_pixels": 3977, "seconds": 22.883988983987365, "free_pixels": 6400, "objective": "log"}, {"tag": "grey-restart1", "eta_grey": 71.272513341363, "nit": 44, "nfev": 54, "evals": 55, "success": true, "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH", "projected_log_gradient_inf": 0.06096858545538449, "grey": 0.028885939286170642, "fractional_pixels": 4137, "seconds": 6.3521990239969455, "free_pixels": 6400, "objective": "log"}, {"tag": "grey-restart2", "eta_grey": 71.38540878012434, "nit": 350, "nfev": 423, "evals": 424, "success": true, "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH", "projected_log_gradient_inf": 0.2287984273903021, "grey": 0.031375764753488807, "fractional_pixels": 4349, "seconds": 50.2160915970162, "free_pixels": 6400, "objective": "log"}, {"tag": "grey-restart3", "eta_grey": 71.45149467285667, "nit": 250, "nfev": 291, "evals": 292, "success": true, "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH", "projected_log_gradient_inf": 0.07071988109775224, "grey": 0.031794206393799096, "fractional_pixels": 4055, "seconds": 34.692413999000564, "free_pixels": 6400, "objective": "log"}, {"tag": "grey-restart4", "eta_grey": 71.4567010818314, "nit": 53, "nfev": 72, "evals": 73, "success": true, "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH", "projected_log_gradient_inf": 0.03358416456141838, "grey": 0.031780802107563726, "fractional_pixels": 3993, "seconds": 12.315773309994256, "free_pixels": 6400, "objective": "log"}, {"tag": "grey-restart5", "eta_grey": 71.47834132214976, "nit": 57, "nfev": 68, "evals": 69, "success": true, "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH", "projected_log_gradient_inf": 0.06077775935482274, "grey": 0.03191782919908796, "fractional_pixels": 4075, "seconds": 10.356453753978712, "free_pixels": 6400, "objective": "log"}, {"tag": "grey-restart6", "eta_grey": 71.82913003352452, "nit": 778, "nfev": 880, "evals": 881, "success": true, "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH", "projected_log_gradient_inf": 0.0329022916234194, "grey": 0.04084281068508002, "fractional_pixels": 4569, "seconds": 129.90576564599178, "free_pixels": 6400, "objective": "log"}, {"tag": "grey-restart7", "eta_grey": 71.86587008615277, "nit": 129, "nfev": 174, "evals": 175, "success": true, "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH", "projected_log_gradient_inf": 0.021035603460031305, "grey": 0.040863393591217365, "fractional_pixels": 4202, "seconds": 20.878310642001452, "free_pixels": 6400, "objective": "log"}, {"tag": "grey-restart8", "eta_grey": 71.86621664251813, "nit": 9, "nfev": 31, "evals": 32, "success": true, "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH", "projected_log_gradient_inf": 0.02594454505801891, "grey": 0.04086299680796127, "fractional_pixels": 4164, "seconds": 4.279873262014007, "free_pixels": 6400, "objective": "log"}], "eta_threshold": 7.235404995422694, "eta_binary_polished": 10.423387115463528, "polish_evals": 300, "oracle_evals": 2213, "rss_mb": 147.70703125}

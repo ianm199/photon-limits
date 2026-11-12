@@ -1,0 +1,2 @@
+{'validation': 'runs/20261111T190035Z-desktop-lowdesign-codex4-final-validation', 'validated_rows': 33, 'saved_binary_rows': 7088, 'max_score_discrepancy': 1.3770318219030742e-11, 'max_woodbury_error': 1.6711965145077556e-10, 'max_gradient_relative_error': 1.1581769342101781e-05, 'max_inverse_drift': 1.0953726814477704e-10, 'worker_seconds': 8437.817034376989, 'max_worker_rss_mb': 1143.796875, 'release_evals': 27511}
+Winner 114.65470343747884 ./runs/20261111T185758Z-desktop-lowdesign-codex4-closing-cross-ascent

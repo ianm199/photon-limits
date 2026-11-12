@@ -1,0 +1,26 @@
+{
+  "args": {
+    "mode": "ascent",
+    "input": "./runs/20261111T163355Z-desktop-lowdesign-codex3-cycle2-release/mask-final.txt",
+    "out": "./runs/20261111T164202Z-desktop-lowdesign-codex3-cycle2-ascent",
+    "seconds": 180,
+    "moves": 200,
+    "triples": 1,
+    "anchors": 8,
+    "eager_triples": 1,
+    "proposals": "",
+    "seed": 20261121,
+    "free": 512,
+    "iterations": 300,
+    "repair_iterations": 90,
+    "neighborhood": "patch",
+    "optimizer": "phase-SLSQP",
+    "guide_loss": 0.0001
+  },
+  "command": "research/lowdesign/codex3/cycles.py --input runs/20261111T163041Z-desktop-lowdesign-codex3-cycle1-ascent/mask-final.txt --start-cycle 1",
+  "input_sha256": "50801960d2d8ecfb4b08d7ba964757b00783045bb968e95d4390633548010f91",
+  "script_sha256": "3e950b090ba21da60e17b63dbf9d86183a04d5613d8b479e2532dec660f347dd",
+  "predicted_seconds": 180,
+  "threads": "1",
+  "seed": 20261121
+}

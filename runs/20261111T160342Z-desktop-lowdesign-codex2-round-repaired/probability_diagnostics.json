@@ -1,0 +1,20 @@
+[
+  {
+    "radius": 0,
+    "expected_hamming_to_half_threshold": 73.34132892408118,
+    "sum_variances": 44.381814283493526,
+    "grey": 0.027738633927183454
+  },
+  {
+    "radius": 2,
+    "expected_hamming_to_half_threshold": 659.3170723174451,
+    "sum_variances": 464.88319555468524,
+    "grey": 0.2905519972216783
+  },
+  {
+    "radius": 4,
+    "expected_hamming_to_half_threshold": 1179.3320198417532,
+    "sum_variances": 805.1076970480674,
+    "grey": 0.5031923106550421
+  }
+]

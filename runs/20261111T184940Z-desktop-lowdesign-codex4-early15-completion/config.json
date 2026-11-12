@@ -1,0 +1,34 @@
+{
+  "args": {
+    "input": "runs/20261111T183634Z-desktop-lowdesign-codex4-best-phase-direction-ascent/mask-final.txt",
+    "out": "./runs/20261111T184940Z-desktop-lowdesign-codex4-early15-completion",
+    "seconds": 30,
+    "seed": 20261147,
+    "mode": "completion",
+    "source_release": "runs/20261111T184210Z-desktop-lowdesign-codex4-phase-repeat-release",
+    "stage": 11,
+    "free": [
+      267,
+      1030,
+      1242,
+      1685,
+      2176,
+      2320,
+      2802,
+      4315,
+      4786,
+      5292,
+      5338,
+      5420,
+      5583,
+      6007,
+      6182
+    ]
+  },
+  "command": "research/lowdesign/codex4/early_complete.py --release runs/20261111T184210Z-desktop-lowdesign-codex4-phase-repeat-release --stage 11 --seconds 240",
+  "input_sha256": "2f63d9c39003f85e771e391520f52d358f04c0817e82e74f71a0d9b10b1b1fb6",
+  "script_sha256": "65f731556aa09f7dafa1f0112f01a1791fa8322b38c7beaff9136047429e03c1",
+  "predicted_seconds": 30,
+  "threads": "1",
+  "seed": 20261147
+}

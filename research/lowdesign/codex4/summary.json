@@ -1,0 +1,1806 @@
+{
+  "runs": [
+    {
+      "path": "./runs/20261111T181854Z-desktop-lowdesign-codex4-best-cycle1-release",
+      "config": {
+        "args": {
+          "mode": "release",
+          "input": "runs/20261111T181744Z-desktop-lowdesign-codex4-inputs/best.txt",
+          "out": "./runs/20261111T181854Z-desktop-lowdesign-codex4-best-cycle1-release",
+          "seconds": 600,
+          "moves": 1000,
+          "triples": 1,
+          "anchors": 4,
+          "eager_triples": 1,
+          "proposals": "",
+          "seed": 20261141,
+          "free": 512,
+          "iterations": 300,
+          "repair_iterations": 90,
+          "neighborhood": "interface",
+          "optimizer": "phase-SLSQP",
+          "guide_loss": 0.0001,
+          "other": "",
+          "keep": 0.65
+        },
+        "command": "research/lowdesign/codex4/driver.py --input runs/20261111T181744Z-desktop-lowdesign-codex4-inputs/best.txt --name best-cycle1",
+        "input_sha256": "e63b0b4d71dafd244afdc828e4f56fae3edd97f0cd1289b26ddd639837df476c",
+        "script_sha256": "2c7a191ca587f9ecb3903ae6890f214b7edd16b787be6490efb3d2f29b8e6038",
+        "predicted_seconds": 600,
+        "threads": "1",
+        "seed": 20261141
+      },
+      "result": {
+        "seconds": 157.9582567870093,
+        "rss_mb": 161.94921875,
+        "eta_start": 101.70504680785534,
+        "eta_final": 95.52060021322552,
+        "evals": 1346,
+        "hamming": 112
+      },
+      "score": {
+        "L_cells": 80,
+        "imchi": 0.0001,
+        "radius": null,
+        "seed": null,
+        "start": "20261111T181854Z-desktop-lowdesign-codex4-best-cycle1-release",
+        "optimizer_eta": 95.52060021322552,
+        "fdfd_eta": 95.52060021322552,
+        "dense_eta": null,
+        "score": 95.52060021322552,
+        "score_source": "fdfd",
+        "ceiling": 205.11629420071128,
+        "over_ceiling": false
+      },
+      "grey_initial": 103.1357829400697,
+      "grey_max": 103.17861807014614,
+      "iteration_caps": 10,
+      "stages": 11
+    },
+    {
+      "path": "./runs/20261111T181856Z-desktop-lowdesign-codex4-second-cycle1-release",
+      "config": {
+        "args": {
+          "mode": "release",
+          "input": "runs/20261111T181744Z-desktop-lowdesign-codex4-inputs/second.txt",
+          "out": "./runs/20261111T181856Z-desktop-lowdesign-codex4-second-cycle1-release",
+          "seconds": 600,
+          "moves": 1000,
+          "triples": 1,
+          "anchors": 4,
+          "eager_triples": 1,
+          "proposals": "",
+          "seed": 20261141,
+          "free": 512,
+          "iterations": 300,
+          "repair_iterations": 90,
+          "neighborhood": "interface",
+          "optimizer": "phase-SLSQP",
+          "guide_loss": 0.0001,
+          "other": "",
+          "keep": 0.65
+        },
+        "command": "research/lowdesign/codex4/driver.py --input runs/20261111T181744Z-desktop-lowdesign-codex4-inputs/second.txt --name second-cycle1",
+        "input_sha256": "65115da9eeff095107fe834054e1388e5a3accbb71040e101bdd66d69b4e1729",
+        "script_sha256": "2c7a191ca587f9ecb3903ae6890f214b7edd16b787be6490efb3d2f29b8e6038",
+        "predicted_seconds": 600,
+        "threads": "1",
+        "seed": 20261141
+      },
+      "result": {
+        "seconds": 196.63995933899423,
+        "rss_mb": 164.76953125,
+        "eta_start": 98.0878723515532,
+        "eta_final": 82.68818791355609,
+        "evals": 1742,
+        "hamming": 101
+      },
+      "score": {
+        "L_cells": 80,
+        "imchi": 0.0001,
+        "radius": null,
+        "seed": null,
+        "start": "20261111T181856Z-desktop-lowdesign-codex4-second-cycle1-release",
+        "optimizer_eta": 82.68818791355609,
+        "fdfd_eta": 82.68818791355609,
+        "dense_eta": null,
+        "score": 82.68818791355609,
+        "score_source": "fdfd",
+        "ceiling": 205.11629420071128,
+        "over_ceiling": false
+      },
+      "grey_initial": 99.47142869646552,
+      "grey_max": 99.50276956305271,
+      "iteration_caps": 9,
+      "stages": 11
+    },
+    {
+      "path": "./runs/20261111T181857Z-desktop-lowdesign-codex4-third-cycle1-release",
+      "config": {
+        "args": {
+          "mode": "release",
+          "input": "runs/20261111T181744Z-desktop-lowdesign-codex4-inputs/third.txt",
+          "out": "./runs/20261111T181857Z-desktop-lowdesign-codex4-third-cycle1-release",
+          "seconds": 600,
+          "moves": 1000,
+          "triples": 1,
+          "anchors": 4,
+          "eager_triples": 1,
+          "proposals": "",
+          "seed": 20261141,
+          "free": 512,
+          "iterations": 300,
+          "repair_iterations": 90,
+          "neighborhood": "interface",
+          "optimizer": "phase-SLSQP",
+          "guide_loss": 0.0001,
+          "other": "",
+          "keep": 0.65
+        },
+        "command": "research/lowdesign/codex4/driver.py --input runs/20261111T181744Z-desktop-lowdesign-codex4-inputs/third.txt --name third-cycle1",
+        "input_sha256": "defb1b2e33203c7b2bce5a3ae1df6462069eafec4ab42b0ee49ed55a0f444dd1",
+        "script_sha256": "2c7a191ca587f9ecb3903ae6890f214b7edd16b787be6490efb3d2f29b8e6038",
+        "predicted_seconds": 600,
+        "threads": "1",
+        "seed": 20261141
+      },
+      "result": {
+        "seconds": 243.13369066698942,
+        "rss_mb": 162.78515625,
+        "eta_start": 94.84860503239938,
+        "eta_final": 3.178446181971947,
+        "evals": 2115,
+        "hamming": 110
+      },
+      "score": {
+        "L_cells": 80,
+        "imchi": 0.0001,
+        "radius": null,
+        "seed": null,
+        "start": "20261111T181857Z-desktop-lowdesign-codex4-third-cycle1-release",
+        "optimizer_eta": 3.178446181971947,
+        "fdfd_eta": 3.178446181971947,
+        "dense_eta": null,
+        "score": 3.178446181971947,
+        "score_source": "fdfd",
+        "ceiling": 205.11629420071128,
+        "over_ceiling": false
+      },
+      "grey_initial": 96.13578398697756,
+      "grey_max": 96.16822044575274,
+      "iteration_caps": 11,
+      "stages": 11
+    },
+    {
+      "path": "./runs/20261111T181935Z-desktop-lowdesign-codex4-control",
+      "config": {
+        "args": {
+          "mode": "ascent",
+          "input": "runs/20261111T181744Z-desktop-lowdesign-codex4-inputs/best.txt",
+          "out": "runs/20261111T181935Z-desktop-lowdesign-codex4-control",
+          "seconds": 420.0,
+          "moves": 1000,
+          "triples": 1,
+          "anchors": 8,
+          "eager_triples": 1,
+          "proposals": "",
+          "final_scan": false,
+          "seed": 20261111,
+          "free": 512,
+          "iterations": 250,
+          "repair_iterations": 70,
+          "neighborhood": "sensitivity",
+          "optimizer": "L-BFGS-B",
+          "guide_loss": 0.0001
+        },
+        "command": "research/lowdesign/codex4/experiment.py ascent --input runs/20261111T181744Z-desktop-lowdesign-codex4-inputs/best.txt --out runs/20261111T181935Z-desktop-lowdesign-codex4-control --seconds 420 --moves 1000 --triples 1 --eager-triples 1 --anchors 8",
+        "input_sha256": "e63b0b4d71dafd244afdc828e4f56fae3edd97f0cd1289b26ddd639837df476c",
+        "script_sha256": "2c7a191ca587f9ecb3903ae6890f214b7edd16b787be6490efb3d2f29b8e6038",
+        "predicted_seconds": 420.0,
+        "threads": "4",
+        "seed": 20261111
+      },
+      "result": {
+        "seconds": 146.51364547898993,
+        "rss_mb": 1126.0859375,
+        "eta_start": 101.70504680781288,
+        "eta_final": 101.74691156747744,
+        "counts": {
+          "1": 182,
+          "2": 11,
+          "3": 25
+        },
+        "stop": "restricted triples exhausted or time limit",
+        "neighborhood": {}
+      },
+      "score": {
+        "L_cells": 80,
+        "imchi": 0.0001,
+        "radius": null,
+        "seed": null,
+        "start": "20261111T181935Z-desktop-lowdesign-codex4-control",
+        "optimizer_eta": 101.74691156747744,
+        "fdfd_eta": 101.74691156748086,
+        "dense_eta": null,
+        "score": 101.74691156748086,
+        "score_source": "fdfd",
+        "ceiling": 205.11629420071128,
+        "over_ceiling": false
+      }
+    },
+    {
+      "path": "./runs/20261111T182130Z-desktop-lowdesign-codex4-loss-partitions",
+      "config": {
+        "command": [
+          "research/lowdesign/codex4/loss_diagnostic.py",
+          "--inputs",
+          "runs/20261111T154147Z-c8a.16xlarge-lowdesign-claude-fix-L2/seed-g8000-s97/flip/designs.jsonl",
+          "runs/20261111T154147Z-c8a.16xlarge-lowdesign-claude-fix-L3/seed-g5000-s75/flip/designs.jsonl",
+          "--out",
+          "runs/20261111T182130Z-desktop-lowdesign-codex4-loss-partitions"
+        ],
+        "predicted_seconds": 10,
+        "args": {
+          "inputs": [
+            "runs/20261111T154147Z-c8a.16xlarge-lowdesign-claude-fix-L2/seed-g8000-s97/flip/designs.jsonl",
+            "runs/20261111T154147Z-c8a.16xlarge-lowdesign-claude-fix-L3/seed-g5000-s75/flip/designs.jsonl"
+          ],
+          "out": "runs/20261111T182130Z-desktop-lowdesign-codex4-loss-partitions"
+        },
+        "threads": "1"
+      },
+      "result": {
+        "seconds": 0.49612277597771026,
+        "rss_mb": 246.76171875
+      },
+      "score": null
+    },
+    {
+      "path": "./runs/20261111T182132Z-desktop-lowdesign-codex4-best-cycle1-ascent",
+      "config": {
+        "args": {
+          "mode": "ascent",
+          "input": "./runs/20261111T181854Z-desktop-lowdesign-codex4-best-cycle1-release/mask-final.txt",
+          "out": "./runs/20261111T182132Z-desktop-lowdesign-codex4-best-cycle1-ascent",
+          "seconds": 420,
+          "moves": 1000,
+          "triples": 1,
+          "anchors": 4,
+          "eager_triples": 1,
+          "proposals": "",
+          "seed": 20261141,
+          "free": 512,
+          "iterations": 300,
+          "repair_iterations": 90,
+          "neighborhood": "interface",
+          "optimizer": "phase-SLSQP",
+          "guide_loss": 0.0001,
+          "other": "",
+          "keep": 0.65
+        },
+        "command": "research/lowdesign/codex4/driver.py --input runs/20261111T181744Z-desktop-lowdesign-codex4-inputs/best.txt --name best-cycle1",
+        "input_sha256": "944943291bad80daa6ad5780d507c304d43e20c517b2095d0cd2b70b18e1d296",
+        "script_sha256": "1ec92945fa5af4ffb5223e56e0543e02e5ee58c8d64e5d4572ea5f057af5c467",
+        "predicted_seconds": 420,
+        "threads": "1",
+        "seed": 20261141
+      },
+      "result": {
+        "seconds": 230.79863468001713,
+        "rss_mb": 1129.9375,
+        "eta_start": 95.52060021322552,
+        "eta_final": 103.22355894987938,
+        "counts": {
+          "1": 392,
+          "2": 6,
+          "3": 14
+        },
+        "stop": "restricted triples exhausted or time limit",
+        "neighborhood": {}
+      },
+      "score": {
+        "L_cells": 80,
+        "imchi": 0.0001,
+        "radius": null,
+        "seed": null,
+        "start": "20261111T182132Z-desktop-lowdesign-codex4-best-cycle1-ascent",
+        "optimizer_eta": 103.22355894987938,
+        "fdfd_eta": 103.22355894987938,
+        "dense_eta": null,
+        "score": 103.22355894987938,
+        "score_source": "fdfd",
+        "ceiling": 205.11629420071128,
+        "over_ceiling": false
+      }
+    },
+    {
+      "path": "./runs/20261111T182145Z-desktop-lowdesign-codex4-cross-best-second-release",
+      "config": {
+        "args": {
+          "mode": "release",
+          "input": "runs/20261111T181744Z-desktop-lowdesign-codex4-inputs/best.txt",
+          "out": "./runs/20261111T182145Z-desktop-lowdesign-codex4-cross-best-second-release",
+          "seconds": 600,
+          "moves": 1000,
+          "triples": 1,
+          "anchors": 4,
+          "eager_triples": 1,
+          "proposals": "",
+          "seed": 20261141,
+          "free": 512,
+          "iterations": 400,
+          "repair_iterations": 90,
+          "neighborhood": "crossover",
+          "optimizer": "phase-SLSQP",
+          "guide_loss": 0.0001,
+          "other": "runs/20261111T181744Z-desktop-lowdesign-codex4-inputs/second.txt",
+          "keep": 0.75
+        },
+        "command": "research/lowdesign/codex4/driver.py --input runs/20261111T181744Z-desktop-lowdesign-codex4-inputs/best.txt --other runs/20261111T181744Z-desktop-lowdesign-codex4-inputs/second.txt --name cross-best-second --neighborhood crossover --iterations 400 --keep .75",
+        "input_sha256": "e63b0b4d71dafd244afdc828e4f56fae3edd97f0cd1289b26ddd639837df476c",
+        "script_sha256": "1ec92945fa5af4ffb5223e56e0543e02e5ee58c8d64e5d4572ea5f057af5c467",
+        "predicted_seconds": 600,
+        "threads": "1",
+        "seed": 20261141
+      },
+      "result": {
+        "seconds": 258.0577097199857,
+        "rss_mb": 222.578125,
+        "eta_start": 101.70504680785534,
+        "eta_final": 4.761723010413323,
+        "evals": 1882,
+        "hamming": 294
+      },
+      "score": {
+        "L_cells": 80,
+        "imchi": 0.0001,
+        "radius": null,
+        "seed": null,
+        "start": "20261111T182145Z-desktop-lowdesign-codex4-cross-best-second-release",
+        "optimizer_eta": 4.761723010413323,
+        "fdfd_eta": 4.761723010413323,
+        "dense_eta": null,
+        "score": 4.761723010413323,
+        "score_source": "fdfd",
+        "ceiling": 205.11629420071128,
+        "over_ceiling": false
+      },
+      "grey_initial": 102.77763099998631,
+      "grey_max": 102.79591764074878,
+      "iteration_caps": 15,
+      "stages": 16
+    },
+    {
+      "path": "./runs/20261111T182212Z-desktop-lowdesign-codex4-second-cycle1-ascent",
+      "config": {
+        "args": {
+          "mode": "ascent",
+          "input": "./runs/20261111T181856Z-desktop-lowdesign-codex4-second-cycle1-release/mask-final.txt",
+          "out": "./runs/20261111T182212Z-desktop-lowdesign-codex4-second-cycle1-ascent",
+          "seconds": 420,
+          "moves": 1000,
+          "triples": 1,
+          "anchors": 4,
+          "eager_triples": 1,
+          "proposals": "",
+          "seed": 20261141,
+          "free": 512,
+          "iterations": 300,
+          "repair_iterations": 90,
+          "neighborhood": "interface",
+          "optimizer": "phase-SLSQP",
+          "guide_loss": 0.0001,
+          "other": "",
+          "keep": 0.65
+        },
+        "command": "research/lowdesign/codex4/driver.py --input runs/20261111T181744Z-desktop-lowdesign-codex4-inputs/second.txt --name second-cycle1",
+        "input_sha256": "206e156b2e0912d0d2be3d3fa1d8a89a7b458dea4d3330503930098a5074f49e",
+        "script_sha256": "1ec92945fa5af4ffb5223e56e0543e02e5ee58c8d64e5d4572ea5f057af5c467",
+        "predicted_seconds": 420,
+        "threads": "1",
+        "seed": 20261141
+      },
+      "result": {
+        "seconds": 420.2420595680014,
+        "rss_mb": 1128.9296875,
+        "eta_start": 82.68818791355609,
+        "eta_final": 99.61630072186834,
+        "counts": {
+          "1": 673,
+          "2": 21,
+          "3": 31
+        },
+        "stop": "time limit",
+        "neighborhood": {}
+      },
+      "score": {
+        "L_cells": 80,
+        "imchi": 0.0001,
+        "radius": null,
+        "seed": null,
+        "start": "20261111T182212Z-desktop-lowdesign-codex4-second-cycle1-ascent",
+        "optimizer_eta": 99.61630072186834,
+        "fdfd_eta": 99.61630072186834,
+        "dense_eta": null,
+        "score": 99.61630072186834,
+        "score_source": "fdfd",
+        "ceiling": 205.11629420071128,
+        "over_ceiling": false
+      }
+    },
+    {
+      "path": "./runs/20261111T182300Z-desktop-lowdesign-codex4-third-cycle1-ascent",
+      "config": {
+        "args": {
+          "mode": "ascent",
+          "input": "./runs/20261111T181857Z-desktop-lowdesign-codex4-third-cycle1-release/mask-final.txt",
+          "out": "./runs/20261111T182300Z-desktop-lowdesign-codex4-third-cycle1-ascent",
+          "seconds": 420,
+          "moves": 1000,
+          "triples": 1,
+          "anchors": 4,
+          "eager_triples": 1,
+          "proposals": "",
+          "seed": 20261141,
+          "free": 512,
+          "iterations": 300,
+          "repair_iterations": 90,
+          "neighborhood": "interface",
+          "optimizer": "phase-SLSQP",
+          "guide_loss": 0.0001,
+          "other": "",
+          "keep": 0.65
+        },
+        "command": "research/lowdesign/codex4/driver.py --input runs/20261111T181744Z-desktop-lowdesign-codex4-inputs/third.txt --name third-cycle1",
+        "input_sha256": "344cd7557b9abf5a84ddc3d016581e24d16ae208d653d9364e1e2742f4799ccb",
+        "script_sha256": "1ec92945fa5af4ffb5223e56e0543e02e5ee58c8d64e5d4572ea5f057af5c467",
+        "predicted_seconds": 420,
+        "threads": "1",
+        "seed": 20261141
+      },
+      "result": {
+        "seconds": 422.04204680697876,
+        "rss_mb": 1128.2578125,
+        "eta_start": 3.178446181971947,
+        "eta_final": 96.03324908201401,
+        "counts": {
+          "1": 689,
+          "2": 26,
+          "3": 24
+        },
+        "stop": "time limit",
+        "neighborhood": {}
+      },
+      "score": {
+        "L_cells": 80,
+        "imchi": 0.0001,
+        "radius": null,
+        "seed": null,
+        "start": "20261111T182300Z-desktop-lowdesign-codex4-third-cycle1-ascent",
+        "optimizer_eta": 96.03324908201401,
+        "fdfd_eta": 96.03324908201401,
+        "dense_eta": null,
+        "score": 96.03324908201401,
+        "score_source": "fdfd",
+        "ceiling": 205.11629420071128,
+        "over_ceiling": false
+      }
+    },
+    {
+      "path": "./runs/20261111T182549Z-desktop-lowdesign-codex4-best-interface2-release",
+      "config": {
+        "args": {
+          "mode": "release",
+          "input": "runs/20261111T182132Z-desktop-lowdesign-codex4-best-cycle1-ascent/mask-final.txt",
+          "out": "./runs/20261111T182549Z-desktop-lowdesign-codex4-best-interface2-release",
+          "seconds": 600,
+          "moves": 1000,
+          "triples": 1,
+          "anchors": 4,
+          "eager_triples": 1,
+          "proposals": "",
+          "seed": 20261142,
+          "free": 768,
+          "iterations": 400,
+          "repair_iterations": 70,
+          "neighborhood": "interface",
+          "optimizer": "phase-SLSQP",
+          "guide_loss": 0.0001,
+          "other": "",
+          "keep": 0.8
+        },
+        "command": "research/lowdesign/codex4/driver.py --input runs/20261111T182132Z-desktop-lowdesign-codex4-best-cycle1-ascent/mask-final.txt --name best-interface2 --free 768 --iterations 400 --repair-iterations 70 --keep .8 --seed 20261142",
+        "input_sha256": "fea4f8ae6e1b72ed5e22c4d19365af3d9ed2cddd927112d6aef5d4e1aeda3e72",
+        "script_sha256": "1ec92945fa5af4ffb5223e56e0543e02e5ee58c8d64e5d4572ea5f057af5c467",
+        "predicted_seconds": 600,
+        "threads": "1",
+        "seed": 20261142
+      },
+      "result": {
+        "seconds": 290.89536292298,
+        "rss_mb": 184.9921875,
+        "eta_start": 103.22355894987938,
+        "eta_final": 11.414529803918814,
+        "evals": 1780,
+        "hamming": 211
+      },
+      "score": {
+        "L_cells": 80,
+        "imchi": 0.0001,
+        "radius": null,
+        "seed": null,
+        "start": "20261111T182549Z-desktop-lowdesign-codex4-best-interface2-release",
+        "optimizer_eta": 11.414529803918814,
+        "fdfd_eta": 11.414529803918814,
+        "dense_eta": null,
+        "score": 11.414529803918814,
+        "score_source": "fdfd",
+        "ceiling": 205.11629420071128,
+        "over_ceiling": false
+      },
+      "grey_initial": 105.9610617218169,
+      "grey_max": 106.02148304754829,
+      "iteration_caps": 18,
+      "stages": 21
+    },
+    {
+      "path": "./runs/20261111T182603Z-desktop-lowdesign-codex4-cross-best-second-ascent",
+      "config": {
+        "args": {
+          "mode": "ascent",
+          "input": "./runs/20261111T182145Z-desktop-lowdesign-codex4-cross-best-second-release/mask-final.txt",
+          "out": "./runs/20261111T182603Z-desktop-lowdesign-codex4-cross-best-second-ascent",
+          "seconds": 420,
+          "moves": 1000,
+          "triples": 1,
+          "anchors": 4,
+          "eager_triples": 1,
+          "proposals": "",
+          "seed": 20261141,
+          "free": 512,
+          "iterations": 400,
+          "repair_iterations": 90,
+          "neighborhood": "crossover",
+          "optimizer": "phase-SLSQP",
+          "guide_loss": 0.0001,
+          "other": "runs/20261111T181744Z-desktop-lowdesign-codex4-inputs/second.txt",
+          "keep": 0.75
+        },
+        "command": "research/lowdesign/codex4/driver.py --input runs/20261111T181744Z-desktop-lowdesign-codex4-inputs/best.txt --other runs/20261111T181744Z-desktop-lowdesign-codex4-inputs/second.txt --name cross-best-second --neighborhood crossover --iterations 400 --keep .75",
+        "input_sha256": "9d14f1bdf2a0309047b6b589412d88c0fb9cef5717ef520f7b4048a44062e857",
+        "script_sha256": "1ec92945fa5af4ffb5223e56e0543e02e5ee58c8d64e5d4572ea5f057af5c467",
+        "predicted_seconds": 420,
+        "threads": "1",
+        "seed": 20261141
+      },
+      "result": {
+        "seconds": 284.21755043498706,
+        "rss_mb": 1128.26171875,
+        "eta_start": 4.761723010413323,
+        "eta_final": 102.54884732001669,
+        "counts": {
+          "1": 395,
+          "2": 27,
+          "3": 9
+        },
+        "stop": "restricted triples exhausted or time limit",
+        "neighborhood": {}
+      },
+      "score": {
+        "L_cells": 80,
+        "imchi": 0.0001,
+        "radius": null,
+        "seed": null,
+        "start": "20261111T182603Z-desktop-lowdesign-codex4-cross-best-second-ascent",
+        "optimizer_eta": 102.54884732001669,
+        "fdfd_eta": 102.54884732001669,
+        "dense_eta": null,
+        "score": 102.54884732001669,
+        "score_source": "fdfd",
+        "ceiling": 205.11629420071128,
+        "over_ceiling": false
+      }
+    },
+    {
+      "path": "./runs/20261111T182946Z-desktop-lowdesign-codex4-best-patch2-release",
+      "config": {
+        "args": {
+          "mode": "release",
+          "input": "runs/20261111T182132Z-desktop-lowdesign-codex4-best-cycle1-ascent/mask-final.txt",
+          "out": "./runs/20261111T182946Z-desktop-lowdesign-codex4-best-patch2-release",
+          "seconds": 600,
+          "moves": 1000,
+          "triples": 1,
+          "anchors": 4,
+          "eager_triples": 1,
+          "proposals": "",
+          "seed": 20261142,
+          "free": 512,
+          "iterations": 300,
+          "repair_iterations": 90,
+          "neighborhood": "patch",
+          "optimizer": "phase-SLSQP",
+          "guide_loss": 0.0001,
+          "other": "",
+          "keep": 0.75
+        },
+        "command": "research/lowdesign/codex4/driver.py --input runs/20261111T182132Z-desktop-lowdesign-codex4-best-cycle1-ascent/mask-final.txt --name best-patch2 --neighborhood patch --free 512 --iterations 300 --repair-iterations 90 --keep .75 --seed 20261142",
+        "input_sha256": "fea4f8ae6e1b72ed5e22c4d19365af3d9ed2cddd927112d6aef5d4e1aeda3e72",
+        "script_sha256": "1ec92945fa5af4ffb5223e56e0543e02e5ee58c8d64e5d4572ea5f057af5c467",
+        "predicted_seconds": 600,
+        "threads": "1",
+        "seed": 20261142
+      },
+      "result": {
+        "seconds": 487.60456688300474,
+        "rss_mb": 162.28125,
+        "eta_start": 103.22355894987938,
+        "eta_final": 87.94116981601431,
+        "evals": 4258,
+        "hamming": 13
+      },
+      "score": {
+        "L_cells": 80,
+        "imchi": 0.0001,
+        "radius": null,
+        "seed": null,
+        "start": "20261111T182946Z-desktop-lowdesign-codex4-best-patch2-release",
+        "optimizer_eta": 87.94116981601431,
+        "fdfd_eta": 87.94116981601431,
+        "dense_eta": null,
+        "score": 87.94116981601431,
+        "score_source": "fdfd",
+        "ceiling": 205.11629420071128,
+        "over_ceiling": false
+      },
+      "grey_initial": 103.33759514237377,
+      "grey_max": 103.36357341202596,
+      "iteration_caps": 15,
+      "stages": 15
+    },
+    {
+      "path": "./runs/20261111T183040Z-desktop-lowdesign-codex4-best-interface2-ascent",
+      "config": {
+        "args": {
+          "mode": "ascent",
+          "input": "./runs/20261111T182549Z-desktop-lowdesign-codex4-best-interface2-release/mask-final.txt",
+          "out": "./runs/20261111T183040Z-desktop-lowdesign-codex4-best-interface2-ascent",
+          "seconds": 420,
+          "moves": 1000,
+          "triples": 1,
+          "anchors": 4,
+          "eager_triples": 1,
+          "proposals": "",
+          "seed": 20261142,
+          "free": 768,
+          "iterations": 400,
+          "repair_iterations": 70,
+          "neighborhood": "interface",
+          "optimizer": "phase-SLSQP",
+          "guide_loss": 0.0001,
+          "other": "",
+          "keep": 0.8
+        },
+        "command": "research/lowdesign/codex4/driver.py --input runs/20261111T182132Z-desktop-lowdesign-codex4-best-cycle1-ascent/mask-final.txt --name best-interface2 --free 768 --iterations 400 --repair-iterations 70 --keep .8 --seed 20261142",
+        "input_sha256": "27d4eb5725d3519555e7238f3ed1f8b939ecc4f1c93919645357f94e2755626e",
+        "script_sha256": "65f731556aa09f7dafa1f0112f01a1791fa8322b38c7beaff9136047429e03c1",
+        "predicted_seconds": 420,
+        "threads": "1",
+        "seed": 20261142
+      },
+      "result": {
+        "seconds": 338.31185476700193,
+        "rss_mb": 1143.796875,
+        "eta_start": 11.414529803918814,
+        "eta_final": 106.26052739024794,
+        "counts": {
+          "1": 486,
+          "2": 19,
+          "3": 20
+        },
+        "stop": "restricted triples exhausted or time limit",
+        "neighborhood": {}
+      },
+      "score": {
+        "L_cells": 80,
+        "imchi": 0.0001,
+        "radius": null,
+        "seed": null,
+        "start": "20261111T183040Z-desktop-lowdesign-codex4-best-interface2-ascent",
+        "optimizer_eta": 106.26052739024794,
+        "fdfd_eta": 106.26052739024794,
+        "dense_eta": null,
+        "score": 106.26052739024794,
+        "score_source": "fdfd",
+        "ceiling": 205.11629420071128,
+        "over_ceiling": false
+      }
+    },
+    {
+      "path": "./runs/20261111T183047Z-desktop-lowdesign-codex4-best-phase-direction-release",
+      "config": {
+        "args": {
+          "mode": "release",
+          "input": "runs/20261111T182132Z-desktop-lowdesign-codex4-best-cycle1-ascent/mask-final.txt",
+          "out": "./runs/20261111T183047Z-desktop-lowdesign-codex4-best-phase-direction-release",
+          "seconds": 600,
+          "moves": 1000,
+          "triples": 1,
+          "anchors": 4,
+          "eager_triples": 1,
+          "proposals": "",
+          "seed": 20261143,
+          "free": 512,
+          "iterations": 400,
+          "repair_iterations": 90,
+          "neighborhood": "phase-direction",
+          "optimizer": "phase-SLSQP",
+          "guide_loss": 0.0001,
+          "other": "",
+          "keep": 0.75
+        },
+        "command": "research/lowdesign/codex4/driver.py --input runs/20261111T182132Z-desktop-lowdesign-codex4-best-cycle1-ascent/mask-final.txt --name best-phase-direction --neighborhood phase-direction --free 512 --iterations 400 --repair-iterations 90 --keep .75 --seed 20261143",
+        "input_sha256": "fea4f8ae6e1b72ed5e22c4d19365af3d9ed2cddd927112d6aef5d4e1aeda3e72",
+        "script_sha256": "65f731556aa09f7dafa1f0112f01a1791fa8322b38c7beaff9136047429e03c1",
+        "predicted_seconds": 600,
+        "threads": "1",
+        "seed": 20261143
+      },
+      "result": {
+        "seconds": 347.14000653501716,
+        "rss_mb": 210.70703125,
+        "eta_start": 103.22355894987938,
+        "eta_final": 94.2957272308499,
+        "evals": 2790,
+        "hamming": 154
+      },
+      "score": {
+        "L_cells": 80,
+        "imchi": 0.0001,
+        "radius": null,
+        "seed": null,
+        "start": "20261111T183047Z-desktop-lowdesign-codex4-best-phase-direction-release",
+        "optimizer_eta": 94.2957272308499,
+        "fdfd_eta": 94.2957272308499,
+        "dense_eta": null,
+        "score": 94.2957272308499,
+        "score_source": "fdfd",
+        "ceiling": 205.11629420071128,
+        "over_ceiling": false
+      },
+      "grey_initial": 108.72736860619976,
+      "grey_max": 108.732713322776,
+      "iteration_caps": 14,
+      "stages": 15
+    },
+    {
+      "path": "./runs/20261111T183135Z-desktop-lowdesign-codex4-parent-spectrum",
+      "config": {
+        "args": {
+          "input": "runs/20261111T181744Z-desktop-lowdesign-codex4-inputs/best.txt",
+          "out": "runs/20261111T183135Z-desktop-lowdesign-codex4-parent-spectrum",
+          "seconds": 45,
+          "seed": 0
+        },
+        "command": "research/lowdesign/codex4/spectrum.py --input runs/20261111T181744Z-desktop-lowdesign-codex4-inputs/best.txt --out runs/20261111T183135Z-desktop-lowdesign-codex4-parent-spectrum",
+        "input_sha256": "e63b0b4d71dafd244afdc828e4f56fae3edd97f0cd1289b26ddd639837df476c",
+        "script_sha256": "65f731556aa09f7dafa1f0112f01a1791fa8322b38c7beaff9136047429e03c1",
+        "predicted_seconds": 45,
+        "threads": "1",
+        "seed": 0
+      },
+      "result": {
+        "seconds": 60.82198356097797,
+        "rss_mb": 504.6796875
+      },
+      "score": {
+        "L_cells": 80,
+        "imchi": 0.0001,
+        "radius": null,
+        "seed": null,
+        "start": "20261111T183135Z-desktop-lowdesign-codex4-parent-spectrum",
+        "optimizer_eta": 101.70504680785534,
+        "fdfd_eta": 101.70504680785534,
+        "dense_eta": null,
+        "score": 101.70504680785534,
+        "score_source": "fdfd",
+        "ceiling": 205.11629420071128,
+        "over_ceiling": false
+      }
+    },
+    {
+      "path": "./runs/20261111T183240Z-desktop-lowdesign-codex4-best-phase1024-release",
+      "config": {
+        "args": {
+          "mode": "release",
+          "input": "runs/20261111T182132Z-desktop-lowdesign-codex4-best-cycle1-ascent/mask-final.txt",
+          "out": "./runs/20261111T183240Z-desktop-lowdesign-codex4-best-phase1024-release",
+          "seconds": 700.0,
+          "moves": 1000,
+          "triples": 1,
+          "anchors": 4,
+          "eager_triples": 1,
+          "proposals": "",
+          "seed": 20261143,
+          "free": 1024,
+          "iterations": 400,
+          "repair_iterations": 70,
+          "neighborhood": "phase-direction",
+          "optimizer": "phase-SLSQP",
+          "guide_loss": 0.0001,
+          "other": "",
+          "keep": 0.8
+        },
+        "command": "research/lowdesign/codex4/driver.py --input runs/20261111T182132Z-desktop-lowdesign-codex4-best-cycle1-ascent/mask-final.txt --name best-phase1024 --neighborhood phase-direction --free 1024 --iterations 400 --repair-iterations 70 --keep .8 --seed 20261143 --release-seconds 700",
+        "input_sha256": "fea4f8ae6e1b72ed5e22c4d19365af3d9ed2cddd927112d6aef5d4e1aeda3e72",
+        "script_sha256": "65f731556aa09f7dafa1f0112f01a1791fa8322b38c7beaff9136047429e03c1",
+        "predicted_seconds": 700.0,
+        "threads": "1",
+        "seed": 20261143
+      },
+      "result": {
+        "seconds": 535.3662657020031,
+        "rss_mb": 260.1171875,
+        "eta_start": 103.22355894987938,
+        "eta_final": 73.46215682376227,
+        "evals": 2555,
+        "hamming": 317
+      },
+      "score": {
+        "L_cells": 80,
+        "imchi": 0.0001,
+        "radius": null,
+        "seed": null,
+        "start": "20261111T183240Z-desktop-lowdesign-codex4-best-phase1024-release",
+        "optimizer_eta": 73.46215682376227,
+        "fdfd_eta": 73.46215682376227,
+        "dense_eta": null,
+        "score": 73.46215682376227,
+        "score_source": "fdfd",
+        "ceiling": 205.11629420071128,
+        "over_ceiling": false
+      },
+      "grey_initial": 110.65640637812501,
+      "grey_max": 110.70153107345499,
+      "iteration_caps": 22,
+      "stages": 22
+    },
+    {
+      "path": "./runs/20261111T183634Z-desktop-lowdesign-codex4-best-phase-direction-ascent",
+      "config": {
+        "args": {
+          "mode": "ascent",
+          "input": "./runs/20261111T183047Z-desktop-lowdesign-codex4-best-phase-direction-release/mask-final.txt",
+          "out": "./runs/20261111T183634Z-desktop-lowdesign-codex4-best-phase-direction-ascent",
+          "seconds": 420,
+          "moves": 1000,
+          "triples": 1,
+          "anchors": 4,
+          "eager_triples": 1,
+          "proposals": "",
+          "seed": 20261143,
+          "free": 512,
+          "iterations": 400,
+          "repair_iterations": 90,
+          "neighborhood": "phase-direction",
+          "optimizer": "phase-SLSQP",
+          "guide_loss": 0.0001,
+          "other": "",
+          "keep": 0.75
+        },
+        "command": "research/lowdesign/codex4/driver.py --input runs/20261111T182132Z-desktop-lowdesign-codex4-best-cycle1-ascent/mask-final.txt --name best-phase-direction --neighborhood phase-direction --free 512 --iterations 400 --repair-iterations 90 --keep .75 --seed 20261143",
+        "input_sha256": "b0a1933a897db7af125d4b5587ed7d53fe16478590d1ace2ff51c9adea770f22",
+        "script_sha256": "65f731556aa09f7dafa1f0112f01a1791fa8322b38c7beaff9136047429e03c1",
+        "predicted_seconds": 420,
+        "threads": "1",
+        "seed": 20261143
+      },
+      "result": {
+        "seconds": 281.24035441101296,
+        "rss_mb": 1127.3984375,
+        "eta_start": 94.2957272308499,
+        "eta_final": 109.0031999860108,
+        "counts": {
+          "1": 460,
+          "2": 14,
+          "3": 10
+        },
+        "stop": "restricted triples exhausted or time limit",
+        "neighborhood": {}
+      },
+      "score": {
+        "L_cells": 80,
+        "imchi": 0.0001,
+        "radius": null,
+        "seed": null,
+        "start": "20261111T183634Z-desktop-lowdesign-codex4-best-phase-direction-ascent",
+        "optimizer_eta": 109.0031999860108,
+        "fdfd_eta": 109.0031999860108,
+        "dense_eta": null,
+        "score": 109.0031999860108,
+        "score_source": "fdfd",
+        "ceiling": 205.11629420071128,
+        "over_ceiling": false
+      }
+    },
+    {
+      "path": "./runs/20261111T183703Z-desktop-lowdesign-codex4-interface2-phase-release",
+      "config": {
+        "args": {
+          "mode": "release",
+          "input": "runs/20261111T183040Z-desktop-lowdesign-codex4-best-interface2-ascent/mask-final.txt",
+          "out": "./runs/20261111T183703Z-desktop-lowdesign-codex4-interface2-phase-release",
+          "seconds": 600,
+          "moves": 1000,
+          "triples": 1,
+          "anchors": 4,
+          "eager_triples": 1,
+          "proposals": "",
+          "seed": 20261144,
+          "free": 512,
+          "iterations": 400,
+          "repair_iterations": 90,
+          "neighborhood": "phase-direction",
+          "optimizer": "phase-SLSQP",
+          "guide_loss": 0.0001,
+          "other": "",
+          "keep": 0.75
+        },
+        "command": "research/lowdesign/codex4/driver.py --input runs/20261111T183040Z-desktop-lowdesign-codex4-best-interface2-ascent/mask-final.txt --name interface2-phase --neighborhood phase-direction --free 512 --iterations 400 --repair-iterations 90 --keep .75 --seed 20261144",
+        "input_sha256": "0f7010ca54ae8bb27ac94c1301becbdc83daccec5537d917a3257f98872455f4",
+        "script_sha256": "65f731556aa09f7dafa1f0112f01a1791fa8322b38c7beaff9136047429e03c1",
+        "predicted_seconds": 600,
+        "threads": "1",
+        "seed": 20261144
+      },
+      "result": {
+        "seconds": 264.9476109149982,
+        "rss_mb": 211.7890625,
+        "eta_start": 106.26052739024794,
+        "eta_final": 91.84623705263795,
+        "evals": 2139,
+        "hamming": 152
+      },
+      "score": {
+        "L_cells": 80,
+        "imchi": 0.0001,
+        "radius": null,
+        "seed": null,
+        "start": "20261111T183703Z-desktop-lowdesign-codex4-interface2-phase-release",
+        "optimizer_eta": 91.84623705263795,
+        "fdfd_eta": 91.84623705263795,
+        "dense_eta": null,
+        "score": 91.84623705263795,
+        "score_source": "fdfd",
+        "ceiling": 205.11629420071128,
+        "over_ceiling": false
+      },
+      "grey_initial": 111.90103515289394,
+      "grey_max": 111.90634788843404,
+      "iteration_caps": 13,
+      "stages": 15
+    },
+    {
+      "path": "./runs/20261111T183754Z-desktop-lowdesign-codex4-best-patch2-ascent",
+      "config": {
+        "args": {
+          "mode": "ascent",
+          "input": "./runs/20261111T182946Z-desktop-lowdesign-codex4-best-patch2-release/mask-final.txt",
+          "out": "./runs/20261111T183754Z-desktop-lowdesign-codex4-best-patch2-ascent",
+          "seconds": 420,
+          "moves": 1000,
+          "triples": 1,
+          "anchors": 4,
+          "eager_triples": 1,
+          "proposals": "",
+          "seed": 20261142,
+          "free": 512,
+          "iterations": 300,
+          "repair_iterations": 90,
+          "neighborhood": "patch",
+          "optimizer": "phase-SLSQP",
+          "guide_loss": 0.0001,
+          "other": "",
+          "keep": 0.75
+        },
+        "command": "research/lowdesign/codex4/driver.py --input runs/20261111T182132Z-desktop-lowdesign-codex4-best-cycle1-ascent/mask-final.txt --name best-patch2 --neighborhood patch --free 512 --iterations 300 --repair-iterations 90 --keep .75 --seed 20261142",
+        "input_sha256": "3abd9f49428fca38708eccc426d5b3b4538a719aa47eb365f9d8b4d8ee1929f8",
+        "script_sha256": "65f731556aa09f7dafa1f0112f01a1791fa8322b38c7beaff9136047429e03c1",
+        "predicted_seconds": 420,
+        "threads": "1",
+        "seed": 20261142
+      },
+      "result": {
+        "seconds": 362.2013702270051,
+        "rss_mb": 1128.76171875,
+        "eta_start": 87.94116981601431,
+        "eta_final": 103.51663156358187,
+        "counts": {
+          "1": 380,
+          "2": 11,
+          "3": 18
+        },
+        "stop": "restricted triples exhausted or time limit",
+        "neighborhood": {}
+      },
+      "score": {
+        "L_cells": 80,
+        "imchi": 0.0001,
+        "radius": null,
+        "seed": null,
+        "start": "20261111T183754Z-desktop-lowdesign-codex4-best-patch2-ascent",
+        "optimizer_eta": 103.51663156358187,
+        "fdfd_eta": 103.51663156358187,
+        "dense_eta": null,
+        "score": 103.51663156358187,
+        "score_source": "fdfd",
+        "ceiling": 205.11629420071128,
+        "over_ceiling": false
+      }
+    },
+    {
+      "path": "./runs/20261111T184128Z-desktop-lowdesign-codex4-interface2-phase-ascent",
+      "config": {
+        "args": {
+          "mode": "ascent",
+          "input": "./runs/20261111T183703Z-desktop-lowdesign-codex4-interface2-phase-release/mask-final.txt",
+          "out": "./runs/20261111T184128Z-desktop-lowdesign-codex4-interface2-phase-ascent",
+          "seconds": 420,
+          "moves": 1000,
+          "triples": 1,
+          "anchors": 4,
+          "eager_triples": 1,
+          "proposals": "",
+          "seed": 20261144,
+          "free": 512,
+          "iterations": 400,
+          "repair_iterations": 90,
+          "neighborhood": "phase-direction",
+          "optimizer": "phase-SLSQP",
+          "guide_loss": 0.0001,
+          "other": "",
+          "keep": 0.75
+        },
+        "command": "research/lowdesign/codex4/driver.py --input runs/20261111T183040Z-desktop-lowdesign-codex4-best-interface2-ascent/mask-final.txt --name interface2-phase --neighborhood phase-direction --free 512 --iterations 400 --repair-iterations 90 --keep .75 --seed 20261144",
+        "input_sha256": "3efeb53ef9e8e3c79887e304712999e8fb3e597c8e5920757709f9b5305cc4c7",
+        "script_sha256": "65f731556aa09f7dafa1f0112f01a1791fa8322b38c7beaff9136047429e03c1",
+        "predicted_seconds": 420,
+        "threads": "1",
+        "seed": 20261144
+      },
+      "result": {
+        "seconds": 291.1818571710028,
+        "rss_mb": 1127.30078125,
+        "eta_start": 91.84623705263795,
+        "eta_final": 112.05412246410171,
+        "counts": {
+          "1": 441,
+          "2": 8,
+          "3": 13
+        },
+        "stop": "restricted triples exhausted or time limit",
+        "neighborhood": {}
+      },
+      "score": {
+        "L_cells": 80,
+        "imchi": 0.0001,
+        "radius": null,
+        "seed": null,
+        "start": "20261111T184128Z-desktop-lowdesign-codex4-interface2-phase-ascent",
+        "optimizer_eta": 112.05412246410171,
+        "fdfd_eta": 112.05412246410171,
+        "dense_eta": null,
+        "score": 112.05412246410171,
+        "score_source": "fdfd",
+        "ceiling": 205.11629420071128,
+        "over_ceiling": false
+      }
+    },
+    {
+      "path": "./runs/20261111T184136Z-desktop-lowdesign-codex4-best-phase1024-ascent",
+      "config": {
+        "args": {
+          "mode": "ascent",
+          "input": "./runs/20261111T183240Z-desktop-lowdesign-codex4-best-phase1024-release/mask-final.txt",
+          "out": "./runs/20261111T184136Z-desktop-lowdesign-codex4-best-phase1024-ascent",
+          "seconds": 420,
+          "moves": 1000,
+          "triples": 1,
+          "anchors": 4,
+          "eager_triples": 1,
+          "proposals": "",
+          "seed": 20261143,
+          "free": 1024,
+          "iterations": 400,
+          "repair_iterations": 70,
+          "neighborhood": "phase-direction",
+          "optimizer": "phase-SLSQP",
+          "guide_loss": 0.0001,
+          "other": "",
+          "keep": 0.8
+        },
+        "command": "research/lowdesign/codex4/driver.py --input runs/20261111T182132Z-desktop-lowdesign-codex4-best-cycle1-ascent/mask-final.txt --name best-phase1024 --neighborhood phase-direction --free 1024 --iterations 400 --repair-iterations 70 --keep .8 --seed 20261143 --release-seconds 700",
+        "input_sha256": "b44e4d60a74374b81a54a8c39b46a150b2f08e9af60424cda06efd04e2e3ed6c",
+        "script_sha256": "65f731556aa09f7dafa1f0112f01a1791fa8322b38c7beaff9136047429e03c1",
+        "predicted_seconds": 420,
+        "threads": "1",
+        "seed": 20261143
+      },
+      "result": {
+        "seconds": 413.8808884140162,
+        "rss_mb": 1128.44140625,
+        "eta_start": 73.46215682376227,
+        "eta_final": 110.41249367528695,
+        "counts": {
+          "1": 699,
+          "2": 18,
+          "3": 42
+        },
+        "stop": "restricted triples exhausted or time limit",
+        "neighborhood": {}
+      },
+      "score": {
+        "L_cells": 80,
+        "imchi": 0.0001,
+        "radius": null,
+        "seed": null,
+        "start": "20261111T184136Z-desktop-lowdesign-codex4-best-phase1024-ascent",
+        "optimizer_eta": 110.41249367528695,
+        "fdfd_eta": 110.41249367528695,
+        "dense_eta": null,
+        "score": 110.41249367528695,
+        "score_source": "fdfd",
+        "ceiling": 205.11629420071128,
+        "over_ceiling": false
+      }
+    },
+    {
+      "path": "./runs/20261111T184210Z-desktop-lowdesign-codex4-phase-repeat-release",
+      "config": {
+        "args": {
+          "mode": "release",
+          "input": "runs/20261111T183634Z-desktop-lowdesign-codex4-best-phase-direction-ascent/mask-final.txt",
+          "out": "./runs/20261111T184210Z-desktop-lowdesign-codex4-phase-repeat-release",
+          "seconds": 600,
+          "moves": 1000,
+          "triples": 1,
+          "anchors": 4,
+          "eager_triples": 1,
+          "proposals": "",
+          "seed": 20261145,
+          "free": 512,
+          "iterations": 400,
+          "repair_iterations": 90,
+          "neighborhood": "phase-direction",
+          "optimizer": "phase-SLSQP",
+          "guide_loss": 0.0001,
+          "other": "",
+          "keep": 0.75
+        },
+        "command": "research/lowdesign/codex4/driver.py --input runs/20261111T183634Z-desktop-lowdesign-codex4-best-phase-direction-ascent/mask-final.txt --name phase-repeat --neighborhood phase-direction --free 512 --iterations 400 --repair-iterations 90 --keep .75 --seed 20261145",
+        "input_sha256": "2f63d9c39003f85e771e391520f52d358f04c0817e82e74f71a0d9b10b1b1fb6",
+        "script_sha256": "65f731556aa09f7dafa1f0112f01a1791fa8322b38c7beaff9136047429e03c1",
+        "predicted_seconds": 600,
+        "threads": "1",
+        "seed": 20261145
+      },
+      "result": {
+        "seconds": 399.088175256009,
+        "rss_mb": 209.7734375,
+        "eta_start": 109.0031999860108,
+        "eta_final": 35.35966276571041,
+        "evals": 3408,
+        "hamming": 52
+      },
+      "score": {
+        "L_cells": 80,
+        "imchi": 0.0001,
+        "radius": null,
+        "seed": null,
+        "start": "20261111T184210Z-desktop-lowdesign-codex4-phase-repeat-release",
+        "optimizer_eta": 35.35966276571041,
+        "fdfd_eta": 35.35966276571041,
+        "dense_eta": null,
+        "score": 35.35966276571041,
+        "score_source": "fdfd",
+        "ceiling": 205.11629420071128,
+        "over_ceiling": false
+      },
+      "grey_initial": 110.38683231685155,
+      "grey_max": 110.38945843509477,
+      "iteration_caps": 15,
+      "stages": 15
+    },
+    {
+      "path": "./runs/20261111T184426Z-desktop-lowdesign-codex4-alternate-interface-release",
+      "config": {
+        "args": {
+          "mode": "release",
+          "input": "runs/20261111T184400Z-desktop-lowdesign-codex4-interface-phase-checkpoint/mask-final.txt",
+          "out": "./runs/20261111T184426Z-desktop-lowdesign-codex4-alternate-interface-release",
+          "seconds": 600,
+          "moves": 1000,
+          "triples": 1,
+          "anchors": 4,
+          "eager_triples": 1,
+          "proposals": "",
+          "seed": 20261146,
+          "free": 768,
+          "iterations": 300,
+          "repair_iterations": 70,
+          "neighborhood": "interface",
+          "optimizer": "phase-SLSQP",
+          "guide_loss": 0.0001,
+          "other": "",
+          "keep": 0.75
+        },
+        "command": "research/lowdesign/codex4/driver.py --input runs/20261111T184400Z-desktop-lowdesign-codex4-interface-phase-checkpoint/mask-final.txt --name alternate-interface --neighborhood interface --free 768 --iterations 300 --repair-iterations 70 --keep .75 --seed 20261146 --ascent-seconds 300",
+        "input_sha256": "89590973310678f524b75599a523276594331afcde3bc57507e9cfda30c2c84a",
+        "script_sha256": "65f731556aa09f7dafa1f0112f01a1791fa8322b38c7beaff9136047429e03c1",
+        "predicted_seconds": 600,
+        "threads": "1",
+        "seed": 20261146
+      },
+      "result": {
+        "seconds": 279.0522733219841,
+        "rss_mb": 182.02734375,
+        "eta_start": 111.94367136410649,
+        "eta_final": 11.894499644845792,
+        "evals": 2327,
+        "hamming": 178
+      },
+      "score": {
+        "L_cells": 80,
+        "imchi": 0.0001,
+        "radius": null,
+        "seed": null,
+        "start": "20261111T184426Z-desktop-lowdesign-codex4-alternate-interface-release",
+        "optimizer_eta": 11.894499644845792,
+        "fdfd_eta": 11.894499644845792,
+        "dense_eta": null,
+        "score": 11.894499644845792,
+        "score_source": "fdfd",
+        "ceiling": 205.11629420071128,
+        "over_ceiling": false
+      },
+      "grey_initial": 113.41492744200715,
+      "grey_max": 113.50406018790558,
+      "iteration_caps": 17,
+      "stages": 17
+    },
+    {
+      "path": "./runs/20261111T184800Z-desktop-lowdesign-codex4-improved-spectrum",
+      "config": {
+        "args": {
+          "input": "runs/20261111T184128Z-desktop-lowdesign-codex4-interface2-phase-ascent/mask-final.txt",
+          "out": "runs/20261111T184800Z-desktop-lowdesign-codex4-improved-spectrum",
+          "seconds": 65.0,
+          "seed": 0
+        },
+        "command": "research/lowdesign/codex4/spectrum.py --input runs/20261111T184128Z-desktop-lowdesign-codex4-interface2-phase-ascent/mask-final.txt --out runs/20261111T184800Z-desktop-lowdesign-codex4-improved-spectrum --seconds 65",
+        "input_sha256": "e90de17edfbd188c98776490f9e7e5c3d7f7b287c37cdba4548713e853fdb182",
+        "script_sha256": "65f731556aa09f7dafa1f0112f01a1791fa8322b38c7beaff9136047429e03c1",
+        "predicted_seconds": 65.0,
+        "threads": "1",
+        "seed": 0
+      },
+      "result": {
+        "seconds": 55.98147839901503,
+        "rss_mb": 510.30859375
+      },
+      "score": {
+        "L_cells": 80,
+        "imchi": 0.0001,
+        "radius": null,
+        "seed": null,
+        "start": "20261111T184800Z-desktop-lowdesign-codex4-improved-spectrum",
+        "optimizer_eta": 112.05412246410171,
+        "fdfd_eta": 112.05412246410171,
+        "dense_eta": null,
+        "score": 112.05412246410171,
+        "score_source": "fdfd",
+        "ceiling": 205.11629420071128,
+        "over_ceiling": false
+      }
+    },
+    {
+      "path": "./runs/20261111T184849Z-desktop-lowdesign-codex4-phase-repeat-ascent",
+      "config": {
+        "args": {
+          "mode": "ascent",
+          "input": "./runs/20261111T184210Z-desktop-lowdesign-codex4-phase-repeat-release/mask-final.txt",
+          "out": "./runs/20261111T184849Z-desktop-lowdesign-codex4-phase-repeat-ascent",
+          "seconds": 420,
+          "moves": 1000,
+          "triples": 1,
+          "anchors": 4,
+          "eager_triples": 1,
+          "proposals": "",
+          "seed": 20261145,
+          "free": 512,
+          "iterations": 400,
+          "repair_iterations": 90,
+          "neighborhood": "phase-direction",
+          "optimizer": "phase-SLSQP",
+          "guide_loss": 0.0001,
+          "other": "",
+          "keep": 0.75
+        },
+        "command": "research/lowdesign/codex4/driver.py --input runs/20261111T183634Z-desktop-lowdesign-codex4-best-phase-direction-ascent/mask-final.txt --name phase-repeat --neighborhood phase-direction --free 512 --iterations 400 --repair-iterations 90 --keep .75 --seed 20261145",
+        "input_sha256": "1331d8093ed12db51e74e161e6d4f82683484027ff1bea999a7d983efdb51b92",
+        "script_sha256": "65f731556aa09f7dafa1f0112f01a1791fa8322b38c7beaff9136047429e03c1",
+        "predicted_seconds": 420,
+        "threads": "1",
+        "seed": 20261145
+      },
+      "result": {
+        "seconds": 392.58645366798737,
+        "rss_mb": 1127.2421875,
+        "eta_start": 35.35966276571041,
+        "eta_final": 110.21906126896725,
+        "counts": {
+          "1": 333,
+          "2": 18,
+          "3": 19
+        },
+        "stop": "restricted triples exhausted or time limit",
+        "neighborhood": {}
+      },
+      "score": {
+        "L_cells": 80,
+        "imchi": 0.0001,
+        "radius": null,
+        "seed": null,
+        "start": "20261111T184849Z-desktop-lowdesign-codex4-phase-repeat-ascent",
+        "optimizer_eta": 110.21906126896725,
+        "fdfd_eta": 110.21906126896725,
+        "dense_eta": null,
+        "score": 110.21906126896725,
+        "score_source": "fdfd",
+        "ceiling": 205.11629420071128,
+        "over_ceiling": false
+      }
+    },
+    {
+      "path": "./runs/20261111T184905Z-desktop-lowdesign-codex4-alternate-interface-ascent",
+      "config": {
+        "args": {
+          "mode": "ascent",
+          "input": "./runs/20261111T184426Z-desktop-lowdesign-codex4-alternate-interface-release/mask-final.txt",
+          "out": "./runs/20261111T184905Z-desktop-lowdesign-codex4-alternate-interface-ascent",
+          "seconds": 300.0,
+          "moves": 1000,
+          "triples": 1,
+          "anchors": 4,
+          "eager_triples": 1,
+          "proposals": "",
+          "seed": 20261146,
+          "free": 768,
+          "iterations": 300,
+          "repair_iterations": 70,
+          "neighborhood": "interface",
+          "optimizer": "phase-SLSQP",
+          "guide_loss": 0.0001,
+          "other": "",
+          "keep": 0.75
+        },
+        "command": "research/lowdesign/codex4/driver.py --input runs/20261111T184400Z-desktop-lowdesign-codex4-interface-phase-checkpoint/mask-final.txt --name alternate-interface --neighborhood interface --free 768 --iterations 300 --repair-iterations 70 --keep .75 --seed 20261146 --ascent-seconds 300",
+        "input_sha256": "43b95d54a7bc2b06feab268567e623ff6301e73448a9ebaddedadf0f4723ccaf",
+        "script_sha256": "65f731556aa09f7dafa1f0112f01a1791fa8322b38c7beaff9136047429e03c1",
+        "predicted_seconds": 300.0,
+        "threads": "1",
+        "seed": 20261146
+      },
+      "result": {
+        "seconds": 300.1542776230199,
+        "rss_mb": 1135.9375,
+        "eta_start": 11.894499644845792,
+        "eta_final": 113.16391422456252,
+        "counts": {
+          "1": 329,
+          "2": 6,
+          "3": 9
+        },
+        "stop": "time limit",
+        "neighborhood": {}
+      },
+      "score": {
+        "L_cells": 80,
+        "imchi": 0.0001,
+        "radius": null,
+        "seed": null,
+        "start": "20261111T184905Z-desktop-lowdesign-codex4-alternate-interface-ascent",
+        "optimizer_eta": 113.16391422456252,
+        "fdfd_eta": 113.16391422456252,
+        "dense_eta": null,
+        "score": 113.16391422456252,
+        "score_source": "fdfd",
+        "ceiling": 205.11629420071128,
+        "over_ceiling": false
+      }
+    },
+    {
+      "path": "./runs/20261111T184940Z-desktop-lowdesign-codex4-early15-completion",
+      "config": {
+        "args": {
+          "input": "runs/20261111T183634Z-desktop-lowdesign-codex4-best-phase-direction-ascent/mask-final.txt",
+          "out": "./runs/20261111T184940Z-desktop-lowdesign-codex4-early15-completion",
+          "seconds": 30,
+          "seed": 20261147,
+          "mode": "completion",
+          "source_release": "runs/20261111T184210Z-desktop-lowdesign-codex4-phase-repeat-release",
+          "stage": 11,
+          "free": [
+            267,
+            1030,
+            1242,
+            1685,
+            2176,
+            2320,
+            2802,
+            4315,
+            4786,
+            5292,
+            5338,
+            5420,
+            5583,
+            6007,
+            6182
+          ]
+        },
+        "command": "research/lowdesign/codex4/early_complete.py --release runs/20261111T184210Z-desktop-lowdesign-codex4-phase-repeat-release --stage 11 --seconds 240",
+        "input_sha256": "2f63d9c39003f85e771e391520f52d358f04c0817e82e74f71a0d9b10b1b1fb6",
+        "script_sha256": "65f731556aa09f7dafa1f0112f01a1791fa8322b38c7beaff9136047429e03c1",
+        "predicted_seconds": 30,
+        "threads": "1",
+        "seed": 20261147
+      },
+      "result": {
+        "seconds": 0.7731097000068985,
+        "rss_mb": 147.20703125,
+        "eta_final": 47.58591049983219,
+        "enumerated": 32768
+      },
+      "score": {
+        "L_cells": 80,
+        "imchi": 0.0001,
+        "radius": null,
+        "seed": null,
+        "start": "20261111T184940Z-desktop-lowdesign-codex4-early15-completion",
+        "optimizer_eta": 47.58591049983219,
+        "fdfd_eta": 47.58591049983219,
+        "dense_eta": null,
+        "score": 47.58591049983219,
+        "score_source": "fdfd",
+        "ceiling": 205.11629420071128,
+        "over_ceiling": false
+      }
+    },
+    {
+      "path": "./runs/20261111T184941Z-desktop-lowdesign-codex4-early15-ascent",
+      "config": {
+        "args": {
+          "input": "./runs/20261111T184940Z-desktop-lowdesign-codex4-early15-completion/mask-final.txt",
+          "out": "./runs/20261111T184941Z-desktop-lowdesign-codex4-early15-ascent",
+          "seconds": 240.0,
+          "seed": 20261147,
+          "mode": "ascent",
+          "moves": 1000,
+          "triples": 1,
+          "anchors": 4,
+          "eager_triples": 1,
+          "proposals": ""
+        },
+        "command": "research/lowdesign/codex4/early_complete.py --release runs/20261111T184210Z-desktop-lowdesign-codex4-phase-repeat-release --stage 11 --seconds 240",
+        "input_sha256": "facf95961f8885ce24ce663bb6890274d81898fbd97c7241e322c7f0ded571bd",
+        "script_sha256": "65f731556aa09f7dafa1f0112f01a1791fa8322b38c7beaff9136047429e03c1",
+        "predicted_seconds": 240.0,
+        "threads": "1",
+        "seed": 20261147
+      },
+      "result": {
+        "seconds": 240.6165370939998,
+        "rss_mb": 1122.61328125,
+        "eta_start": 47.58591049983219,
+        "eta_final": 110.2283334222086,
+        "counts": {
+          "1": 245,
+          "2": 4,
+          "3": 7
+        },
+        "stop": "time limit",
+        "neighborhood": {}
+      },
+      "score": {
+        "L_cells": 80,
+        "imchi": 0.0001,
+        "radius": null,
+        "seed": null,
+        "start": "20261111T184941Z-desktop-lowdesign-codex4-early15-ascent",
+        "optimizer_eta": 110.2283334222086,
+        "fdfd_eta": 110.2283334222086,
+        "dense_eta": null,
+        "score": 110.2283334222086,
+        "score_source": "fdfd",
+        "ceiling": 205.11629420071128,
+        "over_ceiling": false
+      }
+    },
+    {
+      "path": "./runs/20261111T185049Z-desktop-lowdesign-codex4-final-phase-release",
+      "config": {
+        "args": {
+          "mode": "release",
+          "input": "runs/20261111T185045Z-desktop-lowdesign-codex4-alternate-checkpoint/mask-final.txt",
+          "out": "./runs/20261111T185049Z-desktop-lowdesign-codex4-final-phase-release",
+          "seconds": 300.0,
+          "moves": 1000,
+          "triples": 1,
+          "anchors": 4,
+          "eager_triples": 1,
+          "proposals": "",
+          "seed": 20261148,
+          "free": 768,
+          "iterations": 300,
+          "repair_iterations": 60,
+          "neighborhood": "phase-direction",
+          "optimizer": "phase-SLSQP",
+          "guide_loss": 0.0001,
+          "other": "",
+          "keep": 0.65
+        },
+        "command": "research/lowdesign/codex4/driver.py --input runs/20261111T185045Z-desktop-lowdesign-codex4-alternate-checkpoint/mask-final.txt --name final-phase --neighborhood phase-direction --free 768 --iterations 300 --repair-iterations 60 --keep .65 --seed 20261148 --ascent-seconds 240 --release-seconds 300",
+        "input_sha256": "fb1beb5c6aea0eb548a45ed990da71bf5a64c8f60d97d0bce9fe288b6e0cef98",
+        "script_sha256": "65f731556aa09f7dafa1f0112f01a1791fa8322b38c7beaff9136047429e03c1",
+        "predicted_seconds": 300.0,
+        "threads": "1",
+        "seed": 20261148
+      },
+      "result": {
+        "seconds": 208.48646672899486,
+        "rss_mb": 231.3828125,
+        "eta_start": 112.82120753471204,
+        "eta_final": 111.31675549193181,
+        "evals": 1169,
+        "hamming": 23
+      },
+      "score": {
+        "L_cells": 80,
+        "imchi": 0.0001,
+        "radius": null,
+        "seed": null,
+        "start": "20261111T185049Z-desktop-lowdesign-codex4-final-phase-release",
+        "optimizer_eta": 111.31675549193181,
+        "fdfd_eta": 111.31675549193181,
+        "dense_eta": null,
+        "score": 111.31675549193181,
+        "score_source": "fdfd",
+        "ceiling": 205.11629420071128,
+        "over_ceiling": false
+      },
+      "grey_initial": 113.75250738088437,
+      "grey_max": 113.75543301313114,
+      "iteration_caps": 12,
+      "stages": 12
+    },
+    {
+      "path": "./runs/20261111T185418Z-desktop-lowdesign-codex4-final-phase-ascent",
+      "config": {
+        "args": {
+          "mode": "ascent",
+          "input": "./runs/20261111T185049Z-desktop-lowdesign-codex4-final-phase-release/mask-final.txt",
+          "out": "./runs/20261111T185418Z-desktop-lowdesign-codex4-final-phase-ascent",
+          "seconds": 240.0,
+          "moves": 1000,
+          "triples": 1,
+          "anchors": 4,
+          "eager_triples": 1,
+          "proposals": "",
+          "seed": 20261148,
+          "free": 768,
+          "iterations": 300,
+          "repair_iterations": 60,
+          "neighborhood": "phase-direction",
+          "optimizer": "phase-SLSQP",
+          "guide_loss": 0.0001,
+          "other": "",
+          "keep": 0.65
+        },
+        "command": "research/lowdesign/codex4/driver.py --input runs/20261111T185045Z-desktop-lowdesign-codex4-alternate-checkpoint/mask-final.txt --name final-phase --neighborhood phase-direction --free 768 --iterations 300 --repair-iterations 60 --keep .65 --seed 20261148 --ascent-seconds 240 --release-seconds 300",
+        "input_sha256": "28e14f34c932789b23754659f122f487a58d41e7a131cc0258a0496f56d77562",
+        "script_sha256": "65f731556aa09f7dafa1f0112f01a1791fa8322b38c7beaff9136047429e03c1",
+        "predicted_seconds": 240.0,
+        "threads": "1",
+        "seed": 20261148
+      },
+      "result": {
+        "seconds": 175.7694428760151,
+        "rss_mb": 1130.83984375,
+        "eta_start": 111.31675549193181,
+        "eta_final": 113.87055877154981,
+        "counts": {
+          "1": 233,
+          "2": 10,
+          "3": 11
+        },
+        "stop": "restricted triples exhausted or time limit",
+        "neighborhood": {}
+      },
+      "score": {
+        "L_cells": 80,
+        "imchi": 0.0001,
+        "radius": null,
+        "seed": null,
+        "start": "20261111T185418Z-desktop-lowdesign-codex4-final-phase-ascent",
+        "optimizer_eta": 113.87055877154981,
+        "fdfd_eta": 113.87055877154981,
+        "dense_eta": null,
+        "score": 113.87055877154981,
+        "score_source": "fdfd",
+        "ceiling": 205.11629420071128,
+        "over_ceiling": false
+      }
+    },
+    {
+      "path": "./runs/20261111T185420Z-desktop-lowdesign-codex4-closing-cross-release",
+      "config": {
+        "args": {
+          "mode": "release",
+          "input": "runs/20261111T184905Z-desktop-lowdesign-codex4-alternate-interface-ascent/mask-final.txt",
+          "out": "./runs/20261111T185420Z-desktop-lowdesign-codex4-closing-cross-release",
+          "seconds": 240.0,
+          "moves": 1000,
+          "triples": 1,
+          "anchors": 4,
+          "eager_triples": 1,
+          "proposals": "",
+          "seed": 20261149,
+          "free": 512,
+          "iterations": 200,
+          "repair_iterations": 40,
+          "neighborhood": "crossover",
+          "optimizer": "phase-SLSQP",
+          "guide_loss": 0.0001,
+          "other": "runs/20261111T184136Z-desktop-lowdesign-codex4-best-phase1024-ascent/mask-final.txt",
+          "keep": 0.65
+        },
+        "command": "research/lowdesign/codex4/driver.py --input runs/20261111T184905Z-desktop-lowdesign-codex4-alternate-interface-ascent/mask-final.txt --other runs/20261111T184136Z-desktop-lowdesign-codex4-best-phase1024-ascent/mask-final.txt --name closing-cross --neighborhood crossover --iterations 200 --repair-iterations 40 --keep .65 --ascent-seconds 180 --release-seconds 240 --seed 20261149",
+        "input_sha256": "8dad888c472fb657b5e332a55bc52533bbb97742b2fcc13e8f2184ef9fd2db68",
+        "script_sha256": "65f731556aa09f7dafa1f0112f01a1791fa8322b38c7beaff9136047429e03c1",
+        "predicted_seconds": 240.0,
+        "threads": "1",
+        "seed": 20261149
+      },
+      "result": {
+        "seconds": 218.14102138997987,
+        "rss_mb": 140.96484375,
+        "eta_start": 113.16391422456252,
+        "eta_final": 4.055505911694989,
+        "interrupted_refinement": true,
+        "evals_unavailable": true,
+        "hamming": 320
+      },
+      "score": {
+        "L_cells": 80,
+        "imchi": 0.0001,
+        "radius": null,
+        "seed": null,
+        "start": "20261111T185420Z-desktop-lowdesign-codex4-closing-cross-release",
+        "optimizer_eta": 4.055505911694989,
+        "fdfd_eta": 4.055505911694989,
+        "dense_eta": null,
+        "score": 4.055505911694989,
+        "score_source": "fdfd",
+        "ceiling": 205.11629420071128,
+        "over_ceiling": false
+      },
+      "grey_initial": 114.87317147122394,
+      "grey_max": 114.89827766524215,
+      "iteration_caps": 7,
+      "stages": 7
+    },
+    {
+      "path": "./runs/20261111T185758Z-desktop-lowdesign-codex4-closing-cross-ascent",
+      "config": {
+        "args": {
+          "mode": "ascent",
+          "input": "./runs/20261111T185420Z-desktop-lowdesign-codex4-closing-cross-release/mask-final.txt",
+          "out": "./runs/20261111T185758Z-desktop-lowdesign-codex4-closing-cross-ascent",
+          "seconds": 180,
+          "moves": 1000,
+          "triples": 1,
+          "anchors": 4,
+          "eager_triples": 1,
+          "proposals": "",
+          "seed": 20261149,
+          "free": 512,
+          "iterations": 200,
+          "repair_iterations": 40,
+          "neighborhood": "crossover",
+          "optimizer": "phase-SLSQP",
+          "guide_loss": 0.0001,
+          "other": "runs/20261111T184136Z-desktop-lowdesign-codex4-best-phase1024-ascent/mask-final.txt",
+          "keep": 0.65
+        },
+        "command": "research/lowdesign/codex4/finish_cross.py",
+        "input_sha256": "d29fa4015c68588c9a1b1fcedbfaf92c1b0cc5b01750c0e285911b92297dcb78",
+        "script_sha256": "65f731556aa09f7dafa1f0112f01a1791fa8322b38c7beaff9136047429e03c1",
+        "predicted_seconds": 180,
+        "threads": "1",
+        "seed": 20261149
+      },
+      "result": {
+        "seconds": 133.4760005530261,
+        "rss_mb": 1124.953125,
+        "eta_start": 4.055505911694989,
+        "eta_final": 114.65470343747884,
+        "counts": {
+          "1": 336,
+          "2": 13,
+          "3": 9
+        },
+        "stop": "restricted triples exhausted or time limit",
+        "neighborhood": {}
+      },
+      "score": {
+        "L_cells": 80,
+        "imchi": 0.0001,
+        "radius": null,
+        "seed": null,
+        "start": "20261111T185758Z-desktop-lowdesign-codex4-closing-cross-ascent",
+        "optimizer_eta": 114.65470343747884,
+        "fdfd_eta": 114.65470343747884,
+        "dense_eta": null,
+        "score": 114.65470343747884,
+        "score_source": "fdfd",
+        "ceiling": 205.11629420071128,
+        "over_ceiling": false
+      }
+    }
+  ],
+  "validation": "runs/20261111T190035Z-desktop-lowdesign-codex4-final-validation",
+  "winner": {
+    "design": {
+      "L_cells": 80,
+      "imchi": 0.0001,
+      "mask": "0000001111100000011111100011111111101111111110111111111001111111000000111110000000000001111000000111111100111111111011111111101111111100011111110000001111000000000000001111000001111111000111111110111111111011111111000111111000000111100000000000000011111000011111110000111111100111111100111111100001111110000011111000000000000000111110000011111100001111111011111111001111111000111111100000111110000000000000000111110000111111100001111110001111110111111100001111110000011111100000000000000001111100001111101000001111110011111001111110000011111100000111110000000010000000011111100001111110000011111100011000011111100001111111000011111100000000110000000111111100011111110000011111000000000111110000011111100000111111000000001110000001111111000011111100000011110000000001111000001111111000011111100000001111110000001111111000011111100000011100000000111100000011111100001111111000000111111110000011111111000111111000000011000000001110000001111111000011111110000011111111110000111111110000111111000000110000000011100000011111100001111111100001111101111110000111111110001111111000000100000001110000001111111000111111110000111111001111110000111111110001111110100001000000011110000111111100011111111000011111100011111110001111111100001111110101100000000011100000111111000111111110001111111000011111110001111111100011111110000000000000011000111111100011111111000111111100000111111110001111111100111111111000000000000100111111110001111111110011111111000000111111110001111111100011111100000000000000010111111000111111111001111111100000001111111110001111111100011111100000000000001111111100111111111100111111111000000001111111111011111111110010011000000000000000111110011111111100011111111100001100011111111110001111111010000000000000000010111111011111111111001111111111000011110011111111111011111110000000000000000001111111101011111111100111111111100011111100011111111100011111100000000000000000011011111100101111110111111111110011111111111011111111010011111100000100000000000110100100011111111011111111111001111111111111011111111000001111000000010000000001111110001001111000111111111101111111111111111001111111000000100000000000000000011100000010000010011111111111111111111111111110011111111000011000000001101100000011001101000000001111111111011111111111111111110011111110000010000001000000011010000001000000000011011101000011111111011111111100010111000000000001000000000000000000000000000000110111000011111111110011111111110000111000000000001110101000000000000000000000001111100000111111111000111111111000011100000000000000000000000000000000000000000010000000011111111110000011111110000010000000000000000000000000000000000000000001110000000111111111001110011111110000000000000000000000000000100000000000000000001000000001111111100011101000000000100000000000000000000000000100000000000000000100000000000111110111111111000000000000000000000000000000000000000000000000000000000000000000000001111111100000000001000000000000000000000001110000000000000000000101000000000001111111111100000000110000000000000000000000111000000000000000000001100000000000111111111111000000000101100000000000000001100001000000000000000000001110000000000111111111110000000111001101000000000000110000000000000000000000000011000000000011111111111110000000110111110000000000011000010000000000000000110000111000000001111111011111000000000100011100000000010000000000100000000000001110011100000000001111110000000000000000000110100000001001000000011110000000000110000001100000000001111100000000000100000000000000000101000000011111100000000000110000001000000000000000000000001000000000000000010011100010001010111000000000001000000000101100000000001100000000000000000000000001111011100000000000100000000000000000000011011100000011111111011000000000000000111000100000000000000000000000000000000001001111100101111111100000000000000000011110000000000000000001000000000000000000010101111111111111111110000000000000001011000000000000000000000000000000000000001000001111111111111111000000000011111111100000000000000000000001000000000000000000000111111111111111110000000011111110000000000000000000000000000000000000000000000000011111111111110000000101111111100000000000000000000000000010000000000001000000000011111100000000000000111111110000000000000000000000000000000000000011111110000000101111000000000000111111111000000000000000000000000000000100000011110110110000000010010000000001011111111000000000000000000000000000000000000000111111111110000000000000000001101111111100000100000000000000000000000000000000001111111111111000000000000001101111111100000111110000000000000000000000000000000010111111111111000000000011111111111110000011111110000000000000001000000001001010111111111111110110000011111111111111000001111111110000000000000000000000010111100000110111111111111000111111111110000000111111111100000000000000000000000111111111000000001111111111111111111110000000011111111111100000000000000000000011011111111000000000111111111111110110000000000011111111110000000000000000000000100111111111000000000011111111111100000000000011111110000000000000000000000000001001111111111000000000010111111000000000000001111111000010000000000000000000000000000111111111000000000001111100000000000001111111100000000000000000000000000000100000111111111100000000000111000000000000111111100000000010000000000000000000001100000001111111100000000000000000000000011111110000000001110000000000000000000111100000001111111100000000000000000000001111111000000000111110000001101000000001111100000001111111100000000000000000001111111000000000011111100110111111010000111111100000001111111110000000000000000111111110000000011111110011001111000001000111111110000001111111110000000000000011111110000000001111111100100111111111010010111111110000000111111110000000000011111111000000001111111110001000011111111010001111111110000000111111110000000001111111110000000111111111100011111111101111100000111111110000000111111110000000111111110000000011111111100000111110110011101100000111111110000000011111110000011111110000000000111111110000001110000000001111000001111111110000000000111110001111000000000000011111110000000111000000000001110000000011111100000000001111110011100000000000001111111000000001111000000000011100000000011111100000000000111110110000000000000011111000000000011100000000000111000000000011111000000000000011111000000000000001111100000000000111000000000001111000000000011111000000000000011100000000000000011110000000000001110000000000011110000000000111110000000000000011",
+      "eta_polished": 114.65470343747884,
+      "start": "20261111T185758Z-desktop-lowdesign-codex4-closing-cross-ascent",
+      "method": "exact ascent final",
+      "params": {
+        "source": "./runs/20261111T185420Z-desktop-lowdesign-codex4-closing-cross-release/mask-final.txt",
+        "counts": {
+          "1": 336,
+          "2": 13,
+          "3": 9
+        },
+        "stop": "restricted triples exhausted or time limit"
+      },
+      "source_run": "./runs/20261111T185758Z-desktop-lowdesign-codex4-closing-cross-ascent",
+      "mask_sha256": "b22cb930bfdfc1090412a39bd44becfd4dfe8e30c10e0c112a9127f9440b73c7"
+    },
+    "score": {
+      "L_cells": 80,
+      "imchi": 0.0001,
+      "radius": null,
+      "seed": null,
+      "start": "20261111T185758Z-desktop-lowdesign-codex4-closing-cross-ascent",
+      "optimizer_eta": 114.65470343747884,
+      "fdfd_eta": 114.65470343747884,
+      "dense_eta": null,
+      "score": 114.65470343747884,
+      "score_source": "fdfd",
+      "ceiling": 205.11629420071128,
+      "over_ceiling": false
+    }
+  },
+  "validated_rows": 33,
+  "saved_binary_rows": 7088,
+  "max_score_discrepancy": 1.3770318219030742e-11,
+  "max_woodbury_error": 1.6711965145077556e-10,
+  "max_gradient_relative_error": 1.1581769342101781e-05,
+  "max_inverse_drift": 1.0953726814477704e-10,
+  "worker_seconds": 8437.817034376989,
+  "max_worker_rss_mb": 1143.796875,
+  "release_evals": 27511
+}

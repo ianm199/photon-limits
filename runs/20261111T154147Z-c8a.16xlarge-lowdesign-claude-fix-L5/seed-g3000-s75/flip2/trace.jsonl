@@ -1,0 +1,38 @@
+{"wall_s": 328.7, "phase": "refresh", "seconds": 328.1, "eta": 1213.6815324751872}
+{"wall_s": 413.8, "phase": "move", "moves": 20, "singles": 20, "pairs": 0, "eta": 1218.1898903414312}
+{"wall_s": 501.2, "phase": "move", "moves": 40, "singles": 40, "pairs": 0, "eta": 1219.7963948874208}
+{"wall_s": 588.3, "phase": "move", "moves": 60, "singles": 60, "pairs": 0, "eta": 1220.9794155993848}
+{"wall_s": 675.9, "phase": "move", "moves": 80, "singles": 80, "pairs": 0, "eta": 1221.758653583476}
+{"wall_s": 766.6, "phase": "move", "moves": 100, "singles": 100, "pairs": 0, "eta": 1222.286172156676}
+{"wall_s": 853.9, "phase": "move", "moves": 120, "singles": 120, "pairs": 0, "eta": 1222.7569080450842}
+{"wall_s": 945.3, "phase": "move", "moves": 140, "singles": 140, "pairs": 0, "eta": 1223.0879477249057}
+{"wall_s": 1038.4, "phase": "move", "moves": 160, "singles": 160, "pairs": 0, "eta": 1223.4372440223096}
+{"wall_s": 1129.8, "phase": "move", "moves": 180, "singles": 180, "pairs": 0, "eta": 1223.6494597618212}
+{"wall_s": 1220.1, "phase": "move", "moves": 200, "singles": 200, "pairs": 0, "eta": 1223.8391663274624}
+{"wall_s": 1319.8, "phase": "move", "moves": 220, "singles": 220, "pairs": 0, "eta": 1223.9994498538201}
+{"wall_s": 1415.8, "phase": "move", "moves": 240, "singles": 240, "pairs": 0, "eta": 1224.2416669817599}
+{"wall_s": 1507.7, "phase": "move", "moves": 260, "singles": 260, "pairs": 0, "eta": 1224.514028756322}
+{"wall_s": 1602.2, "phase": "move", "moves": 280, "singles": 280, "pairs": 0, "eta": 1224.6320572747723}
+{"wall_s": 1697.3, "phase": "move", "moves": 300, "singles": 300, "pairs": 0, "eta": 1224.725004270643}
+{"wall_s": 1797.4, "phase": "move", "moves": 320, "singles": 320, "pairs": 0, "eta": 1224.8129488031032}
+{"wall_s": 1885.8, "phase": "move", "moves": 340, "singles": 340, "pairs": 0, "eta": 1224.8738734467304}
+{"wall_s": 1971.8, "phase": "move", "moves": 360, "singles": 360, "pairs": 0, "eta": 1225.0476031547394}
+{"wall_s": 2057.9, "phase": "move", "moves": 380, "singles": 380, "pairs": 0, "eta": 1225.113187449107}
+{"wall_s": 2142.8, "phase": "move", "moves": 400, "singles": 400, "pairs": 0, "eta": 1225.1680405947352}
+{"wall_s": 2453.4, "phase": "refresh", "seconds": 310.5, "eta": 1225.168040594536}
+{"wall_s": 2453.4, "phase": "drift", "moves": 400, "before": 1225.1680405947352, "after": 1225.168040594536}
+{"wall_s": 2544.8, "phase": "move", "moves": 420, "singles": 420, "pairs": 0, "eta": 1225.243047328594}
+{"wall_s": 2635.3, "phase": "move", "moves": 440, "singles": 440, "pairs": 0, "eta": 1225.3967456092596}
+{"wall_s": 2726.3, "phase": "move", "moves": 460, "singles": 460, "pairs": 0, "eta": 1225.4454875197064}
+{"wall_s": 2813.2, "phase": "move", "moves": 480, "singles": 480, "pairs": 0, "eta": 1225.4913137380818}
+{"wall_s": 2906.7, "phase": "move", "moves": 500, "singles": 500, "pairs": 0, "eta": 1225.5209863846992}
+{"wall_s": 2993.0, "phase": "move", "moves": 520, "singles": 520, "pairs": 0, "eta": 1225.5588627960567}
+{"wall_s": 3078.5, "phase": "move", "moves": 540, "singles": 540, "pairs": 0, "eta": 1225.5858863861959}
+{"wall_s": 3164.5, "phase": "move", "moves": 560, "singles": 560, "pairs": 0, "eta": 1225.6172611431684}
+{"wall_s": 3250.2, "phase": "move", "moves": 580, "singles": 580, "pairs": 0, "eta": 1225.6421952896649}
+{"wall_s": 3335.7, "phase": "move", "moves": 600, "singles": 600, "pairs": 0, "eta": 1225.6606986245874}
+{"wall_s": 3424.6, "phase": "move", "moves": 620, "singles": 620, "pairs": 0, "eta": 1225.6743624729254}
+{"wall_s": 3518.3, "phase": "move", "moves": 640, "singles": 640, "pairs": 0, "eta": 1225.7012690737774}
+{"wall_s": 3609.1, "phase": "move", "moves": 660, "singles": 660, "pairs": 0, "eta": 1225.7164743361684}
+{"wall_s": 3694.9, "phase": "move", "moves": 680, "singles": 680, "pairs": 0, "eta": 1225.7416801623401}
+{"wall_s": 3762.1, "phase": "done", "L_cells": 200, "imchi": 0.0001, "method": "exact 1-opt/2-opt ascent", "params": {"f": 1.0, "source": "runs/20261111T154147Z-c8a.16xlarge-lowdesign-claude-fix-L5/seed-g3000-s75/flip/designs.jsonl#best"}, "eta_start": 1213.6815324751872, "eta_polished": 1225.745638416917, "eta_tracked": 1225.7456384168981, "moves": 684, "singles": 684, "pairs": 0, "stop": "time limit", "fill": 0.091525, "seconds": 3762.0, "peak": {"f_peak": 0.9999999999999998, "eta_peak": 1225.7456384175698, "Q": 67011.32124860937, "eta_at_f0": 1225.745638416917}}

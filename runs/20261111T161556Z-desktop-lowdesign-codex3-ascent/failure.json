@@ -1,0 +1,1 @@
+{"phase":"initial refresh logging, before any accepted moves","exception":"TypeError: dict() got multiple values for keyword argument 'seconds'","resolution":"Run.log now renames per-operation seconds to operation_seconds; restarted in 161800Z ascent run","elapsed_seconds":null}

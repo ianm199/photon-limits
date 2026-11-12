@@ -1,0 +1,17 @@
+{
+ "spec": "./runs/20261109T0435Z-h100-gcdlow-L10-lnR30-warm/certs/final-m1e-4/spec.json",
+ "y": "./runs/20261109T0435Z-h100-gcdlow-L10-lnR30-warm/certs/final-m1e-4/y.npy",
+ "L_cells": 400,
+ "imchi": 0.0001,
+ "bound": 3376.6701341388602,
+ "eta_at_dual_point": 3366.77817496316,
+ "q_min": 0.3687057540500973,
+ "null_residual": 1.5112213499453695e-14,
+ "constraint_residual_rel": 2.322904482827304,
+ "seed_mean": 0.05200881261751433,
+ "seed_grey": 0.1389699636786567,
+ "seed_fill_at_half": 0.015325,
+ "seed_seconds": 16.9,
+ "eta_seed_grey": 10.918094445074226,
+ "eta_seed_thresholded": 0.6649463168774294
+}

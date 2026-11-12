@@ -1,0 +1,7 @@
+{
+  "eta_grey": 71.86621664251813,
+  "grey": 0.04086299680796127,
+  "density_file": "runs/20261111T160115Z-desktop-lowdesign-codex2-grey-release/best_grey.npy",
+  "fraction_intermediate": 0.650625,
+  "evaluator": "builder.ldos_score.fdfd_eta on continuous rho; NOT binary"
+}

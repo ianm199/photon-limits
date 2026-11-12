@@ -1,0 +1,17 @@
+{
+ "spec": "./bundles/ldos-L6-imchi4-gcd-lnR30/blobs/349297eca06fe40c959c3033300ee4ae2cb64b7a85efa0901c4e9d012494e7e6.json",
+ "y": "./bundles/ldos-L6-imchi4-gcd-lnR30/inputs/y.npy",
+ "L_cells": 240,
+ "imchi": 0.0001,
+ "bound": 2019.8431036708296,
+ "eta_at_dual_point": 2016.0652744072686,
+ "q_min": 0.0022063792621338507,
+ "null_residual": 1.2198960276427445e-14,
+ "constraint_residual_rel": 0.9162651563909093,
+ "seed_mean": 0.10196080385305809,
+ "seed_grey": 0.22104515941104788,
+ "seed_fill_at_half": 0.04862847222222222,
+ "seed_seconds": 4.7,
+ "eta_seed_grey": 6.539779365902904,
+ "eta_seed_thresholded": 0.5803335871334399
+}

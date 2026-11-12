@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "./research/lowdesign/codex4/early_complete.py", line 15, in <module>
+    b=completion(r,rho,free);e=float(r.geom.eta(CHI,b));r.row(b,e,'early exact completion final',source=str(src),stage=a.stage,free=free.tolist());(out/'mask-final.txt').write_text(exact.mask_str(b));r.finish(eta_final=e,enumerated=1<<len(free));gc.collect()
+                                                        ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "./research/lowdesign/codex4/experiment.py", line 41, in row
+    eta_polished=float(e),start=method,method=method,params=dict(source=self.a.input,**params)))
+                                                            ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: dict() got multiple values for keyword argument 'source'

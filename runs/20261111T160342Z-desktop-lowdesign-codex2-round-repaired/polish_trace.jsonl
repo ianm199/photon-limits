@@ -1,0 +1,5 @@
+{"wall_s": 20.0, "phase": "flip", "start": "bernoulli", "evals": 137, "eta": 64.38690970116853, "k": 1, "skip": 131}
+{"wall_s": 20.1, "phase": "flip", "start": "filtered-r2", "evals": 135, "eta": 9.493443653114472, "k": 1, "skip": 1}
+{"wall_s": 20.1, "phase": "flip", "start": "filtered-r4", "evals": 165, "eta": 2.788523046700284, "k": 1, "skip": 37}
+{"wall_s": 20.0, "phase": "flip", "start": "copula-s1.5", "evals": 149, "eta": 58.550141227190814, "k": 1, "skip": 143}
+{"wall_s": 20.1, "phase": "flip", "start": "copula-s3", "evals": 160, "eta": 57.152623887550845, "k": 1, "skip": 154}

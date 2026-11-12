@@ -1,0 +1,13 @@
+{
+  "command": [
+    "research/lowdesign/codex4/checkpoint.py",
+    "--input",
+    "runs/20261111T184128Z-desktop-lowdesign-codex4-interface2-phase-ascent/designs.jsonl",
+    "--out",
+    "runs/20261111T184400Z-desktop-lowdesign-codex4-interface-phase-checkpoint"
+  ],
+  "predicted_seconds": 1,
+  "source": "runs/20261111T184128Z-desktop-lowdesign-codex4-interface2-phase-ascent/designs.jsonl",
+  "source_row": 263,
+  "mask_sha256": "89590973310678f524b75599a523276594331afcde3bc57507e9cfda30c2c84a"
+}

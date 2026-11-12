@@ -1,0 +1,14 @@
+{
+  "args": {
+    "input": "runs/20261111T164820Z-desktop-lowdesign-codex3-validation/designs.jsonl",
+    "out": "runs/20261111T164838Z-desktop-lowdesign-codex3-winner-spectrum",
+    "seconds": 120,
+    "seed": 0
+  },
+  "command": "research/lowdesign/codex3/characterize.py --input runs/20261111T164820Z-desktop-lowdesign-codex3-validation/designs.jsonl --out runs/20261111T164838Z-desktop-lowdesign-codex3-winner-spectrum",
+  "input_sha256": "6083079b1e55820d36020b7e8a95e670f5be7d37101a5e415d544e72c2b4aa82",
+  "script_sha256": "3e950b090ba21da60e17b63dbf9d86183a04d5613d8b479e2532dec660f347dd",
+  "predicted_seconds": 120,
+  "threads": "1",
+  "seed": 0
+}

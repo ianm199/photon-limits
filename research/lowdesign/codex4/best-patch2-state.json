@@ -1,0 +1,20 @@
+{
+  "paths": [
+    "./runs/20261111T182946Z-desktop-lowdesign-codex4-best-patch2-release",
+    "./runs/20261111T183754Z-desktop-lowdesign-codex4-best-patch2-ascent"
+  ],
+  "phase": "ascent",
+  "result": {
+    "seconds": 362.2013702270051,
+    "rss_mb": 1128.76171875,
+    "eta_start": 87.94116981601431,
+    "eta_final": 103.51663156358187,
+    "counts": {
+      "1": 380,
+      "2": 11,
+      "3": 18
+    },
+    "stop": "restricted triples exhausted or time limit",
+    "neighborhood": {}
+  }
+}

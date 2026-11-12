@@ -1,0 +1,53 @@
+{"seconds": 17.048717204015702, "phase": "refresh", "eta": 80.83413676301784, "operation_seconds": 16.9}
+{"seconds": 20.294858345994726, "phase": "probe_baseline", "cycle": 0, "eta": 80.83413676301784, "best_single": 80.8341366121421, "best_pair": 80.86243301255129, "pair_completion_triple": 80.92848526007076}
+{"seconds": 23.95773252300569, "phase": "probe_anchor", "cycle": 0, "anchor": 200, "eta": 1.9124593279207176, "triplet": [200, 428, 591], "direct_error": 1.2878587085651816e-14}
+{"seconds": 27.551789221004583, "phase": "probe_anchor", "cycle": 0, "anchor": 280, "eta": 2.3096553853088095, "triplet": [280, 428, 591], "direct_error": 5.595524044110789e-14}
+{"seconds": 31.153803941007936, "phase": "probe_anchor", "cycle": 0, "anchor": 199, "eta": 2.203013642277227, "triplet": [199, 428, 531], "direct_error": 1.971756091734278e-13}
+{"seconds": 33.97587167000165, "phase": "probe_anchor", "cycle": 0, "anchor": 120, "eta": 3.267984530916808, "triplet": [120, 519, 520], "direct_error": 1.0085265955694922e-12}
+{"seconds": 36.887088584015146, "phase": "probe_anchor", "cycle": 0, "anchor": 201, "eta": 2.770488783760595, "triplet": [201, 519, 520], "direct_error": 9.00612917575927e-13}
+{"seconds": 41.13549370499095, "phase": "probe_anchor", "cycle": 0, "anchor": 279, "eta": 2.86262957003436, "triplet": [279, 428, 531], "direct_error": 2.7844393457598926e-13}
+{"seconds": 44.480269612016855, "phase": "probe_anchor", "cycle": 0, "anchor": 281, "eta": 3.518572509050007, "triplet": [281, 519, 520], "direct_error": 1.9229062786507711e-13}
+{"seconds": 48.170417015993735, "phase": "probe_anchor", "cycle": 0, "anchor": 119, "eta": 12.399560766117979, "triplet": [119, 519, 520], "direct_error": 1.687538997430238e-13}
+{"seconds": 50.65026540099643, "phase": "probe_anchor", "cycle": 0, "anchor": 110, "eta": 61.894107246815054, "triplet": [110, 106, 428], "direct_error": 1.2363443602225743e-11}
+{"seconds": 52.94732639301219, "phase": "probe_anchor", "cycle": 0, "anchor": 30, "eta": 70.88969088805261, "triplet": [30, 106, 600], "direct_error": 4.078515303262975e-12}
+{"seconds": 55.01645109601668, "phase": "probe_anchor", "cycle": 0, "anchor": 186, "eta": 79.84733784673682, "triplet": [186, 106, 3929], "direct_error": 1.0516032489249483e-12}
+{"seconds": 56.98815634500352, "phase": "probe_anchor", "cycle": 0, "anchor": 127, "eta": 78.30324332491962, "triplet": [127, 681, 1988], "direct_error": 5.542233338928781e-13}
+{"seconds": 58.95265502599068, "phase": "probe_anchor", "cycle": 0, "anchor": 2479, "eta": 77.78749082696626, "triplet": [2479, 136, 2236], "direct_error": 9.947598300641403e-14}
+{"seconds": 61.04139091601246, "phase": "probe_anchor", "cycle": 0, "anchor": 327, "eta": 80.77894235128822, "triplet": [327, 326, 331], "direct_error": 4.263256414560601e-14}
+{"seconds": 63.30064632600988, "phase": "probe_anchor", "cycle": 0, "anchor": 5197, "eta": 80.76522444678197, "triplet": [5197, 4385, 5357], "direct_error": 0.0}
+{"seconds": 65.36392168400926, "phase": "probe_anchor", "cycle": 0, "anchor": 2928, "eta": 80.8779693636935, "triplet": [2928, 2156, 2879], "direct_error": 1.4210854715202004e-14}
+{"seconds": 67.79952097099158, "phase": "probe_anchor", "cycle": 0, "anchor": 499, "eta": 80.12436393086172, "triplet": [499, 419, 667], "direct_error": 7.531752999057062e-13}
+{"seconds": 71.82599333301187, "phase": "probe_anchor", "cycle": 0, "anchor": 6313, "eta": 80.91266781191095, "triplet": [6313, 2156, 2879], "direct_error": 0.0}
+{"seconds": 74.85550287298975, "phase": "probe_anchor", "cycle": 0, "anchor": 3146, "eta": 80.84674064503064, "triplet": [3146, 435, 1318], "direct_error": 0.0}
+{"seconds": 77.55727646200103, "phase": "probe_anchor", "cycle": 0, "anchor": 1400, "eta": 80.84801951449573, "triplet": [1400, 435, 2287], "direct_error": 0.0}
+{"seconds": 80.47214697799063, "phase": "probe_anchor", "cycle": 0, "anchor": 5391, "eta": 80.8391243986071, "triplet": [5391, 4121, 6143], "direct_error": 1.4210854715202004e-14}
+{"seconds": 83.79436107800575, "phase": "probe_anchor", "cycle": 0, "anchor": 5584, "eta": 80.81996071046507, "triplet": [5584, 5742, 6143], "direct_error": 0.0}
+{"seconds": 87.97888540200074, "phase": "probe_anchor", "cycle": 0, "anchor": 4418, "eta": 80.82089617871398, "triplet": [4418, 4256, 4579], "direct_error": 0.0}
+{"seconds": 91.40363214499666, "phase": "probe_anchor", "cycle": 0, "anchor": 6303, "eta": 80.83343958332418, "triplet": [6303, 2168, 6143], "direct_error": 0.0}
+{"seconds": 91.96997921500588, "phase": "probe_accept", "eta": 80.92848526004988, "flip": [2879, 2156, 2954], "best_pair": 80.86243301255129}
+{"seconds": 95.84869819600135, "phase": "probe_baseline", "cycle": 1, "eta": 80.92848526007076, "best_single": 80.95417799854776, "best_pair": 80.98213384992961, "pair_completion_triple": 81.01739255617049}
+{"seconds": 99.83108827201067, "phase": "probe_anchor", "cycle": 1, "anchor": 200, "eta": 1.9015587311463014, "triplet": [200, 428, 591], "direct_error": 1.2168044349891716e-13}
+{"seconds": 104.67963311201311, "phase": "probe_anchor", "cycle": 1, "anchor": 280, "eta": 2.2959253595353046, "triplet": [280, 428, 591], "direct_error": 1.687538997430238e-13}
+{"seconds": 107.76988453799277, "phase": "probe_anchor", "cycle": 1, "anchor": 199, "eta": 2.183400125761673, "triplet": [199, 428, 531], "direct_error": 2.970956813896919e-13}
+{"seconds": 111.20742270900519, "phase": "probe_anchor", "cycle": 1, "anchor": 120, "eta": 3.2867158454043017, "triplet": [120, 519, 520], "direct_error": 2.851052727237402e-13}
+{"seconds": 114.68427445099223, "phase": "probe_anchor", "cycle": 1, "anchor": 201, "eta": 2.7833095483952817, "triplet": [201, 519, 520], "direct_error": 3.4017233474514796e-13}
+{"seconds": 119.55006023799069, "phase": "probe_anchor", "cycle": 1, "anchor": 279, "eta": 2.8353170575902866, "triplet": [279, 428, 531], "direct_error": 2.0250467969162855e-13}
+{"seconds": 123.62734708201606, "phase": "probe_anchor", "cycle": 1, "anchor": 281, "eta": 3.5281756411555847, "triplet": [281, 519, 520], "direct_error": 1.709299368712891e-12}
+{"seconds": 127.36893469799543, "phase": "probe_anchor", "cycle": 1, "anchor": 119, "eta": 12.395080819376444, "triplet": [119, 519, 520], "direct_error": 1.829647544582258e-13}
+{"seconds": 130.8840463660017, "phase": "probe_anchor", "cycle": 1, "anchor": 110, "eta": 61.97070224496092, "triplet": [110, 106, 428], "direct_error": 1.0302869668521453e-12}
+{"seconds": 134.62462939499528, "phase": "probe_anchor", "cycle": 1, "anchor": 30, "eta": 69.98257240855766, "triplet": [30, 106, 600], "direct_error": 3.650768576335395e-11}
+{"seconds": 138.61656300799223, "phase": "probe_anchor", "cycle": 1, "anchor": 186, "eta": 79.81967378739293, "triplet": [186, 106, 604], "direct_error": 3.595346242946107e-12}
+{"seconds": 142.47873973700916, "phase": "probe_anchor", "cycle": 1, "anchor": 127, "eta": 78.6213010623108, "triplet": [127, 454, 842], "direct_error": 2.1316282072803006e-13}
+{"seconds": 146.2076785080135, "phase": "probe_anchor", "cycle": 1, "anchor": 2483, "eta": 79.17219423475491, "triplet": [2483, 1845, 2480], "direct_error": 1.7053025658242404e-13}
+{"seconds": 149.50419251300627, "phase": "probe_anchor", "cycle": 1, "anchor": 3199, "eta": 80.75917008931347, "triplet": [3199, 3278, 3675], "direct_error": 9.947598300641403e-14}
+{"seconds": 152.94342660400434, "phase": "probe_anchor", "cycle": 1, "anchor": 3027, "eta": 80.94882727706621, "triplet": [3027, 435, 2947], "direct_error": 0.0}
+{"seconds": 156.86007273601717, "phase": "probe_anchor", "cycle": 1, "anchor": 2104, "eta": 80.96127338083106, "triplet": [2104, 2693, 5610], "direct_error": 0.0}
+{"seconds": 159.8331349020009, "phase": "probe_anchor", "cycle": 1, "anchor": 924, "eta": 80.94936730651311, "triplet": [924, 1116, 1552], "direct_error": 0.0}
+{"seconds": 162.40328999099438, "phase": "probe_anchor", "cycle": 1, "anchor": 283, "eta": 71.98983743764423, "triplet": [283, 106, 751], "direct_error": 2.6574298317427747e-12}
+{"seconds": 164.99803166399943, "phase": "probe_anchor", "cycle": 1, "anchor": 1718, "eta": 80.97623934821465, "triplet": [1718, 435, 1352], "direct_error": 0.0}
+{"seconds": 167.63466587901348, "phase": "probe_anchor", "cycle": 1, "anchor": 2126, "eta": 80.95580517886926, "triplet": [2126, 676, 1116], "direct_error": 0.0}
+{"seconds": 170.12182899101754, "phase": "probe_anchor", "cycle": 1, "anchor": 2824, "eta": 80.97676003076822, "triplet": [2824, 5610, 6313], "direct_error": 0.0}
+{"seconds": 173.4185022909951, "phase": "probe_anchor", "cycle": 1, "anchor": 1724, "eta": 80.96665817269967, "triplet": [1724, 435, 1825], "direct_error": 0.0}
+{"seconds": 177.08224059300846, "phase": "probe_anchor", "cycle": 1, "anchor": 1922, "eta": 80.904554984944, "triplet": [1922, 435, 2085], "direct_error": 0.0}
+{"seconds": 181.60829621501034, "phase": "probe_anchor", "cycle": 1, "anchor": 1212, "eta": 79.89091869014771, "triplet": [1212, 275, 1211], "direct_error": 8.526512829121202e-14}
+{"seconds": 182.0965891169908, "phase": "probe_accept", "eta": 81.01739255615182, "flip": [1352, 435, 6205], "best_pair": 80.98213384992961}

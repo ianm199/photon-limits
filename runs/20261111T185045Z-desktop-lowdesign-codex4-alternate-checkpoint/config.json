@@ -1,0 +1,13 @@
+{
+  "command": [
+    "research/lowdesign/codex4/checkpoint.py",
+    "--input",
+    "runs/20261111T184905Z-desktop-lowdesign-codex4-alternate-interface-ascent/designs.jsonl",
+    "--out",
+    "runs/20261111T185045Z-desktop-lowdesign-codex4-alternate-checkpoint"
+  ],
+  "predicted_seconds": 1,
+  "source": "runs/20261111T184905Z-desktop-lowdesign-codex4-alternate-interface-ascent/designs.jsonl",
+  "source_row": 137,
+  "mask_sha256": "fb1beb5c6aea0eb548a45ed990da71bf5a64c8f60d97d0bce9fe288b6e0cef98"
+}

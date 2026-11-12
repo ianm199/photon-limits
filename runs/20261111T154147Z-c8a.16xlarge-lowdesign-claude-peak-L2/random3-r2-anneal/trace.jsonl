@@ -1,0 +1,15 @@
+{"wall_s": 20.5, "phase": "opt", "beta": 8.0, "imchi": 0.01, "eta": 7.873418430857664, "f": 0.996, "solves": 160}
+{"wall_s": 40.7, "phase": "opt", "beta": 8.0, "imchi": 0.01, "eta": 9.066335552580538, "f": 0.996, "solves": 316}
+{"wall_s": 61.2, "phase": "opt", "beta": 8.0, "imchi": 0.01, "eta": 9.71561677560289, "f": 0.996, "solves": 472}
+{"wall_s": 81.2, "phase": "opt", "beta": 8.0, "imchi": 0.01, "eta": 10.054813056769431, "f": 0.996, "solves": 624}
+{"wall_s": 85.3, "phase": "stage", "beta": 8.0, "imchi": 0.01, "eta_peak": 10.09827187904949, "f_peak": 0.996, "gam": 0.001, "nit": 150, "grey": 0.2971, "solves": 656}
+{"wall_s": 96.2, "phase": "stage", "beta": 16.0, "imchi": 0.003, "eta_peak": 14.02617040569865, "f_peak": 0.996254510142461, "gam": 0.001, "nit": 3, "grey": 0.1523, "solves": 740}
+{"wall_s": 116.3, "phase": "opt", "beta": 32.0, "imchi": 0.001, "eta": 17.365777387632697, "f": 0.996, "solves": 896}
+{"wall_s": 136.7, "phase": "opt", "beta": 32.0, "imchi": 0.001, "eta": 18.106120164711665, "f": 0.996, "solves": 1056}
+{"wall_s": 156.8, "phase": "opt", "beta": 32.0, "imchi": 0.001, "eta": 18.65200136836707, "f": 0.996, "solves": 1212}
+{"wall_s": 177.2, "phase": "opt", "beta": 32.0, "imchi": 0.001, "eta": 19.247775053096564, "f": 0.996, "solves": 1396}
+{"wall_s": 191.4, "phase": "stage", "beta": 32.0, "imchi": 0.001, "eta_peak": 19.651522310274792, "f_peak": 0.996, "gam": 0.0005945663492402633, "nit": 150, "grey": 0.0606, "solves": 1528}
+{"wall_s": 196.6, "phase": "stage", "beta": 64.0, "imchi": 0.0003, "eta_peak": 2.293825778088417, "f_peak": 1.0006136502257867, "gam": 0.001, "nit": 2, "grey": 0.0272, "solves": 1576}
+{"wall_s": 205.7, "phase": "stage", "beta": 128.0, "imchi": 0.0001, "eta_peak": 4.939959118147003, "f_peak": 0.9990000000000002, "gam": 0.001, "nit": 3, "grey": 0.0128, "solves": 1660}
+{"wall_s": 213.4, "phase": "stage", "beta": 256.0, "imchi": 0.0001, "eta_peak": 17.49221190975076, "f_peak": 1.003495365364189, "gam": 0.0007528621924779259, "nit": 5, "grey": 0.0059, "solves": 1732}
+{"wall_s": 228.6, "phase": "done", "eta_f1": 1.7593002776526239, "peak": {"f_peak": 1.0037576147739777, "eta_peak": 17.616683462619257, "Q": 636.8515281300517, "eta_at_f0": 15.657857981216651}}

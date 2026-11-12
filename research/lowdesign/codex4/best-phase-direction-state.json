@@ -1,0 +1,20 @@
+{
+  "paths": [
+    "./runs/20261111T183047Z-desktop-lowdesign-codex4-best-phase-direction-release",
+    "./runs/20261111T183634Z-desktop-lowdesign-codex4-best-phase-direction-ascent"
+  ],
+  "phase": "ascent",
+  "result": {
+    "seconds": 281.24035441101296,
+    "rss_mb": 1127.3984375,
+    "eta_start": 94.2957272308499,
+    "eta_final": 109.0031999860108,
+    "counts": {
+      "1": 460,
+      "2": 14,
+      "3": 10
+    },
+    "stop": "restricted triples exhausted or time limit",
+    "neighborhood": {}
+  }
+}

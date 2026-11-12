@@ -1,0 +1,18 @@
+[
+  {
+    "h": 1e-05,
+    "objective_pred": 0.2085978062292515,
+    "objective_fd": 0.2085977978349973,
+    "constraint_pred": -6.728523341897478,
+    "constraint_fd": -6.728523532777586,
+    "relative_error": 4.024133503673498e-08
+  },
+  {
+    "h": 1e-06,
+    "objective_pred": 0.2085978062292515,
+    "objective_fd": 0.20859812543960743,
+    "constraint_pred": -6.728523341897478,
+    "constraint_fd": -6.728523993024786,
+    "relative_error": 1.5302647387316247e-06
+  }
+]

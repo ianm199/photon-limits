@@ -1,0 +1,26 @@
+{
+  "command": "research/lowdesign/codex/experiment.py extend --L 120 --input research/lowdesign/codex/seeds3.jsonl --count 16 --workers 4 --out runs/20261111T154337Z-desktop-lowdesign-codex-extend3",
+  "parameters": {
+    "mode": "extend",
+    "out": "runs/20261111T154337Z-desktop-lowdesign-codex-extend3",
+    "input": "research/lowdesign/codex/seeds3.jsonl",
+    "L": 120,
+    "workers": 4,
+    "seed": 73,
+    "multiplier": 1,
+    "count": 16,
+    "top": 1,
+    "scan_n": 0
+  },
+  "predicted_seconds": 481.78000000000003,
+  "threads": 1,
+  "process_limit": 4,
+  "chi": [
+    5,
+    0.0001
+  ],
+  "ceilings": {
+    "80": 205.11629,
+    "120": 687.16316
+  }
+}

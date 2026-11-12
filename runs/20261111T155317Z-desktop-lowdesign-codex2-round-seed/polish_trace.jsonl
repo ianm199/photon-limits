@@ -1,0 +1,3 @@
+{"wall_s": 20.1, "phase": "flip", "start": "filtered-r4", "evals": 186, "eta": 3.1280034169373647, "k": 1, "skip": 2}
+{"wall_s": 20.0, "phase": "flip", "start": "copula-s1.5", "evals": 170, "eta": 3.6567903842332514, "k": 1, "skip": 7}
+{"wall_s": 20.0, "phase": "flip", "start": "copula-s3", "evals": 168, "eta": 2.035645273720047, "k": 1, "skip": 8}

@@ -1,0 +1,25 @@
+{"seconds": 8.958478371001547, "phase": "continuous", "tag": "released", "nit": 50, "evals": 66, "eta": 73.95304797451169}
+{"seconds": 16.29081814500387, "phase": "continuous", "tag": "released", "nit": 100, "evals": 123, "eta": 73.97887978174724}
+{"seconds": 23.10868979402585, "phase": "continuous", "tag": "released", "nit": 150, "evals": 178, "eta": 73.98439038523678}
+{"seconds": 31.54203075901023, "phase": "continuous", "tag": "released", "nit": 200, "evals": 250, "eta": 73.98537775412767}
+{"seconds": 38.386842372012325, "phase": "continuous", "tag": "released", "nit": 250, "evals": 317, "eta": 73.98665102982355}
+{"seconds": 38.83259548101341, "phase": "optimized", "tag": "released", "nit": 250, "nfev": 311, "eta_grey": 73.98665102982355, "free": 512, "pg": 0.013164871816075108, "message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT", "imchi": 0.0001, "method": "L-BFGS-B"}
+{"seconds": 46.764156770019326, "phase": "continuous", "tag": "refix-0", "nit": 50, "evals": 394, "eta": 73.98769283439178}
+{"seconds": 48.59932564001065, "phase": "optimized", "tag": "refix-0", "nit": 58, "nfev": 87, "eta_grey": 73.9879591752753, "free": 332, "pg": 0.005430420777235299, "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH", "imchi": 0.0001, "method": "L-BFGS-B"}
+{"seconds": 56.56198229800793, "phase": "continuous", "tag": "refix-1", "nit": 50, "evals": 473, "eta": 73.99746613993638}
+{"seconds": 59.609565980004845, "phase": "optimized", "tag": "refix-1", "nit": 70, "nfev": 86, "eta_grey": 73.9997963627508, "free": 215, "pg": 0.008314720610244075, "message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT", "imchi": 0.0001, "method": "L-BFGS-B"}
+{"seconds": 62.49912501501967, "phase": "optimized", "tag": "refix-2", "nit": 7, "nfev": 23, "eta_grey": 74.00272861016538, "free": 139, "pg": 0.11746938506251814, "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH", "imchi": 0.0001, "method": "L-BFGS-B"}
+{"seconds": 70.1373076630116, "phase": "continuous", "tag": "refix-3", "nit": 50, "evals": 589, "eta": 74.02921641671205}
+{"seconds": 74.36559019002016, "phase": "optimized", "tag": "refix-3", "nit": 70, "nfev": 100, "eta_grey": 74.04771292490665, "free": 90, "pg": 0.0489818268651681, "message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT", "imchi": 0.0001, "method": "L-BFGS-B"}
+{"seconds": 83.24363510002149, "phase": "continuous", "tag": "refix-4", "nit": 50, "evals": 691, "eta": 74.07596911169904}
+{"seconds": 86.12001173902536, "phase": "optimized", "tag": "refix-4", "nit": 70, "nfev": 93, "eta_grey": 74.08846915791922, "free": 58, "pg": 0.01624834507418082, "message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT", "imchi": 0.0001, "method": "L-BFGS-B"}
+{"seconds": 94.2690280440147, "phase": "continuous", "tag": "refix-5", "nit": 50, "evals": 780, "eta": 74.15513204285449}
+{"seconds": 98.9767062710016, "phase": "optimized", "tag": "refix-5", "nit": 70, "nfev": 88, "eta_grey": 74.22154803383998, "free": 37, "pg": 0.038363295526091495, "message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT", "imchi": 0.0001, "method": "L-BFGS-B"}
+{"seconds": 106.6103270430176, "phase": "continuous", "tag": "refix-6", "nit": 50, "evals": 880, "eta": 74.22611309059188}
+{"seconds": 109.55155749301775, "phase": "optimized", "tag": "refix-6", "nit": 70, "nfev": 98, "eta_grey": 74.28990530783909, "free": 24, "pg": 0.026574882461510185, "message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT", "imchi": 0.0001, "method": "L-BFGS-B"}
+{"seconds": 118.30086561301141, "phase": "continuous", "tag": "refix-7", "nit": 50, "evals": 966, "eta": 74.33817096910869}
+{"seconds": 122.76807955201366, "phase": "optimized", "tag": "refix-7", "nit": 70, "nfev": 84, "eta_grey": 74.49708611818664, "free": 15, "pg": 0.007785743968897418, "message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT", "imchi": 0.0001, "method": "L-BFGS-B"}
+{"seconds": 132.72211567801423, "phase": "continuous", "tag": "refix-8", "nit": 50, "evals": 1053, "eta": 74.24122582179109}
+{"seconds": 137.0868573070038, "phase": "optimized", "tag": "refix-8", "nit": 70, "nfev": 82, "eta_grey": 74.25474311700026, "free": 9, "pg": 0.06818013872566364, "message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT", "imchi": 0.0001, "method": "L-BFGS-B"}
+{"seconds": 156.80317777601886, "phase": "continuous", "tag": "refix-9", "nit": 50, "evals": 1136, "eta": 74.25574596743613}
+{"seconds": 165.46418420100235, "phase": "optimized", "tag": "refix-9", "nit": 70, "nfev": 81, "eta_grey": 74.25677580909195, "free": 8, "pg": 0.004523286625157219, "message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT", "imchi": 0.0001, "method": "L-BFGS-B"}

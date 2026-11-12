@@ -1,0 +1,260 @@
+{
+  "stages": [
+    {
+      "stage": 0,
+      "free": 3200,
+      "newly_fixed": 3200,
+      "eta_before_repair": 1.0435708498217975,
+      "eta_after_repair": 52.4306618243842,
+      "optimizer": {
+        "tag": "repair-0",
+        "eta_grey": 52.4306618243842,
+        "nit": 96,
+        "nfev": 130,
+        "evals": 131,
+        "success": true,
+        "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+        "projected_log_gradient_inf": 0.17165664819223914,
+        "grey": 0.31862710239619396,
+        "fractional_pixels": 3199,
+        "seconds": 16.980136134981876,
+        "free_pixels": 3200,
+        "objective": "log"
+      }
+    },
+    {
+      "stage": 1,
+      "free": 1600,
+      "newly_fixed": 1600,
+      "eta_before_repair": 1.30783143155056,
+      "eta_after_repair": 58.59079552999381,
+      "optimizer": {
+        "tag": "repair-1",
+        "eta_grey": 58.59079552999381,
+        "nit": 200,
+        "nfev": 267,
+        "evals": 268,
+        "success": false,
+        "message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
+        "projected_log_gradient_inf": 0.39166421911736254,
+        "grey": 0.2105975299308704,
+        "fractional_pixels": 1599,
+        "seconds": 32.38415810797596,
+        "free_pixels": 1600,
+        "objective": "log"
+      }
+    },
+    {
+      "stage": 2,
+      "free": 800,
+      "newly_fixed": 800,
+      "eta_before_repair": 1.17198091412239,
+      "eta_after_repair": 65.06085432652557,
+      "optimizer": {
+        "tag": "repair-2",
+        "eta_grey": 65.06085432652557,
+        "nit": 200,
+        "nfev": 254,
+        "evals": 255,
+        "success": false,
+        "message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
+        "projected_log_gradient_inf": 0.06151364659199943,
+        "grey": 0.11128862115077304,
+        "fractional_pixels": 797,
+        "seconds": 31.084103540022625,
+        "free_pixels": 800,
+        "objective": "log"
+      }
+    },
+    {
+      "stage": 3,
+      "free": 400,
+      "newly_fixed": 400,
+      "eta_before_repair": 1.143859409337694,
+      "eta_after_repair": 59.53129866006231,
+      "optimizer": {
+        "tag": "repair-3",
+        "eta_grey": 59.53129866006231,
+        "nit": 17,
+        "nfev": 32,
+        "evals": 33,
+        "success": true,
+        "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+        "projected_log_gradient_inf": 0.3127974058469652,
+        "grey": 0.060978446450592576,
+        "fractional_pixels": 400,
+        "seconds": 4.39659703799407,
+        "free_pixels": 400,
+        "objective": "log"
+      }
+    },
+    {
+      "stage": 4,
+      "free": 200,
+      "newly_fixed": 200,
+      "eta_before_repair": 5.683372874161748,
+      "eta_after_repair": 55.7701437389213,
+      "optimizer": {
+        "tag": "repair-4",
+        "eta_grey": 55.7701437389213,
+        "nit": 18,
+        "nfev": 48,
+        "evals": 49,
+        "success": true,
+        "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+        "projected_log_gradient_inf": 0.1374691784437973,
+        "grey": 0.027821234315784437,
+        "fractional_pixels": 200,
+        "seconds": 6.8423611799953505,
+        "free_pixels": 200,
+        "objective": "log"
+      }
+    },
+    {
+      "stage": 5,
+      "free": 100,
+      "newly_fixed": 100,
+      "eta_before_repair": 25.420616792336386,
+      "eta_after_repair": 61.26324959884693,
+      "optimizer": {
+        "tag": "repair-5",
+        "eta_grey": 61.26324959884693,
+        "nit": 200,
+        "nfev": 237,
+        "evals": 238,
+        "success": false,
+        "message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
+        "projected_log_gradient_inf": 0.00010673025215643395,
+        "grey": 0.0012107663858836944,
+        "fractional_pixels": 10,
+        "seconds": 29.575048097001854,
+        "free_pixels": 100,
+        "objective": "log"
+      }
+    },
+    {
+      "stage": 6,
+      "free": 50,
+      "newly_fixed": 50,
+      "eta_before_repair": 61.26324959884693,
+      "eta_after_repair": 61.26427186766623,
+      "optimizer": {
+        "tag": "repair-6",
+        "eta_grey": 61.26427186766623,
+        "nit": 45,
+        "nfev": 52,
+        "evals": 53,
+        "success": true,
+        "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+        "projected_log_gradient_inf": 2.2499603796743983e-07,
+        "grey": 0.0008448539497620767,
+        "fractional_pixels": 7,
+        "seconds": 7.0517837859806605,
+        "free_pixels": 50,
+        "objective": "log"
+      }
+    },
+    {
+      "stage": 7,
+      "free": 20,
+      "newly_fixed": 30,
+      "eta_before_repair": 61.26427186766623,
+      "eta_after_repair": 61.26427186766623,
+      "optimizer": {
+        "tag": "repair-7",
+        "eta_grey": 61.26427186766623,
+        "nit": 1,
+        "nfev": 16,
+        "evals": 17,
+        "success": true,
+        "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+        "projected_log_gradient_inf": 2.2499603796743983e-07,
+        "grey": 0.0008448539497620769,
+        "fractional_pixels": 7,
+        "seconds": 1.8471762209956069,
+        "free_pixels": 20,
+        "objective": "log"
+      }
+    },
+    {
+      "stage": 8,
+      "free": 10,
+      "newly_fixed": 10,
+      "eta_before_repair": 61.26427186766623,
+      "eta_after_repair": 61.26427186766623,
+      "optimizer": {
+        "tag": "repair-8",
+        "eta_grey": 61.26427186766623,
+        "nit": 1,
+        "nfev": 14,
+        "evals": 15,
+        "success": true,
+        "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+        "projected_log_gradient_inf": 2.2499603796743983e-07,
+        "grey": 0.0008448539497620769,
+        "fractional_pixels": 7,
+        "seconds": 1.9111589819949586,
+        "free_pixels": 10,
+        "objective": "log"
+      }
+    },
+    {
+      "stage": 9,
+      "free": 5,
+      "newly_fixed": 5,
+      "eta_before_repair": 53.05203546438298,
+      "eta_after_repair": 61.13029878966402,
+      "optimizer": {
+        "tag": "repair-9",
+        "eta_grey": 61.13029878966402,
+        "nit": 27,
+        "nfev": 29,
+        "evals": 30,
+        "success": true,
+        "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+        "projected_log_gradient_inf": 7.734312279517042e-08,
+        "grey": 0.0005628089409580031,
+        "fractional_pixels": 5,
+        "seconds": 3.618229921994498,
+        "free_pixels": 5,
+        "objective": "log"
+      }
+    },
+    {
+      "stage": 10,
+      "free": 2,
+      "newly_fixed": 3,
+      "eta_before_repair": 45.45145582773162,
+      "eta_after_repair": 58.32304736518095,
+      "optimizer": {
+        "tag": "repair-10",
+        "eta_grey": 58.32304736518095,
+        "nit": 3,
+        "nfev": 4,
+        "evals": 5,
+        "success": true,
+        "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+        "projected_log_gradient_inf": 0.0,
+        "grey": 0.0,
+        "fractional_pixels": 0,
+        "seconds": 0.6373041199985892,
+        "free_pixels": 2,
+        "objective": "log"
+      }
+    },
+    {
+      "stage": 11,
+      "free": 0,
+      "newly_fixed": 2,
+      "eta_before_repair": 58.32304736518095,
+      "eta_after_repair": 58.32304736518095,
+      "optimizer": {}
+    }
+  ],
+  "eta_binary": 58.32304736518095,
+  "eta_binary_polished": 58.32304736518095,
+  "polish_evals": 300,
+  "oracle_evals": 1107,
+  "seconds": 174.30340365300071,
+  "rss_mb": 146.32421875
+}

@@ -1,0 +1,26 @@
+{
+  "command": "research/lowdesign/codex/experiment.py optimize --input runs/20261111T154337Z-desktop-lowdesign-codex-characterize2/points.jsonl --count 32 --workers 4 --out runs/20261111T154337Z-desktop-lowdesign-codex-optimize2",
+  "parameters": {
+    "mode": "optimize",
+    "out": "runs/20261111T154337Z-desktop-lowdesign-codex-optimize2",
+    "input": "runs/20261111T154337Z-desktop-lowdesign-codex-characterize2/points.jsonl",
+    "L": 80,
+    "workers": 4,
+    "seed": 73,
+    "multiplier": 1,
+    "count": 32,
+    "top": 1,
+    "scan_n": 0
+  },
+  "predicted_seconds": 600,
+  "threads": 1,
+  "process_limit": 4,
+  "chi": [
+    5,
+    0.0001
+  ],
+  "ceilings": {
+    "80": 205.11629,
+    "120": 687.16316
+  }
+}

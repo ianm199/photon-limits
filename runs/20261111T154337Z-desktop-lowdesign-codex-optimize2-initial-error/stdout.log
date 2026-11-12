@@ -1,0 +1,31 @@
+concurrent.futures.process._RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "/nix/store/0m29xs9zd9cg2wm3rpdclab77g2inx5c-python3-3.14.8-env/lib/python3.14/concurrent/futures/process.py", line 255, in _process_worker
+    r = call_item.fn(*call_item.args, **call_item.kwargs)
+  File "./research/lowdesign/codex/experiment.py", line 257, in optimize
+    cont=s.eta(rp); mask=rp>.5; thr=s.eta(mask)
+  File "./research/lowdesign/codex/experiment.py", line 52, in eta
+    if self.out: write(self.out/f'evaluations-{os.getpid()}.jsonl',dict(tag=self.tag,mask_id=maskhash(mask),f=f,eta=e))
+                                                                                             ~~~~~~~~^^^^^^
+  File "./research/lowdesign/codex/experiment.py", line 29, in maskhash
+    def maskhash(mask): return hashlib.sha256(np.packbits(mask).tobytes()).hexdigest()[:20]
+                                              ~~~~~~~~~~~^^^^^^
+TypeError: Expected an input array of integer or boolean data type
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "./research/lowdesign/codex/experiment.py", line 265, in <module>
+    if __name__=='__main__': main()
+                             ~~~~^^
+  File "./research/lowdesign/codex/experiment.py", line 178, in main
+    for f in as_completed([pool.submit(optimize,r,a,out) for r in chosen]): f.result()
+                                                                            ~~~~~~~~^^
+  File "/nix/store/0m29xs9zd9cg2wm3rpdclab77g2inx5c-python3-3.14.8-env/lib/python3.14/concurrent/futures/_base.py", line 447, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/nix/store/0m29xs9zd9cg2wm3rpdclab77g2inx5c-python3-3.14.8-env/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+    raise self._exception
+TypeError: Expected an input array of integer or boolean data type

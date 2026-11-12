@@ -1,0 +1,21 @@
+{"seconds": 7.352575358003378, "phase": "continuous", "tag": "released", "nit": 50, "evals": 63, "eta": 73.9998702532292}
+{"seconds": 15.965677472006064, "phase": "continuous", "tag": "released", "nit": 100, "evals": 124, "eta": 74.23453990975032}
+{"seconds": 18.407155547989532, "phase": "optimized", "tag": "released", "nit": 114, "nfev": 140, "eta_grey": 74.24358057999135, "free": 768, "pg": 0.04275703566206984, "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH", "imchi": 0.0001, "method": "L-BFGS-B"}
+{"seconds": 26.744765634997748, "phase": "continuous", "tag": "refix-0", "nit": 50, "evals": 214, "eta": 74.35445153700161}
+{"seconds": 33.08240345300874, "phase": "optimized", "tag": "refix-0", "nit": 90, "nfev": 124, "eta_grey": 74.37589054541603, "free": 499, "pg": 0.006587883003346784, "message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT", "imchi": 0.0001, "method": "L-BFGS-B"}
+{"seconds": 37.08987533301115, "phase": "optimized", "tag": "refix-1", "nit": 30, "nfev": 35, "eta_grey": 74.45328431033964, "free": 324, "pg": 0.017070657593016736, "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH", "imchi": 0.0001, "method": "L-BFGS-B"}
+{"seconds": 44.43309708399465, "phase": "continuous", "tag": "refix-2", "nit": 50, "evals": 369, "eta": 74.58400074895543}
+{"seconds": 46.16134629299631, "phase": "optimized", "tag": "refix-2", "nit": 59, "nfev": 70, "eta_grey": 74.61338178068317, "free": 210, "pg": 0.14521700594284637, "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH", "imchi": 0.0001, "method": "L-BFGS-B"}
+{"seconds": 53.979639575001784, "phase": "continuous", "tag": "refix-3", "nit": 50, "evals": 442, "eta": 74.99830194887615}
+{"seconds": 61.69947610600502, "phase": "optimized", "tag": "refix-3", "nit": 90, "nfev": 118, "eta_grey": 75.08101473723573, "free": 136, "pg": 0.16145992704727097, "message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT", "imchi": 0.0001, "method": "L-BFGS-B"}
+{"seconds": 68.45256098199752, "phase": "continuous", "tag": "refix-4", "nit": 50, "evals": 561, "eta": 75.24961333350316}
+{"seconds": 75.56541975200525, "phase": "optimized", "tag": "refix-4", "nit": 90, "nfev": 118, "eta_grey": 75.40568003586887, "free": 88, "pg": 0.003671374774479208, "message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT", "imchi": 0.0001, "method": "L-BFGS-B"}
+{"seconds": 82.57745988800889, "phase": "continuous", "tag": "refix-5", "nit": 50, "evals": 683, "eta": 75.48425789684953}
+{"seconds": 88.95194112398895, "phase": "optimized", "tag": "refix-5", "nit": 90, "nfev": 111, "eta_grey": 75.65754424641078, "free": 57, "pg": 0.018629620791920876, "message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT", "imchi": 0.0001, "method": "L-BFGS-B"}
+{"seconds": 96.03408138500527, "phase": "continuous", "tag": "refix-6", "nit": 50, "evals": 791, "eta": 75.6975417546555}
+{"seconds": 102.45677809699555, "phase": "optimized", "tag": "refix-6", "nit": 90, "nfev": 105, "eta_grey": 75.76930431822464, "free": 37, "pg": 0.003947403134836991, "message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT", "imchi": 0.0001, "method": "L-BFGS-B"}
+{"seconds": 105.09816919299192, "phase": "optimized", "tag": "refix-7", "nit": 8, "nfev": 19, "eta_grey": 72.35096065304565, "free": 24, "pg": 0.18545856130324198, "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH", "imchi": 0.0001, "method": "L-BFGS-B"}
+{"seconds": 113.39156806198298, "phase": "continuous", "tag": "refix-8", "nit": 50, "evals": 930, "eta": 71.45107612959326}
+{"seconds": 115.24316339899087, "phase": "optimized", "tag": "refix-8", "nit": 61, "nfev": 78, "eta_grey": 71.45466524803611, "free": 15, "pg": 1.0854581677932629e-09, "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL", "imchi": 0.0001, "method": "L-BFGS-B"}
+{"seconds": 115.76176994500565, "phase": "optimized", "tag": "refix-9", "nit": 0, "nfev": 1, "eta_grey": 71.45466524803611, "free": 9, "pg": 1.0854581677932629e-09, "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL", "imchi": 0.0001, "method": "L-BFGS-B"}
+{"seconds": 116.29205610699137, "phase": "optimized", "tag": "refix-10", "nit": 0, "nfev": 1, "eta_grey": 71.45466524803611, "free": 8, "pg": 1.0854581677932629e-09, "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL", "imchi": 0.0001, "method": "L-BFGS-B"}

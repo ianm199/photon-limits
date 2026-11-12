@@ -1,0 +1,1 @@
+{"designs": "in/codex-fine.jsonl", "mask_file": null, "pick": "best", "L_cells": 80, "imchi": 0.0001, "f": 1.0, "max_moves": 8000, "seconds": 5400.0, "refresh": 300, "pairs": 1, "tol": 1e-09, "out": "runs/20261111T154147Z-c8a.16xlarge-lowdesign-claude-flip-L2-codexfine", "source": "in/codex-fine.jsonl#best", "predicted_s": 5400.0}

@@ -1,0 +1,9 @@
+{"tag": "released", "nit": 200, "nfev": 206, "eta_grey": 75.67949785771697, "free": 256, "pg": 0.012574587447321317, "message": "Iteration limit reached", "imchi": 0.0001, "method": "SLSQP"}
+{"tag": "refix-0", "nit": 70, "nfev": 75, "eta_grey": 75.71658935915401, "free": 166, "pg": 0.0227711508065781, "message": "Iteration limit reached", "imchi": 0.0001, "method": "SLSQP"}
+{"tag": "refix-1", "nit": 70, "nfev": 75, "eta_grey": 75.72871828473404, "free": 107, "pg": 0.00024243856375485767, "message": "Iteration limit reached", "imchi": 0.0001, "method": "SLSQP"}
+{"tag": "refix-2", "nit": 70, "nfev": 75, "eta_grey": 75.73270272433132, "free": 69, "pg": 0.0061485427840940465, "message": "Iteration limit reached", "imchi": 0.0001, "method": "SLSQP"}
+{"tag": "refix-3", "nit": 70, "nfev": 72, "eta_grey": 75.63825653901971, "free": 44, "pg": 0.0038154272491618957, "message": "Iteration limit reached", "imchi": 0.0001, "method": "SLSQP"}
+{"tag": "refix-4", "nit": 70, "nfev": 73, "eta_grey": 75.65743205900523, "free": 28, "pg": 0.00024156825292731554, "message": "Iteration limit reached", "imchi": 0.0001, "method": "SLSQP"}
+{"tag": "refix-5", "nit": 70, "nfev": 73, "eta_grey": 75.65918026392256, "free": 18, "pg": 0.0007823229868526571, "message": "Iteration limit reached", "imchi": 0.0001, "method": "SLSQP"}
+{"tag": "refix-6", "nit": 70, "nfev": 71, "eta_grey": 75.17428243925804, "free": 11, "pg": 3.0962794983491193e-07, "message": "Iteration limit reached", "imchi": 0.0001, "method": "SLSQP"}
+{"tag": "refix-7", "nit": 1, "nfev": 4, "eta_grey": 75.17428243926555, "free": 8, "pg": 3.071384541142308e-07, "message": "Optimization terminated successfully", "imchi": 0.0001, "method": "SLSQP"}

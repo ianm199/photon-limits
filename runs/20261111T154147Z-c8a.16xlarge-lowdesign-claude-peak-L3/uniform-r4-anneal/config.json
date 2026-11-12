@@ -1,0 +1,1 @@
+{"L_cells": 120, "imchi": 0.0001, "start": "uniform", "seed": 0, "radius": 4.0, "stage_iter": 150, "schedule": "8:1e-2,16:3e-3,32:1e-3,64:3e-4,128:1e-4,256:1e-4", "fixed_f": 0, "out": "runs/20261111T154147Z-c8a.16xlarge-lowdesign-claude-peak-L3/uniform-r4-anneal", "predicted_s": 3000}

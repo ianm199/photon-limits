@@ -1,0 +1,27 @@
+{
+  "seconds": 425.06677922201925,
+  "rss_mb": 1119.51953125,
+  "eta_start": 81.2195381887872,
+  "eta_final": 81.88430273655433,
+  "counts": {
+    "1": 156,
+    "2": 17,
+    "3": 17
+  },
+  "stop": "time limit",
+  "neighborhood": {
+    "reference": 81.88430273655433,
+    "best_single": 81.88430700669602,
+    "best_pair": 81.8877091091135,
+    "best_pair_indices": [
+      6061,
+      5727
+    ],
+    "best_restricted_triple": 81.8911326380907,
+    "triple": [
+      6349,
+      4688,
+      3140
+    ]
+  }
+}

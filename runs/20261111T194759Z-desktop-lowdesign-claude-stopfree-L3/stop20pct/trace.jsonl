@@ -1,0 +1,9 @@
+{"wall_s": 1.2, "evals": 8, "phase": "stage", "stage": "grey", "free": 14400, "eta": 376.24286260341586, "nit": 1, "grey": 0.25815698157183664}
+{"wall_s": 21.4, "evals": 156, "phase": "opt", "tag": "fix10800", "eta": 380.18771567103835, "free": 10800}
+{"wall_s": 22.4, "evals": 164, "phase": "stage", "stage": "fix", "free": 10800, "eta": 380.227996591742, "nit": 100, "grey": 0.2577687143322751}
+{"wall_s": 39.6, "evals": 292, "phase": "stage", "stage": "fix", "free": 8100, "eta": 389.84480291084446, "nit": 100, "grey": 0.25407500992975535}
+{"wall_s": 56.3, "evals": 415, "phase": "stage", "stage": "fix", "free": 6075, "eta": 399.49092334099737, "nit": 100, "grey": 0.245662498043575}
+{"wall_s": 73.7, "evals": 543, "phase": "stage", "stage": "fix", "free": 4556, "eta": 408.18640511013757, "nit": 100, "grey": 0.22457138104012261}
+{"wall_s": 90.6, "evals": 670, "phase": "stage", "stage": "fix", "free": 3417, "eta": 378.4300417937689, "nit": 100, "grey": 0.19157778326124048}
+{"wall_s": 90.7, "evals": 671, "phase": "stage", "stage": "fix", "free": 0, "eta": 1.1450458079398196, "nit": 0, "grey": 0.0}
+{"wall_s": 91.5, "evals": 671, "phase": "done", "eta_f1": 1.1450458079398196, "mode": null}

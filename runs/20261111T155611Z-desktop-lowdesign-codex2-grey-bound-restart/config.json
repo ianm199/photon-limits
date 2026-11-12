@@ -1,0 +1,23 @@
+{
+  "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 nice -n 10 /nix/store/0m29xs9zd9cg2wm3rpdclab77g2inx5c-python3-3.14.8-env/bin/python3 research/lowdesign/codex2/experiment.py grey --start bound --input runs/20261111T155317Z-desktop-lowdesign-codex2-grey-bound/best_grey.npy --iterations 6000 --restarts 16 --polish 300 --out runs/20261111T155611Z-desktop-lowdesign-codex2-grey-bound-restart",
+  "parameters": {
+    "mode": "grey",
+    "out": "runs/20261111T155611Z-desktop-lowdesign-codex2-grey-bound-restart",
+    "input": "runs/20261111T155317Z-desktop-lowdesign-codex2-grey-bound/best_grey.npy",
+    "start": "bound",
+    "iterations": 6000,
+    "objective": "log",
+    "samples": 32,
+    "polish": 300,
+    "seed": 20261111,
+    "schedule": "coarse",
+    "restarts": 16
+  },
+  "predicted_seconds": 1125.0,
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "ceiling_binary": 205.11629420071128,
+  "input_sha256": "fe405340eb88bd4c93e8fc53dba8f00bcc34e4964f450dc941e546ea9996955c",
+  "script_sha256": "f3046dc50dc9616445df48f4c2d535912c3d6d184cdb0270809968de0df9778d",
+  "input_kind": "npy-file-bytes"
+}

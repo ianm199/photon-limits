@@ -1,0 +1,9 @@
+{
+  "command": [
+    "research/lowdesign/codex4/collect.py",
+    "--out",
+    "runs/20261111T184740Z-desktop-lowdesign-codex4-validation5"
+  ],
+  "predicted_seconds": 3.0,
+  "rows": 20
+}

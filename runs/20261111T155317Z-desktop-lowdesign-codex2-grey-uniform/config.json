@@ -1,0 +1,24 @@
+{
+  "command": "env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1 nice -n 10 /nix/store/0m29xs9zd9cg2wm3rpdclab77g2inx5c-python3-3.14.8-env/bin/python3 research/lowdesign/codex2/experiment.py grey --start uniform --iterations 3000 --polish 300 --out runs/20261111T155317Z-desktop-lowdesign-codex2-grey-uniform",
+  "parameters": {
+    "mode": "grey",
+    "out": "runs/20261111T155317Z-desktop-lowdesign-codex2-grey-uniform",
+    "input": null,
+    "start": "uniform",
+    "iterations": 3000,
+    "objective": "log",
+    "samples": 32,
+    "polish": 300,
+    "seed": 20261111,
+    "schedule": "coarse"
+  },
+  "predicted_seconds": 585.0,
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "ceiling_binary": 205.11629420071128,
+  "input_sha256": "7c813141a36ca32d74df5e0732b6b1545d330e557395bec44dc81813b8899741",
+  "script_sha256": "3c081871644b5d5528120a20dc09f08ef42337cb81b852c4b470a79cc2b909ca",
+  "unused_reference_seed_sha256": "4b89397fe3cedc08d6ceaea014e46dda4ed3e25aa0e8aa354a4428ec710298ed",
+  "input_kind": "float64-array-bytes",
+  "metadata_note": "Post-run provenance correction: initial density was uniform 0.5; old hash was of the unused reference seed file."
+}
