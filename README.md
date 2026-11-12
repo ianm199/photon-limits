@@ -65,6 +65,19 @@ Other certified results:
 
 - **7λ tight, mirror-symmetric (axis) instance:** 43.623003 with two checkers, and
   43.083377 with one. Axis values do not rank against the offset table.
+- **Axis tight ladder, 0.5λ to 7λ, one checker:** 1.6830279, 4.2121300, 12.898995,
+  20.760357, 27.747846, 33.264270, 38.428945 and 43.083377 at 0.5λ, 1λ, 2λ, 3λ, 4λ, 5λ, 6λ
+  and 7λ (docs/grid-study-2026-11-10.md; these rows are not in the register yet).
+- **Grid sensitivity:** refining the grid from λ/40 to λ/120 at fixed physical geometry
+  lowers the tight axis bound by 0.38% at 0.5λ, 1.83% at 1λ and 0.56% at 2λ
+  (docs/grid-study-2026-11-10.md).
+- **Designs at 3λ to 10λ (axis):** the best designs found reach 56% to 77% of their
+  ceilings from a few starts each (docs/design-floors.md).
+- **Designs at low loss, 2λ to 10λ:** binary designs now reach 56% of the ceiling at 2λ
+  (114.65), 88% at 3λ (606.78), 85% at 4λ (995.08), 66% to 76% at 5λ to 7λ and 52% at 10λ
+  (1,768.19). The method
+  starts from the bound's own solution, fixes pixels gradually and climbs with exact
+  pixel flips (docs/low-loss-designs-2026-11-11.md).
 - **Low loss, Im χ 1e-4:** 4.5733051 at 1λ and 205.11629 at 2λ, each with two checkers.
   Fast GCD certifies 3λ to 7λ and 10λ with one checker: 2395.1990 at 7λ and 3376.6701 at
   10λ (160,000 pixels).

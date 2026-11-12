@@ -12,25 +12,75 @@ normalization of `builder/ldos.py`.
 | 1λ | 1e-2 | 3.5509 | 3.8101 | 0.932 | 8 |
 | 1λ | 1e-4 | 3.8333 | 4.5733 | 0.838 | 7 |
 | 2λ | 1e-2 | 10.503 | 12.693 | 0.827 | 52 |
-| 2λ | 1e-4 | 24.366 | 205.12 | 0.119 | 64 |
+| 2λ | 1e-4 | 114.655 (was 24.366) | 205.12 | 0.559 | see below |
 | 3λ | 1e-2 | 17.036 | 20.695 | 0.823 | 52 |
-| 3λ | 1e-4 | 74.956 | 687.16 | 0.109 | 63 |
+| 3λ | 1e-4 | 606.778 (was 74.956) | 687.16 | 0.883 | see below |
 
-Machine-readable: `site/data/design-floors.json`. The 2λ and 3λ Im χ 1e-4 ceilings
+The two low-loss rows at 2λ and 3λ come from the method of 2026-11-11 (next subsection and
+`docs/low-loss-designs-2026-11-11.md`). Machine-readable: `site/data/design-floors.json` for the
+original search, `site/data/low-loss-designs.json` for the 2026-11-11 low-loss designs. The 2λ and 3λ Im χ 1e-4 ceilings
 are the certified 205.11629 and 687.16316 from `docs/l1-ldos-route.md`.
 
 No design scored above its ceiling. The 1λ Im χ 1e-2 floor replaces the
 earlier 3.4864 from `ipm/design_check.py`.
 
+### Low loss, 2λ to 10λ, with the seeded fixing pipeline (2026-11-11)
+
+Full account: `docs/low-loss-designs-2026-11-11.md`. Offset family, Im χ 1e-4, binary masks,
+each re-scored by `builder/ldos_score.py`; the 2λ and 3λ values also by its dense form.
+
+| Size | Best binary η | Ceiling | Floor / ceiling | Ascent ended at |
+|---|---:|---:|---:|---|
+| 2λ | 114.6547 | 205.116 (tight) | 0.559 | Codex's time budget |
+| 3λ | 606.7778 | 687.163 (tight) | 0.883 | 1-opt/2-opt local optimum |
+| 4λ | 995.0763 | 1,167.92 (fast GCD) | 0.852 | pod shutdown |
+| 5λ | 1,225.7456 | 1,610.41 (fast GCD) | 0.761 | time limit |
+| 6λ | 1,407.0551 | 2,019.84 (fast GCD) | 0.697 | time limit, 22,000-pixel subset |
+| 7λ | 1,582.6640 | 2,395.20 (fast GCD) | 0.661 | local optimum in a 14,000-pixel subset |
+| 10λ | 1,768.1878 | 3,376.67 (fast GCD) | 0.524 | local optimum in a 14,000-pixel subset |
+
+Method: start from the bound's dual solution, optimize the grey density for thousands of
+iterations with no filter, fix pixels a few at a time while re-optimizing the rest, then
+climb with exact single and pair flips. The same pipeline from a uniform or noise start
+reaches 26% to 47% of the ceiling. On a λ/120 grid the 2λ and 3λ masks keep 92% and 80% of
+their value at a resonance shifted by 0.55% in frequency.
+
+### 3λ to 10λ on the mirror-symmetric family (2026-11-10)
+
+A lighter search on the mirror-symmetric instances (odd cell counts, source on the
+axis), Im χ 1e-2. The ceilings are that family's own tight values, so this table does
+not rank against the one above.
+
+| Size | Cells | Best binary η (floor) | Proven ceiling | Floor / ceiling | Designs scored | Worst start |
+|---|---:|---:|---:|---:|---:|---:|
+| 3λ | 121 | 13.4808 | 20.7604 | 0.649 | 4 | 10.696 |
+| 4λ | 161 | 21.4113 | 27.7478 | 0.772 | 6 | 13.660 |
+| 5λ | 201 | 23.3235 | 33.2643 | 0.701 | 4 | 15.610 |
+| 6λ | 241 | 28.2865 | 38.4289 | 0.736 | 4 | 14.618 |
+| 7λ | 281 | 29.1651 | 43.0834 | 0.677 | 4 | 14.029 |
+| 10λ | 401 | 31.1139 | 55.5499 | 0.560 | 3 | 14.526 |
+
+- **These floors are low for the effort spent.** Each size had 3 to 6 single starts at
+  60 iterations per stage and 300 flip evaluations, on spare CPU cores of a GPU pod. The
+  offset-family search at 3λ scored 52 designs and reached 0.823. The 3λ row here
+  reaches 0.649 from 4 designs. More starts would raise every row.
+- **The spread between starts is a factor of 1.3 to 2.1.** A single start is not a floor
+  worth quoting.
+- **No design exceeds its ceiling.** All 25 were re-scored by `builder/ldos_score.py` with
+  a fresh FDFD solve; the largest difference from the optimizer's value is 1.4e-12.
+  Scores: `runs/20261110T190622Z-design-scores.jsonl`. Designs:
+  `runs/20261110T190622Z-cpu-topopt*-L*/designs.jsonl`.
+- This is the first test of the ceilings at 4λ and above.
+
 ## What the numbers say
 
 - At Im χ 1e-2 the bounds are tight. Real designs reach 82 to 93% of the
   ceiling at every size.
-- At Im χ 1e-4 the gap at 2λ and 3λ is a factor of 8.4 and 9.2. This search
-  cannot say whether the ceiling is loose or the designs are weak. The
-  continuous (grey) designs found reach only 27 at 2λ and 110 at 3λ, so no
-  optimizer run came within a factor of 6 of either ceiling, even with
-  partial pixels allowed.
+- At Im χ 1e-4 the original search (filter, projection ramp, polish) left a gap of 8.4 at
+  2λ and 9.2 at 3λ. The search was the weak part. The 2026-11-11 pipeline brings the
+  gap to 1.79 at 2λ and 1.13 at 3λ, and gives the first designs at 4λ to 10λ, within 1.17
+  to 1.91 of their fast GCD ceilings. Whether the remaining 2λ gap is search or
+  relaxation is open.
 - At 1λ the low-loss ceiling (4.57) sits well above every design (3.83). The
   1λ runs land within 1% of each other from every start, so the 1λ floor is
   probably near the best this method can find.
@@ -76,6 +126,28 @@ if any design exceeds its ceiling.
 - A grey penalty from β = 32 on (a pixel left at 0.5 costs 0.3% of η) made
   every case worse: 9.65 at 2λ and 16.3 at 3λ (Im χ 1e-2), 19.8 and 61.6 at
   2λ and 3λ low loss. It pins the structure before the resonance is tuned.
+
+- A start from the bound's own solution (2026-11-10, `research/lowerbound/bound_seed.py`,
+  2λ, Im χ 1e-4, `runs/20261110T155715Z-desktop-bound-seed-L2-imchi4`). For the certified
+  dual of bundle ldos-L2-imchi4-completion, the point that minimizes zᴴF(y)z on null(L)
+  with s = 1 has η = 205.096 against the bound 205.116, so it is the relaxation's own
+  field. Its density, ρ_j = Re(conj(χE_j) P_j)/|χE_j|² clipped to [0, 1], seeded three
+  searches with radius 2 and 100 iterations per stage:
+
+  | Variant | Continuous, β = 1024 | Thresholded | After flip polish |
+  |---|---:|---:|---:|
+  | Seed thresholded at 0.5 | | 1.02 | 3.67 |
+  | Full continuation from the seed | 38.2 | 1.41 | 13.66 |
+  | Continuation from β = 8 | 23.9 | 4.96 | 6.37 |
+
+  None beats the 24.37 floor; the earlier 65 designs have a median of 12.2. The seed does
+  help the continuous stage: 38.2 is above every earlier continuous design at 2λ (27). The
+  loss is in rounding. At β = 1024 the design is 99.9% binary and scores 38.2, and its
+  threshold scores 1.41. A frequency scan of the two polished masks puts their peaks at
+  f = 0.9998 (η 15.95) and f = 0.99945 (η 20.06). So the resonance is about 0.05% wide,
+  and a pixel is 2.5% of a wavelength. The polish stopped with no single flip left that
+  helps. Tuning a resonance this narrow with λ/40 binary pixels is the open problem, and
+  a better start does not solve it.
 
 ## Runs, time and cost
 

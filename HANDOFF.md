@@ -6,6 +6,122 @@ Background: ../reports/Photonics agent research opportunities.md (rank 1, sectio
 Numbers: docs/results-register.md lists every certified number with its status. Quote from it.
 The 3D track has its own plan and log: docs/3d-plan.md and research/3d/README.md.
 
+## Start here (state at the end of 2026-11-11)
+
+Written for the agent who picks this up next. Everything below was true at 23:45 UTC on
+2026-11-11.
+
+### What happened in the last two days
+
+1. **2026-11-10, grid study and tight ladder** (Runpod H100, $17.85): tight bounds at every size
+   from 0.5λ to 7λ on the axis family, grid refinement to λ/120 and λ/360, designs at 3λ to 10λ
+   at moderate loss. Record: `docs/grid-study-2026-11-10.md`.
+2. **2026-11-11, low-loss designs** (AWS CPU, $12.19 + $3.15): a design method that reaches
+   52% to 88% of the low-loss bounds from 2λ to 10λ, where the old method reached 11% to 12%
+   and had nothing past 3λ. Record: `docs/low-loss-designs-2026-11-11.md`. Code and the four
+   Codex tracks: `research/lowdesign/` (its README lists every file and command).
+3. **2026-11-11, paper.** Ian decided the paper is about scale: certified 2D bounds at 10⁵
+   pixels are cheap, and the cost of going larger follows a measured law. Outline:
+   `docs/paper-outline-2026-11-11.md`. Full first draft, about 5,600 words:
+   `docs/paper-draft-2026-11-11.md`. Sources for its Methods section:
+   `docs/paper-methods-sources-2026-11-11.md`.
+
+### Read in this order
+
+1. `docs/paper-outline-2026-11-11.md` (what is claimed, projected and not claimed).
+2. `docs/paper-draft-2026-11-11.md` (the draft; search for CHECK and HOLD).
+3. `docs/low-loss-designs-2026-11-11.md` (today's results, negatives, confidence table).
+4. `docs/cost-to-frontier.md` (per-method walls and projections; written 2026-11-08).
+5. `docs/results-register.md` (every certified number) and `docs/bundle-table.md`.
+6. The explainer, `site/2d-explainer.html`, published at
+   https://claude.ai/artifact/QWGfUp2QELDyPn4zGzpdRB (version 10, private to Ian).
+
+### State of the tree and the machines
+
+- **The work of 2026-11-10 and 2026-11-11 is committed on master in three commits:** the grid
+  study (a23574b0), the low-loss designs (3bc7646b), and the paper, handoff, explainer and
+  ledger (the commit after them). Nothing is pushed. Commit only when Ian asks. Commits are
+  authored as Ian only, with no co-author or generated-with footer.
+- **What is still uncommitted is not this work.** `research/3d/loop-log.jsonl`,
+  `research/3d/band_edge_args.py`, `research/3d/interface_cuts.py`, the untracked run
+  folders dated 2026-11-07 to 2026-11-09 (about 115 MB), `../reports/` and `../../.claude/`
+  were left alone, because they are not part of the 2026-11-10 and 2026-11-11 work as far as
+  this session knows. Ask Ian before committing them.
+- **No pod is running** on AWS or Runpod (`pod/bounds_pod.sh status` and
+  `pod/runpod_pod.sh status`, both checked). Ledger: $505.24, 155 pods. Runpod balance: $9.34.
+  **No budget is open.** Every pod needs a stated budget from Ian first.
+- `./check.sh` passed 11 of 11 at the end of 2026-11-11, after every change listed here.
+- The new low-loss design values are **not in `docs/results-register.md` and have no bundles**.
+  Another session owned the register during this work; ask Ian before editing it.
+
+### Decisions waiting on Ian (all listed at the end of the paper draft)
+
+- One instance family as the paper's standard, offset or axis.
+- The 10λ tight value: rerun on an exactly symmetric instance (about $25) or report 7λ as the
+  largest tight solve.
+- What is released: bundles, solvers, designs.
+- Whether to run the 15λ recipe (about $30, designed in the outline, not run by his choice)
+  and the clean timing pass for the cost figure.
+- Deferred earlier and still open: the three messages (Princeton authors, Stanford authors, a
+  physicist friend), the open-source split, the two unmerged certifier branches, the κ
+  placeholder fix, and the 1λ λ/360 and 4λ carried-over certifications.
+
+### Next work, in order of value
+
+No spend:
+1. Verify every CHECK in the paper draft against the papers themselves. Only the Yale quote
+   is verified. The two design-comparison papers (arXiv 2504.10469 journal version and
+   arXiv 2511.16643) were read from abstracts and web pages only.
+2. Unify or annotate the low-loss table: fast-GCD values use the boundary graded to
+   ln R = −30 and everything else uses ln R = −18.4 (draft Section 8.1).
+3. Turn the explainer charts into paper figures (the draft's figure list maps them).
+4. Release-and-re-fix cycles on the 3λ design on the desktop (allowed up to 3λ), as Codex did
+   at 2λ (`research/lowdesign/codex4/`).
+
+Needs a budget from Ian:
+5. One clean timing pass at one code version for the cost figure (the 7λ solve cost $4.47
+   and the 10λ solve about $24).
+6. Flips to the end at 4λ to 10λ on a large-memory CPU machine (full G needs 10, 26, 53, 98
+   GB at 4, 5, 6, 7λ).
+7. The 15λ recipe in the outline.
+
+### Things that bit this session
+
+- **The desktop is shared and has 60 GB.** A 1λ λ/360 certification grew from 6 GB to 39 GB in
+  seconds on 2026-11-10 and the out-of-memory killer took other people's jobs with it. No
+  certification above 900,000 grid nodes on the desktop. Heavy solves go to a pod. Never
+  `pkill -f`; kill by pid.
+- **The Python interpreter path can vanish.** `research/lowdesign/README.md` gives a
+  `/nix/store/...-python3-3.14.8-env` path for sandboxed tools. A nix garbage collection
+  removed it mid-session. `pod/py.sh -c "import numpy"` rebuilds it at the same path.
+- **`research/lowerbound/bound_seed.py` must run with one BLAS thread**
+  (`OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1`). Threaded, the 10λ seed spun on 27 cores for
+  six minutes; single-threaded it takes 17 s.
+- **`env/sparse.sh` changes the working directory.** Pass absolute paths.
+- **`python -I` does not put the script's directory on the path.** The lowdesign scripts add
+  it themselves; new scripts must too.
+- **Bundle inputs are not all in one place.** Specs and duals for the 4λ to 7λ low-loss
+  bundles are hash-named files in `bundles/<name>/blobs/`. The 10λ ones are in
+  `runs/20261109T0435Z-h100-gcdlow-L10-lnR30-warm/certs/final-m1e-4/`.
+- **The design code and the fast-GCD ceilings use different boundary gradings.** Re-score any
+  design at 4λ and above with `research/lowdesign/claude/pmlcheck.py` (changes so far: at most
+  0.05% to 7λ, +0.4% at 10λ).
+- **A low value after fixing is no verdict.** Fixing often leaves the design detuned (η of 1
+  to 200) and the exact flips recover it. Judge a run after the flips.
+- **Shortcuts that failed:** stopping the fixing early (8% loss at 3λ, 17% at 10λ) and fewer
+  re-optimization iterations per fixing stage (8% to 12% loss at 2λ).
+- **Pod scripts:** `builder/topopt_pod.sh start` hangs on its ssh after the jobs start; stop
+  the local command. Launch long pod jobs with `setsid nohup ... < /dev/null &`. A background
+  wait from the agent harness must not carry a timeout, or it dies at ten minutes.
+- **Shell:** the login shell is zsh, which does not split unquoted variables. Use `bash`
+  scripts for loops over file lists.
+- **Codex:** `codex exec -s workspace-write -C "$PWD" -o LASTMSG "prompt"` (model gpt-6-astra,
+  fast tier). Its sandbox cannot reach the nix daemon, so give it the interpreter path. Each
+  track got a `BRIEF.md` with rules of evidence and wrote a `REPORT.md`.
+- **Ian's own rules** (his `~/.claude/CLAUDE.md`): plain one-idea sentences, no "not X but Y"
+  constructions, evidence after the claim, nothing slow in the foreground, subagents default to
+  Sonnet, no messages to people without his say.
+
 ## Status
 
 README.md sketches the libraries and how they fit. Active code is what new work uses and extends. Reference code stays importable because a
@@ -26,6 +142,8 @@ Archived code does not run as part of any current route.
 | check.sh, check/ | active | The pre-commit regression check and its golden traces |
 | env/ | active | env/sparse.sh: Python with CHOLMOD (scikit-sparse) for the field builder, the completion IPM and fast GCD |
 | research/3d/ | active | The 3D track: Yee voxel builder and voxel IPM, the spherical-wave ball model with its zone optimizer and certifier (zone_certify.py), axisymmetric design floors (bor_design.py), the GaP disk builders (b1_disk.py, b1_sym.py) and the eight-block mirror IPM (sym_ipm.py); research/3d/README.md, docs/3d-plan.md |
+| research/lowdesign/ | active | Low-loss design search: bound seed, grey optimization and fixing (`claude/fixopt.py`), exact flips (`claude/exact.py`, `run_flip.py`), scoring checks (`gridcheck.py`, `pmlcheck.py`), and four Codex tracks; research/lowdesign/README.md, docs/low-loss-designs-2026-11-11.md |
+| research/grid/ | reference | The 2026-11-10 grid study: the Runpod session driver (pod_session.sh) and the carry-over of duals to finer grids (dual_transfer.py, transfer_case.sh); docs/grid-study-2026-11-10.md |
 | research/bracket/, cgen/, lowerbound/, negeig/, precision/, schur-lab/ | reference | One study each: the proved 1λ bracket (docs/matched-1l-bracket.md), constraint selection on GCD's subspace (docs/constraint-selection-survey.md), verified design lower bounds (docs/design-lower-bounds.md), the 10λ negative eigenvalues (docs/10lambda-negative-eigs-2026-11-09.md), the ε sweep (docs/precision-research.md), the Schur step lab (docs/schur-step-lab.md) |
 | research/memory/ | reference | Memory-wall prototypes (sym_ipm.py, completion_ipm.py, path_spectra.py) and the odd-cell instance specs behind the mirror certificates |
 | research/modeconv/ | parked | Mode converter with phase equalities and a transmission floor: floor_case.sh (build, solve, prove R, certify), mirror_solve.py (two-block solve), floor_design.py, diagnostics; docs/modeconv-frontier.md |
@@ -59,12 +177,18 @@ Canonical commands, from this directory:
     # Mode converter, 2/3λ square at λ/30, transmission floor 0.1: build, solve, aux trace dual, certify
     research/modeconv/floor_case.sh OUT g1f-30-d2-t0.1 30 2/3 0.1 1e-9
 
+    # Design search at low loss (docs/low-loss-designs-2026-11-11.md); L-cells = 40 x wavelengths
+    OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 env/sparse.sh research/lowerbound/bound_seed.py --spec /abs/SPEC.json --y /abs/y.npy --out /abs/SEEDDIR --variants ""
+    pod/py.sh research/lowdesign/claude/fixopt.py --L-cells 120 --start SEEDDIR/seed_rho.npy --grey-iter 5000 --shrink 0.75 --out RUN
+    pod/py.sh research/lowdesign/claude/run_flip.py --designs RUN/designs.jsonl --L-cells 120 --out RUN/flip   # --cand 14000 above 4λ
+    pod/py.sh builder/ldos_score.py RUN/flip/designs.jsonl --no-dense --ceiling 687.16316
+
     # Certify
     certifier/bin/certify dense-ldos --spec S.json --g instances/dense/ldos-L1.G.c128 --y RUN/y.npy
     certifier/bin/certify sparse-ldos --spec instances/field/field-L1-imchi2.sparse-spec.json --y RUN/y.npy
 
 ## Rules
-- Spend cap: no current cap is written down, so ask Ian for a budget before launching any pod. The ledger reads $472.05 on 2026-11-10 (152 pods, 169.05 h; AWS $248.54, Runpod $223.51). Recorded caps: $200 (2026-11-01), $300 (Ian, 2026-11-03), a $400 ledger ceiling for the night of 2026-11-07 (docs/overnight-2026-11-07.md), and "a little past $300 on AWS CPU, Runpod GPU funded separately" (Ian, 2026-11-07, docs/3d-plan.md "Cost"). The pod scripts default to CAP_USD=200 and refuse to launch past it, so pass CAP_USD with the budget Ian gives. Track every pod in ledger.jsonl. Every session gets its own stated budget and stops at it.
+- Spend cap: no budget is open. On 2026-11-10 Ian approved one Runpod session within the Runpod balance ($27.19 that day) for the queue in docs/pod-queue-2026-11-10.md. That session ran and cost $17.85 (docs/grid-study-2026-11-10.md); the Runpod balance afterwards is $9.66. On 2026-11-11 Ian approved $15 for one AWS CPU pod for low-loss design searches; it ran 3.52 h and cost $12.19. The same evening he approved $10 for a 10λ design run; it ran 3.58 h and cost $3.15 (docs/low-loss-designs-2026-11-11.md). Any further pod needs a new budget from Ian. The ledger reads $505.24 on 2026-11-11 after both (155 pods, 180.61 h; AWS $263.88, Runpod $241.36). Recorded caps: $200 (2026-11-01), $300 (Ian, 2026-11-03), a $400 ledger ceiling for the night of 2026-11-07 (docs/overnight-2026-11-07.md), and "a little past $300 on AWS CPU, Runpod GPU funded separately" (Ian, 2026-11-07, docs/3d-plan.md "Cost"). The pod scripts default to CAP_USD=200 and refuse to launch past it, so pass CAP_USD with the budget Ian gives. Track every pod in ledger.jsonl. Every session gets its own stated budget and stops at it.
 - Overnight 2026-11-04 (Ian asleep): keep the ledger pod total under $240, leaving room for the full tight 7λ run. New threads get about $10 each with a stated reason and falsifier; no full 7λ run, no multi-GPU runs, no new H100 pods beyond the ones already approved.
 - Prefer AWS (Sandbox) for GPU work this week: p5.4xlarge is one H100 80 GB, 16 cores, 256 GB RAM, $6.88/h on demand. Runpod (H100 $3.99/h, MI300X $2.39/h) only when its balance is topped up.
 - Pods: a sandbox AWS account (profile `sandbox`), fresh short-lived instances via pod/bounds_pod.sh,
@@ -173,6 +297,17 @@ Where this stands on 2026-11-10 (values from docs/results-register.md):
   ln R −30 (one checker; 3376.6701 at 10λ).
 - **The 3D work has its own roadmap,** docs/3d-plan.md: the 0.3λ ball (Phase A) and
   the GaP nanoantenna (step B1).
+
+Direction on 2026-11-11 (Ian):
+
+- **Organize the work around scale.** The paper's thesis is that certified 2D bounds at
+  10⁵ pixels are cheap and that going larger follows a measured cost law. Format: a full
+  article that opens with the field's own statement of the problem and then answers it.
+- **Design the 15λ run, do not run it.** It appears in the paper as a worked projection with
+  written predictions (docs/paper-outline-2026-11-11.md).
+- **Designs do not need to be the best possible.** A design that shows the bound is nearly
+  reachable is enough; do not spend on the last few percent.
+- **3D is an outlook section,** with the obstacles named, and is not presented as a path.
 
 ## Gates
 | Gate | Question | Status |
@@ -332,3 +467,9 @@ Where this stands on 2026-11-10 (values from docs/results-register.md):
 - 2026-11-09 (B1 GaP nanoantenna, docs/b1-gap-antenna-scoping.md, code research/3d/b1_disk.py, b1_sym.py, sym_ipm.py; AWS slot b1: c8a.8xlarge 1.43 h $2.49 + c8a.8xlarge 0.65 h $1.12 + r8a.8xlarge 6.02 h $15.49, all terminated; $19.10): Mignuzzi's 440 nm GaP disk (50 nm thick, χ = 9 lossless, x dipole at the centre, λ 640 nm) with per-component constraints. The voxel route at h = 16.7 nm certifies 723.4999, 209.7386 and 51.7632 with material kept 11.8, 20.4 and 35.4 nm from the dipole. The eight-block mirror split matches the unsplit IPM to 7e-12 and certifies 850.2383 (h = 25 nm), 789.8882 (h = 16.7 nm) and **3736.1420887635086** at h = 8 nm (54,546 components, 7,607 orbits, all eight blocks with no correction, certifier source c4ee1d2b). The h = 8 nm region's outline contains the published 708 design. That 708 comes from another group's mesh, so its ratio to the ceiling (19%) compares two models and is not a headroom figure yet. The best design scored on that grid is 162.19. The solve stopped at a deadline with relative gap 9.7e-4. `certify dense-ldos` gained per-row identity weights (`normalization.w_rows`), because the uniform direction fails at χ = 9. Not done: a bundle (the 7 GB of block G matrices stayed on the pod; each spec.json records its G sha256), a second checker, a design optimizer at h = 8 nm, register rows. The pod was shut down over SSH after the AWS SSO session expired; its key pair and security group were deleted afterwards (7690b150).
 - 2026-11-10 (doc sync, desktop only, $0): README.md and this file brought in line with docs/results-register.md. Corrections to earlier log lines: (1) 2026-11-05 line: branch certifier-underflow merged as 1a7fb5d9 on 2026-11-08; the 7λ ε 1e-10 value 43.083377448529426 reproduces on merged master and is bundled (one checker); the 4λ low-loss 1172.6881873190742 is still CANDIDATE. (2) 2026-11-07 line: verify2 `--residual dd` certifies the 10λ 56.40340288924479 dual (margin 19.3), so that claim has two checkers. (3) Ledger totals in earlier lines are superseded: $472.05 over 152 pods. Also changed: the spend-cap rule (no cap is recorded after 2026-11-07), the certifier hash, a status note under Direction, gates G4, G5, G6a and G6, and two rows in the directory table. check.sh passes 11 of 11 in 103 s on certifier source c4ee1d2b.
 - 2026-11-10 (independent review and no-cost hardening, desktop only, $0; docs/review-2026-11-10-publication-assessment.md): three fresh audits (literature, certifier code, formulation) found no path to a false certificate and no formulation error. The review's main findings: every bound belongs to a λ/40 instance whose value moves about 15% per cell of source distance, the Princeton comparison rests on raster readings and a reconstructed instance, and B1's "708 is 19% of the ceiling" compares two models. Done the same day: (1) `audit/spec_check.py` rebuilds M from a sparse spec with its own code, checks the incident field, the vacuum power and a design's enhancement against a direct solve, and fails on four planted spec errors. All 25 sparse bundle specs pass to 1e-12 or better, 7λ and 10λ included (runs/20261110T140911Z-desktop-spec-check). (2) `bundles/table.sh` writes docs/bundle-table.md from the manifests: 33 bundles, 18 with a second checker recorded in the bundle. (3) The 2λ low-loss field-form dual of 2026-11-03 certifies on the current certifier (205.11629420071129, no correction) and under verify2 `--residual dd` (205.11629420071128, shift 2.0e-11, error bound 1.6e-13): bundle ldos-L2-imchi4-completion, two checkers. (4) `builder/ldos_field.py --refine K` (odd K) builds the same physical instance on a grid K times finer; the default build is unchanged to 9e-17, refined specs pass the spec check, and check.sh passes 11 of 11. (5) Grid pilot, certified with no correction, axis family, λ/40 against λ/120 at fixed geometry: 0.175λ square 1.0721942 → 1.0682111 (−0.37%), 0.325λ square 1.2806084 → 1.2806462 (+0.003%), and the same changes at Im χ 1e-4 (runs/20261110T*-desktop-grid-pilot). Tiny instances only: 1λ and up need a pod. (6) Corrections: the B1 headroom sentence (B1 doc, 3d-plan, README), the 0.9 on Princeton's 1λ point (correctness-audit.md), and the source distance wording (8 cells to the nearest pixel centre, 7.5 cells to the design's edge). (7) docs/pod-queue-2026-11-10.md: the grid study and gap fills for one H100 session, about $12 to $16 for the core. (8) Branch `certifier-hardening` (72c3c065, not merged, tests only, no change under certifier/src): an exact-rational test of the whole sparse saddle assembly and its equilibration on 220 small assemblies (worst entry error 0.157 of its bound, worst norm 0.033 of the claim), and 70 corrupted double-double witnesses per loss level, none accepted with a false claim. The agent that wrote it reports 64 passed, 0 failed, 8 ignored for the full suite; not re-run from master. Its review of branch `certifier-exact-check` (c2534f2e): the changes to trusted files only observe, and it merges cleanly, but its external checker ignores `normalization.w_rows` and the source hash would change, so every bundle needs re-verifying after a merge. Both merges are Ian's call (docs/certifier-hardening-2026-11-10.md on the branch).
+- 2026-11-10 (bound-seeded design start, desktop only, $0; docs/design-floors.md "What did not help"; research/lowerbound/bound_seed.py): a design search started from the field that the certified 2λ low-loss dual implies does not beat the floor. Falsifier set beforehand: a binary design above 24.37. Result: 13.66 (full continuation), 6.37 (from β = 8), 3.67 (seed thresholded), against a ceiling of 205.12. The continuous design reached 38.2 at 99.9% binary and its threshold scored 1.41: the resonance is about 0.05% wide in frequency, so rounding on λ/40 pixels detunes it. The same pages published as one artifact with a field-comparison tab: site/2d-explainer.html, https://claude.ai/artifact/QWGfUp2QELDyPn4zGzpdRB (docs/artifacts.md).
+- 2026-11-10 (performance review before the pod session, desktop only, $0; docs/pod-queue-2026-11-10.md "What the performance review changed"): (1) A certified coarse dual carries to the grid three times finer with no solve (`research/grid/dual_transfer.py`, `transfer_case.sh`; runs/20261110T180443Z-desktop-dual-transfer). It certifies with no correction at 0.5λ (1.6859495 against λ/40's 1.6830279) and 1λ (**4.1764206** against 4.2121300, so the λ/120 bound is at least 0.85% below the λ/40 one), and on four pilots it sits about 0.4% above the fine grid's own tight value. At 2λ the certifier refuses it (27 negative directions on null(L) at Im χ 1e-2). Falsifier for "transfer extends with margin": coarse duals at ε 1e-8 to 1e-6 that still fail at 2λ × 3. (2) `ldos_field.py` writes κ = 1100 when no dense spec exists; on the λ/120 instances the identity direction then has one negative direction, so certifier corrections cannot work there. (3) A warm start of cipm.py from a carried-over dual (X = μS⁻¹) was tried behind `--y0` and deleted: 15 to 22 iterations against 33 on one instance, 97 to 150 against 42 on another; an early-iterate start did not converge in 60. (4) 7λ iteration profile on an H100: tree passes 27 s, Schur build 13 s, refinement 13 s, step lengths 11 s, backoff 8 s, Schur Cholesky 4 s of 65 to 72 s. (5) Fine-grid instances for the session are built in instances/field (`field-sym-L{9,21,41,81}x{K}-imchi{2,4}`) and pass audit/spec_check.py. A fine spec at λ/360 (888k grid nodes) needs more memory to certify than the desktop has free. Lesson repeated: `pkill -f` with a pattern that appears in its own command line killed the calling shell. (6) The 4λ low-loss dual of 2026-11-05 (field-sym-L161, ε 3e-11) certifies on the current certifier with no correction: **1172.6881873190742** (shift 1.20e-11, error bound 5.4e-12, source c4ee1d2b). It is no longer CANDIDATE: bundle ldos-L4-axis-imchi4-completion, certifier only (runs/20261110T*-desktop-ll161-recert).
+- 2026-11-10 (grid study, tight ladder and designs; slot grid, Runpod H100 h3boyylrzsijyb US-MO-1, 19:02 to 23:29 UTC, 4.46 h, $17.85; ledger pod total $489.90; pod deleted and confirmed; docs/grid-study-2026-11-10.md; runs/20261110T190622Z-*): every value below is certified by `certify sparse-ldos` (c4ee1d2b), one checker, no correction unless said, mirror-symmetric family. (1) Grid refinement at fixed physical geometry, tight at λ/40 and λ/120, Im χ 1e-2: 0.225λ 1.241319015144274 → 1.2386709332871296 (−0.21%); 0.5λ 1.6830279113633912 → 1.6765963282644077 (−0.38%); 1λ 4.2121299641603525 → 4.1350716314575485 (−1.83%); 2λ 12.898994809767102 → 12.826701763326382 (−0.56%, 59,049 pixels, 76 iterations, 3,498 s). Im χ 1e-4: 0.5λ 1.6901281688845702 → 1.6834111648965256; 1λ 5.358508801978852 → at most 5.3397343281010681 (the fine solve hit 150 iterations at gap 0.047). The bound fell on every refinement. (2) Tight ladder gaps filled: 3λ 20.760357154631798 (ε 1e-10, 287 s), 5λ 33.264270372326941 (ε 1e-9, 1,389 s), 6λ 38.42894492992978 (ε 1e-9, 2,331 s). The axis family is now tight at every size from 0.5λ to 7λ. (3) Carry-over (research/grid/dual_transfer.py) at 2λ needs margin in the coarse dual: ε 1e-8 refused, ε 3e-8 certifies 12.909283515152949 through a correction, ε 1e-7 12.948314604550087, ε 1e-6 13.724705496970918. Carried-over values sit 0.56% to 1.00% above the fine grid's own tight value at 0.5λ, 1λ and 2λ. Coarse margin duals: field-sym-L81 at ε 3e-8 13.009738771846861, ε 1e-7 13.403988919748516, ε 1e-6 19.038878762953385; field-sym-L161 at ε 1e-7 29.02090773709032. (4) Tight solves stall on grids five or more times finer (0.225λ at λ/200: 150 iterations, gap 0.006; λ/280: time limit; `--s0` divided by K² did not help). Jobs a13, a14 and a18 (0.5λ at λ/200, λ/360, λ/280) were dropped for that reason. (5) Designs from builder/ldos_topopt.py at 3λ to 10λ, 25 in all, each re-scored on the desktop by builder/ldos_score.py (largest difference 1.4e-12, none above its ceiling; runs/20261110T190622Z-design-scores.jsonl): best 13.480753 at 3λ (65% of the ceiling), 21.411299 at 4λ (77%), 23.323502 at 5λ (70%), 28.286524 at 6λ (74%), 29.165060 at 7λ (68%), 31.113924 at 10λ (56%). (6) Incidents. The GPU idled for the first hour ($4): completion/gpu_pod.sh setup did not push ipm/ldos_ipm.py, the worker crashed on import, and the queue was not checked after it started; the launcher's file list is fixed. Six more idle minutes: two jobs were queued with their flags as one argument (zsh does not split `$VAR`), argparse exited and worker.py did not catch SystemExit. CPU oversubscription past the pod's 22-core quota throttled the worker until four design searches and the CPU probe were stopped. The final cleanup's `pkill -f` matched its own command line and killed the shell before the copy, so four carry-over certificates made on the pod (0.5λ at λ/280 and λ/360, 1λ at λ/360) were lost with the pod; they are regenerated on the desktop in runs/20261110T190622Z-desktop-transfer-curves . Three re-certified there and match the pod to 11 digits: 0.5λ at λ/280 from the λ/40 dual 1.6862361601486349, 0.5λ at λ/360 from the λ/40 dual 1.6862615478754166 and from the λ/120 dual 1.6768473742324639 (0.015% above the λ/120 tight value). The 1λ value at λ/360 (4.1293846 seen on the pod) is NOT certified: its certification on the desktop reached 39 GB at 00:13 UTC on 2026-11-11, earlyoom killed it, and low memory also made earlyoom kill two Go compile jobs of other work and the container agent-stack-libdemo-minio-1 (restarted within seconds). Rule: no certification above 900,000 grid nodes on the desktop. Rule: never `pkill -f` from a command line that contains the pattern; kill by pid. (7) Open: the 4λ carry-over to λ/120 (ε 2e-8 refused; ε 1e-7 unfinished); κ is still a placeholder in refined instances, so the certifier's correction cannot repair duals there; worker.py now catches SystemExit (untested on a pod); no new value has a second checker. (8) Seven proof bundles added and verified (ldos-L2-axis-imchi2-completion, ldos-L3-, L5-, L6-axis-imchi2-completion, ldos-L0p5-, L1-, L2-axis-imchi2-grid120), each spec passes audit/spec_check.py at two fills, docs/bundle-table.md regenerated (41 bundles, 18 with a second checker). docs/results-register.md does not have these rows yet. Nothing since 665c3232 is committed.
+- 2026-11-11 (low-loss designs; slot lowdesign, AWS c8a.16xlarge i-0c848a3595b53c031, 15:49 to 19:20 UTC, 3.52 h, $12.19 of a $15 budget; ledger pod total $502.10; terminated; docs/low-loss-designs-2026-11-11.md; runs/20261111T154147Z-c8a.16xlarge-lowdesign-claude-*, research/lowdesign/): binary designs at Im χ 1e-4 on the offset family now reach **114.6547 at 2λ (56% of the ceiling), 606.7778 at 3λ (88%), 995.0763 at 4λ (85%), 1,225.7456 at 5λ (76%), 1,407.0551 at 6λ (70%), 1,582.6640 at 7λ (66%)**; before today 24.366 and 74.956 at 2λ and 3λ and none above. Every value is a fresh solve by `builder/ldos_score.py`; the 2λ and 3λ winners also pass its dense form. (1) Method: bound's dual point as the starting density (`research/lowerbound/bound_seed.py`), long unfiltered grey L-BFGS, incremental fixing (Codex's idea, `research/lowdesign/claude/fixopt.py`), then exact single and pair flips from G = A⁻¹ on the design pixels with rank-k updates (`exact.py`, `run_flip.py`; 14,000 to 22,000 pixel subsets from 5λ). (2) The seed is worth 1.5 to 3.2 times at every size against uniform or noise starts. (3) Fixing often detunes the resonance to η of 2 to 20 and the exact flips recover it; a low value after fixing is no verdict. (4) Codex's release and re-fix cycles (`research/lowdesign/codex3`, `codex4`) took 2λ from 101.7 to 114.65; its loss split says the 2λ designs lose 75% to radiation and the 3λ design 75% to absorption. (5) On a λ/120 grid with the same pixels the 2λ and 3λ designs keep 92% and 80% of η at a resonance 0.55% higher in frequency (`gridcheck.py`). (6) Negatives: structured cavities (5.2 at 2λ), peak-tracking density optimization (10 to 46), the old method at 4λ to 7λ (3 to 68), direct rounding of the seed (about 1), kicks around a local optimum, forced symmetry. (7) The ascents at 4λ to 7λ ended on time limits or inside a pixel subset, so those floors have room; the designs have one-pixel features and are not fabrication-ready. `builder/ldos_score.py` now accepts rows without a `start` field. `./check.sh` passes 11 of 11. Not in the register, no bundles, nothing committed.
+- 2026-11-11 evening (10λ low-loss design and paper draft; slot lowdesign, AWS c8a.4xlarge i-00e14293016399791, 19:57 to 23:33 UTC, 3.58 h, $3.15 of a $10 budget; ledger pod total $505.24; terminated; runs/20261111T195850Z-c8a.4xlarge-lowdesign-claude-fix-L10/): (1) Binary design at 10λ, Im χ 1e-4, offset: **1,768.1878 by a fresh solve, 52.4% of the 3,376.67 ceiling**; 1,775.43 on the ln R = −30 operator the ceiling uses (`research/lowdesign/claude/pmlcheck.py`). Seed from the dual of bundle ldos-L10-imchi4-gcd-lnR30 (`bound_seed.py` must run with one BLAS thread: the threaded run spun on 27 cores for 6 minutes, single-threaded it takes 17 s). (2) The fast GCD ceilings at 4λ to 10λ use the ln R = −30 boundary and the design code uses ln R = −18.4; re-scored on ln R = −30 the 3λ to 7λ winners move by at most 0.05% and the 10λ one by +0.4%. (3) Stopping the fixing early does not pay: at 6% of pixels free it cost 8% at 3λ (557.1 against 606.8, desktop test) and 17% at 10λ (1,474.3 against 1,768.2). `fixopt.py --stop-free` and `run_flip.py --flat` exist for it. (4) Paper: outline in docs/paper-outline-2026-11-11.md, full first draft in docs/paper-draft-2026-11-11.md (about 5,600 words; CHECK, HOLD marks inside), Methods sources in docs/paper-methods-sources-2026-11-11.md. The 15λ run is designed in the outline as a worked projection and was not run, by Ian's choice. (5) The nix Python env path in research/lowdesign/README.md was garbage-collected mid-session; `pod/py.sh` rebuilds it at the same path. Nothing committed.
+- 2026-11-11 (commit): the two entries above were committed on master as a23574b0 (grid study), 3bc7646b (low-loss designs) and one more for the paper, handoff, explainer and ledger. Not pushed.
