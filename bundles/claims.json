@@ -2,242 +2,1411 @@
   "format": "photonics-bounds-claims-v1",
   "note": "One entry per bundle. 'files' maps a role to the exact input file the source certificate hashed; make_bundle.sh refuses unless every sha256 matches the source certificate's inputs. 'checks' are run from the bundle; {role} expands to the input's path.",
   "bundles": [
-    {"name": "ldos-L0p5-imchi2-tight", "shown": "1.65", "where": "showcase: emitter ladder, 0.5λ, tightest method",
-     "claim": "LDOS emitter, 0.5λ design square (400 pixels), Im χ 1e-2: tight interior-point dual, field form",
-     "source_cert": "runs/20261102T200000Z-desktop-sparse-cert/L0p5-imchi2.json",
-     "files": {"spec": "runs/20261102T200000Z-desktop-sparse-cert/specs/L0p5-imchi2.json", "y": "runs/20261102T165500Z-desktop-l1route-L0p5-imchi2-eps1e-10-ipm/y.npy"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]},
-                {"id": "verify2-dd", "tool": "verify2-sparse", "args": ["--spec", "{spec}", "--y", "{y}", "--residual", "dd"]}]},
-    {"name": "ldos-L1-imchi2-tight", "shown": "3.81", "where": "showcase: emitter ladder, 1λ",
-     "claim": "LDOS emitter, 1λ (1,600 pixels), Im χ 1e-2: tight interior-point dual, checked in field form and against the dense Green's matrix",
-     "source_cert": ".cache/check-full/stored-L1-sparse.json",
-     "files": {"spec": "instances/field/field-L1-imchi2.sparse-spec.json", "y": "runs/20261102T163626Z-c8a.16xlarge-l1route-L1-imchi2-eps1e-10-ipm/y_last.npy",
-               "dense_spec": "ipm/specs/ldos-L1-imchi2.json", "g": "instances/dense/ldos-L1.G.c128"},
-     "also_certs": {"dense": "runs/20261102T223435Z-certslack/L1-imchi2-dense.json"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]},
-                {"id": "certify-dense", "tool": "certify", "args": ["dense-ldos", "--spec", "{dense_spec}", "--g", "{g}", "--y", "{y}"]},
-                {"id": "verify2-dd", "tool": "verify2-sparse", "args": ["--spec", "{spec}", "--y", "{y}", "--residual", "dd"]}]},
-    {"name": "ldos-L1-imchi4-princeton", "shown": "4.573", "where": "showcase: low-loss chart, 1λ, the Princeton comparison",
-     "claim": "LDOS emitter, 1λ, Im χ 1e-4 (Princeton's setup): tight interior-point dual, field form and dense",
-     "source_cert": "runs/20261102T202804Z-c8a.16xlarge-sparse-ipm-L1-imchi4-eps2e-11/cert-sparse.json",
-     "files": {"spec": "instances/field/field-L1-imchi4.sparse-spec.json", "y": "runs/20261102T202804Z-c8a.16xlarge-sparse-ipm-L1-imchi4-eps2e-11/y_last.npy",
-               "dense_spec": "ipm/specs/ldos-L1-imchi4-k.json", "g": "instances/dense/ldos-L1.G.c128"},
-     "also_certs": {"dense": "runs/20261102T202804Z-c8a.16xlarge-sparse-ipm-L1-imchi4-eps2e-11/cert-dense.json"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]},
-                {"id": "certify-dense", "tool": "certify", "args": ["dense-ldos", "--spec", "{dense_spec}", "--g", "{g}", "--y", "{y}"]},
-                {"id": "verify2-dd", "tool": "verify2-sparse", "args": ["--spec", "{spec}", "--y", "{y}", "--residual", "dd"]}]},
-    {"name": "ldos-L2-imchi2-tight", "shown": "12.69", "where": "showcase: emitter ladder, 2λ",
-     "claim": "LDOS emitter, 2λ (6,400 pixels), Im χ 1e-2: completion interior-point dual, field form",
-     "source_cert": "runs/20261103T0751Z-c8a.16xlarge-completion-L2-solve/cert-sparse-y.json",
-     "files": {"spec": "instances/field/field-L2-imchi2.sparse-spec.json", "y": "runs/20261103T0751Z-c8a.16xlarge-completion-L2-solve/y.npy"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]},
-                {"id": "verify2-dd", "tool": "verify2-sparse", "args": ["--spec", "{spec}", "--y", "{y}", "--residual", "dd"]}]},
-    {"name": "ldos-L2p5-imchi2-sparse-ipm", "shown": "16.92", "where": "showcase: emitter ladder, 2.5λ",
-     "claim": "LDOS emitter, 2.5λ (10,000 pixels), Im χ 1e-2: sparse interior-point dual, field form",
-     "source_cert": "runs/20261102T213748Z-c8a.16xlarge-sparse-ipm-L2p5-imchi2-eps3e-8/cert-sparse-y.json",
-     "files": {"spec": "instances/field/field-L2p5-imchi2.sparse-spec.json", "y": "runs/20261102T213748Z-c8a.16xlarge-sparse-ipm-L2p5-imchi2-eps3e-8/y.npy"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]},
-                {"id": "verify2-dd", "tool": "verify2-sparse", "args": ["--spec", "{spec}", "--y", "{y}", "--residual", "dd"]}]},
-    {"name": "ldos-L3-imchi2-tight", "shown": "20.69", "where": "showcase: emitter ladder, 3λ",
-     "claim": "LDOS emitter, 3λ (14,400 pixels), Im χ 1e-2: tight GPU interior-point dual, dense Green's matrix",
-     "source_cert": "runs/20261102T220000Z-H100NVL-l1route-waste-L3-sigfloor-ipm-gpu/cert.json",
-     "files": {"dense_spec": "ipm/specs/ldos-L3-imchi2-k.json", "g": "instances/dense/ldos-L3.G.c128", "y": "runs/20261102T220000Z-H100NVL-l1route-waste-L3-sigfloor-ipm-gpu/y.npy"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["dense-ldos", "--spec", "{dense_spec}", "--g", "{g}", "--y", "{y}"]}]},
-    {"name": "ldos-L4-imchi2-completion", "shown": "27.60", "where": "showcase: emitter ladder, 4λ, tightest method",
-     "claim": "LDOS emitter, 4λ (25,600 pixels), Im χ 1e-2: completion interior-point dual (one H100), field form",
-     "source_cert": "runs/20261103T0950Z-H100SXM-completion-L4-imchi2-eps2e-8-leaf/cert-sparse.json",
-     "files": {"spec": "instances/field/field-L4-imchi2.sparse-spec.json", "y": "runs/20261103T0950Z-H100SXM-completion-L4-imchi2-eps2e-8-leaf/y.npy"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]},
-                {"id": "verify2-dd", "tool": "verify2-sparse", "args": ["--spec", "{spec}", "--y", "{y}", "--residual", "dd"]}]},
-    {"name": "ldos-L5-imchi2-gcd", "shown": "35.23", "where": "showcase: emitter ladder, 5λ (first GCD runs)",
-     "claim": "LDOS emitter, 5λ (40,000 pixels), Im χ 1e-2: GCD multipliers converted to a field-form dual",
-     "source_cert": "runs/20261102T204900Z-c8a.8xlarge-gcd2-ldos/gcd-L5-imchi1e-2-eps1e-5/certs/it0021/cert.json",
-     "files": {"spec": "runs/20261102T204900Z-c8a.8xlarge-gcd2-ldos/gcd-L5-imchi1e-2-eps1e-5/certs/it0021/spec.json", "y": "runs/20261102T204900Z-c8a.8xlarge-gcd2-ldos/gcd-L5-imchi1e-2-eps1e-5/certs/it0021/y.npy"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]},
-                {"id": "verify2-dd", "tool": "verify2-sparse", "args": ["--spec", "{spec}", "--y", "{y}", "--residual", "dd"]}]},
-    {"name": "ldos-L6p5-imchi2-gcd", "shown": "48.39", "where": "showcase: emitter ladder, 6.5λ (first GCD runs)",
-     "claim": "LDOS emitter, 6.5λ (67,600 pixels), Im χ 1e-2: GCD multipliers converted to a field-form dual",
-     "source_cert": "runs/20261102T204900Z-c8a.8xlarge-gcd2-ldos/gcd-L6.5-imchi1e-2-eps1e-4/certs/it0009/cert.json",
-     "files": {"spec": "runs/20261102T204900Z-c8a.8xlarge-gcd2-ldos/gcd-L6.5-imchi1e-2-eps1e-4/certs/it0009/spec.json", "y": "runs/20261102T204900Z-c8a.8xlarge-gcd2-ldos/gcd-L6.5-imchi1e-2-eps1e-4/certs/it0009/y.npy"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]},
-                {"id": "verify2-dd", "tool": "verify2-sparse", "args": ["--spec", "{spec}", "--y", "{y}", "--residual", "dd"]}]},
-    {"name": "ldos-L7-imchi2-gcd-first", "shown": "50.86", "where": "showcase: 'tightened it from 50.86 to 43.69'",
-     "claim": "LDOS emitter, 7λ (78,400 pixels), Im χ 1e-2: first CPU GCD run, field-form dual",
-     "source_cert": "runs/20261102T204900Z-c8a.8xlarge-gcd-ldos/gcd-L7-imchi1e-2-eps1e-4/certs/it0008/cert.json",
-     "files": {"spec": "runs/20261102T204900Z-c8a.8xlarge-gcd-ldos/gcd-L7-imchi1e-2-eps1e-4/certs/it0008/spec.json", "y": "runs/20261102T204900Z-c8a.8xlarge-gcd-ldos/gcd-L7-imchi1e-2-eps1e-4/certs/it0008/y.npy"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]},
-                {"id": "verify2-dd", "tool": "verify2-sparse", "args": ["--spec", "{spec}", "--y", "{y}", "--residual", "dd"]}]},
-    {"name": "ldos-L7-imchi2-gcd-eps1e-4", "shown": "46.33", "where": "docs/certifier-sharpening.md, 7λ fast GCD before the sharpened checker",
-     "claim": "LDOS emitter, 7λ, Im χ 1e-2: fast GCD on one H100 at ε 1e-4, field-form dual",
-     "source_cert": "runs/20261103T1209Z-desktop-certifier-sharpening/L7/cert.json",
-     "files": {"spec": "runs/20261103T1209Z-desktop-certifier-sharpening/L7/spec.json", "y": "runs/20261103T0745Z-h100-gcdfast-L7-g-m15k600-eps1e-4/certs/final/y.npy"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]},
-                {"id": "verify2-dd", "tool": "verify2-sparse", "args": ["--spec", "{spec}", "--y", "{y}", "--residual", "dd"]}]},
-    {"name": "ldos-L7-imchi2-gcd-eps1e-5", "shown": "43.69", "where": "showcase: emitter ladder, 7λ",
-     "claim": "LDOS emitter, 7λ (78,400 pixels), Im χ 1e-2: fast GCD on one H100 at ε 1e-5, field-form dual (double-double witness)",
-     "source_cert": "runs/20261103T1209Z-desktop-certifier-sharpening/L7-eps1e-5/cert.json",
-     "files": {"spec": "runs/20261103T1209Z-desktop-certifier-sharpening/L7/spec.json", "y": "runs/20261103T0725Z-h100-gcdfast-L7-g-m15k600-eps1e-5/certs/final/y.npy"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]},
-                {"id": "verify2-dd", "tool": "verify2-sparse", "args": ["--spec", "{spec}", "--y", "{y}", "--residual", "dd"]}]},
-    {"name": "ldos-L7-axis-imchi2-completion-eps2e-8", "shown": "43.62", "where": "docs/results-register.md, the two-checker 7λ axis tight bound past Princeton's 57,600 unknowns",
-     "claim": "LDOS emitter, 7λ axis instance field-sym-L281 (78,961 pixels), Im χ 1e-2: completion interior-point dual at ε 2e-8 (one H100), field form, certified with no correction",
-     "source_cert": "runs/20261104T2132Z-H100-completion-L281m-full/cert.json",
-     "files": {"spec": "instances/field/field-sym-L281-imchi2.sparse-spec.json",
-               "y": "runs/20261104T2132Z-H100-completion-L281m-full/y.npy"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]},
-                {"id": "verify2-dd", "tool": "verify2-sparse", "args": ["--spec", "{spec}", "--y", "{y}", "--residual", "dd"]}]},
-    {"name": "ldos-L7-axis-imchi2-completion-eps1e-10", "shown": "43.08", "where": "docs/results-register.md, 7λ axis tight bound past Princeton's 57,600 unknowns",
-     "claim": "LDOS emitter, 7λ axis instance field-sym-L281 (78,961 pixels), Im χ 1e-2: completion interior-point dual at ε 1e-10 (one H100), field form, with y_nu raised by the certifier's correction (t 1.23e-7); y_corr is that corrected dual and certifies with no correction",
-     "source_cert": "runs/20261105T0148Z-H100-completion-L281m-eps1e-10/cert-y_best.json",
-     "also_certs": {"master": "runs/20261108T1706Z-c8a-bund-L281m-eps1e-10-recert/cert.json",
-                    "direct": "runs/20261108T1706Z-c8a-bund-L281m-eps1e-10-recert/cert-ycorr-k1.json"},
-     "files": {"spec": "instances/field/field-sym-L281-imchi2.sparse-spec.json",
-               "y": "runs/20261105T0148Z-H100-completion-L281m-eps1e-10/y_best.npy",
-               "y_corr": "runs/20261108T1706Z-c8a-bund-L281m-eps1e-10-recert/y_corr_k1.npy"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]},
-                {"id": "certify_direct", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y_corr}"]}]},
-    {"name": "ldos-L10-imchi2-gcd-eps3e-4", "shown": "67.32", "where": "docs/certifier-sharpening.md, 10λ first proof",
-     "claim": "LDOS emitter, 10λ (160,000 pixels), Im χ 1e-2: fast GCD at ε 3e-4, iteration 11, field-form dual (double-double witness)",
-     "source_cert": "runs/20261103T1209Z-desktop-certifier-sharpening/L10/cert.json",
-     "files": {"spec": "runs/20261103T1209Z-desktop-certifier-sharpening/L10/spec.json", "y": "runs/20261103T1209Z-desktop-certifier-sharpening/L10/y.npy"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]}]},
-    {"name": "ldos-L10-imchi2-gcd-eps1e-4", "shown": "59.63", "where": "the first verify2-confirmed 10λ claim; the sharper 56.40 is ldos-L10-imchi2-gcd-eps1e-7",
-     "claim": "LDOS emitter, 10λ (160,000 pixels), Im χ 1e-2: fast GCD at ε 1e-4, iteration 26, field-form dual (double-double witness)",
-     "source_cert": "runs/20261103T1209Z-desktop-certifier-sharpening/L10-eps1e-4-it26/cert.json",
-     "files": {"spec": "runs/20261103T1209Z-desktop-certifier-sharpening/L10-eps1e-4-it26/spec.json", "y": "runs/20261103T1209Z-desktop-certifier-sharpening/L10-eps1e-4-it26/y.npy"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]}]},
-    {"name": "ldos-L10-imchi2-gcd-eps1e-7", "shown": "56.40", "where": "docs/2d-10lambda-2026-11-07.md, the sharpest 10λ claim",
-     "claim": "LDOS emitter, 10λ (160,000 pixels), Im χ 1e-2: fast GCD at ε 1e-7, iteration 25, field-form dual with y_nu raised 1.01 percent by the correction; y_corr is that corrected dual and certifies with no correction",
-     "source_cert": "runs/20261108T0000Z-H200-gcd10-recert/e7-it25/cert.json",
-     "also_certs": {"direct": "runs/20261108T0000Z-H200-gcd10-recert/e7-it25/cert-ycorr.json"},
-     "files": {"spec": "runs/20261104T0550Z-desktop-shift-selection/e7-it25/spec.json", "y": "runs/20261104T0550Z-desktop-shift-selection/e7-it25/y.npy", "y_corr": "runs/20261108T0000Z-H200-gcd10-recert/e7-it25/y_corr.npy"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]},
-                {"id": "certify_direct", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y_corr}"]}]},
-    {"name": "ldos-L0p5-imchi4-lowloss", "shown": "1.653", "where": "showcase: low-loss chart, 0.5λ",
-     "claim": "LDOS emitter, 0.5λ, Im χ 1e-4: recovered low-rank dual on the G4 SDPA file",
-     "source_cert": "runs/20261102T094700Z-desktop-g6a-ldos-L0p5-imchi4-recover-solver-rs/recover-eps1e-10/duals/cert_000000.json",
-     "files": {"sdpa": "instances/g4-ldos-L0p5-imchi4.dat-s", "meta": "runs/20261102T054126Z-c8a.8xlarge-g6a-ldos-L0p5-imchi4-sf-solver-rs/certifier-meta.json", "y": "runs/20261102T094700Z-desktop-g6a-ldos-L0p5-imchi4-recover-solver-rs/recover-eps1e-10/duals/y_000000.txt"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["--sdpa", "{sdpa}", "--meta", "{meta}", "--y", "{y}"]},
-                {"id": "verify2", "tool": "verify2", "args": ["--sdpa", "{sdpa}", "--meta", "{meta}", "--y", "{y}"]}]},
-    {"name": "ldos-L2-imchi4-lowloss", "shown": "205.1", "where": "showcase: low-loss chart and table, 2λ",
-     "claim": "LDOS emitter, 2λ, Im χ 1e-4: tight GPU interior-point dual, dense Green's matrix",
-     "source_cert": "runs/20261103T010534Z-H100SXM-l1route-fft-L2-imchi4-fft/cert.json",
-     "files": {"dense_spec": "ipm/specs/ldos-L2-imchi4-k.json", "g": "instances/dense/ldos-L2.G.c128", "y": "runs/20261103T010534Z-H100SXM-l1route-fft-L2-imchi4-fft/y.npy"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["dense-ldos", "--spec", "{dense_spec}", "--g", "{g}", "--y", "{y}"]}]},
-    {"name": "ldos-L3-imchi4-lowloss", "shown": "687.2", "where": "showcase: low-loss chart and table, 3λ",
-     "claim": "LDOS emitter, 3λ, Im χ 1e-4: tight GPU interior-point dual, dense Green's matrix",
-     "source_cert": "runs/20261102T230423Z-H100SXM-l1route-L3-imchi4-eps3e-12-x1e5-ipm-gpu/cert.json",
-     "files": {"dense_spec": "runs/20261102T230423Z-H100SXM-l1route-L3-imchi4-eps3e-12-x1e5-ipm-gpu/ldos-L3-imchi4-k.json", "g": "instances/dense/ldos-L3.G.c128", "y": "runs/20261102T230423Z-H100SXM-l1route-L3-imchi4-eps3e-12-x1e5-ipm-gpu/y.npy"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["dense-ldos", "--spec", "{dense_spec}", "--g", "{g}", "--y", "{y}"]}]},
-    {"name": "modeconv-60x96", "shown": "0.9786", "where": "showcase: mode converter, corrected bound",
-     "claim": "Stanford mode converter, 60x96 grid, corrected formulation: CSDP dual",
-     "source_cert": "rmath/results/sf/g1-20261102T000121Z-cpu-g1-modeconv-60x96-csdp-np.cert.json",
-     "files": {"sdpa": "instances/g1-modeconv-60x96.dat-s", "meta": "instances/g1-modeconv-60x96.json", "y": "rmath/results/sf/g1-20261102T000121Z-cpu-g1-modeconv-60x96-csdp-np.npy"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["--sdpa", "{sdpa}", "--meta", "{meta}", "--y", "{y}"]},
-                {"id": "verify2", "tool": "verify2", "args": ["--sdpa", "{sdpa}", "--meta", "{meta}", "--y", "{y}"]}]},
-    {"name": "modeconv-60x96-phase", "shown": "0.9771", "where": "showcase: mode converter, with the phase constraint",
-     "claim": "Stanford mode converter, 60x96, corrected formulation plus the per-pixel phase equality: CSDP dual",
-     "source_cert": "rmath/results/sf/g1-im-csdp.cert.json",
-     "files": {"sdpa": "rmath/results/g1im/g1-modeconv-60x96-im.dat-s", "meta": "rmath/results/g1im/g1-modeconv-60x96-im.json", "y": "rmath/results/sf/g1-im-csdp.npy"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["--sdpa", "{sdpa}", "--meta", "{meta}", "--y", "{y}"]},
-                {"id": "verify2", "tool": "verify2", "args": ["--sdpa", "{sdpa}", "--meta", "{meta}", "--y", "{y}"]}]},
-    {"name": "modeconv-60x96-published-code", "shown": "0.979", "where": "showcase: mode converter, 'converged 0.979'",
-     "claim": "Stanford mode converter, 60x96, the published code's formulation (factor-2 term) solved to convergence: CSDP dual",
-     "source_cert": "runs/20261102T000121Z-cpu-g1-modeconv-60x96-pbjl-csdp/certificate.json",
-     "files": {"sdpa": "instances/g1-modeconv-60x96-pbjl.dat-s", "meta": "instances/g1-modeconv-60x96-pbjl.json", "y": "runs/20261102T000121Z-cpu-g1-modeconv-60x96-pbjl-csdp/y.txt"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["--sdpa", "{sdpa}", "--meta", "{meta}", "--y", "{y}"]},
-                {"id": "verify2", "tool": "verify2", "args": ["--sdpa", "{sdpa}", "--meta", "{meta}", "--y", "{y}"]}]},
-    {"name": "modeconv-120x192", "shown": "0.97479", "where": "docs/g5a-stanford-scaling.md, 1,600-pixel converter at h = λ/120",
-     "claim": "Stanford mode converter at twice the resolution (120x192, 1,600 design pixels), corrected formulation: solver-rs dual after strict-feasibility repair",
-     "source_cert": "runs/20261102T064721Z-g6e.xlarge-g1-modeconv-120x192-solver-rs-gpu-f64/certificate_y24_sf.json",
-     "files": {"sdpa": "instances/g1-modeconv-120x192.dat-s", "meta": "instances/g1-modeconv-120x192.json", "y": "runs/20261102T064721Z-g6e.xlarge-g1-modeconv-120x192-solver-rs-gpu-f64/y24_sf.npy"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["--sdpa", "{sdpa}", "--meta", "{meta}", "--y", "{y}"]},
-                {"id": "verify2", "tool": "verify2", "args": ["--sdpa", "{sdpa}", "--meta", "{meta}", "--y", "{y}"]}]},
-    {"name": "ldos-L7-imchi4-gcd", "shown": "2395.67", "where": "docs/gcd-calibration.md, \"Low loss at Princeton's sizes and beyond (2026-11-08)\"",
-     "claim": "LDOS emitter, 7λ (78,400 pixels, offset), Im χ 1e-4: fast-GCD multipliers converted to a field-form dual, no ε shift, no correction. verify2 --residual dd refuses it (residual bound 1.3e-5 against σ 9.1e-12), so the certifier is the only check",
-     "source_cert": "runs/20261108T1857Z-h100-gcdlow-L7-k1000/certs/best-m1e-6/cert.json",
-     "files": {"spec": "runs/20261108T1857Z-h100-gcdlow-L7-k1000/certs/best-m1e-6/regen/spec.json", "y": "runs/20261108T1857Z-h100-gcdlow-L7-k1000/certs/best-m1e-6/y.npy"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]}]},
-    {"name": "ldos-L10-axis-imchi2-completion-blend", "shown": "55.55", "where": "docs/results-register.md and docs/10lambda-negative-eigs-2026-11-09.md, the certified tight-route 10λ axis bound",
-     "claim": "LDOS emitter, 10λ axis instance field-sym-L401 (160,801 pixels), Im χ 1e-2: the completion interior-point dual (ε 1e-10, iteration 64, --mirror) blended with weight 0.04 with the certified fast-GCD dual of the same instance, field form, certified with no correction. verify2 --residual dd refuses the blends at weights 0.05 and 0.1 (residual bound above its shift), so the certifier is the only check",
-     "source_cert": "runs/20261109T0300Z-c8a.16xlarge-negeig/q/009-cert-t0.04.json",
-     "files": {"spec": "instances/field/field-sym-L401-imchi2.sparse-spec.json", "y": "runs/20261109T0300Z-c8a.16xlarge-negeig/q/009-y-t0.04.npy"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]}]},
-    {"name": "ldos-L10-imchi4-gcd-lnR30", "shown": "3376.67", "where": "docs/results-register.md and docs/10lambda-negative-eigs-2026-11-09.md, the first certified 10λ low-loss bound",
-     "claim": "LDOS emitter, 10λ (160,000 pixels, offset), Im χ 1e-4, PML graded to ln R = -30: fast-GCD multipliers from a run on the spec's own operator (gcd/fast.py --operator spec), converted at y_m margin 1e-4, no ε shift, no correction. Certifier only",
-     "source_cert": "runs/20261109T0435Z-h100-gcdlow-L10-lnR30-warm/certs/final-m1e-4/cert.json",
-     "files": {"spec": "runs/20261109T0435Z-h100-gcdlow-L10-lnR30-warm/certs/final-m1e-4/spec.json", "y": "runs/20261109T0435Z-h100-gcdlow-L10-lnR30-warm/certs/final-m1e-4/y.npy"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]}]},
-    {"name": "ldos-L3-imchi4-gcd-lnR30", "shown": "695.68", "where": "docs/gcd-calibration.md, \"Low loss on the ln R -30 spec (2026-11-09)\"",
-     "claim": "LDOS emitter, 3λ (14,400 pixels, offset), Im χ 1e-4, PML graded to ln R = -30: fast-GCD multipliers from a run on the spec's own operator (gcd/fast.py --operator spec), converted at y_m margin 1e-6, no ε shift, no correction. verify2 --residual dd refuses it (residual bound above its shift), so the certifier is the only check",
-     "source_cert": "runs/20261109T1245Z-h100-gcdlow-L3-lnR30-k1500/certs/best-m1e-6/cert.json",
-     "files": {"spec": "runs/20261109T1245Z-h100-gcdlow-L3-lnR30-k1500/certs/best-m1e-6/regen/spec.json", "y": "runs/20261109T1245Z-h100-gcdlow-L3-lnR30-k1500/certs/best-m1e-6/regen/y.npy"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]}]},
-    {"name": "ldos-L4-imchi4-gcd-lnR30", "shown": "1167.92", "where": "docs/gcd-calibration.md, \"Low loss on the ln R -30 spec (2026-11-09)\"",
-     "claim": "LDOS emitter, 4λ (25,600 pixels, offset), Im χ 1e-4, PML graded to ln R = -30: fast-GCD multipliers from a run on the spec's own operator (gcd/fast.py --operator spec), converted at y_m margin 1e-6, no ε shift, no correction. verify2 --residual dd refuses it (residual bound 1.9e-7 against σ 8.8e-13), so the certifier is the only check",
-     "source_cert": "runs/20261109T1245Z-h100-gcdlow-L4-lnR30-k1500/certs/best-m1e-6/cert.json",
-     "files": {"spec": "runs/20261109T1245Z-h100-gcdlow-L4-lnR30-k1500/certs/best-m1e-6/regen/spec.json", "y": "runs/20261109T1245Z-h100-gcdlow-L4-lnR30-k1500/certs/best-m1e-6/regen/y.npy"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]}]},
-    {"name": "ldos-L5-imchi4-gcd-lnR30", "shown": "1610.41", "where": "docs/gcd-calibration.md, \"Low loss on the ln R -30 spec (2026-11-09)\"",
-     "claim": "LDOS emitter, 5λ (40,000 pixels, offset), Im χ 1e-4, PML graded to ln R = -30: fast-GCD multipliers from a run on the spec's own operator (gcd/fast.py --operator spec), converted at y_m margin 1e-6, no ε shift, through the correction (y_ν raised, objective +0.00025; certify takes about 30 minutes). Certifier only. The same field at margin 1e-4 certifies 1610.5735 with no correction in about a minute",
-     "source_cert": "runs/20261109T1245Z-h100-gcdlow-L5-lnR30-k1500/certs/final-m1e-6/cert.json",
-     "files": {"spec": "runs/20261109T1245Z-h100-gcdlow-L5-lnR30-k1500/certs/final-m1e-6/regen/spec.json", "y": "runs/20261109T1245Z-h100-gcdlow-L5-lnR30-k1500/certs/final-m1e-6/regen/y.npy"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]}]},
-    {"name": "ldos-L6-imchi4-gcd-lnR30", "shown": "2019.84", "where": "docs/gcd-calibration.md, \"Low loss on the ln R -30 spec (2026-11-09)\"",
-     "claim": "LDOS emitter, 6λ (57,600 pixels, offset), Im χ 1e-4, PML graded to ln R = -30: fast-GCD multipliers from a run on the spec's own operator (gcd/fast.py --operator spec), converted at y_m margin 1e-6, no ε shift, no correction. Certifier only",
-     "source_cert": "runs/20261109T1245Z-h100-gcdlow-L6-lnR30-k1500/certs/final-m1e-6/cert.json",
-     "files": {"spec": "runs/20261109T1245Z-h100-gcdlow-L6-lnR30-k1500/certs/final-m1e-6/regen/spec.json", "y": "runs/20261109T1245Z-h100-gcdlow-L6-lnR30-k1500/certs/final-m1e-6/regen/y.npy"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]}]},
-    {"name": "ldos-L7-imchi4-gcd-lnR30", "shown": "2395.20", "where": "docs/gcd-calibration.md, \"Low loss on the ln R -30 spec (2026-11-09)\"",
-     "claim": "LDOS emitter, 7λ (78,400 pixels, offset), Im χ 1e-4, PML graded to ln R = -30: fast-GCD multipliers from a run on the spec's own operator (gcd/fast.py --operator spec), converted at y_m margin 1e-4, no ε shift, no correction. Certifier only",
-     "source_cert": "runs/20261109T1245Z-h100-gcdlow-L7-lnR30-k1000/certs/best-m1e-4/cert.json",
-     "files": {"spec": "runs/20261109T1245Z-h100-gcdlow-L7-lnR30-k1000/certs/best-m1e-4/regen/spec.json", "y": "runs/20261109T1245Z-h100-gcdlow-L7-lnR30-k1000/certs/best-m1e-4/regen/y.npy"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]}]},
-    {"name": "ldos-L2-imchi4-completion", "shown": "205.1", "where": "docs/pod-queue-2026-11-10.md: 2λ low loss in field form, two checkers",
-     "claim": "LDOS emitter, 2λ (6,400 pixels, offset), Im χ 1e-4: completion interior-point dual at ε 1e-12, field form",
-     "source_cert": "runs/20261103T2120Z-c8a.8xlarge-completion-ll2full/cert-y.json",
-     "files": {"spec": "instances/field/field-L2-imchi4.sparse-spec.json", "y": "runs/20261103T2120Z-c8a.8xlarge-completion-ll2full/y.npy"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]},
-                {"id": "verify2-dd", "tool": "verify2-sparse", "args": ["--spec", "{spec}", "--y", "{y}", "--residual", "dd"]}]},
-    {"name": "ldos-L4-axis-imchi4-completion", "shown": "1172.69", "where": "docs/pod-queue-2026-11-10.md: 4λ low loss, tight, mirror-symmetric instance",
-     "claim": "LDOS emitter, 4λ mirror-symmetric instance field-sym-L161 (25,921 pixels), Im χ 1e-4: completion interior-point dual at ε 3e-11 (one H100), field form. Certifier only",
-     "source_cert": "runs/20261110T185604Z-desktop-ll161-recert/cert.json",
-     "files": {"spec": "instances/field/field-sym-L161-imchi4.sparse-spec.json", "y": "runs/20261105T0148Z-H100-completion-ll161m-eps3e-11/y.npy"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]}]},
-    {"name": "ldos-L2-axis-imchi2-completion", "shown": "12.899", "where": "docs/grid-study-2026-11-10.md, sections 1 and 2: 2λ tight on the mirror-symmetric instance at λ/40",
-     "claim": "LDOS emitter, 2λ mirror-symmetric instance field-sym-L81 (6,561 pixels), Im χ 1e-2: completion interior-point dual at ε 1e-8 (one H100), field form, no correction. Certifier only",
-     "source_cert": "runs/20261110T190622Z-H100-completion-a07/cert.json",
-     "files": {"spec": "instances/field/field-sym-L81-imchi2.sparse-spec.json", "y": "runs/20261110T190622Z-H100-completion-a07/y.npy"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]}]},
-    {"name": "ldos-L3-axis-imchi2-completion", "shown": "20.760", "where": "docs/grid-study-2026-11-10.md, section 2: 3λ tight on the mirror-symmetric instance",
-     "claim": "LDOS emitter, 3λ mirror-symmetric instance field-sym-L121 (14,641 pixels), Im χ 1e-2: completion interior-point dual at ε 1e-10 (one H100), field form, no correction. Certifier only",
-     "source_cert": "runs/20261110T190622Z-H100-completion-a12/cert.json",
-     "files": {"spec": "instances/field/field-sym-L121-imchi2.sparse-spec.json", "y": "runs/20261110T190622Z-H100-completion-a12/y.npy"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]}]},
-    {"name": "ldos-L5-axis-imchi2-completion", "shown": "33.264", "where": "docs/grid-study-2026-11-10.md, section 2: 5λ tight on the mirror-symmetric instance",
-     "claim": "LDOS emitter, 5λ mirror-symmetric instance field-sym-L201 (40,401 pixels), Im χ 1e-2: completion interior-point dual at ε 1e-9 (one H100), field form, no correction. Certifier only",
-     "source_cert": "runs/20261110T190622Z-H100-completion-a16/cert.json",
-     "files": {"spec": "instances/field/field-sym-L201-imchi2.sparse-spec.json", "y": "runs/20261110T190622Z-H100-completion-a16/y.npy"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]}]},
-    {"name": "ldos-L6-axis-imchi2-completion", "shown": "38.429", "where": "docs/grid-study-2026-11-10.md, section 2: 6λ tight on the mirror-symmetric instance",
-     "claim": "LDOS emitter, 6λ mirror-symmetric instance field-sym-L241 (58,081 pixels), Im χ 1e-2: completion interior-point dual at ε 1e-9 (one H100), field form, no correction. Certifier only",
-     "source_cert": "runs/20261110T190622Z-H100-completion-a17/cert.json",
-     "files": {"spec": "instances/field/field-sym-L241-imchi2.sparse-spec.json", "y": "runs/20261110T190622Z-H100-completion-a17/y.npy"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]}]},
-    {"name": "ldos-L0p5-axis-imchi2-grid120", "shown": "1.6766", "where": "docs/grid-study-2026-11-10.md, section 1: 0.5λ tight at λ/120",
-     "claim": "LDOS emitter, 0.5λ mirror-symmetric instance refined three times at fixed physical geometry, field-sym-L21x3 (3,969 pixels, λ/120), Im χ 1e-2: completion interior-point dual at ε 1e-10 (one H100), field form, no correction. The λ/40 value of the same physical instance is 1.6830279. Certifier only",
-     "source_cert": "runs/20261110T190622Z-H100-completion-a01/cert.json",
-     "files": {"spec": "instances/field/field-sym-L21x3-imchi2.sparse-spec.json", "y": "runs/20261110T190622Z-H100-completion-a01/y.npy"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]}]},
-    {"name": "ldos-L1-axis-imchi2-grid120", "shown": "4.1351", "where": "docs/grid-study-2026-11-10.md, section 1: 1λ tight at λ/120",
-     "claim": "LDOS emitter, 1λ mirror-symmetric instance refined three times at fixed physical geometry, field-sym-L41x3 (15,129 pixels, λ/120), Im χ 1e-2: completion interior-point dual at ε 1e-10 (one H100), field form, no correction. The λ/40 value of the same physical instance is 4.2121300. Certifier only",
-     "source_cert": "runs/20261110T190622Z-H100-completion-a06/cert.json",
-     "files": {"spec": "instances/field/field-sym-L41x3-imchi2.sparse-spec.json", "y": "runs/20261110T190622Z-H100-completion-a06/y.npy"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]}]},
-    {"name": "ldos-L2-axis-imchi2-grid120", "shown": "12.827", "where": "docs/grid-study-2026-11-10.md, section 1: 2λ tight at λ/120",
-     "claim": "LDOS emitter, 2λ mirror-symmetric instance refined three times at fixed physical geometry, field-sym-L81x3 (59,049 pixels, λ/120), Im χ 1e-2: completion interior-point dual at ε 1e-9 (one H100), field form, no correction. The λ/40 value of the same physical instance is 12.898995. Certifier only",
-     "source_cert": "runs/20261110T190622Z-H100-completion-a15/cert.json",
-     "files": {"spec": "instances/field/field-sym-L81x3-imchi2.sparse-spec.json", "y": "runs/20261110T190622Z-H100-completion-a15/y.npy"},
-     "checks": [{"id": "certify", "tool": "certify", "args": ["sparse-ldos", "--spec", "{spec}", "--y", "{y}"]}]}
+    {
+      "name": "ldos-L0p5-imchi2-tight",
+      "shown": "1.65",
+      "where": "showcase: emitter ladder, 0.5λ, tightest method",
+      "claim": "LDOS emitter, 0.5λ design square (400 pixels), Im χ 1e-2: tight interior-point dual, field form",
+      "source_cert": "runs/20261102T200000Z-desktop-sparse-cert/L0p5-imchi2.json",
+      "files": {
+        "spec": "runs/20261102T200000Z-desktop-sparse-cert/specs/L0p5-imchi2.json",
+        "y": "runs/20261102T165500Z-desktop-l1route-L0p5-imchi2-eps1e-10-ipm/y.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "sparse-ldos",
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}"
+          ]
+        },
+        {
+          "id": "verify2-dd",
+          "tool": "verify2-sparse",
+          "args": [
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}",
+            "--residual",
+            "dd"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldos-L1-imchi2-tight",
+      "shown": "3.81",
+      "where": "showcase: emitter ladder, 1λ",
+      "claim": "LDOS emitter, 1λ (1,600 pixels), Im χ 1e-2: tight interior-point dual, checked in field form and against the dense Green's matrix",
+      "source_cert": ".cache/check-full/stored-L1-sparse.json",
+      "files": {
+        "spec": "instances/field/field-L1-imchi2.sparse-spec.json",
+        "y": "runs/20261102T163626Z-c8a.16xlarge-l1route-L1-imchi2-eps1e-10-ipm/y_last.npy",
+        "dense_spec": "ipm/specs/ldos-L1-imchi2.json",
+        "g": "instances/dense/ldos-L1.G.c128"
+      },
+      "also_certs": {
+        "dense": "runs/20261102T223435Z-certslack/L1-imchi2-dense.json"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "sparse-ldos",
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}"
+          ]
+        },
+        {
+          "id": "certify-dense",
+          "tool": "certify",
+          "args": [
+            "dense-ldos",
+            "--spec",
+            "{dense_spec}",
+            "--g",
+            "{g}",
+            "--y",
+            "{y}"
+          ]
+        },
+        {
+          "id": "verify2-dd",
+          "tool": "verify2-sparse",
+          "args": [
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}",
+            "--residual",
+            "dd"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldos-L1-imchi4-princeton",
+      "shown": "4.573",
+      "where": "showcase: low-loss chart, 1λ, the Princeton comparison",
+      "claim": "LDOS emitter, 1λ, Im χ 1e-4 (Princeton's setup): tight interior-point dual, field form and dense",
+      "source_cert": "runs/20261102T202804Z-c8a.16xlarge-sparse-ipm-L1-imchi4-eps2e-11/cert-sparse.json",
+      "files": {
+        "spec": "instances/field/field-L1-imchi4.sparse-spec.json",
+        "y": "runs/20261102T202804Z-c8a.16xlarge-sparse-ipm-L1-imchi4-eps2e-11/y_last.npy",
+        "dense_spec": "ipm/specs/ldos-L1-imchi4-k.json",
+        "g": "instances/dense/ldos-L1.G.c128"
+      },
+      "also_certs": {
+        "dense": "runs/20261102T202804Z-c8a.16xlarge-sparse-ipm-L1-imchi4-eps2e-11/cert-dense.json"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "sparse-ldos",
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}"
+          ]
+        },
+        {
+          "id": "certify-dense",
+          "tool": "certify",
+          "args": [
+            "dense-ldos",
+            "--spec",
+            "{dense_spec}",
+            "--g",
+            "{g}",
+            "--y",
+            "{y}"
+          ]
+        },
+        {
+          "id": "verify2-dd",
+          "tool": "verify2-sparse",
+          "args": [
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}",
+            "--residual",
+            "dd"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldos-L2-imchi2-tight",
+      "shown": "12.69",
+      "where": "showcase: emitter ladder, 2λ",
+      "claim": "LDOS emitter, 2λ (6,400 pixels), Im χ 1e-2: completion interior-point dual, field form",
+      "source_cert": "runs/20261103T0751Z-c8a.16xlarge-completion-L2-solve/cert-sparse-y.json",
+      "files": {
+        "spec": "instances/field/field-L2-imchi2.sparse-spec.json",
+        "y": "runs/20261103T0751Z-c8a.16xlarge-completion-L2-solve/y.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "sparse-ldos",
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}"
+          ]
+        },
+        {
+          "id": "verify2-dd",
+          "tool": "verify2-sparse",
+          "args": [
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}",
+            "--residual",
+            "dd"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldos-L2p5-imchi2-sparse-ipm",
+      "shown": "16.92",
+      "where": "showcase: emitter ladder, 2.5λ",
+      "claim": "LDOS emitter, 2.5λ (10,000 pixels), Im χ 1e-2: sparse interior-point dual, field form",
+      "source_cert": "runs/20261102T213748Z-c8a.16xlarge-sparse-ipm-L2p5-imchi2-eps3e-8/cert-sparse-y.json",
+      "files": {
+        "spec": "instances/field/field-L2p5-imchi2.sparse-spec.json",
+        "y": "runs/20261102T213748Z-c8a.16xlarge-sparse-ipm-L2p5-imchi2-eps3e-8/y.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "sparse-ldos",
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}"
+          ]
+        },
+        {
+          "id": "verify2-dd",
+          "tool": "verify2-sparse",
+          "args": [
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}",
+            "--residual",
+            "dd"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldos-L3-imchi2-tight",
+      "shown": "20.69",
+      "where": "showcase: emitter ladder, 3λ",
+      "claim": "LDOS emitter, 3λ (14,400 pixels), Im χ 1e-2: tight GPU interior-point dual, dense Green's matrix",
+      "source_cert": "runs/20261102T220000Z-H100NVL-l1route-waste-L3-sigfloor-ipm-gpu/cert.json",
+      "files": {
+        "dense_spec": "ipm/specs/ldos-L3-imchi2-k.json",
+        "g": "instances/dense/ldos-L3.G.c128",
+        "y": "runs/20261102T220000Z-H100NVL-l1route-waste-L3-sigfloor-ipm-gpu/y.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "dense-ldos",
+            "--spec",
+            "{dense_spec}",
+            "--g",
+            "{g}",
+            "--y",
+            "{y}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldos-L4-imchi2-completion",
+      "shown": "27.60",
+      "where": "showcase: emitter ladder, 4λ, tightest method",
+      "claim": "LDOS emitter, 4λ (25,600 pixels), Im χ 1e-2: completion interior-point dual (one H100), field form",
+      "source_cert": "runs/20261103T0950Z-H100SXM-completion-L4-imchi2-eps2e-8-leaf/cert-sparse.json",
+      "files": {
+        "spec": "instances/field/field-L4-imchi2.sparse-spec.json",
+        "y": "runs/20261103T0950Z-H100SXM-completion-L4-imchi2-eps2e-8-leaf/y.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "sparse-ldos",
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}"
+          ]
+        },
+        {
+          "id": "verify2-dd",
+          "tool": "verify2-sparse",
+          "args": [
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}",
+            "--residual",
+            "dd"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldos-L5-imchi2-gcd",
+      "shown": "35.23",
+      "where": "showcase: emitter ladder, 5λ (first GCD runs)",
+      "claim": "LDOS emitter, 5λ (40,000 pixels), Im χ 1e-2: GCD multipliers converted to a field-form dual",
+      "source_cert": "runs/20261102T204900Z-c8a.8xlarge-gcd2-ldos/gcd-L5-imchi1e-2-eps1e-5/certs/it0021/cert.json",
+      "files": {
+        "spec": "runs/20261102T204900Z-c8a.8xlarge-gcd2-ldos/gcd-L5-imchi1e-2-eps1e-5/certs/it0021/spec.json",
+        "y": "runs/20261102T204900Z-c8a.8xlarge-gcd2-ldos/gcd-L5-imchi1e-2-eps1e-5/certs/it0021/y.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "sparse-ldos",
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}"
+          ]
+        },
+        {
+          "id": "verify2-dd",
+          "tool": "verify2-sparse",
+          "args": [
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}",
+            "--residual",
+            "dd"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldos-L6p5-imchi2-gcd",
+      "shown": "48.39",
+      "where": "showcase: emitter ladder, 6.5λ (first GCD runs)",
+      "claim": "LDOS emitter, 6.5λ (67,600 pixels), Im χ 1e-2: GCD multipliers converted to a field-form dual",
+      "source_cert": "runs/20261102T204900Z-c8a.8xlarge-gcd2-ldos/gcd-L6.5-imchi1e-2-eps1e-4/certs/it0009/cert.json",
+      "files": {
+        "spec": "runs/20261102T204900Z-c8a.8xlarge-gcd2-ldos/gcd-L6.5-imchi1e-2-eps1e-4/certs/it0009/spec.json",
+        "y": "runs/20261102T204900Z-c8a.8xlarge-gcd2-ldos/gcd-L6.5-imchi1e-2-eps1e-4/certs/it0009/y.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "sparse-ldos",
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}"
+          ]
+        },
+        {
+          "id": "verify2-dd",
+          "tool": "verify2-sparse",
+          "args": [
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}",
+            "--residual",
+            "dd"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldos-L7-imchi2-gcd-first",
+      "shown": "50.86",
+      "where": "showcase: 'tightened it from 50.86 to 43.69'",
+      "claim": "LDOS emitter, 7λ (78,400 pixels), Im χ 1e-2: first CPU GCD run, field-form dual",
+      "source_cert": "runs/20261102T204900Z-c8a.8xlarge-gcd-ldos/gcd-L7-imchi1e-2-eps1e-4/certs/it0008/cert.json",
+      "files": {
+        "spec": "runs/20261102T204900Z-c8a.8xlarge-gcd-ldos/gcd-L7-imchi1e-2-eps1e-4/certs/it0008/spec.json",
+        "y": "runs/20261102T204900Z-c8a.8xlarge-gcd-ldos/gcd-L7-imchi1e-2-eps1e-4/certs/it0008/y.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "sparse-ldos",
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}"
+          ]
+        },
+        {
+          "id": "verify2-dd",
+          "tool": "verify2-sparse",
+          "args": [
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}",
+            "--residual",
+            "dd"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldos-L7-imchi2-gcd-eps1e-4",
+      "shown": "46.33",
+      "where": "docs/certifier-sharpening.md, 7λ fast GCD before the sharpened checker",
+      "claim": "LDOS emitter, 7λ, Im χ 1e-2: fast GCD on one H100 at ε 1e-4, field-form dual",
+      "source_cert": "runs/20261103T1209Z-desktop-certifier-sharpening/L7/cert.json",
+      "files": {
+        "spec": "runs/20261103T1209Z-desktop-certifier-sharpening/L7/spec.json",
+        "y": "runs/20261103T0745Z-h100-gcdfast-L7-g-m15k600-eps1e-4/certs/final/y.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "sparse-ldos",
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}"
+          ]
+        },
+        {
+          "id": "verify2-dd",
+          "tool": "verify2-sparse",
+          "args": [
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}",
+            "--residual",
+            "dd"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldos-L7-imchi2-gcd-eps1e-5",
+      "shown": "43.69",
+      "where": "showcase: emitter ladder, 7λ",
+      "claim": "LDOS emitter, 7λ (78,400 pixels), Im χ 1e-2: fast GCD on one H100 at ε 1e-5, field-form dual (double-double witness)",
+      "source_cert": "runs/20261103T1209Z-desktop-certifier-sharpening/L7-eps1e-5/cert.json",
+      "files": {
+        "spec": "runs/20261103T1209Z-desktop-certifier-sharpening/L7/spec.json",
+        "y": "runs/20261103T0725Z-h100-gcdfast-L7-g-m15k600-eps1e-5/certs/final/y.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "sparse-ldos",
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}"
+          ]
+        },
+        {
+          "id": "verify2-dd",
+          "tool": "verify2-sparse",
+          "args": [
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}",
+            "--residual",
+            "dd"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldos-L7-axis-imchi2-completion-eps2e-8",
+      "shown": "43.62",
+      "where": "docs/results-register.md, the two-checker 7λ axis tight bound past Princeton's 57,600 unknowns",
+      "claim": "LDOS emitter, 7λ axis instance field-sym-L281 (78,961 pixels), Im χ 1e-2: completion interior-point dual at ε 2e-8 (one H100), field form, certified with no correction",
+      "source_cert": "runs/20261104T2132Z-H100-completion-L281m-full/cert.json",
+      "files": {
+        "spec": "instances/field/field-sym-L281-imchi2.sparse-spec.json",
+        "y": "runs/20261104T2132Z-H100-completion-L281m-full/y.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "sparse-ldos",
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}"
+          ]
+        },
+        {
+          "id": "verify2-dd",
+          "tool": "verify2-sparse",
+          "args": [
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}",
+            "--residual",
+            "dd"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldos-L7-axis-imchi2-completion-eps1e-10",
+      "shown": "43.08",
+      "where": "docs/results-register.md, 7λ axis tight bound past Princeton's 57,600 unknowns",
+      "claim": "LDOS emitter, 7λ axis instance field-sym-L281 (78,961 pixels), Im χ 1e-2: completion interior-point dual at ε 1e-10 (one H100), field form, with y_nu raised by the certifier's correction (t 1.23e-7); y_corr is that corrected dual and certifies with no correction",
+      "source_cert": "runs/20261105T0148Z-H100-completion-L281m-eps1e-10/cert-y_best.json",
+      "also_certs": {
+        "master": "runs/20261108T1706Z-c8a-bund-L281m-eps1e-10-recert/cert.json",
+        "direct": "runs/20261108T1706Z-c8a-bund-L281m-eps1e-10-recert/cert-ycorr-k1.json"
+      },
+      "files": {
+        "spec": "instances/field/field-sym-L281-imchi2.sparse-spec.json",
+        "y": "runs/20261105T0148Z-H100-completion-L281m-eps1e-10/y_best.npy",
+        "y_corr": "runs/20261108T1706Z-c8a-bund-L281m-eps1e-10-recert/y_corr_k1.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "sparse-ldos",
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}"
+          ]
+        },
+        {
+          "id": "certify_direct",
+          "tool": "certify",
+          "args": [
+            "sparse-ldos",
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y_corr}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldos-L10-imchi2-gcd-eps3e-4",
+      "shown": "67.32",
+      "where": "docs/certifier-sharpening.md, 10λ first proof",
+      "claim": "LDOS emitter, 10λ (160,000 pixels), Im χ 1e-2: fast GCD at ε 3e-4, iteration 11, field-form dual (double-double witness)",
+      "source_cert": "runs/20261103T1209Z-desktop-certifier-sharpening/L10/cert.json",
+      "files": {
+        "spec": "runs/20261103T1209Z-desktop-certifier-sharpening/L10/spec.json",
+        "y": "runs/20261103T1209Z-desktop-certifier-sharpening/L10/y.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "sparse-ldos",
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldos-L10-imchi2-gcd-eps1e-4",
+      "shown": "59.63",
+      "where": "the first verify2-confirmed 10λ claim; the sharper 56.40 is ldos-L10-imchi2-gcd-eps1e-7",
+      "claim": "LDOS emitter, 10λ (160,000 pixels), Im χ 1e-2: fast GCD at ε 1e-4, iteration 26, field-form dual (double-double witness)",
+      "source_cert": "runs/20261103T1209Z-desktop-certifier-sharpening/L10-eps1e-4-it26/cert.json",
+      "files": {
+        "spec": "runs/20261103T1209Z-desktop-certifier-sharpening/L10-eps1e-4-it26/spec.json",
+        "y": "runs/20261103T1209Z-desktop-certifier-sharpening/L10-eps1e-4-it26/y.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "sparse-ldos",
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldos-L10-imchi2-gcd-eps1e-7",
+      "shown": "56.40",
+      "where": "docs/2d-10lambda-2026-11-07.md, the sharpest 10λ claim",
+      "claim": "LDOS emitter, 10λ (160,000 pixels), Im χ 1e-2: fast GCD at ε 1e-7, iteration 25, field-form dual with y_nu raised 1.01 percent by the correction; y_corr is that corrected dual and certifies with no correction",
+      "source_cert": "runs/20261108T0000Z-H200-gcd10-recert/e7-it25/cert.json",
+      "also_certs": {
+        "direct": "runs/20261108T0000Z-H200-gcd10-recert/e7-it25/cert-ycorr.json"
+      },
+      "files": {
+        "spec": "runs/20261104T0550Z-desktop-shift-selection/e7-it25/spec.json",
+        "y": "runs/20261104T0550Z-desktop-shift-selection/e7-it25/y.npy",
+        "y_corr": "runs/20261108T0000Z-H200-gcd10-recert/e7-it25/y_corr.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "sparse-ldos",
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}"
+          ]
+        },
+        {
+          "id": "certify_direct",
+          "tool": "certify",
+          "args": [
+            "sparse-ldos",
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y_corr}"
+          ]
+        },
+        {
+          "id": "verify2-dd",
+          "tool": "verify2-sparse",
+          "args": [
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y_corr}",
+            "--residual",
+            "dd"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldos-L0p5-imchi4-lowloss",
+      "shown": "1.653",
+      "where": "showcase: low-loss chart, 0.5λ",
+      "claim": "LDOS emitter, 0.5λ, Im χ 1e-4: recovered low-rank dual on the G4 SDPA file",
+      "source_cert": "runs/20261102T094700Z-desktop-g6a-ldos-L0p5-imchi4-recover-solver-rs/recover-eps1e-10/duals/cert_000000.json",
+      "files": {
+        "sdpa": "instances/g4-ldos-L0p5-imchi4.dat-s",
+        "meta": "runs/20261102T054126Z-c8a.8xlarge-g6a-ldos-L0p5-imchi4-sf-solver-rs/certifier-meta.json",
+        "y": "runs/20261102T094700Z-desktop-g6a-ldos-L0p5-imchi4-recover-solver-rs/recover-eps1e-10/duals/y_000000.txt"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "--sdpa",
+            "{sdpa}",
+            "--meta",
+            "{meta}",
+            "--y",
+            "{y}"
+          ]
+        },
+        {
+          "id": "verify2",
+          "tool": "verify2",
+          "args": [
+            "--sdpa",
+            "{sdpa}",
+            "--meta",
+            "{meta}",
+            "--y",
+            "{y}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldos-L2-imchi4-lowloss",
+      "shown": "205.1",
+      "where": "showcase: low-loss chart and table, 2λ",
+      "claim": "LDOS emitter, 2λ, Im χ 1e-4: tight GPU interior-point dual, dense Green's matrix",
+      "source_cert": "runs/20261103T010534Z-H100SXM-l1route-fft-L2-imchi4-fft/cert.json",
+      "files": {
+        "dense_spec": "ipm/specs/ldos-L2-imchi4-k.json",
+        "g": "instances/dense/ldos-L2.G.c128",
+        "y": "runs/20261103T010534Z-H100SXM-l1route-fft-L2-imchi4-fft/y.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "dense-ldos",
+            "--spec",
+            "{dense_spec}",
+            "--g",
+            "{g}",
+            "--y",
+            "{y}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldos-L3-imchi4-lowloss",
+      "shown": "687.2",
+      "where": "showcase: low-loss chart and table, 3λ",
+      "claim": "LDOS emitter, 3λ, Im χ 1e-4: tight GPU interior-point dual, dense Green's matrix",
+      "source_cert": "runs/20261102T230423Z-H100SXM-l1route-L3-imchi4-eps3e-12-x1e5-ipm-gpu/cert.json",
+      "files": {
+        "dense_spec": "runs/20261102T230423Z-H100SXM-l1route-L3-imchi4-eps3e-12-x1e5-ipm-gpu/ldos-L3-imchi4-k.json",
+        "g": "instances/dense/ldos-L3.G.c128",
+        "y": "runs/20261102T230423Z-H100SXM-l1route-L3-imchi4-eps3e-12-x1e5-ipm-gpu/y.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "dense-ldos",
+            "--spec",
+            "{dense_spec}",
+            "--g",
+            "{g}",
+            "--y",
+            "{y}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "modeconv-60x96",
+      "shown": "0.9786",
+      "where": "showcase: mode converter, corrected bound",
+      "claim": "Stanford mode converter, 60x96 grid, corrected formulation: CSDP dual",
+      "source_cert": "rmath/results/sf/g1-20261102T000121Z-cpu-g1-modeconv-60x96-csdp-np.cert.json",
+      "files": {
+        "sdpa": "instances/g1-modeconv-60x96.dat-s",
+        "meta": "instances/g1-modeconv-60x96.json",
+        "y": "rmath/results/sf/g1-20261102T000121Z-cpu-g1-modeconv-60x96-csdp-np.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "--sdpa",
+            "{sdpa}",
+            "--meta",
+            "{meta}",
+            "--y",
+            "{y}"
+          ]
+        },
+        {
+          "id": "verify2",
+          "tool": "verify2",
+          "args": [
+            "--sdpa",
+            "{sdpa}",
+            "--meta",
+            "{meta}",
+            "--y",
+            "{y}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "modeconv-60x96-phase",
+      "shown": "0.9771",
+      "where": "showcase: mode converter, with the phase constraint",
+      "claim": "Stanford mode converter, 60x96, corrected formulation plus the per-pixel phase equality: CSDP dual",
+      "source_cert": "rmath/results/sf/g1-im-csdp.cert.json",
+      "files": {
+        "sdpa": "rmath/results/g1im/g1-modeconv-60x96-im.dat-s",
+        "meta": "rmath/results/g1im/g1-modeconv-60x96-im.json",
+        "y": "rmath/results/sf/g1-im-csdp.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "--sdpa",
+            "{sdpa}",
+            "--meta",
+            "{meta}",
+            "--y",
+            "{y}"
+          ]
+        },
+        {
+          "id": "verify2",
+          "tool": "verify2",
+          "args": [
+            "--sdpa",
+            "{sdpa}",
+            "--meta",
+            "{meta}",
+            "--y",
+            "{y}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "modeconv-60x96-published-code",
+      "shown": "0.979",
+      "where": "showcase: mode converter, 'converged 0.979'",
+      "claim": "Stanford mode converter, 60x96, the published code's formulation (factor-2 term) solved to convergence: CSDP dual",
+      "source_cert": "runs/20261102T000121Z-cpu-g1-modeconv-60x96-pbjl-csdp/certificate.json",
+      "files": {
+        "sdpa": "instances/g1-modeconv-60x96-pbjl.dat-s",
+        "meta": "instances/g1-modeconv-60x96-pbjl.json",
+        "y": "runs/20261102T000121Z-cpu-g1-modeconv-60x96-pbjl-csdp/y.txt"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "--sdpa",
+            "{sdpa}",
+            "--meta",
+            "{meta}",
+            "--y",
+            "{y}"
+          ]
+        },
+        {
+          "id": "verify2",
+          "tool": "verify2",
+          "args": [
+            "--sdpa",
+            "{sdpa}",
+            "--meta",
+            "{meta}",
+            "--y",
+            "{y}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "modeconv-120x192",
+      "shown": "0.97479",
+      "where": "docs/g5a-stanford-scaling.md, 1,600-pixel converter at h = λ/120",
+      "claim": "Stanford mode converter at twice the resolution (120x192, 1,600 design pixels), corrected formulation: solver-rs dual after strict-feasibility repair",
+      "source_cert": "runs/20261102T064721Z-g6e.xlarge-g1-modeconv-120x192-solver-rs-gpu-f64/certificate_y24_sf.json",
+      "files": {
+        "sdpa": "instances/g1-modeconv-120x192.dat-s",
+        "meta": "instances/g1-modeconv-120x192.json",
+        "y": "runs/20261102T064721Z-g6e.xlarge-g1-modeconv-120x192-solver-rs-gpu-f64/y24_sf.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "--sdpa",
+            "{sdpa}",
+            "--meta",
+            "{meta}",
+            "--y",
+            "{y}"
+          ]
+        },
+        {
+          "id": "verify2",
+          "tool": "verify2",
+          "args": [
+            "--sdpa",
+            "{sdpa}",
+            "--meta",
+            "{meta}",
+            "--y",
+            "{y}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldos-L7-imchi4-gcd",
+      "shown": "2395.67",
+      "where": "docs/gcd-calibration.md, \"Low loss at Princeton's sizes and beyond (2026-11-08)\"",
+      "claim": "LDOS emitter, 7λ (78,400 pixels, offset), Im χ 1e-4: fast-GCD multipliers converted to a field-form dual, no ε shift, no correction. verify2 --residual dd refuses it (residual bound 1.3e-5 against σ 9.1e-12), so the certifier is the only check",
+      "source_cert": "runs/20261108T1857Z-h100-gcdlow-L7-k1000/certs/best-m1e-6/cert.json",
+      "files": {
+        "spec": "runs/20261108T1857Z-h100-gcdlow-L7-k1000/certs/best-m1e-6/regen/spec.json",
+        "y": "runs/20261108T1857Z-h100-gcdlow-L7-k1000/certs/best-m1e-6/y.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "sparse-ldos",
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldos-L10-axis-imchi2-completion-blend",
+      "shown": "55.55",
+      "where": "docs/results-register.md and docs/10lambda-negative-eigs-2026-11-09.md, the certified tight-route 10λ axis bound",
+      "claim": "LDOS emitter, 10λ axis instance field-sym-L401 (160,801 pixels), Im χ 1e-2: the completion interior-point dual (ε 1e-10, iteration 64, --mirror) blended with weight 0.04 with the certified fast-GCD dual of the same instance, field form, certified with no correction. verify2 --residual dd refuses the blends at weights 0.05 and 0.1 (residual bound above its shift), so the certifier is the only check",
+      "source_cert": "runs/20261109T0300Z-c8a.16xlarge-negeig/q/009-cert-t0.04.json",
+      "files": {
+        "spec": "instances/field/field-sym-L401-imchi2.sparse-spec.json",
+        "y": "runs/20261109T0300Z-c8a.16xlarge-negeig/q/009-y-t0.04.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "sparse-ldos",
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldos-L10-imchi4-gcd-lnR30",
+      "shown": "3376.67",
+      "where": "docs/results-register.md and docs/10lambda-negative-eigs-2026-11-09.md, the first certified 10λ low-loss bound",
+      "claim": "LDOS emitter, 10λ (160,000 pixels, offset), Im χ 1e-4, PML graded to ln R = -30: fast-GCD multipliers from a run on the spec's own operator (gcd/fast.py --operator spec), converted at y_m margin 1e-4, no ε shift, no correction. Certifier only",
+      "source_cert": "runs/20261109T0435Z-h100-gcdlow-L10-lnR30-warm/certs/final-m1e-4/cert.json",
+      "files": {
+        "spec": "runs/20261109T0435Z-h100-gcdlow-L10-lnR30-warm/certs/final-m1e-4/spec.json",
+        "y": "runs/20261109T0435Z-h100-gcdlow-L10-lnR30-warm/certs/final-m1e-4/y.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "sparse-ldos",
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldos-L3-imchi4-gcd-lnR30",
+      "shown": "695.68",
+      "where": "docs/gcd-calibration.md, \"Low loss on the ln R -30 spec (2026-11-09)\"",
+      "claim": "LDOS emitter, 3λ (14,400 pixels, offset), Im χ 1e-4, PML graded to ln R = -30: fast-GCD multipliers from a run on the spec's own operator (gcd/fast.py --operator spec), converted at y_m margin 1e-6, no ε shift, no correction. verify2 --residual dd refuses it (residual bound above its shift), so the certifier is the only check",
+      "source_cert": "runs/20261109T1245Z-h100-gcdlow-L3-lnR30-k1500/certs/best-m1e-6/cert.json",
+      "files": {
+        "spec": "runs/20261109T1245Z-h100-gcdlow-L3-lnR30-k1500/certs/best-m1e-6/regen/spec.json",
+        "y": "runs/20261109T1245Z-h100-gcdlow-L3-lnR30-k1500/certs/best-m1e-6/regen/y.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "sparse-ldos",
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldos-L4-imchi4-gcd-lnR30",
+      "shown": "1167.92",
+      "where": "docs/gcd-calibration.md, \"Low loss on the ln R -30 spec (2026-11-09)\"",
+      "claim": "LDOS emitter, 4λ (25,600 pixels, offset), Im χ 1e-4, PML graded to ln R = -30: fast-GCD multipliers from a run on the spec's own operator (gcd/fast.py --operator spec), converted at y_m margin 1e-6, no ε shift, no correction. verify2 --residual dd refuses it (residual bound 1.9e-7 against σ 8.8e-13), so the certifier is the only check",
+      "source_cert": "runs/20261109T1245Z-h100-gcdlow-L4-lnR30-k1500/certs/best-m1e-6/cert.json",
+      "files": {
+        "spec": "runs/20261109T1245Z-h100-gcdlow-L4-lnR30-k1500/certs/best-m1e-6/regen/spec.json",
+        "y": "runs/20261109T1245Z-h100-gcdlow-L4-lnR30-k1500/certs/best-m1e-6/regen/y.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "sparse-ldos",
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldos-L5-imchi4-gcd-lnR30",
+      "shown": "1610.41",
+      "where": "docs/gcd-calibration.md, \"Low loss on the ln R -30 spec (2026-11-09)\"",
+      "claim": "LDOS emitter, 5λ (40,000 pixels, offset), Im χ 1e-4, PML graded to ln R = -30: fast-GCD multipliers from a run on the spec's own operator (gcd/fast.py --operator spec), converted at y_m margin 1e-6, no ε shift, through the correction (y_ν raised, objective +0.00025; certify takes about 30 minutes). Certifier only. The same field at margin 1e-4 certifies 1610.5735 with no correction in about a minute",
+      "source_cert": "runs/20261109T1245Z-h100-gcdlow-L5-lnR30-k1500/certs/final-m1e-6/cert.json",
+      "files": {
+        "spec": "runs/20261109T1245Z-h100-gcdlow-L5-lnR30-k1500/certs/final-m1e-6/regen/spec.json",
+        "y": "runs/20261109T1245Z-h100-gcdlow-L5-lnR30-k1500/certs/final-m1e-6/regen/y.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "sparse-ldos",
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldos-L6-imchi4-gcd-lnR30",
+      "shown": "2019.84",
+      "where": "docs/gcd-calibration.md, \"Low loss on the ln R -30 spec (2026-11-09)\"",
+      "claim": "LDOS emitter, 6λ (57,600 pixels, offset), Im χ 1e-4, PML graded to ln R = -30: fast-GCD multipliers from a run on the spec's own operator (gcd/fast.py --operator spec), converted at y_m margin 1e-6, no ε shift, no correction. Certifier only",
+      "source_cert": "runs/20261109T1245Z-h100-gcdlow-L6-lnR30-k1500/certs/final-m1e-6/cert.json",
+      "files": {
+        "spec": "runs/20261109T1245Z-h100-gcdlow-L6-lnR30-k1500/certs/final-m1e-6/regen/spec.json",
+        "y": "runs/20261109T1245Z-h100-gcdlow-L6-lnR30-k1500/certs/final-m1e-6/regen/y.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "sparse-ldos",
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldos-L7-imchi4-gcd-lnR30",
+      "shown": "2395.20",
+      "where": "docs/gcd-calibration.md, \"Low loss on the ln R -30 spec (2026-11-09)\"",
+      "claim": "LDOS emitter, 7λ (78,400 pixels, offset), Im χ 1e-4, PML graded to ln R = -30: fast-GCD multipliers from a run on the spec's own operator (gcd/fast.py --operator spec), converted at y_m margin 1e-4, no ε shift, no correction. Certifier only",
+      "source_cert": "runs/20261109T1245Z-h100-gcdlow-L7-lnR30-k1000/certs/best-m1e-4/cert.json",
+      "files": {
+        "spec": "runs/20261109T1245Z-h100-gcdlow-L7-lnR30-k1000/certs/best-m1e-4/regen/spec.json",
+        "y": "runs/20261109T1245Z-h100-gcdlow-L7-lnR30-k1000/certs/best-m1e-4/regen/y.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "sparse-ldos",
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldos-L2-imchi4-completion",
+      "shown": "205.1",
+      "where": "docs/pod-queue-2026-11-10.md: 2λ low loss in field form, two checkers",
+      "claim": "LDOS emitter, 2λ (6,400 pixels, offset), Im χ 1e-4: completion interior-point dual at ε 1e-12, field form",
+      "source_cert": "runs/20261103T2120Z-c8a.8xlarge-completion-ll2full/cert-y.json",
+      "files": {
+        "spec": "instances/field/field-L2-imchi4.sparse-spec.json",
+        "y": "runs/20261103T2120Z-c8a.8xlarge-completion-ll2full/y.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "sparse-ldos",
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}"
+          ]
+        },
+        {
+          "id": "verify2-dd",
+          "tool": "verify2-sparse",
+          "args": [
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}",
+            "--residual",
+            "dd"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldos-L4-axis-imchi4-completion",
+      "shown": "1172.69",
+      "where": "docs/pod-queue-2026-11-10.md: 4λ low loss, tight, mirror-symmetric instance",
+      "claim": "LDOS emitter, 4λ mirror-symmetric instance field-sym-L161 (25,921 pixels), Im χ 1e-4: completion interior-point dual at ε 3e-11 (one H100), field form. Certifier only",
+      "source_cert": "runs/20261110T185604Z-desktop-ll161-recert/cert.json",
+      "files": {
+        "spec": "instances/field/field-sym-L161-imchi4.sparse-spec.json",
+        "y": "runs/20261105T0148Z-H100-completion-ll161m-eps3e-11/y.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "sparse-ldos",
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldos-L2-axis-imchi2-completion",
+      "shown": "12.899",
+      "where": "docs/grid-study-2026-11-10.md, sections 1 and 2: 2λ tight on the mirror-symmetric instance at λ/40",
+      "claim": "LDOS emitter, 2λ mirror-symmetric instance field-sym-L81 (6,561 pixels), Im χ 1e-2: completion interior-point dual at ε 1e-8 (one H100), field form, no correction. Certifier only",
+      "source_cert": "runs/20261110T190622Z-H100-completion-a07/cert.json",
+      "files": {
+        "spec": "instances/field/field-sym-L81-imchi2.sparse-spec.json",
+        "y": "runs/20261110T190622Z-H100-completion-a07/y.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "sparse-ldos",
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldos-L3-axis-imchi2-completion",
+      "shown": "20.760",
+      "where": "docs/grid-study-2026-11-10.md, section 2: 3λ tight on the mirror-symmetric instance",
+      "claim": "LDOS emitter, 3λ mirror-symmetric instance field-sym-L121 (14,641 pixels), Im χ 1e-2: completion interior-point dual at ε 1e-10 (one H100), field form, no correction. Certifier only",
+      "source_cert": "runs/20261110T190622Z-H100-completion-a12/cert.json",
+      "files": {
+        "spec": "instances/field/field-sym-L121-imchi2.sparse-spec.json",
+        "y": "runs/20261110T190622Z-H100-completion-a12/y.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "sparse-ldos",
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldos-L5-axis-imchi2-completion",
+      "shown": "33.264",
+      "where": "docs/grid-study-2026-11-10.md, section 2: 5λ tight on the mirror-symmetric instance",
+      "claim": "LDOS emitter, 5λ mirror-symmetric instance field-sym-L201 (40,401 pixels), Im χ 1e-2: completion interior-point dual at ε 1e-9 (one H100), field form, no correction. Certifier only",
+      "source_cert": "runs/20261110T190622Z-H100-completion-a16/cert.json",
+      "files": {
+        "spec": "instances/field/field-sym-L201-imchi2.sparse-spec.json",
+        "y": "runs/20261110T190622Z-H100-completion-a16/y.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "sparse-ldos",
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldos-L6-axis-imchi2-completion",
+      "shown": "38.429",
+      "where": "docs/grid-study-2026-11-10.md, section 2: 6λ tight on the mirror-symmetric instance",
+      "claim": "LDOS emitter, 6λ mirror-symmetric instance field-sym-L241 (58,081 pixels), Im χ 1e-2: completion interior-point dual at ε 1e-9 (one H100), field form, no correction. Certifier only",
+      "source_cert": "runs/20261110T190622Z-H100-completion-a17/cert.json",
+      "files": {
+        "spec": "instances/field/field-sym-L241-imchi2.sparse-spec.json",
+        "y": "runs/20261110T190622Z-H100-completion-a17/y.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "sparse-ldos",
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldos-L0p5-axis-imchi2-grid120",
+      "shown": "1.6766",
+      "where": "docs/grid-study-2026-11-10.md, section 1: 0.5λ tight at λ/120",
+      "claim": "LDOS emitter, 0.5λ mirror-symmetric instance refined three times at fixed physical geometry, field-sym-L21x3 (3,969 pixels, λ/120), Im χ 1e-2: completion interior-point dual at ε 1e-10 (one H100), field form, no correction. The λ/40 value of the same physical instance is 1.6830279. Certifier only",
+      "source_cert": "runs/20261110T190622Z-H100-completion-a01/cert.json",
+      "files": {
+        "spec": "instances/field/field-sym-L21x3-imchi2.sparse-spec.json",
+        "y": "runs/20261110T190622Z-H100-completion-a01/y.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "sparse-ldos",
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldos-L1-axis-imchi2-grid120",
+      "shown": "4.1351",
+      "where": "docs/grid-study-2026-11-10.md, section 1: 1λ tight at λ/120",
+      "claim": "LDOS emitter, 1λ mirror-symmetric instance refined three times at fixed physical geometry, field-sym-L41x3 (15,129 pixels, λ/120), Im χ 1e-2: completion interior-point dual at ε 1e-10 (one H100), field form, no correction. The λ/40 value of the same physical instance is 4.2121300. Certifier only",
+      "source_cert": "runs/20261110T190622Z-H100-completion-a06/cert.json",
+      "files": {
+        "spec": "instances/field/field-sym-L41x3-imchi2.sparse-spec.json",
+        "y": "runs/20261110T190622Z-H100-completion-a06/y.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "sparse-ldos",
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldos-L2-axis-imchi2-grid120",
+      "shown": "12.827",
+      "where": "docs/grid-study-2026-11-10.md, section 1: 2λ tight at λ/120",
+      "claim": "LDOS emitter, 2λ mirror-symmetric instance refined three times at fixed physical geometry, field-sym-L81x3 (59,049 pixels, λ/120), Im χ 1e-2: completion interior-point dual at ε 1e-9 (one H100), field form, no correction. The λ/40 value of the same physical instance is 12.898995. Certifier only",
+      "source_cert": "runs/20261110T190622Z-H100-completion-a15/cert.json",
+      "files": {
+        "spec": "instances/field/field-sym-L81x3-imchi2.sparse-spec.json",
+        "y": "runs/20261110T190622Z-H100-completion-a15/y.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "sparse-ldos",
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldos-L0p5-axis-imchi2-completion",
+      "shown": "1.6830",
+      "where": "docs/grid-study-2026-11-10.md, section 2: 0.5λ tight on the mirror-symmetric instance at λ/40",
+      "claim": "LDOS emitter, 0.5λ mirror-symmetric instance field-sym-L21 (441 pixels), Im χ 1e-2: completion interior-point dual at ε 1e-10 (one H100), field form, no correction",
+      "source_cert": "runs/20261103T2025Z-H100SXM-completion-g21m-batch/cert.json",
+      "files": {
+        "spec": "instances/field/field-sym-L21-imchi2.sparse-spec.json",
+        "y": "runs/20261103T2025Z-H100SXM-completion-g21m-batch/y.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "sparse-ldos",
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}"
+          ]
+        },
+        {
+          "id": "verify2-dd",
+          "tool": "verify2-sparse",
+          "args": [
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}",
+            "--residual",
+            "dd"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldos-L1-axis-imchi2-completion",
+      "shown": "4.2121",
+      "where": "docs/grid-study-2026-11-10.md, section 2: 1λ tight on the mirror-symmetric instance at λ/40",
+      "claim": "LDOS emitter, 1λ mirror-symmetric instance field-sym-L41 (1,681 pixels), Im χ 1e-2: completion interior-point dual (CPU pod), field form, no correction",
+      "source_cert": "runs/20261103T200726Z-c8a.8xlarge-completion-L41mirror/cert-y.json",
+      "files": {
+        "spec": "instances/field/field-sym-L41-imchi2.sparse-spec.json",
+        "y": "runs/20261103T200726Z-c8a.8xlarge-completion-L41mirror/y.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "sparse-ldos",
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}"
+          ]
+        },
+        {
+          "id": "verify2-dd",
+          "tool": "verify2-sparse",
+          "args": [
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}",
+            "--residual",
+            "dd"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ldos-L4-axis-imchi2-completion",
+      "shown": "27.748",
+      "where": "docs/grid-study-2026-11-10.md, section 2: 4λ tight on the mirror-symmetric instance at λ/40",
+      "claim": "LDOS emitter, 4λ mirror-symmetric instance field-sym-L161 (25,921 pixels), Im χ 1e-2: completion interior-point dual at ε 2e-8 (one H100), field form, no correction",
+      "source_cert": "runs/20261104T2132Z-H100-completion-L161m-gate/cert.json",
+      "files": {
+        "spec": "instances/field/field-sym-L161-imchi2.sparse-spec.json",
+        "y": "runs/20261104T2132Z-H100-completion-L161m-gate/y.npy"
+      },
+      "checks": [
+        {
+          "id": "certify",
+          "tool": "certify",
+          "args": [
+            "sparse-ldos",
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}"
+          ]
+        },
+        {
+          "id": "verify2-dd",
+          "tool": "verify2-sparse",
+          "args": [
+            "--spec",
+            "{spec}",
+            "--y",
+            "{y}",
+            "--residual",
+            "dd"
+          ]
+        }
+      ]
+    }
   ]
 }

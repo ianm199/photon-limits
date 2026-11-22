@@ -66,8 +66,8 @@
         "correction_applied": true
       },
       "exit_code": 0,
-      "wall_s": 644,
-      "tool_source_sha256": "82cb67530a3ff23d1830a1e59707fb8b21d89f7a87ee49b360979a1091038ced"
+      "wall_s": 345,
+      "tool_source_sha256": "c4ee1d2bb1bc9c11715ea3f642e872e949b7c378239cc4fc11b4e71ea1b83584"
     },
     {
       "id": "certify_direct",
@@ -86,25 +86,44 @@
         "correction_applied": false
       },
       "exit_code": 0,
-      "wall_s": 142,
-      "tool_source_sha256": "82cb67530a3ff23d1830a1e59707fb8b21d89f7a87ee49b360979a1091038ced"
+      "wall_s": 73,
+      "tool_source_sha256": "c4ee1d2bb1bc9c11715ea3f642e872e949b7c378239cc4fc11b4e71ea1b83584"
+    },
+    {
+      "id": "verify2-dd",
+      "tool": "verify2-sparse",
+      "args": [
+        "--spec",
+        "{spec}",
+        "--y",
+        "{y_corr}",
+        "--residual",
+        "dd"
+      ],
+      "expect": {
+        "status": "certified",
+        "certified_physical_bound": 56.40340288924479,
+        "certified_objective": 60.52001746270043,
+        "correction_applied": false
+      },
+      "exit_code": 0,
+      "wall_s": 651
     }
   ],
   "tools": {
     "certifier": {
-      "git_commit": "d5b924072a2b7ac62acdd538de788fe59823299a",
-      "branch": "certifier-underflow",
+      "git_commit": "fe90b8c26230542cc49c2ea5b19c9de52b2b683b",
       "tree_clean": true,
-      "command": "certifier/bin/certify",
-      "note": "recorded with a build of branch certifier-underflow on the Runpod H200 pod (CERTIFY stand-in that ran certify there); master at 2fb8ee0f gave the same values on 2026-11-04 (source f4f4a005)"
+      "command": "certifier/bin/certify"
     },
     "verify2": {
-      "git_commit": "a38710d26bea6d1510ea30dd2e113ce9b1e092b4",
+      "git_commit": "d7e4e7d605857fef883ac3c1cdedd69f06ea02ad",
       "tree_clean": true,
-      "command": "verify2/env.sh python3 verify2/verify2.py"
+      "command": "verify2/env.sh python3 verify2/verify2.py",
+      "sparse_command": "verify2/env.sh python3 verify2/sparse_ldos.py"
     }
   },
-  "created": "2026-11-08T00:13:04Z",
-  "host": "runpod-h200-twod (checks), desktop (manifest)",
+  "created": "2026-11-22T02:42:39Z",
+  "host": "desktop",
   "source_matches": true
 }

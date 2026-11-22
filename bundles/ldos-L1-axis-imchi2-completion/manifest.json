@@ -1,0 +1,94 @@
+{
+  "format": "photonics-bounds-bundle-v1",
+  "name": "ldos-L1-axis-imchi2-completion",
+  "claim": {
+    "text": "LDOS emitter, 1λ mirror-symmetric instance field-sym-L41 (1,681 pixels), Im χ 1e-2: completion interior-point dual (CPU pod), field form, no correction",
+    "shown": "4.2121",
+    "where": "docs/grid-study-2026-11-10.md, section 2: 1λ tight on the mirror-symmetric instance at λ/40"
+  },
+  "source_certificates": [
+    {
+      "path": "runs/20261103T200726Z-c8a.8xlarge-completion-L41mirror/cert-y.json",
+      "copy": "source/runs_20261103T200726Z-c8a.8xlarge-completion-L41mirror_cert-y.json",
+      "status": "certified",
+      "certified_physical_bound": 4.2121299641603525,
+      "certifier_source_sha256": "5ef669548e1d32260310962b0537f56e026ec05991ed2d9f4f1eed649b92950d"
+    }
+  ],
+  "files": [
+    {
+      "role": "spec",
+      "name": "spec.json",
+      "sha256": "8a138aa53fbd0573f5bc035e606a4472d5469020fe853de0b662bf53f7eac3e0",
+      "bytes": 81327,
+      "location": "bundle",
+      "origin": "instances/field/field-sym-L41-imchi2.sparse-spec.json"
+    },
+    {
+      "role": "y",
+      "name": "y.npy",
+      "sha256": "d7e01a7500781472940f3adc72d72227591996895c2de3662b73fc6927bea3c1",
+      "bytes": 27032,
+      "location": "bundle",
+      "origin": "runs/20261103T200726Z-c8a.8xlarge-completion-L41mirror/y.npy"
+    }
+  ],
+  "checks": [
+    {
+      "id": "certify",
+      "tool": "certify",
+      "args": [
+        "sparse-ldos",
+        "--spec",
+        "{spec}",
+        "--y",
+        "{y}"
+      ],
+      "expect": {
+        "status": "certified",
+        "certified_physical_bound": 4.2121299641603525,
+        "certified_objective": 3.5087740803973913,
+        "correction_applied": false
+      },
+      "exit_code": 0,
+      "wall_s": 3,
+      "tool_source_sha256": "c4ee1d2bb1bc9c11715ea3f642e872e949b7c378239cc4fc11b4e71ea1b83584"
+    },
+    {
+      "id": "verify2-dd",
+      "tool": "verify2-sparse",
+      "args": [
+        "--spec",
+        "{spec}",
+        "--y",
+        "{y}",
+        "--residual",
+        "dd"
+      ],
+      "expect": {
+        "status": "certified",
+        "certified_physical_bound": 4.2121299641603525,
+        "certified_objective": 3.5087740803973912,
+        "correction_applied": false
+      },
+      "exit_code": 0,
+      "wall_s": 17
+    }
+  ],
+  "tools": {
+    "certifier": {
+      "git_commit": "fe90b8c26230542cc49c2ea5b19c9de52b2b683b",
+      "tree_clean": true,
+      "command": "certifier/bin/certify"
+    },
+    "verify2": {
+      "git_commit": "d7e4e7d605857fef883ac3c1cdedd69f06ea02ad",
+      "tree_clean": true,
+      "command": "verify2/env.sh python3 verify2/verify2.py",
+      "sparse_command": "verify2/env.sh python3 verify2/sparse_ldos.py"
+    }
+  },
+  "created": "2026-11-22T02:39:52Z",
+  "host": "desktop",
+  "source_matches": true
+}

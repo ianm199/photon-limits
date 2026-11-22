@@ -1,0 +1,83 @@
+<title>Bounds at Scale Draft</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+<style>
+/* Layout: one reading column. The quotes carry the page in a serif at a larger size; our own words sit between them, smaller and quieter. */
+:root {
+  --bg: #f6f7f9;
+  --ink: #171b22;
+  --ink2: #4a5261;
+  --muted: #7b8494;
+  --rule: #dde1e8;
+  --accent: #1f5f8b;
+  --font-quote: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --font-text: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #12151a; --ink: #e8ebf0; --ink2: #b3bac6; --muted: #838c9b; --rule: #2a303a; --accent: #7fb6dd; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #12151a; --ink: #e8ebf0; --ink2: #b3bac6; --muted: #838c9b; --rule: #2a303a; --accent: #7fb6dd; color-scheme: dark; }
+
+body { background: var(--bg); color: var(--ink); font-family: var(--font-text); font-size: 1rem; line-height: 1.6; }
+main { max-width: 40rem; margin: 0 auto; padding-block: 3rem 4rem; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 1.6rem; }
+.kicker { font-size: .78rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0; }
+h1 { font-family: var(--font-quote); font-weight: 500; font-size: clamp(1.9rem, 5vw, 2.5rem); line-height: 1.15; margin: 0; text-wrap: balance; }
+p { margin: 0; color: var(--ink2); }
+figure { margin: .4rem 0; }
+blockquote { margin: 0; font-family: var(--font-quote); font-size: 1.32rem; line-height: 1.45; color: var(--ink); text-wrap: pretty; }
+blockquote sup { font-size: .62em; }
+figcaption { margin-top: .6rem; font-size: .82rem; color: var(--muted); }
+figcaption b { font-weight: 500; color: var(--accent); }
+.ours { color: var(--ink); }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+hr { border: 0; border-top: 1px solid var(--rule); margin: .8rem 0 0; }
+.note { font-size: .82rem; color: var(--muted); }
+</style>
+
+<main>
+  <p class="kicker">Article draft · quotes first · 21 November 2026</p>
+  <h1>The field says scale is the first thing in the way</h1>
+
+  <figure>
+    <blockquote>The laws of physics allow for vast, but not unlimited, engineering opportunities. Understanding the fundamental limits of what is possible has long been a crucial part of modern science and technology, often sparking breakthroughs in understanding and design approaches by distilling the fundamental aspects of a problem from an immense space of design choices and physical details.</blockquote>
+    <figcaption><b>Miller and Monticone</b>, “Fundamental limits in photonics and electromagnetics: a tutorial”, 2026, opening lines</figcaption>
+  </figure>
+
+  <p>That is how Owen Miller of Yale and Francesco Monticone of Cornell open their 140-page tutorial on the field. Chip-scale optics can now be patterned with billions of free choices. Design software searches that space well. It cannot say how much better an undiscovered design might be.</p>
+
+  <figure>
+    <blockquote>…we argue that, to fully harness the vast opportunities offered by such high-dimensional design spaces, it is critical to establish, a priori, the fundamental bounds and limits on what is achievable.</blockquote>
+    <figcaption><b>Miller and Monticone</b>, introduction, p. 3</figcaption>
+  </figure>
+
+  <p>A bound is that statement: a number no design in a given region can beat. The tutorial describes where the field wants to take it.</p>
+
+  <figure>
+    <blockquote>…for any photonic design problem, there should be a prescriptive, automated way to compute bounds. Just as electromagnetic software increasingly offers automated inverse-design capabilities, one can envision specifying a design space, the set of allowed materials, and the objective of interest, with the software automatically producing an unsurpassable limit. Such limits could certify inverse designs that meet them, trigger further optimization when a gap remains, or—most ambitiously—guide the design itself, blurring the historical separation between top-down limits and bottom-up design.</blockquote>
+    <figcaption><b>Miller and Monticone</b>, section 5.3, about p. 102</figcaption>
+  </figure>
+
+  <p>Then it says what stands between that picture and everyday use.</p>
+
+  <figure>
+    <blockquote>Three open challenges stand between this vision and routine practice. First, scale: SDP relaxations remain expensive, and the sparsity exploited in Ref. [296] is one step among many needed to reach industrial-scale design problems.</blockquote>
+    <figcaption><b>Miller and Monticone</b>, section 5.3, about p. 102. The other two challenges are tightness and scope.</figcaption>
+  </figure>
+
+  <figure>
+    <blockquote>For a design problem with N degrees of freedom, the computational runtime of standard SDP solver scales as N<sup>3.5</sup> or N<sup>4</sup>, which inhibits application at large scale.</blockquote>
+    <figcaption><b>Miller and Monticone</b>, section 5.3, about p. 97</figcaption>
+  </figure>
+
+  <p>Miller's own group had already put the question in concrete terms.</p>
+
+  <figure>
+    <blockquote>When will such a method be viable on large two-dimensional ‘square’ design regions, or on three-dimensional design regions?</blockquote>
+    <figcaption><b>Gertler, Kuang, Christie and Miller</b>, Science Advances, 2025</figcaption>
+  </figure>
+
+  <p class="ours">This article is about that first challenge, on a square two-dimensional region. One rented GPU computes the bound with a price on every pixel for <span class="num">78,961</span> pixels in <span class="num">67 minutes</span>, for <span class="num">$4.47</span>. The solve time grows as the pixel count to the power <span class="num">1.4 to 1.6</span>. A cheaper method reaches a square <span class="num">10 wavelengths</span> on a side, <span class="num">160,000</span> pixels. Every number ships with a proof that a separate program checks.</p>
+
+  <hr>
+  <p class="note">Tutorial quotes are from arXiv 2605.24738, version 1 (23 May 2026), checked against the full text. Page numbers are approximate. The Science Advances quote comes from our reading notes and has not been re-checked against the paper.</p>
+</main>

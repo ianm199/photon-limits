@@ -1,0 +1,119 @@
+[
+ {
+  "side_wavelengths": 1.0,
+  "imchi": 0.0001,
+  "eta": 3.833319,
+  "ceiling": 4.5733051357,
+  "share": 0.8382,
+  "method": "filtered density optimization (2026-11-02)",
+  "source": "runs/20261102T225757Z-desktop-floors-L1-imchi4-topopt/designs.scores.jsonl"
+ },
+ {
+  "side_wavelengths": 1.0,
+  "imchi": 0.01,
+  "eta": 3.550884,
+  "ceiling": 3.8100939958,
+  "share": 0.932,
+  "method": "filtered density optimization (2026-11-02)",
+  "source": "runs/20261102T225757Z-desktop-floors-L1-imchi2-topopt/designs.scores.jsonl"
+ },
+ {
+  "side_wavelengths": 2.0,
+  "imchi": 0.0001,
+  "eta": 24.365654,
+  "ceiling": 205.11629476,
+  "share": 0.1188,
+  "method": "filtered density optimization (2026-11-02)",
+  "source": "runs/20261102T230705Z-c8a.16xlarge-floors-L2-imchi4/r2-s24/designs.scores.jsonl"
+ },
+ {
+  "side_wavelengths": 2.0,
+  "imchi": 0.01,
+  "eta": 10.502798,
+  "ceiling": 12.693390765,
+  "share": 0.8274,
+  "method": "filtered density optimization (2026-11-02)",
+  "source": "runs/20261102T230705Z-c8a.16xlarge-floors-L2-imchi2/r3-s17/designs.scores.jsonl"
+ },
+ {
+  "side_wavelengths": 3.0,
+  "imchi": 0.0001,
+  "eta": 74.956285,
+  "ceiling": 687.16315599,
+  "share": 0.1091,
+  "method": "filtered density optimization (2026-11-02)",
+  "source": "runs/20261102T230705Z-c8a.16xlarge-floors-L3-imchi4/r0-s32/designs.scores.jsonl"
+ },
+ {
+  "side_wavelengths": 3.0,
+  "imchi": 0.01,
+  "eta": 17.03628,
+  "ceiling": 20.694913,
+  "share": 0.8232,
+  "method": "filtered density optimization (2026-11-02)",
+  "source": "runs/20261102T230705Z-c8a.16xlarge-floors-L3-imchi2/r2-s14/designs.scores.jsonl"
+ },
+ {
+  "side_wavelengths": 2,
+  "imchi": 0.0001,
+  "eta": 114.65470343748522,
+  "ceiling": 205.11629420071128,
+  "share": 0.5589741365223482,
+  "method": "seed from the bound, fixing, exact flips (2026-11-11)",
+  "source": "runs/20261111T190035Z-desktop-lowdesign-codex4-final-validation/designs.jsonl"
+ },
+ {
+  "side_wavelengths": 3,
+  "imchi": 0.0001,
+  "eta": 606.7778486669532,
+  "ceiling": 687.16316,
+  "share": 0.8830185958554192,
+  "method": "seed from the bound, fixing, exact flips (2026-11-11)",
+  "source": "runs/20261111T154147Z-c8a.16xlarge-lowdesign-claude-fix-L3/seed-g5000-s75/flip/designs.jsonl"
+ },
+ {
+  "side_wavelengths": 4,
+  "imchi": 0.0001,
+  "eta": 995.0763139356071,
+  "ceiling": 1167.92,
+  "share": 0.8520072555788722,
+  "method": "seed from the bound, fixing, exact flips (2026-11-11)",
+  "source": "runs/20261111T154147Z-c8a.16xlarge-lowdesign-claude-fix-L4/seedc-g4000-s95/flip/designs.jsonl"
+ },
+ {
+  "side_wavelengths": 5,
+  "imchi": 0.0001,
+  "eta": 1225.7456384168474,
+  "ceiling": 1610.41,
+  "share": 0.7611388642748846,
+  "method": "seed from the bound, fixing, exact flips (2026-11-11)",
+  "source": "runs/20261111T154147Z-c8a.16xlarge-lowdesign-claude-fix-L5/seed-g3000-s75/flip2/designs.jsonl"
+ },
+ {
+  "side_wavelengths": 6,
+  "imchi": 0.0001,
+  "eta": 1407.0551225174818,
+  "ceiling": 2019.84,
+  "share": 0.6966171194338933,
+  "method": "seed from the bound, fixing, exact flips (2026-11-11)",
+  "source": "runs/20261111T154147Z-c8a.16xlarge-lowdesign-claude-fix-L6/seed-g3000-s75/flip2/designs.jsonl"
+ },
+ {
+  "side_wavelengths": 7,
+  "imchi": 0.0001,
+  "eta": 1582.66401354533,
+  "ceiling": 2395.2,
+  "share": 0.660764868713923,
+  "method": "seed from the bound, fixing, exact flips (2026-11-11)",
+  "source": "runs/20261111T154147Z-c8a.16xlarge-lowdesign-claude-fix-L7/seed-g2500-s75/flip/designs.jsonl"
+ },
+ {
+  "side_wavelengths": 10,
+  "imchi": 0.0001,
+  "eta": 1768.1878389681056,
+  "ceiling": 3376.6701341388607,
+  "share": 0.5236483780548613,
+  "method": "seed from the bound, fixing, exact flips (2026-11-11)",
+  "source": "runs/20261111T195850Z-c8a.4xlarge-lowdesign-claude-fix-L10/seed-g2500-s75/flip/designs.jsonl"
+ }
+]
