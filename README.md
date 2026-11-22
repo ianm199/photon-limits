@@ -101,7 +101,7 @@ fast GCD on a GPU needs nvmath-python with cuDSS. Fast GCD needs dolphindes at
 
 ## Licenses
 
-The project's own license is not chosen yet. Borrowed code keeps its notice:
+The project is MIT-licensed (LICENSE). Borrowed code keeps its own notice:
 
 - gcd/DOLPHINDES_LICENSE: dolphindes (MIT), adapted in gcd/ and audit/.
 - builder/MODECONV_LICENSE: cvxgrp WaveOperators.jl and PhysicalBounds.jl (MIT),
