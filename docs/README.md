@@ -2,6 +2,7 @@
 
 | Topic | Docs |
 |---|---|
+| Computing a larger bound: commands, cost per size, limits, open problems | scaling-guide.md |
 | Tight interior point (ipm/): method, certified results to 4λ, options, cost table | l1-ldos-route.md |
 | Completion interior point and mirror symmetry (completion/, ipm `--mirror`) | ml-systems-tricks.md, overnight-2026-11-03.md |
 | Field form of the LDOS SDP, and the archived dense-X field IPM | sparse-ldos-ipm.md |
