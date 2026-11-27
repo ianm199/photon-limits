@@ -2,7 +2,7 @@
   "format": "photonics-bounds-bundle-v1",
   "name": "ldos-L5-axis-imchi2-completion",
   "claim": {
-    "text": "LDOS emitter, 5λ mirror-symmetric instance field-sym-L201 (40,401 pixels), Im χ 1e-2: completion interior-point dual at ε 1e-9 (one H100), field form, no correction. Certifier only",
+    "text": "LDOS emitter, 5λ mirror-symmetric instance field-sym-L201 (40,401 pixels), Im χ 1e-2: completion interior-point dual at ε 1e-9 (one H100), field form, no correction; verify2 dd agrees",
     "shown": "33.264",
     "where": "docs/grid-study-2026-11-10.md, section 2: 5λ tight on the mirror-symmetric instance"
   },
@@ -51,8 +51,28 @@
         "correction_applied": false
       },
       "exit_code": 0,
-      "wall_s": 47,
+      "wall_s": 15,
       "tool_source_sha256": "c4ee1d2bb1bc9c11715ea3f642e872e949b7c378239cc4fc11b4e71ea1b83584"
+    },
+    {
+      "id": "verify2-dd",
+      "tool": "verify2-sparse",
+      "args": [
+        "--spec",
+        "{spec}",
+        "--y",
+        "{y}",
+        "--residual",
+        "dd"
+      ],
+      "expect": {
+        "status": "certified",
+        "certified_physical_bound": 33.26427037232694,
+        "certified_objective": 35.24393214793855,
+        "correction_applied": false
+      },
+      "exit_code": 0,
+      "wall_s": 150
     }
   ],
   "tools": {
@@ -68,7 +88,7 @@
       "sparse_command": "verify2/env.sh python3 verify2/sparse_ldos.py"
     }
   },
-  "created": "2026-11-10T23:38:23Z",
+  "created": "2026-11-22T15:30:44Z",
   "host": "desktop",
   "source_matches": true
 }

@@ -44,8 +44,8 @@ def main():
     h, p = geom.h, geom.pml_cells
     om = ldos.OMEGA
 
-    def inv_s(n, half):
-        return cvec(1.0 / ldos._pml_stretch(n, p, h, om, half))
+    def inv_s(n, half, axis):
+        return cvec(ldos.inv_stretch(n, p, h, om, half, axis))
 
     if a.dense_spec:
         d = json.load(open(a.dense_spec))
@@ -58,8 +58,8 @@ def main():
         "name": meta["name"],
         "n_px": N,
         "grid": {"nx": nx, "ny": ny, "inv_h2": float(geom.res ** 2), "omega_sq": om**2,
-                 "inv_s_x_int": inv_s(nx, False), "inv_s_x_half": inv_s(nx, True),
-                 "inv_s_y_int": inv_s(ny, False), "inv_s_y_half": inv_s(ny, True)},
+                 "inv_s_x_int": inv_s(nx, False, "x"), "inv_s_x_half": inv_s(nx, True, "x"),
+                 "inv_s_y_int": inv_s(ny, False, "y"), "inv_s_y_half": inv_s(ny, True, "y")},
         "design": {"x0": design[0][0], "y0": design[0][1], "lx": Lc, "ly": Lc},
         "source": {"ix": src[0], "iy": src[1]},
         "chi": meta["chi"],

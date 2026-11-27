@@ -22,6 +22,7 @@ x = (Re P, Im P, s), n = 2N + 1.
 from __future__ import annotations
 
 import math
+import os
 from dataclasses import dataclass
 
 import numpy as np
@@ -29,6 +30,11 @@ import scipy.sparse as sp
 import scipy.sparse.linalg as spla
 
 OMEGA = 2 * math.pi
+
+# With LDOS_SYM_Y_EDGE=1 the operator drops the flux through the outer high-y edge, as it
+# does at the low-y edge. The two edges then carry the same boundary condition and M is
+# exactly symmetric under iy -> ny - 1 - iy.
+SYM_Y_EDGE = os.environ.get("LDOS_SYM_Y_EDGE") == "1"
 
 
 @dataclass
@@ -127,6 +133,14 @@ def _pml_stretch(n, npml, h, omega, at_half):
     return 1 + 1j * sigma_max * d**m / omega
 
 
+def inv_stretch(n, npml, h, omega, at_half, axis):
+    """1 / s on integer or half-integer points of one axis, as the operator uses it."""
+    inv = 1 / _pml_stretch(n, npml, h, omega, at_half)
+    if SYM_Y_EDGE and axis == "y" and at_half:
+        inv[-1] = 0.0
+    return inv
+
+
 def _deriv(n, h, forward):
     e = np.ones(n)
     if forward:
@@ -137,14 +151,10 @@ def _deriv(n, h, forward):
 def vacuum_operator(nx, ny, h, npml, omega=OMEGA):
     """M = -(Dxb Dxf + Dyb Dyf) - omega^2 with SC-PML, row-major index ix * ny + iy."""
     Ix, Iy = sp.identity(nx), sp.identity(ny)
-    sxf = _pml_stretch(nx, npml, h, omega, True)
-    sxb = _pml_stretch(nx, npml, h, omega, False)
-    syf = _pml_stretch(ny, npml, h, omega, True)
-    syb = _pml_stretch(ny, npml, h, omega, False)
-    Dxf = sp.kron(sp.diags(1 / sxf) @ _deriv(nx, h, True), Iy)
-    Dxb = sp.kron(sp.diags(1 / sxb) @ _deriv(nx, h, False), Iy)
-    Dyf = sp.kron(Ix, sp.diags(1 / syf) @ _deriv(ny, h, True))
-    Dyb = sp.kron(Ix, sp.diags(1 / syb) @ _deriv(ny, h, False))
+    Dxf = sp.kron(sp.diags(inv_stretch(nx, npml, h, omega, True, "x")) @ _deriv(nx, h, True), Iy)
+    Dxb = sp.kron(sp.diags(inv_stretch(nx, npml, h, omega, False, "x")) @ _deriv(nx, h, False), Iy)
+    Dyf = sp.kron(Ix, sp.diags(inv_stretch(ny, npml, h, omega, True, "y")) @ _deriv(ny, h, True))
+    Dyb = sp.kron(Ix, sp.diags(inv_stretch(ny, npml, h, omega, False, "y")) @ _deriv(ny, h, False))
     lap = Dxb @ Dxf + Dyb @ Dyf
     return (-lap - omega**2 * sp.identity(nx * ny)).tocsc()
 

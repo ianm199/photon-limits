@@ -115,7 +115,7 @@ figure.zoomed .diagram svg { width: min(1500px, 94vw); max-width: none; margin: 
 .legend { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; font-size: .84rem; color: var(--ink2); margin-bottom: .5rem; }
 .legend span { display: inline-flex; align-items: center; gap: .4rem; }
 .legend i { width: 14px; height: 0; border-top: 2.5px solid; display: inline-block; }
-.legend i.dot { width: 9px; height: 9px; border: 2px solid; border-radius: 50%; }
+.legend i.dot { width: 0; height: 0; border: 4.5px solid; border-radius: 0; transform: rotate(45deg); }
 .tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); border-radius: 5px; padding: .35rem .55rem; font-size: .78rem; line-height: 1.35; max-width: 15rem; z-index: 3; }
 .tip b { font-weight: 600; }
 .ax { font-family: var(--font-data); font-size: 11px; fill: var(--muted); }
@@ -153,7 +153,7 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
   <div class="eyebrow">Research note · 2D emitter problem · 11 November 2026</div>
   <h1>Proven design limits at scale: 2D regions up to 100 square wavelengths on one GPU</h1>
   <p>Design software can find a good photonic structure. It cannot say how much better another structure might be. A performance bound answers that question with a number that no structure can beat.</p>
-  <p>Size has been the obstacle. As far as we can find, published solves that price every pixel stop near ten thousand unknowns, and the field names large square regions as an open problem. This note is about getting past that. A sparse solver on one GPU prices every pixel of a 78,961-pixel region in 67 minutes, and its cost grows slowly enough to reach 10 wavelengths on a side.</p>
+  <p>Size has been the obstacle. As far as we can find, published values reported as every-pixel bounds stop near ten thousand unknowns, and the field names large square regions as an open problem. This note is about getting past that. On a mirror-symmetric variant of the published benchmark, a sparse solver on one GPU prices every pixel of a 78,961-pixel region in 67 minutes. A cheaper method reaches 10 wavelengths on a side on the benchmark itself.</p>
   <p>A bound this large is only useful if it can be trusted. Every number here ships with a proof that a separate program checks, and anyone can re-run that check with one command.</p>
   <div class="stats">
     <div><b>78,961</b><span>pixels, every one priced, in 67 minutes on one GPU</span></div>
@@ -270,7 +270,7 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
   <ul>
     <li>The proof covers the problem file. It cannot know whether the file describes the intended physics. Both checkers read the same file. On 10 November we added a script that ties each file to an independent field solve, and all 25 files pass, including 7 and 10 wavelengths.</li>
     <li>New tests for the certifier sit on an unmerged branch. They check its matrix assembly in exact arithmetic and feed it corrupted inputs. They found no flaw. Merging them, and one older review branch, is still to do.</li>
-    <li>The second checker has not run inside every bundle. The table generated from the bundles shows 18 of 33 with both checkers recorded.</li>
+    <li>The second checker has not run inside every bundle. The table generated from the bundles shows 26 of 44 with both checkers recorded.</li>
   </ul>
 </aside>
 
@@ -305,15 +305,15 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
   </tbody>
 </table>
 </div>
-<p>Each bound in this table has one checker. A 7 wavelength solve with a larger safety margin gives 43.623 and passes both checkers. Fast GCD on the same instances gives 43.425 at 7 wavelengths and 56.296 at 10.</p>
+<p>The bounds from 0.5 to 6 wavelengths pass both checkers. The 7 wavelength value has one checker, and a 7 wavelength solve with a larger safety margin gives 43.623 and passes both. Fast GCD on the same instances gives 43.425 at 7 wavelengths and 56.296 at 10.</p>
 <p>Two things show only at this size. The bound keeps rising with the square's side, by 4 to 6 per wavelength above 4 wavelengths. And the best designs found reach 65% to 77% of the bound up to 7 wavelengths and 56% at 10. We cannot yet say how much of that gap is a weak design search and how much is a loose bound.</p>
-<p>The 7 wavelength solve prices all 78,961 pixels and ran on one GPU in 67 minutes. As far as we can find, published interior-point bounds of this kind stop near ten thousand unknowns.<button class="ast" type="button" aria-expanded="false" aria-controls="w-tight">✱</button></p>
+<p>The 7 wavelength solve prices all 78,961 pixels and ran on one GPU in 67 minutes. Mirror symmetry makes these solves much cheaper: the one 4 wavelength run without it took 48 minutes, against 12 with it. As far as we can find, published interior-point bounds of this kind stop near ten thousand unknowns.<button class="ast" type="button" aria-expanded="false" aria-controls="w-tight">✱</button></p>
 <aside class="work" id="w-tight" hidden>
   <span class="tag">More work needed · the largest tight solves</span>
   <ul>
     <li>The designs in this table come from three to six starts per size on spare processor cores. The same search with 52 designs reached 82% at 3 wavelengths on the other instance variant, against 65% here. More starts would raise every row.</li>
-    <li>The 3, 5 and 6 wavelength bounds are new and have one checker each.</li>
-    <li>At 10 wavelengths the tight solver's prices did not certify by themselves. The instance turned out to be very slightly asymmetric, and the solver had assumed symmetry. A blend of 96% tight prices and 4% GCD prices certifies. A clean run on an exactly symmetric instance would replace the blend for about $25.</li>
+    <li>The 2, 3, 5 and 6 wavelength bounds got their second check on 22 November, on a desktop.</li>
+    <li>At 10 wavelengths the tight solver's prices did not certify by themselves. The instance turned out to be very slightly asymmetric, and the solver had assumed symmetry. A blend of 96% tight prices and 4% GCD prices certifies. On 22 November we built an exactly symmetric instance and tested the same prices against it. They were refused there too. A clean 10 wavelength value needs a fresh solve on that instance, about $25.</li>
     <li>The sharper 7 wavelength value (43.083) has one checker. The second checker cannot resolve a margin that small.</li>
     <li>The "ten thousand unknowns" comparison rests on about 35 literature searches. The largest every-pixel solve we found is the Yale group's, an operator of 8,400 rows on a lens 100 wavelengths long and 0.06 thick. The Berkeley paper does not report a pixel count. The second tab has the details.</li>
     <li>Two instance variants in one paper will confuse readers. We should pick one as the standard.</li>
@@ -366,7 +366,6 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
       <span><i style="border-color:var(--s1)"></i>Tight bound (every pixel priced)</span>
       <span><i style="border-color:var(--s2)"></i>Fast GCD bound</span>
       <span><i style="border-color:var(--s3)"></i>Best design we found</span>
-      <span><i class="dot" style="border-color:var(--s2)"></i>Fast GCD, early looser run</span>
     </div>
     <div class="chart" id="c1"></div>
   </div>
@@ -402,7 +401,7 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
 </aside>
 
 <h2>How much tightness the cheap method gives up</h2>
-<p>Fast GCD is what makes 10 wavelengths affordable, so its looseness matters. Wherever both methods certified the same instance, the cheap bound landed within about 1.4% of the tight one.</p>
+<p>Fast GCD is what makes 10 wavelengths affordable, so its looseness matters. At the three sizes where both methods certified the same instance, the cheap value sits 0.02% to 1.4% above the tight one. The 10 wavelength row compares against the blended value. These are differences between certified values, and each value carries its own solver's slack.</p>
 <div class="tablewrap">
 <table>
   <thead><tr><th>Instance</th><th class="n">Tight</th><th class="n">Fast GCD</th><th class="n">Gap</th></tr></thead>
@@ -429,12 +428,11 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
       <span><i style="border-color:var(--s1)"></i>Tight bound</span>
       <span><i style="border-color:var(--s2)"></i>Fast GCD bound</span>
       <span><i style="border-color:var(--s3)"></i>Best design we found</span>
-      <span><i class="dot" style="border-color:var(--s3)"></i>Earlier design search</span>
       <span><i class="dot" style="border-color:var(--muted)"></i>Read off the published figure</span>
     </div>
     <div class="chart" id="c2"></div>
   </div>
-  <figcaption>Low loss, on a logarithmic axis. Our certified values run past the published 6 wavelengths to 10. The grey rings are our readings of the published curve, with a few percent of reading error. The best designs now run close under the bounds from 3 wavelengths up. The two hollow rings are where the earlier design search stopped.</figcaption>
+  <figcaption>Low loss, on a logarithmic axis. Our certified values run past the published 6 wavelengths to 10. The grey diamonds are our readings of the published curve, with a few percent of reading error. The best designs run close under the bounds from 3 wavelengths up.</figcaption>
 </figure>
 
 <div class="tablewrap">
@@ -449,7 +447,7 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
     <tr><td>5 λ</td><td class="n">40,000</td><td class="n dim">·</td><td class="n">1,610.4</td><td class="n">1,225.7 <span class="dim">76%</span></td><td class="n">1,720</td><td>one</td></tr>
     <tr><td>6 λ</td><td class="n">57,600</td><td class="n dim">·</td><td class="n">2,019.8</td><td class="n">1,407.1 <span class="dim">70%</span></td><td class="n">2,140</td><td>one</td></tr>
     <tr><td>7 λ</td><td class="n">78,400</td><td class="n dim">·</td><td class="n">2,395.2</td><td class="n">1,582.7 <span class="dim">66%</span></td><td class="n dim">·</td><td>one</td></tr>
-    <tr><td>10 λ</td><td class="n">160,000</td><td class="n dim">·</td><td class="n">3,376.7</td><td class="n">1,768.2 <span class="dim">52%</span></td><td class="n dim">·</td><td>one</td></tr>
+    <tr><td>10 λ</td><td class="n">160,000</td><td class="n dim">·</td><td class="n">3,376.7</td><td class="n">1,775.4 <span class="dim">53%</span></td><td class="n dim">·</td><td>one</td></tr>
   </tbody>
 </table>
 </div>
@@ -476,7 +474,7 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
 
 <h3>Designs that come close to the low-loss limits</h3>
 <p>A bound is most useful when a real design comes close to it. Until 11 November our best designs at this loss reached 12% and 11% of the bound at 2 and 3 wavelengths, and we had none at larger sizes. That left a question open: was the bound loose, or was the design search weak?</p>
-<p>The search was weak. A new search starts from the bound's own solution, turns pixels into material or empty space a few at a time, and then improves the result one or two pixels at a time with an exact formula. It finds binary designs at 88% of the bound at 3 wavelengths and 85% at 4. So at those sizes the proven limit is within about 15% of what a real structure achieves. From 5 to 7 wavelengths the designs reach 66% to 76%, and those searches were cut off by a time limit. At 10 wavelengths the design reaches 52%. At 2 wavelengths the best design reaches 56%.<button class="ast" type="button" aria-expanded="false" aria-controls="w-designs">✱</button></p>
+<p>The search was weak. A new search starts from the bound's own solution, turns pixels into material or empty space a few at a time, and then improves the result one or two pixels at a time with an exact formula. It finds binary designs at 88% of the bound at 3 wavelengths and 85% at 4. So at those sizes the proven limit is within about 15% of what a real structure achieves. From 5 to 7 wavelengths the designs reach 66% to 76%, and those searches were cut off by a time limit. At 10 wavelengths the design reaches 53%, scored on the same absorbing boundary as its bound. At 2 wavelengths the best design reaches 56%.<button class="ast" type="button" aria-expanded="false" aria-controls="w-designs">✱</button></p>
 <aside class="work" id="w-designs" hidden>
   <span class="tag">More work needed · designs under the low-loss ceilings</span>
   <ul>
@@ -634,7 +632,7 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
     <tr><td><strong>Stanford</strong>, 2022<br>Angeris, Diamandis, Vučković, Boyd</td><td>2D mode converter</td><td>400 design pixels on a 60 × 96 grid</td><td>Full relaxation, first-order solver</td><td>Not reported</td><td>None described</td></tr>
     <tr><td><strong>DTU</strong>, 2024<br>Dalklint, Christiansen, Sigmund</td><td>2D mode converter and a resonating plate</td><td>1,849 design variables</td><td>Full relaxation, commercial interior point</td><td>The bound took longer than the design run</td><td>None. The authors say they cannot guarantee tightness because of the numerics</td></tr>
     <tr><td><strong>Yale</strong>, 2025<br>Gertler, Kuang, Christie, Li, Miller</td><td>2D metalens, and a multilayer film</td><td>Lens about 100 λ wide and 0.06 λ thick; operator of 8,400 rows</td><td>Sparse form with clique decomposition, interior point</td><td>A little over 10,000 s; hardware not stated</td><td>None described</td></tr>
-    <tr><td><strong>Princeton</strong>, 2025<br>Chao, Amaolo, Molesky, Rodriguez</td><td>2D emitter beside a square, low loss</td><td>6 λ square: 57,600 pixels</td><td>About ten combined prices (GCD)</td><td>About an hour at 4 λ; hardware not reported</td><td>None described</td></tr>
+    <tr><td><strong>Princeton</strong>, 2025<br>Chao, Amaolo, Molesky, Rodriguez</td><td>2D emitter beside a square, low loss</td><td>6 λ square: 57,600 pixels</td><td>About ten combined prices (GCD)</td><td>About an hour at 4 λ, read off the paper's Fig. 5; the text gives no run time and no hardware</td><td>None described</td></tr>
     <tr><td><strong>Berkeley</strong>, 2026<br>Morrison and co-authors</td><td>Four silicon photonic devices on a 2D slice</td><td>8.7 to 21 million free variables in the lifted matrix</td><td>Per-pixel relaxation, chordal interior point</td><td>0.65 to 3.3 CPU-hours on one workstation</td><td>None. The solution seeds a design; no value is reported as a bound</td></tr>
     <tr class="ours"><td><strong>This work</strong></td><td>2D emitter beside a square, both loss levels</td><td>10 λ square: 160,000 pixels. Every pixel priced at 78,961</td><td>Three solvers on one GPU</td><td>35 to 67 minutes on one GPU, $2 to $6</td><td>A proof in 64-bit arithmetic with rounding counted, and a second checker on the headline numbers</td></tr>
   </tbody>
@@ -702,7 +700,7 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
       <li><strong>Size on square regions.</strong> 160,000 pixels with few prices, and 78,961 with every pixel priced.</li>
       <li><strong>A measured trade.</strong> The cheap method against the tight one at four sizes.</li>
       <li><strong>A price list.</strong> Time, memory and dollars per bound on named hardware.</li>
-      <li><strong>Designs near the low-loss limits.</strong> Binary designs at 56% to 88% of the bound from 2 to 7 wavelengths and 52% at 10, found by a search that starts from the bound's solution.</li>
+      <li><strong>Designs near the low-loss limits.</strong> Binary designs at 56% to 88% of the bound from 2 to 7 wavelengths and 53% at 10, found by a search that starts from the bound's solution.</li>
     </ul>
   </div>
 </div>
@@ -717,9 +715,9 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
 <table>
   <thead><tr><th>Stated open problem</th><th>Who states it</th><th>What our results say</th></tr></thead>
   <tbody>
-    <tr><td>Scale. Standard solvers cost the problem size to the power 3.5 or 4.</td><td>Miller and Monticone, 2026 tutorial</td><td>A sparse interior point on one GPU grows as about the power 1.4 to 1.6 over our range, and a 78,961-pixel solve takes 67 minutes.</td></tr>
+    <tr><td>Scale. Standard solvers cost the problem size to the power 3.5 or 4.</td><td>Miller and Monticone, 2026 tutorial</td><td>A sparse interior point on one GPU grows as the power 1.4 from 2 to 6 wavelengths on mirror-symmetric instances and steepens above that. A 78,961-pixel solve takes 67 minutes.</td></tr>
     <tr><td>Square 2D regions of about 100 square wavelengths.</td><td>Princeton 2025; Yale 2025 asks <q>When will such a method be viable on large two-dimensional 'square' design regions</q></td><td>Reached: a 10 λ square at both loss levels with the few-price method, and with every pixel priced at the higher loss.</td></tr>
-    <tr><td>Which small set of constraints gives the tightest bound.</td><td>Miller and Monticone, open question 11</td><td>One data point: a few hundred combined prices land within about 1.4% of all of them on this problem.</td></tr>
+    <tr><td>Which small set of constraints gives the tightest bound.</td><td>Miller and Monticone, open question 11</td><td>Three data points: several hundred combined prices land 0.02% to 1.4% above all of them on this problem. Ten combined prices land 5% to 13% above.</td></tr>
     <tr><td>Trust in the numerics.</td><td>DTU 2024</td><td>A separate proof step. It caught four problems, one of them in a published number.</td></tr>
     <tr><td>3D regions.</td><td>Yale 2025, Princeton 2025, Berkeley 2026</td><td>Outside this page. Our 3D work is early.</td></tr>
   </tbody>
@@ -729,7 +727,7 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
 <aside class="work" id="f-claims" hidden>
   <span class="tag">More work needed · before claiming any of this</span>
   <ul>
-    <li>The growth rate of 1.4 to 1.6 is fitted to a handful of runs on one problem. It is not a general scaling law.</li>
+    <li>The growth rate of 1.4 is fitted to five runs on one problem, on mirror-symmetric instances, and it steepens above 6 wavelengths. It is not a general scaling law.</li>
     <li>"Reached" for the 10 wavelength square holds for a grid of 40 cells per wavelength. The grid study in the first tab finds moves under 2% up to 2 wavelengths. The 10 wavelength square has not been run on a finer grid.</li>
     <li>The wording of each open problem should be checked against the source before it is quoted. The Yale quote is verified. The others are paraphrased from our notes.</li>
     <li>The groups themselves are the right judges of whether this answers their questions. Three messages to them are drafted and unsent.</li>
@@ -849,7 +847,7 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
         }
         s.pts.forEach(function (p) {
           var hol = s.hollow || p[4] === 'hollow';
-          var c = el('circle', { cx: X(p[0]), cy: Y(p[1]), r: 4.5, fill: hol ? 'var(--surface)' : s.color, stroke: hol ? s.color : 'var(--surface)', 'stroke-width': 2 });
+          var c = hol ? el('rect', { x: X(p[0]) - 4.2, y: Y(p[1]) - 4.2, width: 8.4, height: 8.4, transform: 'rotate(45 ' + X(p[0]) + ' ' + Y(p[1]) + ')', fill: s.color, stroke: 'var(--surface)', 'stroke-width': 2 }) : el('circle', { cx: X(p[0]), cy: Y(p[1]), r: 4.5, fill: s.color, stroke: 'var(--surface)', 'stroke-width': 2 });
           svg.appendChild(c);
           pts.push({ x: X(p[0]), y: Y(p[1]), s: s, p: p, node: c });
           var pl = wide && cfg.plabel ? cfg.plabel(s, p) : null;
@@ -887,7 +885,6 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
     label: 'Certified upper bounds on the enhancement at moderate loss, from 0.5 to 10 wavelengths, with the best designs found at 1 to 3 wavelengths below them.',
     x: [0, 10.4], y: [0, 60], xt: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], yt: [0, 20, 40, 60],
     series: [
-      { name: 'Fast GCD, early looser run', color: 'var(--s2)', hollow: true, line: false, pts: [[5, 35.228, 'two checkers'], [6.5, 48.393, 'two checkers']] },
       { name: 'Fast GCD bound', color: 'var(--s2)', line: true, end: 'Fast GCD', pts: [[3, 20.689, 'one checker'], [4, 27.608, 'one checker'], [7, 43.687, 'two checkers'], [10, 56.403, 'two checkers']] },
       { name: 'Tight bound', color: 'var(--s1)', line: true, end: 'Tight', dy: -14, pts: [[0.5, 1.6466, 'two checkers'], [1, 3.8101, 'two checkers'], [2, 12.693, 'two checkers'], [2.5, 16.919, 'two checkers'], [3, 20.695, 'one checker'], [4, 27.602, 'two checkers']] },
       { name: 'Best design we found', color: 'var(--s3)', line: true, end: 'Best design', dy: 12, pts: [[1, 3.5509, '93% of the ceiling'], [2, 10.503, '83% of the ceiling'], [3, 17.036, '82% of the ceiling']] }
@@ -896,13 +893,12 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
   chart('c2', {
     label: 'Certified upper bounds at low loss on a logarithmic axis, from 0.5 to 10 wavelengths, with published values read from a figure up to 6 wavelengths and the best binary designs found from 1 to 10 wavelengths, which reach 52 to 88 percent of the bound.',
     x: [0, 10.4], y: [1, 6000], log: true, xt: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], yt: [1, 10, 100, 1000],
-    vline: { x: 6, text: 'published work stops here' },
+    vline: { x: 6, text: 'largest published case' },
     series: [
       { name: 'Read off the published figure', color: 'var(--muted)', hollow: true, line: false, pts: [[0.5, 1.66], [1, 4.37], [1.5, 42], [2, 235], [2.5, 575], [3, 782], [4, 1300], [5, 1720], [6, 2140]].map(function (p) { return [p[0], p[1], 'a reading, a few percent uncertain']; }) },
       /* series order sets draw order: readings first, so certified points sit on top */
       { name: 'Fast GCD bound', color: 'var(--s2)', line: true, end: 'Fast GCD', pts: [[3, 695.68, 'one checker'], [4, 1167.9, 'one checker'], [5, 1610.4, 'one checker'], [6, 2019.8, 'one checker'], [7, 2395.2, 'one checker'], [10, 3376.7, 'one checker']] },
       { name: 'Tight bound', color: 'var(--s1)', line: true, pts: [[0.5, 1.6531, 'two checkers'], [1, 4.5733, 'two checkers'], [2, 205.12, 'two checkers'], [3, 687.16, 'one checker']] },
-      { name: 'Earlier design search', color: 'var(--s3)', hollow: true, line: false, pts: [[2, 24.366, '12% of the ceiling, search of 2 November'], [3, 74.956, '11% of the ceiling, search of 2 November']] },
       { name: 'Best design we found', color: 'var(--s3)', line: true, end: 'Best design', dy: 14, pts: [[1, 3.8333, '84% of the ceiling'], [2, 114.65, '56% of the ceiling'], [3, 606.78, '88% of the ceiling'], [4, 995.08, '85% of the ceiling'], [5, 1225.7, '76% of the ceiling'], [6, 1407.1, '70% of the ceiling'], [7, 1582.7, '66% of the ceiling'], [10, 1768.2, '52% of the ceiling']] }
     ]
   });
@@ -911,7 +907,7 @@ footer { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--rule
     x: [0, 10.4], y: [0, 60], xt: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], yt: [0, 20, 40, 60],
     series: [
       { name: 'Fast GCD bound', color: 'var(--s2)', line: true, end: 'Fast GCD', dy: -9, pts: [[7, 43.425, 'one checker', 78961], [10, 56.296, 'one checker', 160801]] },
-      { name: 'Tight bound', color: 'var(--s1)', line: true, end: 'Tight', dy: 11, pts: [[0.5, 1.6830, 'one checker', 441], [1, 4.2121, 'one checker', 1681], [2, 12.899, 'one checker', 6561], [3, 20.760, 'one checker', 14641], [4, 27.748, 'one checker', 25921], [5, 33.264, 'one checker', 40401], [6, 38.429, 'one checker', 58081], [7, 43.083, 'one checker; 43.623 with two', 78961], [10, 55.550, 'tight prices blended with 4% GCD prices; one checker', 160801, 'hollow']] },
+      { name: 'Tight bound', color: 'var(--s1)', line: true, end: 'Tight', dy: 11, pts: [[0.5, 1.6830, 'two checkers', 441], [1, 4.2121, 'two checkers', 1681], [2, 12.899, 'two checkers', 6561], [3, 20.760, 'two checkers', 14641], [4, 27.748, 'two checkers', 25921], [5, 33.264, 'two checkers', 40401], [6, 38.429, 'two checkers', 58081], [7, 43.083, 'one checker; 43.623 with two', 78961], [10, 55.550, 'tight prices blended with 4% GCD prices; one checker', 160801, 'hollow']] },
       { name: 'Best design we found', color: 'var(--s3)', line: true, end: 'Best design', pts: [[3, 13.481, '65% of the ceiling, 4 designs', 14641], [4, 21.411, '77% of the ceiling, 6 designs', 25921], [5, 23.324, '70% of the ceiling, 4 designs', 40401], [6, 28.287, '74% of the ceiling, 4 designs', 58081], [7, 29.165, '68% of the ceiling, 4 designs', 78961], [10, 31.114, '56% of the ceiling, 3 designs', 160801]] }
     ]
   });

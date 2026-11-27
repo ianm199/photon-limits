@@ -1,0 +1,191 @@
+{
+ "note": "Transcribed by hand. Each block names its source. These are not our certified values.",
+ "published_readings_low_loss": {
+  "source": "Our readings of Fig. 2a of Chao et al., arXiv 2504.10469, off an image; a few percent of reading error (site/2d-explainer.html, chart c2)",
+  "points": [
+   [
+    0.5,
+    1.66
+   ],
+   [
+    1,
+    4.37
+   ],
+   [
+    1.5,
+    42
+   ],
+   [
+    2,
+    235
+   ],
+   [
+    2.5,
+    575
+   ],
+   [
+    3,
+    782
+   ],
+   [
+    4,
+    1300
+   ],
+   [
+    5,
+    1720
+   ],
+   [
+    6,
+    2140
+   ]
+  ]
+ },
+ "published_sizes": {
+  "source": "site/2d-explainer.html, Side by side table; each row from the paper's text or our notes on it",
+  "short": {
+   "Angeris et al. [7]": {"label": "Stanford 2022"},
+   "Dalklint et al. [8]": {"label": "DTU 2024"},
+   "Gertler et al. [6]": {"label": "Yale 2025", "at_most": true},
+   "Chao et al. [9]": {"label": "Princeton 2025"}
+  },
+  "rows": [
+   [
+    "Angeris et al. [7]",
+    400,
+    "tight"
+   ],
+   [
+    "Dalklint et al. [8]",
+    1849,
+    "tight"
+   ],
+   [
+    "Gertler et al. [6]",
+    8400,
+    "tight"
+   ],
+   [
+    "Chao et al. [9]",
+    57600,
+    "cheap"
+   ]
+  ]
+ },
+ "axis_designs_moderate_loss": {
+  "source": "docs/design-floors.md, 3λ to 10λ on the mirror-symmetric family (2026-11-10)",
+  "points": [
+   [
+    3,
+    13.481
+   ],
+   [
+    4,
+    21.411
+   ],
+   [
+    5,
+    23.324
+   ],
+   [
+    6,
+    28.287
+   ],
+   [
+    7,
+    29.165
+   ],
+   [
+    10,
+    31.114
+   ]
+  ]
+ },
+ "earlier_designs_low_loss": {
+  "source": "site/data/design-floors.json (search of 2026-11-02)",
+  "points": [
+   [
+    1,
+    3.8333
+   ],
+   [
+    2,
+    24.366
+   ],
+   [
+    3,
+    74.956
+   ]
+  ]
+ },
+ "blank_start_designs_low_loss": {
+  "source": "docs/low-loss-designs-2026-11-11.md, Evidence for each step: best run from a uniform or noise start",
+  "points": [
+   [
+    2,
+    58.7
+   ],
+   [
+    3,
+    214.0
+   ],
+   [
+    4,
+    311.5
+   ],
+   [
+    5,
+    483.5
+   ],
+   [
+    6,
+    942.9
+   ],
+   [
+    7,
+    858.9
+   ]
+  ]
+ },
+ "geometry": {
+  "source": "builder/ldos.py, LdosGeometry defaults",
+  "cells_per_wavelength": 40,
+  "source_to_pixel_centre_cells": 8,
+  "margin_cells": 20,
+  "pml_cells": 20,
+  "drawn_side_wavelengths": 3
+ },
+ "quoted_solver_exponents": {
+  "source": "Miller and Monticone, arXiv 2605.24738, about p. 97: 'N^3.5 or N^4'",
+  "values": [
+   3.5,
+   4
+  ]
+ },
+ "design_panels": {
+  "source": "which sizes Figure 9 shows",
+  "sides": [
+   3,
+   7,
+   10
+  ]
+ },
+ "figure_limits": {
+  "source": "the paper's cost figure stops at the largest size priced on existing code",
+  "cost_max_side": 20
+ },
+ "designs_on_bound_layer": {
+  "source": "runs/20261111T194225Z-desktop-lowdesign-claude-pmlcheck/results.jsonl and runs/20261111T233333Z-desktop-lowdesign-claude-pmlcheck-L10/results.jsonl: the same masks scored on the ln R = -30 absorbing layer, which is the layer of the few-constraint bounds they are compared with",
+  "eta": {
+   "4": 995.0815447089814,
+   "5": 1225.7813284887816,
+   "6": 1407.307907759027,
+   "7": 1583.4418016422924,
+   "10": 1775.426580185799
+  }
+ },
+ "four_step_design_2_wavelengths": {
+  "source": "docs/low-loss-designs-2026-11-11.md: best design from the four steps alone at 2 wavelengths (seed-g8000-s97)",
+  "eta": 101.705
+ }
+}

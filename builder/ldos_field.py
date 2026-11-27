@@ -206,6 +206,7 @@ def write(inst, out, name, chi, spec=None, check=None, geom=None):
         layout=inst["layout"],
         **({} if geom is None else dict(source_row=geom.source_row, mirror_symmetric=geom.mirror_symmetric,
                                         geometry=dataclasses.asdict(geom))),
+        **(dict(sym_y_edge=True) if ldos.SYM_Y_EDGE else {}),
         build=inst["info"],
         files=files,
     )
