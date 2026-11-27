@@ -83,16 +83,17 @@
 \subsection{Abstract}\label{abstract}
 
 A computed bound tells a designer how well any photonic structure in a
-given region can perform, but such bounds are costly. On a published
+given region can perform, but their cost has kept published cases small.
+We present a method for computing these bounds at larger scale: a sparse
+interior-point solver that runs on one GPU, paired with a separate
+program that proves each bound for its problem file. On a published
 two-dimensional benchmark, a line source beside a square of binary
-pixels, we compute bounds with a constraint for every pixel. A sparse
-interior-point solver on one GPU reaches 78,961 pixels in 67 minutes, on
-a mirror-symmetric variant at Im χ = 10⁻². At the benchmark's own loss
-of 10⁻⁴ the per-pixel bound reaches 14,400 pixels, and a few-constraint
-method reaches 160,000. A program separate from the solver proves each
-bound for its problem file. Binary designs score 53\% to 88\% of the
-best bound at the lower loss. Three dimensions and larger regions remain
-open.
+pixels, it computes a bound with a constraint for every pixel at 78,961
+pixels in 67 minutes, on a mirror-symmetric variant at Im χ = 10⁻². At
+the benchmark's own loss of 10⁻⁴ the per-pixel bound reaches 14,400
+pixels, and a few-constraint method reaches 160,000. Binary designs
+score 53\% to 88\% of the best bound at the lower loss. Three dimensions
+and larger regions remain open.
 
 \subsection{1. The problem the field has
 named}\label{the-problem-the-field-has-named}
