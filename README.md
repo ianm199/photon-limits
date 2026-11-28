@@ -89,8 +89,16 @@ command re-runs the proof and compares:
     bundles/ldos-L0p5-imchi2-tight/verify.sh
 
 Of the 44 bundles, 11 re-check from a clone alone. The others need input files larger
-than 1 MB, which are kept outside git. [bundles/README.md](bundles/README.md) lists what
-each bundle needs. The files are available from the author on request.
+than 1 MB, which are kept outside git. They are archived on Zenodo as one 3.6 GB file,
+[doi:10.5281/zenodo.24608662](https://doi.org/10.5281/zenodo.24608662). Unpack it and
+point `BUNDLE_BLOBS` at its `blobs` folder:
+
+    tar --zstd -xf photon-limits-bundle-inputs.tar.zst
+    BUNDLE_BLOBS=$PWD/photon-limits-bundle-inputs/blobs \
+        bundles/ldos-L7-axis-imchi2-completion-eps2e-8/verify.sh
+
+That bundle holds the 78,961-pixel bound. The archive's `BUNDLES.tsv` and
+[bundles/README.md](bundles/README.md) list what each bundle needs.
 
 ## Use the certifier with your own solver
 
